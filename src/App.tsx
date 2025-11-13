@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ClientHome from "./pages/ClientHome";
 import TaskerHome from "./pages/TaskerHome";
 import Explore from "./pages/Explore";
+import MyTasks from "./pages/MyTasks";
 import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
@@ -22,7 +23,7 @@ const App = () => (
           <Route path="/" element={<ClientHome />} />
           <Route path="/tasker" element={<TaskerHome />} />
           <Route path="/explore" element={<Explore />} />
-          <Route path="/my-tasks" element={<ClientHome />} />
+          <Route path="/my-tasks" element={<MyTasks />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
