@@ -25,7 +25,7 @@ const banners: Banner[] = [
     title: "Verified Taskers Near You",
     subtitle: "Johannesburg • Pretoria • Durban • Cape Town",
     gradient: "gradient-secondary",
-    icons: [MapPin],
+    emoji: "📍",
   },
   {
     id: "3",
