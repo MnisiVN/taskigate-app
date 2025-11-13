@@ -22,10 +22,10 @@ const ClientHome = () => {
   ];
 
   const quickActions = [
-    { icon: PlusCircle, label: "Post a Task" },
-    { icon: Briefcase, label: "My Tasks" },
-    { icon: Wallet, label: "Payments" },
-    { icon: Star, label: "My Reviews" },
+    { icon: PlusCircle, label: "Post a Task", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: Briefcase, label: "My Tasks", color: "text-success", bgColor: "bg-success/5" },
+    { icon: Wallet, label: "Payments", color: "text-accent", bgColor: "bg-accent/10" },
+    { icon: Star, label: "My Reviews", color: "text-warning", bgColor: "bg-warning/5" },
   ];
 
   const heroSlides = [
@@ -97,17 +97,17 @@ const ClientHome = () => {
           </div>
         </div>
 
-        {/* Quick Actions with consistent styling */}
+        {/* Quick Actions with color accents */}
         <div className="px-3 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Quick Actions</h2>
           <div className="grid grid-cols-2 gap-2">
             {quickActions.map((action) => (
               <button
                 key={action.label}
-                className="border border-border rounded-lg bg-card hover:bg-accent/5 p-3 flex items-center gap-2.5 min-h-[60px] active:scale-[0.98] transition-all"
+                className={`border border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[60px] hover:scale-[0.98] active:scale-95 transition-all`}
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                  <action.icon className="w-5 h-5 text-primary" />
+                  <action.icon className={`w-5 h-5 ${action.color}`} />
                 </div>
                 <div className="text-[13px] font-semibold text-foreground text-left">{action.label}</div>
               </button>
