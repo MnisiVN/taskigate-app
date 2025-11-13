@@ -8,46 +8,46 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 212 80% 9%;
+    --background: 142 100% 98%;
+    --foreground: 214 58% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 212 80% 9%;
+    --card-foreground: 214 58% 8%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 212 80% 9%;
+    --popover-foreground: 214 58% 8%;
 
-    /* Bright blue primary - commerce style */
-    --primary: 199 89% 55%;
+    /* Teal/turquoise primary */
+    --primary: 168 76% 42%;
     --primary-foreground: 0 0% 100%;
 
-    /* Soft mint secondary */
-    --secondary: 165 60% 94%;
-    --secondary-foreground: 165 90% 15%;
+    /* Mint secondary */
+    --secondary: 153 100% 95%;
+    --secondary-foreground: 168 85% 12%;
 
     /* Muted backgrounds */
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 150 100% 99%;
+    --muted-foreground: 155 10% 60%;
 
-    /* Purple accent */
-    --accent: 265 65% 70%;
-    --accent-foreground: 0 0% 100%;
+    /* Teal accent */
+    --accent: 168 65% 74%;
+    --accent-foreground: 168 85% 17%;
 
     /* Success green */
-    --success: 160 84% 88%;
-    --success-foreground: 160 100% 15%;
+    --success: 150 100% 40%;
+    --success-foreground: 150 100% 5%;
 
-    /* Warning yellow */
-    --warning: 48 100% 88%;
-    --warning-foreground: 48 100% 20%;
+    /* Warning orange */
+    --warning: 36 100% 56%;
+    --warning-foreground: 36 100% 8%;
 
-    /* Destructive red-pink */
-    --destructive: 0 72% 88%;
-    --destructive-foreground: 0 70% 30%;
+    /* Destructive red */
+    --destructive: 348 83% 47%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 210 40% 98%;
-    --ring: 199 89% 55%;
+    --border: 155 35% 91%;
+    --input: 0 0% 100%;
+    --ring: 168 76% 42%;
 
     --radius: 1.25rem;
     
@@ -64,21 +64,14 @@ All colors MUST be HSL.
     /* Transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 155 100% 97%;
+    --sidebar-foreground: 168 85% 20%;
+    --sidebar-primary: 153 65% 90%;
+    --sidebar-primary-foreground: 168 76% 42%;
+    --sidebar-accent: 155 60% 93%;
+    --sidebar-accent-foreground: 168 85% 20%;
+    --sidebar-border: 155 35% 91%;
+    --sidebar-ring: 168 76% 42%;
   }
 
   /* Light mode only - no dark mode */
@@ -91,7 +84,7 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 }
 
