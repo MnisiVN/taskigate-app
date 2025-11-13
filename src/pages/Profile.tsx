@@ -35,32 +35,29 @@ export default function Profile() {
 
       <main className="max-w-lg mx-auto px-4 py-6">
         {/* Profile Header */}
-        <div 
-          className="rounded-3xl p-6 mb-6 text-white"
-          style={{ background: 'linear-gradient(135deg, hsl(199, 89%, 55%), hsl(175, 80%, 45%))' }}
-        >
+        <div className="bg-card rounded-2xl shadow-card border border-border/50 p-6 mb-6">
           <div className="flex items-start gap-4">
-            <Avatar className="w-20 h-20 border-4 border-white/30">
+            <Avatar className="w-16 h-16 border-2 border-border">
               <AvatarImage src="" alt="Thabo Mokoena" />
-              <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
+              <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
                 T
               </AvatarFallback>
             </Avatar>
 
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-2xl font-bold">Thabo Mokoena</h2>
-                <CheckCircle className="w-5 h-5" />
+                <h2 className="text-lg font-bold text-foreground truncate">Thabo Mokoena</h2>
+                <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
               </div>
-              <p className="text-white/90 text-sm mb-3">
+              <p className="text-muted-foreground text-xs mb-3 truncate">
                 Handyman • Plumbing Expert
               </p>
-              <div className="flex items-center gap-2">
-                <Badge className="bg-white/20 text-white border-0 rounded-full">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="secondary" className="rounded-full text-xs">
                   <Award className="w-3 h-3 mr-1" />
                   Warthog Tier
                 </Badge>
-                <Badge className="bg-white/20 text-white border-0 rounded-full">
+                <Badge variant="secondary" className="rounded-full text-xs">
                   KYC Verified
                 </Badge>
               </div>
@@ -69,7 +66,7 @@ export default function Profile() {
 
           <Button
             variant="secondary"
-            className="w-full mt-4 rounded-full bg-white/20 text-white border-0 hover:bg-white/30"
+            className="w-full mt-4 rounded-full"
           >
             Edit Profile
           </Button>
