@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { CheckCircle, MapPin } from "lucide-react";
 import { LucideIcon } from "lucide-react";
+import tradesafeLogo from "@/assets/tradesafe-logo.svg";
 
 interface Banner {
   id: string;
@@ -9,6 +10,7 @@ interface Banner {
   gradient: string;
   emoji?: string;
   icons?: LucideIcon[];
+  image?: string;
 }
 
 const banners: Banner[] = [
@@ -38,7 +40,7 @@ const banners: Banner[] = [
     title: "TradeSafe Escrow 🔒",
     subtitle: "We've got your back — your payment is safe.",
     gradient: "gradient-quaternary",
-    emoji: "🛡️",
+    image: tradesafeLogo,
   },
 ];
 
@@ -78,6 +80,15 @@ export const BannerCarousel = () => {
                     style={{ animationDelay: `${idx * 200}ms` }}
                   />
                 ))}
+              </div>
+            )}
+            {banner.image && (
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 group-hover:scale-110 transition-all duration-300">
+                <img 
+                  src={banner.image} 
+                  alt="TradeSafe Logo" 
+                  className="h-12 w-auto opacity-90"
+                />
               </div>
             )}
           </div>
