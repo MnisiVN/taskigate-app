@@ -35,7 +35,10 @@ export default function Profile() {
 
       <main className="max-w-lg mx-auto px-4 py-6">
         {/* Profile Header */}
-        <div className="bg-gradient-primary rounded-3xl p-6 mb-6 text-white">
+        <div 
+          className="rounded-3xl p-6 mb-6 text-white"
+          style={{ background: 'linear-gradient(135deg, hsl(199, 89%, 55%), hsl(175, 80%, 45%))' }}
+        >
           <div className="flex items-start gap-4">
             <Avatar className="w-20 h-20 border-4 border-white/30">
               <AvatarImage src="" alt="Thabo Mokoena" />
