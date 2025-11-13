@@ -27,7 +27,7 @@ const TaskerHome = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto">
+    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto pb-20">
       {/* Header with gradient */}
       <div className="bg-gradient-to-br from-secondary to-success px-3 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">

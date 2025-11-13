@@ -93,7 +93,7 @@ const completedTasks = [
 
 export default function MyTasks() {
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-20">
       <TopNav userName="User" />
 
       <main className="max-w-lg mx-auto px-4 py-6 space-y-6">
