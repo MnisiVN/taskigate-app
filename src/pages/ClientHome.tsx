@@ -78,46 +78,40 @@ const categories = [
 
 export default function ClientHome() {
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-[112px]">
       <TopNav userName="Ntsako" />
 
-      <main className="max-w-lg mx-auto px-4 py-6 space-y-8">
+      <main className="max-w-lg mx-auto px-6 py-6 space-y-6">
         {/* Greeting */}
         <div className="animate-fade-in">
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="text-[28px] font-bold text-foreground">
             Hi Ntsako 👋
           </h1>
-          <p className="text-muted-foreground mt-1">
-            What can we help you with today?
-          </p>
         </div>
 
         {/* Banner Carousel */}
         <BannerCarousel />
 
         {/* Quick Actions */}
-        <section>
-          <h2 className="text-lg font-bold text-foreground mb-4">
-            Quick Actions
-          </h2>
+        <section className="space-y-3">
           <QuickActions />
         </section>
 
         {/* Recommended Taskers */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-foreground">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[22px] font-bold text-foreground m-0">
               Recommended Taskers
             </h2>
-            <button className="text-primary text-sm font-semibold flex items-center gap-1">
-              See All
+            <button className="text-accent-foreground text-sm font-semibold flex items-center gap-1">
+              See all
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
             {recommendedTaskers.map((tasker) => (
-              <div key={tasker.name} className="snap-start shrink-0 w-72">
+              <div key={tasker.name} className="snap-start shrink-0 w-[70%]">
                 <TaskerCard {...tasker} />
               </div>
             ))}
@@ -125,48 +119,57 @@ export default function ClientHome() {
         </section>
 
         {/* Active Tasks */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-foreground">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[22px] font-bold text-foreground m-0">
               Your Active Tasks
             </h2>
-            <button className="text-primary text-sm font-semibold flex items-center gap-1">
-              View All
+            <button className="text-accent-foreground text-sm font-semibold flex items-center gap-1">
+              View all
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
             {activeTasks.map((task) => (
-              <div key={task.title} className="snap-start shrink-0 w-80">
-                <div className="bg-card rounded-3xl shadow-card border border-border/50 p-4 space-y-3">
+              <div key={task.title} className="snap-start shrink-0 w-[70%]">
+                <div className="bg-card rounded-[28px] shadow-card border border-border p-4 space-y-2.5">
                   <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-foreground">
-                        {task.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {task.description}
-                      </p>
-                    </div>
+                    <h3 className="font-semibold text-lg text-foreground flex-1">
+                      {task.title}
+                    </h3>
+                    <Badge
+                      variant="secondary"
+                      className="rounded-[24px] text-sm px-2.5 py-1"
+                    >
+                      {task.status}
+                    </Badge>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
                     {task.escrowFunded && (
                       <Badge
-                        variant="default"
-                        className="bg-accent text-accent-foreground rounded-full"
+                        variant="accent"
+                        className="rounded-[24px] text-sm px-2.5 py-1"
                       >
-                        Funded ✓
+                        In Escrow
                       </Badge>
                     )}
+                    <span className="text-sm text-muted-foreground">
+                      Budget <span className="font-semibold text-foreground">{task.budget}</span>
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="rounded-full">
-                      {task.status}
-                    </Badge>
-                    <span className="text-sm font-semibold text-primary">
-                      {task.budget}
-                    </span>
+                    <div className="w-8 h-8 rounded-[24px] overflow-hidden">
+                      <img src="https://app.banani.co/avatar4.jpg" alt="tasker" className="w-full h-full object-cover" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">with Thabo • 2 days ago</span>
                   </div>
+
+                  <button className="w-full py-2.5 px-3 rounded-[24px] border border-border bg-secondary text-secondary-foreground font-medium text-base">
+                    View Details
+                  </button>
                 </div>
               </div>
             ))}
@@ -174,23 +177,30 @@ export default function ClientHome() {
         </section>
 
         {/* Categories */}
-        <section>
-          <h2 className="text-lg font-bold text-foreground mb-4">
-            Browse Categories
-          </h2>
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[22px] font-bold text-foreground m-0">Suggested Categories</h2>
+          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {categories.map((category) => {
+          <div className="grid grid-cols-3 gap-4">
+            {categories.slice(0, 3).map((category) => {
               const Icon = category.icon;
               return (
                 <button
                   key={category.label}
-                  className="bg-card rounded-2xl shadow-card border border-border/50 p-4 text-left transition-smooth hover:shadow-elevated hover:scale-105"
+                  className="bg-card rounded-[28px] shadow-card border border-border p-4 text-left transition-smooth hover:shadow-elevated hover:scale-105"
                 >
-                  <Icon className={`w-7 h-7 mb-2 ${category.color}`} />
-                  <span className="text-sm font-semibold text-foreground">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Icon className={`w-6 h-6 ${category.color}`} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground leading-tight mb-1">
                     {category.label}
-                  </span>
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {category.label === "Home Maintenance" && "Repairs, plumbing, electrical"}
+                    {category.label === "Car Care" && "Detailing, service"}
+                    {category.label === "Beauty & Wellness" && "Hair, nails, massage"}
+                  </p>
                 </button>
               );
             })}
@@ -198,24 +208,40 @@ export default function ClientHome() {
         </section>
 
         {/* Promotional Banners */}
-        <section className="space-y-3">
-          <div className="gradient-primary rounded-2xl p-5 text-white">
-            <h3 className="font-bold text-lg mb-1">
-              TradeSafe Escrow
+        <section className="grid grid-cols-2 gap-4">
+          <div className="gradient-primary rounded-[28px] p-5 border border-border">
+            <h3 className="font-semibold text-lg text-foreground mb-1">
+              TradeSafe Escrow — Secure. Simple.
             </h3>
-            <p className="text-sm text-white/90">
-              Secure. Simple. Your money is protected.
+            <p className="text-sm text-muted-foreground">
+              Protected payments from start to finish.
             </p>
           </div>
 
-          <div className="gradient-coral rounded-2xl p-5 text-white">
-            <h3 className="font-bold text-lg mb-1">
-              Refer a friend
+          <div className="gradient-tertiary rounded-[28px] p-5 border border-border">
+            <h3 className="font-semibold text-lg text-foreground mb-1">
+              KYC verified? Priority taskers.
             </h3>
-            <p className="text-sm text-white/90">
-              Share Taskigate and earn R50 per referral!
+            <p className="text-sm text-muted-foreground">
+              Stand out and win more.
             </p>
           </div>
+
+          <div className="gradient-secondary rounded-[28px] p-5 border border-border col-span-1">
+            <h3 className="font-semibold text-lg text-foreground mb-1">
+              Refer a friend: Earn R50
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Invite and get rewarded.
+            </p>
+          </div>
+        </section>
+
+        {/* Loading Skeleton */}
+        <section className="space-y-3">
+          <h3 className="text-lg font-semibold text-foreground">Loading more for you</h3>
+          <div className="shimmer bg-muted h-[72px] rounded-[28px]"></div>
+          <div className="shimmer bg-muted h-[72px] rounded-[28px]"></div>
         </section>
       </main>
 
