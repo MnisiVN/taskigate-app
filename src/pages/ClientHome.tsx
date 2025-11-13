@@ -193,6 +193,9 @@ export default function ClientHome() {
                       <h3 className="font-semibold text-xs text-foreground line-clamp-1 mb-0.5">
                         {task.title}
                       </h3>
+                      <p className="text-[9px] text-muted-foreground line-clamp-2 mb-1">
+                        {task.description}
+                      </p>
                       <p className="text-[9px] text-muted-foreground line-clamp-1">
                         {task.category} • {task.dueDate}
                       </p>
