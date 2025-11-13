@@ -70,11 +70,11 @@ export const BannerCarousel = () => {
               </div>
             )}
             {banner.icons && (
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-2 opacity-20 group-hover:scale-110 transition-all duration-300">
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-2 group-hover:scale-110 transition-all duration-300">
                 {banner.icons.map((Icon, idx) => (
                   <Icon 
                     key={idx} 
-                    className="w-10 h-10 animate-pulse" 
+                    className="w-10 h-10 text-white animate-pulse" 
                     style={{ animationDelay: `${idx * 200}ms` }}
                   />
                 ))}
