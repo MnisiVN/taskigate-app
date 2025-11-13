@@ -12,12 +12,27 @@ import {
   LogOut,
   ChevronRight,
   CheckCircle,
+  ChevronDown,
+  Wrench,
+  Droplet,
+  Zap,
+  Hammer,
+  PaintBucket,
 } from "lucide-react";
+import { useState } from "react";
 
 const profileStats = [
   { label: "Tasks Completed", value: "47", icon: CheckCircle },
   { label: "Total Earned", value: "R12,450", icon: DollarSign },
   { label: "Rating", value: "4.8", icon: Star },
+];
+
+const skills = [
+  { icon: Wrench, name: "General Handyman", level: "Expert" },
+  { icon: Droplet, name: "Plumbing", level: "Expert" },
+  { icon: Zap, name: "Electrical Work", level: "Intermediate" },
+  { icon: Hammer, name: "Carpentry", level: "Advanced" },
+  { icon: PaintBucket, name: "Painting", level: "Advanced" },
 ];
 
 const menuItems = [
@@ -29,6 +44,8 @@ const menuItems = [
 ];
 
 export default function Profile() {
+  const [skillsExpanded, setSkillsExpanded] = useState(false);
+
   return (
     <div className="min-h-screen pb-24">
       <TopNav userName="Thabo" />
@@ -70,6 +87,51 @@ export default function Profile() {
           >
             Edit Profile
           </Button>
+        </div>
+
+        {/* Skills Section */}
+        <div className="bg-card rounded-2xl shadow-card border border-border/50 mb-6 overflow-hidden">
+          <button
+            onClick={() => setSkillsExpanded(!skillsExpanded)}
+            className="w-full p-4 flex items-center justify-between hover:bg-muted/30 transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <Wrench className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold text-foreground">Skills & Expertise</h3>
+              <Badge variant="secondary" className="rounded-full text-xs">
+                {skills.length}
+              </Badge>
+            </div>
+            <ChevronDown
+              className={`w-5 h-5 text-muted-foreground transition-transform ${
+                skillsExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {skillsExpanded && (
+            <div className="px-4 pb-4 space-y-2">
+              {skills.map((skill) => {
+                const Icon = skill.icon;
+                return (
+                  <div
+                    key={skill.name}
+                    className="flex items-center justify-between p-3 bg-muted/30 rounded-xl"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-medium text-foreground">
+                        {skill.name}
+                      </span>
+                    </div>
+                    <Badge variant="secondary" className="rounded-full text-xs">
+                      {skill.level}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Stats */}
