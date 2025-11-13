@@ -23,6 +23,15 @@ export const TaskerCard = ({
   distance,
   verified = false,
 }: TaskerCardProps) => {
+  // Format name: "FirstName S."
+  const formatName = (fullName: string) => {
+    const parts = fullName.trim().split(' ');
+    if (parts.length === 1) return fullName;
+    const firstName = parts[0];
+    const surnameInitial = parts[parts.length - 1][0];
+    return `${firstName} ${surnameInitial}.`;
+  };
+
   return (
     <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-3 transition-all duration-200 hover:shadow-md active:scale-[0.98] w-full">
       <div className="flex flex-col items-center text-center gap-2">
@@ -43,8 +52,8 @@ export const TaskerCard = ({
 
         {/* Name and Skills */}
         <div className="w-full">
-          <h3 className="font-semibold text-sm text-foreground mb-0.5">
-            {name}
+          <h3 className="font-bold text-sm text-foreground mb-0.5">
+            {formatName(name)}
           </h3>
           <p className="text-xs text-muted-foreground line-clamp-1">
             {skills.slice(0, 2).join(" • ")}
@@ -73,7 +82,7 @@ export const TaskerCard = ({
 
           {/* Rate */}
           <div>
-            <div className="text-base font-bold text-foreground">{rate}</div>
+            <div className="text-base font-semibold text-foreground">{rate}</div>
             <div className="text-[10px] text-muted-foreground">per hour</div>
           </div>
         </div>
