@@ -49,11 +49,11 @@ export const BannerCarousel = () => {
               banner.gradient
             )}
           >
-            <h3 className="text-sm font-bold text-foreground mb-1 m-0">
+            <h3 className="text-sm font-bold text-white mb-1 m-0">
               {banner.title}
             </h3>
             {banner.subtitle && (
-              <p className="text-xs text-muted-foreground m-0">{banner.subtitle}</p>
+              <p className="text-xs text-white/90 m-0">{banner.subtitle}</p>
             )}
           </div>
         ))}
