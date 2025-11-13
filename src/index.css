@@ -9,10 +9,10 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --background: 142 100% 98%;
-    --foreground: 214 58% 8%;
+    --foreground: 214 58% 5%;
 
     --card: 0 0% 100%;
-    --card-foreground: 214 58% 8%;
+    --card-foreground: 214 58% 5%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 214 58% 8%;
@@ -27,7 +27,7 @@ All colors MUST be HSL.
 
     /* Muted backgrounds */
     --muted: 150 100% 99%;
-    --muted-foreground: 155 10% 60%;
+    --muted-foreground: 155 15% 45%;
 
     /* Teal accent */
     --accent: 168 65% 74%;
@@ -45,7 +45,7 @@ All colors MUST be HSL.
     --destructive: 348 83% 47%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 155 35% 91%;
+    --border: 155 35% 85%;
     --input: 0 0% 100%;
     --ring: 168 76% 42%;
 
@@ -65,12 +65,12 @@ All colors MUST be HSL.
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     --sidebar-background: 155 100% 97%;
-    --sidebar-foreground: 168 85% 20%;
+    --sidebar-foreground: 168 85% 18%;
     --sidebar-primary: 153 65% 90%;
-    --sidebar-primary-foreground: 168 76% 42%;
+    --sidebar-primary-foreground: 168 76% 38%;
     --sidebar-accent: 155 60% 93%;
-    --sidebar-accent-foreground: 168 85% 20%;
-    --sidebar-border: 155 35% 91%;
+    --sidebar-accent-foreground: 168 85% 18%;
+    --sidebar-border: 155 35% 85%;
     --sidebar-ring: 168 76% 42%;
   }
 
