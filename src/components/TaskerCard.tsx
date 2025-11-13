@@ -82,7 +82,7 @@ export const TaskerCard = ({
 
           {/* Rate */}
           <div>
-            <div className="text-base text-foreground">{rate}</div>
+            <div className="text-xs text-foreground">{rate}</div>
             <div className="text-[10px] text-muted-foreground">per hour</div>
           </div>
         </div>
