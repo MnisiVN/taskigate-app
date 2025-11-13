@@ -37,7 +37,7 @@ const banners: Banner[] = [
   },
   {
     id: "4",
-    title: "TradeSafe Escrow 🔒",
+    title: "TradeSafe Escrow",
     subtitle: "We've got your back — your payment is safe.",
     gradient: "gradient-quaternary",
     image: tradesafeLogo,
