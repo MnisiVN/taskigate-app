@@ -246,40 +246,24 @@ export default function ClientHome() {
         </section>
 
         {/* Promotional Banners */}
-        <section className="grid grid-cols-2 gap-2">
+        <section className="space-y-2">
           <div className="gradient-primary rounded-2xl p-3 border border-border">
             <h3 className="font-semibold text-xs text-foreground mb-1">
-              TradeSafe Escrow
+              TradeSafe Escrow — Secure. Simple.
             </h3>
-            <p className="text-[10px] text-muted-foreground">
-              Secure payments.
-            </p>
           </div>
 
           <div className="gradient-tertiary rounded-2xl p-3 border border-border">
             <h3 className="font-semibold text-xs text-foreground mb-1">
-              KYC verified?
+              KYC Verified? Enjoy priority taskers.
             </h3>
-            <p className="text-[10px] text-muted-foreground">
-              Priority taskers.
-            </p>
           </div>
 
-          <div className="gradient-secondary rounded-2xl p-3 border border-border col-span-1">
+          <div className="gradient-secondary rounded-2xl p-3 border border-border">
             <h3 className="font-semibold text-xs text-foreground mb-1">
-              Refer: Earn R50
+              Refer a friend and earn R50!
             </h3>
-            <p className="text-[10px] text-muted-foreground">
-              Get rewarded.
-            </p>
           </div>
-        </section>
-
-        {/* Loading Skeleton */}
-        <section className="space-y-2">
-          <h3 className="text-xs font-semibold text-foreground">Loading more for you</h3>
-          <div className="shimmer bg-muted h-12 rounded-2xl"></div>
-          <div className="shimmer bg-muted h-12 rounded-2xl"></div>
         </section>
       </main>
 
