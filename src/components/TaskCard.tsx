@@ -38,6 +38,19 @@ export const TaskCard = ({
       )}
     >
       <div className="flex gap-3 p-2.5">
+        {/* Image - Left Side Full Height */}
+        <div className="w-24 -my-2.5 -ml-2.5 rounded-r-lg overflow-hidden bg-muted flex-shrink-0">
+          {image ? (
+            <img 
+              src={image} 
+              alt={title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-primary opacity-20" />
+          )}
+        </div>
+
         {/* Content */}
         <div className="flex-1 min-w-0 space-y-1.5">
           {/* Title & Urgency */}
@@ -91,19 +104,6 @@ export const TaskCard = ({
               {budget}
             </span>
           </div>
-        </div>
-
-        {/* Image - Right Side Full Height */}
-        <div className="w-24 -my-2.5 -mr-2.5 rounded-l-lg overflow-hidden bg-muted flex-shrink-0">
-          {image ? (
-            <img 
-              src={image} 
-              alt={title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-primary opacity-20" />
-          )}
         </div>
       </div>
     </div>
