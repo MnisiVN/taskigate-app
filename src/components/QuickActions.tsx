@@ -1,33 +1,31 @@
-import { Plus, Briefcase, DollarSign, Star } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { PlusCircle, ClipboardList, CreditCard, Star } from "lucide-react";
 
 interface ActionItem {
   icon: React.ElementType;
   label: string;
-  gradient: string;
-  onClick?: () => void;
+  description: string;
 }
 
 const actions: ActionItem[] = [
   {
-    icon: Plus,
+    icon: PlusCircle,
     label: "Post a Task",
-    gradient: "gradient-primary",
+    description: "Describe what you need",
   },
   {
-    icon: Briefcase,
+    icon: ClipboardList,
     label: "My Tasks",
-    gradient: "gradient-mint",
+    description: "Track progress",
   },
   {
-    icon: DollarSign,
-    label: "Payments",
-    gradient: "gradient-coral",
+    icon: CreditCard,
+    label: "Payments (Escrow)",
+    description: "Manage funds",
   },
   {
     icon: Star,
     label: "Reviews",
-    gradient: "bg-gradient-to-br from-amber-300 to-orange-400",
+    description: "Your experiences",
   },
 ];
 
@@ -39,14 +37,19 @@ export const QuickActions = () => {
         return (
           <button
             key={action.label}
-            onClick={action.onClick}
-            className={cn(
-              "p-6 rounded-3xl shadow-card text-white transition-smooth hover:shadow-elevated hover:scale-105",
-              action.gradient
-            )}
+            className="bg-card rounded-[28px] shadow-card border border-border p-5 flex items-center gap-4 transition-smooth hover:shadow-elevated hover:scale-105 min-h-[96px] text-left"
           >
-            <Icon className="w-8 h-8 mb-3" />
-            <span className="font-semibold text-sm">{action.label}</span>
+            <div className="w-6 h-6 flex-shrink-0 flex items-center justify-center">
+              <Icon className="w-6 h-6 text-foreground" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-lg text-foreground leading-tight mb-1">
+                {action.label}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {action.description}
+              </p>
+            </div>
           </button>
         );
       })}
