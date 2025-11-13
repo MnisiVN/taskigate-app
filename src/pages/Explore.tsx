@@ -55,71 +55,85 @@ export default function Explore() {
     <div className="min-h-screen pb-24">
       <TopNav userName="User" />
 
-      <main className="max-w-lg mx-auto px-4 py-6">
+      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+        <div className="animate-fade-in">
+          <h1 className="text-xl font-bold text-foreground mb-1">
             Explore Tasks
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Browse available tasks near you
           </p>
         </div>
 
         {/* Filters */}
-        <div className="flex gap-3 mb-6">
+        <div className="flex gap-2">
           <Button
             variant="outline"
-            className="flex-1 rounded-full border-2"
+            size="sm"
+            className="rounded-full text-xs h-8"
           >
-            <MapPin className="w-4 h-4 mr-2" />
+            <MapPin className="w-3 h-3 mr-1.5" />
             Location
           </Button>
           <Button
             variant="outline"
-            className="flex-1 rounded-full border-2"
+            size="sm"
+            className="rounded-full text-xs h-8"
           >
-            <SlidersHorizontal className="w-4 h-4 mr-2" />
+            <SlidersHorizontal className="w-3 h-3 mr-1.5" />
             Filters
           </Button>
         </div>
 
         {/* Category Pills */}
-        <div className="flex gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
           <Badge
             variant="default"
-            className="rounded-full px-4 py-2 cursor-pointer whitespace-nowrap"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start"
           >
             All Tasks
           </Badge>
           <Badge
             variant="outline"
-            className="rounded-full px-4 py-2 cursor-pointer whitespace-nowrap"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start hover:bg-muted/50"
           >
             Urgent
           </Badge>
           <Badge
             variant="outline"
-            className="rounded-full px-4 py-2 cursor-pointer whitespace-nowrap"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start hover:bg-muted/50"
           >
             Plumbing
           </Badge>
           <Badge
             variant="outline"
-            className="rounded-full px-4 py-2 cursor-pointer whitespace-nowrap"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start hover:bg-muted/50"
           >
             Electrical
           </Badge>
           <Badge
             variant="outline"
-            className="rounded-full px-4 py-2 cursor-pointer whitespace-nowrap"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start hover:bg-muted/50"
           >
             Handyman
+          </Badge>
+          <Badge
+            variant="outline"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start hover:bg-muted/50"
+          >
+            Painting
+          </Badge>
+          <Badge
+            variant="outline"
+            className="rounded-full px-3 py-1 cursor-pointer whitespace-nowrap text-[10px] snap-start hover:bg-muted/50"
+          >
+            Gardening
           </Badge>
         </div>
 
         {/* Task Feed */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           {allTasks.map((task, index) => (
             <TaskCard
               key={`${task.title}-${index}`}
@@ -133,10 +147,14 @@ export default function Explore() {
         {/* Load More */}
         <Button
           variant="outline"
-          className="w-full mt-6 rounded-full border-2"
+          size="sm"
+          className="w-full rounded-full text-xs"
         >
-          Load More
+          Load More Tasks
         </Button>
+        
+        {/* Bottom spacing */}
+        <div className="h-4"></div>
       </main>
 
       <BottomNav />
