@@ -55,7 +55,7 @@ const TaskerHome = () => {
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto overscroll-contain pb-24">
+      <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
         {/* Hero Carousel with gradients */}
         <div className="px-3 pt-2.5 pb-3">
           <div className="flex gap-2.5 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
@@ -199,7 +199,7 @@ const TaskerHome = () => {
       </div>
 
       {/* Bottom Nav with active indicator */}
-      <div className="fixed bottom-0 left-0 right-0 w-full sm:max-w-[375px] sm:mx-auto h-20 border-t border-border bg-sidebar/95 backdrop-blur-sm flex items-center justify-around z-20 relative">
+      <div className="fixed bottom-0 left-0 right-0 w-full sm:max-w-[375px] sm:mx-auto h-20 border-t border-border bg-sidebar/95 backdrop-blur-sm flex items-center justify-around z-50 relative">
         {[
           { icon: Home, label: "Home", active: true },
           { icon: Search, label: "Browse", active: false },
