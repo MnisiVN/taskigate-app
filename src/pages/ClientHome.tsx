@@ -22,10 +22,10 @@ const ClientHome = () => {
   ];
 
   const quickActions = [
-    { icon: PlusCircle, label: "Post a Task", gradient: "from-secondary to-card" },
-    { icon: Briefcase, label: "My Tasks", gradient: "from-success to-card" },
-    { icon: Wallet, label: "Payments (Escrow)", gradient: "from-accent to-card" },
-    { icon: Star, label: "My Reviews", gradient: "from-warning to-card" },
+    { icon: PlusCircle, label: "Post a Task" },
+    { icon: Briefcase, label: "My Tasks" },
+    { icon: Wallet, label: "Payments" },
+    { icon: Star, label: "My Reviews" },
   ];
 
   const heroSlides = [
@@ -97,17 +97,17 @@ const ClientHome = () => {
           </div>
         </div>
 
-        {/* Quick Actions with gradients */}
+        {/* Quick Actions with consistent styling */}
         <div className="px-3 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Quick Actions</h2>
           <div className="grid grid-cols-2 gap-2">
             {quickActions.map((action) => (
               <button
                 key={action.label}
-                className={`border border-border rounded-lg bg-gradient-to-br ${action.gradient} p-3 flex items-center gap-2.5 min-h-[60px] active:scale-[0.98] transition-all`}
+                className="border border-border rounded-lg bg-card hover:bg-accent/5 p-3 flex items-center gap-2.5 min-h-[60px] active:scale-[0.98] transition-all"
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                  <action.icon className="w-5 h-5 text-foreground" />
+                  <action.icon className="w-5 h-5 text-primary" />
                 </div>
                 <div className="text-[13px] font-semibold text-foreground text-left">{action.label}</div>
               </button>
