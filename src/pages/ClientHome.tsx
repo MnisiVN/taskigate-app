@@ -14,11 +14,11 @@ const ClientHome = () => {
 
   const categories = [
     { icon: Wrench, label: "Home Maintenance", gradient: "from-secondary to-card" },
-    { icon: Car, label: "Car Care", gradient: "from-success to-card" },
-    { icon: Sparkles, label: "Beauty & Wellness", gradient: "from-accent to-card" },
-    { icon: Package, label: "Delivery & Moving", gradient: "from-warning to-card" },
-    { icon: Laptop, label: "Tech Support", gradient: "from-primary to-card" },
-    { icon: Leaf, label: "Garden & Outdoor", gradient: "from-success to-card" },
+    { icon: Car, label: "Car Care", gradient: "from-secondary to-card" },
+    { icon: Sparkles, label: "Beauty & Wellness", gradient: "from-secondary to-card" },
+    { icon: Package, label: "Delivery & Moving", gradient: "from-secondary to-card" },
+    { icon: Laptop, label: "Tech Support", gradient: "from-secondary to-card" },
+    { icon: Leaf, label: "Garden & Outdoor", gradient: "from-secondary to-card" },
   ];
 
   const quickActions = [
