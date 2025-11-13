@@ -96,55 +96,33 @@ export default function MyTasks() {
     <div className="min-h-screen pb-24">
       <TopNav userName="User" />
 
-      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
+      <main className="max-w-lg mx-auto px-4 py-6 space-y-6">
         {/* Header */}
         <div className="animate-fade-in">
-          <h1 className="text-xl font-bold text-foreground mb-1">
+          <h1 className="text-2xl font-bold text-foreground mb-1">
             My Tasks
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Track and manage all your tasks
           </p>
         </div>
 
-        {/* Stats Overview */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-card rounded-xl p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-foreground">{activeTasks.length}</div>
-            <div className="text-[10px] text-muted-foreground">Active</div>
-          </div>
-          <div className="bg-card rounded-xl p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-foreground">{pendingTasks.length}</div>
-            <div className="text-[10px] text-muted-foreground">Pending</div>
-          </div>
-          <div className="bg-card rounded-xl p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-foreground">{completedTasks.length}</div>
-            <div className="text-[10px] text-muted-foreground">Completed</div>
-          </div>
-        </div>
-
         {/* Tabs */}
         <Tabs defaultValue="active" className="w-full">
-          <TabsList className="w-full grid grid-cols-3 h-9">
-            <TabsTrigger value="active" className="text-xs">
-              Active
-              <Badge variant="default" className="ml-1.5 rounded-full text-[9px] px-1.5 py-0">
-                {activeTasks.length}
-              </Badge>
+          <TabsList className="w-full grid grid-cols-3 h-11 bg-muted/30 p-1">
+            <TabsTrigger value="active" className="text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md">
+              Active ({activeTasks.length})
             </TabsTrigger>
-            <TabsTrigger value="pending" className="text-xs">
-              Pending
-              <Badge variant="secondary" className="ml-1.5 rounded-full text-[9px] px-1.5 py-0">
-                {pendingTasks.length}
-              </Badge>
+            <TabsTrigger value="pending" className="text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md">
+              Pending ({pendingTasks.length})
             </TabsTrigger>
-            <TabsTrigger value="completed" className="text-xs">
-              Completed
+            <TabsTrigger value="completed" className="text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md">
+              Done ({completedTasks.length})
             </TabsTrigger>
           </TabsList>
 
           {/* Active Tasks */}
-          <TabsContent value="active" className="space-y-3 mt-4">
+          <TabsContent value="active" className="space-y-4 mt-6">
             {activeTasks.length > 0 ? (
               activeTasks.map((task, index) => (
                 <TaskCard
@@ -154,14 +132,14 @@ export default function MyTasks() {
                 />
               ))
             ) : (
-              <div className="text-center py-12">
+              <div className="text-center py-16">
                 <p className="text-sm text-muted-foreground">No active tasks</p>
               </div>
             )}
           </TabsContent>
 
           {/* Pending Tasks */}
-          <TabsContent value="pending" className="space-y-3 mt-4">
+          <TabsContent value="pending" className="space-y-4 mt-6">
             {pendingTasks.length > 0 ? (
               pendingTasks.map((task, index) => (
                 <TaskCard
@@ -171,14 +149,14 @@ export default function MyTasks() {
                 />
               ))
             ) : (
-              <div className="text-center py-12">
+              <div className="text-center py-16">
                 <p className="text-sm text-muted-foreground">No pending tasks</p>
               </div>
             )}
           </TabsContent>
 
           {/* Completed Tasks */}
-          <TabsContent value="completed" className="space-y-3 mt-4">
+          <TabsContent value="completed" className="space-y-4 mt-6">
             {completedTasks.length > 0 ? (
               completedTasks.map((task, index) => (
                 <TaskCard
@@ -188,7 +166,7 @@ export default function MyTasks() {
                 />
               ))
             ) : (
-              <div className="text-center py-12">
+              <div className="text-center py-16">
                 <p className="text-sm text-muted-foreground">No completed tasks</p>
               </div>
             )}
@@ -196,13 +174,13 @@ export default function MyTasks() {
         </Tabs>
 
         {/* Quick Actions */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-foreground">Quick Actions</h3>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" size="sm" className="rounded-full text-xs h-9">
+        <div className="pt-2 space-y-3">
+          <h3 className="text-sm font-semibold text-foreground">Quick Actions</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline" className="rounded-xl h-11 text-sm font-medium border-border/50">
               Post New Task
             </Button>
-            <Button variant="outline" size="sm" className="rounded-full text-xs h-9">
+            <Button variant="outline" className="rounded-xl h-11 text-sm font-medium border-border/50">
               View History
             </Button>
           </div>
