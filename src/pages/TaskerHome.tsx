@@ -31,6 +31,7 @@ const recommendedTasks = [
     clientRating: 4.7,
     image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 1 * 60 * 60 * 1000), // 1 hour ago
   },
   {
     title: "Install ceiling fan",
@@ -42,6 +43,7 @@ const recommendedTasks = [
     clientRating: 4.9,
     image: "https://images.unsplash.com/photo-1604351324948-915a787e0c8e?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
   },
   {
     title: "Garden cleanup",
@@ -53,6 +55,7 @@ const recommendedTasks = [
     clientRating: 4.6,
     image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
   },
   {
     title: "Furniture assembly",
@@ -64,6 +67,7 @@ const recommendedTasks = [
     clientRating: 4.8,
     image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
   },
 ];
 

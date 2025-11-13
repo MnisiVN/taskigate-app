@@ -16,6 +16,7 @@ const allTasks = [
     clientRating: 4.8,
     image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
   },
   {
     title: "Paint bedroom walls",
@@ -26,6 +27,7 @@ const allTasks = [
     clientRating: 4.6,
     image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
   },
   {
     title: "Air conditioner service",
@@ -36,6 +38,7 @@ const allTasks = [
     clientRating: 4.9,
     image: "https://images.unsplash.com/photo-1604351324948-915a787e0c8e?w=300&h=300&fit=crop",
     status: "In Progress",
+    postedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
   },
   {
     title: "Move furniture",
@@ -47,6 +50,7 @@ const allTasks = [
     clientRating: 4.7,
     image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
   },
   {
     title: "TV wall mounting",
@@ -57,6 +61,7 @@ const allTasks = [
     clientRating: 4.8,
     image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=300&h=300&fit=crop",
     status: "Open",
+    postedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
   },
 ];
 
