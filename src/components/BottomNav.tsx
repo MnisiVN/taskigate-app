@@ -12,26 +12,27 @@ const navItems = [
 
 export const BottomNav = () => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 h-16 bg-background/70 backdrop-blur-xl border-t border-border">
-      <div className="max-w-lg mx-auto px-2 py-2 h-full flex items-center">
-        <div className="grid grid-cols-5 gap-1 w-full">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 h-16 bg-background border-t border-border/50 shadow-lg">
+      <div className="max-w-lg mx-auto px-4 h-full flex items-center">
+        <div className="grid grid-cols-5 gap-2 w-full">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 transition-smooth",
-                "text-muted-foreground"
-              )}
-              activeClassName="text-accent-foreground"
+              className="flex flex-col items-center justify-center gap-0.5 py-2 transition-all duration-200"
             >
               {({ isActive }) => (
                 <>
-                  <item.icon className="w-5 h-5" />
-                  <span className="text-[10px]">{item.label}</span>
-                  {isActive && (
-                    <div className="w-8 h-1 bg-accent rounded-full" />
-                  )}
+                  <item.icon className={cn(
+                    "w-6 h-6 transition-all duration-200",
+                    isActive ? "text-foreground" : "text-muted-foreground"
+                  )} />
+                  <span className={cn(
+                    "text-[10px] font-medium transition-all duration-200",
+                    isActive ? "text-foreground" : "text-muted-foreground"
+                  )}>
+                    {item.label}
+                  </span>
                 </>
               )}
             </NavLink>
