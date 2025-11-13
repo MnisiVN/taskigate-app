@@ -132,7 +132,7 @@ export default function ClientHome() {
             </button>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory -mx-4 px-4">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
             {recommendedTaskers.map((tasker) => (
               <div key={tasker.name} className="snap-start shrink-0 w-[42%]">
                 <TaskerCard {...tasker} />
@@ -153,7 +153,7 @@ export default function ClientHome() {
             </button>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory -mx-4 px-4">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
             {activeTasks.map((task) => (
               <div key={task.title} className="snap-start shrink-0 w-[60%]">
                 <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden transition-smooth hover:shadow-elevated active:scale-[0.98]">
