@@ -1,252 +1,279 @@
 import { BottomNav } from "@/components/BottomNav";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Search, Mic, Timer, ShieldCheck, Gift, Stars, PlusCircle, Briefcase, Wallet, Star, Wrench, Car, Sparkles, Package, Laptop, Leaf, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Search, Mic, SlidersHorizontal, Droplets, Lightbulb, Sparkles, Scissors, Laptop, Plus } from "lucide-react";
+
+const chipFilters = [
+  { label: "Trending", variant: "success" as const },
+  { label: "New Tasks", variant: "secondary" as const },
+  { label: "Top Rated", variant: "accent" as const },
+  { label: "Nearby", variant: "default" as const },
+  { label: "Remote Only", variant: "default" as const },
+];
 
 const heroSlides = [
-  { icon: Timer, title: "Need a hand today? Post your task in 2 minutes 🕒" },
-  { icon: ShieldCheck, title: "Verified Taskers 🔒 • Safe Payments via TradeSafe Escrow" },
-  { icon: Gift, title: "Refer a Friend 🎁 — Earn R50 instantly!" },
-  { icon: Stars, title: "Top-Rated Pros Near You ⭐" },
-];
-
-const quickActions = [
-  { icon: PlusCircle, label: "Post a Task" },
-  { icon: Briefcase, label: "My Tasks" },
-  { icon: Wallet, label: "Payments (Escrow)" },
-  { icon: Star, label: "My Reviews" },
-];
-
-const taskers = [
-  { name: "Sipho M.", role: "Handyman • Plumbing", rating: "4.9", reviews: "124", rate: "R250/hr", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" },
-  { name: "Lerato K.", role: "Cleaner • Deep Clean", rating: "4.8", reviews: "98", rate: "R180/hr", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" },
-  { name: "Thabo N.", role: "Electrician • Repairs", rating: "5.0", reviews: "42", rate: "R300/hr", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop" },
-];
-
-const activeTasks = [
-  {
-    title: "Fix kitchen tap",
-    status: "In Progress",
-    amount: "R350",
-    due: "Due tomorrow",
-    progress: 60,
-    jobId: "#TG-1021",
-    image: "https://images.unsplash.com/photo-1662405964427-0e5e4c483a7c?w=300&h=200&fit=crop",
-    workerAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop",
-  },
-  {
-    title: "Bedroom paint touch-up",
-    status: "Awaiting Review",
-    amount: "R950",
-    due: "Due today",
-    progress: 90,
-    jobId: "#TG-0978",
-    image: "https://images.unsplash.com/photo-1592936527885-6a53612c582b?w=300&h=200&fit=crop",
-    workerAvatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&h=100&fit=crop",
-  },
+  { emoji: "🧰", title: "Home Repairs near you", subtitle: "Book verified pros.", gradient: "from-secondary to-success" },
+  { emoji: "💅", title: "Beauty & Wellness at home", subtitle: "Explore trusted taskers.", gradient: "from-accent to-secondary" },
+  { emoji: "🚚", title: "Delivery & Moving made simple", subtitle: "Post in minutes.", gradient: "from-warning to-secondary" },
+  { emoji: "💳", title: "TradeSafe Escrow", subtitle: "Always secure, always fair.", gradient: "from-secondary to-success" },
 ];
 
 const categories = [
-  { icon: Wrench, label: "Home Maintenance" },
-  { icon: Car, label: "Car Care" },
-  { icon: Sparkles, label: "Beauty & Wellness" },
-  { icon: Package, label: "Delivery & Moving" },
-  { icon: Laptop, label: "Tech Support" },
-  { icon: Leaf, label: "Garden & Outdoor" },
+  { emoji: "🧰", label: "Home Maintenance", gradient: "from-secondary" },
+  { emoji: "🖥", label: "Tech Support", gradient: "from-success" },
+  { emoji: "💄", label: "Beauty & Grooming", gradient: "from-accent" },
+  { emoji: "🚗", label: "Car Care", gradient: "from-warning" },
+  { emoji: "📦", label: "Delivery & Moving", gradient: "from-secondary" },
+  { emoji: "🌿", label: "Garden & Outdoor", gradient: "from-success" },
 ];
 
-const promos = [
-  { icon: Shield, text: "Protected by TradeSafe Escrow — Safe. Simple. Secure." },
-  { icon: IdCard, text: "KYC Verified? Enjoy faster payments & priority taskers." },
-  { icon: Gift, text: "Refer friends. Earn R50 credits instantly!" },
+const featuredTaskers = [
+  { name: "Tebogo M.", role: "Electrician • Cape Town", rating: "4.9", reviews: "210", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" },
+  { name: "Ayanda K.", role: "Cleaner • Johannesburg", rating: "4.8", reviews: "165", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" },
+  { name: "Lerato P.", role: "Plumber • Pretoria", rating: "4.7", reviews: "98", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop" },
 ];
+
+const offers = [
+  { emoji: "🎁", title: "Refer a friend", subtitle: "Earn R50 instantly.", gradient: "from-secondary to-success" },
+  { emoji: "🔒", title: "KYC verified?", subtitle: "Get priority bidding.", gradient: "from-secondary to-accent" },
+  { emoji: "💰", title: "Complete 3 tasks", subtitle: "Get R100 reward.", gradient: "from-success to-muted" },
+];
+
+const newTasks = [
+  { title: "Assemble IKEA wardrobe", distance: "1.2 km", time: "3 days left", price: "R450 • Fixed", chips: ["Verified Client", "Urgent", "Home Maint."], image: "https://images.unsplash.com/photo-1600725935160-f67ee4f6084a?w=300&h=200&fit=crop" },
+  { title: "Deep clean bachelor flat", distance: "0.9 km", time: "Today", price: "R500 • Fixed", chips: ["Cleaning", "Verified"], image: "https://images.unsplash.com/photo-1758975715211-3f56eb1056ab?w=300&h=200&fit=crop" },
+  { title: "Install new plug point", distance: "2.8 km", time: "2 days left", price: "R300–R550", chips: ["Electrical", "Match 81%"], image: "https://images.unsplash.com/photo-1590327813360-fdbca9ec1cc6?w=300&h=200&fit=crop" },
+  { title: "Paint accent wall", distance: "4.0 km", time: "Weekend", price: "R1,500 • Fixed", chips: ["Painting", "Urgent"], image: "https://images.unsplash.com/photo-1688372199140-cade7ae820fe?w=300&h=200&fit=crop" },
+];
+
+const popularServices = [
+  { icon: Droplets, label: "Fix Leaks", category: "Plumbing" },
+  { icon: Lightbulb, label: "Install Lights", category: "Electrical" },
+  { icon: Sparkles, label: "Deep Cleaning", category: "Home" },
+  { icon: Scissors, label: "Hair & Makeup", category: "Beauty" },
+  { icon: Laptop, label: "PC Setup", category: "IT Support" },
+];
+
+const skills = ["Cleaning", "Plumbing", "Tutoring", "Moving", "Hair", "Nails", "Gardening", "IT Support", "Painting", "Carpentry"];
 
 export default function Explore() {
   return (
     <div className="min-h-screen pb-20 relative">
-      {/* Gradient Header */}
-      <div className="bg-gradient-to-br from-secondary via-success/30 to-success px-4 py-3 rounded-b-xl border-b border-border">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2.5">
-            <Avatar className="w-9 h-9 border border-border">
-              <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" />
-            </Avatar>
-            <div>
-              <div className="text-[15px] font-semibold text-primary-foreground">Hi Ntsako 👋</div>
-              <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
-            </div>
+      {/* Discover Header */}
+      <div className="bg-gradient-to-br from-success via-success/30 to-secondary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5">
+            <Search className="w-[18px] h-[18px] text-muted-foreground" />
+            <span className="text-[13px] text-muted-foreground flex-1">Search by category, skill, or keyword…</span>
+            <Mic className="w-[18px] h-[18px] text-muted-foreground" />
           </div>
-          <div className="relative">
-            <Bell className="w-[22px] h-[22px] text-primary-foreground" />
-            <div className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold flex items-center justify-center border border-border">
-              3
-            </div>
-          </div>
+          <button className="p-2.5 border border-border rounded-lg bg-card active:scale-95 transition-transform">
+            <SlidersHorizontal className="w-[18px] h-[18px] text-foreground" />
+          </button>
         </div>
         
-        {/* Search Bar */}
-        <div className="flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5">
-          <Search className="w-[18px] h-[18px] text-muted-foreground" />
-          <span className="text-[13px] text-muted-foreground flex-1">Search for electricians, cleaners, or more…</span>
-          <Mic className="w-[18px] h-[18px] text-muted-foreground" />
+        {/* Chip Row */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5">
+          {chipFilters.map((chip, idx) => (
+            <Badge
+              key={idx}
+              variant={chip.variant === "default" ? "outline" : "default"}
+              className={`rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer active:scale-95 transition-transform ${
+                chip.variant === "success" ? "bg-success text-success-foreground hover:bg-success/90" :
+                chip.variant === "secondary" ? "bg-secondary text-secondary-foreground hover:bg-secondary/90" :
+                chip.variant === "accent" ? "bg-accent text-accent-foreground hover:bg-accent/90" :
+                "hover:bg-muted/50"
+              }`}
+            >
+              {chip.label}
+            </Badge>
+          ))}
         </div>
       </div>
 
-      <main className="max-w-lg mx-auto">
-        {/* Hero Carousel */}
-        <div className="px-3 py-2.5">
-          <div className="flex gap-2.5 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-1">
-            {heroSlides.map((slide, idx) => {
-              const Icon = slide.icon;
-              return (
-                <button
-                  key={idx}
-                  className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-3 flex items-center gap-2.5 active:scale-[0.98] transition-transform"
-                >
-                  <Icon className="w-5 h-5 text-secondary-foreground flex-shrink-0" />
-                  <div className="flex flex-col gap-1.5 flex-1 text-left">
-                    <div className="text-[14px] font-semibold text-foreground leading-tight">{slide.title}</div>
-                    <div className="self-start px-2.5 py-1.5 rounded-full border border-border bg-card text-card-foreground text-xs font-medium">
-                      Learn More →
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="border-t-0 pt-0 px-3 pb-0 flex flex-col gap-2.5">
-          <h2 className="text-[15px] font-semibold">Quick Actions</h2>
-        </div>
-        <div className="px-3 pb-3">
-          <div className="grid grid-cols-2 gap-2">
-            {quickActions.map((action, idx) => {
-              const Icon = action.icon;
-              const gradients = ["from-secondary", "from-success", "from-accent", "from-warning"];
-              return (
-                <button
-                  key={idx}
-                  className={`border border-border rounded-lg bg-gradient-to-br ${gradients[idx]} to-card p-3 flex items-center gap-2.5 active:scale-[0.98] transition-transform`}
-                >
-                  <Icon className="w-5 h-5 text-foreground" />
-                  <div className="text-[13px] font-semibold text-foreground">{action.label}</div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Recommended Taskers */}
-        <div className="border-t border-border px-3 py-3">
-          <h2 className="text-[15px] font-semibold mb-2">Recommended Taskers for You</h2>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {taskers.map((tasker, idx) => (
-              <div key={idx} className="min-w-[164px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2">
-                <div className="flex flex-col items-center gap-2">
-                  <Avatar className="w-[68px] h-[68px] border border-border">
-                    <AvatarImage src={tasker.avatar} />
-                  </Avatar>
-                  <div className="text-[13px] font-semibold text-center">{tasker.name}</div>
-                  <div className="text-xs text-muted-foreground text-center">{tasker.role}</div>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <div>★ {tasker.rating} ({tasker.reviews})</div>
-                  <Badge className="text-[11px] px-1.5 py-0.5 bg-success text-success-foreground">✅ Verified</Badge>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">From</span>
-                  <strong>{tasker.rate}</strong>
-                </div>
-                <button className="mt-0.5 px-2.5 py-2 rounded-full border border-primary bg-primary text-primary-foreground text-[13px] font-medium text-center active:scale-[0.98] transition-transform">
-                  Invite to Task
-                </button>
+      <main className="max-w-lg mx-auto flex flex-col gap-3 py-3">
+        {/* Hero Banners */}
+        <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
+          {heroSlides.map((slide, idx) => (
+            <button
+              key={idx}
+              className={`min-w-[280px] flex-shrink-0 bg-gradient-to-br ${slide.gradient} border border-border rounded-2xl p-3 flex items-center justify-between gap-2.5 active:scale-[0.98] transition-transform`}
+            >
+              <div className="flex flex-col gap-1.5 text-left">
+                <div className="text-[13px] font-semibold text-foreground">{slide.emoji} {slide.title}</div>
+                <div className="text-xs text-muted-foreground">{slide.subtitle}</div>
               </div>
-            ))}
-          </div>
+              <div className="px-2 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold whitespace-nowrap">
+                Explore Now →
+              </div>
+            </button>
+          ))}
         </div>
 
-        {/* Active Tasks */}
-        <div className="border-t border-border px-3 py-3">
-          <h2 className="text-[15px] font-semibold mb-2">Your Active Tasks</h2>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {activeTasks.map((task, idx) => (
-              <div key={idx} className="min-w-[228px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2">
-                <div className="w-full h-[92px] rounded-md overflow-hidden border border-border">
-                  <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
-                </div>
-                <div className="text-[13px] font-semibold">{task.title}</div>
-                <div className="flex gap-1.5 flex-wrap">
-                  <Badge className={`text-[11px] px-1.5 py-0.5 ${idx === 0 ? 'bg-secondary text-secondary-foreground' : 'bg-warning text-warning-foreground'}`}>
-                    {task.status}
-                  </Badge>
-                  <Badge variant="outline" className="text-[11px] px-1.5 py-0.5">
-                    {idx === 0 ? 'Funded ✅' : 'Escrow: Release 💸'}
-                  </Badge>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground flex-1">{task.amount} • {task.due}</span>
-                  <Avatar className="w-[22px] h-[22px] border border-border">
-                    <AvatarImage src={task.workerAvatar} />
-                  </Avatar>
-                </div>
-                <div className="h-1 bg-input rounded-full overflow-hidden border border-border">
-                  <div className="h-full bg-primary" style={{ width: `${task.progress}%` }} />
-                </div>
-                <div className="flex items-center justify-between mt-1">
-                  <div className="text-xs font-semibold text-primary">View Task →</div>
-                  <Badge variant="outline" className="text-[11px] px-1.5 py-0.5">{task.jobId}</Badge>
+        {/* Trending Categories */}
+        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
+          <h2 className="text-[15px] font-semibold">Trending Categories 🔥</h2>
+          <span className="text-xs text-muted-foreground">Browse all</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2 px-3">
+          {categories.map((cat, idx) => (
+            <button
+              key={idx}
+              className={`h-[92px] border border-border rounded-lg bg-gradient-to-br ${cat.gradient} to-card p-2 flex flex-col justify-between active:scale-[0.98] transition-transform`}
+            >
+              <div className="text-xl">{cat.emoji}</div>
+              <div className="text-xs font-semibold text-left">{cat.label}</div>
+            </button>
+          ))}
+        </div>
+
+        {/* Featured Taskers */}
+        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
+          <h2 className="text-[15px] font-semibold">Featured Taskers ⭐</h2>
+          <span className="text-xs text-muted-foreground">See all</span>
+        </div>
+        <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
+          {featuredTaskers.map((tasker, idx) => (
+            <div key={idx} className="min-w-[220px] bg-card border border-border rounded-lg p-2.5 flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <Avatar className="w-12 h-12 border-2 border-secondary">
+                  <AvatarImage src={tasker.avatar} />
+                </Avatar>
+                <div className="flex flex-col gap-0.5">
+                  <div className="text-[13px] font-semibold">{tasker.name}</div>
+                  <div className="text-xs text-muted-foreground">{tasker.role}</div>
                 </div>
               </div>
-            ))}
-          </div>
+              <div className="text-xs">⭐ {tasker.rating} ({tasker.reviews})</div>
+              <div className="flex gap-1.5 flex-wrap">
+                <Badge className="text-[11px] px-1.5 py-0.5 bg-success text-success-foreground">✅ Verified</Badge>
+                <Badge className="text-[11px] px-1.5 py-0.5 bg-secondary text-secondary-foreground">Top Rated</Badge>
+              </div>
+              <button className="self-start px-2 py-1.5 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-semibold active:scale-95 transition-transform">
+                View Profile
+              </button>
+            </div>
+          ))}
         </div>
 
-        {/* Categories */}
-        <div className="px-3 pt-3 pb-2">
-          <h2 className="text-[15px] font-semibold mb-0">Browse Categories</h2>
+        {/* Offers & Promotions */}
+        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
+          <h2 className="text-[15px] font-semibold">Offers & Promotions 💸</h2>
+          <span className="text-xs text-muted-foreground">Limited</span>
         </div>
-        <div className="px-3 grid grid-cols-3 gap-2 pb-3">
-          {categories.map((cat, idx) => {
-            const Icon = cat.icon;
-            const gradients = ["from-secondary", "from-success", "from-accent", "from-warning", "from-primary", "from-success"];
+        <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
+          {offers.map((offer, idx) => (
+            <button
+              key={idx}
+              className={`min-w-[260px] bg-gradient-to-br ${offer.gradient} border border-border rounded-2xl p-3 flex items-center justify-between gap-2 active:scale-[0.98] transition-transform`}
+            >
+              <div className="flex flex-col gap-1 text-left">
+                <div className="text-[13px] font-semibold">{offer.emoji} {offer.title}</div>
+                <div className="text-xs text-secondary-foreground">{offer.subtitle}</div>
+              </div>
+              <div className="px-2 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold whitespace-nowrap">
+                Claim →
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* New Tasks Grid */}
+        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
+          <h2 className="text-[15px] font-semibold">New Tasks Near You 📍</h2>
+          <span className="text-xs text-muted-foreground">Updated just now</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 px-3">
+          {newTasks.map((task, idx) => (
+            <div key={idx} className="bg-card border border-border rounded-lg overflow-hidden">
+              <div className="w-full h-[92px] border-b border-border">
+                <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
+              </div>
+              <div className="p-2 flex flex-col gap-1.5">
+                <div className="text-[13px] font-semibold leading-tight">{task.title}</div>
+                <div className="text-[11px] text-muted-foreground">{task.distance} • {task.time}</div>
+                <div className="text-xs font-semibold">{task.price}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {task.chips.map((chip, chipIdx) => (
+                    <Badge
+                      key={chipIdx}
+                      variant="outline"
+                      className={`text-[10px] px-1.5 py-0.5 ${
+                        chip.includes("Verified") || chip.includes("Client") ? "bg-success text-success-foreground" :
+                        chip === "Urgent" ? "bg-warning text-warning-foreground" :
+                        ""
+                      }`}
+                    >
+                      {chip}
+                    </Badge>
+                  ))}
+                </div>
+                <button className="mt-1 px-2 py-2 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-medium text-center active:scale-95 transition-transform">
+                  Bid Now
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Popular Services */}
+        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
+          <h2 className="text-[15px] font-semibold">Popular Right Now 💥</h2>
+          <span className="text-xs text-muted-foreground">More</span>
+        </div>
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide px-3 pb-1">
+          {popularServices.map((service, idx) => {
+            const Icon = service.icon;
             return (
               <button
                 key={idx}
-                className={`border border-border rounded-lg bg-gradient-to-br ${gradients[idx]} to-card p-2.5 flex flex-col items-center gap-1.5 active:scale-[0.98] transition-transform`}
+                className="min-w-[140px] bg-card border border-border rounded-lg p-2 flex flex-col gap-1.5 active:scale-95 transition-transform"
               >
-                <Icon className="w-5 h-5 text-foreground" />
-                <div className="text-xs font-semibold text-center">{cat.label}</div>
+                <div className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <Icon className="w-[18px] h-[18px]" />
+                  <span>{service.label}</span>
+                </div>
+                <div className="text-[11px] text-muted-foreground text-left">{service.category}</div>
               </button>
             );
           })}
         </div>
 
-        {/* Promos */}
-        <div className="border-t border-border px-3 py-3 flex flex-col gap-2">
-          {promos.map((promo, idx) => {
-            const Icon = promo.icon;
-            return (
-              <button
-                key={idx}
-                className="border border-border rounded-lg bg-gradient-to-br from-secondary to-muted text-secondary-foreground p-2.5 flex items-center gap-2 active:scale-[0.98] transition-transform"
-              >
-                <Icon className="w-[18px] h-[18px] flex-shrink-0" />
-                <div className="text-[13px] font-semibold flex-1 text-left">{promo.text}</div>
-                <ChevronRight className="w-[18px] h-[18px] flex-shrink-0" />
-              </button>
-            );
-          })}
+        {/* Location Awareness */}
+        <div className="mx-3 bg-gradient-to-br from-secondary to-muted border border-border rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div className="text-[13px] font-semibold flex-1">
+            📍 You're browsing from Johannesburg. See what's trending nearby?
+          </div>
+          <div className="flex gap-2 flex-shrink-0">
+            <button className="px-2.5 py-2 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-semibold whitespace-nowrap active:scale-95 transition-transform">
+              View Local
+            </button>
+            <button className="px-2.5 py-2 rounded-lg border border-border bg-card text-xs font-semibold whitespace-nowrap active:scale-95 transition-transform">
+              Change
+            </button>
+          </div>
         </div>
 
-        <div className="h-20"></div>
+        {/* Skills Tag Cloud */}
+        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
+          <h2 className="text-[15px] font-semibold">Explore by Skills</h2>
+          <span className="text-xs text-muted-foreground">Tap to filter</span>
+        </div>
+        <div className="flex flex-wrap gap-2 px-3 pb-2">
+          {skills.map((skill, idx) => (
+            <button
+              key={idx}
+              className="px-2.5 py-2 rounded-lg border border-border bg-card text-xs font-medium active:scale-95 transition-transform hover:bg-muted/50"
+            >
+              {skill}
+            </button>
+          ))}
+        </div>
       </main>
 
-      {/* Floating Action Button */}
-      <button className="fixed right-4 bottom-24 rounded-full border border-border bg-gradient-to-br from-secondary to-success text-primary-foreground px-3 py-2.5 flex items-center gap-2 shadow-lg active:scale-95 transition-transform z-40">
-        <Plus className="w-5 h-5" />
-        <span className="text-[13px] font-semibold">Quick Post</span>
+      {/* FAB */}
+      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-success border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
+        <Plus className="w-5 h-5 text-foreground" />
       </button>
 
       <BottomNav />
