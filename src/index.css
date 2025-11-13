@@ -8,70 +8,72 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 142 100% 98%;
-    --foreground: 214 58% 5%;
+    /* Clean, professional backgrounds */
+    --background: 0 0% 99%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 214 58% 5%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 214 58% 8%;
+    --popover-foreground: 222 47% 11%;
 
-    /* Teal/turquoise primary */
-    --primary: 168 76% 42%;
+    /* Vibrant indigo primary - trust & action */
+    --primary: 243 75% 59%;
     --primary-foreground: 0 0% 100%;
 
-    /* Mint secondary */
-    --secondary: 153 100% 95%;
-    --secondary-foreground: 168 85% 12%;
+    /* Soft lavender secondary */
+    --secondary: 250 100% 97%;
+    --secondary-foreground: 243 47% 25%;
 
-    /* Muted backgrounds */
-    --muted: 150 100% 99%;
-    --muted-foreground: 155 15% 45%;
+    /* Neutral muted tones */
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    /* Teal accent */
-    --accent: 168 65% 74%;
-    --accent-foreground: 168 85% 17%;
+    /* Coral accent - energetic CTAs */
+    --accent: 15 86% 95%;
+    --accent-foreground: 15 86% 45%;
 
-    /* Success green */
-    --success: 150 100% 40%;
-    --success-foreground: 150 100% 5%;
+    /* Fresh green success */
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
 
-    /* Warning orange */
-    --warning: 36 100% 56%;
-    --warning-foreground: 36 100% 8%;
+    /* Amber warning */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
 
-    /* Destructive red */
-    --destructive: 348 83% 47%;
+    /* Bold red destructive */
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 155 35% 85%;
+    --border: 220 13% 91%;
     --input: 0 0% 100%;
-    --ring: 168 76% 42%;
+    --ring: 243 75% 59%;
 
-    --radius: 1.25rem;
+    --radius: 1rem;
     
-    /* Gradients - Shein/commerce style */
-    --gradient-primary: linear-gradient(135deg, hsl(199, 89%, 55%), hsl(175, 80%, 45%));
-    --gradient-secondary: linear-gradient(135deg, hsl(265, 65%, 70%), hsl(175, 60%, 50%));
-    --gradient-tertiary: linear-gradient(135deg, hsl(175, 60%, 50%), hsl(265, 65%, 70%));
-    --gradient-quaternary: linear-gradient(135deg, hsl(199, 89%, 55%), hsl(265, 65%, 70%));
+    /* Modern gradients - professional & vibrant */
+    --gradient-primary: linear-gradient(135deg, hsl(243 75% 59%), hsl(262 83% 58%));
+    --gradient-secondary: linear-gradient(135deg, hsl(262 83% 58%), hsl(15 86% 65%));
+    --gradient-tertiary: linear-gradient(135deg, hsl(142 71% 45%), hsl(179 84% 40%));
+    --gradient-quaternary: linear-gradient(135deg, hsl(243 75% 59%), hsl(179 84% 40%));
     
-    /* Shadows - soft and minimal */
-    --shadow-card: 0 1px 3px hsl(212 20% 70% / 0.08);
-    --shadow-elevated: 0 4px 16px hsl(212 20% 60% / 0.12);
+    /* Elegant shadows */
+    --shadow-card: 0 1px 3px hsl(220 13% 10% / 0.05), 0 1px 2px hsl(220 13% 10% / 0.05);
+    --shadow-elevated: 0 10px 15px -3px hsl(220 13% 10% / 0.1), 0 4px 6px -2px hsl(220 13% 10% / 0.05);
     
     /* Transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-    --sidebar-background: 155 100% 97%;
-    --sidebar-foreground: 168 85% 18%;
-    --sidebar-primary: 153 65% 90%;
-    --sidebar-primary-foreground: 168 76% 38%;
-    --sidebar-accent: 155 60% 93%;
-    --sidebar-accent-foreground: 168 85% 18%;
-    --sidebar-border: 155 35% 85%;
-    --sidebar-ring: 168 76% 42%;
+    /* Sidebar with subtle tint */
+    --sidebar-background: 240 10% 98%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 243 100% 96%;
+    --sidebar-primary-foreground: 243 75% 59%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 243 75% 59%;
   }
 
   /* Light mode only - no dark mode */
@@ -130,9 +132,9 @@ All colors MUST be HSL.
   .shimmer {
     background: linear-gradient(
       90deg,
-      hsl(220 15% 96%) 0%,
-      hsl(220 15% 98%) 50%,
-      hsl(220 15% 96%) 100%
+      hsl(220 14% 96%) 0%,
+      hsl(220 14% 98%) 50%,
+      hsl(220 14% 96%) 100%
     );
     background-size: 1000px 100%;
     animation: shimmer 2s infinite linear;
@@ -140,8 +142,8 @@ All colors MUST be HSL.
   
   /* Frosted glass effect */
   .frosted-glass {
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 }
