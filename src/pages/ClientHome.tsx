@@ -1,4 +1,5 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Wrench, Car, Sparkles, Package, Laptop, Leaf, Shield, IdCard, ChevronRight, Home, MessageSquare, User, Plus } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Wrench, Car, Sparkles, Package, Laptop, Leaf, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
+import { BottomNav } from "@/components/BottomNav";
 
 const ClientHome = () => {
   const recommendedTaskers = [
@@ -210,26 +211,7 @@ const ClientHome = () => {
         </div>
       </div>
 
-      {/* Bottom Nav with active indicator */}
-      <div className="fixed bottom-0 left-0 right-0 w-full sm:max-w-[375px] sm:mx-auto h-20 border-t border-border bg-sidebar/95 backdrop-blur-sm flex items-center justify-around z-50 relative">
-        {[
-          { icon: Home, label: "Home", active: true, offset: "left-[32px]" },
-          { icon: Search, label: "Explore", active: false },
-          { icon: Briefcase, label: "My Tasks", active: false },
-          { icon: MessageSquare, label: "Messages", active: false },
-          { icon: User, label: "Profile", active: false }
-        ].map((item) => (
-          <button
-            key={item.label}
-            className={`flex flex-col items-center gap-1 min-w-[56px] min-h-[48px] justify-center active:scale-95 transition-transform ${item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground"}`}
-          >
-            <item.icon className="w-[22px] h-[22px]" />
-            <div className="text-[11px] font-medium">{item.label}</div>
-          </button>
-        ))}
-        {/* Active indicator */}
-        <div className="absolute bottom-2 left-[32px] w-14 h-0.5 rounded-full bg-gradient-to-r from-secondary to-success" />
-      </div>
+      <BottomNav />
 
       {/* Floating Action Button with gradient */}
       <button className="fixed right-4 bottom-[96px] rounded-full bg-gradient-to-br from-secondary to-success border border-border px-3 py-2.5 flex items-center gap-2 shadow-lg hover:shadow-xl active:scale-95 transition-all z-30">
