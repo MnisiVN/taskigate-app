@@ -53,7 +53,7 @@ const allTasks = [
 export default function Explore() {
   return (
     <div className="min-h-screen pb-24">
-      <TopNav userName="User" />
+      <TopNav userName="User" leftIcon={MapPin} rightIcon={SlidersHorizontal} />
 
       <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
         {/* Header */}
@@ -64,26 +64,6 @@ export default function Explore() {
           <p className="text-xs text-muted-foreground">
             Browse available tasks near you
           </p>
-        </div>
-
-        {/* Filters */}
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full text-xs h-8"
-          >
-            <MapPin className="w-3 h-3 mr-1.5" />
-            Location
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full text-xs h-8"
-          >
-            <SlidersHorizontal className="w-3 h-3 mr-1.5" />
-            Filters
-          </Button>
         </div>
 
         {/* Category Pills */}
