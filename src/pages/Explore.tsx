@@ -117,8 +117,10 @@ export default function Explore() {
         </div>
 
         {/* Quick Actions */}
-        <div className="px-3 py-2">
+        <div className="px-3 pt-0 pb-3">
           <h2 className="text-[15px] font-semibold mb-2.5">Quick Actions</h2>
+        </div>
+        <div className="px-3 pb-3">
           <div className="grid grid-cols-2 gap-2">
             {quickActions.map((action, idx) => {
               const Icon = action.icon;
@@ -202,10 +204,10 @@ export default function Explore() {
         </div>
 
         {/* Categories */}
-        <div className="px-3 py-2">
-          <h2 className="text-[15px] font-semibold mb-2">Browse Categories</h2>
+        <div className="px-3 pt-3 pb-2">
+          <h2 className="text-[15px] font-semibold mb-0">Browse Categories</h2>
         </div>
-        <div className="px-3 grid grid-cols-3 gap-2 pb-3 border-t border-border pt-3">
+        <div className="px-3 grid grid-cols-3 gap-2 pb-3">
           {categories.map((cat, idx) => {
             const Icon = cat.icon;
             const gradients = ["from-secondary", "from-success", "from-accent", "from-warning", "from-primary", "from-success"];
