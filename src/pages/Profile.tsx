@@ -47,7 +47,7 @@ export default function Profile() {
   const [skillsExpanded, setSkillsExpanded] = useState(false);
 
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-20">
       <TopNav userName="Thabo" />
 
       <main className="max-w-lg mx-auto px-4 py-6">
