@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { CheckCircle, MapPin } from "lucide-react";
 import { LucideIcon } from "lucide-react";
-import tradesafeLogo from "@/assets/tradesafe-logo.png";
+import tradesafeLogo from "@/assets/tradesafe-logo.svg";
 
 interface Banner {
   id: string;
@@ -37,7 +37,7 @@ const banners: Banner[] = [
   },
   {
     id: "4",
-    title: "Secure Payments",
+    title: "TradeSafe Escrow 🔒",
     subtitle: "We've got your back — your payment is safe.",
     gradient: "gradient-quaternary",
     image: tradesafeLogo,
