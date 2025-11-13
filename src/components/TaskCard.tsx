@@ -1,6 +1,5 @@
-import { Star, MapPin, Clock, DollarSign } from "lucide-react";
+import { Star, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface TaskCardProps {
@@ -12,8 +11,8 @@ interface TaskCardProps {
   urgency?: "urgent" | "normal";
   clientRating?: number;
   className?: string;
-  onAction?: () => void;
-  actionLabel?: string;
+  image?: string;
+  status?: string;
 }
 
 export const TaskCard = ({
@@ -25,66 +24,78 @@ export const TaskCard = ({
   urgency = "normal",
   clientRating = 4.5,
   className,
-  onAction,
-  actionLabel = "View Task",
+  image,
+  status = "Open",
 }: TaskCardProps) => {
   return (
     <div
       className={cn(
-        "bg-card rounded-3xl shadow-card border border-border/50 overflow-hidden transition-smooth hover:shadow-elevated hover:scale-[1.02]",
+        "bg-card rounded-xl shadow-card border border-border overflow-hidden transition-smooth hover:shadow-elevated active:scale-[0.98] cursor-pointer",
         className
       )}
     >
-      <div className="p-4 space-y-3">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1">
-            <h3 className="font-semibold text-base text-foreground line-clamp-1">
+      <div className="flex gap-3 p-2.5">
+        {/* Image */}
+        <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+          {image ? (
+            <img 
+              src={image} 
+              alt={title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-primary opacity-20" />
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 min-w-0 space-y-1.5">
+          {/* Title & Urgency */}
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold text-sm text-foreground line-clamp-1">
               {title}
             </h3>
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-              {description}
-            </p>
+            {urgency === "urgent" && (
+              <Badge variant="destructive" className="shrink-0 rounded-full text-[9px] px-1.5 py-0">
+                Urgent
+              </Badge>
+            )}
           </div>
-          {urgency === "urgent" && (
-            <Badge variant="destructive" className="shrink-0 rounded-full">
-              Urgent
+
+          {/* Description */}
+          <p className="text-[10px] text-muted-foreground line-clamp-1">
+            {description}
+          </p>
+
+          {/* Category & Status */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Badge variant="secondary" className="rounded-full text-[9px] px-2 py-0">
+              {category}
             </Badge>
-          )}
-        </div>
-
-        {/* Category & Rating */}
-        <div className="flex items-center gap-3 text-sm">
-          <Badge variant="secondary" className="rounded-full">
-            {category}
-          </Badge>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-            <span className="font-medium">{clientRating}</span>
+            <Badge variant="outline" className="rounded-full text-[9px] px-2 py-0">
+              {status}
+            </Badge>
           </div>
-        </div>
 
-        {/* Details */}
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          {distance && (
-            <div className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>{distance}</span>
+          {/* Footer - Rating, Distance & Budget */}
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <div className="flex items-center gap-0.5">
+                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                <span className="font-medium">{clientRating}</span>
+              </div>
+              {distance && (
+                <div className="flex items-center gap-0.5">
+                  <MapPin className="w-3 h-3" />
+                  <span>{distance}</span>
+                </div>
+              )}
             </div>
-          )}
-          <div className="flex items-center gap-1 text-primary font-semibold">
-            <DollarSign className="w-3.5 h-3.5" />
-            <span>{budget}</span>
+            <span className="text-[11px] font-bold text-primary flex-shrink-0">
+              {budget}
+            </span>
           </div>
         </div>
-
-        {/* Action Button */}
-        <Button
-          onClick={onAction}
-          className="w-full rounded-full gradient-primary text-white font-semibold shadow-md hover:shadow-lg"
-        >
-          {actionLabel}
-        </Button>
       </div>
     </div>
   );

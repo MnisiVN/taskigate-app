@@ -14,6 +14,8 @@ const allTasks = [
     category: "Plumbing",
     urgency: "urgent" as const,
     clientRating: 4.8,
+    image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=300&h=300&fit=crop",
+    status: "Open",
   },
   {
     title: "Paint bedroom walls",
@@ -22,6 +24,8 @@ const allTasks = [
     distance: "3.2 km",
     category: "Painting",
     clientRating: 4.6,
+    image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=300&h=300&fit=crop",
+    status: "Open",
   },
   {
     title: "Air conditioner service",
@@ -30,6 +34,8 @@ const allTasks = [
     distance: "5.5 km",
     category: "HVAC",
     clientRating: 4.9,
+    image: "https://images.unsplash.com/photo-1604351324948-915a787e0c8e?w=300&h=300&fit=crop",
+    status: "In Progress",
   },
   {
     title: "Move furniture",
@@ -39,6 +45,8 @@ const allTasks = [
     category: "Moving",
     urgency: "urgent" as const,
     clientRating: 4.7,
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&h=300&fit=crop",
+    status: "Open",
   },
   {
     title: "TV wall mounting",
@@ -47,6 +55,8 @@ const allTasks = [
     distance: "4.3 km",
     category: "Handyman",
     clientRating: 4.8,
+    image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=300&h=300&fit=crop",
+    status: "Open",
   },
 ];
 
@@ -118,7 +128,6 @@ export default function Explore() {
             <TaskCard
               key={`${task.title}-${index}`}
               {...task}
-              actionLabel="View Details"
               className="animate-fade-in"
             />
           ))}
