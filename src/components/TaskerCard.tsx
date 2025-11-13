@@ -37,7 +37,7 @@ export const TaskerCard = ({
       <div className="flex flex-col items-center text-center gap-2">
         {/* Avatar Section */}
         <div className="relative">
-          <Avatar className="w-14 h-14">
+          <Avatar className="w-14 h-14 border-2 border-border">
             <AvatarImage src={avatar} alt={name} className="object-cover" />
             <AvatarFallback className="bg-muted text-foreground text-lg font-semibold">
               {name.charAt(0)}
