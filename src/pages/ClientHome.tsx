@@ -124,7 +124,7 @@ export default function ClientHome() {
         </section>
 
         {/* Recommended Taskers */}
-        <section className="space-y-2">
+        <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-foreground m-0">
               Recommended Taskers
@@ -145,7 +145,7 @@ export default function ClientHome() {
         </section>
 
         {/* Active Tasks */}
-        <section className="space-y-2">
+        <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-foreground m-0">
               Your Active Tasks
@@ -216,7 +216,7 @@ export default function ClientHome() {
         </section>
 
         {/* Categories */}
-        <section className="space-y-2">
+        <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-foreground m-0">Suggested Categories</h2>
             <button className="text-primary text-xs font-semibold flex items-center gap-1 hover:text-primary/80 transition-colors">
@@ -249,7 +249,7 @@ export default function ClientHome() {
         </section>
 
         {/* Promotional Banners */}
-        <section className="space-y-2">
+        <section className="space-y-3">
           <div className="bg-card rounded-2xl p-3 border-2 border-border flex items-center justify-between hover:border-primary/30 transition-colors">
             <h3 className="font-semibold text-xs text-foreground">
               TradeSafe Escrow — Secure. Simple.
