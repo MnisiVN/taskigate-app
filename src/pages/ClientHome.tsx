@@ -109,9 +109,9 @@ export default function ClientHome() {
             </button>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory -mx-4 px-4">
             {recommendedTaskers.map((tasker) => (
-              <div key={tasker.name} className="snap-start shrink-0 w-[85%]">
+              <div key={tasker.name} className="snap-start shrink-0 w-[42%]">
                 <TaskerCard {...tasker} />
               </div>
             ))}
