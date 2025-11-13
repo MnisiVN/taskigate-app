@@ -24,46 +24,46 @@ export const TaskerCard = ({
   verified = false,
 }: TaskerCardProps) => {
   return (
-    <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-4 transition-all duration-200 hover:shadow-md active:scale-[0.98] w-full">
-      <div className="flex flex-col items-center text-center gap-3">
+    <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-3 transition-all duration-200 hover:shadow-md active:scale-[0.98] w-full">
+      <div className="flex flex-col items-center text-center gap-2">
         {/* Avatar Section */}
         <div className="relative">
-          <Avatar className="w-20 h-20">
+          <Avatar className="w-14 h-14">
             <AvatarImage src={avatar} alt={name} className="object-cover" />
-            <AvatarFallback className="bg-muted text-foreground text-xl font-semibold">
+            <AvatarFallback className="bg-muted text-foreground text-lg font-semibold">
               {name.charAt(0)}
             </AvatarFallback>
           </Avatar>
           {verified && (
-            <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5 shadow-sm">
-              <CheckCircle2 className="w-5 h-5 text-primary fill-primary/20" />
+            <div className="absolute -bottom-0.5 -right-0.5 bg-background rounded-full p-0.5 shadow-sm">
+              <CheckCircle2 className="w-4 h-4 text-primary fill-primary/20" />
             </div>
           )}
         </div>
 
         {/* Name and Skills */}
         <div className="w-full">
-          <h3 className="font-semibold text-sm text-foreground mb-1">
+          <h3 className="font-semibold text-sm text-foreground mb-0.5">
             {name}
           </h3>
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-            {skills.join(" • ")}
+          <p className="text-xs text-muted-foreground line-clamp-1">
+            {skills.slice(0, 2).join(" • ")}
           </p>
         </div>
 
         {/* Stats Section */}
-        <div className="w-full pt-3 border-t border-border/50 space-y-2">
+        <div className="w-full pt-2 border-t border-border/50 space-y-1.5">
           {/* Rating and Distance */}
-          <div className="flex items-center justify-center gap-3 text-xs">
+          <div className="flex items-center justify-center gap-2 text-xs">
             <div className="flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
               <span className="font-semibold text-foreground">{rating}</span>
               <span className="text-muted-foreground">({reviewCount})</span>
             </div>
             {distance && (
               <>
                 <span className="text-muted-foreground">•</span>
-                <div className="flex items-center gap-1 text-muted-foreground">
+                <div className="flex items-center gap-0.5 text-muted-foreground">
                   <MapPin className="w-3 h-3" />
                   <span>{distance}</span>
                 </div>
@@ -73,8 +73,8 @@ export const TaskerCard = ({
 
           {/* Rate */}
           <div>
-            <div className="text-lg font-bold text-foreground">{rate}</div>
-            <div className="text-xs text-muted-foreground">per hour</div>
+            <div className="text-base font-bold text-foreground">{rate}</div>
+            <div className="text-[10px] text-muted-foreground">per hour</div>
           </div>
         </div>
       </div>
