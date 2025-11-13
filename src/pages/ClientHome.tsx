@@ -77,7 +77,7 @@ const ClientHome = () => {
             {heroSlides.map((slide, idx) => (
               <button
                 key={idx}
-                className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-3 flex items-center gap-2.5 active:scale-[0.98] transition-transform"
+                className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-3.5 flex items-center gap-2.5 active:scale-[0.98] transition-transform min-h-[72px]"
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
                   <slide.icon className="w-5 h-5 text-secondary-foreground" />
