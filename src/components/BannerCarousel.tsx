@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { CheckCircle, MapPin } from "lucide-react";
 import { LucideIcon } from "lucide-react";
-import tradesafeLogo from "@/assets/tradesafe-logo.svg";
+import tradesafeLogo from "@/assets/tradesafe-logo.png";
 
 interface Banner {
   id: string;
