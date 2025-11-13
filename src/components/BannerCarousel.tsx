@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import { CheckCircle, MapPin } from "lucide-react";
+import { LucideIcon } from "lucide-react";
 
 interface Banner {
   id: string;
@@ -6,6 +8,7 @@ interface Banner {
   subtitle?: string;
   gradient: string;
   emoji?: string;
+  icons?: LucideIcon[];
 }
 
 const banners: Banner[] = [
@@ -21,7 +24,7 @@ const banners: Banner[] = [
     title: "Verified Taskers Near You",
     subtitle: "Johannesburg • Pretoria • Durban • Cape Town",
     gradient: "gradient-secondary",
-    emoji: "📍",
+    icons: [CheckCircle, MapPin],
   },
   {
     id: "3",
@@ -64,6 +67,17 @@ export const BannerCarousel = () => {
             {banner.emoji && (
               <div className="absolute right-4 top-1/2 -translate-y-1/2 text-5xl opacity-20 group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 animate-pulse">
                 {banner.emoji}
+              </div>
+            )}
+            {banner.icons && (
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-2 opacity-20 group-hover:scale-110 transition-all duration-300">
+                {banner.icons.map((Icon, idx) => (
+                  <Icon 
+                    key={idx} 
+                    className="w-10 h-10 animate-pulse" 
+                    style={{ animationDelay: `${idx * 200}ms` }}
+                  />
+                ))}
               </div>
             )}
           </div>
