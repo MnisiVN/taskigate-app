@@ -1,6 +1,7 @@
-import { Star, MapPin } from "lucide-react";
+import { Star, MapPin, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { formatDistanceToNow } from "date-fns";
 
 interface TaskCardProps {
   title: string;
@@ -13,6 +14,7 @@ interface TaskCardProps {
   className?: string;
   image?: string;
   status?: string;
+  postedAt?: Date;
 }
 
 export const TaskCard = ({
@@ -26,6 +28,7 @@ export const TaskCard = ({
   className,
   image,
   status = "Open",
+  postedAt,
 }: TaskCardProps) => {
   return (
     <div
@@ -67,7 +70,7 @@ export const TaskCard = ({
             {description}
           </p>
 
-          {/* Category & Status */}
+          {/* Category, Status & Posted Time */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <Badge variant="secondary" className="rounded-full text-[9px] px-2 py-0">
               {category}
@@ -75,6 +78,12 @@ export const TaskCard = ({
             <Badge variant="outline" className="rounded-full text-[9px] px-2 py-0">
               {status}
             </Badge>
+            {postedAt && (
+              <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+                <Clock className="w-3 h-3" />
+                <span>{formatDistanceToNow(postedAt, { addSuffix: true })}</span>
+              </div>
+            )}
           </div>
 
           {/* Footer - Rating, Distance & Budget */}
