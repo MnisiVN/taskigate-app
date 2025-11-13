@@ -48,45 +48,7 @@
   </head>
 
   <body>
-    <div id="root">
-      <!-- Initial splash screen for instant display -->
-      <div id="initial-splash" style="
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, hsl(195, 76%, 65%), hsl(284, 67%, 68%));
-        z-index: 9999;
-      ">
-        <div style="
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 1.5rem;
-        ">
-          <img 
-            src="/pwa-512x512.png" 
-            alt="Taskigate" 
-            style="
-              width: 128px;
-              height: 128px;
-              filter: drop-shadow(0 20px 25px rgba(0, 0, 0, 0.2));
-            "
-          />
-          <h1 style="
-            font-size: 2.25rem;
-            font-weight: 700;
-            color: white;
-            margin: 0;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-          ">
-            Taskigate
-          </h1>
-        </div>
-      </div>
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
