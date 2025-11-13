@@ -117,8 +117,8 @@ export default function Explore() {
         </div>
 
         {/* Quick Actions */}
-        <div className="px-3 pt-0 pb-3">
-          <h2 className="text-[15px] font-semibold mb-2.5">Quick Actions</h2>
+        <div className="border-t-0 pt-0 px-3 pb-0 flex flex-col gap-2.5">
+          <h2 className="text-[15px] font-semibold">Quick Actions</h2>
         </div>
         <div className="px-3 pb-3">
           <div className="grid grid-cols-2 gap-2">
