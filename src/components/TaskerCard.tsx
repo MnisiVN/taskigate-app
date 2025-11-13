@@ -23,38 +23,37 @@ export const TaskerCard = ({
   verified = false,
 }: TaskerCardProps) => {
   return (
-    <div className="bg-card rounded-2xl shadow-card border border-border p-3 transition-smooth hover:shadow-elevated active:scale-[0.98]">
-      <div className="flex gap-3">
-        <Avatar className="w-14 h-14 rounded-xl flex-shrink-0">
-          <AvatarImage src={avatar} alt={name} />
-          <AvatarFallback className="bg-gradient-primary text-white rounded-xl text-sm">
-            {name.charAt(0)}
-          </AvatarFallback>
-        </Avatar>
+    <div className="bg-card rounded-xl shadow-card border border-border p-2.5 transition-smooth hover:shadow-elevated active:scale-[0.98] w-full">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-start gap-2">
+          <Avatar className="w-10 h-10 rounded-lg flex-shrink-0">
+            <AvatarImage src={avatar} alt={name} />
+            <AvatarFallback className="bg-gradient-primary text-white rounded-lg text-xs">
+              {name.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
 
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h3 className="font-semibold text-sm text-foreground truncate">{name}</h3>
-            {verified && (
-              <Badge variant="success" className="rounded-full text-[10px] px-1.5 py-0.5 flex-shrink-0">
-                Verified
-              </Badge>
-            )}
-          </div>
-
-          <p className="text-xs text-muted-foreground line-clamp-1">
-            {skills.join(" • ")}
-          </p>
-
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-muted-foreground">
-                <span className="font-medium text-foreground">{rating}★</span>
-                <span> ({reviewCount})</span>
-              </span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1 flex-wrap">
+              <h3 className="font-semibold text-xs text-foreground truncate">{name}</h3>
+              {verified && (
+                <Badge variant="success" className="rounded-full text-[8px] px-1 py-0 leading-none">
+                  ✓
+                </Badge>
+              )}
             </div>
-            <span className="text-sm font-bold text-primary">{rate}</span>
+            <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">
+              {skills[0]}
+            </p>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="text-[10px] text-muted-foreground">
+            <span className="font-medium text-foreground">{rating}★</span>
+            <span className="text-[9px]"> ({reviewCount})</span>
+          </div>
+          <span className="text-xs font-bold text-primary">{rate}</span>
         </div>
       </div>
     </div>
