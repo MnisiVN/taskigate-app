@@ -52,7 +52,7 @@ export const TaskerCard = ({
         </div>
 
         {/* Stats Section */}
-        <div className="w-full pt-2 border-t border-border/50 space-y-1.5">
+        <div className="w-full space-y-1.5">
           {/* Rating and Distance */}
           <div className="flex items-center justify-center gap-2 text-xs">
             <div className="flex items-center gap-1">
