@@ -33,31 +33,31 @@ export default function Profile() {
     <div className="min-h-screen pb-24">
       <TopNav userName="Thabo" />
 
-      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
+      <main className="max-w-lg mx-auto px-4 py-6">
         {/* Profile Header */}
-        <div className="bg-gradient-primary rounded-2xl p-4 text-white animate-fade-in">
-          <div className="flex items-start gap-3">
-            <Avatar className="w-16 h-16 border-4 border-white/30 rounded-xl">
+        <div className="bg-gradient-primary rounded-3xl p-6 mb-6 text-white">
+          <div className="flex items-start gap-4">
+            <Avatar className="w-20 h-20 border-4 border-white/30">
               <AvatarImage src="" alt="Thabo Mokoena" />
-              <AvatarFallback className="bg-white/20 text-white text-xl font-bold rounded-xl">
+              <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
                 T
               </AvatarFallback>
             </Avatar>
 
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-0.5">
-                <h2 className="text-lg font-bold">Thabo Mokoena</h2>
-                <CheckCircle className="w-4 h-4" />
+              <div className="flex items-center gap-2 mb-1">
+                <h2 className="text-2xl font-bold">Thabo Mokoena</h2>
+                <CheckCircle className="w-5 h-5" />
               </div>
-              <p className="text-white/90 text-xs mb-2">
+              <p className="text-white/90 text-sm mb-3">
                 Handyman • Plumbing Expert
               </p>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <Badge className="bg-white/20 text-white border-0 rounded-full text-[9px] px-2 py-0.5">
+              <div className="flex items-center gap-2">
+                <Badge className="bg-white/20 text-white border-0 rounded-full">
                   <Award className="w-3 h-3 mr-1" />
                   Warthog Tier
                 </Badge>
-                <Badge className="bg-white/20 text-white border-0 rounded-full text-[9px] px-2 py-0.5">
+                <Badge className="bg-white/20 text-white border-0 rounded-full">
                   KYC Verified
                 </Badge>
               </div>
@@ -66,27 +66,26 @@ export default function Profile() {
 
           <Button
             variant="secondary"
-            size="sm"
-            className="w-full mt-3 rounded-full bg-white/20 text-white border-0 hover:bg-white/30 text-xs h-8"
+            className="w-full mt-4 rounded-full bg-white/20 text-white border-0 hover:bg-white/30"
           >
             Edit Profile
           </Button>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-3 mb-6">
           {profileStats.map((stat) => {
             const Icon = stat.icon;
             return (
               <div
                 key={stat.label}
-                className="bg-card rounded-xl shadow-card border border-border p-3 text-center"
+                className="bg-card rounded-2xl shadow-card border border-border/50 p-4 text-center"
               >
-                <Icon className="w-4 h-4 text-primary mx-auto mb-1.5" />
-                <div className="text-lg font-bold text-foreground">
+                <Icon className="w-5 h-5 text-primary mx-auto mb-2" />
+                <div className="text-xl font-bold text-foreground">
                   {stat.value}
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">
+                <div className="text-xs text-muted-foreground mt-1">
                   {stat.label}
                 </div>
               </div>
@@ -95,41 +94,41 @@ export default function Profile() {
         </div>
 
         {/* Reviews Section */}
-        <div className="bg-card rounded-xl shadow-card border border-border p-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-foreground">Reviews</h3>
-            <Button variant="link" className="text-primary p-0 h-auto text-xs">
+        <div className="bg-card rounded-2xl shadow-card border border-border/50 p-4 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-foreground">Reviews</h3>
+            <Button variant="link" className="text-primary p-0 h-auto">
               View All
             </Button>
           </div>
 
-          <div className="flex items-center gap-2 mb-2">
-            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-            <span className="text-xl font-bold text-foreground">4.8</span>
-            <span className="text-xs text-muted-foreground">(89 reviews)</span>
+          <div className="flex items-center gap-2 mb-3">
+            <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
+            <span className="text-2xl font-bold text-foreground">4.8</span>
+            <span className="text-muted-foreground">(89 reviews)</span>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-6">5★</span>
-              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+              <span className="text-sm text-muted-foreground w-8">5★</span>
+              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                 <div className="h-full bg-amber-400 w-[85%]"></div>
               </div>
-              <span className="text-[10px] text-muted-foreground w-6">76</span>
+              <span className="text-sm text-muted-foreground w-8">76</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-6">4★</span>
-              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+              <span className="text-sm text-muted-foreground w-8">4★</span>
+              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                 <div className="h-full bg-amber-400 w-[10%]"></div>
               </div>
-              <span className="text-[10px] text-muted-foreground w-6">9</span>
+              <span className="text-sm text-muted-foreground w-8">9</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-6">3★</span>
-              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+              <span className="text-sm text-muted-foreground w-8">3★</span>
+              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                 <div className="h-full bg-amber-400 w-[3%]"></div>
               </div>
-              <span className="text-[10px] text-muted-foreground w-6">3</span>
+              <span className="text-sm text-muted-foreground w-8">3</span>
             </div>
           </div>
         </div>
@@ -141,21 +140,21 @@ export default function Profile() {
             return (
               <button
                 key={item.label}
-                className={`w-full bg-card rounded-xl shadow-card border border-border p-3 flex items-center justify-between transition-smooth hover:shadow-elevated active:scale-[0.98] ${
+                className={`w-full bg-card rounded-2xl shadow-card border border-border/50 p-4 flex items-center justify-between transition-smooth hover:shadow-elevated ${
                   item.danger ? "text-destructive" : ""
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
+                <div className="flex items-center gap-3">
+                  <Icon className="w-5 h-5" />
+                  <span className="font-medium">{item.label}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {item.badge && (
-                    <Badge variant="secondary" className="rounded-full text-[9px] px-2 py-0">
+                    <Badge variant="secondary" className="rounded-full">
                       {item.badge}
                     </Badge>
                   )}
-                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </div>
               </button>
             );
