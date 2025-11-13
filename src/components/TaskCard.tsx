@@ -39,7 +39,7 @@ export const TaskCard = ({
     >
       <div className="flex gap-3 p-2.5">
         {/* Image - Left Side Full Height */}
-        <div className="w-24 -my-2.5 -ml-2.5 rounded-r-lg overflow-hidden bg-muted flex-shrink-0">
+        <div className="w-28 -my-2.5 -ml-2.5 overflow-hidden bg-muted flex-shrink-0">
           {image ? (
             <img 
               src={image} 
