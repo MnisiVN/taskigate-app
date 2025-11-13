@@ -2,10 +2,10 @@ import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Awar
 
 const TaskerHome = () => {
   const stats = [
-    { label: "Today's Earnings", value: "R850", icon: DollarSign, color: "text-success", bgColor: "bg-success/5" },
+    { label: "Today's Earnings", value: "R850", icon: DollarSign, color: "text-primary", bgColor: "bg-primary/5" },
     { label: "Active Jobs", value: "3", icon: Briefcase, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Completed", value: "24", icon: CheckCircle, color: "text-accent", bgColor: "bg-accent/10" },
-    { label: "Rating", value: "4.8★", icon: Star, color: "text-warning", bgColor: "bg-warning/5" },
+    { label: "Completed", value: "24", icon: CheckCircle, color: "text-primary", bgColor: "bg-primary/5" },
+    { label: "Rating", value: "4.8★", icon: Star, color: "text-primary", bgColor: "bg-primary/5" },
   ];
 
   const availableTasks = [
@@ -62,7 +62,7 @@ const TaskerHome = () => {
             {heroSlides.map((slide, idx) => (
               <button
                 key={idx}
-                className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-4 flex flex-col gap-2 active:scale-[0.98] transition-transform min-h-[84px]"
+                className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-4 flex flex-col gap-2 active:scale-[0.98] transition-transform min-h-[110px]"
               >
                 <div className="flex items-start gap-2.5">
                   <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
