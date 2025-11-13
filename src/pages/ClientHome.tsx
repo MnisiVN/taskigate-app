@@ -31,147 +31,184 @@ const ClientHome = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col max-w-[375px] mx-auto">
-      <div className="bg-gradient-to-br from-secondary to-card p-3 border-b border-border">
+    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto relative">
+      {/* Header with Safe Area */}
+      <div className="safe-area-top bg-gradient-to-br from-secondary to-card px-3 pb-3 border-b border-border sticky top-0 z-10 backdrop-blur-sm bg-opacity-95">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-border">
+            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-border">
               <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100" alt="Profile" className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col leading-tight">
-              <div className="text-[15px] font-semibold text-foreground">Hi Ntsako 👋</div>
+              <div className="text-base font-semibold text-foreground">Hi Ntsako 👋</div>
               <div className="text-xs text-muted-foreground">Find skilled taskers near you.</div>
             </div>
           </div>
-          <button className="relative">
-            <Bell className="w-5 h-5 text-foreground" />
-            <span className="absolute -top-1 -right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold flex items-center justify-center border border-card">3</span>
+          <button className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
+            <Bell className="w-6 h-6 text-foreground" />
+            <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border-2 border-card">3</span>
           </button>
         </div>
-        <div className="flex items-center gap-2 bg-card border border-border rounded-[18px] px-3 py-2.5">
-          <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-          <span className="text-[13px] text-muted-foreground flex-1">Search for electricians, cleaners, or more…</span>
-          <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-        </div>
+        
+        {/* Search Bar - Improved touch target */}
+        <button className="w-full flex items-center gap-2.5 bg-card border border-border rounded-[20px] px-4 py-3 min-h-[48px] active:bg-muted transition-colors">
+          <Search className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+          <span className="text-sm text-muted-foreground flex-1 text-left">Search for electricians, cleaners…</span>
+          <Mic className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+        </button>
       </div>
 
-      <div className="flex-1 overflow-auto pb-20">
-        <div className="px-3 pt-2 pb-3">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto overscroll-contain pb-24">
+        {/* Hero Carousel */}
+        <div className="px-3 pt-3 pb-4">
+          <div className="flex gap-2.5 overflow-x-auto scrollbar-hide snap-x snap-mandatory -mx-3 px-3">
             {heroSlides.map((slide, idx) => (
-              <div key={idx} className="min-w-[300px] snap-start border border-border rounded-lg bg-secondary text-secondary-foreground p-3 flex items-center gap-2.5">
-                <slide.icon className="w-5 h-5 flex-shrink-0" />
-                <div className="flex flex-col gap-1.5 flex-1">
-                  <div className="text-sm font-semibold leading-tight">{slide.title}</div>
-                  <div className="self-start px-2.5 py-1.5 rounded-lg border border-border bg-card text-card-foreground text-xs font-medium">Learn More →</div>
+              <button
+                key={idx}
+                className="min-w-[calc(100vw-64px)] sm:min-w-[300px] snap-start border border-border rounded-xl bg-secondary text-secondary-foreground p-4 flex items-center gap-3 active:scale-[0.98] transition-transform"
+              >
+                <div className="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center flex-shrink-0">
+                  <slide.icon className="w-5 h-5" />
                 </div>
-              </div>
+                <div className="flex flex-col gap-2 flex-1 text-left">
+                  <div className="text-sm font-semibold leading-snug">{slide.title}</div>
+                  <div className="inline-flex items-center gap-1 self-start px-3 py-1.5 rounded-lg border border-border bg-card text-card-foreground text-xs font-medium">
+                    Learn More →
+                  </div>
+                </div>
+              </button>
             ))}
           </div>
         </div>
 
-        <div className="px-3 pb-3 grid grid-cols-2 gap-2">
-          {[{ icon: PlusCircle, label: "Post a Task" }, { icon: Briefcase, label: "My Tasks" }, { icon: Wallet, label: "Payments (Escrow)" }, { icon: Star, label: "My Reviews" }].map((action) => (
-            <button key={action.label} className="border border-border rounded-lg bg-card p-3 flex items-center gap-2.5 hover:bg-muted transition-colors">
-              <action.icon className="w-5 h-5 text-foreground flex-shrink-0" />
-              <div className="text-[13px] font-semibold text-foreground text-left">{action.label}</div>
+        {/* Quick Actions - Larger touch targets */}
+        <div className="px-3 pb-4 grid grid-cols-2 gap-2.5">
+          {[{ icon: PlusCircle, label: "Post a Task" }, { icon: Briefcase, label: "My Tasks" }, { icon: Wallet, label: "Payments" }, { icon: Star, label: "Reviews" }].map((action) => (
+            <button
+              key={action.label}
+              className="border border-border rounded-xl bg-card p-4 flex items-center gap-3 min-h-[68px] hover:bg-muted active:scale-[0.98] transition-all"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <action.icon className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-sm font-semibold text-foreground text-left">{action.label}</div>
             </button>
           ))}
         </div>
 
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground">Recommended Taskers for You</h2>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        {/* Recommended Taskers */}
+        <div className="px-3 pb-4 flex flex-col gap-3 border-t border-border pt-4">
+          <h2 className="text-base font-bold text-foreground">Recommended Taskers</h2>
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-3 px-3">
             {recommendedTaskers.map((tasker) => (
-              <div key={tasker.name} className="min-w-[156px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2">
+              <button key={tasker.name} className="min-w-[160px] border border-border rounded-xl bg-card p-3 flex flex-col gap-3 active:scale-[0.98] transition-transform">
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border border-border">
+                  <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-border">
                     <img src={tasker.avatar} alt={tasker.name} className="w-full h-full object-cover" />
                   </div>
-                  <div className="text-[13px] font-semibold text-center text-foreground">{tasker.name}</div>
-                  <div className="text-xs text-muted-foreground text-center">{tasker.role}</div>
+                  <div className="text-sm font-semibold text-center text-foreground">{tasker.name}</div>
+                  <div className="text-xs text-muted-foreground text-center leading-tight">{tasker.role}</div>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <div className="text-foreground">★ {tasker.rating} ({tasker.reviews})</div>
-                  {tasker.verified && <div className="text-[11px] border border-success bg-success text-success-foreground px-1.5 py-0.5 rounded-md font-semibold">✅ Verified</div>}
+                  <div className="text-foreground font-medium">★ {tasker.rating} ({tasker.reviews})</div>
+                  {tasker.verified && <div className="text-[10px] border border-success bg-success text-success-foreground px-2 py-1 rounded font-bold">✅</div>}
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <div className="text-muted-foreground">From</div>
                   <div className="font-bold text-foreground">{tasker.rate}</div>
                 </div>
-                <button className="mt-1 px-2.5 py-2 rounded-lg border border-primary bg-primary text-primary-foreground text-[13px] font-medium text-center hover:bg-primary/90 transition-colors">Invite to Task</button>
-              </div>
+                <div className="mt-1 px-3 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold text-center">Invite</div>
+              </button>
             ))}
           </div>
         </div>
 
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground">Your Active Tasks</h2>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        {/* Active Tasks */}
+        <div className="px-3 pb-4 flex flex-col gap-3 border-t border-border pt-4">
+          <h2 className="text-base font-bold text-foreground">Your Active Tasks</h2>
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-3 px-3">
             {activeTasks.map((task) => (
-              <div key={task.jobNumber} className="min-w-[220px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2">
-                <div className="w-full h-[88px] rounded-md overflow-hidden border border-border">
+              <button key={task.jobNumber} className="min-w-[240px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2.5 active:scale-[0.98] transition-transform text-left">
+                <div className="w-full h-24 rounded-lg overflow-hidden border border-border">
                   <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
                 </div>
-                <div className="text-[13px] font-semibold text-foreground">{task.title}</div>
+                <div className="text-sm font-semibold text-foreground">{task.title}</div>
                 <div className="flex gap-1.5 flex-wrap">
-                  <div className={`text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-md ${task.status === "In Progress" ? "bg-secondary text-secondary-foreground" : "bg-warning text-warning-foreground"}`}>{task.status}</div>
-                  {task.funded && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-md text-muted-foreground">Funded ✅</div>}
-                  {task.escrow && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-md text-muted-foreground">Escrow: Release 💸</div>}
+                  <div className={`text-[10px] font-bold border border-border px-2 py-1 rounded ${task.status === "In Progress" ? "bg-secondary text-secondary-foreground" : "bg-warning text-warning-foreground"}`}>{task.status}</div>
+                  {task.funded && <div className="text-[10px] font-bold border border-border px-2 py-1 rounded text-muted-foreground bg-muted">Funded ✅</div>}
+                  {task.escrow && <div className="text-[10px] font-bold border border-border px-2 py-1 rounded text-muted-foreground bg-muted">Escrow 💸</div>}
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="text-xs text-muted-foreground flex-1">{task.price} • {task.due}</div>
-                  <div className="w-[22px] h-[22px] rounded-full overflow-hidden border border-border">
+                  <div className="w-6 h-6 rounded-full overflow-hidden border border-border">
                     <img src={task.taskerAvatar} alt="Tasker" className="w-full h-full object-cover" />
                   </div>
                 </div>
-                <div className="h-1 bg-input rounded-full overflow-hidden border border-border">
-                  <div className="h-full bg-primary" style={{ width: `${task.progress}%` }} />
+                <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${task.progress}%` }} />
                 </div>
                 <div className="flex items-center justify-between mt-1">
-                  <div className="text-xs font-semibold text-primary">View Task →</div>
-                  <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-md text-muted-foreground">Job #{task.jobNumber}</div>
+                  <div className="text-xs font-bold text-primary">View Task →</div>
+                  <div className="text-[10px] font-bold border border-border px-2 py-1 rounded text-muted-foreground bg-muted">#{task.jobNumber}</div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
 
-        <div className="px-3 pb-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground mb-2">Browse Categories</h2>
+        {/* Categories */}
+        <div className="px-3 pb-3 border-t border-border pt-4">
+          <h2 className="text-base font-bold text-foreground mb-3">Browse Categories</h2>
         </div>
-        <div className="px-3 pb-3 grid grid-cols-3 gap-2">
+        <div className="px-3 pb-4 grid grid-cols-3 gap-2.5">
           {categories.map((cat) => (
-            <button key={cat.label} className="border border-border rounded-lg bg-card p-2.5 flex flex-col items-center gap-1.5 hover:bg-muted transition-colors">
-              <cat.icon className="w-5 h-5 text-foreground" />
+            <button
+              key={cat.label}
+              className="border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2 min-h-[88px] hover:bg-muted active:scale-[0.98] transition-all"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <cat.icon className="w-5 h-5 text-primary" />
+              </div>
               <div className="text-xs font-semibold text-center text-foreground leading-tight">{cat.label}</div>
             </button>
           ))}
         </div>
 
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        {/* Promos */}
+        <div className="px-3 pb-4 flex flex-col gap-2.5 border-t border-border pt-4">
           {promos.map((promo, idx) => (
-            <button key={idx} className="border border-border rounded-lg bg-secondary text-secondary-foreground p-2.5 flex items-center gap-2 hover:bg-secondary/80 transition-colors">
-              <promo.icon className="w-[18px] h-[18px] flex-shrink-0" />
-              <div className="text-[13px] font-semibold flex-1 text-left">{promo.text}</div>
-              <ChevronRight className="w-[18px] h-[18px] flex-shrink-0" />
+            <button
+              key={idx}
+              className="border border-border rounded-xl bg-secondary text-secondary-foreground p-3.5 flex items-center gap-3 min-h-[56px] hover:bg-secondary/80 active:scale-[0.98] transition-all"
+            >
+              <div className="w-9 h-9 rounded-full bg-card border border-border flex items-center justify-center flex-shrink-0">
+                <promo.icon className="w-4 h-4" />
+              </div>
+              <div className="text-sm font-semibold flex-1 text-left leading-snug">{promo.text}</div>
+              <ChevronRight className="w-5 h-5 flex-shrink-0" />
             </button>
           ))}
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 max-w-[375px] mx-auto h-16 border-t border-border bg-sidebar flex items-center justify-around px-0 py-1.5">
-        {[{ icon: Home, label: "Home", active: true }, { icon: Search, label: "Explore", active: false }, { icon: Briefcase, label: "My Tasks", active: false }, { icon: MessageSquare, label: "Messages", active: false }, { icon: User, label: "Profile", active: false }].map((item) => (
-          <button key={item.label} className={`flex flex-col items-center gap-1 ${item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground"}`}>
-            <item.icon className="w-[22px] h-[22px]" />
-            <div className="text-[11px] font-medium">{item.label}</div>
+      {/* Bottom Nav - Fixed with safe area */}
+      <div className="fixed bottom-0 left-0 right-0 w-full sm:max-w-[375px] sm:mx-auto h-16 safe-area-bottom border-t border-border bg-sidebar/95 backdrop-blur-sm flex items-center justify-around z-20">
+        {[{ icon: Home, label: "Home", active: true }, { icon: Search, label: "Explore", active: false }, { icon: Briefcase, label: "Tasks", active: false }, { icon: MessageSquare, label: "Messages", active: false }, { icon: User, label: "Profile", active: false }].map((item) => (
+          <button
+            key={item.label}
+            className={`flex flex-col items-center gap-1 min-w-[56px] min-h-[48px] justify-center active:scale-95 transition-transform ${item.active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground"}`}
+          >
+            <item.icon className="w-6 h-6" />
+            <div className="text-[10px] font-semibold">{item.label}</div>
           </button>
         ))}
       </div>
 
-      <button className="fixed right-4 bottom-20 rounded-full bg-primary text-primary-foreground px-3.5 py-3 border border-primary flex items-center gap-2 shadow-elevated hover:bg-primary/90 transition-colors">
+      {/* Floating Action Button */}
+      <button className="fixed right-4 bottom-[88px] rounded-full bg-primary text-primary-foreground px-4 py-3.5 border-2 border-primary/20 flex items-center gap-2 shadow-lg hover:shadow-xl active:scale-95 transition-all z-30">
         <Plus className="w-5 h-5" />
-        <div className="text-[13px] font-semibold">Quick Post</div>
+        <div className="text-sm font-bold">Quick Post</div>
       </button>
     </div>
   );
