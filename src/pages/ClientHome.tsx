@@ -104,12 +104,12 @@ const ClientHome = () => {
             {quickActions.map((action) => (
               <button
                 key={action.label}
-                className={`border border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[60px] hover:scale-[0.98] active:scale-95 transition-all`}
+                className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[60px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
                   <action.icon className={`w-5 h-5 ${action.color}`} />
                 </div>
-                <div className="text-[13px] font-semibold text-foreground text-left">{action.label}</div>
+                <div className="text-[13px] font-bold text-foreground text-left">{action.label}</div>
               </button>
             ))}
           </div>
@@ -117,7 +117,7 @@ const ClientHome = () => {
 
         {/* Recommended Taskers */}
         <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground">Recommended Taskers for You</h2>
+          <h2 className="text-[15px] font-bold text-foreground">Recommended Taskers for You</h2>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
             {recommendedTaskers.map((tasker) => (
               <button key={tasker.name} className="min-w-[164px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
@@ -144,7 +144,7 @@ const ClientHome = () => {
 
         {/* Active Tasks */}
         <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground">Your Active Tasks</h2>
+          <h2 className="text-[15px] font-bold text-foreground">Your Active Tasks</h2>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
             {activeTasks.map((task) => (
               <button key={task.jobNumber} className="min-w-[228px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
@@ -177,7 +177,7 @@ const ClientHome = () => {
 
         {/* Categories with gradients */}
         <div className="px-3 pb-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground mb-2">Browse Categories</h2>
+          <h2 className="text-[15px] font-bold text-foreground mb-2">Browse Categories</h2>
         </div>
         <div className="px-3 pb-3 grid grid-cols-3 gap-2">
           {categories.map((cat) => (

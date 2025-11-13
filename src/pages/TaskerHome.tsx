@@ -89,13 +89,13 @@ const TaskerHome = () => {
             {stats.map((stat) => (
               <button
                 key={stat.label}
-                className={`border border-border rounded-lg bg-card ${stat.bgColor} p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all`}
+                className={`border-2 border-border rounded-lg bg-card ${stat.bgColor} p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
                     <stat.icon className={`w-4 h-4 ${stat.color}`} />
                   </div>
-                  <div className="text-xs text-muted-foreground text-left">{stat.label}</div>
+                  <div className="text-xs font-medium text-muted-foreground text-left">{stat.label}</div>
                 </div>
                 <div className="text-xl font-bold text-foreground">{stat.value}</div>
               </button>
