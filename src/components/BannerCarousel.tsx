@@ -40,20 +40,20 @@ const banners: Banner[] = [
 export const BannerCarousel = () => {
   return (
     <div className="relative">
-      <div className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
         {banners.map((banner) => (
           <div
             key={banner.id}
             className={cn(
-              "snap-start shrink-0 w-[80%] h-[280px] rounded-[28px] flex flex-col items-start justify-end p-6 text-left border border-border",
+              "snap-start shrink-0 w-[85%] h-32 rounded-2xl flex flex-col items-start justify-end p-4 text-left border border-border",
               banner.gradient
             )}
           >
-            <h3 className="text-[28px] font-bold text-foreground mb-2 m-0">
+            <h3 className="text-sm font-bold text-foreground mb-1 m-0">
               {banner.title}
             </h3>
             {banner.subtitle && (
-              <p className="text-base text-muted-foreground m-0">{banner.subtitle}</p>
+              <p className="text-xs text-muted-foreground m-0">{banner.subtitle}</p>
             )}
           </div>
         ))}
