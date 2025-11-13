@@ -12,6 +12,9 @@ import {
   Monitor,
   Leaf,
   ChevronRight,
+  Shield,
+  BadgeCheck,
+  Gift,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -247,22 +250,25 @@ export default function ClientHome() {
 
         {/* Promotional Banners */}
         <section className="space-y-2">
-          <div className="gradient-primary rounded-2xl p-3 border border-border">
-            <h3 className="font-semibold text-xs text-foreground mb-1">
+          <div className="bg-card rounded-2xl p-3 border-2 border-border flex items-center justify-between hover:border-primary/30 transition-colors">
+            <h3 className="font-semibold text-xs text-foreground">
               TradeSafe Escrow — Secure. Simple.
             </h3>
+            <Shield className="w-5 h-5 text-primary flex-shrink-0" />
           </div>
 
-          <div className="gradient-tertiary rounded-2xl p-3 border border-border">
-            <h3 className="font-semibold text-xs text-foreground mb-1">
+          <div className="bg-card rounded-2xl p-3 border-2 border-border flex items-center justify-between hover:border-primary/30 transition-colors">
+            <h3 className="font-semibold text-xs text-foreground">
               KYC Verified? Enjoy priority taskers.
             </h3>
+            <BadgeCheck className="w-5 h-5 text-primary flex-shrink-0" />
           </div>
 
-          <div className="gradient-secondary rounded-2xl p-3 border border-border">
-            <h3 className="font-semibold text-xs text-foreground mb-1">
+          <div className="bg-card rounded-2xl p-3 border-2 border-border flex items-center justify-between hover:border-primary/30 transition-colors">
+            <h3 className="font-semibold text-xs text-foreground">
               Refer a friend and earn R50!
             </h3>
+            <Gift className="w-5 h-5 text-primary flex-shrink-0" />
           </div>
         </section>
       </main>
