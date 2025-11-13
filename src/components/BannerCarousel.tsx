@@ -87,7 +87,7 @@ export const BannerCarousel = () => {
                 <img 
                   src={banner.image} 
                   alt="TradeSafe Logo" 
-                  className="h-12 w-auto opacity-90"
+                  className="h-20 w-auto opacity-90"
                 />
               </div>
             )}
