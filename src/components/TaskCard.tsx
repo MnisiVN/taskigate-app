@@ -33,13 +33,13 @@ export const TaskCard = ({
   return (
     <div
       className={cn(
-        "bg-card rounded-xl shadow-card border border-border overflow-hidden transition-smooth hover:shadow-elevated active:scale-[0.98] cursor-pointer",
+        "bg-card rounded-2xl border border-border/50 overflow-hidden transition-smooth hover:shadow-sm active:scale-[0.99] cursor-pointer",
         className
       )}
     >
-      <div className="flex gap-3 p-2.5">
+      <div className="flex gap-3 p-3">
         {/* Image - Left Side Full Height */}
-        <div className="w-28 -my-2.5 -ml-2.5 overflow-hidden bg-muted flex-shrink-0">
+        <div className="w-24 h-24 rounded-xl overflow-hidden bg-muted flex-shrink-0">
           {image ? (
             <img 
               src={image} 
@@ -52,34 +52,34 @@ export const TaskCard = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="flex-1 min-w-0 space-y-2">
           {/* Title & Urgency */}
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-sm text-foreground line-clamp-1">
+            <h3 className="font-semibold text-sm text-foreground line-clamp-2 leading-tight">
               {title}
             </h3>
             {urgency === "urgent" && (
-              <Badge variant="destructive" className="shrink-0 rounded-full text-[9px] px-1.5 py-0">
+              <Badge variant="destructive" className="shrink-0 rounded-full text-[10px] px-2 py-0.5">
                 Urgent
               </Badge>
             )}
           </div>
 
           {/* Description */}
-          <p className="text-[10px] text-muted-foreground line-clamp-1">
+          <p className="text-xs text-muted-foreground line-clamp-1">
             {description}
           </p>
 
           {/* Category, Status & Posted Time */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant="secondary" className="rounded-full text-[9px] px-2 py-0">
+            <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
               {category}
             </Badge>
-            <Badge variant="outline" className="rounded-full text-[9px] px-2 py-0">
+            <Badge variant="outline" className="rounded-full text-[10px] px-2 py-0.5 border-border/50">
               {status}
             </Badge>
             {postedAt && (
-              <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                 <Clock className="w-3 h-3" />
                 <span>{formatDistanceToNow(postedAt, { addSuffix: true })}</span>
               </div>
@@ -87,20 +87,20 @@ export const TaskCard = ({
           </div>
 
           {/* Footer - Rating, Distance & Budget */}
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
               <div className="flex items-center gap-0.5">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                 <span className="font-medium">{clientRating}</span>
               </div>
               {distance && (
                 <div className="flex items-center gap-0.5">
-                  <MapPin className="w-3 h-3" />
+                  <MapPin className="w-3.5 h-3.5" />
                   <span>{distance}</span>
                 </div>
               )}
             </div>
-            <span className="text-[11px] font-bold text-primary flex-shrink-0">
+            <span className="text-sm font-bold text-primary flex-shrink-0">
               {budget}
             </span>
           </div>
