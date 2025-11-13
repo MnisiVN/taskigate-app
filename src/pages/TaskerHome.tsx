@@ -2,10 +2,10 @@ import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Awar
 
 const TaskerHome = () => {
   const stats = [
-    { label: "Today's Earnings", value: "R850", icon: DollarSign, gradient: "from-secondary to-card" },
-    { label: "Active Jobs", value: "3", icon: Briefcase, gradient: "from-success to-card" },
-    { label: "Completed", value: "24", icon: CheckCircle, gradient: "from-accent to-card" },
-    { label: "Rating", value: "4.8★", icon: Star, gradient: "from-warning to-card" },
+    { label: "Today's Earnings", value: "R850", icon: DollarSign },
+    { label: "Active Jobs", value: "3", icon: Briefcase },
+    { label: "Completed", value: "24", icon: CheckCircle },
+    { label: "Rating", value: "4.8★", icon: Star },
   ];
 
   const availableTasks = [
@@ -82,18 +82,18 @@ const TaskerHome = () => {
           </div>
         </div>
 
-        {/* Stats Cards with gradients */}
+        {/* Stats Cards with consistent styling */}
         <div className="px-3 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Your Stats</h2>
           <div className="grid grid-cols-2 gap-2">
             {stats.map((stat) => (
               <button
                 key={stat.label}
-                className={`border border-border rounded-lg bg-gradient-to-br ${stat.gradient} p-3 flex flex-col gap-1.5 min-h-[72px] active:scale-[0.98] transition-all`}
+                className="border border-border rounded-lg bg-card hover:bg-accent/5 p-3 flex flex-col gap-1.5 min-h-[72px] active:scale-[0.98] transition-all"
               >
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                    <stat.icon className="w-4 h-4 text-foreground" />
+                    <stat.icon className="w-4 h-4 text-primary" />
                   </div>
                   <div className="text-xs text-muted-foreground text-left">{stat.label}</div>
                 </div>
