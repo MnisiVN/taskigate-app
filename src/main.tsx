@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import App from "./App.tsx";
 import "./index.css";
 import { registerSW } from 'virtual:pwa-register';
@@ -18,13 +18,24 @@ const updateSW = registerSW({
 });
 
 const Root = () => {
-  const [showSplash, setShowSplash] = useState(true);
+  const [isAppReady, setIsAppReady] = useState(false);
 
-  if (showSplash) {
-    return <SplashScreen onLoadComplete={() => setShowSplash(false)} />;
-  }
+  useEffect(() => {
+    // Wait for DOM content to be loaded
+    if (document.readyState === 'complete') {
+      setIsAppReady(true);
+    } else {
+      window.addEventListener('load', () => setIsAppReady(true));
+      return () => window.removeEventListener('load', () => setIsAppReady(true));
+    }
+  }, []);
 
-  return <App />;
+  return (
+    <>
+      {!isAppReady && <SplashScreen isAppReady={isAppReady} />}
+      <App />
+    </>
+  );
 };
 
 createRoot(document.getElementById("root")!).render(<Root />);
