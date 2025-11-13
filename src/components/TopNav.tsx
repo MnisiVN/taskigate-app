@@ -27,7 +27,7 @@ export const TopNav = ({
           ) : (
             <Avatar className="w-10 h-10 rounded-2xl">
               <AvatarImage src={userAvatar} alt={userName} />
-              <AvatarFallback className="bg-gradient-primary text-white rounded-2xl text-sm">
+              <AvatarFallback className="bg-gradient-primary text-primary-foreground rounded-2xl text-sm">
                 {userName.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>

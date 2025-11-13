@@ -90,7 +90,7 @@ export const TaskCard = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
               <div className="flex items-center gap-0.5">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-warning text-warning" />
                 <span className="font-medium">{clientRating}</span>
               </div>
               {distance && (

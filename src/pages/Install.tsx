@@ -54,7 +54,7 @@ export default function Install() {
         {/* Header */}
         <div className="text-center space-y-3 animate-fade-in">
           <div className="w-24 h-24 mx-auto bg-gradient-to-br from-primary to-primary/60 rounded-3xl flex items-center justify-center shadow-lg">
-            <Smartphone className="w-12 h-12 text-white" />
+            <Smartphone className="w-12 h-12 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
             Install Taskigate

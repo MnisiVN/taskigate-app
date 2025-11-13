@@ -65,7 +65,7 @@ export const TaskerCard = ({
           {/* Rating and Distance */}
           <div className="flex items-center justify-center gap-2 text-xs">
             <div className="flex items-center gap-1">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+              <Star className="w-3 h-3 fill-warning text-warning" />
               <span className="text-foreground">{rating}</span>
               <span className="text-muted-foreground">({reviewCount})</span>
             </div>

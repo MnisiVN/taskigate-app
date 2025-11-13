@@ -58,11 +58,11 @@ export const BannerCarousel = () => {
             style={{ animationDelay: `${index * 100}ms` }}
           >
             <div className="flex flex-col justify-end h-full z-10">
-              <h3 className="text-sm font-bold text-white mb-1 m-0">
+              <h3 className="text-sm font-bold text-primary-foreground mb-1 m-0">
                 {banner.title}
               </h3>
               {banner.subtitle && (
-                <p className="text-xs text-white/90 m-0">{banner.subtitle}</p>
+                <p className="text-xs text-primary-foreground/90 m-0">{banner.subtitle}</p>
               )}
             </div>
             {banner.emoji && (
@@ -75,7 +75,7 @@ export const BannerCarousel = () => {
                 {banner.icons.map((Icon, idx) => (
                   <Icon 
                     key={idx} 
-                    className="w-10 h-10 text-white animate-pulse" 
+                    className="w-10 h-10 text-primary-foreground animate-pulse" 
                     style={{ animationDelay: `${idx * 200}ms` }}
                   />
                 ))}
