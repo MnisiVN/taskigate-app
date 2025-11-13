@@ -91,12 +91,12 @@ const activeTasks = [
 ];
 
 const categories = [
-  { icon: Wrench, label: "Home Maintenance", color: "text-primary" },
-  { icon: Car, label: "Car Care", color: "text-coral" },
-  { icon: Sparkles, label: "Beauty & Wellness", color: "text-secondary" },
-  { icon: Package, label: "Delivery & Moving", color: "text-accent" },
-  { icon: Monitor, label: "Tech Support", color: "text-primary" },
-  { icon: Leaf, label: "Garden & Outdoor", color: "text-accent" },
+  { icon: Wrench, label: "Home Maintenance", color: "text-foreground", description: "Repairs, plumbing" },
+  { icon: Car, label: "Car Care", color: "text-foreground", description: "Detailing, service" },
+  { icon: Sparkles, label: "Beauty & Wellness", color: "text-foreground", description: "Hair, nails" },
+  { icon: Package, label: "Delivery & Moving", color: "text-foreground", description: "Transport, movers" },
+  { icon: Monitor, label: "Tech Support", color: "text-foreground", description: "IT, repairs" },
+  { icon: Leaf, label: "Garden & Outdoor", color: "text-foreground", description: "Lawn, landscaping" },
 ];
 
 export default function ClientHome() {
@@ -215,27 +215,25 @@ export default function ClientHome() {
         {/* Categories */}
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-foreground m-0">Suggested Categories</h2>
+            <h2 className="text-sm font-bold text-foreground m-0">Browse Categories</h2>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            {categories.slice(0, 3).map((category) => {
+            {categories.map((category) => {
               const Icon = category.icon;
               return (
                 <button
                   key={category.label}
-                  className="bg-card rounded-2xl shadow-card border border-border p-3 text-left transition-smooth hover:shadow-elevated hover:scale-105"
+                  className="bg-card rounded-xl shadow-card border border-border p-2.5 text-left transition-smooth hover:shadow-elevated hover:scale-105"
                 >
-                  <div className="flex items-center gap-1 mb-2">
-                    <Icon className={`w-5 h-5 ${category.color}`} />
+                  <div className="flex items-center justify-center mb-2">
+                    <Icon className={`w-6 h-6 ${category.color}`} />
                   </div>
-                  <h3 className="text-xs font-semibold text-foreground leading-tight mb-0.5">
+                  <h3 className="text-[10px] font-semibold text-foreground leading-tight text-center mb-0.5">
                     {category.label}
                   </h3>
-                  <p className="text-[10px] text-muted-foreground">
-                    {category.label === "Home Maintenance" && "Repairs, plumbing"}
-                    {category.label === "Car Care" && "Service"}
-                    {category.label === "Beauty & Wellness" && "Hair, nails"}
+                  <p className="text-[8px] text-muted-foreground text-center line-clamp-1">
+                    {category.description}
                   </p>
                 </button>
               );
