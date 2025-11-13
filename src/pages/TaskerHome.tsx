@@ -29,6 +29,8 @@ const recommendedTasks = [
     category: "Plumbing",
     urgency: "urgent" as const,
     clientRating: 4.7,
+    image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=300&h=300&fit=crop",
+    status: "Open",
   },
   {
     title: "Install ceiling fan",
@@ -38,6 +40,8 @@ const recommendedTasks = [
     category: "Electrical",
     urgency: "normal" as const,
     clientRating: 4.9,
+    image: "https://images.unsplash.com/photo-1604351324948-915a787e0c8e?w=300&h=300&fit=crop",
+    status: "Open",
   },
   {
     title: "Garden cleanup",
@@ -47,6 +51,8 @@ const recommendedTasks = [
     category: "Gardening",
     urgency: "normal" as const,
     clientRating: 4.6,
+    image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=300&h=300&fit=crop",
+    status: "Open",
   },
   {
     title: "Furniture assembly",
@@ -56,6 +62,8 @@ const recommendedTasks = [
     category: "Handyman",
     urgency: "normal" as const,
     clientRating: 4.8,
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&h=300&fit=crop",
+    status: "Open",
   },
 ];
 
@@ -159,7 +167,6 @@ export default function TaskerHome() {
               <TaskCard
                 key={task.title}
                 {...task}
-                actionLabel="Bid Now"
                 className="animate-fade-in"
               />
             ))}
