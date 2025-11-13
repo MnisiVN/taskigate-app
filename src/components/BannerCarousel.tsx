@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { CheckCircle, MapPin } from "lucide-react";
 import { LucideIcon } from "lucide-react";
-import escrowIllustration from "@/assets/escrow-illustration.png";
 
 interface Banner {
   id: string;
@@ -37,10 +36,10 @@ const banners: Banner[] = [
   },
   {
     id: "4",
-    title: "TradeSafe Escrow 🔒",
+    title: "TradeSafe Escrow",
     subtitle: "We've got your back — your payment is safe.",
     gradient: "gradient-quaternary",
-    image: escrowIllustration,
+    emoji: "🔒",
   },
 ];
 
