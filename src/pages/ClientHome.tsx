@@ -155,28 +155,28 @@ export default function ClientHome() {
 
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory -mx-4 px-4">
             {activeTasks.map((task) => (
-              <div key={task.title} className="snap-start shrink-0 w-[85%]">
+              <div key={task.title} className="snap-start shrink-0 w-[60%]">
                 <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden transition-smooth hover:shadow-elevated active:scale-[0.98]">
                   {/* Task Image */}
-                  <div className="relative h-24 bg-muted overflow-hidden">
+                  <div className="relative h-20 bg-muted overflow-hidden">
                     <img 
                       src={task.image} 
                       alt={task.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-1.5 right-1.5">
                       <Badge
                         variant={task.status === "In Progress" ? "default" : task.status === "Awaiting Review" ? "warning" : "secondary"}
-                        className="rounded-full text-[10px] px-2 py-0.5 bg-background/90 backdrop-blur-sm border border-border"
+                        className="rounded-full text-[9px] px-1.5 py-0.5 bg-background/90 backdrop-blur-sm border border-border"
                       >
                         {task.status}
                       </Badge>
                     </div>
                     {task.escrowFunded && (
-                      <div className="absolute top-2 left-2">
+                      <div className="absolute top-1.5 left-1.5">
                         <Badge
                           variant="accent"
-                          className="rounded-full text-[10px] px-2 py-0.5 bg-accent/90 backdrop-blur-sm"
+                          className="rounded-full text-[9px] px-1.5 py-0.5 bg-accent/90 backdrop-blur-sm"
                         >
                           🔒 Escrow
                         </Badge>
@@ -185,41 +185,25 @@ export default function ClientHome() {
                   </div>
 
                   {/* Task Info */}
-                  <div className="p-3 space-y-2">
+                  <div className="p-2.5 space-y-2">
                     <div>
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-1 mb-1">
+                      <h3 className="font-semibold text-xs text-foreground line-clamp-1 mb-0.5">
                         {task.title}
                       </h3>
-                      <p className="text-[10px] text-muted-foreground line-clamp-1">
+                      <p className="text-[9px] text-muted-foreground line-clamp-1">
                         {task.category} • {task.dueDate}
                       </p>
                     </div>
 
-                    {/* Progress Bar (only for in progress tasks) */}
-                    {task.status === "In Progress" && (
-                      <div className="space-y-1">
-                        <div className="flex justify-between items-center text-[10px]">
-                          <span className="text-muted-foreground">Progress</span>
-                          <span className="font-medium text-foreground">{task.progress}%</span>
-                        </div>
-                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-accent rounded-full transition-all"
-                            style={{ width: `${task.progress}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-
                     {/* Tasker Info & Budget */}
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-border">
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border">
                       <div className="flex items-center gap-1.5">
-                        <div className="w-5 h-5 rounded-full overflow-hidden">
+                        <div className="w-4 h-4 rounded-full overflow-hidden">
                           <img src={task.taskerAvatar} alt={task.taskerName} className="w-full h-full object-cover" />
                         </div>
-                        <span className="text-[10px] text-muted-foreground">{task.taskerName}</span>
+                        <span className="text-[9px] text-muted-foreground truncate">{task.taskerName}</span>
                       </div>
-                      <span className="text-xs font-bold text-primary">{task.budget}</span>
+                      <span className="text-[10px] font-bold text-primary flex-shrink-0">{task.budget}</span>
                     </div>
                   </div>
                 </div>
