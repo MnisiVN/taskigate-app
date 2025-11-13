@@ -23,9 +23,9 @@ const ClientHome = () => {
 
   const quickActions = [
     { icon: PlusCircle, label: "Post a Task", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Briefcase, label: "My Tasks", color: "text-success", bgColor: "bg-success/5" },
-    { icon: Wallet, label: "Payments", color: "text-accent", bgColor: "bg-accent/10" },
-    { icon: Star, label: "My Reviews", color: "text-warning", bgColor: "bg-warning/5" },
+    { icon: Briefcase, label: "My Tasks", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: Wallet, label: "Payments", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: Star, label: "My Reviews", color: "text-primary", bgColor: "bg-primary/5" },
   ];
 
   const heroSlides = [
