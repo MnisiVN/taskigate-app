@@ -1,25 +1,36 @@
 import { useEffect, useState } from "react";
 
 interface SplashScreenProps {
-  onLoadComplete: () => void;
+  isAppReady: boolean;
 }
 
-export const SplashScreen = ({ onLoadComplete }: SplashScreenProps) => {
-  const [isVisible, setIsVisible] = useState(true);
+export const SplashScreen = ({ isAppReady }: SplashScreenProps) => {
+  const [shouldHide, setShouldHide] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(false);
-      setTimeout(onLoadComplete, 300); // Wait for fade out animation
-    }, 2000);
+    if (isAppReady) {
+      // Add a minimum display time of 800ms for better UX
+      const minDisplayTimer = setTimeout(() => {
+        setShouldHide(true);
+        // Remove the initial splash from DOM
+        const initialSplash = document.getElementById('initial-splash');
+        if (initialSplash) {
+          initialSplash.remove();
+        }
+      }, 800);
 
-    return () => clearTimeout(timer);
-  }, [onLoadComplete]);
+      return () => clearTimeout(minDisplayTimer);
+    }
+  }, [isAppReady]);
+
+  if (shouldHide) {
+    return null;
+  }
 
   return (
     <div
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-primary transition-opacity duration-300 ${
-        isVisible ? "opacity-100" : "opacity-0"
+        isAppReady ? "opacity-0" : "opacity-100"
       }`}
     >
       <div className="flex flex-col items-center space-y-6 animate-in fade-in zoom-in duration-500">
