@@ -9,55 +9,57 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 220 15% 25%;
+    --foreground: 212 80% 9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 15% 25%;
+    --card-foreground: 212 80% 9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 25%;
+    --popover-foreground: 212 80% 9%;
 
-    /* Pastel blue primary - Shein style */
-    --primary: 200 85% 65%;
+    /* Bright blue primary - commerce style */
+    --primary: 199 89% 55%;
     --primary-foreground: 0 0% 100%;
 
-    /* Soft lilac secondary */
-    --secondary: 270 65% 88%;
-    --secondary-foreground: 270 50% 25%;
+    /* Soft mint secondary */
+    --secondary: 165 60% 94%;
+    --secondary-foreground: 165 90% 15%;
 
-    /* Mint green accent */
-    --muted: 160 60% 94%;
-    --muted-foreground: 220 15% 50%;
+    /* Muted backgrounds */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
-    --accent: 165 75% 75%;
-    --accent-foreground: 165 50% 20%;
+    /* Purple accent */
+    --accent: 265 65% 70%;
+    --accent-foreground: 0 0% 100%;
 
-    /* Soft coral */
-    --coral: 15 85% 75%;
-    --coral-foreground: 15 50% 25%;
+    /* Success green */
+    --success: 160 84% 88%;
+    --success-foreground: 160 100% 15%;
 
-    /* Warm beige */
-    --beige: 40 35% 90%;
-    --beige-foreground: 40 30% 30%;
+    /* Warning yellow */
+    --warning: 48 100% 88%;
+    --warning-foreground: 48 100% 20%;
 
-    --destructive: 0 75% 65%;
-    --destructive-foreground: 0 0% 100%;
+    /* Destructive red-pink */
+    --destructive: 0 72% 88%;
+    --destructive-foreground: 0 70% 30%;
 
-    --border: 220 15% 92%;
-    --input: 220 15% 96%;
-    --ring: 200 85% 65%;
+    --border: 214 32% 91%;
+    --input: 210 40% 98%;
+    --ring: 199 89% 55%;
 
-    --radius: 1rem;
+    --radius: 1.25rem;
     
-    /* Gradients - Shein style */
-    --gradient-primary: linear-gradient(135deg, hsl(200 85% 75%), hsl(270 65% 88%));
-    --gradient-mint: linear-gradient(135deg, hsl(165 75% 85%), hsl(180 70% 90%));
-    --gradient-coral: linear-gradient(135deg, hsl(15 85% 80%), hsl(30 80% 85%));
-    --gradient-hero: linear-gradient(180deg, hsl(200 85% 95%), hsl(270 65% 95%));
+    /* Gradients - Shein/commerce style */
+    --gradient-primary: linear-gradient(135deg, rgba(0, 170, 255, 0.28), rgba(0, 200, 160, 0.28));
+    --gradient-secondary: linear-gradient(135deg, rgba(120, 90, 255, 0.22), rgba(0, 200, 160, 0.18));
+    --gradient-tertiary: linear-gradient(135deg, rgba(0, 200, 160, 0.22), rgba(120, 90, 255, 0.18));
+    --gradient-quaternary: linear-gradient(135deg, rgba(0, 170, 255, 0.24), rgba(120, 90, 255, 0.22));
     
-    /* Shadows - soft and elevated */
-    --shadow-card: 0 2px 12px hsl(220 15% 80% / 0.15);
-    --shadow-elevated: 0 8px 24px hsl(220 15% 70% / 0.2);
+    /* Shadows - soft and minimal */
+    --shadow-card: 0 1px 3px hsl(212 20% 70% / 0.08);
+    --shadow-elevated: 0 4px 16px hsl(212 20% 60% / 0.12);
     
     /* Transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -88,7 +90,7 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-gradient-to-b from-[hsl(200,85%,98%)] to-white text-foreground antialiased;
+    @apply bg-background text-foreground antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', sans-serif;
   }
 }
@@ -98,16 +100,16 @@ All colors MUST be HSL.
     background: var(--gradient-primary);
   }
   
-  .gradient-mint {
-    background: var(--gradient-mint);
+  .gradient-secondary {
+    background: var(--gradient-secondary);
   }
   
-  .gradient-coral {
-    background: var(--gradient-coral);
+  .gradient-tertiary {
+    background: var(--gradient-tertiary);
   }
   
-  .gradient-hero {
-    background: var(--gradient-hero);
+  .gradient-quaternary {
+    background: var(--gradient-quaternary);
   }
   
   .shadow-card {

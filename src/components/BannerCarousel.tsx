@@ -14,30 +14,26 @@ const banners: Banner[] = [
   {
     id: "1",
     title: "Need a Hand Today?",
-    subtitle: "Post your task in minutes",
+    subtitle: "Post a task and get bids in minutes",
     gradient: "gradient-primary",
-    icon: "✨",
   },
   {
     id: "2",
     title: "Verified Taskers Near You",
-    subtitle: "Quality you can trust",
-    gradient: "gradient-mint",
-    icon: "✓",
+    subtitle: "Johannesburg • Pretoria • Durban • Cape Town",
+    gradient: "gradient-secondary",
   },
   {
     id: "3",
-    title: "Refer & Earn R50!",
-    subtitle: "Share with friends",
-    gradient: "gradient-coral",
-    icon: "🎁",
+    title: "Refer & Earn R50",
+    subtitle: "Invite friends and get rewards",
+    gradient: "gradient-tertiary",
   },
   {
     id: "4",
     title: "TradeSafe Escrow 🔒",
-    subtitle: "Secure Payments",
-    gradient: "gradient-primary",
-    icon: "🔒",
+    subtitle: "We've got your back — your payment is safe",
+    gradient: "gradient-quaternary",
   },
 ];
 
@@ -70,16 +66,15 @@ export const BannerCarousel = () => {
             <div
               key={banner.id}
               className={cn(
-                "w-full shrink-0 p-8 text-center",
+                "w-full shrink-0 h-[280px] rounded-3xl flex flex-col items-start justify-end p-6 text-left",
                 banner.gradient
               )}
             >
-              <div className="text-4xl mb-2">{banner.icon}</div>
-              <h2 className="text-xl font-bold text-white mb-1">
+              <h3 className="text-2xl font-bold text-foreground mb-2">
                 {banner.title}
-              </h2>
+              </h3>
               {banner.subtitle && (
-                <p className="text-white/90 text-sm">{banner.subtitle}</p>
+                <p className="text-muted-foreground text-base">{banner.subtitle}</p>
               )}
             </div>
           ))}
