@@ -62,14 +62,18 @@ const TaskerHome = () => {
             {heroSlides.map((slide, idx) => (
               <button
                 key={idx}
-                className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-4 flex items-center gap-2.5 active:scale-[0.98] transition-transform min-h-[84px]"
+                className="min-w-[300px] snap-start border border-border rounded-lg bg-gradient-to-br from-secondary to-muted p-4 flex flex-col gap-2 active:scale-[0.98] transition-transform min-h-[84px]"
               >
-                <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                  <slide.icon className="w-5 h-5 text-secondary-foreground" />
+                <div className="flex items-start gap-2.5">
+                  <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
+                    <slide.icon className="w-5 h-5 text-secondary-foreground" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-semibold leading-snug text-foreground">{slide.title}</div>
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1.5 flex-1 text-left">
-                  <div className="text-sm font-semibold leading-snug text-foreground">{slide.title}</div>
-                  <div className="inline-flex items-center gap-1 self-start px-2.5 py-1.5 rounded-full border border-border bg-card text-card-foreground text-xs font-medium">
+                <div className="flex justify-end">
+                  <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-border bg-card text-card-foreground text-xs font-medium">
                     View Progress →
                   </div>
                 </div>
