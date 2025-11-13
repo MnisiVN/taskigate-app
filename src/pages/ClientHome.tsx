@@ -126,7 +126,7 @@ export default function ClientHome() {
             <h2 className="text-sm font-bold text-foreground m-0">
               Recommended Taskers
             </h2>
-            <button className="text-accent-foreground text-xs font-semibold flex items-center gap-1">
+            <button className="text-primary text-xs font-semibold flex items-center gap-1 hover:text-primary/80 transition-colors">
               View All
               <ChevronRight className="w-3 h-3" />
             </button>
@@ -147,8 +147,8 @@ export default function ClientHome() {
             <h2 className="text-sm font-bold text-foreground m-0">
               Your Active Tasks
             </h2>
-            <button className="text-accent-foreground text-xs font-semibold flex items-center gap-1">
-              View all
+            <button className="text-primary text-xs font-semibold flex items-center gap-1 hover:text-primary/80 transition-colors">
+              View All
               <ChevronRight className="w-3 h-3" />
             </button>
           </div>
@@ -216,7 +216,7 @@ export default function ClientHome() {
         <section className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-foreground m-0">Suggested Categories</h2>
-            <button className="text-accent-foreground text-xs font-semibold flex items-center gap-1">
+            <button className="text-primary text-xs font-semibold flex items-center gap-1 hover:text-primary/80 transition-colors">
               View All
               <ChevronRight className="w-3 h-3" />
             </button>
