@@ -7,7 +7,7 @@ interface TopNavProps {
   userAvatar?: string;
 }
 
-export const TopNav = ({ userName = "User", userAvatar }: TopNavProps) => {
+export const TopNav = ({ userName = "User", userAvatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${userName}` }: TopNavProps) => {
   return (
     <header className="sticky top-0 z-40 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border/50">
       <div className="max-w-lg mx-auto px-4 py-3">

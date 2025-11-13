@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 const recommendedTaskers = [
   {
     name: "Thabo Mokoena",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Thabo",
     skills: ["Handyman", "Plumbing"],
     rating: 4.9,
     reviewCount: 120,
@@ -27,6 +28,7 @@ const recommendedTaskers = [
   },
   {
     name: "Sarah van Zyl",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah",
     skills: ["Electrician", "Solar"],
     rating: 4.8,
     reviewCount: 89,
@@ -36,6 +38,7 @@ const recommendedTaskers = [
   },
   {
     name: "Michael Dlamini",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Michael",
     skills: ["Carpentry", "Furniture"],
     rating: 4.7,
     reviewCount: 67,
