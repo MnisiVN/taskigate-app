@@ -109,7 +109,7 @@ export const BannerCarousel = () => {
                 <img 
                   src={epsLogo} 
                   alt="EPS" 
-                  className="absolute top-2 right-2 h-5 w-auto opacity-90"
+                  className="absolute top-2 right-2 h-8 w-auto opacity-90"
                 />
                 <div>
                   {banner.badge && (
