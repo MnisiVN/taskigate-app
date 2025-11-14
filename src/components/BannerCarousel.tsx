@@ -1,47 +1,68 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Shield, Gift, MapPin } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Shield, Gift, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
 import escrowImage from "@/assets/escrow-illustration.png";
+import handymanImage from "@/assets/banner-handyman.jpg";
+import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
+import rewardsImage from "@/assets/banner-rewards.jpg";
 
 interface Banner {
   id: string;
   title: string;
   subtitle?: string;
-  gradient: string;
+  bgColor: string;
+  textColor: string;
   buttonText: string;
-  image?: string;
+  image: string;
   badge?: string;
+  badgeColor?: string;
 }
 
 const banners: Banner[] = [
   {
     id: "1",
     title: "Need a Hand Today?",
-    subtitle: "Post a task and get bids in minutes.",
-    gradient: "gradient-primary",
+    subtitle: "Post a task and get bids in minutes. Quick. Easy. Reliable.",
+    bgColor: "bg-gradient-to-br from-primary/90 to-primary",
+    textColor: "text-primary-foreground",
     buttonText: "Post Task",
+    image: handymanImage,
+    badge: "Get Help Fast",
+    badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
   },
   {
     id: "2",
     title: "Verified Taskers Near You",
-    subtitle: "Johannesburg • Pretoria • Durban • Cape Town",
-    gradient: "gradient-secondary",
+    subtitle: "Background checked professionals in all major cities",
+    bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
+    textColor: "text-white",
     buttonText: "Find Taskers",
+    image: verifiedTaskersImage,
+    badge: "✓ ID Verified",
+    badgeColor: "bg-white/20 text-white border-white/30",
   },
   {
     id: "3",
-    title: "Refer & Earn R50",
-    subtitle: "Invite friends and get rewards.",
-    gradient: "gradient-tertiary",
+    title: "Refer & Earn R50!",
+    subtitle: "Invite friends and get rewards. Everyone wins! 🎁",
+    bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
+    textColor: "text-white",
     buttonText: "Share Now",
+    image: rewardsImage,
+    badge: "R50 BONUS",
+    badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
   },
   {
     id: "4",
     title: "TradeSafe Escrow",
-    subtitle: "We've got your back — your payment is safe.",
-    gradient: "gradient-quaternary",
+    subtitle: "We've got your back — your payment is protected.",
+    bgColor: "bg-gradient-to-br from-teal-600 to-teal-700",
+    textColor: "text-white",
     buttonText: "Learn More",
     image: escrowImage,
+    badge: "100% Secure",
+    badgeColor: "bg-white/20 text-white border-white/30",
   },
 ];
 
@@ -53,40 +74,54 @@ export const BannerCarousel = () => {
           <div
             key={banner.id}
             className={cn(
-              "snap-start shrink-0 w-[85%] rounded-2xl flex items-stretch justify-between p-5 text-left border border-border relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow",
-              banner.gradient,
+              "snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[180px]",
+              banner.bgColor,
+              banner.textColor,
               "animate-fade-in"
             )}
             style={{ animationDelay: `${index * 100}ms` }}
           >
-            <div className="flex flex-col justify-between flex-1 z-10 pr-4">
+            {/* Text Content - Left Side */}
+            <div className="flex flex-col justify-between flex-1 z-10 p-6 pr-3">
               <div>
-                <h3 className="text-base font-bold text-primary-foreground mb-2 m-0 leading-tight">
+                {banner.badge && (
+                  <Badge 
+                    variant="outline" 
+                    className={cn(
+                      "mb-3 font-bold text-[10px] px-2.5 py-1 border",
+                      banner.badgeColor
+                    )}
+                  >
+                    {banner.badge}
+                  </Badge>
+                )}
+                <h3 className="text-lg font-black mb-2 leading-tight drop-shadow-sm">
                   {banner.title}
                 </h3>
                 {banner.subtitle && (
-                  <p className="text-xs text-primary-foreground/90 m-0 mb-3 leading-relaxed">
+                  <p className="text-xs opacity-95 leading-relaxed">
                     {banner.subtitle}
                   </p>
                 )}
               </div>
               <Button 
                 size="sm"
-                className="bg-background text-foreground hover:bg-background/90 shadow-md w-fit font-semibold"
+                className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-4 px-4 py-2 rounded-full"
               >
                 {banner.buttonText}
                 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
-            {banner.image && (
-              <div className="flex items-center justify-center w-28 shrink-0 group-hover:scale-105 transition-transform duration-300">
-                <img 
-                  src={banner.image} 
-                  alt={banner.title}
-                  className="h-full w-full object-contain drop-shadow-lg"
-                />
-              </div>
-            )}
+            
+            {/* Image - Right Side */}
+            <div className="relative w-[45%] flex items-center justify-center overflow-hidden">
+              <img 
+                src={banner.image} 
+                alt={banner.title}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
+            </div>
           </div>
         ))}
       </div>
