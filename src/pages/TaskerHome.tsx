@@ -16,9 +16,36 @@ const TaskerHome = () => {
   ];
 
   const heroSlides = [
-    { icon: Target, title: "Level up to Meerkat Tier 🦘 — Complete 5 more tasks!" },
-    { icon: Zap, title: "Boost your earnings 💰 — Get verified for priority jobs" },
-    { icon: Award, title: "Top Performer 🏆 — You're in the top 15% this week!" },
+    { 
+      title: "Level up to Meerkat Tier",
+      subtitle: "Complete 5 more tasks to unlock priority access! 🦘",
+      bgColor: "bg-gradient-to-br from-primary/90 to-primary",
+      textColor: "text-primary-foreground",
+      buttonText: "View Progress",
+      badge: "5 Tasks Away",
+      badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
+      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400"
+    },
+    { 
+      title: "Boost Your Earnings",
+      subtitle: "Get verified for priority jobs and instant payouts 💰",
+      bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
+      textColor: "text-white",
+      buttonText: "Get Verified",
+      badge: "Priority Access",
+      badgeColor: "bg-white/20 text-white border-white/30",
+      image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400"
+    },
+    { 
+      title: "Top Performer 🏆",
+      subtitle: "You're in the top 15% this week. Keep it up!",
+      bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
+      textColor: "text-white",
+      buttonText: "View Stats",
+      badge: "Top 15%",
+      badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
+      image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400"
+    }
   ];
 
   const promos = [
@@ -59,26 +86,45 @@ const TaskerHome = () => {
       <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
         {/* Hero Carousel with gradients */}
         <div className="px-3 pt-2.5 pb-3">
-          <div className="flex gap-2.5 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
             {heroSlides.map((slide, idx) => (
-              <button
+              <div
                 key={idx}
-                className="min-w-[300px] snap-start border border-border rounded-lg gradient-secondary p-4 active:scale-[0.98] transition-transform min-h-[160px] relative"
+                className={`snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}
               >
-                <div className="flex items-start gap-2.5 pr-2">
-                  <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                    <slide.icon className="w-5 h-5 text-primary-foreground" />
+                {/* Text Content - Left Side */}
+                <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
+                  <div>
+                    {slide.badge && (
+                      <span className={`inline-block mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border rounded ${slide.badgeColor}`}>
+                        {slide.badge}
+                      </span>
+                    )}
+                    <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">
+                      {slide.title}
+                    </h3>
+                    {slide.subtitle && (
+                      <p className="text-[10px] opacity-95 leading-snug">
+                        {slide.subtitle}
+                      </p>
+                    )}
                   </div>
-                  <div className="flex-1 text-left">
-                    <div className="text-sm font-semibold leading-snug text-primary-foreground">{slide.title}</div>
-                  </div>
+                  <button className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto flex items-center gap-1">
+                    {slide.buttonText}
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                <div className="absolute bottom-4 right-4">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-border bg-card text-card-foreground text-xs font-medium">
-                    Learn More →
-                  </div>
+                
+                {/* Image - Right Side */}
+                <div className="relative w-[45%] flex items-center justify-center overflow-hidden">
+                  <img 
+                    src={slide.image} 
+                    alt={slide.title}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </div>
