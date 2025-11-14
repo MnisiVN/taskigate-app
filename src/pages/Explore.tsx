@@ -1,13 +1,7 @@
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Search, Mic, SlidersHorizontal, Droplets, Lightbulb, Sparkles, Scissors, Laptop, Plus } from "lucide-react";
-import homeMaintenanceImg from "@/assets/category-home-maintenance.jpg";
-import techSupportImg from "@/assets/category-tech-support.jpg";
-import beautyGroomingImg from "@/assets/category-beauty-grooming.jpg";
-import carCareImg from "@/assets/category-car-care.jpg";
-import deliveryMovingImg from "@/assets/category-delivery-moving.jpg";
-import gardenOutdoorImg from "@/assets/category-garden-outdoor.jpg";
+import { Search, Mic, SlidersHorizontal, Droplets, Lightbulb, Sparkles, Scissors, Laptop, Plus, Home, Car, Truck, TreePine, Monitor } from "lucide-react";
 
 const chipFilters = [
   { label: "Trending" },
@@ -25,12 +19,12 @@ const heroSlides = [
 ];
 
 const categories = [
-  { label: "Home Maintenance", image: homeMaintenanceImg },
-  { label: "Tech Support", image: techSupportImg },
-  { label: "Beauty & Grooming", image: beautyGroomingImg },
-  { label: "Car Care", image: carCareImg },
-  { label: "Delivery & Moving", image: deliveryMovingImg },
-  { label: "Garden & Outdoor", image: gardenOutdoorImg },
+  { label: "Home Maintenance", icon: Home },
+  { label: "Tech Support", icon: Monitor },
+  { label: "Beauty & Grooming", icon: Sparkles },
+  { label: "Car Care", icon: Car },
+  { label: "Delivery & Moving", icon: Truck },
+  { label: "Garden & Outdoor", icon: TreePine },
 ];
 
 const featuredTaskers = [
@@ -117,22 +111,18 @@ export default function Explore() {
           <span className="text-xs text-muted-foreground">Browse all</span>
         </div>
         <div className="grid grid-cols-3 gap-2 px-3">
-          {categories.map((cat, idx) => (
-            <button
-              key={idx}
-              className="h-[92px] border border-border rounded-lg overflow-hidden relative active:scale-[0.98] transition-transform"
-            >
-              <img 
-                src={cat.image} 
-                alt={cat.label}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <div className="relative h-full p-2 flex flex-col justify-end">
-                <div className="text-xs font-semibold text-left text-white">{cat.label}</div>
-              </div>
-            </button>
-          ))}
+          {categories.map((cat, idx) => {
+            const Icon = cat.icon;
+            return (
+              <button
+                key={idx}
+                className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+              >
+                <Icon className="w-8 h-8 text-primary" />
+                <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.label}</div>
+              </button>
+            );
+          })}
         </div>
 
         {/* Featured Taskers */}
