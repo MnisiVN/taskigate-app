@@ -29,10 +29,10 @@ const ClientHome = () => {
   ];
 
   const quickActions = [
-    { icon: PlusCircle, label: "Post a Task", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Briefcase, label: "My Tasks", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Wallet, label: "Payments", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Star, label: "My Reviews", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: PlusCircle, label: "Post a Task", description: "Get help in minutes", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: Briefcase, label: "My Tasks", description: "Track your jobs", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: Wallet, label: "Payments", description: "Manage funds safely", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: Star, label: "My Reviews", description: "Rate your taskers", color: "text-primary", bgColor: "bg-primary/5" },
   ];
 
   const heroSlides = [
@@ -111,12 +111,15 @@ const ClientHome = () => {
             {quickActions.map((action) => (
               <button
                 key={action.label}
-                className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[60px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
+                className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-start gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
                   <action.icon className={`w-5 h-5 ${action.color}`} />
                 </div>
-                <div className="text-[13px] font-bold text-foreground text-left">{action.label}</div>
+                <div className="flex flex-col text-left">
+                  <div className="text-[13px] font-bold text-foreground">{action.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{action.description}</div>
+                </div>
               </button>
             ))}
           </div>
