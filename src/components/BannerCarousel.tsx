@@ -6,6 +6,7 @@ import tradesafeLogo from "@/assets/tradesafe-logo-full.svg";
 import handymanImage from "@/assets/banner-handyman.jpg";
 import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
 import rewardsImage from "@/assets/banner-rewards-sa.jpg";
+import escrowIllustration from "@/assets/escrow-illustration.png";
 
 interface Banner {
   id: string;
@@ -17,6 +18,8 @@ interface Banner {
   image: string;
   badge?: string;
   badgeColor?: string;
+  steps?: string[];
+  stepsLayout?: boolean;
 }
 
 const banners: Banner[] = [
@@ -64,6 +67,23 @@ const banners: Banner[] = [
     badge: "100% Secure",
     badgeColor: "bg-white/20 text-white border-white/30",
   },
+  {
+    id: "5",
+    title: "Get it done with confidence",
+    subtitle: "Pay with TradeSafe and get what you paid for, every time.",
+    bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
+    textColor: "text-white",
+    buttonText: "Learn More",
+    image: escrowIllustration,
+    badge: "Protected",
+    badgeColor: "bg-white/20 text-white border-white/30",
+    stepsLayout: true,
+    steps: [
+      "Pay securely with TradeSafe",
+      "Confirm that your task was completed",
+      "We release the funds"
+    ]
+  },
 ];
 
 export const BannerCarousel = () => {
@@ -74,7 +94,8 @@ export const BannerCarousel = () => {
           <div
             key={banner.id}
             className={cn(
-              "snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px]",
+              "snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98]",
+              banner.stepsLayout ? "min-h-[140px]" : "min-h-[107px]",
               banner.bgColor,
               banner.textColor,
               "animate-fade-in"
@@ -82,13 +103,13 @@ export const BannerCarousel = () => {
             style={{ animationDelay: `${index * 100}ms` }}
           >
             {/* Text Content - Left Side */}
-            <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
-              <div>
+            {banner.stepsLayout && banner.steps ? (
+              <div className="flex flex-col flex-1 z-10 p-3 pr-1.5">
                 {banner.badge && (
                   <Badge 
                     variant="outline" 
                     className={cn(
-                      "mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border",
+                      "mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border w-fit",
                       banner.badgeColor
                     )}
                   >
@@ -99,19 +120,63 @@ export const BannerCarousel = () => {
                   {banner.title}
                 </h3>
                 {banner.subtitle && (
-                  <p className="text-[10px] opacity-95 leading-snug">
+                  <p className="text-[8px] opacity-90 leading-snug mb-2">
                     {banner.subtitle}
                   </p>
                 )}
+                {/* Steps with numbered circles */}
+                <div className="space-y-1 mb-2">
+                  {banner.steps.map((step, idx) => (
+                    <div key={idx} className="flex items-start gap-1.5">
+                      <div className="shrink-0 w-4 h-4 rounded-full bg-white text-pink-600 flex items-center justify-center text-[9px] font-bold mt-0.5">
+                        {idx + 1}
+                      </div>
+                      <p className="text-[9px] leading-tight opacity-95">
+                        {step}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <Button 
+                  size="sm"
+                  className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
+                >
+                  {banner.buttonText}
+                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
               </div>
-              <Button 
-                size="sm"
-                className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
-              >
-                {banner.buttonText}
-                <ArrowRight className="w-3.5 h-3.5 ml-1" />
-              </Button>
-            </div>
+            ) : (
+              <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
+                <div>
+                  {banner.badge && (
+                    <Badge 
+                      variant="outline" 
+                      className={cn(
+                        "mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border",
+                        banner.badgeColor
+                      )}
+                    >
+                      {banner.badge}
+                    </Badge>
+                  )}
+                  <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">
+                    {banner.title}
+                  </h3>
+                  {banner.subtitle && (
+                    <p className="text-[10px] opacity-95 leading-snug">
+                      {banner.subtitle}
+                    </p>
+                  )}
+                </div>
+                <Button 
+                  size="sm"
+                  className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
+                >
+                  {banner.buttonText}
+                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
+              </div>
+            )}
             
             {/* Image - Right Side */}
             <div className={cn(
