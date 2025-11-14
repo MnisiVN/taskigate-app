@@ -107,6 +107,10 @@ All colors MUST be HSL.
     background: var(--gradient-quaternary);
   }
   
+  .bg-primary-solid {
+    background-color: hsl(var(--primary));
+  }
+  
   .shadow-card {
     box-shadow: var(--shadow-card);
   }

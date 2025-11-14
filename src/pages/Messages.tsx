@@ -87,7 +87,7 @@ export default function Messages() {
   return (
     <div className="min-h-screen pb-20 relative bg-background">
       {/* Top Navigation Bar */}
-      <div className="gradient-primary px-3 py-2.5 flex items-center justify-between border-b border-border rounded-b-xl">
+      <div className="bg-primary-solid px-3 py-2.5 flex items-center justify-between border-b border-border rounded-b-xl">
         <div className="flex items-center gap-2.5">
           <button className="p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
             <ArrowLeft className="w-[18px] h-[18px] text-foreground" />

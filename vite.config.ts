@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
         name: "Taskigate - Connect with Local Taskers",
         short_name: "Taskigate",
         description: "South African marketplace connecting clients and taskers with secure TradeSafe escrow payments",
-        theme_color: "#6062EF",
+        theme_color: "hsl(243 75% 59%)",
         background_color: "#ffffff",
         display: "standalone",
         orientation: "portrait",

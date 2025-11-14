@@ -93,7 +93,7 @@ export default function TaskerMyTasks() {
   return (
     <div className="min-h-screen pb-20 relative bg-background">
       {/* Header */}
-      <div className="gradient-primary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+      <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Avatar className="w-10 h-10 border-2 border-accent">
