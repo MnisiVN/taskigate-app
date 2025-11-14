@@ -12,10 +12,10 @@ const chipFilters = [
 ];
 
 const heroSlides = [
-  { emoji: "🧰", title: "Home Repairs near you", subtitle: "Book verified pros.", gradient: "from-secondary to-success" },
-  { emoji: "💅", title: "Beauty & Wellness at home", subtitle: "Explore trusted taskers.", gradient: "from-accent to-secondary" },
-  { emoji: "🚚", title: "Delivery & Moving made simple", subtitle: "Post in minutes.", gradient: "from-warning to-secondary" },
-  { emoji: "💳", title: "TradeSafe Escrow", subtitle: "Always secure, always fair.", gradient: "from-secondary to-success" },
+  { emoji: "🧰", title: "Home Repairs near you", subtitle: "Book verified pros.", gradient: "gradient-quaternary" },
+  { emoji: "💅", title: "Beauty & Wellness at home", subtitle: "Explore trusted taskers.", gradient: "gradient-secondary" },
+  { emoji: "🚚", title: "Delivery & Moving made simple", subtitle: "Post in minutes.", gradient: "gradient-secondary" },
+  { emoji: "💳", title: "TradeSafe Escrow", subtitle: "Always secure, always fair.", gradient: "gradient-quaternary" },
 ];
 
 const categories = [
@@ -34,9 +34,9 @@ const featuredTaskers = [
 ];
 
 const offers = [
-  { emoji: "🎁", title: "Refer a friend", subtitle: "Earn R50 instantly.", gradient: "from-secondary to-success" },
-  { emoji: "🔒", title: "KYC verified?", subtitle: "Get priority bidding.", gradient: "from-secondary to-accent" },
-  { emoji: "💰", title: "Complete 3 tasks", subtitle: "Get R100 reward.", gradient: "from-success to-muted" },
+  { emoji: "🎁", title: "Refer a friend", subtitle: "Earn R50 instantly.", gradient: "gradient-quaternary" },
+  { emoji: "🔒", title: "KYC verified?", subtitle: "Get priority bidding.", gradient: "gradient-secondary" },
+  { emoji: "💰", title: "Complete 3 tasks", subtitle: "Get R100 reward.", gradient: "gradient-tertiary" },
 ];
 
 const newTasks = [
@@ -60,7 +60,7 @@ export default function Explore() {
   return (
     <div className="min-h-screen pb-20 relative">
       {/* Discover Header */}
-      <div className="bg-gradient-to-br from-success via-success/30 to-secondary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+      <div className="gradient-tertiary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
         <div className="flex items-center gap-2">
           <div className="flex-1 flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5">
             <Search className="w-[18px] h-[18px] text-muted-foreground" />
@@ -272,7 +272,7 @@ export default function Explore() {
       </main>
 
       {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-success border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
+      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-quaternary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
         <Plus className="w-5 h-5 text-foreground" />
       </button>
 
