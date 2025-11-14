@@ -1,5 +1,6 @@
 import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
+import { BannerCarousel } from "@/components/BannerCarousel";
 import homeMaintenanceImg from "@/assets/category-home-maintenance.jpg";
 import techSupportImg from "@/assets/category-tech-support.jpg";
 import beautyGroomingImg from "@/assets/category-beauty-grooming.jpg";
@@ -80,28 +81,7 @@ const ClientHome = () => {
       <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
         {/* Hero Carousel with gradients */}
         <div className="px-3 pt-2.5 pb-3">
-          <div className="flex gap-2.5 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
-            {heroSlides.map((slide, idx) => (
-              <button
-                key={idx}
-                className="min-w-[300px] snap-start border border-border rounded-lg gradient-secondary p-4 active:scale-[0.98] transition-transform min-h-[160px] relative"
-              >
-                <div className="flex items-start gap-2.5 pr-2">
-                  <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                    <slide.icon className="w-5 h-5 text-primary-foreground" />
-                  </div>
-                  <div className="flex-1 text-left">
-                    <div className="text-sm font-semibold leading-snug text-primary-foreground">{slide.title}</div>
-                  </div>
-                </div>
-                <div className="absolute bottom-4 right-4">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-border bg-card text-card-foreground text-xs font-medium">
-                    Learn More →
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
+          <BannerCarousel />
         </div>
 
         {/* Quick Actions with color accents */}
