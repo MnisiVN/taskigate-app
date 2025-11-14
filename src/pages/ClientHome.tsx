@@ -224,10 +224,9 @@ const ClientHome = () => {
 
       <BottomNav />
 
-      {/* Floating Action Button with gradient */}
-      <button className="fixed right-4 bottom-[96px] rounded-full gradient-secondary border border-border px-3 py-2.5 flex items-center gap-2 shadow-lg hover:shadow-xl active:scale-95 transition-all z-30">
+      {/* Floating Action Button */}
+      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
         <Plus className="w-5 h-5 text-primary-foreground" />
-        <div className="text-[13px] font-semibold text-primary-foreground">Quick Post</div>
       </button>
     </div>
   );
