@@ -18,8 +18,8 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    /* Vibrant teal primary - trust & action */
-    --primary: 180 75% 45%;
+    /* Dark teal primary - trust & action */
+    --primary: 180 75% 35%;
     --primary-foreground: 0 0% 100%;
 
     /* Soft mint secondary */
@@ -48,15 +48,15 @@ All colors MUST be HSL.
 
     --border: 220 13% 91%;
     --input: 0 0% 100%;
-    --ring: 180 75% 45%;
+    --ring: 180 75% 35%;
 
     --radius: 1rem;
     
     /* Modern gradients - professional & harmonious */
-    --gradient-primary: linear-gradient(135deg, hsl(180 75% 45%), hsl(160 75% 50%));
-    --gradient-secondary: linear-gradient(135deg, hsl(160 100% 97%), hsl(180 75% 45%));
-    --gradient-tertiary: linear-gradient(135deg, hsl(142 71% 45%), hsl(180 75% 45%));
-    --gradient-quaternary: linear-gradient(135deg, hsl(180 75% 45%), hsl(142 71% 45%));
+    --gradient-primary: linear-gradient(135deg, hsl(180 75% 35%), hsl(160 75% 40%));
+    --gradient-secondary: linear-gradient(135deg, hsl(160 100% 97%), hsl(180 75% 35%));
+    --gradient-tertiary: linear-gradient(135deg, hsl(142 71% 40%), hsl(180 75% 35%));
+    --gradient-quaternary: linear-gradient(135deg, hsl(180 75% 35%), hsl(142 71% 40%));
     
     /* Elegant shadows */
     --shadow-card: 0 1px 3px hsl(220 13% 10% / 0.05), 0 1px 2px hsl(220 13% 10% / 0.05);
@@ -69,11 +69,11 @@ All colors MUST be HSL.
     --sidebar-background: 180 10% 98%;
     --sidebar-foreground: 222 47% 11%;
     --sidebar-primary: 180 100% 96%;
-    --sidebar-primary-foreground: 180 75% 45%;
+    --sidebar-primary-foreground: 180 75% 35%;
     --sidebar-accent: 220 14% 96%;
     --sidebar-accent-foreground: 222 47% 11%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 180 75% 45%;
+    --sidebar-ring: 180 75% 35%;
   }
 
   /* Light mode only - no dark mode */
