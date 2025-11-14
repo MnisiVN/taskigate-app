@@ -7,6 +7,7 @@ import handymanImage from "@/assets/banner-handyman.jpg";
 import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
 import rewardsImage from "@/assets/banner-rewards-sa.jpg";
 import escrowIllustration from "@/assets/escrow-illustration.png";
+import epsLogo from "@/assets/eps-logo-white.svg";
 
 interface Banner {
   id: string;
@@ -103,7 +104,13 @@ export const BannerCarousel = () => {
           >
             {/* Text Content */}
             {banner.stepsLayout && banner.steps ? (
-              <div className="flex flex-col justify-between w-full z-10 p-3">
+              <div className="flex flex-col justify-between w-full z-10 p-3 relative">
+                {/* EPS Logo in top right */}
+                <img 
+                  src={epsLogo} 
+                  alt="EPS" 
+                  className="absolute top-2 right-2 h-5 w-auto opacity-90"
+                />
                 <div>
                   {banner.badge && (
                     <Badge 
