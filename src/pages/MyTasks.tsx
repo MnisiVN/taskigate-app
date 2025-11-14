@@ -1,7 +1,7 @@
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Bell, Search, Pencil, Plus, MessageSquare, Wallet, Clock, Scale, LayoutGrid, Hourglass, BadgeCheck, Rocket, Star, CheckCircle, MoreHorizontal, Hammer } from "lucide-react";
+import { Bell, Search, Pencil, Plus, MessageSquare, Wallet, Clock, Scale, MoreHorizontal, Hammer } from "lucide-react";
 
   const quickActions = [
     { icon: Plus, label: "Post New Task", gradient: "gradient-secondary" },
@@ -12,13 +12,13 @@ import { Bell, Search, Pencil, Plus, MessageSquare, Wallet, Clock, Scale, Layout
   ];
 
 const tabs = [
-  { icon: LayoutGrid, label: "All", active: true },
-  { icon: Hourglass, label: "Awaiting Bids" },
-  { icon: BadgeCheck, label: "Assigned / Funded" },
-  { icon: Rocket, label: "In Progress" },
-  { icon: Star, label: "Awaiting Review" },
-  { icon: CheckCircle, label: "Completed" },
-  { icon: Scale, label: "Disputed" },
+  { label: "All", active: true },
+  { label: "Awaiting Bids" },
+  { label: "Assigned / Funded" },
+  { label: "In Progress" },
+  { label: "Awaiting Review" },
+  { label: "Completed" },
+  { label: "Disputed" },
 ];
 
 const tasks = [
@@ -146,22 +146,18 @@ export default function MyTasks() {
 
         {/* Status Tabs */}
         <div className="flex gap-2 overflow-x-auto scrollbar-hide px-3 pb-1">
-          {tabs.map((tab, idx) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={idx}
-                className={`px-2.5 py-2 rounded-2xl border flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
-                  tab.active
-                    ? "gradient-secondary text-primary-foreground border-transparent"
-                    : "bg-card border-border text-foreground hover:bg-muted/50"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+          {tabs.map((tab, idx) => (
+            <button
+              key={idx}
+              className={`px-2.5 py-2 rounded-2xl border text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
+                tab.active
+                  ? "gradient-secondary text-primary-foreground border-transparent"
+                  : "bg-card border-border text-foreground hover:bg-muted/50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {/* List Header */}
