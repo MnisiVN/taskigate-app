@@ -1,5 +1,11 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Wrench, Car, Sparkles, Package, Laptop, Leaf, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
+import homeMaintenanceImg from "@/assets/category-home-maintenance.jpg";
+import techSupportImg from "@/assets/category-tech-support.jpg";
+import beautyGroomingImg from "@/assets/category-beauty-grooming.jpg";
+import carCareImg from "@/assets/category-car-care.jpg";
+import deliveryMovingImg from "@/assets/category-delivery-moving.jpg";
+import gardenOutdoorImg from "@/assets/category-garden-outdoor.jpg";
 
 const ClientHome = () => {
   const recommendedTaskers = [
@@ -14,12 +20,12 @@ const ClientHome = () => {
   ];
 
   const categories = [
-    { icon: Wrench, label: "Home Maintenance", gradient: "from-secondary to-card" },
-    { icon: Car, label: "Car Care", gradient: "from-secondary to-card" },
-    { icon: Sparkles, label: "Beauty & Wellness", gradient: "from-secondary to-card" },
-    { icon: Package, label: "Delivery & Moving", gradient: "from-secondary to-card" },
-    { icon: Laptop, label: "Tech Support", gradient: "from-secondary to-card" },
-    { icon: Leaf, label: "Garden & Outdoor", gradient: "from-secondary to-card" },
+    { label: "Home Maintenance", image: homeMaintenanceImg },
+    { label: "Car Care", image: carCareImg },
+    { label: "Beauty & Wellness", image: beautyGroomingImg },
+    { label: "Delivery & Moving", image: deliveryMovingImg },
+    { label: "Tech Support", image: techSupportImg },
+    { label: "Garden & Outdoor", image: gardenOutdoorImg },
   ];
 
   const quickActions = [
@@ -184,12 +190,17 @@ const ClientHome = () => {
           {categories.map((cat) => (
             <button
               key={cat.label}
-              className={`border border-border rounded-lg bg-gradient-to-br ${cat.gradient} p-2.5 flex flex-col items-center gap-1.5 min-h-[76px] active:scale-[0.98] transition-all`}
+              className="h-[92px] border border-border rounded-lg overflow-hidden relative active:scale-[0.98] transition-transform"
             >
-              <div className="w-6 h-6 flex items-center justify-center">
-                <cat.icon className="w-5 h-5 text-foreground" />
+              <img 
+                src={cat.image} 
+                alt={cat.label}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <div className="relative h-full p-2 flex flex-col justify-end">
+                <div className="text-xs font-semibold text-left text-white">{cat.label}</div>
               </div>
-              <div className="text-xs font-semibold text-center text-foreground leading-tight">{cat.label}</div>
             </button>
           ))}
         </div>
