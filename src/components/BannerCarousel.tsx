@@ -104,25 +104,27 @@ export const BannerCarousel = () => {
           >
             {/* Text Content */}
             {banner.stepsLayout && banner.steps ? (
-              <div className="flex flex-col justify-between w-full z-10 p-3 relative">
-                {/* EPS Logo in top right */}
-                <img 
-                  src={epsLogo} 
-                  alt="EPS" 
-                  className="absolute top-0.5 right-2 h-20 w-auto opacity-90"
-                />
+              <div className="flex flex-col justify-between w-full z-10 p-3">
                 <div>
-                  {banner.badge && (
-                    <Badge 
-                      variant="outline" 
-                      className={cn(
-                        "mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border w-fit",
-                        banner.badgeColor
-                      )}
-                    >
-                      {banner.badge}
-                    </Badge>
-                  )}
+                  <div className="flex items-center justify-between mb-1.5">
+                    {banner.badge && (
+                      <Badge 
+                        variant="outline" 
+                        className={cn(
+                          "font-bold text-[8px] px-1.5 py-0.5 border",
+                          banner.badgeColor
+                        )}
+                      >
+                        {banner.badge}
+                      </Badge>
+                    )}
+                    {/* EPS Logo */}
+                    <img 
+                      src={epsLogo} 
+                      alt="EPS" 
+                      className="h-6 w-auto opacity-90"
+                    />
+                  </div>
                   <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">
                     {banner.title}
                   </h3>
