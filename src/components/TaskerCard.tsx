@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, CheckCircle2 } from "lucide-react";
+import { Star, MapPin, BadgeCheck } from "lucide-react";
 
 interface TaskerCardProps {
   name: string;
@@ -44,8 +44,8 @@ export const TaskerCard = ({
             </AvatarFallback>
           </Avatar>
           {verified && (
-            <div className="absolute -bottom-0.5 -right-0.5 bg-background rounded-full p-0.5 shadow-sm">
-              <CheckCircle2 className="w-4 h-4 text-primary fill-primary/20" />
+            <div className="absolute -bottom-0.5 -right-0.5 bg-primary/10 rounded-full p-0.5">
+              <BadgeCheck className="w-4 h-4 text-primary" strokeWidth={2} />
             </div>
           )}
         </div>
