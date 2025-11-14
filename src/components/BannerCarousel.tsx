@@ -5,7 +5,7 @@ import { ArrowRight, Shield, Gift, MapPin, Sparkles, CheckCircle2 } from "lucide
 import tradesafeLogo from "@/assets/tradesafe-logo-full.svg";
 import handymanImage from "@/assets/banner-handyman.jpg";
 import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
-import rewardsImage from "@/assets/banner-rewards.jpg";
+import rewardsImage from "@/assets/banner-rewards-sa.jpg";
 
 interface Banner {
   id: string;
