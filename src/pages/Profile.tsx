@@ -16,11 +16,7 @@ export default function Profile() {
   return (
     <div className="min-h-screen pb-20 relative bg-background">
       {/* Top Header */}
-      <div className={`px-3 py-4 pb-3 ${
-        role === "tasker" 
-          ? "gradient-quaternary" 
-          : "gradient-secondary"
-      } border-b border-border flex flex-col gap-3 relative`}>
+      <div className="px-3 py-4 pb-3 gradient-primary border-b border-border flex flex-col gap-3 relative">
         {/* Role Switcher */}
         <div className="absolute top-3 right-3 border border-border bg-card rounded-full flex gap-1.5 p-1">
           <button

@@ -95,7 +95,7 @@ export default function MyTasks() {
   return (
     <div className="min-h-screen pb-20 relative">
       {/* Header */}
-      <div className="gradient-secondary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+      <div className="gradient-primary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Avatar className="w-9 h-9 border-2 border-card">
