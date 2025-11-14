@@ -143,7 +143,6 @@ const ClientHome = () => {
                   <div className="text-muted-foreground text-xs">From</div>
                   <div className="font-bold text-foreground">{tasker.rate}</div>
                 </div>
-                <div className="mt-0.5 px-2.5 py-2 rounded-full bg-primary text-primary-foreground text-[13px] font-medium text-center">Invite to Task</div>
               </button>
             ))}
           </div>
