@@ -66,7 +66,7 @@ export default function Explore() {
   return (
     <div className="min-h-screen pb-20 relative">
       {/* Discover Header */}
-      <div className="gradient-primary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+      <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border">
         <div className="flex items-center gap-2">
           <div className="flex-1 flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5">
             <Search className="w-[18px] h-[18px] text-muted-foreground" />
