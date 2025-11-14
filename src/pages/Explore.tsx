@@ -19,12 +19,12 @@ const heroSlides = [
 ];
 
 const categories = [
-  { emoji: "🧰", label: "Home Maintenance", gradient: "from-secondary" },
-  { emoji: "🖥", label: "Tech Support", gradient: "from-success" },
-  { emoji: "💄", label: "Beauty & Grooming", gradient: "from-accent" },
-  { emoji: "🚗", label: "Car Care", gradient: "from-warning" },
-  { emoji: "📦", label: "Delivery & Moving", gradient: "from-secondary" },
-  { emoji: "🌿", label: "Garden & Outdoor", gradient: "from-success" },
+  { emoji: "🧰", label: "Home Maintenance", gradient: "gradient-secondary" },
+  { emoji: "🖥", label: "Tech Support", gradient: "gradient-tertiary" },
+  { emoji: "💄", label: "Beauty & Grooming", gradient: "gradient-primary" },
+  { emoji: "🚗", label: "Car Care", gradient: "gradient-secondary" },
+  { emoji: "📦", label: "Delivery & Moving", gradient: "gradient-quaternary" },
+  { emoji: "🌿", label: "Garden & Outdoor", gradient: "gradient-tertiary" },
 ];
 
 const featuredTaskers = [
@@ -97,11 +97,11 @@ export default function Explore() {
           {heroSlides.map((slide, idx) => (
             <button
               key={idx}
-              className={`min-w-[280px] flex-shrink-0 bg-gradient-to-br ${slide.gradient} border border-border rounded-2xl p-3 flex items-center justify-between gap-2.5 active:scale-[0.98] transition-transform`}
+              className={`min-w-[280px] flex-shrink-0 ${slide.gradient} border border-border rounded-2xl p-3 flex items-center justify-between gap-2.5 active:scale-[0.98] transition-transform`}
             >
               <div className="flex flex-col gap-1.5 text-left">
-                <div className="text-[13px] font-semibold text-foreground">{slide.emoji} {slide.title}</div>
-                <div className="text-xs text-muted-foreground">{slide.subtitle}</div>
+                <div className="text-[13px] font-semibold text-primary-foreground">{slide.emoji} {slide.title}</div>
+                <div className="text-xs text-primary-foreground/90">{slide.subtitle}</div>
               </div>
               <div className="px-2 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold whitespace-nowrap">
                 Explore Now →
@@ -119,10 +119,10 @@ export default function Explore() {
           {categories.map((cat, idx) => (
             <button
               key={idx}
-              className={`h-[92px] border border-border rounded-lg bg-gradient-to-br ${cat.gradient} to-card p-2 flex flex-col justify-between active:scale-[0.98] transition-transform`}
+              className={`h-[92px] border border-border rounded-lg ${cat.gradient} p-2 flex flex-col justify-between active:scale-[0.98] transition-transform`}
             >
               <div className="text-xl">{cat.emoji}</div>
-              <div className="text-xs font-semibold text-left">{cat.label}</div>
+              <div className="text-xs font-semibold text-left text-primary-foreground">{cat.label}</div>
             </button>
           ))}
         </div>
@@ -136,7 +136,7 @@ export default function Explore() {
           {featuredTaskers.map((tasker, idx) => (
             <div key={idx} className="min-w-[220px] bg-card border border-border rounded-lg p-2.5 flex flex-col gap-2">
               <div className="flex items-center gap-2">
-                <Avatar className="w-12 h-12 border-2 border-secondary">
+                <Avatar className="w-12 h-12 border-2 border-primary">
                   <AvatarImage src={tasker.avatar} />
                 </Avatar>
                 <div className="flex flex-col gap-0.5">
@@ -165,11 +165,11 @@ export default function Explore() {
           {offers.map((offer, idx) => (
             <button
               key={idx}
-              className={`min-w-[260px] bg-gradient-to-br ${offer.gradient} border border-border rounded-2xl p-3 flex items-center justify-between gap-2 active:scale-[0.98] transition-transform`}
+              className={`min-w-[260px] ${offer.gradient} border border-border rounded-2xl p-3 flex items-center justify-between gap-2 active:scale-[0.98] transition-transform`}
             >
               <div className="flex flex-col gap-1 text-left">
-                <div className="text-[13px] font-semibold">{offer.emoji} {offer.title}</div>
-                <div className="text-xs text-secondary-foreground">{offer.subtitle}</div>
+                <div className="text-[13px] font-semibold text-primary-foreground">{offer.emoji} {offer.title}</div>
+                <div className="text-xs text-primary-foreground/90">{offer.subtitle}</div>
               </div>
               <div className="px-2 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold whitespace-nowrap">
                 Claim →
@@ -240,8 +240,8 @@ export default function Explore() {
         </div>
 
         {/* Location Awareness */}
-        <div className="mx-3 bg-gradient-to-br from-secondary to-muted border border-border rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div className="text-[13px] font-semibold flex-1">
+        <div className="mx-3 gradient-secondary border border-border rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div className="text-[13px] font-semibold flex-1 text-primary-foreground">
             📍 You're browsing from Johannesburg. See what's trending nearby?
           </div>
           <div className="flex gap-2 flex-shrink-0">
@@ -273,7 +273,7 @@ export default function Explore() {
 
       {/* FAB */}
       <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-quaternary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
-        <Plus className="w-5 h-5 text-foreground" />
+        <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
 
       <BottomNav />
