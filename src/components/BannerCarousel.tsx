@@ -71,7 +71,7 @@ const banners: Banner[] = [
     id: "5",
     title: "Get it done with confidence",
     subtitle: "Pay with TradeSafe and get what you paid for, every time.",
-    bgColor: "bg-white",
+    bgColor: "bg-[hsl(200,6%,89%)]",
     textColor: "text-gray-900",
     buttonText: "Learn More",
     image: escrowIllustration,
