@@ -45,7 +45,7 @@ const ClientHome = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto pb-20">
       {/* Header with gradient */}
-      <div className="gradient-secondary px-3 pb-2.5 rounded-b-xl border-b border-border">
+      <div className="gradient-primary px-3 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
