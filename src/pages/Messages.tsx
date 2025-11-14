@@ -87,7 +87,7 @@ export default function Messages() {
   return (
     <div className="min-h-screen pb-20 relative bg-background">
       {/* Top Navigation Bar */}
-      <div className="bg-gradient-to-br from-secondary via-success to-accent px-3 py-2.5 flex items-center justify-between border-b border-border rounded-b-xl">
+      <div className="gradient-primary px-3 py-2.5 flex items-center justify-between border-b border-border rounded-b-xl">
         <div className="flex items-center gap-2.5">
           <button className="p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
             <ArrowLeft className="w-[18px] h-[18px] text-foreground" />
@@ -114,7 +114,7 @@ export default function Messages() {
                 key={idx}
                 className={`px-3 py-2 rounded-full border flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
                   chip.active
-                    ? "bg-gradient-to-br from-secondary to-success text-primary-foreground border-transparent"
+                    ? "gradient-quaternary text-primary-foreground border-transparent"
                     : "bg-card border-border text-foreground"
                 }`}
               >
@@ -215,14 +215,14 @@ export default function Messages() {
           <div className="text-xs text-muted-foreground">
             Start chatting with clients once you place or receive bids.
           </div>
-          <button className="px-3 py-2.5 rounded-full bg-gradient-to-br from-secondary to-success text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
+          <button className="px-3 py-2.5 rounded-full gradient-quaternary text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
             Browse Tasks
           </button>
         </div>
       </main>
 
       {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] w-[52px] h-[52px] rounded-full bg-gradient-to-br from-secondary to-success text-primary-foreground border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
+      <button className="fixed right-4 bottom-[88px] w-[52px] h-[52px] rounded-full gradient-quaternary text-primary-foreground border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
         <Send className="w-5 h-5" />
       </button>
 

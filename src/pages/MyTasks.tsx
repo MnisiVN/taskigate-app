@@ -3,13 +3,13 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Bell, Search, Pencil, Plus, MessageSquare, Wallet, Clock, Scale, LayoutGrid, Hourglass, BadgeCheck, Rocket, Star, CheckCircle, MoreHorizontal, Hammer } from "lucide-react";
 
-const quickActions = [
-  { icon: Plus, label: "Post New Task", gradient: "from-secondary to-success" },
-  { icon: MessageSquare, label: "View Messages", gradient: "from-secondary to-accent" },
-  { icon: Wallet, label: "View Payments", gradient: "from-secondary to-success" },
-  { icon: Clock, label: "Awaiting Review", gradient: "from-warning to-secondary" },
-  { icon: Scale, label: "Open Disputes", gradient: "from-secondary to-accent" },
-];
+  const quickActions = [
+    { icon: Plus, label: "Post New Task", gradient: "gradient-secondary" },
+    { icon: MessageSquare, label: "View Messages", gradient: "gradient-primary" },
+    { icon: Wallet, label: "View Payments", gradient: "gradient-quaternary" },
+    { icon: Clock, label: "Awaiting Review", gradient: "gradient-secondary" },
+    { icon: Scale, label: "Open Disputes", gradient: "gradient-primary" },
+  ];
 
 const tabs = [
   { icon: LayoutGrid, label: "All", active: true },
@@ -95,7 +95,7 @@ export default function MyTasks() {
   return (
     <div className="min-h-screen pb-20 relative">
       {/* Header */}
-      <div className="bg-gradient-to-br from-secondary to-success px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+      <div className="gradient-secondary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Avatar className="w-9 h-9 border-2 border-card">
@@ -153,7 +153,7 @@ export default function MyTasks() {
                 key={idx}
                 className={`px-2.5 py-2 rounded-2xl border flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
                   tab.active
-                    ? "bg-gradient-to-br from-secondary to-success text-primary-foreground border-transparent"
+                    ? "gradient-secondary text-primary-foreground border-transparent"
                     : "bg-card border-border text-foreground hover:bg-muted/50"
                 }`}
               >
@@ -213,7 +213,7 @@ export default function MyTasks() {
                     </div>
                     <div className="h-1.5 bg-muted rounded-full overflow-hidden border border-border">
                       <div
-                        className="h-full bg-gradient-to-r from-secondary to-success"
+                        className="h-full gradient-quaternary"
                         style={{ width: `${task.escrow.progress}%` }}
                       />
                     </div>
@@ -284,7 +284,7 @@ export default function MyTasks() {
             </div>
             <div className="text-sm font-semibold">No tasks yet!</div>
             <div className="text-xs text-muted-foreground">Post your first task and get bids within minutes.</div>
-            <button className="px-3 py-2.5 rounded-2xl bg-gradient-to-br from-secondary to-success text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
+            <button className="px-3 py-2.5 rounded-2xl gradient-secondary text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
               Post a Task
             </button>
           </div>
@@ -292,7 +292,7 @@ export default function MyTasks() {
       </main>
 
       {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] px-3.5 py-3 rounded-full bg-gradient-to-br from-secondary to-success text-primary-foreground border border-border flex items-center gap-2 text-[13px] font-semibold shadow-lg active:scale-95 transition-transform z-40">
+      <button className="fixed right-4 bottom-[88px] px-3.5 py-3 rounded-full gradient-secondary text-primary-foreground border border-border flex items-center gap-2 text-[13px] font-semibold shadow-lg active:scale-95 transition-transform z-40">
         <Plus className="w-5 h-5" />
         <span>Post Task</span>
       </button>

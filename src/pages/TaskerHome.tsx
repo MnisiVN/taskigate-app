@@ -30,7 +30,7 @@ const TaskerHome = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto pb-20">
       {/* Header with gradient */}
-      <div className="bg-gradient-to-br from-secondary to-success px-3 pb-2.5 rounded-b-xl border-b border-border">
+      <div className="gradient-quaternary px-3 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
@@ -206,7 +206,7 @@ const TaskerHome = () => {
       <BottomNav />
 
       {/* Floating Action Button with gradient */}
-      <button className="fixed right-4 bottom-[96px] rounded-full bg-gradient-to-br from-secondary to-success border border-border px-3 py-2.5 flex items-center gap-2 shadow-lg hover:shadow-xl active:scale-95 transition-all z-30">
+      <button className="fixed right-4 bottom-[96px] rounded-full gradient-quaternary border border-border px-3 py-2.5 flex items-center gap-2 shadow-lg hover:shadow-xl active:scale-95 transition-all z-30">
         <Plus className="w-5 h-5 text-primary-foreground" />
         <div className="text-[13px] font-semibold text-primary-foreground">Find Tasks</div>
       </button>

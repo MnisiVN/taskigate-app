@@ -7,14 +7,14 @@ import {
   Play, CheckSquare, Wrench, Settings
 } from "lucide-react";
 
-const quickActions = [
-  { icon: Play, label: "Tasks to Start", gradient: "from-secondary to-success" },
-  { icon: CheckSquare, label: "Submit Completion", gradient: "from-secondary to-accent" },
-  { icon: MessageSquare, label: "New Messages", gradient: "from-secondary to-success" },
-  { icon: Wallet, label: "Awaiting Payment", gradient: "from-warning to-secondary" },
-  { icon: Star, label: "Leave Reviews", gradient: "from-secondary to-accent" },
-  { icon: Scale, label: "View Disputes", gradient: "from-secondary to-success" },
-];
+  const quickActions = [
+    { icon: Play, label: "Tasks to Start", gradient: "gradient-quaternary" },
+    { icon: CheckSquare, label: "Submit Completion", gradient: "gradient-secondary" },
+    { icon: MessageSquare, label: "New Messages", gradient: "gradient-quaternary" },
+    { icon: Wallet, label: "Awaiting Payment", gradient: "gradient-secondary" },
+    { icon: Star, label: "Leave Reviews", gradient: "gradient-primary" },
+    { icon: Scale, label: "View Disputes", gradient: "gradient-quaternary" },
+  ];
 
 const tabs = [
   { icon: LayoutGrid, label: "All", active: true },
@@ -93,7 +93,7 @@ export default function TaskerMyTasks() {
   return (
     <div className="min-h-screen pb-20 relative bg-background">
       {/* Header */}
-      <div className="bg-gradient-to-br from-success to-secondary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
+      <div className="gradient-quaternary px-3 py-3 flex flex-col gap-2.5 border-b border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Avatar className="w-10 h-10 border-2 border-accent">
@@ -126,7 +126,7 @@ export default function TaskerMyTasks() {
       <main className="max-w-lg mx-auto flex flex-col gap-3">
         {/* Earnings Summary */}
         <div className="px-3 pt-2.5">
-          <div className="border border-border rounded-2xl bg-gradient-to-br from-secondary to-success p-3 flex flex-col gap-2 text-primary-foreground">
+          <div className="border border-border rounded-2xl gradient-quaternary p-3 flex flex-col gap-2 text-primary-foreground">
             <div className="text-[13px] font-semibold flex items-center gap-1.5">
               <Wallet className="w-[18px] h-[18px]" />
               <span>💰 This Month's Earnings</span>
@@ -143,7 +143,7 @@ export default function TaskerMyTasks() {
                   <span className="text-[11px] opacity-75">72%</span>
                 </div>
                 <div className="h-1.5 bg-muted rounded-full overflow-hidden border border-border">
-                  <div className="h-full bg-gradient-to-r from-secondary to-success" style={{ width: "72%" }} />
+                  <div className="h-full gradient-quaternary" style={{ width: "72%" }} />
                 </div>
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function TaskerMyTasks() {
                 key={idx}
                 className={`px-2.5 py-2 rounded-2xl border flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
                   tab.active
-                    ? "bg-gradient-to-br from-secondary to-success text-primary-foreground border-transparent"
+                    ? "gradient-quaternary text-primary-foreground border-transparent"
                     : "bg-card border-border text-foreground hover:bg-muted/50"
                 }`}
               >
@@ -252,7 +252,7 @@ export default function TaskerMyTasks() {
                           }`}
                         />
                         {tIdx < task.escrow.timeline.length - 1 && (
-                          <div className="flex-1 h-0.5 bg-gradient-to-r from-secondary to-success"></div>
+                          <div className="flex-1 h-0.5 gradient-quaternary"></div>
                         )}
                       </div>
                     ))}
@@ -267,7 +267,7 @@ export default function TaskerMyTasks() {
                 </div>
 
                 {/* Divider */}
-                <div className="h-0.5 bg-gradient-to-r from-secondary to-success rounded-full opacity-70"></div>
+                <div className="h-0.5 gradient-quaternary rounded-full opacity-70"></div>
 
                 {/* Bottom Row */}
                 <div className="flex items-center justify-between gap-2">
@@ -294,7 +294,7 @@ export default function TaskerMyTasks() {
             </div>
             <div className="text-sm font-semibold">No active tasks yet.</div>
             <div className="text-xs text-muted-foreground">Explore open tasks and start earning today!</div>
-            <button className="px-3 py-2.5 rounded-2xl bg-gradient-to-br from-secondary to-success text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
+            <button className="px-3 py-2.5 rounded-2xl gradient-quaternary text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
               Browse Tasks
             </button>
           </div>
@@ -302,7 +302,7 @@ export default function TaskerMyTasks() {
       </main>
 
       {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] px-3 py-3 rounded-full bg-gradient-to-br from-secondary to-success text-primary-foreground border border-border flex items-center gap-2 text-[13px] font-semibold shadow-lg active:scale-95 transition-transform z-40">
+      <button className="fixed right-4 bottom-[88px] px-3 py-3 rounded-full gradient-quaternary text-primary-foreground border border-border flex items-center gap-2 text-[13px] font-semibold shadow-lg active:scale-95 transition-transform z-40">
         <Settings className="w-5 h-5" />
         <span>Work Hub</span>
       </button>

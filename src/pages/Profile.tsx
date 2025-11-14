@@ -18,8 +18,8 @@ export default function Profile() {
       {/* Top Header */}
       <div className={`px-3 py-4 pb-3 ${
         role === "tasker" 
-          ? "bg-gradient-to-br from-secondary via-success to-accent" 
-          : "bg-gradient-to-br from-secondary via-accent to-success"
+          ? "gradient-quaternary" 
+          : "gradient-secondary"
       } border-b border-border flex flex-col gap-3 relative`}>
         {/* Role Switcher */}
         <div className="absolute top-3 right-3 border border-border bg-card rounded-full flex gap-1.5 p-1">
@@ -152,7 +152,7 @@ export default function Profile() {
 
       {/* Tier Progress Banner (Tasker only) */}
       {role === "tasker" && (
-        <div className="mx-3 mb-2 border border-border rounded-2xl bg-gradient-to-br from-secondary to-success p-3 flex flex-col gap-2">
+        <div className="mx-3 mb-2 border border-border rounded-2xl gradient-quaternary p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <div className="text-sm font-semibold text-primary-foreground">
               You're 85% toward Leopard Tier 🐆
