@@ -124,7 +124,7 @@ export const BannerCarousel = () => {
                 className={cn(
                   "absolute inset-0 w-full h-full transition-transform duration-500",
                   banner.id === "4" 
-                    ? "object-contain scale-125 group-hover:scale-[1.35]" 
+                    ? "object-contain scale-150 group-hover:scale-[1.6]" 
                     : "object-cover group-hover:scale-110"
                 )}
               />
