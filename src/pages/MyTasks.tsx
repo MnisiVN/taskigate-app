@@ -288,9 +288,8 @@ export default function MyTasks() {
       </main>
 
       {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] px-3.5 py-3 rounded-full gradient-secondary text-primary-foreground border border-border flex items-center gap-2 text-[13px] font-semibold shadow-lg active:scale-95 transition-transform z-40">
-        <Plus className="w-5 h-5" />
-        <span>Post Task</span>
+      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
+        <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
 
       <BottomNav />
