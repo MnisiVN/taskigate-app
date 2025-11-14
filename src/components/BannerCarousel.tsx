@@ -74,7 +74,7 @@ export const BannerCarousel = () => {
           <div
             key={banner.id}
             className={cn(
-              "snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[126px]",
+              "snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px]",
               banner.bgColor,
               banner.textColor,
               "animate-fade-in"
@@ -82,34 +82,34 @@ export const BannerCarousel = () => {
             style={{ animationDelay: `${index * 100}ms` }}
           >
             {/* Text Content - Left Side */}
-            <div className="flex flex-col justify-between flex-1 z-10 p-4 pr-2">
+            <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
               <div>
                 {banner.badge && (
                   <Badge 
                     variant="outline" 
                     className={cn(
-                      "mb-2 font-bold text-[9px] px-2 py-0.5 border",
+                      "mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border",
                       banner.badgeColor
                     )}
                   >
                     {banner.badge}
                   </Badge>
                 )}
-                <h3 className="text-base font-black mb-1.5 leading-tight drop-shadow-sm">
+                <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">
                   {banner.title}
                 </h3>
                 {banner.subtitle && (
-                  <p className="text-[11px] opacity-95 leading-snug">
+                  <p className="text-[10px] opacity-95 leading-snug">
                     {banner.subtitle}
                   </p>
                 )}
               </div>
               <Button 
                 size="sm"
-                className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-3 px-3 py-1.5 rounded-full text-xs h-auto"
+                className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
               >
                 {banner.buttonText}
-                <ArrowRight className="w-4 h-4 ml-1" />
+                <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Button>
             </div>
             
