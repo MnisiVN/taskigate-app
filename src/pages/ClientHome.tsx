@@ -127,7 +127,10 @@ const ClientHome = () => {
 
         {/* Recommended Taskers */}
         <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-bold text-foreground">Recommended Taskers for You</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-bold text-foreground">Recommended Taskers for You</h2>
+            <button className="text-xs text-primary font-semibold">View all</button>
+          </div>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
             {recommendedTaskers.map((tasker) => (
               <button key={tasker.name} className="min-w-[164px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
@@ -153,7 +156,10 @@ const ClientHome = () => {
 
         {/* Active Tasks */}
         <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-bold text-foreground">Your Active Tasks</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-bold text-foreground">Your Active Tasks</h2>
+            <button className="text-xs text-primary font-semibold">View all</button>
+          </div>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
             {activeTasks.map((task) => (
               <button key={task.jobNumber} className="min-w-[228px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
@@ -186,7 +192,10 @@ const ClientHome = () => {
 
         {/* Categories with gradients */}
         <div className="px-3 pb-2 border-t border-border pt-3">
-          <h2 className="text-[15px] font-bold text-foreground mb-2">Browse Categories</h2>
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-[15px] font-bold text-foreground">Suggested Categories</h2>
+            <button className="text-xs text-primary font-semibold">View all</button>
+          </div>
         </div>
         <div className="px-3 pb-3 grid grid-cols-3 gap-2">
           {categories.map((cat) => (
