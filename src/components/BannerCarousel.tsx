@@ -122,7 +122,7 @@ export const BannerCarousel = () => {
                     <img 
                       src={epsLogo} 
                       alt="EPS" 
-                      className="h-6 w-auto opacity-90"
+                      className="h-16 w-auto opacity-90"
                     />
                   </div>
                   <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">
