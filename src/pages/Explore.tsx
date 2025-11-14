@@ -2,6 +2,12 @@ import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Search, Mic, SlidersHorizontal, Droplets, Lightbulb, Sparkles, Scissors, Laptop, Plus } from "lucide-react";
+import homeMaintenanceImg from "@/assets/category-home-maintenance.jpg";
+import techSupportImg from "@/assets/category-tech-support.jpg";
+import beautyGroomingImg from "@/assets/category-beauty-grooming.jpg";
+import carCareImg from "@/assets/category-car-care.jpg";
+import deliveryMovingImg from "@/assets/category-delivery-moving.jpg";
+import gardenOutdoorImg from "@/assets/category-garden-outdoor.jpg";
 
 const chipFilters = [
   { label: "Trending", variant: "success" as const },
@@ -19,12 +25,12 @@ const heroSlides = [
 ];
 
 const categories = [
-  { emoji: "🧰", label: "Home Maintenance", gradient: "gradient-secondary" },
-  { emoji: "🖥", label: "Tech Support", gradient: "gradient-tertiary" },
-  { emoji: "💄", label: "Beauty & Grooming", gradient: "gradient-primary" },
-  { emoji: "🚗", label: "Car Care", gradient: "gradient-secondary" },
-  { emoji: "📦", label: "Delivery & Moving", gradient: "gradient-quaternary" },
-  { emoji: "🌿", label: "Garden & Outdoor", gradient: "gradient-tertiary" },
+  { label: "Home Maintenance", image: homeMaintenanceImg },
+  { label: "Tech Support", image: techSupportImg },
+  { label: "Beauty & Grooming", image: beautyGroomingImg },
+  { label: "Car Care", image: carCareImg },
+  { label: "Delivery & Moving", image: deliveryMovingImg },
+  { label: "Garden & Outdoor", image: gardenOutdoorImg },
 ];
 
 const featuredTaskers = [
@@ -119,10 +125,17 @@ export default function Explore() {
           {categories.map((cat, idx) => (
             <button
               key={idx}
-              className={`h-[92px] border border-border rounded-lg ${cat.gradient} p-2 flex flex-col justify-between active:scale-[0.98] transition-transform`}
+              className="h-[92px] border border-border rounded-lg overflow-hidden relative active:scale-[0.98] transition-transform"
             >
-              <div className="text-xl">{cat.emoji}</div>
-              <div className="text-xs font-semibold text-left text-primary-foreground">{cat.label}</div>
+              <img 
+                src={cat.image} 
+                alt={cat.label}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <div className="relative h-full p-2 flex flex-col justify-end">
+                <div className="text-xs font-semibold text-left text-white">{cat.label}</div>
+              </div>
             </button>
           ))}
         </div>
