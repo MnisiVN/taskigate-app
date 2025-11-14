@@ -10,11 +10,11 @@ import deliveryMovingImg from "@/assets/category-delivery-moving.jpg";
 import gardenOutdoorImg from "@/assets/category-garden-outdoor.jpg";
 
 const chipFilters = [
-  { label: "Trending", variant: "secondary" as const },
-  { label: "New Tasks", variant: "secondary" as const },
-  { label: "Top Rated", variant: "secondary" as const },
-  { label: "Nearby", variant: "outline" as const },
-  { label: "Remote Only", variant: "outline" as const },
+  { label: "Trending" },
+  { label: "New Tasks" },
+  { label: "Top Rated" },
+  { label: "Nearby" },
+  { label: "Remote Only" },
 ];
 
 const heroSlides = [
@@ -83,8 +83,8 @@ export default function Explore() {
           {chipFilters.map((chip, idx) => (
             <Badge
               key={idx}
-              variant={chip.variant}
-              className="rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer active:scale-95 transition-transform"
+              variant="outline"
+              className="rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer active:scale-95 transition-transform text-primary-foreground border-primary-foreground/20"
             >
               {chip.label}
             </Badge>
