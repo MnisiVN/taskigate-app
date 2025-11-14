@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Shield, Gift, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
-import escrowImage from "@/assets/escrow-illustration.png";
+import tradesafeLogo from "@/assets/tradesafe-logo-full.svg";
 import handymanImage from "@/assets/banner-handyman.jpg";
 import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
 import rewardsImage from "@/assets/banner-rewards.jpg";
@@ -57,10 +57,10 @@ const banners: Banner[] = [
     id: "4",
     title: "TradeSafe Escrow",
     subtitle: "We've got your back — your payment is protected.",
-    bgColor: "bg-gradient-to-br from-teal-600 to-teal-700",
+    bgColor: "bg-gradient-to-br from-red-600 to-red-700",
     textColor: "text-white",
     buttonText: "Learn More",
-    image: escrowImage,
+    image: tradesafeLogo,
     badge: "100% Secure",
     badgeColor: "bg-white/20 text-white border-white/30",
   },
