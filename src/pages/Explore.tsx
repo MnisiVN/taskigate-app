@@ -10,11 +10,11 @@ import deliveryMovingImg from "@/assets/category-delivery-moving.jpg";
 import gardenOutdoorImg from "@/assets/category-garden-outdoor.jpg";
 
 const chipFilters = [
-  { label: "Trending", variant: "success" as const },
+  { label: "Trending", variant: "secondary" as const },
   { label: "New Tasks", variant: "secondary" as const },
-  { label: "Top Rated", variant: "accent" as const },
-  { label: "Nearby", variant: "default" as const },
-  { label: "Remote Only", variant: "default" as const },
+  { label: "Top Rated", variant: "secondary" as const },
+  { label: "Nearby", variant: "outline" as const },
+  { label: "Remote Only", variant: "outline" as const },
 ];
 
 const heroSlides = [
@@ -83,13 +83,8 @@ export default function Explore() {
           {chipFilters.map((chip, idx) => (
             <Badge
               key={idx}
-              variant={chip.variant === "default" ? "outline" : "default"}
-              className={`rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer active:scale-95 transition-transform ${
-                chip.variant === "success" ? "bg-success text-success-foreground hover:bg-success/90" :
-                chip.variant === "secondary" ? "bg-secondary text-secondary-foreground hover:bg-secondary/90" :
-                chip.variant === "accent" ? "bg-accent text-accent-foreground hover:bg-accent/90" :
-                "hover:bg-muted/50"
-              }`}
+              variant={chip.variant}
+              className="rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer active:scale-95 transition-transform"
             >
               {chip.label}
             </Badge>
