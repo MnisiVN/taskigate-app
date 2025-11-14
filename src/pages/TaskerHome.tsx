@@ -63,7 +63,7 @@ const TaskerHome = () => {
             {heroSlides.map((slide, idx) => (
               <button
                 key={idx}
-                className="min-w-[300px] snap-start border border-border rounded-lg gradient-secondary p-4 flex flex-col gap-2 active:scale-[0.98] transition-transform min-h-[150px]"
+                className="min-w-[300px] snap-start border border-border rounded-lg gradient-secondary p-4 flex flex-col gap-2 active:scale-[0.98] transition-transform min-h-[160px]"
               >
                 <div className="flex items-start gap-2.5">
                   <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
