@@ -57,7 +57,7 @@ const banners: Banner[] = [
     id: "4",
     title: "TradeSafe Escrow",
     subtitle: "We've got your back — your payment is protected.",
-    bgColor: "bg-gradient-to-br from-red-600 to-red-700",
+    bgColor: "bg-[hsl(342,100%,45%)]",
     textColor: "text-white",
     buttonText: "Learn More",
     image: tradesafeLogo,
@@ -114,13 +114,23 @@ export const BannerCarousel = () => {
             </div>
             
             {/* Image - Right Side */}
-            <div className="relative w-[45%] flex items-center justify-center overflow-hidden">
+            <div className={cn(
+              "relative w-[45%] flex items-center justify-center overflow-hidden",
+              banner.id === "4" ? "bg-white" : ""
+            )}>
               <img 
                 src={banner.image} 
                 alt={banner.title}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                className={cn(
+                  "absolute inset-0 w-full h-full transition-transform duration-500",
+                  banner.id === "4" 
+                    ? "object-contain scale-125 group-hover:scale-[1.35]" 
+                    : "object-cover group-hover:scale-110"
+                )}
               />
-              <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
+              {banner.id !== "4" && (
+                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
+              )}
             </div>
           </div>
         ))}
