@@ -102,8 +102,8 @@ export default function MyTasks() {
               <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" />
             </Avatar>
             <div className="flex flex-col leading-tight">
-              <div className="text-base font-semibold">My Tasks 💼</div>
-              <div className="text-xs text-secondary-foreground">Track, review, and manage your posted tasks.</div>
+              <div className="text-base font-semibold text-primary-foreground">My Tasks 💼</div>
+              <div className="text-xs text-primary-foreground/90">Track, review, and manage your posted tasks.</div>
             </div>
           </div>
           <button className="relative p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
