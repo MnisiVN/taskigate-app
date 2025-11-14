@@ -71,12 +71,12 @@ const banners: Banner[] = [
     id: "5",
     title: "Get it done with confidence",
     subtitle: "Pay with TradeSafe and get what you paid for, every time.",
-    bgColor: "bg-[hsl(200,6%,89%)]",
-    textColor: "text-gray-900",
+    bgColor: "bg-[hsl(342,100%,45%)]",
+    textColor: "text-white",
     buttonText: "Learn More",
     image: escrowIllustration,
     badge: "Protected",
-    badgeColor: "bg-pink-100 text-pink-700 border-pink-200",
+    badgeColor: "bg-white/20 text-white border-white/30",
     stepsLayout: true,
     steps: [
       "Pay securely with TradeSafe",
@@ -128,7 +128,7 @@ export const BannerCarousel = () => {
                   <div className="flex items-center gap-2 mb-2">
                     {banner.steps.map((step, idx) => (
                       <div key={idx} className="flex items-center gap-1">
-                        <div className="shrink-0 w-4 h-4 rounded-full bg-pink-600 text-white flex items-center justify-center text-[9px] font-bold">
+                        <div className="shrink-0 w-4 h-4 rounded-full bg-white text-[hsl(342,100%,45%)] flex items-center justify-center text-[9px] font-bold">
                           {idx + 1}
                         </div>
                         <p className="text-[8px] leading-tight opacity-95">
@@ -143,7 +143,7 @@ export const BannerCarousel = () => {
                 </div>
                 <Button 
                   size="sm"
-                  className="bg-pink-600 text-white hover:bg-pink-700 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
+                  className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
                 >
                   {banner.buttonText}
                   <ArrowRight className="w-3.5 h-3.5 ml-1" />
