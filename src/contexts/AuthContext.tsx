@@ -36,12 +36,8 @@ interface SignUpData {
   lastName: string;
   phone: string;
   location: string;
-  idNumber: string;
   userType: string;
-  abn?: string;
   role: 'client' | 'tasker';
-  termsAccepted: boolean;
-  marketingConsent?: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -138,27 +134,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const metadata: any = {
-        first_name: data.firstName,
-        last_name: data.lastName,
-        phone: data.phone,
-        location: data.location,
-        user_type: data.userType,
-        id_number: data.idNumber,
-        role: data.role,
-      };
-      
-      if (data.userType === 'business' && data.abn) {
-        metadata.abn = data.abn;
-      }
-      
       const { error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
         options: {
           emailRedirectTo: redirectUrl,
-          data: metadata
-        }
+          data: {
+            first_name: data.firstName,
+            last_name: data.lastName,
+            phone: data.phone,
+            location: data.location,
+            user_type: data.userType,
+            role: data.role,
+          },
+        },
       });
 
       if (error) {
