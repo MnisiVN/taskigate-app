@@ -184,6 +184,13 @@ const Auth = () => {
             }}>
               Continue to Account Setup
             </button>
+
+            <div className="text-center mt-2">
+              <span className="text-xs text-muted-foreground">Already have an account? </span>
+              <button type="button" onClick={() => setIsLogin(true)} className="text-xs text-primary font-medium hover:underline">
+                Log in
+              </button>
+            </div>
           </form>
         </div>
       </div>
@@ -292,7 +299,7 @@ const Auth = () => {
               <button type="submit" disabled={isLoading} className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all" style={{
                 background: 'var(--gradient-button)'
               }}>
-                {isLoading ? 'Creating...' : 'Complete my account'}
+                {isLoading ? 'Creating...' : 'Create account'}
               </button>
             </div>
 
@@ -303,15 +310,6 @@ const Auth = () => {
               </button>
             </div>
           </form>
-
-          <div className="text-center text-xs text-muted-foreground mt-4">
-            <p className="mb-2">© 2025 Taskigate Limited. All rights reserved.</p>
-            <div className="flex justify-center gap-4">
-              <button className="hover:text-foreground transition-colors">Terms and Conditions</button>
-              <button className="hover:text-foreground transition-colors">Legal notice</button>
-              <button className="hover:text-foreground transition-colors">Privacy policy</button>
-            </div>
-          </div>
         </div>
       </div>
     );
