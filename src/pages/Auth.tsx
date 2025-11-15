@@ -210,7 +210,7 @@ const Auth = () => {
 
         {/* Dots */}
         <div className="flex gap-1.5 self-center">
-          {slides.map((_, index) => <button key={index} type="button" onClick={() => setCurrentSlide(index)} className={`w-1.5 h-1.5 rounded-full transition-colors ${index === currentSlide ? 'bg-foreground' : 'bg-border'}`} />)}
+          {slides.map((_, index) => {})}
         </div>
 
         {/* Footer */}
