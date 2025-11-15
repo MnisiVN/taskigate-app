@@ -339,10 +339,9 @@ const Auth = () => {
       }} />
       
       <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-24">
-        <div className="relative flex flex-col items-center text-center gap-2 pt-2">
-          <p className="text-[13px] text-muted-foreground">
-            Tasks made simple, secure, and local 🇿🇦
-          </p>
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold text-primary mb-2">Login</h1>
+          <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
         </div>
 
         <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/90 backdrop-blur-sm border border-border rounded-[40px] p-4 flex flex-col gap-3 mt-2 shadow-card">
