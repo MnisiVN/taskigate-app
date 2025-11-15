@@ -287,20 +287,6 @@ const Auth = () => {
           ))}
         </div>
 
-        {/* Skip/Next */}
-        <div className="flex items-center gap-3 justify-end">
-          <button type="button" className="text-[12px] text-primary font-medium">
-            Skip
-          </button>
-          <button
-            type="button"
-            onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)}
-            className="text-[12px] text-primary font-medium"
-          >
-            Next
-          </button>
-        </div>
-
         {/* Footer */}
         <div className="flex flex-col items-center gap-1 py-2.5 px-4 mt-auto">
           <p className="text-[11px] text-muted-foreground text-center">
