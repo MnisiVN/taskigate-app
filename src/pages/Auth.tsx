@@ -111,21 +111,21 @@ const Auth = () => {
         }} />
         
         <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
-          <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold text-primary mb-2">Taskigate</h1>
-            <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
-          </div>
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold text-primary mb-2">Create account</h1>
+          <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
+        </div>
 
-          <div className="flex items-center justify-center gap-8 mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm">1</div>
-              <span className="text-sm font-medium text-primary">Personal Info</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-semibold text-sm">2</div>
-              <span className="text-sm text-muted-foreground">Account & Preferences</span>
-            </div>
+        <div className="flex items-center justify-center gap-8 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm">1</div>
+            <span className="text-sm font-medium text-primary">Personal Info</span>
           </div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-semibold text-sm">2</div>
+            <span className="text-sm text-muted-foreground">Account Info</span>
+          </div>
+        </div>
 
           <form onSubmit={step1Form.handleSubmit(onStep1Submit)} className="bg-card/90 backdrop-blur-sm border border-border rounded-3xl p-6 flex flex-col gap-4 shadow-card">
             <div>
@@ -201,9 +201,25 @@ const Auth = () => {
         }} />
         
         <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
+          <div className="text-center mb-6">
+            <h1 className="text-3xl font-bold text-primary mb-2">Create account</h1>
+            <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
+          </div>
+
+          <div className="flex items-center justify-center gap-8 mb-4">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-semibold text-sm">1</div>
+              <span className="text-sm text-muted-foreground">Personal Info</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm">2</div>
+              <span className="text-sm font-medium text-primary">Account Info</span>
+            </div>
+          </div>
+
           <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="bg-card/90 backdrop-blur-sm border border-border rounded-3xl p-6 flex flex-col gap-4 shadow-card">
             <div>
-              <h2 className="text-xl font-bold mb-1">Account & Preferences</h2>
+              <h2 className="text-xl font-bold mb-1">Account Info</h2>
               <p className="text-sm text-muted-foreground">Set up your account details</p>
             </div>
 
