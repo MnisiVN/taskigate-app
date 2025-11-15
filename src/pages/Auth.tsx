@@ -205,13 +205,7 @@ const Auth = () => {
 
         {/* Carousel */}
         <div className="relative flex gap-2 overflow-x-auto scrollbar-hide">
-          {slides.map((slide, index) => <div key={index} className="flex-shrink-0 flex items-center gap-2 bg-card/90 backdrop-blur-sm border border-border rounded-[30px] p-2.5 min-w-[72%] shadow-card">
-              <slide.icon className="w-[18px] h-[18px] flex-shrink-0" />
-              <div className="flex flex-col gap-1">
-                <div className="text-[14px] font-semibold">{slide.title}</div>
-                <div className="text-[12px] text-muted-foreground">{slide.sub}</div>
-              </div>
-            </div>)}
+          {slides.map((slide, index) => {})}
         </div>
 
         {/* Dots */}
