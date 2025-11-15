@@ -18,9 +18,9 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 174 71% 6%;
 
-    /* Mint/turquoise primary */
-    --primary: 170 78% 67%;
-    --primary-foreground: 175 88% 5%;
+    /* Dark teal primary */
+    --primary: 180 75% 28%;
+    --primary-foreground: 180 100% 96%;
 
     /* Soft mint secondary */
     --secondary: 165 100% 95%;
