@@ -1,0 +1,39 @@
+-- Insert ALL subcategories (Part 1: Categories 100-600)
+INSERT INTO public.service_subcategories (id, category_id, slug, name, description, regulated, ruleset_ref, search_tags, scoping_questions, is_active) VALUES
+-- Handyman (100)
+(101, 100, 'handyman-odd-jobs', 'Odd Jobs & Minor Repairs', 'General repairs and maintenance', false, NULL, ARRAY['handyman','odd jobs','general repairs','fix it','maintenance','snag list','touch-ups'], ARRAY['Describe the issue or task in one sentence.','Provide photos of the area/problem.','Do you need materials supplied or labour only?','Preferred time window/date?'], true),
+(102, 100, 'assembly-flatpack', 'Flat-Pack Assembly', 'Furniture assembly services', false, NULL, ARRAY['assembly','flat pack','IKEA-style','Mr Price Home','Game','cupboard assembly','bed assembly'], ARRAY['Item(s) to assemble and brand/model?','Has the package been opened?','Any staircases or tight access?','Parking availability?'], true),
+(103, 100, 'mounting-hanging', 'Wall Mounting (TV, Shelves, Mirrors)', 'TV and shelving installation', false, NULL, ARRAY['TV mounting','wall mount','bracket','shelves','mirror','drywall','brick wall','toggle bolts'], ARRAY['What are you mounting and approximate weight?','Wall type (drywall/brick/concrete)?','Provide photos of wall and mounting area.','Do you already have the bracket/anchors?'], true),
+(104, 100, 'doors-windows-hardware', 'Doors, Hinges & Window Hardware', 'Door and window repairs', false, NULL, ARRAY['door hanging','hinge','handle','lockset','window latch','closer','planing door'], ARRAY['What hardware needs work?','Timber/steel/UPVC?','Replace or repair?','Photos of current hardware.'], true),
+
+-- Plumbing (200)
+(201, 200, 'plumbing-leaks-repairs', 'Leaks, Taps & General Repairs', 'Fix taps, pipes and leaks', true, 'pirb-general', ARRAY['leak','tap','mixer','toilet','cistern','trap','basin','shower','bath','burst pipe'], ARRAY['Where is the leak (kitchen/bathroom/outside)?','Visible water shutoff valve location?','Material of pipes (copper/PEX/PVC)?','Photos of the issue.'], true),
+(202, 200, 'geyser-repair-replace', 'Geyser Repair/Replacement', 'Hot water cylinder services', true, 'pirb-geyser-coc', ARRAY['geyser','hot water cylinder','kwikot','drip tray','vacuum breaker','pressure valve','TP valve','element','thermostat'], ARRAY['Geyser location (ceiling/roof/garage)?','Approximate size (litres)?','Any visible leaks/water damage?','Photos of existing installation and DB isolation switch.'], true),
+(203, 200, 'bathroom-kitchen-plumbing', 'Bathroom & Kitchen Plumbing', 'Bathroom and kitchen installation', true, 'pirb-general', ARRAY['sink install','basin','vanity','toilet install','shower mixer','dishwasher install','washing machine plumbing'], ARRAY['New install or replacement?','Distance to existing water/waste lines?','Tile/wall type?','Photos and product specs if available.'], true),
+(204, 200, 'rainwater-tanks-pumps', 'Rainwater Tanks, Pumps & Gutters', 'Rainwater harvesting systems', false, NULL, ARRAY['JoJo tank','pump','first-flush','gutter','downpipe','leaf guard','harvesting'], ARRAY['Tank size and placement?','Base/slab ready?','Pump/pressure requirements?','Photos of gutters and downpipes.'], true),
+
+-- Electrical (300)
+(301, 300, 'electrical-fault-finding', 'Fault Finding & Minor Repairs', 'Electrical troubleshooting', true, 'electrical-general-coc', ARRAY['no power','tripping','earth leakage','breaker','socket','plug','DB board','RCD','arc fault'], ARRAY['What''s the symptom (tripping/no power/sparking)?','Which circuits/rooms affected?','Photos of the DB board and affected outlet/fixture.','Any recent changes/renovations?'], true),
+(302, 300, 'lighting-and-fittings', 'Light Fittings & Switches', 'Lighting installation and repairs', true, 'electrical-general-coc', ARRAY['light install','downlights','pendant','switch','dimmer','LED','ceiling fan'], ARRAY['New point or replace existing?','Ceiling type (plaster/board/concrete)?','Ceiling height and access?','Photos of current fitting/switch and DB board.'], true),
+(303, 300, 'new-circuits-db-work', 'New Circuits & DB Work', 'Distribution board upgrades', true, 'electrical-major-coc', ARRAY['new circuit','DB upgrade','sub-DB','surge protection','earthing','bonding','compliance'], ARRAY['Reason for new circuit/DB upgrade?','Distance/run estimate?','Photos of DB, meter, and route.','Preferred scheduling (power off required).'], true),
+
+-- Solar & Backup Power (400)
+(401, 400, 'inverter-ups', 'Inverter/UPS Installation & Changeover', 'Backup power solutions', true, 'solar-inverter-coc', ARRAY['inverter','UPS','changeover switch','load shedding','backup power','Victron','Deye','Sunsynk','battery'], ARRAY['Appliance priorities and total load (W/VA)?','Existing DB and earthing photos.','Single/three-phase?','Preferred brands/models (if any).'], true),
+(402, 400, 'battery-storage', 'Battery Storage (Add-on/Replace)', 'Lithium battery installation', true, 'solar-inverter-coc', ARRAY['lithium battery','LiFePO4','battery cabinet','BMS','parallel','C-rate'], ARRAY['Existing inverter brand/model?','Available space/ventilation?','Photos of current install.','Backup duration target (hours).'], true),
+(403, 400, 'solar-pv-array', 'Solar PV Array Install/Maintenance', 'Solar panel installation', true, 'solar-pv-sseg', ARRAY['solar panels','PV','string inverter','microinverter','PV GreenCard','roof mounting','DC isolator','MC4'], ARRAY['Roof type (tile/IBR/concrete) and pitch?','Shading conditions?','Photos of roof area, DB, inverter location.','Municipal SSEG application status (if any).'], true),
+(404, 400, 'sseg-paperwork', 'SSEG Paperwork & Compliance', 'Municipal solar approvals', true, 'solar-pv-sseg', ARRAY['SSEG','municipal application','commissioning','sign-off','utility approval'], ARRAY['Municipality name?','Existing system specs?','Status (new/retrofit)?','Documents available (single line diagram, CoC)?'], true),
+
+-- Gas & Appliances (500)
+(501, 500, 'gas-hob-geyser', 'Gas Hob/Geyser Install & Service', 'LPG installations', true, 'gas-saqcc-coc', ARRAY['LPG','gas hob','gas geyser','pipeline','regulator','bottle cage','CoC'], ARRAY['New install or service?','Bottle size/location?','Distance from appliance to bottle?','Photos of proposed route and appliance.'], true),
+(502, 500, 'appliance-install-repair', 'Appliance Install/Repair (Non-Gas)', 'Appliance repairs', false, NULL, ARRAY['oven','stove','dishwasher','washing machine','fridge','tumble dryer','microwave'], ARRAY['Brand/model?','Fault symptoms?','Under warranty?','Photos/space measurements.'], true),
+
+-- Security (600)
+(601, 600, 'electric-fencing', 'Electric Fencing (Install/Repair)', 'Electric fence systems', true, 'electric-fence-coc', ARRAY['electric fence','energizer','COC','palisade','wall-top','earth spikes'], ARRAY['Perimeter length and wall type?','Existing fence/energizer brand?','Gate integration needed?','Photos of perimeter and energizer.'], true),
+(602, 600, 'gates-garage-motors', 'Gates, Garage Doors & Motors', 'Gate automation', false, NULL, ARRAY['Centurion motor','ET motor','gate track','garage torsion spring','roller door','remote'], ARRAY['Sliding/swing gate or garage type?','Motor brand/model?','Symptoms or new install?','Photos of gate/door and motor.'], true),
+(603, 600, 'cctv-alarms-access', 'CCTV, Alarms & Access Control', 'Security systems', false, NULL, ARRAY['CCTV','NVR','DVR','alarm sensors','mag lock','RFID','biometric','intercom'], ARRAY['Number of cameras/points?','Cable runs vs Wi‑Fi?','Remote viewing required?','Photos/layouts if possible.'], true)
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  regulated = EXCLUDED.regulated,
+  search_tags = EXCLUDED.search_tags,
+  scoping_questions = EXCLUDED.scoping_questions;

@@ -1,0 +1,246 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.58.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    console.log("🕐 Checking for tasks to auto-approve...");
+
+    // Find tasks in awaiting_review that have passed the 24-hour window
+    const twentyFourHoursAgoIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    const { data: tasksToApprove, error: fetchError } = await supabase
+      .from("tasks")
+      .select(`
+        id, 
+        title, 
+        client_id, 
+        accepted_bid_id, 
+        completion_requested_at,
+        amendments!inner(id, status)
+      `)
+      .eq("status", "awaiting_review")
+      .not("completion_requested_at", "is", null)
+      .lt("completion_requested_at", twentyFourHoursAgoIso);
+
+    if (fetchError) throw fetchError;
+
+    if (!tasksToApprove?.length) {
+      console.log("✅ No tasks to auto-approve");
+      return json({
+        success: true,
+        message: "No tasks to auto-approve",
+        count: 0
+      });
+    }
+
+    console.log(`📋 Found ${tasksToApprove.length} tasks to auto-approve`);
+
+    // Pick correct GraphQL endpoint by env (only exact "production" uses prod)
+    const env = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production").toLowerCase();
+    const graphqlEndpoint =
+      env === "production"
+        ? "https://api.tradesafe.co.za/graphql"
+        : "https://api-developer.tradesafe.dev/graphql";
+
+    // Get OAuth token
+    const accessToken = await getTradeSafeAccessToken();
+
+    const results: Array<{ taskId: string; success: boolean; error?: string }> = [];
+    for (const task of tasksToApprove) {
+      try {
+        // Skip tasks with pending amendments
+        const hasPendingAmendment = (task as any).amendments?.some((a: any) => a.status === 'pending');
+        if (hasPendingAmendment) {
+          console.log(`⏭️ Skipping task ${task.id} - has pending amendment`);
+          results.push({ taskId: task.id, success: true, error: "Skipped - pending amendment" });
+          continue;
+        }
+
+        console.log(`⏳ Auto-approving task ${task.id} - "${task.title}"`);
+
+        // Get escrow record to look up TradeSafe transaction id
+        const { data: escrow, error: escrowError } = await supabase
+          .from("escrows")
+          .select("provider_ref")
+          .eq("ref_type", "task")
+          .eq("ref_id", task.id)
+          .single();
+
+        if (escrowError || !escrow?.provider_ref) {
+          results.push({ taskId: task.id, success: false, error: "No escrow found" });
+          continue;
+        }
+
+        const transactionId = escrow.provider_ref;
+
+        // Get first allocation (allocations is a plain list on many schemas)
+        const allocation = await getTransactionFirstAllocation(graphqlEndpoint, accessToken, transactionId);
+        if (!allocation?.id) {
+          results.push({ taskId: task.id, success: false, error: "No allocation found" });
+          continue;
+        }
+
+        // Optional: skip if already accepted/disputed/cancelled
+        if (["ACCEPTED", "DISPUTED", "CANCELLED"].includes(allocation.state ?? "")) {
+          console.log(`ℹ️ Allocation ${allocation.id} state=${allocation.state}, skipping.`);
+          results.push({ taskId: task.id, success: true });
+          continue;
+        }
+
+        // Accept delivery (manual auto-accept path)
+        await allocationAcceptDelivery(graphqlEndpoint, accessToken, allocation.id);
+
+        // Update task status to completed
+        const { error: taskUpdateError } = await supabase
+          .from("tasks")
+          .update({ status: "completed" })
+          .eq("id", task.id);
+        if (taskUpdateError) console.error(`⚠️ Failed to update task ${task.id} status:`, taskUpdateError);
+
+        // Update escrow status to released
+        const { error: escrowUpdateError } = await supabase
+          .from("escrows")
+          .update({ status: "released" })
+          .eq("ref_type", "task")
+          .eq("ref_id", task.id);
+        if (escrowUpdateError) console.error(`⚠️ Failed to update escrow for task ${task.id}:`, escrowUpdateError);
+
+        console.log(`✅ Successfully auto-approved task ${task.id}`);
+        results.push({ taskId: task.id, success: true });
+      } catch (e: any) {
+        console.error(`❌ Error processing task ${task.id}:`, e);
+        results.push({ taskId: task.id, success: false, error: String(e?.message ?? e) });
+      }
+    }
+
+    const successCount = results.filter((r) => r.success).length;
+    console.log(`✅ Auto-approved ${successCount}/${tasksToApprove.length} tasks`);
+
+    return json({
+      success: true,
+      processed: tasksToApprove.length,
+      successful: successCount,
+      results
+    });
+  } catch (error: any) {
+    console.error("❌ Auto-approval error:", error);
+    return json({ success: false, error: String(error?.message ?? error) }, 500);
+  }
+});
+
+/* ----------------------------- helpers ---------------------------------- */
+
+function json(payload: unknown, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" }
+  });
+}
+
+// OAuth token retrieval
+async function getTradeSafeAccessToken() {
+  const clientId = Deno.env.get("TRADESAFE_CLIENT_ID");
+  const clientSecret = Deno.env.get("TRADESAFE_CLIENT_SECRET");
+  if (!clientId || !clientSecret) throw new Error("TradeSafe credentials not configured");
+
+  const tokenUrl = "https://auth.tradesafe.co.za/oauth/token";
+  const body = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: clientId,
+    client_secret: clientSecret,
+    scope: "*"
+  });
+
+  let lastErr: unknown;
+  for (const delay of [0, 300, 1000]) {
+    try {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+      const res = await fetch(tokenUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body: body.toString()
+      });
+      const text = await res.text();
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (!ct.includes("application/json")) {
+        throw new Error(`OAuth expected JSON but got ${ct || "unknown"} (HTTP ${res.status}). Body: ${text.slice(0, 200)}`);
+      }
+      const json = JSON.parse(text);
+      if (!res.ok || !json?.access_token) throw new Error(`OAuth error (HTTP ${res.status}): ${text}`);
+      return json.access_token;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw new Error(`TradeSafe OAuth failed: ${String(lastErr)}`);
+}
+
+// GraphQL helper
+async function gql<T>(endpoint: string, accessToken: string, query: string, variables?: Record<string, any>): Promise<T> {
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ query, variables }),
+    redirect: "manual"
+  });
+  const text = await res.text();
+  const ct = (res.headers.get("content-type") || "").toLowerCase();
+  if (!ct.includes("application/json")) {
+    throw new Error(`GraphQL expected JSON but got ${ct || "unknown"} (HTTP ${res.status}). Body: ${text.slice(0, 200)}`);
+  }
+  let json: any;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`GraphQL JSON parse failed (HTTP ${res.status}). Body: ${text.slice(0, 200)}`);
+  }
+  if (!res.ok || json.errors?.length) {
+    const msgs = (json.errors ?? []).map((e: any) => e.message).join("; ");
+    const dbg = (json.errors ?? []).map((e: any) => e?.extensions?.debugMessage).filter(Boolean).join("; ");
+    throw new Error(`GraphQL error (HTTP ${res.status}): ${msgs}${dbg ? ` | debug: ${dbg}` : ""}`);
+  }
+  return json.data as T;
+}
+
+// allocations is a PLAIN LIST on your schema
+async function getTransactionFirstAllocation(endpoint: string, accessToken: string, transactionId: string): Promise<{ id: string; state?: string } | null> {
+  const Q = `
+    query ($id: ID!) {
+      transaction(id: $id) {
+        id
+        reference
+        state
+        allocations { id state title value }
+      }
+    }
+  `;
+  const data = await gql<{ transaction: { allocations?: { id: string; state?: string }[] } }>(endpoint, accessToken, Q, { id: transactionId });
+  const list = data.transaction?.allocations ?? [];
+  return list.length ? list[0] : null;
+}
+
+// Accept delivery (instant release)
+async function allocationAcceptDelivery(endpoint: string, accessToken: string, allocationId: string): Promise<boolean> {
+  const M = `
+    mutation ($id: ID!) {
+      allocationAcceptDelivery(id: $id) { id state }
+    }
+  `;
+  await gql(endpoint, accessToken, M, { id: allocationId });
+  return true;
+}

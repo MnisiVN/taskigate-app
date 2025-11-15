@@ -1,0 +1,450 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
+};
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // Create client for auth verification
+    const supabaseAuth = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {
+        global: {
+          headers: {
+            Authorization: req.headers.get('Authorization')!
+          }
+        }
+      }
+    );
+
+    // Create admin client for system operations (bypasses RLS)
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    // Verify user authentication
+    const {
+      data: { user },
+      error: authError
+    } = await supabaseAuth.auth.getUser();
+
+    if (authError || !user) {
+      console.error('Authentication failed:', authError);
+      return json({ error: 'Unauthorized' }, 401);
+    }
+
+    const { amendmentId, accepted, response } = await req.json();
+    console.log('Responding to amendment:', { amendmentId, accepted });
+
+    // Fetch amendment details (joined with task)
+    const { data: amendment, error: amendmentError } = await supabaseAuth
+      .from('amendments')
+      .select('*, tasks!inner(*)')
+      .eq('id', amendmentId)
+      .single();
+
+    if (amendmentError || !amendment) {
+      console.error('Amendment not found:', amendmentError);
+      return json({ error: 'Amendment not found' }, 404);
+    }
+
+    // Verify amendment is pending
+    if (amendment.status !== 'pending') {
+      console.error('Amendment is not pending:', amendment.status);
+      return json({ error: 'Amendment has already been responded to' }, 400);
+    }
+
+    // Fetch task and verify user is the assigned tasker via accepted bid
+    const task = amendment.tasks;
+    const { data: acceptedBid } = await supabaseAuth
+      .from('bids')
+      .select('tasker_id')
+      .eq('id', task.accepted_bid_id)
+      .single();
+
+    if (!acceptedBid || acceptedBid.tasker_id !== user.id) {
+      console.error('User is not assigned tasker');
+      return json({ error: 'Not authorized to respond to this amendment' }, 403);
+    }
+
+    // Fetch escrow details
+    const { data: escrow, error: escrowError } = await supabaseAuth
+      .from('escrows')
+      .select('*')
+      .eq('ref_id', task.id)
+      .eq('ref_type', 'task')
+      .single();
+
+    if (escrowError || !escrow || !escrow.provider_ref) {
+      console.error('Escrow not found:', escrowError);
+      return json({ error: 'Escrow details not found' }, 404);
+    }
+
+    // Get TradeSafe access token
+    const accessToken = await getTradeSafeAccessToken();
+
+    // Get transaction allocation ID from TradeSafe (by our escrow.provider_ref)
+    const allocationId = await getTransactionAllocationId(accessToken, escrow.provider_ref);
+
+    if (accepted) {
+      // If tasker accepts, call TradeSafe to accept the amendment (BY AMENDMENT ID, not allocation)
+      console.log('Tasker accepted amendment, calling TradeSafe amendmentAccept (by amendment id)');
+      const acceptResult = await acceptTradeSafeAmendment(accessToken, allocationId);
+
+      if (!acceptResult.success) {
+        console.error('Failed to accept amendment on TradeSafe:', acceptResult.error);
+        return json({ error: `Failed to accept amendment on TradeSafe: ${acceptResult.error ?? 'Unknown error'}` }, 500);
+      }
+
+      // Update amendment status to amendment_approved (use admin to bypass RLS)
+      const { data: updatedAmendment, error: updateError } = await supabaseAdmin
+        .from('amendments')
+        .update({
+          status: 'amendment_approved',
+          tasker_response: response,
+          responded_at: new Date().toISOString()
+        })
+        .eq('id', amendmentId)
+        .select()
+        .single();
+
+      if (updateError) {
+        console.error('Failed to update amendment:', updateError);
+        return json({ error: 'Failed to update amendment record' }, 500);
+      }
+
+      // Update task status to amendment_approved (use admin to bypass RLS)
+      const { error: taskUpdateError } = await supabaseAdmin
+        .from('tasks')
+        .update({ status: 'amendment_approved' })
+        .eq('id', task.id);
+
+      if (taskUpdateError) {
+        console.error('Failed to update task status:', taskUpdateError);
+        return json({ error: 'Failed to update task status' }, 500);
+      }
+
+      console.log('Amendment accepted and applied:', updatedAmendment.id);
+      return json({ success: true, amendment: updatedAmendment });
+    } else {
+      // If tasker declines, cancel the amendment in TradeSafe
+      console.log('Tasker declined amendment, canceling amendment (TradeSafe amendmentCancel)');
+      const cancelResult = await cancelTradeSafeAmendment(accessToken, allocationId, response);
+
+      if (!cancelResult.success) {
+        console.error('Failed to cancel amendment on TradeSafe:', cancelResult.error);
+        return json({ error: `Failed to cancel amendment on TradeSafe: ${cancelResult.error ?? 'Unknown error'}` }, 500);
+      }
+
+      // Update amendment status to amendment_rejected (use admin to bypass RLS)
+      const { data: updatedAmendment, error: amendmentUpdateError } = await supabaseAdmin
+        .from('amendments')
+        .update({
+          status: 'amendment_rejected',
+          tasker_response: response,
+          responded_at: new Date().toISOString()
+        })
+        .eq('id', amendmentId)
+        .select()
+        .single();
+
+      if (amendmentUpdateError) {
+        console.error('Failed to update amendment:', amendmentUpdateError);
+        return json({ error: 'Failed to update amendment record' }, 500);
+      }
+
+      // Update task status back to awaiting_review so client can decide next action (use admin to bypass RLS)
+      const { error: taskUpdateError } = await supabaseAdmin
+        .from('tasks')
+        .update({ status: 'awaiting_review' })
+        .eq('id', task.id);
+
+      if (taskUpdateError) {
+        console.error('Failed to update task status:', taskUpdateError);
+        return json({ error: 'Failed to update task status' }, 500);
+      }
+
+      console.log('Amendment rejected:', updatedAmendment.id);
+      return json({ success: true, amendment: updatedAmendment });
+    }
+  } catch (error) {
+    console.error('Error responding to amendment:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+    return json({ error: errorMessage }, 500);
+  }
+});
+
+/* ------------------------------- Utilities ------------------------------- */
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'application/json'
+    }
+  });
+}
+
+function envIsProduction() {
+  return (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+}
+
+function tradesafeGraphqlUrl() {
+  return envIsProduction() ? 'https://api.tradesafe.co.za/graphql' : 'https://api-developer.tradesafe.dev/graphql';
+}
+
+async function graphqlFetch<T>(
+  accessToken: string,
+  query: string,
+  variables?: Record<string, unknown>
+): Promise<{ data?: T; errors?: Array<{ message: string }> }> {
+  const resp = await fetch(tradesafeGraphqlUrl(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`
+    },
+    body: JSON.stringify({ query, variables })
+  });
+
+  if (!resp.ok) {
+    const text = await resp.text();
+    console.error('GraphQL HTTP error:', resp.status, text);
+    throw new Error(`GraphQL HTTP ${resp.status}`);
+  }
+
+  return resp.json();
+}
+
+/* --------------------------- TradeSafe Integrations --------------------------- */
+
+async function getTradeSafeAccessToken() {
+  const clientId = Deno.env.get('TRADESAFE_CLIENT_ID');
+  const clientSecret = Deno.env.get('TRADESAFE_CLIENT_SECRET');
+  const authUrl = 'https://auth.tradesafe.co.za/oauth/token';
+
+  const response = await fetch(authUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      grant_type: 'client_credentials',
+      client_id: clientId,
+      client_secret: clientSecret,
+      scope: '*'
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('TradeSafe auth failed:', {
+      status: response.status,
+      statusText: response.statusText,
+      body: errorText,
+      url: authUrl,
+      clientId: clientId ? 'SET' : 'MISSING',
+      clientSecret: clientSecret ? 'SET' : 'MISSING'
+    });
+    throw new Error(`Failed to get TradeSafe access token: ${response.status} ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.access_token as string;
+}
+
+/**
+ * Fetch the TradeSafe transaction and return the first allocation ID.
+ */
+async function getTransactionAllocationId(accessToken: string, transactionId: string) {
+  const query = `
+    query GetTransaction($id: ID!) {
+      transaction(id: $id) {
+        id
+        allocations { id }
+      }
+    }
+  `;
+
+  const { data, errors } = await graphqlFetch<{
+    transaction?: { allocations?: Array<{ id: string }> | null } | null;
+  }>(accessToken, query, { id: transactionId });
+
+  if (errors?.length) {
+    console.error('GraphQL errors (GetTransaction):', errors);
+    throw new Error(errors[0].message || 'Failed to fetch transaction allocation');
+  }
+
+  const allocations = data?.transaction?.allocations;
+  if (!allocations || allocations.length === 0) {
+    throw new Error('No allocations found for transaction');
+  }
+
+  return allocations[0].id;
+}
+
+/**
+ * Get the current amendment ID for a given allocation.
+ * We accept amendments **by amendment id**, not by allocation id.
+ */
+async function getCurrentAmendmentId(accessToken: string, allocationId: string) {
+  const query = `
+    query GetCurrentAmendment($allocationId: ID!) {
+      allocation(id: $allocationId) {
+        id
+        currentAmendment { id state accepted }
+      }
+    }
+  `;
+
+  const { data, errors } = await graphqlFetch<{
+    allocation?: { currentAmendment?: { id: string | null } | null } | null;
+  }>(accessToken, query, { allocationId });
+
+  if (errors?.length) {
+    console.error('GraphQL errors (GetCurrentAmendment):', errors);
+    throw new Error(errors[0].message || 'Failed to fetch current amendment');
+  }
+
+  const amendmentId = data?.allocation?.currentAmendment?.id;
+  if (!amendmentId) {
+    throw new Error('No current amendment found for allocation');
+  }
+
+  return amendmentId;
+}
+
+/**
+ * Accept an amendment in TradeSafe:
+ * 1) Resolve current amendment ID for the allocation.
+ * 2) Call amendmentAccept(id: <amendmentId>).
+ */
+async function acceptTradeSafeAmendment(accessToken: string, allocationId: string) {
+  try {
+    const amendmentId = await getCurrentAmendmentId(accessToken, allocationId);
+
+    const mutation = `
+      mutation AmendmentAccept($id: ID!) {
+        amendmentAccept(id: $id) {
+          id
+          state
+        }
+      }
+    `;
+
+    const { data, errors } = await graphqlFetch<{
+      amendmentAccept?: { id?: string | null } | null;
+    }>(accessToken, mutation, { id: amendmentId });
+
+    if (errors?.length) {
+      console.error('TradeSafe amendmentAccept GraphQL errors:', errors);
+      return { success: false, error: errors[0].message || 'Unknown error' };
+    }
+
+    const resultId = data?.amendmentAccept?.id;
+    return { success: !!resultId };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return { success: false, error: msg };
+  }
+}
+
+/**
+ * Cancel an amendment in TradeSafe:
+ * 1) Resolve current amendment ID for the allocation.
+ * 2) Call amendmentCancel(allocationId, comment).
+ */
+async function cancelTradeSafeAmendment(accessToken: string, allocationId: string, comment: string) {
+  try {
+    const mutation = `
+      mutation AmendmentCancel($allocationId: ID!, $comment: String) {
+        amendmentCancel(allocationId: $allocationId, comment: $comment) {
+          id
+          state
+        }
+      }
+    `;
+
+    const { data, errors } = await graphqlFetch<{
+      amendmentCancel?: { id?: string | null } | null;
+    }>(accessToken, mutation, { allocationId, comment });
+
+    if (errors?.length) {
+      console.error('TradeSafe amendmentCancel GraphQL errors:', errors);
+      return { success: false, error: errors[0].message || 'Unknown error' };
+    }
+
+    const resultId = data?.amendmentCancel?.id;
+    return { success: !!resultId };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return { success: false, error: msg };
+  }
+}
+
+/**
+ * Dispute delivery in TradeSafe. Keep the allocationId-first approach, with a fallback to id, since
+ * schemas may vary between environments. If the server rejects allocationId, we retry with id.
+ */
+async function disputeDelivery(accessToken: string, allocationId: string) {
+  const tryWith = async (useAllocationId: boolean) => {
+    const mutation = useAllocationId
+      ? `
+        mutation DeliveryDispute($allocationId: ID!) {
+          deliveryDispute(allocationId: $allocationId) {
+            id
+            state
+          }
+        }
+      `
+      : `
+        mutation DeliveryDispute($id: ID!) {
+          deliveryDispute(id: $id) {
+            id
+            state
+          }
+        }
+      `;
+
+    const variables = useAllocationId ? { allocationId } : { id: allocationId };
+
+    const { data, errors } = await graphqlFetch<{
+      deliveryDispute?: { id?: string | null } | null;
+    }>(accessToken, mutation, variables);
+
+    return { data, errors };
+  };
+
+  // First attempt with allocationId
+  const first = await tryWith(true);
+  if (first.errors?.length) {
+    const errStr = JSON.stringify(first.errors);
+    console.error('TradeSafe deliveryDispute GraphQL errors (allocationId):', errStr);
+
+    // If allocationId is unknown, try with id
+    if (errStr.toLowerCase().includes('unknown argument "allocationid"') || errStr.toLowerCase().includes('argument "id"')) {
+      const second = await tryWith(false);
+      if (second.errors?.length) {
+        console.error('TradeSafe deliveryDispute GraphQL errors (id):', second.errors);
+        return { success: false, error: second.errors[0].message || 'Unknown error' };
+      }
+      const okId = second.data?.deliveryDispute?.id;
+      return { success: !!okId };
+    }
+
+    return { success: false, error: first.errors[0].message || 'Unknown error' };
+  }
+
+  const okId = first.data?.deliveryDispute?.id;
+  return { success: !!okId };
+}

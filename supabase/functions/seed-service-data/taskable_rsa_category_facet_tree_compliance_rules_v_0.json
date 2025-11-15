@@ -1,0 +1,800 @@
+{
+  "version": "0.1",
+  "region": "ZA",
+  "currency": "ZAR",
+  "generated_at": "2025-10-02",
+  "notes": "Top-level → subcategory → tags. Includes RSA-specific compliance & auto-prompts. Slugs are stable IDs for seeding/search.",
+  "categories": [
+    {
+      "id": 100,
+      "slug": "handyman-home",
+      "name": "Handyman & Home Maintenance",
+      "icon": "Hammer",
+      "subcategories": [
+        {
+          "id": 101,
+          "slug": "handyman-odd-jobs",
+          "name": "Odd Jobs & Minor Repairs",
+          "regulated": false,
+          "search_tags": ["handyman", "odd jobs", "general repairs", "fix it", "maintenance", "snag list", "touch-ups"],
+          "scoping_questions": [
+            "Describe the issue or task in one sentence.",
+            "Provide photos of the area/problem.",
+            "Do you need materials supplied or labour only?",
+            "Preferred time window/date?"
+          ]
+        },
+        {
+          "id": 102,
+          "slug": "assembly-flatpack",
+          "name": "Flat-Pack Assembly",
+          "regulated": false,
+          "search_tags": ["assembly", "flat pack", "IKEA-style", "Mr Price Home", "Game", "cupboard assembly", "bed assembly"],
+          "scoping_questions": [
+            "Item(s) to assemble and brand/model?",
+            "Has the package been opened?",
+            "Any staircases or tight access?",
+            "Parking availability?"
+          ]
+        },
+        {
+          "id": 103,
+          "slug": "mounting-hanging",
+          "name": "Wall Mounting (TV, Shelves, Mirrors)",
+          "regulated": false,
+          "search_tags": ["TV mounting", "wall mount", "bracket", "shelves", "mirror", "drywall", "brick wall", "toggle bolts"],
+          "scoping_questions": [
+            "What are you mounting and approximate weight?",
+            "Wall type (drywall/brick/concrete)?",
+            "Provide photos of wall and mounting area.",
+            "Do you already have the bracket/anchors?"
+          ]
+        },
+        {
+          "id": 104,
+          "slug": "doors-windows-hardware",
+          "name": "Doors, Hinges & Window Hardware",
+          "regulated": false,
+          "search_tags": ["door hanging", "hinge", "handle", "lockset", "window latch", "closer", "planing door"],
+          "scoping_questions": [
+            "What hardware needs work?",
+            "Timber/steel/UPVC?",
+            "Replace or repair?",
+            "Photos of current hardware." 
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 200,
+      "slug": "plumbing-water",
+      "name": "Plumbing & Water (RSA)",
+      "icon": "Droplet",
+      "subcategories": [
+        {
+          "id": 201,
+          "slug": "plumbing-leaks-repairs",
+          "name": "Leaks, Taps & General Repairs",
+          "regulated": true,
+          "rulesetRef": "pirb-general",
+          "search_tags": ["leak", "tap", "mixer", "toilet", "cistern", "trap", "basin", "shower", "bath", "burst pipe"],
+          "scoping_questions": [
+            "Where is the leak (kitchen/bathroom/outside)?",
+            "Visible water shutoff valve location?",
+            "Material of pipes (copper/PEX/PVC)?",
+            "Photos of the issue." 
+          ]
+        },
+        {
+          "id": 202,
+          "slug": "geyser-repair-replace",
+          "name": "Geyser Repair/Replacement",
+          "regulated": true,
+          "rulesetRef": "pirb-geyser-coc",
+          "search_tags": ["geyser", "hot water cylinder", "kwikot", "drip tray", "vacuum breaker", "pressure valve", "TP valve", "element", "thermostat"],
+          "scoping_questions": [
+            "Geyser location (ceiling/roof/garage)?",
+            "Approximate size (litres)?",
+            "Any visible leaks/water damage?",
+            "Photos of existing installation and DB isolation switch."
+          ]
+        },
+        {
+          "id": 203,
+          "slug": "bathroom-kitchen-plumbing",
+          "name": "Bathroom & Kitchen Plumbing",
+          "regulated": true,
+          "rulesetRef": "pirb-general",
+          "search_tags": ["sink install", "basin", "vanity", "toilet install", "shower mixer", "dishwasher install", "washing machine plumbing"],
+          "scoping_questions": [
+            "New install or replacement?",
+            "Distance to existing water/waste lines?",
+            "Tile/wall type?",
+            "Photos and product specs if available."
+          ]
+        },
+        {
+          "id": 204,
+          "slug": "rainwater-tanks-pumps",
+          "name": "Rainwater Tanks, Pumps & Gutters",
+          "regulated": false,
+          "search_tags": ["JoJo tank", "pump", "first-flush", "gutter", "downpipe", "leaf guard", "harvesting"],
+          "scoping_questions": [
+            "Tank size and placement?",
+            "Base/slab ready?",
+            "Pump/pressure requirements?",
+            "Photos of gutters and downpipes." 
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 300,
+      "slug": "electrical-lighting",
+      "name": "Electrical & Lighting (RSA)",
+      "icon": "Zap",
+      "subcategories": [
+        {
+          "id": 301,
+          "slug": "electrical-fault-finding",
+          "name": "Fault Finding & Minor Repairs",
+          "regulated": true,
+          "rulesetRef": "electrical-general-coc",
+          "search_tags": ["no power", "tripping", "earth leakage", "breaker", "socket", "plug", "DB board", "RCD", "arc fault"],
+          "scoping_questions": [
+            "What’s the symptom (tripping/no power/sparking)?",
+            "Which circuits/rooms affected?",
+            "Photos of the DB board and affected outlet/fixture.",
+            "Any recent changes/renovations?"
+          ]
+        },
+        {
+          "id": 302,
+          "slug": "lighting-and-fittings",
+          "name": "Light Fittings & Switches",
+          "regulated": true,
+          "rulesetRef": "electrical-general-coc",
+          "search_tags": ["light install", "downlights", "pendant", "switch", "dimmer", "LED", "ceiling fan"],
+          "scoping_questions": [
+            "New point or replace existing?",
+            "Ceiling type (plaster/board/concrete)?",
+            "Ceiling height and access?",
+            "Photos of current fitting/switch and DB board."
+          ]
+        },
+        {
+          "id": 303,
+          "slug": "new-circuits-db-work",
+          "name": "New Circuits & DB Work",
+          "regulated": true,
+          "rulesetRef": "electrical-major-coc",
+          "search_tags": ["new circuit", "DB upgrade", "sub-DB", "surge protection", "earthing", "bonding", "compliance"],
+          "scoping_questions": [
+            "Reason for new circuit/DB upgrade?",
+            "Distance/run estimate?",
+            "Photos of DB, meter, and route.",
+            "Preferred scheduling (power off required)."
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 400,
+      "slug": "solar-backup-power",
+      "name": "Solar, Backup Power & Inverters (RSA)",
+      "icon": "Sun",
+      "subcategories": [
+        {
+          "id": 401,
+          "slug": "inverter-ups",
+          "name": "Inverter/UPS Installation & Changeover",
+          "regulated": true,
+          "rulesetRef": "solar-inverter-coc",
+          "search_tags": ["inverter", "UPS", "changeover switch", "load shedding", "backup power", "Victron", "Deye", "Sunsynk", "battery"],
+          "scoping_questions": [
+            "Appliance priorities and total load (W/VA)?",
+            "Existing DB and earthing photos.",
+            "Single/three-phase?",
+            "Preferred brands/models (if any)."
+          ]
+        },
+        {
+          "id": 402,
+          "slug": "battery-storage",
+          "name": "Battery Storage (Add-on/Replace)",
+          "regulated": true,
+          "rulesetRef": "solar-inverter-coc",
+          "search_tags": ["lithium battery", "LiFePO4", "battery cabinet", "BMS", "parallel", "C-rate"],
+          "scoping_questions": [
+            "Existing inverter brand/model?",
+            "Available space/ventilation?",
+            "Photos of current install.",
+            "Backup duration target (hours)."
+          ]
+        },
+        {
+          "id": 403,
+          "slug": "solar-pv-array",
+          "name": "Solar PV Array Install/Maintenance",
+          "regulated": true,
+          "rulesetRef": "solar-pv-sseg",
+          "search_tags": ["solar panels", "PV", "string inverter", "microinverter", "PV GreenCard", "roof mounting", "DC isolator", "MC4"],
+          "scoping_questions": [
+            "Roof type (tile/IBR/concrete) and pitch?",
+            "Shading conditions?",
+            "Photos of roof area, DB, inverter location.",
+            "Municipal SSEG application status (if any)."
+          ]
+        },
+        {
+          "id": 404,
+          "slug": "sseg-paperwork",
+          "name": "SSEG Paperwork & Compliance",
+          "regulated": true,
+          "rulesetRef": "solar-pv-sseg",
+          "search_tags": ["SSEG", "municipal application", "commissioning", "sign-off", "utility approval"],
+          "scoping_questions": [
+            "Municipality name?",
+            "Existing system specs?",
+            "Status (new/retrofit)?",
+            "Documents available (single line diagram, CoC)?"
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 500,
+      "slug": "gas-appliances",
+      "name": "Gas & Appliances (RSA)",
+      "icon": "Flame",
+      "subcategories": [
+        {
+          "id": 501,
+          "slug": "gas-hob-geyser",
+          "name": "Gas Hob/Geyser Install & Service",
+          "regulated": true,
+          "rulesetRef": "gas-saqcc-coc",
+          "search_tags": ["LPG", "gas hob", "gas geyser", "pipeline", "regulator", "bottle cage", "CoC"],
+          "scoping_questions": [
+            "New install or service?",
+            "Bottle size/location?",
+            "Distance from appliance to bottle?",
+            "Photos of proposed route and appliance."
+          ]
+        },
+        {
+          "id": 502,
+          "slug": "appliance-install-repair",
+          "name": "Appliance Install/Repair (Non-Gas)",
+          "regulated": false,
+          "search_tags": ["oven", "stove", "dishwasher", "washing machine", "fridge", "tumble dryer", "microwave"],
+          "scoping_questions": [
+            "Brand/model?",
+            "Fault symptoms?",
+            "Under warranty?",
+            "Photos/space measurements."
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 600,
+      "slug": "security-fencing-access",
+      "name": "Security, Fencing & Access",
+      "icon": "Shield",
+      "subcategories": [
+        {
+          "id": 601,
+          "slug": "electric-fencing",
+          "name": "Electric Fencing (Install/Repair)",
+          "regulated": true,
+          "rulesetRef": "electric-fence-coc",
+          "search_tags": ["electric fence", "energizer", "COC", "palisade", "wall-top", "earth spikes"],
+          "scoping_questions": [
+            "Perimeter length and wall type?",
+            "Existing fence/energizer brand?",
+            "Gate integration needed?",
+            "Photos of perimeter and energizer." 
+          ]
+        },
+        {
+          "id": 602,
+          "slug": "gates-garage-motors",
+          "name": "Gates, Garage Doors & Motors",
+          "regulated": false,
+          "search_tags": ["Centurion motor", "ET motor", "gate track", "garage torsion spring", "roller door", "remote"],
+          "scoping_questions": [
+            "Sliding/swing gate or garage type?",
+            "Motor brand/model?",
+            "Symptoms or new install?",
+            "Photos of gate/door and motor." 
+          ]
+        },
+        {
+          "id": 603,
+          "slug": "cctv-alarms-access",
+          "name": "CCTV, Alarms & Access Control",
+          "regulated": false,
+          "search_tags": ["CCTV", "NVR", "DVR", "alarm sensors", "mag lock", "RFID", "biometric", "intercom"],
+          "scoping_questions": [
+            "Number of cameras/points?",
+            "Cable runs vs Wi‑Fi?",
+            "Remote viewing required?",
+            "Photos/layouts if possible."
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 700,
+      "slug": "painting-roofing-waterproofing",
+      "name": "Painting, Waterproofing & Roofing",
+      "icon": "Paintbrush",
+      "subcategories": [
+        {
+          "id": 701,
+          "slug": "interior-exterior-paint",
+          "name": "Interior/Exterior Painting",
+          "regulated": false,
+          "search_tags": ["painting", "prep", "primer", "Dulux", "Plascon", "cornices", "feature wall"],
+          "scoping_questions": [
+            "Rooms/areas and m² estimate?",
+            "Current paint condition (peeling/damp)?",
+            "Colour and finish?",
+            "Photos of walls/ceilings."
+          ]
+        },
+        {
+          "id": 702,
+          "slug": "damp-waterproofing",
+          "name": "Damp Proofing & Waterproofing",
+          "regulated": false,
+          "search_tags": ["damp", "waterproofing", "torch-on", "membrane", "flashing", "gutter leaks"],
+          "scoping_questions": [
+            "Type of damp (rising/penetrating/condensation)?",
+            "Roof/balcony/basement?",
+            "Photos of affected areas.",
+            "Access considerations."
+          ]
+        },
+        {
+          "id": 703,
+          "slug": "roof-repairs-coatings",
+          "name": "Roof Repairs & Coatings",
+          "regulated": false,
+          "search_tags": ["roof tiles", "IBR", "valley", "ridge", "coating", "leak"],
+          "scoping_questions": [
+            "Roof type and pitch?",
+            "Leak locations?",
+            "Photos of roof and access points.",
+            "Height/safety constraints?"
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": 800,
+      "slug": "carpentry-joinery-cabinetry",
+      "name": "Carpentry, Joinery & Cabinetry",
+      "icon": "Saw",
+      "subcategories": [
+        {"id": 801, "slug": "custom-cabinets-shelves", "name": "Custom Cabinets & Shelving", "regulated": false,
+         "search_tags": ["cupboards", "BIC", "kitchen cabinets", "floating shelves", "MDF", "ply"],
+         "scoping_questions": ["Dimensions and sketches?", "Material/finish?", "Hardware/hinges preference?", "Photos of space."]},
+        {"id": 802, "slug": "doors-trims-decking", "name": "Doors, Trims & Decking", "regulated": false,
+         "search_tags": ["door hanging", "skirting", "architrave", "decking", "balustrade"],
+         "scoping_questions": ["Scope details?", "Timber type?", "Photos of area.", "Outdoor exposure?"]}
+      ]
+    },
+
+    {
+      "id": 900,
+      "slug": "tiling-flooring-paving",
+      "name": "Tiling, Flooring & Paving",
+      "icon": "Grid",
+      "subcategories": [
+        {"id": 901, "slug": "wall-floor-tiling", "name": "Wall & Floor Tiling", "regulated": false,
+         "search_tags": ["tile", "grout", "screed", "porcelain", "ceramic", "mosaic"],
+         "scoping_questions": ["Area m²?", "Tile size/type?", "Existing substrate?", "Photos of area."]},
+        {"id": 902, "slug": "laminate-vinyl-wood", "name": "Laminate, Vinyl & Wood", "regulated": false,
+         "search_tags": ["laminate", "vinyl", "engineered wood", "sanding", "sealing"],
+         "scoping_questions": ["Room sizes?", "Subfloor condition?", "Skirting/beading?", "Photos."]},
+        {"id": 903, "slug": "paving-driveways", "name": "Paving & Driveways", "regulated": false,
+         "search_tags": ["pavers", "edging", "compaction", "drainage"],
+         "scoping_questions": ["Area m²?", "Soil/subgrade condition?", "Load (cars)?", "Photos."]}
+      ]
+    },
+
+    {
+      "id": 1000,
+      "slug": "gardening-landscaping-outdoor",
+      "name": "Gardening, Landscaping & Outdoor",
+      "icon": "Leaf",
+      "subcategories": [
+        {"id": 1001, "slug": "lawn-garden-care", "name": "Lawn & Garden Care", "regulated": false,
+         "search_tags": ["mowing", "weeding", "hedge", "pruning", "mulch"],
+         "scoping_questions": ["Garden size?", "Green waste removal?", "Water access?", "Photos."]},
+        {"id": 1002, "slug": "tree-felling-trimming", "name": "Tree Felling & Trimming", "regulated": false,
+         "search_tags": ["tree removal", "arborist", "stump", "permit"],
+         "scoping_questions": ["Tree height/species?", "Near power lines/buildings?", "Stump removal?", "Photos."]},
+        {"id": 1003, "slug": "irrigation-borehole-pumps", "name": "Irrigation, Boreholes & Pumps", "regulated": false,
+         "search_tags": ["sprinklers", "drip", "borehole", "pressure pump"],
+         "scoping_questions": ["Existing system?", "Zones/coverage?", "Pump specs?", "Photos."]}
+      ]
+    },
+
+    {
+      "id": 1100,
+      "slug": "cleaning-housekeeping",
+      "name": "Cleaning & Housekeeping",
+      "icon": "Broom",
+      "subcategories": [
+        {"id": 1101, "slug": "standard-deep-clean", "name": "Standard/Deep Cleans", "regulated": false,
+         "search_tags": ["house clean", "deep clean", "end of lease", "move out", "spring clean"],
+         "scoping_questions": ["Bedrooms/bathrooms?", "Pets present?", "Supplies provided?", "Photos or floor plan."]},
+        {"id": 1102, "slug": "carpets-upholstery-windows", "name": "Carpets, Upholstery & Windows", "regulated": false,
+         "search_tags": ["carpet cleaning", "sofa", "mattress", "window cleaning"],
+         "scoping_questions": ["Material types?", "Stain/soiling level?", "Storey height/access?", "Photos."]}
+      ]
+    },
+
+    {
+      "id": 1200,
+      "slug": "moving-removal-delivery",
+      "name": "Moving, Removal & Delivery",
+      "icon": "Truck",
+      "subcategories": [
+        {"id": 1201, "slug": "man-with-bakkie", "name": "Man with Bakkie (Small Moves)", "regulated": false,
+         "search_tags": ["bakkie", "small move", "furniture pickup", "tip run", "rubble removal"],
+         "scoping_questions": ["Item list and dimensions?", "Stairs/elevator?", "Pickup & drop suburbs?", "Photos."]},
+        {"id": 1202, "slug": "home-office-moves", "name": "Home/Office Moves", "regulated": false,
+         "search_tags": ["moving", "removalist", "packing", "boxes", "insurance"],
+         "scoping_questions": ["Bedrooms/office size?", "Packing required?", "Distance?", "Inventory/photos."]},
+        {"id": 1203, "slug": "courier-parcel-delivery", "name": "Courier & Parcel Delivery", "regulated": false,
+         "search_tags": ["courier", "delivery", "same day", "documents"],
+         "scoping_questions": ["Parcel size/weight?", "Fragile?", "Pickup/drop details?", "Time window?"]}
+      ]
+    },
+
+    {
+      "id": 1300,
+      "slug": "auto-mobile-services",
+      "name": "Auto Services (Mobile)",
+      "icon": "Car",
+      "subcategories": [
+        {"id": 1301, "slug": "battery-tyres-jumpstart", "name": "Battery, Tyres & Jump Starts", "regulated": false,
+         "search_tags": ["jump start", "flat tyre", "battery replace", "puncture repair"],
+         "scoping_questions": ["Vehicle make/model?", "Location access/safety?", "Tools available?", "Photos if possible."]},
+        {"id": 1302, "slug": "minor-service-detailing", "name": "Minor Service & Detailing", "regulated": false,
+         "search_tags": ["oil change", "filters", "valet", "interior clean"],
+         "scoping_questions": ["Service scope?", "Parking/workspace?", "Water/power available?", "Photos."]}
+      ]
+    },
+
+    {
+      "id": 1400,
+      "slug": "it-devices-smart-home",
+      "name": "IT, Devices & Smart Home",
+      "icon": "Wifi",
+      "subcategories": [
+        {"id": 1401, "slug": "wifi-network-setup", "name": "Wi‑Fi & Network Setup", "regulated": false,
+         "search_tags": ["router", "mesh", "range extender", "fiber ONT", "RJ45"],
+         "scoping_questions": ["ISP and router model?", "Home size/walls?", "Ethernet points?", "Photos/map."]},
+        {"id": 1402, "slug": "smart-home-av", "name": "Smart Home & AV", "regulated": false,
+         "search_tags": ["smart lights", "Home Assistant", "Alexa", "Google Home", "soundbar", "DSTV", "satellite dish"],
+         "scoping_questions": ["Devices/brands?", "Existing hubs?", "Ceiling/wall access?", "Photos."]}
+      ]
+    },
+
+    {
+      "id": 1500,
+      "slug": "business-admin-bookkeeping",
+      "name": "Business, Admin & Bookkeeping",
+      "icon": "Briefcase",
+      "subcategories": [
+        {"id": 1501, "slug": "virtual-assistant-data-entry", "name": "Virtual Assistant & Data Entry", "regulated": false,
+         "search_tags": ["VA", "data capture", "spreadsheet", "transcription"],
+         "scoping_questions": ["Task description?", "Tools/accounts access?", "Volume/deadline?", "Sample/template?"]},
+        {"id": 1502, "slug": "bookkeeping-basic-accounting", "name": "Bookkeeping & Basic Accounting", "regulated": false,
+         "search_tags": ["Sage", "Xero", "Pastel", "VAT", "recons"],
+         "scoping_questions": ["Software used?", "Entity type?", "Period/volume?", "Upload sample docs."]}
+      ]
+    },
+
+    {
+      "id": 1600,
+      "slug": "web-design-marketing",
+      "name": "Web, Design & Marketing",
+      "icon": "Globe",
+      "subcategories": [
+        {"id": 1601, "slug": "websites-no-code", "name": "Websites (No‑code/Light Dev)", "regulated": false,
+         "search_tags": ["WordPress", "Wix", "Shopify", "landing page", "update"],
+         "scoping_questions": ["Stack/host?", "Scope (pages/features)?", "Assets ready?", "Examples."]},
+        {"id": 1602, "slug": "graphic-design-content", "name": "Graphic Design & Content", "regulated": false,
+         "search_tags": ["logo", "brochure", "social media", "copywriting"],
+         "scoping_questions": ["Deliverables?", "Brand guidelines?", "Sizes/formats?", "Deadline."]}
+      ]
+    },
+
+    {
+      "id": 1700,
+      "slug": "events-hospitality",
+      "name": "Events & Hospitality",
+      "icon": "Calendar",
+      "subcategories": [
+        {"id": 1701, "slug": "catering-bartending", "name": "Catering & Bartending", "regulated": false,
+         "search_tags": ["catering", "chef", "bartender", "canapés", "buffet"],
+         "scoping_questions": ["Event size/date?", "Dietary needs?", "Kitchen access?", "Service style?"]},
+        {"id": 1702, "slug": "photo-video-dj", "name": "Photographers, Videographers & DJs", "regulated": false,
+         "search_tags": ["photography", "videography", "DJ", "editing"],
+         "scoping_questions": ["Hours needed?", "Style/genre?", "Deliverables?", "Sample links."]}
+      ]
+    },
+
+    {
+      "id": 1800,
+      "slug": "lessons-coaching",
+      "name": "Lessons & Coaching",
+      "icon": "GraduationCap",
+      "subcategories": [
+        {"id": 1801, "slug": "tutoring-caps-ieb", "name": "Tutoring (CAPS/IEB)", "regulated": false,
+         "search_tags": ["maths", "science", "english", "afrikaans", "isiXhosa", "isiZulu"],
+         "scoping_questions": ["Grade/subject?", "In-person/online?", "Frequency?", "Curriculum."]},
+        {"id": 1802, "slug": "fitness-sport-coaching", "name": "Fitness & Sport Coaching", "regulated": false,
+         "search_tags": ["personal trainer", "yoga", "soccer", "cricket"],
+         "scoping_questions": ["Goals?", "Venue/equipment?", "Schedule?", "Injuries?"]}
+      ]
+    },
+
+    {
+      "id": 1900,
+      "slug": "specialist-repairs-maintenance",
+      "name": "Repairs & Maintenance (Specialist)",
+      "icon": "Wrench",
+      "subcategories": [
+        {"id": 1901, "slug": "gate-garage-repair", "name": "Gate/Garage Repair", "regulated": false,
+         "search_tags": ["gate repair", "track", "rollers", "springs", "limit switch"],
+         "scoping_questions": ["Symptoms?", "Brand/model?", "Photos/video?", "Power available?"]},
+        {"id": 1902, "slug": "irrigation-pumps-repair", "name": "Irrigation & Pump Repairs", "regulated": false,
+         "search_tags": ["pump repair", "controller", "solenoid", "leaks"],
+         "scoping_questions": ["System type?", "Zones affected?", "Photos.", "Age of system?"]},
+        {"id": 1903, "slug": "pest-control", "name": "Pest Control (Licensed)", "regulated": true,
+         "rulesetRef": "pest-control-operator",
+         "search_tags": ["fumigation", "termites", "cockroaches", "rodent", "SABS"],
+         "scoping_questions": ["Pest type?", "Premises type?", "Children/pets?", "Extent/photos?"]}
+      ]
+    },
+
+    {
+      "id": 2000,
+      "slug": "compliance-certificates",
+      "name": "Compliance Certificates (RSA)",
+      "icon": "FileCheck",
+      "subcategories": [
+        {"id": 2001, "slug": "coc-electrical", "name": "Electrical CoC", "regulated": true, "rulesetRef": "electrical-major-coc",
+         "search_tags": ["electrical certificate", "sale of property", "compliance test"],
+         "scoping_questions": ["Property type/address?", "Single/three-phase?", "DB photos?", "Urgency/deadline?"]},
+        {"id": 2002, "slug": "coc-plumbing", "name": "Plumbing CoC", "regulated": true, "rulesetRef": "pirb-geyser-coc",
+         "search_tags": ["plumbing certificate", "geyser coc", "drainage test"],
+         "scoping_questions": ["Property address?", "Scope (geyser/new work)?", "Photos/docs?", "Deadline?"]},
+        {"id": 2003, "slug": "coc-gas", "name": "Gas CoC (LPG)", "regulated": true, "rulesetRef": "gas-saqcc-coc",
+         "search_tags": ["gas certificate", "SAQCC", "installation check"],
+         "scoping_questions": ["Appliance list?", "Bottle location?", "Piping route?", "Photos."]},
+        {"id": 2004, "slug": "coc-electric-fence", "name": "Electric Fence CoC", "regulated": true, "rulesetRef": "electric-fence-coc",
+         "search_tags": ["electric fence certificate", "sale compliance"],
+         "scoping_questions": ["Perimeter length?", "Existing energizer brand?", "Photos.", "Deadline?"]},
+        {"id": 2005, "slug": "sseg-approval", "name": "SSEG Commissioning/Approval", "regulated": true, "rulesetRef": "solar-pv-sseg",
+         "search_tags": ["municipal approval", "grid tie", "sign-off"],
+         "scoping_questions": ["Municipality?", "System specs?", "Installer details?", "Docs available?"]}
+      ]
+    }
+  ],
+
+  "compliance_rules": [
+    {
+      "id": "pirb-general",
+      "applies_to": ["plumbing-leaks-repairs", "bathroom-kitchen-plumbing"],
+      "requires_license": true,
+      "regulator": "PIRB (Plumbing Industry Registration Board)",
+      "requires_coc": false,
+      "allowed_tasker_verifications": ["pirb_number"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "pirb_number", "label": "PIRB Registration Number", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Is water supply isolated?",
+          "Any visible shut-off valves?",
+          "Provide photos of affected fixtures/pipes."
+        ]
+      },
+      "matching_boosts": {"pirb_number": "+1.5"},
+      "disclaimer": "Plumbing tasks must be performed by a PIRB-registered plumber where required by law."
+    },
+    {
+      "id": "pirb-geyser-coc",
+      "applies_to": ["geyser-repair-replace", "coc-plumbing"],
+      "requires_license": true,
+      "regulator": "PIRB",
+      "requires_coc": true,
+      "coc_name": "Plumbing Certificate of Compliance (Geyser/Hot Water)",
+      "allowed_tasker_verifications": ["pirb_number"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "pirb_number", "label": "PIRB Registration Number", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Geyser size (L) and location?",
+          "Photos of drip tray, vacuum breakers, pressure valves.",
+          "Access constraints (ceiling height/hatch)?"
+        ],
+        "required_attachments_on_complete": ["photo_installation_overview", "photo_safety_devices", "signed_coc_pdf"]
+      },
+      "matching_boosts": {"pirb_number": "+2.0"},
+      "disclaimer": "Geyser work typically requires a PIRB CoC."
+    },
+    {
+      "id": "electrical-general-coc",
+      "applies_to": ["electrical-fault-finding", "lighting-and-fittings"],
+      "requires_license": true,
+      "regulator": "Department of Labour – Registered Electrical Person",
+      "requires_coc": true,
+      "coc_name": "Electrical Certificate of Compliance (as applicable)",
+      "allowed_tasker_verifications": ["ec_number", "wireman_license", "registration_card"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "ec_number", "label": "Electrical Contractor (EC) Number", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Single or three-phase?",
+          "DB board and affected fitting photos.",
+          "Any nuisance tripping?"
+        ],
+        "required_attachments_on_complete": ["test_results_photos", "coc_pdf_if_issued"]
+      },
+      "matching_boosts": {"ec_number": "+2.0"},
+      "disclaimer": "Electrical work must be done by a registered person; CoC may be required depending on scope."
+    },
+    {
+      "id": "electrical-major-coc",
+      "applies_to": ["new-circuits-db-work", "coc-electrical"],
+      "requires_license": true,
+      "regulator": "Department of Labour – Registered Electrical Person",
+      "requires_coc": true,
+      "coc_name": "Electrical Certificate of Compliance",
+      "allowed_tasker_verifications": ["ec_number", "wireman_license"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "ec_number", "label": "Electrical Contractor (EC) Number", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Scope (new circuits/DB upgrade)?",
+          "Photos of DB/meter and route.",
+          "Planned load (amps/kW)?"
+        ],
+        "required_attachments_on_complete": ["as_built_photos", "test_sheet_pdf", "coc_pdf"]
+      },
+      "matching_boosts": {"ec_number": "+2.5"},
+      "disclaimer": "Major electrical work requires CoC issuance."
+    },
+    {
+      "id": "solar-inverter-coc",
+      "applies_to": ["inverter-ups", "battery-storage"],
+      "requires_license": true,
+      "regulator": "Registered Electrical Person; PV GreenCard recommended",
+      "requires_coc": true,
+      "coc_name": "Electrical CoC (Inverter/Backup Integration)",
+      "allowed_tasker_verifications": ["ec_number", "pv_greencard"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "ec_number", "label": "Electrical Contractor (EC) Number", "type": "text", "required": true},
+          {"name": "pv_greencard", "label": "PV GreenCard (optional)", "type": "text", "required": false}
+        ],
+        "poster_prompts": [
+          "Backup loads list and estimated power draw.",
+          "Photos of DB, inverter location, earthing point.",
+          "Single/three-phase and main breaker size?"
+        ],
+        "required_attachments_on_complete": ["single_line_diagram", "as_built_photos", "coc_pdf"]
+      },
+      "matching_boosts": {"ec_number": "+2.0", "pv_greencard": "+0.5"},
+      "disclaimer": "Inverter integration into the electrical installation requires CoC; PV GreenCard is recommended for quality assurance."
+    },
+    {
+      "id": "solar-pv-sseg",
+      "applies_to": ["solar-pv-array", "sseg-paperwork", "sseg-approval"],
+      "requires_license": true,
+      "regulator": "Municipal SSEG Programme; Registered Electrical Person; PV GreenCard recommended",
+      "requires_coc": true,
+      "coc_name": "Electrical CoC & SSEG Approval",
+      "allowed_tasker_verifications": ["ec_number", "pv_greencard"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "ec_number", "label": "Electrical Contractor (EC) Number", "type": "text", "required": true},
+          {"name": "pv_greencard", "label": "PV GreenCard (optional)", "type": "text", "required": false}
+        ],
+        "poster_prompts": [
+          "Municipality name and tariff?",
+          "System size (kWp) and inverter brand/model.",
+          "Grid-tied or hybrid/off-grid?",
+          "Existing application status?"
+        ],
+        "required_attachments_on_complete": ["commissioning_report", "single_line_diagram", "coc_pdf", "municipal_approval_letter"]
+      },
+      "matching_boosts": {"ec_number": "+2.0", "pv_greencard": "+0.5"},
+      "disclaimer": "Grid-tied PV typically requires SSEG approval and a valid Electrical CoC."
+    },
+    {
+      "id": "gas-saqcc-coc",
+      "applies_to": ["gas-hob-geyser", "coc-gas"],
+      "requires_license": true,
+      "regulator": "SAQCC Gas (LPG)",
+      "requires_coc": true,
+      "coc_name": "Gas Certificate of Conformity (CoC)",
+      "allowed_tasker_verifications": ["saqcc_number"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "saqcc_number", "label": "SAQCC Gas Registration Number", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Appliances (hob/geyser) and BTU/kW if known.",
+          "Bottle size and placement.",
+          "Photos of current/desired pipe route and appliances."
+        ],
+        "required_attachments_on_complete": ["pressure_test_results", "installation_photos", "gas_coc_pdf"]
+      },
+      "matching_boosts": {"saqcc_number": "+2.5"},
+      "disclaimer": "All LPG installations and modifications require a registered SAQCC practitioner and Gas CoC."
+    },
+    {
+      "id": "electric-fence-coc",
+      "applies_to": ["electric-fencing", "coc-electric-fence"],
+      "requires_license": true,
+      "regulator": "Electrical Machinery Regulations – Electric Fence System Installer",
+      "requires_coc": true,
+      "coc_name": "Electric Fence Certificate of Compliance",
+      "allowed_tasker_verifications": ["electric_fence_installer_number"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "electric_fence_installer_number", "label": "Electric Fence Installer Registration No.", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Perimeter length/height and wall type.",
+          "Existing energizer brand/model.",
+          "Gate integration points.",
+          "Photos of boundaries and energizer."
+        ],
+        "required_attachments_on_complete": ["as_built_photos", "test_sheet_pdf", "ef_coc_pdf"]
+      },
+      "matching_boosts": {"electric_fence_installer_number": "+2.0"},
+      "disclaimer": "Electric fences require installation by a registered installer and a valid CoC."
+    },
+    {
+      "id": "pest-control-operator",
+      "applies_to": ["pest-control"],
+      "requires_license": true,
+      "regulator": "DAFF/VDW – Registered Pest Control Operator",
+      "requires_coc": false,
+      "allowed_tasker_verifications": ["pco_registration"],
+      "form_overrides": {
+        "tasker_fields": [
+          {"name": "pco_registration", "label": "PCO Registration (number/certificate)", "type": "text", "required": true}
+        ],
+        "poster_prompts": [
+          "Pest type and severity.",
+          "Children/pets present?",
+          "Photos of affected areas." 
+        ]
+      },
+      "matching_boosts": {"pco_registration": "+1.5"},
+      "disclaimer": "Certain pest treatments must be carried out by licensed operators."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "version": "0.1",
+  "region": "ZA",
+  "currency": "ZAR",
+  "generated_at": "2025-10-02",
+  "source": "Taskable RSA Category Facet Tree & Compliance Rules (v0.1)",
+  "notes": "Labour-only guidance bands for RSA. Fixed ranges are typical job totals excluding materials unless noted. Use as seed values for Services Calculator.",
+  "price_hints": {
+    "handyman-odd-jobs": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[200,350],"fixed":[300,1800],"callout":[150,300],"labour_only":true},
+    "assembly-flatpack": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[200,350],"fixed":[250,1200],"labour_only":true},
+    "mounting-hanging": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,400],"fixed":[350,1500],"labour_only":true},
+    "doors-windows-hardware": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,400],"fixed":[300,1500],"labour_only":true},
+
+    "plumbing-leaks-repairs": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[450,800],"fixed":[500,3000],"callout":[350,650],"labour_only":true},
+    "geyser-repair-replace": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[500,900],"fixed":[1500,5000],"callout":[400,800],"labour_only":true},
+    "bathroom-kitchen-plumbing": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[450,800],"fixed":[800,4500],"labour_only":true},
+    "rainwater-tanks-pumps": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,500],"fixed":[1200,5000],"labour_only":true},
+
+    "electrical-fault-finding": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[450,900],"fixed":[500,2500],"callout":[400,800],"labour_only":true},
+    "lighting-and-fittings": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[450,800],"fixed":[300,1800],"labour_only":true},
+    "new-circuits-db-work": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[500,900],"fixed":[1500,8000],"labour_only":true},
+
+    "inverter-ups": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[500,900],"fixed":[3500,12000],"labour_only":true},
+    "battery-storage": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[500,900],"fixed":[2500,8000],"labour_only":true},
+    "solar-pv-array": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[500,900],"fixed":[4000,15000],"labour_only":true},
+    "sseg-paperwork": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[400,700],"fixed":[2000,6000],"labour_only":true},
+
+    "gas-hob-geyser": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[450,800],"fixed":[1500,9500],"labour_only":true},
+    "appliance-install-repair": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,450],"fixed":[300,1800],"callout":[200,350],"labour_only":true},
+
+    "electric-fencing": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[1500,25000],"per_meter":[120,250],"labour_only":true},
+    "gates-garage-motors": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[800,4000],"labour_only":true},
+    "cctv-alarms-access": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[1500,8000],"labour_only":true},
+
+    "interior-exterior-paint": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[200,400],"fixed":[1000,15000],"per_m2":[20,45],"labour_only":true},
+    "damp-waterproofing": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[1500,10000],"labour_only":true},
+    "roof-repairs-coatings": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[1500,12000],"labour_only":true},
+
+    "custom-cabinets-shelves": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[1500,12000],"labour_only":true},
+    "doors-trims-decking": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[800,10000],"labour_only":true},
+
+    "wall-floor-tiling": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[2000,20000],"per_m2":[120,250],"labour_only":true},
+    "laminate-vinyl-wood": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[1500,15000],"per_m2":[80,160],"labour_only":true},
+    "paving-driveways": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[2000,30000],"per_m2":[80,200],"labour_only":true},
+
+    "lawn-garden-care": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[150,300],"fixed":[250,1200],"labour_only":true},
+    "tree-felling-trimming": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,700],"fixed":[800,15000],"labour_only":true},
+    "irrigation-borehole-pumps": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[1000,6000],"labour_only":true},
+
+    "standard-deep-clean": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[120,220],"fixed":[400,1800],"labour_only":true},
+    "carpets-upholstery-windows": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[150,300],"fixed":[300,1200],"per_m2":[15,25],"labour_only":true},
+
+    "man-with-bakkie": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[600,1500],"per_km":[6,12],"labour_only":true},
+    "home-office-moves": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,700],"fixed":[2000,12000],"labour_only":true},
+    "courier-parcel-delivery": {"unit":"ZAR","basis":"fixed","fixed":[80,450],"per_km":[6,12]},
+
+    "battery-tyres-jumpstart": {"unit":"ZAR","basis":"fixed","fixed":[150,500]},
+    "minor-service-detailing": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,450],"fixed":[800,1600],"labour_only":true},
+
+    "wifi-network-setup": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[300,800],"labour_only":true},
+    "smart-home-av": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[500,2500],"labour_only":true},
+
+    "virtual-assistant-data-entry": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[120,250],"fixed":[300,2000]},
+    "bookkeeping-basic-accounting": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[200,450],"fixed":[500,3000]},
+
+    "websites-no-code": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,600],"fixed":[800,6000]},
+    "graphic-design-content": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[200,500],"fixed":[500,3000]},
+
+    "catering-bartending": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[120,250],"fixed":[1500,10000]},
+    "photo-video-dj": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[500,1200],"fixed":[2000,6000]},
+
+    "tutoring-caps-ieb": {"unit":"ZAR","basis":"hourly","hourly":[150,400]},
+    "fitness-sport-coaching": {"unit":"ZAR","basis":"hourly","hourly":[200,500]},
+
+    "gate-garage-repair": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[300,600],"fixed":[600,2500],"labour_only":true},
+    "irrigation-pumps-repair": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[250,500],"fixed":[600,2500],"labour_only":true},
+    "pest-control": {"unit":"ZAR","basis":"fixed","fixed":[600,2500]},
+
+    "coc-electrical": {"unit":"ZAR","basis":"fixed","fixed":[1500,5000]},
+    "coc-plumbing": {"unit":"ZAR","basis":"fixed","fixed":[800,2000]},
+    "coc-gas": {"unit":"ZAR","basis":"fixed","fixed":[800,1800]},
+    "coc-electric-fence": {"unit":"ZAR","basis":"fixed","fixed":[900,2500]},
+    "sseg-approval": {"unit":"ZAR","basis":"hourly_or_fixed","hourly":[400,700],"fixed":[2000,6000]}
+  }
+}
