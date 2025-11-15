@@ -204,7 +204,7 @@ const Auth = () => {
             disabled={isLoading}
             className="w-full py-3 rounded-[30px] border border-primary text-primary-foreground text-[14px] font-medium disabled:opacity-50 transition-all"
             style={{
-              background: 'linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%)',
+              background: 'var(--gradient-button)',
             }}
           >
             {isLoading ? 'Loading...' : isLogin ? 'Login Securely →' : 'Create Account →'}
