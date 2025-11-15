@@ -110,7 +110,7 @@ const Auth = () => {
     }} />
       
       {/* Content */}
-      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
+      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-24">
         {/* Hero */}
         <div className="relative flex flex-col items-center text-center gap-2 pt-2">
           <p className="text-[13px] text-muted-foreground">
