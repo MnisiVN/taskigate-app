@@ -110,7 +110,7 @@ const Auth = () => {
     }} />
       
       {/* Content */}
-      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide">
+      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
         {/* Hero */}
         <div className="relative flex flex-col items-center text-center gap-2 pt-2">
           <p className="text-[13px] text-muted-foreground">
@@ -205,12 +205,12 @@ const Auth = () => {
 
         {/* Carousel */}
         <div className="relative flex gap-2 overflow-x-auto scrollbar-hide">
-          {slides.map((slide, index) => {})}
+          {slides.map((slide, index) => null)}
         </div>
 
         {/* Dots */}
         <div className="flex gap-1.5 self-center">
-          {slides.map((_, index) => {})}
+          {slides.map((_, index) => null)}
         </div>
 
         {/* Footer */}
