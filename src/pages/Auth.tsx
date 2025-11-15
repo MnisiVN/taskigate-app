@@ -4,8 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { 
-  Eye, EyeOff, User, LayoutDashboard,
-  Mail, Lock, Home, MapPin, Wallet, ShieldCheck, Sprout
+  Eye, EyeOff, Mail, Lock, Home, MapPin, Wallet
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -123,34 +122,6 @@ const Auth = () => {
           <p className="text-[13px] text-muted-foreground">
             Tasks made simple, secure, and local 🇿🇦
           </p>
-        </div>
-
-        {/* Role Toggle */}
-        <div className="flex gap-1.5 bg-card/90 backdrop-blur-sm border border-border rounded-[30px] p-1.5 shadow-card">
-          <button
-            type="button"
-            onClick={() => setSelectedRole('client')}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[13px] font-medium transition-all ${
-              selectedRole === 'client'
-                ? 'bg-secondary border border-border'
-                : 'bg-transparent border border-transparent'
-            }`}
-          >
-            <User className="w-[18px] h-[18px]" />
-            Client
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedRole('tasker')}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[13px] font-medium transition-all ${
-              selectedRole === 'tasker'
-                ? 'bg-secondary border border-border'
-                : 'bg-transparent border border-transparent'
-            }`}
-          >
-            <LayoutDashboard className="w-[18px] h-[18px]" />
-            Tasker
-          </button>
         </div>
 
         {/* Login Card */}
@@ -285,22 +256,6 @@ const Auth = () => {
             </button>
           </div>
         </form>
-
-        {/* Trust Section */}
-        <div className="mt-1 bg-secondary/80 backdrop-blur-sm border border-border rounded-[30px] p-2.5 flex items-center justify-between gap-2 shadow-card">
-          <div className="flex items-center gap-1.5 text-[11px]">
-            <Lock className="w-4 h-4 flex-shrink-0" />
-            <span className="whitespace-nowrap">Secure Escrow (TradeSafe)</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px]">
-            <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-            <span className="whitespace-nowrap">Verified Users (KYC)</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px]">
-            <Sprout className="w-4 h-4 flex-shrink-0" />
-            <span className="whitespace-nowrap">SA Payments</span>
-          </div>
-        </div>
 
         {/* Carousel */}
         <div className="relative flex gap-2 overflow-x-auto scrollbar-hide">
