@@ -1,0 +1,191 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Play, CheckCircle, FileText, XCircle, AlertCircle } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type TaskStatus = Database['public']['Enums']['task_status'];
+type UserRole = 'client' | 'tasker';
+
+interface WorkflowActionButtonsProps {
+  taskStatus: TaskStatus;
+  userRole: UserRole;
+  isTaskOwner: boolean;
+  isAssignedTasker: boolean;
+  onStartTask?: () => void;
+  onSubmitCompletion?: () => void;
+  onApproveCompletion?: () => void;
+  onRequestChanges?: () => void;
+  onCancelTask?: () => void;
+  onLeaveReview?: () => void;
+  loading?: boolean;
+}
+
+export function WorkflowActionButtons({
+  taskStatus,
+  userRole,
+  isTaskOwner,
+  isAssignedTasker,
+  onStartTask,
+  onSubmitCompletion,
+  onApproveCompletion,
+  onRequestChanges,
+  onCancelTask,
+  onLeaveReview,
+  loading = false,
+}: WorkflowActionButtonsProps) {
+  // Client actions
+  if (userRole === 'client' && isTaskOwner) {
+    switch (taskStatus) {
+      case 'assigned':
+      case 'funded':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <p className="text-sm text-muted-foreground mb-3">
+                Waiting for tasker to start the task
+              </p>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={onCancelTask}
+                disabled={loading}
+              >
+                <XCircle className="w-4 h-4 mr-2" />
+                Cancel Task
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
+      case 'in_progress':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <p className="text-sm text-muted-foreground">
+                Task is in progress. You'll be notified when the tasker submits completion.
+              </p>
+            </CardContent>
+          </Card>
+        );
+
+      case 'completion_requested':
+      case 'awaiting_review':
+        return (
+          <Card>
+            <CardContent className="p-3 space-y-2">
+              <p className="text-sm text-muted-foreground mb-3">
+                Please review the completed work and approve or request changes.
+              </p>
+              <Button
+                className="w-full"
+                onClick={onApproveCompletion}
+                disabled={loading}
+              >
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Approve & Release Payment
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={onRequestChanges}
+                disabled={loading}
+              >
+                <AlertCircle className="w-4 h-4 mr-2" />
+                Request Changes
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
+      case 'completed':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={onLeaveReview}
+                disabled={loading}
+              >
+                <FileText className="w-4 h-4 mr-2" />
+                Leave a Review
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
+      default:
+        return null;
+    }
+  }
+
+  // Tasker actions
+  if (userRole === 'tasker' && isAssignedTasker) {
+    switch (taskStatus) {
+      case 'assigned':
+      case 'funded':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <Button
+                className="w-full"
+                onClick={onStartTask}
+                disabled={loading}
+              >
+                <Play className="w-4 h-4 mr-2" />
+                Start Task
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
+      case 'in_progress':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <Button
+                className="w-full"
+                onClick={onSubmitCompletion}
+                disabled={loading}
+              >
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Submit Completion
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
+      case 'completion_requested':
+      case 'awaiting_review':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <p className="text-sm text-muted-foreground">
+                Waiting for client to review and approve your work.
+              </p>
+            </CardContent>
+          </Card>
+        );
+
+      case 'completed':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <div className="text-center">
+                <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
+                <p className="text-sm font-medium text-foreground">Task Completed!</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Payment has been released to your wallet.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        );
+
+      default:
+        return null;
+    }
+  }
+
+  return null;
+}
