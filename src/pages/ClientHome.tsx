@@ -1,8 +1,11 @@
 import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, Home, Car, Sparkles, Truck, Monitor, TreePine } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ClientHome = () => {
+  const { categories: dbCategories, loading: categoriesLoading } = useServiceCategories();
   const recommendedTaskers = [
     { name: "Sipho M.", role: "Handyman • Plumbing", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", rating: 4.9, reviews: 124, rate: "R250/hr", verified: true },
     { name: "Lerato K.", role: "Cleaner • Deep Clean", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200", rating: 4.8, reviews: 98, rate: "R180/hr", verified: true },
@@ -172,18 +175,40 @@ const ClientHome = () => {
           </div>
         </div>
         <div className="px-3 pb-3 grid grid-cols-3 gap-2">
-          {categories.map((cat) => {
-            const Icon = cat.icon;
-            return (
-              <button
-                key={cat.label}
-                className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
-              >
-                <Icon className="w-8 h-8 text-primary" />
-                <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.label}</div>
-              </button>
-            );
-          })}
+          {categoriesLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-[92px] border border-border rounded-lg bg-card/80 flex flex-col items-center justify-center gap-2 p-2">
+                <Skeleton className="w-8 h-8 rounded" />
+                <Skeleton className="h-3 w-16" />
+              </div>
+            ))
+          ) : dbCategories.length > 0 ? (
+            dbCategories.slice(0, 6).map((cat) => {
+              const Icon = categories.find(c => c.label.toLowerCase().includes(cat.name.toLowerCase().split(' ')[0]))?.icon || Home;
+              return (
+                <button
+                  key={cat.id}
+                  className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                >
+                  <Icon className="w-8 h-8 text-primary" />
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
+                </button>
+              );
+            })
+          ) : (
+            categories.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <button
+                  key={cat.label}
+                  className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                >
+                  <Icon className="w-8 h-8 text-primary" />
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.label}</div>
+                </button>
+              );
+            })
+          )}
         </div>
 
         {/* Promos with gradients */}
