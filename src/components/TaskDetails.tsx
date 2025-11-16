@@ -900,8 +900,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                                 </div>
                                 <div className="text-xs text-muted-foreground">Avg Bid</div>
                               </div>
-                              <div className="p-3 bg-muted/50 rounded-lg">
-                                <div className="text-lg font-bold text-foreground">{totalBidCount}</div>
+                              <div className="p-3 bg-primary/5 rounded-lg">
+                                <div className="text-lg font-bold text-primary">{totalBidCount}</div>
                                 <div className="text-xs text-muted-foreground">Total Bids</div>
                               </div>
                               <div className="p-3 bg-primary/5 rounded-lg">
@@ -1070,8 +1070,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                               </div>
                               <div className="text-sm text-muted-foreground">Avg Bid</div>
                             </div>
-                            <div className="p-4 bg-muted/50 rounded-lg">
-                              <div className="text-2xl font-bold text-foreground">{totalBidCount}</div>
+                            <div className="p-4 bg-primary/5 rounded-lg">
+                              <div className="text-2xl font-bold text-primary">{totalBidCount}</div>
                               <div className="text-sm text-muted-foreground">Total Bids</div>
                             </div>
                             <div className="p-4 bg-primary/5 rounded-lg">
