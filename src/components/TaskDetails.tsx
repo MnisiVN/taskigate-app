@@ -562,8 +562,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
       {/* Mobile Back Navigation Bar */}
       {onBack && (
         <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 fixed top-0 left-0 right-0 z-[1000]">
-          <div className="flex items-center justify-between gap-2 p-4">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="icon"
@@ -666,7 +666,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       <Card>
                         <CardContent className="p-6">
                           {canBid ? (
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-3">
                               <Button 
                                 className="w-full py-6 rounded-lg font-medium text-base"
                                 onClick={() => setIsBidDialogOpen(true)}
@@ -685,7 +685,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                               </Button>
                             </div>
                           ) : userBid ? (
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-3">
                               <div className="p-4 bg-success/10 border border-success/20 rounded-lg text-center">
                                 <Check className="h-6 w-6 mx-auto mb-2 text-success" />
                                 <p className="font-semibold text-success">Bid Submitted</p>
@@ -854,7 +854,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </div>
                 </section>
 
-                <div className="md:grid md:grid-cols-3 md:gap-2">
+                <div className="md:grid md:grid-cols-3 md:gap-3">
                   {/* Main Content */}
                   <div className="md:col-span-2 space-y-2">
                     {/* Task Title */}
@@ -893,7 +893,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         <Card>
                           <CardContent className="p-4">
                             <h3 className="text-sm font-semibold text-foreground mb-3">Bid Statistics</h3>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-3 gap-3">
                               <div className="p-3 bg-primary/5 rounded-lg">
                                 <div className="text-lg font-bold text-primary">
                                   R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
@@ -1033,7 +1033,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     <section className="hidden md:block px-4 md:px-0 py-2 md:py-0">
                       <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
                         <h3 className="text-base font-semibold text-foreground mb-3">Actions</h3>
-                        <div className="flex gap-2">
+                        <div className="flex gap-3">
                           <Button 
                             className="flex-1 py-6 text-base"
                             onClick={() => setBidsExpanded(true)}
@@ -1063,7 +1063,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       <section>
                         <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
                           <h3 className="text-base font-semibold text-foreground mb-3">Bid Statistics</h3>
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-3 gap-3">
                             <div className="p-4 bg-primary/5 rounded-lg">
                               <div className="text-2xl font-bold text-primary">
                                 R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
@@ -2018,7 +2018,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 <section className="px-4">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4">
-                      <div className="flex items-start gap-2">
+                      <div className="flex items-start gap-3">
                         <div className="bg-primary/10 p-2 rounded-lg">
                           <Clock className="h-5 w-5 text-primary" />
                         </div>
@@ -2295,7 +2295,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 <section className="px-4">
                   <Card className="bg-success/5 border-success/20">
                     <div className="p-4">
-                      <div className="flex items-start gap-2">
+                      <div className="flex items-start gap-3">
                         <div className="bg-success/10 p-2 rounded-lg">
                           <CheckCircle2 className="h-5 w-5 text-success" />
                         </div>
@@ -2762,7 +2762,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
               {/* Bottom Actions */}
               <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   <Button 
                     variant="outline"
                     size="icon"
@@ -3096,7 +3096,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   <section className="px-4">
                     <Card className="bg-warning/5 border-warning/20">
                       <div className="p-4">
-                        <div className="flex items-start gap-2">
+                        <div className="flex items-start gap-3">
                           <div className="bg-warning/10 p-2 rounded-lg">
                             <AlertCircle className="h-5 w-5 text-warning" />
                           </div>
