@@ -1,7 +1,6 @@
 import { Menu, LogOut, User, Home, MessageSquare, Bell, PlusCircle, Search, ListTodo, Briefcase, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import taskigateWordmark from "@/assets/taskigate-wordmark-white.svg";
 import {
   Sheet,
   SheetContent,
@@ -111,7 +110,7 @@ export const Header = () => {
               <SheetContent side="left" className="w-[300px] bg-background">
                 <SheetHeader>
                   <SheetTitle className="text-left">
-                    <img src={taskigateWordmark} alt="Taskigate" className="h-5" />
+                    <h1 className="text-xl font-bold">Taskigate</h1>
                   </SheetTitle>
                 </SheetHeader>
                 
@@ -219,7 +218,7 @@ export const Header = () => {
             {headerTitle ? (
               <h1 className="text-lg font-semibold text-primary-foreground whitespace-nowrap">{headerTitle}</h1>
             ) : (
-              <img src={taskigateWordmark} alt="Taskigate" className="h-5" />
+              <h1 className="text-xl font-bold text-primary-foreground">Taskigate</h1>
             )}
           </Link>
         </div>
