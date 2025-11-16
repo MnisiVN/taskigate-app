@@ -15,6 +15,7 @@ import NotFound from "./pages/NotFound";
 import TaskDetail from "./pages/TaskDetail";
 import TaskerProfile from "./pages/TaskerProfile";
 import PostTask from "./pages/PostTask";
+import TaskerOnboarding from "./pages/TaskerOnboarding";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
+            <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
             <Route path="/explore" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
             <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
             <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
