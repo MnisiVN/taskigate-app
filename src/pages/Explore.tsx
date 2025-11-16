@@ -1,7 +1,13 @@
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Search, Mic, SlidersHorizontal, Droplets, Lightbulb, Sparkles, Scissors, Laptop, Plus, Home, Car, Truck, TreePine, Monitor } from "lucide-react";
+import { Search, Mic, SlidersHorizontal, Droplets, Lightbulb, Sparkles, Scissors, Laptop, Plus } from "lucide-react";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { useOpenTasks } from "@/hooks/useTasks";
+import { useTopTaskers } from "@/hooks/useProfile";
+import { getCategoryIcon } from "@/lib/iconMapping";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from "date-fns";
 
 const chipFilters = [
   { label: "Trending" },
@@ -18,32 +24,10 @@ const heroSlides = [
   { emoji: "💳", title: "TradeSafe Escrow", subtitle: "Always secure, always fair.", gradient: "gradient-quaternary" },
 ];
 
-const categories = [
-  { label: "Home Maintenance", icon: Home },
-  { label: "Tech Support", icon: Monitor },
-  { label: "Beauty & Grooming", icon: Sparkles },
-  { label: "Car Care", icon: Car },
-  { label: "Delivery & Moving", icon: Truck },
-  { label: "Garden & Outdoor", icon: TreePine },
-];
-
-const featuredTaskers = [
-  { name: "Tebogo M.", role: "Electrician • Cape Town", rating: "4.9", reviews: "210", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" },
-  { name: "Ayanda K.", role: "Cleaner • Johannesburg", rating: "4.8", reviews: "165", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" },
-  { name: "Lerato P.", role: "Plumber • Pretoria", rating: "4.7", reviews: "98", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop" },
-];
-
 const offers = [
   { emoji: "🎁", title: "Refer a friend", subtitle: "Earn R50 instantly.", gradient: "gradient-quaternary" },
   { emoji: "🔒", title: "KYC verified?", subtitle: "Get priority bidding.", gradient: "gradient-secondary" },
   { emoji: "💰", title: "Complete 3 tasks", subtitle: "Get R100 reward.", gradient: "gradient-tertiary" },
-];
-
-const newTasks = [
-  { title: "Assemble IKEA wardrobe", distance: "1.2 km", time: "3 days left", price: "R450 • Fixed", chips: ["Verified Client", "Urgent", "Home Maint."], image: "https://images.unsplash.com/photo-1600725935160-f67ee4f6084a?w=300&h=200&fit=crop" },
-  { title: "Deep clean bachelor flat", distance: "0.9 km", time: "Today", price: "R500 • Fixed", chips: ["Cleaning", "Verified"], image: "https://images.unsplash.com/photo-1758975715211-3f56eb1056ab?w=300&h=200&fit=crop" },
-  { title: "Install new plug point", distance: "2.8 km", time: "2 days left", price: "R300–R550", chips: ["Electrical", "Match 81%"], image: "https://images.unsplash.com/photo-1590327813360-fdbca9ec1cc6?w=300&h=200&fit=crop" },
-  { title: "Paint accent wall", distance: "4.0 km", time: "Weekend", price: "R1,500 • Fixed", chips: ["Painting", "Urgent"], image: "https://images.unsplash.com/photo-1688372199140-cade7ae820fe?w=300&h=200&fit=crop" },
 ];
 
 const popularServices = [
@@ -57,6 +41,9 @@ const popularServices = [
 const skills = ["Cleaning", "Plumbing", "Tutoring", "Moving", "Hair", "Nails", "Gardening", "IT Support", "Painting", "Carpentry"];
 
 export default function Explore() {
+  const { categories: dbCategories, loading: categoriesLoading } = useServiceCategories();
+  const { tasks: openTasks, loading: tasksLoading } = useOpenTasks();
+  const { taskers: topTaskers, loading: taskersLoading } = useTopTaskers(3);
   return (
     <div className="min-h-screen pb-20 relative">
       {/* Discover Header */}
@@ -111,18 +98,28 @@ export default function Explore() {
           <span className="text-xs text-muted-foreground">Browse all</span>
         </div>
         <div className="grid grid-cols-3 gap-2 px-3">
-          {categories.map((cat, idx) => {
-            const Icon = cat.icon;
-            return (
-              <button
-                key={idx}
-                className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
-              >
-                <Icon className="w-8 h-8 text-primary" />
-                <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.label}</div>
-              </button>
-            );
-          })}
+          {categoriesLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-[92px] rounded-lg" />
+            ))
+          ) : dbCategories.length > 0 ? (
+            dbCategories.slice(0, 6).map((cat) => {
+              const Icon = getCategoryIcon(cat.icon);
+              return (
+                <button
+                  key={cat.id}
+                  className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                >
+                  <Icon className="w-8 h-8 text-primary" />
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
+                </button>
+              );
+            })
+          ) : (
+            <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
+              No categories available
+            </div>
+          )}
         </div>
 
         {/* Featured Taskers */}
@@ -131,27 +128,41 @@ export default function Explore() {
           <span className="text-xs text-muted-foreground">See all</span>
         </div>
         <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
-          {featuredTaskers.map((tasker, idx) => (
-            <div key={idx} className="min-w-[220px] bg-card border border-border rounded-lg p-2.5 flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Avatar className="w-12 h-12 border-2 border-primary">
-                  <AvatarImage src={tasker.avatar} />
-                </Avatar>
-                <div className="flex flex-col gap-0.5">
-                  <div className="text-[13px] font-semibold">{tasker.name}</div>
-                  <div className="text-xs text-muted-foreground">{tasker.role}</div>
+          {taskersLoading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="min-w-[220px] h-[180px] rounded-lg" />
+            ))
+          ) : topTaskers.length > 0 ? (
+            topTaskers.map((tasker) => (
+              <div key={tasker.id} className="min-w-[220px] bg-card border border-border rounded-lg p-2.5 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Avatar className="w-12 h-12 border-2 border-primary">
+                    <AvatarImage src={tasker.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${tasker.user_id}`} />
+                  </Avatar>
+                  <div className="flex flex-col gap-0.5">
+                    <div className="text-[13px] font-semibold">{tasker.first_name} {tasker.last_name?.charAt(0)}.</div>
+                    <div className="text-xs text-muted-foreground">{tasker.location || 'South Africa'}</div>
+                  </div>
                 </div>
+                <div className="text-xs">⭐ {tasker.rating?.toFixed(1) || '0.0'} ({tasker.total_reviews || 0})</div>
+                <div className="flex gap-1.5 flex-wrap">
+                  {tasker.kyc_status === 'verified' && (
+                    <Badge className="text-[11px] px-1.5 py-0.5 bg-success text-success-foreground">✅ Verified</Badge>
+                  )}
+                  {(tasker.rating || 0) >= 4.5 && (
+                    <Badge className="text-[11px] px-1.5 py-0.5 bg-secondary text-secondary-foreground">Top Rated</Badge>
+                  )}
+                </div>
+                <button className="self-start px-2 py-1.5 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-semibold active:scale-95 transition-transform">
+                  View Profile
+                </button>
               </div>
-              <div className="text-xs">⭐ {tasker.rating} ({tasker.reviews})</div>
-              <div className="flex gap-1.5 flex-wrap">
-                <Badge className="text-[11px] px-1.5 py-0.5 bg-success text-success-foreground">✅ Verified</Badge>
-                <Badge className="text-[11px] px-1.5 py-0.5 bg-secondary text-secondary-foreground">Top Rated</Badge>
-              </div>
-              <button className="self-start px-2 py-1.5 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-semibold active:scale-95 transition-transform">
-                View Profile
-              </button>
+            ))
+          ) : (
+            <div className="min-w-[220px] text-center py-4 text-muted-foreground text-sm">
+              No featured taskers yet
             </div>
-          ))}
+          )}
         </div>
 
         {/* Offers & Promotions */}
@@ -182,36 +193,50 @@ export default function Explore() {
           <span className="text-xs text-muted-foreground">Updated just now</span>
         </div>
         <div className="grid grid-cols-2 gap-2 px-3">
-          {newTasks.map((task, idx) => (
-            <div key={idx} className="bg-card border border-border rounded-lg overflow-hidden">
-              <div className="w-full h-[92px] border-b border-border">
-                <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
-              </div>
-              <div className="p-2 flex flex-col gap-1.5">
-                <div className="text-[13px] font-semibold leading-tight">{task.title}</div>
-                <div className="text-[11px] text-muted-foreground">{task.distance} • {task.time}</div>
-                <div className="text-xs font-semibold">{task.price}</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {task.chips.map((chip, chipIdx) => (
-                    <Badge
-                      key={chipIdx}
-                      variant="outline"
-                      className={`text-[10px] px-1.5 py-0.5 ${
-                        chip.includes("Verified") || chip.includes("Client") ? "bg-success text-success-foreground" :
-                        chip === "Urgent" ? "bg-warning text-warning-foreground" :
-                        ""
-                      }`}
-                    >
-                      {chip}
-                    </Badge>
-                  ))}
+          {tasksLoading ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-[280px] rounded-lg" />
+            ))
+          ) : openTasks.length > 0 ? (
+            openTasks.slice(0, 4).map((task) => (
+              <div key={task.id} className="bg-card border border-border rounded-lg overflow-hidden">
+                <div className="w-full h-[92px] border-b border-border bg-muted flex items-center justify-center">
+                  <span className="text-4xl">{task.category?.includes('Home') ? '🏠' : task.category?.includes('Tech') ? '💻' : task.category?.includes('Clean') ? '🧹' : '🔧'}</span>
                 </div>
-                <button className="mt-1 px-2 py-2 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-medium text-center active:scale-95 transition-transform">
-                  Bid Now
-                </button>
+                <div className="p-2 flex flex-col gap-1.5">
+                  <div className="text-[13px] font-semibold leading-tight line-clamp-2">{task.title}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {task.location || 'Remote'} • {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                  </div>
+                  <div className="text-xs font-semibold">R{task.budget.toFixed(0)} {task.budget_type === 'fixed' ? '• Fixed' : task.budget_type === 'hourly' ? '• /hr' : ''}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {task.is_urgent && (
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 bg-warning text-warning-foreground">
+                        Urgent
+                      </Badge>
+                    )}
+                    {task.category && (
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0.5">
+                        {task.category}
+                      </Badge>
+                    )}
+                    {task.bid_count > 0 && (
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0.5">
+                        {task.bid_count} bids
+                      </Badge>
+                    )}
+                  </div>
+                  <button className="mt-1 px-2 py-2 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-medium text-center active:scale-95 transition-transform">
+                    Bid Now
+                  </button>
+                </div>
               </div>
+            ))
+          ) : (
+            <div className="col-span-2 text-center py-8 text-muted-foreground text-sm">
+              No open tasks available yet
             </div>
-          ))}
+          )}
         </div>
 
         {/* Popular Services */}
