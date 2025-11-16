@@ -1,7 +1,6 @@
 import { Menu, LogOut, User, Home, MessageSquare, Bell, PlusCircle, Search, ListTodo, Briefcase, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import taskigateWordmark from "@/assets/taskigate-wordmark-white.svg";
 import {
   Sheet,
   SheetContent,
@@ -20,9 +19,7 @@ import {
 } from "./ui/dropdown-menu";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { NotificationsDropdown } from "./NotificationsDropdown";
 import { useQuery } from "@tanstack/react-query";
-import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -113,7 +110,7 @@ export const Header = () => {
               <SheetContent side="left" className="w-[300px] bg-background">
                 <SheetHeader>
                   <SheetTitle className="text-left">
-                    <img src={taskigateWordmark} alt="Taskigate" className="h-5" />
+                    <h1 className="text-xl font-bold">Taskigate</h1>
                   </SheetTitle>
                 </SheetHeader>
                 
@@ -200,10 +197,6 @@ export const Header = () => {
                         Profile
                       </Button>
                     </Link>
-                    <div className="flex items-center justify-between px-2 py-2">
-                      <span className="text-sm font-medium">Theme</span>
-                      <ThemeToggle />
-                    </div>
                     <Button 
                       variant="ghost" 
                       className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
@@ -225,7 +218,7 @@ export const Header = () => {
             {headerTitle ? (
               <h1 className="text-lg font-semibold text-primary-foreground whitespace-nowrap">{headerTitle}</h1>
             ) : (
-              <img src={taskigateWordmark} alt="Taskigate" className="h-5" />
+              <h1 className="text-xl font-bold text-primary-foreground">Taskigate</h1>
             )}
           </Link>
         </div>
@@ -233,8 +226,6 @@ export const Header = () => {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <ThemeToggle />
-              <NotificationsDropdown />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full min-w-[2rem]">

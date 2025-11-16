@@ -4,8 +4,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
 
-type Task = Tables<'tasks'>;
-type TaskWithBids = Task & {
+export type Task = Tables<'tasks'>;
+export type TaskWithBids = Task & {
   bid_count?: number;
   accepted_bid?: {
     tasker_id: string;

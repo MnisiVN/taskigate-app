@@ -107,7 +107,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
   
   // Bids are fetched via RPC function (bypasses RLS, works like bid count)
   const { data: bids, isLoading: bidsLoading, isError: bidsError } = useBids(task.id, true);
-  const { data: escrowDetails } = useEscrow(task.id, task.status !== 'open');
+  const { escrow: escrowDetails } = useEscrow(task.id);
   const { data: amendments } = useAmendments(task.id);
   const updateBidStatus = useUpdateBidStatus();
   const completeTask = useCompleteTask();

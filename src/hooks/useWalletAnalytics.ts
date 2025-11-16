@@ -122,8 +122,14 @@ export const useWalletAnalytics = (userId: string | undefined, role: 'client' | 
           .eq('tasker_id', userId)
           .not('tasks', 'is', null);
 
-        const activeTasks = tasksData?.filter(t => ['assigned', 'in_progress'].includes(t.tasks.status)).length || 0;
-        const completedTasks = tasksData?.filter(t => t.tasks.status === 'completed').length || 0;
+        const activeTasks = tasksData?.filter(t => {
+          const task = Array.isArray(t.tasks) ? t.tasks[0] : t.tasks;
+          return task && ['assigned', 'in_progress'].includes(task.status);
+        }).length || 0;
+        const completedTasks = tasksData?.filter(t => {
+          const task = Array.isArray(t.tasks) ? t.tasks[0] : t.tasks;
+          return task && task.status === 'completed';
+        }).length || 0;
         const totalTasks = tasksData?.length || 0;
 
         const taskerMetrics: TaskerMetrics = {

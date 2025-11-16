@@ -29,7 +29,7 @@ interface BidSubmissionFormProps {
 }
 
 export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation, taskDeadline, onSuccess, onClose, isMobile = false }: BidSubmissionFormProps) => {
-  const { hasRole, rolesLoaded, user } = useAuth();
+  const { user, profile: userProfile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
@@ -49,7 +49,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
   const platformFeePercent = platformSettings?.platformFeePercent || 8;
 
   // Check if user has tasker or admin role from cached roles
-  const isTasker = hasRole('tasker') || hasRole('admin');
+  const isTasker = userProfile?.role === 'tasker' || userProfile?.role === 'admin';
 
   // Fetch profile data and bid stats
   useEffect(() => {
@@ -298,7 +298,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
   };
 
   // Don't render anything until roles are loaded from context
-  if (!rolesLoaded) {
+  if (authLoading) {
     return (
       <div className="flex items-center justify-center py-12">
         <LoadingSpinner size="md" />

@@ -8,7 +8,7 @@ interface TaskWithScore extends Task {
 }
 
 export const useRecommendedTasks = (userId?: string | null) => {
-  const { rolesLoaded } = useAuth();
+  const { loading } = useAuth();
   
   // Real-time updates are handled by parent components (MyTasks)
   // No need for duplicate subscription here
@@ -137,6 +137,6 @@ export const useRecommendedTasks = (userId?: string | null) => {
         return tasksWithNames as unknown as Task[];
       }
     },
-    enabled: !!userId && rolesLoaded,
+    enabled: !!userId && !loading,
   });
 };
