@@ -1,0 +1,58 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Message {
+  id: string;
+  body: string;
+  sender_id: string;
+  thread_id: string;
+  thread_type: string;
+  attachments: string[] | null;
+  created_at: string;
+  sender?: {
+    first_name: string | null;
+    last_name: string | null;
+    avatar_url: string | null;
+  } | null;
+}
+
+export const useTaskMessages = (taskId: string | undefined) => {
+  return useQuery({
+    queryKey: ["task-messages", taskId],
+    queryFn: async () => {
+      if (!taskId) return [];
+
+      // Parallel fetch messages and profiles for better performance
+      const { data: messages, error } = await supabase
+        .from("messages")
+        .select("id, body, sender_id, thread_id, thread_type, attachments, created_at")
+        .eq("thread_type", "task")
+        .eq("thread_id", taskId)
+        .order("created_at", { ascending: true })
+        .limit(500); // Limit to prevent excessive data loading
+
+      if (error) throw error;
+      if (!messages || messages.length === 0) return [];
+
+      // Get unique sender IDs and fetch profiles
+      const senderIds = [...new Set(messages.map(m => m.sender_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, first_name, last_name, avatar_url")
+        .in("user_id", senderIds);
+
+      const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
+
+      return messages.map(msg => ({
+        ...msg,
+        sender: profileMap.get(msg.sender_id) || null
+      })) as Message[];
+    },
+    enabled: !!taskId,
+    staleTime: 30000, // Increased cache time from 15s to 30s
+    gcTime: 180000, // Increased from 2m to 3m
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    retry: 2,
+  });
+};

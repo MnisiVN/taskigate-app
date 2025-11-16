@@ -1,0 +1,159 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+interface TaskConversation {
+  task_id: string;
+  task_title: string;
+  last_message: string;
+  last_message_time: string;
+  unread_count: number;
+  other_user_name: string;
+  other_user_avatar: string | null;
+  other_user_id: string | null;
+  task_status: string;
+}
+
+export const useTaskConversations = () => {
+  return useQuery({
+    queryKey: ["task-conversations"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      // Parallel fetch: Get user's tasks and bids simultaneously
+      const [bidsResult, userBidsResult, messageSummaryResult] = await Promise.all([
+        // Get accepted bids where user is the tasker
+        supabase
+          .from("bids")
+          .select("id, task_id, tasker_id")
+          .eq("tasker_id", user.id)
+          .eq("status", "accepted"),
+        
+        // Get all user bids for filtering
+        supabase
+          .from("bids")
+          .select("id")
+          .eq("tasker_id", user.id),
+        
+        // Get recent message threads the user participated in
+        supabase
+          .from("messages")
+          .select("thread_id")
+          .eq("thread_type", "task")
+          .eq("sender_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(50)
+      ]);
+
+      const acceptedBids = bidsResult.data || [];
+      const userBidIds = userBidsResult.data?.map(b => b.id) || [];
+      const messageTaskIds = Array.from(new Set(messageSummaryResult.data?.map(m => m.thread_id) || []));
+
+      // Build task query with all relevant task IDs
+      const acceptedTaskIds = acceptedBids.map(b => b.task_id);
+      const allRelevantTaskIds = Array.from(new Set([...acceptedTaskIds, ...messageTaskIds]));
+
+      // Single query to get all relevant tasks
+      const { data: tasks, error: tasksError } = await supabase
+        .from("tasks")
+        .select("id, title, status, client_id, accepted_bid_id")
+        .or(`client_id.eq.${user.id}${allRelevantTaskIds.length > 0 ? `,id.in.(${allRelevantTaskIds.join(',')})` : ''}`)
+        .order("updated_at", { ascending: false })
+        .limit(50);
+
+      if (tasksError) throw tasksError;
+      if (!tasks || tasks.length === 0) return [];
+
+      const taskIds = tasks.map(t => t.id);
+
+      // Parallel fetch: Get last messages and profiles in one go
+      const [lastMessagesResult, profilesResult] = await Promise.all([
+        // Get only the last message per task (much more efficient than 200 messages)
+        supabase
+          .from("messages")
+          .select("body, created_at, sender_id, thread_id")
+          .eq("thread_type", "task")
+          .in("thread_id", taskIds)
+          .order("created_at", { ascending: false })
+          .limit(taskIds.length * 2), // Get 2 messages per task max for unread count
+        
+        // Get all relevant user profiles
+        supabase
+          .from("profiles")
+          .select("user_id, first_name, last_name, avatar_url")
+      ]);
+
+      const messages = lastMessagesResult.data || [];
+      const profiles = profilesResult.data || [];
+
+      // Build efficient lookup maps
+      const bidMap = new Map(acceptedBids.map(b => [b.task_id, b]));
+      const profileMap = new Map(profiles.map(p => [p.user_id, p]));
+      
+      // Group messages by task - only keep last message
+      const lastMessageMap = new Map<string, typeof messages[0]>();
+      const unreadCountMap = new Map<string, number>();
+      
+      messages.forEach(msg => {
+        if (!lastMessageMap.has(msg.thread_id)) {
+          lastMessageMap.set(msg.thread_id, msg);
+        }
+        // Simple unread count: messages not from current user
+        if (msg.sender_id !== user.id) {
+          unreadCountMap.set(msg.thread_id, (unreadCountMap.get(msg.thread_id) || 0) + 1);
+        }
+      });
+
+      // Build conversations efficiently
+      const conversations: TaskConversation[] = tasks
+        .filter(task => lastMessageMap.has(task.id)) // Only include tasks with messages
+        .map(task => {
+          const lastMessage = lastMessageMap.get(task.id)!;
+          const isClient = task.client_id === user.id;
+          
+          // Determine other user
+          let otherUserId: string | undefined;
+          if (isClient) {
+            const bid = bidMap.get(task.id);
+            otherUserId = bid?.tasker_id;
+            // If no bid, find from messages
+            if (!otherUserId) {
+              const otherMsg = messages.find(m => m.thread_id === task.id && m.sender_id !== user.id);
+              otherUserId = otherMsg?.sender_id;
+            }
+          } else {
+            otherUserId = task.client_id;
+          }
+          
+          const otherUserProfile = otherUserId ? profileMap.get(otherUserId) : null;
+          const otherUserName = otherUserProfile
+            ? `${otherUserProfile.first_name || ""} ${otherUserProfile.last_name || ""}`.trim() || "Unknown User"
+            : "Unknown User";
+
+          return {
+            task_id: task.id,
+            task_title: task.title,
+            last_message: lastMessage.body,
+            last_message_time: lastMessage.created_at,
+            unread_count: Math.min(unreadCountMap.get(task.id) || 0, 99), // Cap at 99
+            other_user_name: otherUserName,
+            other_user_avatar: otherUserProfile?.avatar_url || null,
+            other_user_id: otherUserId || null,
+            task_status: task.status,
+          };
+        });
+
+      // Sort by last message time
+      conversations.sort((a, b) => 
+        new Date(b.last_message_time).getTime() - new Date(a.last_message_time).getTime()
+      );
+
+      return conversations;
+    },
+    staleTime: 60000, // Cache for 1 minute (increased from 30s)
+    gcTime: 300000, // Keep in cache for 5 minutes (increased from 3m)
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    retry: 2,
+  });
+};

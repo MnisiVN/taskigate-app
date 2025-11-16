@@ -1,0 +1,395 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Task } from "./useTasks";
+import { useRealtimeSubscription } from "./useRealtimeSubscription";
+import { useRecommendedTasks } from "./useRecommendedTasks";
+import { useAuth } from "@/contexts/AuthContext";
+
+export const useMyTasks = (userId?: string | null) => {
+  const { rolesLoaded } = useAuth();
+  const { data: recommendedTasks } = useRecommendedTasks(userId);
+  
+  // Set up real-time subscription for task updates
+  useRealtimeSubscription({
+    table: 'tasks',
+    queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
+    enabled: !!userId && rolesLoaded,
+  });
+
+  // Set up real-time subscription for bid updates
+  useRealtimeSubscription({
+    table: 'bids',
+    queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
+    enabled: !!userId && rolesLoaded,
+  });
+
+  // Set up real-time subscription for escrow updates
+  useRealtimeSubscription({
+    table: 'escrows',
+    queryKeys: [['my-tasks', userId]],
+    enabled: !!userId && rolesLoaded,
+  });
+
+  // Set up real-time subscription for amendment updates
+  useRealtimeSubscription({
+    table: 'amendments',
+    queryKeys: [['my-tasks', userId]],
+    enabled: !!userId && rolesLoaded,
+  });
+
+  return useQuery({
+    queryKey: ['my-tasks', userId],
+    staleTime: 30000, // Cache for 30 seconds
+    queryFn: async () => {
+      if (!userId) return { posted: [], withBids: [], assigned: [], completed: [], all: [] };
+
+      // Helper function to add bid counts efficiently (count from bids array)
+      const addBidCounts = (tasks: any[]) => {
+        return tasks.map(task => ({
+          ...task,
+          bid_count: task.bids?.length || 0
+        }));
+      };
+
+      // Fetch all data in parallel for better performance
+      const [
+        { data: postedTasks, error: postedError },
+        { data: myBids, error: myBidsError },
+        { data: myAcceptedBids, error: myAcceptedBidsError }
+      ] = await Promise.all([
+        // Tasks posted by user (client role)
+        supabase
+          .from('tasks')
+          .select(`
+            *,
+            profiles:client_id (
+              first_name,
+              last_name,
+              avatar_url
+            ),
+            bids!bids_task_id_tasks_fkey (
+              id,
+              amount,
+              message,
+              status,
+              tasker_id
+            )
+          `)
+          .eq('client_id', userId)
+          .order('updated_at', { ascending: false }),
+        
+        // Bids placed by user
+        supabase
+          .from('bids')
+          .select('task_id')
+          .eq('tasker_id', userId),
+        
+        // Accepted bids for user
+        supabase
+          .from('bids')
+          .select('id, task_id')
+          .eq('tasker_id', userId)
+          .eq('status', 'accepted')
+      ]);
+
+      if (postedError) throw postedError;
+      if (myBidsError) throw myBidsError;
+      if (myAcceptedBidsError) throw myAcceptedBidsError;
+
+      const postedWithCounts = addBidCounts(postedTasks || []);
+      const taskIdsWithMyBids = myBids?.map(bid => bid.task_id) || [];
+      const acceptedBidIds = myAcceptedBids?.map(bid => bid.id) || [];
+      
+      // Fetch subcategory names for posted tasks
+      const postedSlugs = [...new Set(postedWithCounts
+        .map((t: any) => t.category_slug || t.category)
+        .filter(Boolean)
+      )];
+      let subcategoryMap = new Map<string, string>();
+
+      if (postedSlugs.length > 0) {
+        const { data: subcategories } = await supabase
+          .from('service_subcategories')
+          .select('slug, name')
+          .in('slug', postedSlugs);
+
+        subcategories?.forEach(sub => {
+          subcategoryMap.set(sub.slug, sub.name);
+        });
+      }
+
+      // Add subcategory names to posted tasks
+      const postedWithNames = postedWithCounts.map((task: any) => {
+        const slugKey = task.category_slug || task.category;
+        return {
+          ...task,
+          service_subcategories: slugKey ? { name: subcategoryMap.get(slugKey) || task.category || '' } : null
+        };
+      });
+      
+      // Fetch tasks with bids and assigned tasks in parallel
+      const parallelQueries = [];
+      
+      if (taskIdsWithMyBids.length > 0) {
+        parallelQueries.push(
+          supabase
+            .from('tasks')
+            .select(`
+              *,
+              profiles:client_id (
+                first_name,
+                last_name,
+                avatar_url
+              ),
+              bids!bids_task_id_tasks_fkey (
+                id,
+                amount,
+                message,
+                status,
+                tasker_id
+              )
+            `)
+            .in('id', taskIdsWithMyBids)
+            .order('updated_at', { ascending: false })
+        );
+      } else {
+        parallelQueries.push(Promise.resolve({ data: [], error: null }));
+      }
+      
+      if (acceptedBidIds.length > 0) {
+        parallelQueries.push(
+          supabase
+            .from('tasks')
+            .select(`
+              *,
+              profiles:client_id (
+                first_name,
+                last_name,
+                avatar_url
+              ),
+              bids!bids_task_id_tasks_fkey (
+                id,
+                amount,
+                message,
+                status,
+                tasker_id
+              )
+            `)
+            .in('accepted_bid_id', acceptedBidIds)
+            .order('updated_at', { ascending: false })
+        );
+      } else {
+        parallelQueries.push(Promise.resolve({ data: [], error: null }));
+      }
+
+      // Get all task IDs for completed tasks query
+      const allTaskIds = [
+        ...(postedTasks?.map(t => t.id) || []),
+        ...taskIdsWithMyBids,
+        ...(myAcceptedBids?.map(bid => bid.task_id) || [])
+      ];
+
+      if (allTaskIds.length > 0) {
+        parallelQueries.push(
+          supabase
+            .from('tasks')
+            .select(`
+              *,
+              profiles:client_id (
+                first_name,
+                last_name,
+                avatar_url
+              ),
+              bids!bids_task_id_tasks_fkey (
+                id,
+                amount,
+                message,
+                status,
+                tasker_id
+              )
+            `)
+            .in('id', allTaskIds)
+            .eq('status', 'completed')
+            .order('updated_at', { ascending: false })
+        );
+      } else {
+        parallelQueries.push(Promise.resolve({ data: [], error: null }));
+      }
+
+      // Fetch escrow data for both client's posted tasks and tasker's assigned tasks
+      const allTaskIdsForEscrow = [
+        ...postedWithCounts.filter(task => task.accepted_bid_id).map(t => t.id),
+        ...(myAcceptedBids?.map(bid => bid.task_id) || [])
+      ].filter((id, index, self) => self.indexOf(id) === index); // Remove duplicates
+      
+      if (allTaskIdsForEscrow.length > 0) {
+        parallelQueries.push(
+          supabase
+            .from('escrows')
+            .select('ref_id, status')
+            .eq('ref_type', 'task')
+            .in('ref_id', allTaskIdsForEscrow)
+        );
+      } else {
+        parallelQueries.push(Promise.resolve({ data: [], error: null }));
+      }
+
+      const [
+        { data: bidTasks, error: bidTasksError },
+        { data: assigned, error: assignedTasksError },
+        { data: completed, error: completedError },
+        { data: escrows, error: escrowError }
+      ] = await Promise.all(parallelQueries);
+
+      if (bidTasksError) throw bidTasksError;
+      if (assignedTasksError) throw assignedTasksError;
+      if (completedError) throw completedError;
+
+      const tasksWithMyBids = addBidCounts(bidTasks || []) as unknown as Task[];
+      const assignedTasks = addBidCounts(assigned || []) as unknown as Task[];
+      const completedTasks = addBidCounts(completed || []) as unknown as Task[];
+
+      // Fetch subcategory names for all other tasks
+      const allOtherTasks = [...tasksWithMyBids, ...assignedTasks, ...completedTasks];
+      const otherSlugs = [...new Set(allOtherTasks
+        .map((t: any) => t.category_slug || t.category)
+        .filter(Boolean)
+      )];
+
+      if (otherSlugs.length > 0) {
+        const { data: subcategories } = await supabase
+          .from('service_subcategories')
+          .select('slug, name')
+          .in('slug', otherSlugs);
+
+        subcategories?.forEach(sub => {
+          subcategoryMap.set(sub.slug, sub.name);
+        });
+      }
+
+      // Add subcategory names to all tasks
+      const tasksWithMyBidsNamed = tasksWithMyBids.map((task: any) => {
+        const slugKey = task.category_slug || task.category;
+        return {
+          ...task,
+          service_subcategories: slugKey ? { name: subcategoryMap.get(slugKey) || task.category || '' } : null
+        };
+      });
+
+      const assignedTasksNamed = assignedTasks.map((task: any) => {
+        const slugKey = task.category_slug || task.category;
+        return {
+          ...task,
+          service_subcategories: slugKey ? { name: subcategoryMap.get(slugKey) || task.category || '' } : null
+        };
+      });
+
+      const completedTasksNamed = completedTasks.map((task: any) => {
+        const slugKey = task.category_slug || task.category;
+        return {
+          ...task,
+          service_subcategories: slugKey ? { name: subcategoryMap.get(slugKey) || task.category || '' } : null
+        };
+      });
+
+      // Build escrow map
+      const escrowDataMap = new Map();
+      escrows?.forEach((escrow: any) => {
+        escrowDataMap.set(escrow.ref_id, escrow.status);
+      });
+
+      // Combine all unique tasks
+      const allUniqueTasks = [
+        ...postedWithNames,
+        ...tasksWithMyBidsNamed,
+        ...assignedTasksNamed
+      ].filter((task, index, self) => 
+        index === self.findIndex(t => t.id === task.id)
+      );
+
+      // Client-specific tabs
+      const clientReviewBids = postedWithNames.filter((task: any) => 
+        task.status === 'open' && task.bids && task.bids.length > 0
+      );
+
+      const clientApproveCompletion = postedWithNames.filter((task: any) => 
+        task.status === 'awaiting_review'
+      );
+
+      const clientOpen = postedWithNames.filter((task: any) => 
+        task.status === 'open' && (!task.bids || task.bids.length === 0)
+      );
+
+      const clientPendingPayment = postedWithNames.filter((task: any) => 
+        task.status === 'assigned' && escrowDataMap.get(task.id) !== 'escrow_funded'
+      );
+
+      const clientAwaitingStart = postedWithNames.filter((task: any) => 
+        task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded'
+      );
+
+      const clientInProgress = postedWithNames.filter((task: any) => 
+        task.status === 'in_progress'
+      );
+
+      const clientDisputed = postedWithNames.filter((task: any) => 
+        task.status === 'disputed'
+      );
+
+      const clientCompleted = postedWithNames.filter((task: any) => 
+        task.status === 'completed'
+      );
+
+      // Tasker-specific tabs
+      const taskerPendingBids = tasksWithMyBidsNamed.filter((task: any) => 
+        task.bids?.some((bid: any) => bid.tasker_id === userId && bid.status === 'pending')
+      );
+
+      const taskerAwaitingPayment = assignedTasksNamed.filter((task: any) => 
+        task.status === 'assigned' && escrowDataMap.get(task.id) !== 'escrow_funded'
+      );
+
+      const taskerReadyToStart = assignedTasksNamed.filter((task: any) => 
+        task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded'
+      );
+
+      const taskerActiveWork = assignedTasksNamed.filter((task: any) => 
+        task.status === 'in_progress' || task.status === 'amendment_approved'
+      );
+
+      const taskerAwaitingApproval = assignedTasksNamed.filter((task: any) => 
+        task.status === 'awaiting_review'
+      );
+
+      const taskerCompleted = assignedTasksNamed.filter((task: any) => 
+        task.status === 'completed'
+      );
+
+      return {
+        posted: postedWithNames as unknown as Task[] || [],
+        withBids: tasksWithMyBidsNamed,
+        assigned: assignedTasksNamed,
+        completed: completedTasksNamed,
+        all: allUniqueTasks,
+        // Client tabs
+        clientReviewBids,
+        clientApproveCompletion,
+        clientOpen,
+        clientPendingPayment,
+        clientAwaitingStart,
+        clientInProgress,
+        clientDisputed,
+        clientCompleted,
+        // Tasker tabs
+        taskerRecommended: recommendedTasks || [],
+        taskerPendingBids,
+        taskerAwaitingPayment,
+        taskerReadyToStart,
+        taskerActiveWork,
+        taskerAwaitingApproval,
+        taskerCompleted,
+      };
+    },
+    enabled: !!userId && rolesLoaded,
+  });
+};
