@@ -854,7 +854,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </div>
                 </section>
 
-                <div className="md:grid md:grid-cols-3 md:gap-4">
+                <div className="md:grid md:grid-cols-3 md:gap-3">
                   {/* Main Content */}
                   <div className="md:col-span-2 space-y-2">
                     {/* Task Title */}
@@ -893,7 +893,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         <Card>
                           <CardContent className="p-4">
                             <h3 className="text-sm font-semibold text-foreground mb-3">Bid Statistics</h3>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-3 gap-3">
                               <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
                                 <div className="text-lg font-bold text-primary">
                                   R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
@@ -1063,7 +1063,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       <section>
                         <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
                           <h3 className="text-base font-semibold text-foreground mb-3">Bid Statistics</h3>
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-3 gap-3">
                             <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
                               <div className="text-2xl font-bold text-primary">
                                 R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
