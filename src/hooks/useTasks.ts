@@ -32,7 +32,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
         setLoading(true);
         let query = supabase.from('tasks').select(`
           *,
-          bids(count)
+          bids!bids_task_id_tasks_fkey(count)
         `);
 
         // Filter by user role
