@@ -20,9 +20,7 @@ import {
 } from "./ui/dropdown-menu";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { NotificationsDropdown } from "./NotificationsDropdown";
 import { useQuery } from "@tanstack/react-query";
-import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -200,10 +198,6 @@ export const Header = () => {
                         Profile
                       </Button>
                     </Link>
-                    <div className="flex items-center justify-between px-2 py-2">
-                      <span className="text-sm font-medium">Theme</span>
-                      <ThemeToggle />
-                    </div>
                     <Button 
                       variant="ghost" 
                       className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
@@ -233,8 +227,6 @@ export const Header = () => {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <ThemeToggle />
-              <NotificationsDropdown />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full min-w-[2rem]">
