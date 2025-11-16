@@ -1,9 +1,6 @@
 import { Star, Check, MessageSquare, Calendar, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { OnlineIndicator } from "@/components/OnlineIndicator";
-import { usePresence } from "@/hooks/usePresence";
-import { formatDistanceToNow } from "date-fns";
 
 interface AssignedTaskerCardProps {
   tasker: {
@@ -35,12 +32,6 @@ export const AssignedTaskerCard = ({
   title = "Assigned Tasker",
   etaDays,
 }: AssignedTaskerCardProps) => {
-  const { onlineUsers } = usePresence();
-  const isOnline = tasker.id ? onlineUsers.has(tasker.id) : false;
-  const lastSeen = tasker.last_seen_at 
-    ? formatDistanceToNow(new Date(tasker.last_seen_at), { addSuffix: true })
-    : '2 min ago';
-
   return (
     <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
       <div className="flex items-center justify-between mb-3">
@@ -53,15 +44,12 @@ export const AssignedTaskerCard = ({
       
       <div className="bg-gradient-to-r from-success/5 to-success/10 rounded-lg p-3 md:p-4 border border-success/20">
         <div className="flex items-center space-x-3 mb-3">
-          <div className="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden relative flex-shrink-0">
-            <Avatar className="w-full h-full">
-              <AvatarImage src={tasker.avatar_url || ''} />
-              <AvatarFallback>
-                {tasker.first_name?.[0]}{tasker.last_name?.[0]}
-              </AvatarFallback>
-            </Avatar>
-            {tasker.id && <OnlineIndicator userId={tasker.id} />}
-          </div>
+          <Avatar className="w-12 h-12 md:w-14 md:h-14">
+            <AvatarImage src={tasker.avatar_url || ''} />
+            <AvatarFallback>
+              {tasker.first_name?.[0]}{tasker.last_name?.[0]}
+            </AvatarFallback>
+          </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-base md:text-xl font-medium text-foreground">
               {tasker.first_name} {tasker.last_name}
@@ -100,12 +88,6 @@ export const AssignedTaskerCard = ({
             <span>Estimated completion:</span>
             <span className="font-medium text-foreground">
               {etaDays ? `${etaDays} ${etaDays === 1 ? 'day' : 'days'}` : 'Flexible'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Last seen:</span>
-            <span className={`font-medium ${isOnline ? 'text-success' : 'text-muted-foreground'}`}>
-              {isOnline ? 'Online now' : lastSeen}
             </span>
           </div>
         </div>
