@@ -256,7 +256,7 @@ export default function BidDetails() {
       <div className="min-h-screen bg-background">
         {/* Sticky Header - Mobile */}
         <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-[1000]">
-          <div className="flex items-center gap-3 p-4">
+          <div className="flex items-center gap-2 p-4">
             <Button
               variant="ghost"
               size="icon"
@@ -308,8 +308,8 @@ export default function BidDetails() {
       <div className="min-h-screen bg-background flex flex-col">
         {/* Sticky Header - Mobile */}
         <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-[1000]">
-          <div className="flex items-center justify-between gap-3 p-4">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2 p-4">
+            <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
                 size="icon"
@@ -473,7 +473,7 @@ export default function BidDetails() {
               {/* Bid Details */}
               <div className="pt-4 border-t border-border mt-4">
                 <h3 className="font-semibold text-foreground text-sm mb-3">Bid Summary</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-xs text-muted-foreground mb-1">Status</p>
                     <span className={cn(
