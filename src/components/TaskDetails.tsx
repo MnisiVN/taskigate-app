@@ -732,7 +732,11 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                             
                             <div className="space-y-2">
                               {bids?.slice(0, 2).map(bid => (
-                                <div key={bid.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                                <div 
+                                  key={bid.id} 
+                                  onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
+                                  className="flex items-center justify-between p-3 bg-muted rounded-lg cursor-pointer hover:bg-muted/80 transition-colors"
+                                >
                                   <div className="flex items-center space-x-3">
                                     <Avatar className="w-8 h-8">
                                       <AvatarImage src={bid.profiles?.avatar_url || ''} />
@@ -1288,7 +1292,11 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       
                       <div className="space-y-2">
                           {otherBids.map(bid => (
-                            <div key={bid.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                            <div 
+                              key={bid.id} 
+                              onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
+                              className="flex items-center justify-between p-3 bg-muted rounded-lg cursor-pointer hover:bg-muted/80 transition-colors"
+                            >
                               <div className="flex items-center space-x-3">
                                 <Avatar className="w-8 h-8">
                                   <AvatarImage src={bid.profiles?.avatar_url || ''} />
@@ -1468,7 +1476,11 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       
                       <div className="space-y-2">
                         {otherBids.slice(0, 3).map(bid => (
-                          <div key={bid.id} className="flex items-center justify-between p-2.5 bg-muted rounded-lg">
+                          <div 
+                            key={bid.id} 
+                            onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
+                            className="flex items-center justify-between p-2.5 bg-muted rounded-lg cursor-pointer hover:bg-muted/80 transition-colors"
+                          >
                             <div className="flex items-center space-x-2.5">
                               <Avatar className="w-8 h-8 flex-shrink-0">
                                 <AvatarImage src={bid.profiles?.avatar_url || ''} />
@@ -4320,8 +4332,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {bids?.map((bid, index) => (
                   <div 
                     key={bid.id} 
+                    onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
                     className={cn(
-                      "rounded-lg p-4 border",
+                      "rounded-lg p-4 border cursor-pointer hover:opacity-90 transition-opacity",
                       index === 0 && bid.status === 'pending'
                         ? "bg-success/10 border-success/20"
                         : "bg-card border-border"
@@ -4418,8 +4431,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {bids?.map((bid, index) => (
                   <div 
                     key={bid.id} 
+                    onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
                     className={cn(
-                      "rounded-lg p-4 border",
+                      "rounded-lg p-4 border cursor-pointer hover:opacity-90 transition-opacity",
                       index === 0 && bid.status === 'pending'
                         ? "bg-success/10 border-success/20"
                         : "bg-card border-border"
