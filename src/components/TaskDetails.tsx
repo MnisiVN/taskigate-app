@@ -529,26 +529,26 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "open":
-        return "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20";
+        return "bg-success/10 text-success border-success/20";
       case "assigned":
-        return "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20";
+        return "bg-primary/10 text-primary border-primary/20";
       case "completed":
-        return "bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20";
+        return "bg-muted text-muted-foreground border-border";
       default:
-        return "bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20";
+        return "bg-muted text-muted-foreground border-border";
     }
   };
 
   const getBidStatusColor = (status: string) => {
     switch (status) {
       case "accepted":
-        return "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20";
+        return "bg-success/10 text-success border-success/20";
       case "rejected":
-        return "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20";
+        return "bg-destructive/10 text-destructive border-destructive/20";
       case "pending":
-        return "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20";
+        return "bg-warning/10 text-warning-foreground border-warning/20";
       default:
-        return "bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20";
+        return "bg-muted text-muted-foreground border-border";
     }
   };
 
@@ -612,16 +612,16 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
                 <section className="px-4 md:px-0 py-4 md:py-0">
-                  <Card className="bg-accent/5 border-accent/20">
+                  <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4 md:p-6">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center space-x-3">
-                          <div className="w-2 h-2 bg-accent rounded-full animate-pulse"></div>
-                          <span className="text-sm md:text-base font-medium text-accent">Open for Bids</span>
+                          <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                          <span className="text-sm md:text-base font-medium text-primary">Open for Bids</span>
                         </div>
                         <span className="text-xs md:text-sm text-muted-foreground">{task.timeAgo}</span>
                       </div>
-                      <p className="text-xs md:text-sm text-muted-foreground mt-2">
+                      <p className="text-xs md:text-sm text-foreground mt-2">
                         <Eye className="inline h-3 w-3 md:h-4 md:w-4 mr-1" />
                         {totalBidCount} {totalBidCount === 1 ? 'bid' : 'bids'} received
                       </p>
@@ -839,15 +839,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
                 <section className="px-4 md:px-0 py-4 md:py-0">
-                  <div className="px-4 md:px-6 py-3 md:py-4 bg-accent/10 border border-accent/20 rounded-lg">
+                  <div className="px-4 md:px-6 py-3 md:py-4 bg-primary/10 border border-primary/20 rounded-lg">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div className="w-2 h-2 bg-accent rounded-full animate-pulse"></div>
-                        <span className="text-sm font-medium text-accent">Receiving Bids</span>
+                        <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                        <span className="text-sm font-medium text-primary">Receiving Bids</span>
                       </div>
                       <span className="text-xs text-muted-foreground">{task.timeAgo}</span>
                     </div>
-                    <div className="mt-2 text-xs text-muted-foreground">
+                    <div className="mt-2 text-xs text-foreground">
                       <Eye className="inline h-3 w-3 mr-1" />
                       {totalBidCount} {totalBidCount === 1 ? 'bid' : 'bids'} received
                     </div>
@@ -1116,7 +1116,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               {/* Bottom Action Bar - Mobile Only */}
               <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom">
                 <Button 
-                  className="w-full bg-accent hover:bg-accent/90 text-white py-3 rounded-lg font-medium"
+                  className="w-full"
                   onClick={() => setBidsExpanded(true)}
                   disabled={totalBidCount === 0}
                 >
@@ -1616,9 +1616,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <div className="w-2 h-2 bg-success rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-success">Ready to Start</span>
                         </div>
-                        <span className="text-xs text-gray-600">Payment secured</span>
+                        <span className="text-xs text-muted-foreground">Payment secured</span>
                       </div>
-                      <div className="mt-2 text-xs text-gray-600">
+                      <div className="mt-2 text-xs text-foreground">
                         <Shield className="inline h-3 w-3 mr-1 text-success" />
                         Client payment is safely held in escrow
                       </div>
@@ -1703,10 +1703,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-700">Task amount</span>
-                        <span className="text-lg font-bold text-gray-900">R{acceptedBid?.amount || 0}</span>
+                        <span className="text-sm text-muted-foreground">Task amount</span>
+                        <span className="text-lg font-bold text-foreground">R{acceptedBid?.amount || 0}</span>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-gray-600">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span>Platform fee ({platformFeePercent}%)</span>
                         <span>-R{platformFee.toFixed(2)}</span>
                       </div>
@@ -1780,9 +1780,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-primary">In Progress</span>
                         </div>
-                        <span className="text-xs text-gray-600">Payment secured</span>
+                        <span className="text-xs text-muted-foreground">Payment secured</span>
                       </div>
-                      <div className="mt-2 text-xs text-gray-600">
+                      <div className="mt-2 text-xs text-foreground">
                         <Shield className="inline h-3 w-3 mr-1 text-success" />
                         Client payment is safely held in escrow
                       </div>
@@ -1857,7 +1857,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 <section className="px-4 py-2">
                   <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-xl p-4 border border-success/20">
                     <div className="flex items-center justify-between mb-3">
-                      <h2 className="font-semibold text-gray-900">Your Earnings</h2>
+                      <h2 className="font-semibold text-foreground">Your Earnings</h2>
                       <span className="px-2 py-1 bg-success/20 text-success text-xs font-medium rounded-full">
                         <Check className="inline h-3 w-3 mr-1" />
                         Secured
@@ -1866,10 +1866,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-700">Task amount</span>
-                        <span className="text-lg font-bold text-gray-900">R{acceptedBid?.amount || 0}</span>
+                        <span className="text-sm text-muted-foreground">Task amount</span>
+                        <span className="text-lg font-bold text-foreground">R{acceptedBid?.amount || 0}</span>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-gray-600">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span>Platform fee ({platformFeePercent}%)</span>
                         <span>-R{platformFee.toFixed(2)}</span>
                       </div>
@@ -1879,8 +1879,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       </div>
                     </div>
                     
-                    <div className="mt-3 p-2 bg-white/50 rounded-lg">
-                      <div className="flex items-center text-xs text-gray-600">
+                    <div className="mt-3 p-2 bg-muted/50 rounded-lg">
+                      <div className="flex items-center text-xs text-foreground">
                         <AlertCircle className="h-3 w-3 mr-2 text-primary" />
                         <span>Payment released when client approves completion</span>
                       </div>
@@ -1932,9 +1932,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-primary">In Progress</span>
                         </div>
-                        <span className="text-xs text-gray-600">{task.timeAgo}</span>
+                        <span className="text-xs text-muted-foreground">{task.timeAgo}</span>
                       </div>
-                      <p className="text-xs text-gray-600 mt-2">
+                      <p className="text-xs text-foreground mt-2">
                         <Hammer className="inline h-3 w-3 mr-1" />
                         Your tasker is working on this task
                       </p>
@@ -2440,7 +2440,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
               {/* Bottom Actions */}
               <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
-                <div className="flex items-center justify-between text-xs text-gray-600 mb-3">
+                <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
                   <span>Amendment approved • Task will continue</span>
                   <span className="flex items-center text-success">
                     <Shield className="h-3 w-3 mr-1" />
@@ -2479,7 +2479,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <span className="text-sm font-medium text-warning">Amendment Required</span>
                         </div>
                       </div>
-                      <div className="mt-2 text-xs text-gray-600">
+                      <div className="mt-2 text-xs text-foreground">
                         <AlertCircle className="inline h-3 w-3 mr-1 text-warning" />
                         Client has requested changes to your work
                       </div>
@@ -2827,7 +2827,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <span className="text-sm font-medium text-success">Amendment Approved</span>
                         </div>
                       </div>
-                      <div className="mt-2 text-xs text-gray-600">
+                      <div className="mt-2 text-xs text-foreground">
                         <CheckCircle2 className="inline h-3 w-3 mr-1 text-success" />
                         You've approved the client's amendment request
                       </div>
@@ -2977,9 +2977,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         </div>
                       </div>
                       
-                      <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-                        <div className="flex items-start text-xs text-gray-600">
-                          <AlertCircle className="h-3 w-3 mr-2 text-blue-600 mt-0.5 flex-shrink-0" />
+                      <div className="p-3 bg-primary/10 rounded-lg border border-primary/20">
+                        <div className="flex items-start text-xs text-foreground">
+                          <AlertCircle className="h-3 w-3 mr-2 text-primary mt-0.5 flex-shrink-0" />
                           <span>Funds will be released after resolving the amendment request</span>
                         </div>
                       </div>
@@ -3329,11 +3329,11 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <div className="w-2 h-2 bg-warning rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-warning">Under Review</span>
                         </div>
-                        <span className="text-xs text-gray-600">
+                        <span className="text-xs text-muted-foreground">
                           {reviewDeadline && formatDistanceToNow(new Date(reviewDeadline), { addSuffix: true })}
                         </span>
                       </div>
-                      <div className="mt-2 text-xs text-gray-600">
+                      <div className="mt-2 text-xs text-foreground">
                         <Clock className="inline h-3 w-3 mr-1 text-warning" />
                         Client has 24 hours to review your work
                       </div>
@@ -3612,9 +3612,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-primary">Ready to Start</span>
                         </div>
-                        <span className="text-xs text-gray-600">Payment secured 1 hour ago</span>
+                        <span className="text-xs text-muted-foreground">Payment secured 1 hour ago</span>
                       </div>
-                      <div className="mt-2 text-xs text-gray-600">
+                      <div className="mt-2 text-xs text-foreground">
                         <Shield className="inline h-3 w-3 mr-1 text-success" />
                         Your payment is safely held in escrow
                       </div>
