@@ -894,18 +894,18 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           <CardContent className="p-4">
                             <h3 className="text-sm font-semibold text-foreground mb-3">Bid Statistics</h3>
                             <div className="grid grid-cols-3 gap-2">
-                              <div className="p-3 bg-accent/5 rounded-lg">
-                                <div className="text-lg font-bold text-accent">
+                              <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                                <div className="text-lg font-bold text-primary">
                                   R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
                                 </div>
                                 <div className="text-xs text-muted-foreground">Avg Bid</div>
                               </div>
-                              <div className="p-3 bg-accent/5 rounded-lg">
-                                <div className="text-lg font-bold text-accent">{totalBidCount}</div>
+                              <div className="p-3 bg-muted/50 border border-border rounded-lg">
+                                <div className="text-lg font-bold text-foreground">{totalBidCount}</div>
                                 <div className="text-xs text-muted-foreground">Total Bids</div>
                               </div>
-                              <div className="p-3 bg-accent/5 rounded-lg">
-                                <div className="text-lg font-bold text-accent">
+                              <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                                <div className="text-lg font-bold text-primary">
                                   R{Math.min(...bids.map(bid => bid.amount))}
                                 </div>
                                 <div className="text-xs text-muted-foreground">Lowest Bid</div>
@@ -1064,18 +1064,18 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
                           <h3 className="text-base font-semibold text-foreground mb-3">Bid Statistics</h3>
                           <div className="grid grid-cols-3 gap-2">
-                            <div className="p-4 bg-accent/5 rounded-lg">
-                              <div className="text-2xl font-bold text-accent">
+                            <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                              <div className="text-2xl font-bold text-primary">
                                 R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
                               </div>
                               <div className="text-sm text-muted-foreground">Avg Bid</div>
                             </div>
-                            <div className="p-4 bg-accent/5 rounded-lg">
-                              <div className="text-2xl font-bold text-accent">{totalBidCount}</div>
+                            <div className="p-4 bg-muted/50 border border-border rounded-lg">
+                              <div className="text-2xl font-bold text-foreground">{totalBidCount}</div>
                               <div className="text-sm text-muted-foreground">Total Bids</div>
                             </div>
-                            <div className="p-4 bg-accent/5 rounded-lg">
-                              <div className="text-2xl font-bold text-accent">
+                            <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                              <div className="text-2xl font-bold text-primary">
                                 R{Math.min(...bids.map(bid => bid.amount))}
                               </div>
                               <div className="text-sm text-muted-foreground">Lowest Bid</div>
