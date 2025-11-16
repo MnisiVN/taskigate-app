@@ -12,11 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { EscrowStatusCard } from "@/components/task/EscrowStatusCard";
-import { TaskInfoCard } from "@/components/task/TaskInfoCard";
 import { ClientProfileCard } from "@/components/task/ClientProfileCard";
-import { TaskerProfileCard } from "@/components/task/TaskerProfileCard";
 import { BidCard } from "@/components/task/BidCard";
 import { WorkflowActionButtons } from "@/components/task/WorkflowActionButtons";
+import { TaskTitleCard } from "@/components/task-details/TaskTitleCard";
+import { TaskDescriptionCard } from "@/components/task-details/TaskDescriptionCard";
+import { TaskPhotosCard } from "@/components/task-details/TaskPhotosCard";
+import { AssignedTaskerCard } from "@/components/task-details/AssignedTaskerCard";
 import { ArrowLeft, Bell, Loader2, AlertCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { Tables } from "@/integrations/supabase/types";
@@ -241,16 +243,32 @@ export default function TaskDetail() {
       </header>
 
       <main className="max-w-lg mx-auto px-3 py-3 space-y-3">
-        {/* Status Banner */}
-        <div className="flex items-center justify-between">
-          <TaskStatusBadge status={task.status} />
-          <span className="text-xs text-muted-foreground">
-            {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
-          </span>
-        </div>
+        {/* Task Title and Info */}
+        <TaskTitleCard
+          title={task.title}
+          budget={`R${task.budget}`}
+          location={task.location || 'Remote'}
+          isRemote={task.location_type === 'remote'}
+          category={task.category || undefined}
+          timeAgo={formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+          postedBy={client ? {
+            name: `${client.first_name} ${client.last_name}`,
+            avatar: client.avatar_url || ''
+          } : undefined}
+          totalBidCount={bids.length}
+          isTaskOwner={isTaskOwner}
+        />
 
-        {/* Task Info */}
-        <TaskInfoCard task={task} />
+        {/* Status Badge */}
+        <TaskStatusBadge status={task.status} />
+
+        {/* Task Description */}
+        <TaskDescriptionCard description={task.description} />
+
+        {/* Task Photos */}
+        {task.attachments && task.attachments.length > 0 && (
+          <TaskPhotosCard photos={task.attachments} />
+        )}
 
         {/* Client Profile */}
         {client && !isTaskOwner && (
@@ -275,13 +293,24 @@ export default function TaskDetail() {
           </div>
         )}
 
-        {/* Tasker Profile (for clients, if bid accepted) */}
-        {tasker && isTaskOwner && (
+        {/* Assigned Tasker (for clients, if bid accepted) */}
+        {acceptedBid && tasker && isTaskOwner && (
           <div>
             <h3 className="text-sm font-semibold text-foreground mb-2 px-1">Assigned Tasker</h3>
-            <TaskerProfileCard
-              tasker={tasker}
-              onMessage={() => navigate(`/messages?thread=${taskId}`)}
+            <AssignedTaskerCard
+              tasker={{
+                first_name: tasker.first_name || undefined,
+                last_name: tasker.last_name || undefined,
+                avatar_url: tasker.avatar_url || undefined,
+                rating: tasker.rating ? Number(tasker.rating) : undefined,
+                total_reviews: tasker.total_reviews || undefined,
+                id: tasker.user_id,
+              }}
+              bidAmount={Number(acceptedBid.amount)}
+              bidMessage={acceptedBid.message || undefined}
+              etaDays={acceptedBid.eta_days}
+              onMessageClick={() => navigate(`/messages?thread=${taskId}`)}
+              showMessageButton={true}
             />
           </div>
         )}
