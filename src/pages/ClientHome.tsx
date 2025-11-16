@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, Home, Car, Sparkles, Truck, Monitor, TreePine } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
@@ -7,6 +7,7 @@ import { useTopTaskers } from "@/hooks/useProfile";
 import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCategoryIcon } from "@/lib/iconMapping";
 
 const ClientHome = () => {
   const { user, profile } = useAuth();
@@ -19,15 +20,6 @@ const ClientHome = () => {
   const activeTasks = tasks.filter(t => 
     ['in_progress', 'awaiting_review', 'assigned', 'funded'].includes(t.status)
   ).slice(0, 2);
-  
-  const categories = [
-    { label: "Home Maintenance", icon: Home },
-    { label: "Car Care", icon: Car },
-    { label: "Beauty & Wellness", icon: Sparkles },
-    { label: "Delivery & Moving", icon: Truck },
-    { label: "Tech Support", icon: Monitor },
-    { label: "Garden & Outdoor", icon: TreePine },
-  ];
 
   const quickActions = [
     { icon: PlusCircle, label: "Post a Task", description: "Get help in minutes", color: "text-primary", bgColor: "bg-primary/5" },
@@ -197,7 +189,7 @@ const ClientHome = () => {
             ))
           ) : dbCategories.length > 0 ? (
             dbCategories.slice(0, 6).map((cat) => {
-              const Icon = categories.find(c => c.label.toLowerCase().includes(cat.name.toLowerCase().split(' ')[0]))?.icon || Home;
+              const Icon = getCategoryIcon(cat.icon);
               return (
                 <button
                   key={cat.id}
@@ -209,18 +201,9 @@ const ClientHome = () => {
               );
             })
           ) : (
-            categories.map((cat) => {
-              const Icon = cat.icon;
-              return (
-                <button
-                  key={cat.label}
-                  className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
-                >
-                  <Icon className="w-8 h-8 text-primary" />
-                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.label}</div>
-                </button>
-              );
-            })
+            <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
+              No categories available
+            </div>
           )}
         </div>
 
