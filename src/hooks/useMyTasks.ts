@@ -6,35 +6,35 @@ import { useRecommendedTasks } from "./useRecommendedTasks";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const useMyTasks = (userId?: string | null) => {
-  const { rolesLoaded } = useAuth();
+  const { loading } = useAuth();
   const { data: recommendedTasks } = useRecommendedTasks(userId);
   
   // Set up real-time subscription for task updates
   useRealtimeSubscription({
     table: 'tasks',
     queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
-    enabled: !!userId && rolesLoaded,
+    enabled: !!userId && !loading,
   });
 
   // Set up real-time subscription for bid updates
   useRealtimeSubscription({
     table: 'bids',
     queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
-    enabled: !!userId && rolesLoaded,
+    enabled: !!userId && !loading,
   });
 
   // Set up real-time subscription for escrow updates
   useRealtimeSubscription({
     table: 'escrows',
     queryKeys: [['my-tasks', userId]],
-    enabled: !!userId && rolesLoaded,
+    enabled: !!userId && !loading,
   });
 
   // Set up real-time subscription for amendment updates
   useRealtimeSubscription({
     table: 'amendments',
     queryKeys: [['my-tasks', userId]],
-    enabled: !!userId && rolesLoaded,
+    enabled: !!userId && !loading,
   });
 
   return useQuery({
@@ -390,6 +390,6 @@ export const useMyTasks = (userId?: string | null) => {
         taskerCompleted,
       };
     },
-    enabled: !!userId && rolesLoaded,
+    enabled: !!userId && !loading,
   });
 };
