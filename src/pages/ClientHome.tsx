@@ -2,21 +2,24 @@ import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCh
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { useMyTasks } from "@/hooks/useTasks";
+import { useTopTaskers } from "@/hooks/useProfile";
+import { useWallet } from "@/hooks/useWallet";
+import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const ClientHome = () => {
+  const { user, profile } = useAuth();
   const { categories: dbCategories, loading: categoriesLoading } = useServiceCategories();
-  const recommendedTaskers = [
-    { name: "Sipho M.", role: "Handyman • Plumbing", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", rating: 4.9, reviews: 124, rate: "R250/hr", verified: true },
-    { name: "Lerato K.", role: "Cleaner • Deep Clean", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200", rating: 4.8, reviews: 98, rate: "R180/hr", verified: true },
-    { name: "Thabo N.", role: "Electrician • Repairs", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", rating: 5.0, reviews: 42, rate: "R300/hr", verified: true },
-  ];
-
-  const activeTasks = [
-    { title: "Fix kitchen tap", image: "https://images.unsplash.com/photo-1662405964427-0e5e4c483a7c?w=400", status: "In Progress", funded: true, price: "R350", due: "Due tomorrow", progress: 60, taskerAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100", jobNumber: "TG-1021" },
-    { title: "Bedroom paint touch-up", image: "https://images.unsplash.com/photo-1592936527885-6a53612c582b?w=400", status: "Awaiting Review", funded: false, escrow: true, price: "R950", due: "Due today", progress: 90, taskerAvatar: "https://images.unsplash.com/photo-1463453091185-61582044d556?w=100", jobNumber: "TG-0978" },
-  ];
-
+  const { tasks, loading: tasksLoading } = useMyTasks();
+  const { taskers, loading: taskersLoading } = useTopTaskers(3);
+  const { wallet } = useWallet();
+  
+  // Filter active tasks (in progress or awaiting review)
+  const activeTasks = tasks.filter(t => 
+    ['in_progress', 'awaiting_review', 'assigned', 'funded'].includes(t.status)
+  ).slice(0, 2);
+  
   const categories = [
     { label: "Home Maintenance", icon: Home },
     { label: "Car Care", icon: Car },
@@ -56,7 +59,7 @@ const ClientHome = () => {
               <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100" alt="Profile" className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col leading-tight">
-              <div className="text-[15px] font-semibold text-primary-foreground">Hi Ntsako 👋</div>
+              <div className="text-[15px] font-semibold text-primary-foreground">Hi {profile?.first_name || 'there'} 👋</div>
               <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
             </div>
           </div>
@@ -109,25 +112,33 @@ const ClientHome = () => {
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-            {recommendedTaskers.map((tasker) => (
-              <button key={tasker.name} className="min-w-[164px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-[68px] h-[68px] rounded-full overflow-hidden border border-border">
-                    <img src={tasker.avatar} alt={tasker.name} className="w-full h-full object-cover" />
+            {taskersLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="min-w-[144px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2">
+                  <Skeleton className="w-full h-24 rounded-md" />
+                  <Skeleton className="h-4 w-20 mx-auto" />
+                  <Skeleton className="h-3 w-24 mx-auto" />
+                </div>
+              ))
+            ) : taskers.length > 0 ? (
+              taskers.map((tasker) => (
+                <button key={tasker.id} className="min-w-[164px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="w-[68px] h-[68px] rounded-full overflow-hidden border border-border">
+                      <img src={tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={`${tasker.first_name}`} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="text-[13px] font-semibold text-center text-foreground">{tasker.first_name} {tasker.last_name?.charAt(0)}.</div>
+                    <div className="text-xs text-muted-foreground text-center leading-tight">{tasker.location || 'Tasker'}</div>
                   </div>
-                  <div className="text-[13px] font-semibold text-center text-foreground">{tasker.name}</div>
-                  <div className="text-xs text-muted-foreground text-center leading-tight">{tasker.role}</div>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <div className="text-foreground">★ {tasker.rating} ({tasker.reviews})</div>
-                  {tasker.verified && <div className="text-[11px] border border-success bg-success text-success-foreground px-1.5 py-0.5 rounded font-semibold">✅ Verified</div>}
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <div className="text-muted-foreground text-xs">From</div>
-                  <div className="font-bold text-foreground">{tasker.rate}</div>
-                </div>
-              </button>
-            ))}
+                  <div className="flex items-center justify-between text-xs">
+                    <div className="text-foreground">★ {tasker.rating?.toFixed(1) || '5.0'} ({tasker.total_reviews || 0})</div>
+                    {tasker.kyc_status === 'verified' && <div className="text-[11px] border border-success bg-success text-success-foreground px-1.5 py-0.5 rounded font-semibold">✅</div>}
+                  </div>
+                </button>
+              ))
+            ) : (
+              <div className="text-sm text-muted-foreground">No taskers found</div>
+            )}
           </div>
         </div>
 
@@ -137,34 +148,36 @@ const ClientHome = () => {
             <h2 className="text-[15px] font-bold text-foreground">Your Active Tasks</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-            {activeTasks.map((task) => (
-              <button key={task.jobNumber} className="min-w-[228px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
-                <div className="w-full h-[92px] rounded-md overflow-hidden border border-border">
-                  <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
-                </div>
-                <div className="text-[13px] font-semibold text-foreground">{task.title}</div>
-                <div className="flex gap-1.5 flex-wrap">
-                  <div className={`text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full ${task.status === "In Progress" ? "bg-secondary text-secondary-foreground" : "bg-warning text-warning-foreground"}`}>{task.status}</div>
-                  {task.funded && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">Funded ✅</div>}
-                  {task.escrow && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">Escrow: Release 💸</div>}
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="text-xs text-muted-foreground flex-1">{task.price} • {task.due}</div>
-                  <div className="w-[22px] h-[22px] rounded-full overflow-hidden border border-border">
-                    <img src={task.taskerAvatar} alt="Tasker" className="w-full h-full object-cover" />
+          {tasksLoading ? (
+            <div className="flex gap-2">
+              <Skeleton className="min-w-[228px] h-[200px] rounded-lg" />
+              <Skeleton className="min-w-[228px] h-[200px] rounded-lg" />
+            </div>
+          ) : activeTasks.length > 0 ? (
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {activeTasks.map((task) => (
+                <button key={task.id} className="min-w-[228px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
+                  <div className="w-full h-[92px] rounded-md overflow-hidden border border-border bg-primary/5 flex items-center justify-center">
+                    <Briefcase className="w-10 h-10 text-primary/40" />
                   </div>
-                </div>
-                <div className="h-1 bg-input rounded-full overflow-hidden border border-border">
-                  <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${task.progress}%` }} />
-                </div>
-                <div className="flex items-center justify-between mt-1">
-                  <div className="text-xs font-semibold text-primary">View Task →</div>
-                  <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">#{task.jobNumber}</div>
-                </div>
-              </button>
-            ))}
-          </div>
+                  <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                  <div className="flex gap-1.5 flex-wrap">
+                    <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full bg-secondary text-secondary-foreground capitalize">{task.status.replace(/_/g, ' ')}</div>
+                    {task.bid_count > 0 && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.bid_count} bids</div>}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="text-xs text-muted-foreground flex-1">R{task.budget}</div>
+                  </div>
+                  <div className="flex items-center justify-between mt-1">
+                    <div className="text-xs font-semibold text-primary">View Task →</div>
+                    <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.category || 'General'}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-sm text-muted-foreground text-center py-4">No active tasks</div>
+          )}
         </div>
 
         {/* Categories with gradients */}

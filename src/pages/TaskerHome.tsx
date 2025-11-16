@@ -1,18 +1,25 @@
 import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, Zap, CheckCircle, Plus, MapPin, Clock, ChevronRight } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMyTasks, useOpenTasks } from "@/hooks/useTasks";
+import { useWallet } from "@/hooks/useWallet";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TaskerHome = () => {
-  const stats = [
-    { label: "Today's Earnings", value: "R850", icon: DollarSign, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Active Jobs", value: "3", icon: Briefcase, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Completed", value: "24", icon: CheckCircle, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Rating", value: "4.8★", icon: Star, color: "text-primary", bgColor: "bg-primary/5" },
-  ];
+  const { profile } = useAuth();
+  const { tasks: myTasks, loading: myTasksLoading } = useMyTasks();
+  const { tasks: openTasks, loading: openTasksLoading } = useOpenTasks();
+  const { wallet } = useWallet();
 
-  const availableTasks = [
-    { title: "Fix kitchen tap", location: "Sandton", budget: "R230-R400", distance: "2.4 km", urgency: "Urgent", image: "https://images.unsplash.com/photo-1662405964427-0e5e4c483a7c?w=400", clientRating: 4.7, postedTime: "1h ago" },
-    { title: "Install ceiling fan", location: "Rosebank", budget: "R350-R500", distance: "5.1 km", urgency: "Normal", image: "https://images.unsplash.com/photo-1604351324948-915a787e0c8e?w=400", clientRating: 4.9, postedTime: "4h ago" },
-    { title: "Garden cleanup", location: "Sandton", budget: "R400-R600", distance: "3.8 km", urgency: "Normal", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400", clientRating: 4.6, postedTime: "2d ago" },
+  // Calculate stats from real data
+  const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded'].includes(t.status));
+  const completedCount = myTasks.filter(t => t.status === 'completed').length;
+  
+  const stats = [
+    { label: "Wallet Balance", value: wallet ? `R${wallet.balance.toFixed(0)}` : "R0", icon: DollarSign, color: "text-primary", bgColor: "bg-primary/5" },
+    { label: "Active Jobs", value: activeTasks.length.toString(), icon: Briefcase, color: "text-primary", bgColor: "bg-primary/5" },
+    { label: "Completed", value: completedCount.toString(), icon: CheckCircle, color: "text-primary", bgColor: "bg-primary/5" },
+    { label: "Rating", value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★", icon: Star, color: "text-primary", bgColor: "bg-primary/5" },
   ];
 
   const heroSlides = [
@@ -22,7 +29,7 @@ const TaskerHome = () => {
       bgColor: "bg-gradient-to-br from-primary/90 to-primary",
       textColor: "text-primary-foreground",
       buttonText: "View Progress",
-      badge: "5 Tasks Away",
+      badge: `${5 - completedCount > 0 ? 5 - completedCount : 0} Tasks Away`,
       badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
       image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400"
     },
@@ -32,17 +39,17 @@ const TaskerHome = () => {
       bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
       textColor: "text-white",
       buttonText: "Get Verified",
-      badge: "Priority Access",
+      badge: profile?.kyc_status === 'verified' ? "Verified" : "Not Verified",
       badgeColor: "bg-white/20 text-white border-white/30",
       image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400"
     },
     { 
       title: "Top Performer 🏆",
-      subtitle: "You're in the top 15% this week. Keep it up!",
+      subtitle: profile?.rating && profile.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!",
       bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
       textColor: "text-white",
       buttonText: "View Stats",
-      badge: "Top 15%",
+      badge: profile?.rating ? `${profile.rating.toFixed(1)}★` : "New",
       badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
       image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400"
     }
@@ -64,7 +71,7 @@ const TaskerHome = () => {
               <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="Profile" className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col leading-tight">
-              <div className="text-[15px] font-semibold text-primary-foreground">Welcome back, Thabo 🦁</div>
+              <div className="text-[15px] font-semibold text-primary-foreground">Welcome back, {profile?.first_name || 'Tasker'} 🦁</div>
               <div className="text-xs text-primary-foreground/90">Ready to earn today?</div>
             </div>
           </div>
@@ -156,40 +163,51 @@ const TaskerHome = () => {
             <h2 className="text-[15px] font-semibold text-foreground">Available Tasks Near You</h2>
             <button className="text-xs text-primary font-semibold">View All →</button>
           </div>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-            {availableTasks.map((task, idx) => (
-              <button key={idx} className="min-w-[260px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
-                <div className="w-full h-[100px] rounded-md overflow-hidden border border-border relative">
-                  <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
-                  {task.urgency === "Urgent" && (
-                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-destructive px-2 py-1 rounded-full bg-destructive text-destructive-foreground">
-                      🔥 {task.urgency}
+          {openTasksLoading ? (
+            <div className="flex gap-2">
+              <Skeleton className="min-w-[260px] h-[220px] rounded-lg" />
+              <Skeleton className="min-w-[260px] h-[220px] rounded-lg" />
+            </div>
+          ) : openTasks.length > 0 ? (
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {openTasks.slice(0, 5).map((task) => (
+                <button key={task.id} className="min-w-[260px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
+                  <div className="w-full h-[100px] rounded-md overflow-hidden border border-border relative bg-primary/5 flex items-center justify-center">
+                    <Briefcase className="w-10 h-10 text-primary/40" />
+                    {task.is_urgent && (
+                      <div className="absolute top-2 left-2 text-[10px] font-bold border border-destructive px-2 py-1 rounded-full bg-destructive text-destructive-foreground">
+                        🔥 Urgent
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <MapPin className="w-3 h-3" />
+                    <span>{task.location || 'Remote'}</span>
+                  </div>
+                  <div className="flex gap-1.5 flex-wrap">
+                    <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                      R{task.budget}
                     </div>
-                  )}
-                </div>
-                <div className="text-[13px] font-semibold text-foreground">{task.title}</div>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <MapPin className="w-3 h-3" />
-                  <span>{task.location} • {task.distance}</span>
-                </div>
-                <div className="flex gap-1.5 flex-wrap">
-                  <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                    {task.budget}
+                    {task.bid_count > 0 && (
+                      <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
+                        {task.bid_count} bids
+                      </div>
+                    )}
                   </div>
-                  <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
-                    ★ {task.clientRating}
+                  <div className="flex items-center justify-between mt-1">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {new Date(task.created_at).toLocaleDateString()}
+                    </div>
+                    <div className="text-xs font-semibold text-primary">Apply →</div>
                   </div>
-                </div>
-                <div className="flex items-center justify-between mt-1">
-                  <div className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {task.postedTime}
-                  </div>
-                  <div className="text-xs font-semibold text-primary">Apply →</div>
-                </div>
-              </button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-sm text-muted-foreground text-center py-4">No available tasks at the moment</div>
+          )}
         </div>
 
         {/* Earnings Summary */}
