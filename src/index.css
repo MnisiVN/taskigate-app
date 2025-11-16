@@ -9,7 +9,7 @@ All colors MUST be HSL.
 @layer base {
   :root {
     /* Soft pastel backgrounds */
-    --background: 196 100% 95%;
+    --background: 196 100% 98%;
     --foreground: 174 71% 6%;
 
     --card: 0 0% 100% / 0.88;
