@@ -334,7 +334,7 @@ export default function BidDetails() {
         </div>
 
         <div className={cn(
-          "flex-1 overflow-y-auto",
+          "flex-1 overflow-y-auto space-y-2",
           canAcceptBid ? "pb-32" : "pb-4"
         )}>
           {/* Status Banner */}
@@ -349,7 +349,7 @@ export default function BidDetails() {
           )}
           
           {bid.status === 'pending' && (
-            <section className="px-4 py-2">
+            <section className="px-4">
               <div className="px-4 py-3 bg-muted/10 border border-border rounded-lg">
                 <div className="flex items-center space-x-2">
                   <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />
@@ -360,7 +360,7 @@ export default function BidDetails() {
           )}
 
           {/* Task Hero */}
-          <section className="px-4 py-2">
+          <section className="px-4">
             <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
               <div>
                 <h1 className="text-base font-bold text-foreground mb-2">{bid.tasks?.title}</h1>
@@ -395,7 +395,7 @@ export default function BidDetails() {
           <main>
             
             {/* Tasker Profile & Proposal */}
-            <section className="px-4 py-2">
+            <section className="px-4">
               <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
               <div className="flex items-start space-x-3 mb-4">
                 <Avatar className="h-12 w-12 border border-border">
@@ -498,7 +498,7 @@ export default function BidDetails() {
 
             {/* Payment Status Card */}
             {bid.status === 'accepted' && (
-              <section className="px-4 py-2">
+              <section className="px-4">
                 <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
                 <div className="flex items-start space-x-3 mb-3">
                   <div className="p-2 bg-warning/10 rounded-lg">
@@ -537,7 +537,7 @@ export default function BidDetails() {
             )}
 
             {/* Portfolio & Evidence */}
-            <section className="px-4 py-2">
+            <section className="px-4">
               <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
               <div className="flex items-center space-x-2 mb-3">
                 <h3 className="font-semibold text-foreground">Portfolio & Work Evidence</h3>
@@ -714,7 +714,7 @@ export default function BidDetails() {
             
             {/* Task Progress Timeline */}
             {bid.status === 'accepted' && (
-              <section className="px-4 py-2">
+              <section className="px-4">
                 <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
                 <h3 className="font-semibold text-foreground mb-4">Task Progress</h3>
                 
