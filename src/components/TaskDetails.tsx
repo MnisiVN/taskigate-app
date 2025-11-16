@@ -922,7 +922,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         <div className="flex items-center justify-between mb-3 md:mb-4">
                           <h3 className="text-sm md:text-lg font-semibold text-foreground">Bids Received</h3>
                           {totalBidCount > 0 && (
-                            <span className="px-2 md:px-3 py-1 md:py-1.5 bg-accent text-white text-xs md:text-sm rounded-full font-medium">
+                            <span className="px-2 md:px-3 py-1 md:py-1.5 bg-warning text-warning-foreground text-xs md:text-sm rounded-full font-medium">
                               {totalBidCount} New
                             </span>
                           )}
