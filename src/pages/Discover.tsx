@@ -36,9 +36,13 @@ export default function Discover() {
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
 
   // Group tasks by sections
-  const { trendingTasks, nearbyTasks } = useMemo(() => {
+  const { trendingTasks, newTasks, nearbyTasks } = useMemo(() => {
     const trending = tasks
       .filter(task => (task.bid_count || 0) >= 2)
+      .slice(0, 5);
+    
+    const recent = tasks
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, 5);
     
     const nearby = tasks
@@ -52,6 +56,7 @@ export default function Discover() {
     
     return {
       trendingTasks: trending,
+      newTasks: recent,
       nearbyTasks: nearby
     };
   }, [tasks, profile?.location]);
