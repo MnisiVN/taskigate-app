@@ -30,42 +30,97 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
     const fetchTasks = async () => {
       try {
         setLoading(true);
-        let query = supabase.from('tasks').select(`
-          *,
-          bids!bids_task_id_tasks_fkey(count)
-        `);
-
+        
         // Filter by user role
         if (filters?.role === 'client' || profile?.role === 'client') {
-          query = query.eq('client_id', user.id);
+          // Client: fetch their own tasks
+          let query = supabase.from('tasks').select(`
+            *,
+            bids!bids_task_id_tasks_fkey(count)
+          `).eq('client_id', user.id);
+
+          // Filter by status if provided
+          if (filters?.status) {
+            query = query.eq('status', filters.status);
+          }
+
+          query = query.order('created_at', { ascending: false });
+          const { data, error } = await query;
+
+          if (error) throw error;
+          
+          const tasksWithCounts = (data || []).map(task => ({
+            ...task,
+            bid_count: task.bids?.[0]?.count || 0,
+          }));
+
+          setTasks(tasksWithCounts);
         } else if (filters?.role === 'tasker') {
-          // For taskers, show open tasks or tasks assigned to them
+          // Tasker: show open tasks or their assigned tasks
           if (filters?.status === 'open') {
-            query = query.eq('status', 'open');
+            // Show all open tasks
+            const { data, error } = await supabase
+              .from('tasks')
+              .select(`
+                *,
+                bids!bids_task_id_tasks_fkey(count)
+              `)
+              .eq('status', 'open')
+              .order('created_at', { ascending: false });
+
+            if (error) throw error;
+            
+            const tasksWithCounts = (data || []).map(task => ({
+              ...task,
+              bid_count: task.bids?.[0]?.count || 0,
+            }));
+
+            setTasks(tasksWithCounts);
           } else {
-            // Show tasks where they have bids or are assigned
-            query = query.or(`accepted_bid_id.in.(select id from bids where tasker_id = '${user.id}')`);
+            // Show tasks where they have accepted bids
+            // First, get their accepted bids
+            const { data: acceptedBids, error: bidsError } = await supabase
+              .from('bids')
+              .select('id, task_id')
+              .eq('tasker_id', user.id)
+              .eq('status', 'accepted');
+
+            if (bidsError) throw bidsError;
+
+            if (!acceptedBids || acceptedBids.length === 0) {
+              setTasks([]);
+            } else {
+              const taskIds = acceptedBids.map(bid => bid.task_id);
+              
+              // Fetch tasks with those IDs
+              let query = supabase
+                .from('tasks')
+                .select(`
+                  *,
+                  bids!bids_task_id_tasks_fkey(count)
+                `)
+                .in('id', taskIds);
+
+              // Filter by status if provided
+              if (filters?.status) {
+                query = query.eq('status', filters.status);
+              }
+
+              query = query.order('created_at', { ascending: false });
+              const { data, error } = await query;
+
+              if (error) throw error;
+              
+              const tasksWithCounts = (data || []).map(task => ({
+                ...task,
+                bid_count: task.bids?.[0]?.count || 0,
+              }));
+
+              setTasks(tasksWithCounts);
+            }
           }
         }
 
-        // Filter by status
-        if (filters?.status) {
-          query = query.eq('status', filters.status);
-        }
-
-        query = query.order('created_at', { ascending: false });
-
-        const { data, error } = await query;
-
-        if (error) throw error;
-        
-        // Transform data to include bid count
-        const tasksWithCounts = (data || []).map(task => ({
-          ...task,
-          bid_count: task.bids?.[0]?.count || 0,
-        }));
-
-        setTasks(tasksWithCounts);
         setError(null);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to fetch tasks';
