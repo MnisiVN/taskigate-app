@@ -633,7 +633,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   {/* Main Content Column */}
                   <div className="md:col-span-2 space-y-2">
                     {/* Task Title Card */}
-                    <section className="px-4 md:px-0 py-2 md:py-0">
+                    <section className="px-4 md:px-0">
                       <TaskTitleCard
                         title={task.title}
                         budget={task.budget}
@@ -648,12 +648,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
 
                     {/* Task Description Card */}
-                    <section className="px-4 md:px-0 py-2 md:py-0">
+                    <section className="px-4 md:px-0">
                       <TaskDescriptionCard description={task.description} />
                     </section>
 
                     {/* Task Photos Card */}
-                    <section className="px-4 md:px-0 py-2 md:py-0">
+                    <section className="px-4 md:px-0">
                       <TaskPhotosCard 
                         photos={task.photos || []}
                         onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -858,7 +858,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   {/* Main Content */}
                   <div className="md:col-span-2 space-y-2">
                     {/* Task Title */}
-                    <section className="px-4 md:px-0 py-2 md:py-0">
+                    <section className="px-4 md:px-0">
                       <TaskTitleCard
                         title={task.title}
                         budget={task.budget}
@@ -873,13 +873,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
 
                     {/* Task Description */}
-                    <section className="px-4 md:px-0 py-2 md:py-0">
+                    <section className="px-4 md:px-0">
                       <TaskDescriptionCard description={task.description} />
                     </section>
 
                     {/* Task Photos */}
                     {task.photos && task.photos.length > 0 && (
-                      <section className="px-4 md:px-0 py-2 md:py-0">
+                      <section className="px-4 md:px-0">
                         <TaskPhotosCard
                           photos={task.photos}
                           onPhotoClick={setSelectedImageUrl}
@@ -889,7 +889,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                     {/* Bid Statistics - Mobile */}
                     {totalBidCount > 0 && bids && bids.length > 0 && (
-                      <section className="px-4 md:hidden py-2">
+                      <section className="px-4 md:hidden">
                         <Card>
                           <CardContent className="p-4">
                             <h3 className="text-sm font-semibold text-foreground mb-3">Bid Statistics</h3>
@@ -917,7 +917,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     )}
 
                     {/* Bids Overview */}
-                    <section className="px-4 md:px-0 py-2 md:py-0">
+                    <section className="px-4 md:px-0">
                       <div className="bg-background rounded-xl p-4 md:p-6 shadow-sm border border-border">
                         <div className="flex items-center justify-between mb-3 md:mb-4">
                           <h3 className="text-sm md:text-lg font-semibold text-foreground">Bids Received</h3>
@@ -1030,7 +1030,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                     {/* Task Actions - Desktop Only */}
-                    <section className="hidden md:block px-4 md:px-0 py-2 md:py-0">
+                    <section className="hidden md:block px-4 md:px-0">
                       <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
                         <h3 className="text-base font-semibold text-foreground mb-3">Actions</h3>
                         <div className="flex gap-3">
@@ -1153,7 +1153,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Title Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskTitleCard
                       title={task.title}
                       budget={task.budget}
@@ -1168,12 +1168,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Description Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskPhotosCard 
                       photos={task.photos || []}
                       onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -1182,7 +1182,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Your Accepted Bid */}
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-semibold text-foreground">Your Accepted Bid</h2>
@@ -1216,7 +1216,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Payment Status */}
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
                       <div className="flex items-center space-x-3 mb-3">
                         <div className="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center">
@@ -1247,7 +1247,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Contact Client */}
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
                       <h2 className="text-sm font-semibold text-foreground mb-3">Contact Client</h2>
                       
@@ -1283,7 +1283,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                   {/* Other Bids */}
                   {otherBids && otherBids.length > 0 && (
-                    <section className="px-4 py-2">
+                    <section className="px-4">
                       <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-semibold text-foreground">Other Bids ({totalBidCount - 1})</h2>
@@ -1627,7 +1627,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Hero */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={`R${acceptedBid?.amount || task.budget}`}
@@ -1642,12 +1642,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -1657,7 +1657,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Bid Reminder */}
                 {acceptedBid && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <Card className="bg-card border-border">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -1691,7 +1691,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Earnings Summary */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-xl p-4 border border-success/20">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-foreground">Your Earnings</h2>
@@ -1790,7 +1790,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </Card>
                 </section>
 
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={`R${acceptedBid?.amount || task.budget}`}
@@ -1804,12 +1804,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   />
                 </section>
 
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {task.photos && task.photos.length > 0 && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <TaskPhotosCard
                       photos={task.photos}
                       onPhotoClick={(photo) => setSelectedImageUrl(photo)}
@@ -1820,7 +1820,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Bid Reminder */}
                 {acceptedBid && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <Card className="bg-card border-border">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -1854,7 +1854,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Earnings Summary */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-xl p-4 border border-success/20">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-foreground">Your Earnings</h2>
@@ -1944,7 +1944,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 <div className="space-y-2 pt-4">
                   {/* Task Title Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskTitleCard
                       title={task.title}
                       budget={task.budget}
@@ -1959,13 +1959,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Description Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-4 py-2 md:py-0">
+                    <section className="px-4 md:py-0">
                       <AssignedTaskerCard
                         tasker={acceptedBid.profiles}
                         bidAmount={acceptedBid.amount}
@@ -1980,7 +1980,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskPhotosCard 
                       photos={task.photos || []}
                       onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -2034,7 +2034,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                   {/* Task Header */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskTitleCard
                       title={task.title}
                       budget={task.budget}
@@ -2049,13 +2049,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Description Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-4 py-2 md:py-0">
+                    <section className="px-4 md:py-0">
                       <AssignedTaskerCard
                         tasker={acceptedBid.profiles}
                         bidAmount={acceptedBid.amount}
@@ -2070,7 +2070,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskPhotosCard 
                       photos={task.photos || []}
                       onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -2311,7 +2311,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -2326,13 +2326,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Assigned Tasker Card */}
                 {acceptedBid && acceptedBid.profiles && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <AssignedTaskerCard
                       tasker={acceptedBid.profiles}
                       bidAmount={acceptedBid.amount}
@@ -2347,7 +2347,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -2488,7 +2488,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -2503,12 +2503,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -2518,7 +2518,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Bid Reminder */}
                 {acceptedBid && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <Card className="bg-card border-border">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -2836,7 +2836,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskTitleCard
                     title={task.title}
                     budget={`R${newAmount}`}
@@ -2851,12 +2851,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -2866,7 +2866,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Bid Reminder */}
                 {acceptedBid && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <Card className="bg-card border-border">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -3114,7 +3114,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Header */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskTitleCard
                       title={task.title}
                       budget={task.budget}
@@ -3129,13 +3129,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Description Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-4 py-2 md:py-0">
+                    <section className="px-4 md:py-0">
                       <AssignedTaskerCard
                         tasker={acceptedBid.profiles}
                         bidAmount={acceptedBid.amount}
@@ -3150,7 +3150,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <TaskPhotosCard 
                       photos={task.photos || []}
                       onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -3342,7 +3342,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -3357,12 +3357,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -3372,7 +3372,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Bid Reminder */}
                 {acceptedBid && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <Card className="bg-card border-border">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -3406,7 +3406,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Earnings Summary */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <div className="bg-gradient-to-r from-warning/10 to-warning/5 rounded-xl p-4 border border-warning/20">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-gray-900">Your Earnings</h2>
@@ -3442,7 +3442,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Submitted Evidence */}
                 {completionEvidence && completionEvidence.length > 0 && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="font-semibold text-gray-900">Work Submitted</h2>
@@ -3484,7 +3484,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -3499,12 +3499,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -3513,7 +3513,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Client Info */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-gray-900">Your Client</h2>
@@ -3623,7 +3623,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -3638,13 +3638,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Assigned Tasker Card */}
                 {acceptedBid && acceptedBid.profiles && (
-                  <section className="px-4 py-2 md:py-0">
+                  <section className="px-4 md:py-0">
                     <AssignedTaskerCard
                       tasker={acceptedBid.profiles}
                       bidAmount={acceptedBid.amount}
@@ -3659,7 +3659,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2 md:py-0">
+                <section className="px-4 md:py-0">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -3668,7 +3668,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Payment Details */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
                     <div className="flex items-center space-x-3 mb-3">
                       <div className="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
@@ -3804,7 +3804,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -3819,13 +3819,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Assigned Tasker Card */}
                 {acceptedBid && acceptedBid.profiles && (
-                  <section className="px-4 py-2">
+                  <section className="px-4">
                     <AssignedTaskerCard
                       tasker={acceptedBid.profiles}
                       bidAmount={acceptedBid.amount}
@@ -3840,7 +3840,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 )}
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -4021,7 +4021,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Title Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskTitleCard
                     title={task.title}
                     budget={task.budget}
@@ -4036,12 +4036,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 </section>
 
                 {/* Task Description Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskDescriptionCard description={task.description} />
                 </section>
 
                 {/* Task Photos Card */}
-                <section className="px-4 py-2">
+                <section className="px-4">
                   <TaskPhotosCard 
                     photos={task.photos || []}
                     onPhotoClick={(url) => setSelectedImageUrl(url)}
