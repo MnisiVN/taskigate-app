@@ -38,7 +38,7 @@ export default function TaskerOnboarding() {
         title: "Onboarding Complete!",
         description: "Your tasker profile is now ready. Start bidding on tasks!",
       });
-      navigate("/explore");
+      navigate("/discover");
     }
   };
 
@@ -46,7 +46,7 @@ export default function TaskerOnboarding() {
     if (currentStep < STEPS.length) {
       setCurrentStep(currentStep + 1);
     } else {
-      navigate("/explore");
+      navigate("/discover");
     }
   };
 
