@@ -359,31 +359,61 @@ export default function Discover() {
               </div>
             )}
 
-            {/* All Tasks */}
-            <div className="space-y-3">
-              <div className="px-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-foreground">
-                  Tasks Near You ({filteredTasks.length} available)
-                </h2>
+            {/* Tasks Near You */}
+            {filteredTasks.length > 0 && (
+              <div className="space-y-3">
+                <div className="px-4 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Tasks Near You ({filteredTasks.length} available)
+                  </h2>
+                </div>
+                <div className="space-y-3 px-4">
+                  {allTasks.map((task) => (
+                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                      <TaskCard
+                        title={task.title}
+                        description={task.description}
+                        budget={`R${task.budget}`}
+                        distance={task.location || undefined}
+                        category={task.category || 'General'}
+                        urgency={task.is_urgent ? 'urgent' : 'normal'}
+                        status="Open"
+                        postedAt={new Date(task.created_at)}
+                        image={task.attachments?.[0]}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="space-y-3 px-4">
-                {allTasks.map((task) => (
-                  <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                    <TaskCard
-                      title={task.title}
-                      description={task.description}
-                      budget={`R${task.budget}`}
-                      distance={task.location || undefined}
-                      category={task.category || 'General'}
-                      urgency={task.is_urgent ? 'urgent' : 'normal'}
-                      status="Open"
-                      postedAt={new Date(task.created_at)}
-                      image={task.attachments?.[0]}
-                    />
-                  </div>
-                ))}
+            )}
+
+            {/* All Open Tasks */}
+            {tasks.length > 0 && (
+              <div className="space-y-3">
+                <div className="px-4 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    All Open Tasks ({tasks.length} available)
+                  </h2>
+                </div>
+                <div className="space-y-3 px-4">
+                  {tasks.map((task) => (
+                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                      <TaskCard
+                        title={task.title}
+                        description={task.description}
+                        budget={`R${task.budget}`}
+                        distance={task.location || undefined}
+                        category={task.category || 'General'}
+                        urgency={task.is_urgent ? 'urgent' : 'normal'}
+                        status="Open"
+                        postedAt={new Date(task.created_at)}
+                        image={task.attachments?.[0]}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Post Task CTA for Clients */}
             {profile?.role === 'client' && (
