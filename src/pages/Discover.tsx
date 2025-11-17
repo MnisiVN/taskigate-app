@@ -16,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Search, Filter, X, Plus, Mic, SlidersHorizontal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-export default function Explore() {
+export default function Discover() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { categories, loading: categoriesLoading } = useServiceCategories();
@@ -90,7 +90,7 @@ export default function Explore() {
 
       <main className="max-w-lg mx-auto flex flex-col gap-3 py-3">
         <div>
-          <h2 className="text-base font-bold mb-2.5 px-3">Categories</h2>
+          <h2 className="text-base font-bold mb-2.5 px-3">Browse by Category</h2>
           {categoriesLoading ? (
             <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
               {[1,2,3,4,5,6].map((i) => (<Skeleton key={i} className="h-24 min-w-[100px] rounded-xl" />))}
@@ -116,8 +116,8 @@ export default function Explore() {
 
         <div className="px-3">
           <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-base font-bold">Available Tasks</h2>
-            <span className="text-xs text-muted-foreground">{filteredTasks.length} tasks</span>
+            <h2 className="text-base font-bold">Tasks Near You</h2>
+            <span className="text-xs text-muted-foreground">{filteredTasks.length} available</span>
           </div>
           {tasksLoading ? (
             <div className="space-y-2.5">{[1,2,3].map((i) => (<Skeleton key={i} className="h-28 rounded-2xl" />))}</div>
@@ -138,9 +138,11 @@ export default function Explore() {
         </div>
       </main>
 
-      <Button size="lg" onClick={() => profile?.role === 'client' ? navigate('/post-task') : window.scrollTo({ top: 0, behavior: 'smooth' })} className="fixed bottom-20 right-4 h-14 w-14 rounded-full shadow-elegant z-10">
-        {profile?.role === 'client' ? <Plus className="h-6 w-6" /> : <Filter className="h-6 w-6" />}
-      </Button>
+      {profile?.role === 'client' && (
+        <button onClick={() => navigate('/post-task')} className="fixed bottom-24 right-4 bg-primary text-primary-foreground shadow-elevated h-14 w-14 rounded-full flex items-center justify-center transition-smooth active:scale-95 z-30 hover:shadow-lg">
+          <Plus className="h-6 w-6" />
+        </button>
+      )}
 
       <BottomNav />
     </div>
