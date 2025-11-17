@@ -349,10 +349,10 @@ export default function BidDetails() {
           )}
           
           {bid.status === 'pending' && (
-            <section className="px-4 pt-2">
-              <div className="px-4 py-3 bg-muted/10 border border-border rounded-lg">
+            <section className="px-4 py-2">
+              <div className="px-4 py-3 bg-warning/10 border border-warning/20 rounded-lg">
                 <div className="flex items-center space-x-2">
-                  <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <Clock className="h-4 w-4 text-warning flex-shrink-0" />
                   <p className="text-sm text-muted-foreground">Bid submitted and under review</p>
                 </div>
               </div>
