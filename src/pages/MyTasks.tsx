@@ -1,295 +1,403 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Bell, Search, Pencil, Plus, MessageSquare, Wallet, Clock, Scale, MoreHorizontal, Hammer } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Bell, Search, Plus, MessageSquare, Wallet, Clock, Scale, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMyTasks } from "@/hooks/useMyTasks";
+import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
+import { formatDistanceToNow } from "date-fns";
 
-  const quickActions = [
-    { icon: Plus, label: "Post New Task", gradient: "gradient-secondary" },
-    { icon: MessageSquare, label: "View Messages", gradient: "gradient-primary" },
-    { icon: Wallet, label: "View Payments", gradient: "gradient-quaternary" },
-    { icon: Clock, label: "Awaiting Review", gradient: "gradient-secondary" },
-    { icon: Scale, label: "Open Disputes", gradient: "gradient-primary" },
-  ];
+type TabKey = "all" | "awaiting_bids" | "review_bids" | "assigned" | "in_progress" | "awaiting_review" | "completed" | "disputed";
 
-const tabs = [
-  { label: "All", active: true },
-  { label: "Awaiting Bids" },
-  { label: "Assigned / Funded" },
-  { label: "In Progress" },
-  { label: "Awaiting Review" },
-  { label: "Completed" },
-  { label: "Disputed" },
-];
+interface TabConfig {
+  key: TabKey;
+  label: string;
+}
 
-const tasks = [
-  {
-    title: "Fix bathroom sink leak.",
-    category: "Plumbing",
-    status: "In Progress",
-    statusColor: "blue",
-    posted: "Posted 2 days ago",
-    price: "R350 • Fixed price",
-    location: "Johannesburg • 5 km",
-    bids: "4 bids received",
-    escrow: { status: "FUNDED", progress: 65, subtitle: "Funds held securely via TradeSafe Escrow." },
-    timeline: [true, true, true, false, false],
-    tasker: { name: "Sipho M.", rating: "4.8", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" },
-    action: "Chat with Tasker",
-  },
-  {
-    title: "Assemble IKEA wardrobe.",
-    category: "Furniture",
-    status: "Awaiting Bids",
-    statusColor: "warn",
-    posted: "Posted today",
-    price: "R450 • Fixed",
-    location: "Randburg • 3 km",
-    bids: "0 bids received",
-    timeline: [true, false, false, false, false],
-    action: "View Bids",
-  },
-  {
-    title: "Paint living room accent wall.",
-    category: "Painting",
-    status: "Awaiting Review",
-    statusColor: "blue",
-    posted: "Posted 5 days ago",
-    price: "R1,500 • Fixed",
-    location: "Sandton • 7 km",
-    bids: "3 bids received",
-    escrow: { status: "DELIVERED", progress: 85, subtitle: "Task delivered. Release funds after approval." },
-    timeline: [true, true, true, true, false],
-    tasker: { name: "Lerato P.", rating: "4.7", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" },
-    action: "Approve Completion",
-  },
-  {
-    title: "Laptop setup & antivirus.",
-    category: "IT Support",
-    status: "Completed",
-    statusColor: "green",
-    posted: "Completed yesterday",
-    price: "R800 • Fixed",
-    location: "Roodepoort • 9 km",
-    bids: "5 bids received",
-    escrow: { status: "RELEASED", progress: 100, subtitle: "Funds released to tasker." },
-    timeline: [true, true, true, true, true],
-    tasker: { name: "Thabo N.", rating: "4.9", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" },
-    action: "Leave Review",
-  },
-  {
-    title: "Move 1-bedroom flat.",
-    category: "Moving",
-    status: "Disputed",
-    statusColor: "warn",
-    posted: "Posted 3 days ago",
-    price: "R1,200 • Fixed",
-    location: "Midrand • 11 km",
-    bids: "2 bids received",
-    timeline: [true, true, true, false, false],
-    tasker: { name: "Ayanda K.", rating: "4.6", avatar: "https://images.unsplash.com/photo-1463453091185-61582044d556?w=100&h=100&fit=crop" },
-    action: "Open Dispute",
-  },
+const tabs: TabConfig[] = [
+  { key: "all", label: "All" },
+  { key: "awaiting_bids", label: "Awaiting Bids" },
+  { key: "review_bids", label: "Review Bids" },
+  { key: "assigned", label: "Assigned" },
+  { key: "in_progress", label: "In Progress" },
+  { key: "awaiting_review", label: "Awaiting Review" },
+  { key: "completed", label: "Completed" },
+  { key: "disputed", label: "Disputed" },
 ];
 
 export default function MyTasks() {
+  const navigate = useNavigate();
+  const { user, profile } = useAuth();
+  const { data: tasksData, isLoading } = useMyTasks(user?.id);
+  const [activeTab, setActiveTab] = useState<TabKey>("all");
+
+  const getFilteredTasks = () => {
+    if (!tasksData) return [];
+    
+    switch (activeTab) {
+      case "all":
+        return tasksData.posted || [];
+      case "awaiting_bids":
+        return tasksData.clientOpen || [];
+      case "review_bids":
+        return tasksData.clientReviewBids || [];
+      case "assigned":
+        return [...(tasksData.clientAwaitingStart || []), ...(tasksData.clientPendingPayment || [])];
+      case "in_progress":
+        return tasksData.clientInProgress || [];
+      case "awaiting_review":
+        return tasksData.clientApproveCompletion || [];
+      case "completed":
+        return tasksData.clientCompleted || [];
+      case "disputed":
+        return tasksData.clientDisputed || [];
+      default:
+        return [];
+    }
+  };
+
+  const filteredTasks = getFilteredTasks();
+
+  const getTaskCount = (tabKey: TabKey) => {
+    if (!tasksData) return 0;
+    
+    switch (tabKey) {
+      case "all":
+        return tasksData.posted?.length || 0;
+      case "awaiting_bids":
+        return tasksData.clientOpen?.length || 0;
+      case "review_bids":
+        return tasksData.clientReviewBids?.length || 0;
+      case "assigned":
+        return (tasksData.clientAwaitingStart?.length || 0) + (tasksData.clientPendingPayment?.length || 0);
+      case "in_progress":
+        return tasksData.clientInProgress?.length || 0;
+      case "awaiting_review":
+        return tasksData.clientApproveCompletion?.length || 0;
+      case "completed":
+        return tasksData.clientCompleted?.length || 0;
+      case "disputed":
+        return tasksData.clientDisputed?.length || 0;
+      default:
+        return 0;
+    }
+  };
+
+  const getActionButton = (task: any) => {
+    if (task.status === 'open' && task.bid_count > 0) {
+      return (
+        <Button 
+          size="sm" 
+          onClick={() => navigate(`/tasks/${task.id}`)}
+          className="w-full"
+        >
+          View {task.bid_count} Bid{task.bid_count !== 1 ? 's' : ''}
+        </Button>
+      );
+    }
+    
+    if (task.status === 'awaiting_review') {
+      return (
+        <Button 
+          size="sm" 
+          onClick={() => navigate(`/tasks/${task.id}`)}
+          className="w-full"
+        >
+          <CheckCircle2 className="w-4 h-4 mr-1" />
+          Approve Completion
+        </Button>
+      );
+    }
+    
+    if (task.status === 'assigned' || task.status === 'funded' || task.status === 'in_progress') {
+      return (
+        <Button 
+          size="sm" 
+          variant="outline"
+          onClick={() => navigate(`/messages?task=${task.id}`)}
+          className="w-full"
+        >
+          <MessageSquare className="w-4 h-4 mr-1" />
+          Chat with Tasker
+        </Button>
+      );
+    }
+
+    if (task.status === 'completed') {
+      return (
+        <Button 
+          size="sm" 
+          variant="secondary"
+          onClick={() => navigate(`/tasks/${task.id}`)}
+          className="w-full"
+        >
+          View Details
+        </Button>
+      );
+    }
+
+    if (task.status === 'disputed') {
+      return (
+        <Button 
+          size="sm" 
+          variant="destructive"
+          onClick={() => navigate(`/tasks/${task.id}`)}
+          className="w-full"
+        >
+          <Scale className="w-4 h-4 mr-1" />
+          View Dispute
+        </Button>
+      );
+    }
+
+    return (
+      <Button 
+        size="sm" 
+        variant="outline"
+        onClick={() => navigate(`/tasks/${task.id}`)}
+        className="w-full"
+      >
+        View Details
+      </Button>
+    );
+  };
+
+  const getTaskerInfo = (task: any) => {
+    if (!task.accepted_bid_id || !task.bids) return null;
+    
+    const acceptedBid = task.bids.find((bid: any) => bid.id === task.accepted_bid_id);
+    if (!acceptedBid) return null;
+
+    return {
+      name: "Assigned Tasker",
+      avatar: null
+    };
+  };
+
   return (
-    <div className="min-h-screen pb-20 relative">
+    <div className="min-h-screen pb-20 bg-background">
       {/* Header */}
-      <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border">
-        <div className="flex items-center justify-between">
+      <div className="bg-card px-4 py-3 border-b border-border sticky top-0 z-10">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Avatar className="w-9 h-9 border-2 border-card">
-              <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" />
+            <Avatar className="w-9 h-9 border-2 border-primary">
+              <AvatarImage src={profile?.avatar_url || undefined} />
+              <AvatarFallback>
+                {profile?.first_name?.[0]}{profile?.last_name?.[0]}
+              </AvatarFallback>
             </Avatar>
-            <div className="flex flex-col leading-tight">
-              <div className="text-base font-semibold text-primary-foreground">My Tasks 💼</div>
-              <div className="text-xs text-primary-foreground/90">Track, review, and manage your posted tasks.</div>
+            <div>
+              <h1 className="text-sm font-semibold text-foreground">My Tasks</h1>
+              <p className="text-xs text-muted-foreground">
+                {filteredTasks.length} task{filteredTasks.length !== 1 ? 's' : ''}
+              </p>
             </div>
           </div>
-          <button className="relative p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
-            <Bell className="w-[18px] h-[18px] text-foreground" />
-            <div className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-accent"></div>
-          </button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="relative">
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+            </Button>
+            <Button variant="ghost" size="icon">
+              <Search className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
 
-        {/* Search Row */}
-        <div className="flex items-center gap-2">
-          <div className="flex-1 flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5">
-            <Search className="w-[18px] h-[18px] text-muted-foreground" />
-            <span className="text-[13px] text-muted-foreground flex-1">Search tasks by name or category…</span>
-            <Pencil className="w-[18px] h-[18px] text-muted-foreground" />
-          </div>
-          <button className="px-3 py-2.5 rounded-lg border border-border bg-card text-xs font-semibold active:scale-95 transition-transform">
-            Filters
-          </button>
+        {/* Quick Actions */}
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
+          <Button
+            size="sm"
+            onClick={() => navigate('/post-task')}
+            className="flex-shrink-0"
+          >
+            <Plus className="w-4 h-4 mr-1" />
+            Post Task
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/messages')}
+            className="flex-shrink-0"
+          >
+            <MessageSquare className="w-4 h-4 mr-1" />
+            Messages
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/profile?tab=wallet')}
+            className="flex-shrink-0"
+          >
+            <Wallet className="w-4 h-4 mr-1" />
+            Wallet
+          </Button>
         </div>
       </div>
 
-      <main className="max-w-lg mx-auto flex flex-col gap-3">
-        {/* Quick Actions - Sticky */}
-        <div className="sticky top-0 z-10 px-3 pt-1.5 pb-1.5 bg-gradient-to-b from-background via-background to-transparent">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5">
-            {quickActions.map((action, idx) => {
-              const Icon = action.icon;
-              return (
-                <button
-                  key={idx}
-                  className={`min-w-[148px] px-2.5 py-2.5 rounded-2xl bg-gradient-to-br ${action.gradient} border border-border flex items-center gap-2 text-primary-foreground text-xs font-semibold active:scale-95 transition-transform`}
-                >
-                  <Icon className="w-[18px] h-[18px]" />
-                  <span>{action.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Status Tabs */}
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide px-3 pb-1">
-          {tabs.map((tab, idx) => (
-            <button
-              key={idx}
-              className={`px-2.5 py-2 rounded-2xl border text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
-                tab.active
-                  ? "gradient-secondary text-primary-foreground border-transparent"
-                  : "bg-card border-border text-foreground hover:bg-muted/50"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* List Header */}
-        <div className="flex items-center justify-between px-3 py-2 border-t border-border">
-          <h2 className="text-[15px] font-semibold">Your Tasks</h2>
-          <span className="text-xs text-muted-foreground">Updated just now</span>
-        </div>
-
-        {/* Task Cards */}
-        <div className="flex flex-col gap-2.5 px-3 pb-2">
-          {tasks.map((task, idx) => (
-            <div key={idx} className="bg-card border border-border rounded-2xl overflow-hidden">
-              <div className="p-2.5 flex flex-col gap-2">
-                {/* Top Row */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="text-sm font-semibold leading-tight flex-1">{task.title}</div>
-                  <div className="flex gap-1.5 flex-shrink-0">
-                    <Badge variant="outline" className="text-[11px] px-1.5 py-0.5">
-                      {task.category}
-                    </Badge>
-                    <Badge
-                      className={`text-[11px] px-1.5 py-0.5 ${
-                        task.statusColor === "blue"
-                          ? "bg-secondary text-secondary-foreground"
-                          : task.statusColor === "green"
-                          ? "bg-success text-success-foreground"
-                          : "bg-warning text-warning-foreground"
-                      }`}
-                    >
-                      {task.status}
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Info Grid */}
-                <div className="grid grid-cols-2 gap-1.5 text-xs">
-                  <div>{task.posted}</div>
-                  <div className="text-right">{task.price}</div>
-                  <div>{task.location}</div>
-                  <div className="text-right">{task.bids}</div>
-                </div>
-
-                {/* Escrow Box */}
-                {task.escrow && (
-                  <div className="mt-1 border border-border rounded-lg p-2 bg-input flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <div>Escrow • {task.escrow.status}</div>
-                      <div className="text-[11px] text-muted-foreground">TradeSafe</div>
-                    </div>
-                    <div className="h-1.5 bg-muted rounded-full overflow-hidden border border-border">
-                      <div
-                        className="h-full gradient-quaternary"
-                        style={{ width: `${task.escrow.progress}%` }}
-                      />
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">{task.escrow.subtitle}</div>
-                  </div>
+      {/* Status Tabs */}
+      <div className="sticky top-[120px] z-10 bg-background border-b border-border">
+        <div className="flex gap-2 overflow-x-auto px-4 py-3 scrollbar-hide">
+          {tabs.map((tab) => {
+            const count = getTaskCount(tab.key);
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  activeTab === tab.key
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                }`}
+              >
+                {tab.label}
+                {count > 0 && (
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-background/20 text-[10px]">
+                    {count}
+                  </span>
                 )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-                {/* Timeline */}
-                <div className="mt-1">
-                  <div className="flex items-center gap-1.5">
-                    {task.timeline.map((completed, timeIdx) => (
-                      <div key={timeIdx} className="flex items-center flex-1">
-                        <div
-                          className={`w-2.5 h-2.5 rounded-full border ${
-                            completed
-                              ? "bg-success border-success"
-                              : timeIdx === task.timeline.indexOf(true) + 1
-                              ? "bg-secondary border-secondary"
-                              : "bg-muted border-border"
-                          }`}
-                        />
-                        {timeIdx < task.timeline.length - 1 && (
-                          <div className="flex-1 h-0.5 bg-border"></div>
+      {/* Task List */}
+      <div className="px-4 py-4 space-y-3">
+        {isLoading ? (
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ))
+        ) : filteredTasks.length === 0 ? (
+          <div className="text-center py-12">
+            <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
+            <h3 className="text-lg font-semibold mb-1">No tasks found</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              {activeTab === "all" 
+                ? "You haven't posted any tasks yet"
+                : `No tasks in "${tabs.find(t => t.key === activeTab)?.label}" status`
+              }
+            </p>
+            {activeTab === "all" && (
+              <Button onClick={() => navigate('/post-task')}>
+                <Plus className="w-4 h-4 mr-2" />
+                Post Your First Task
+              </Button>
+            )}
+          </div>
+        ) : (
+          filteredTasks.map((task: any) => {
+            const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+            const taskerInfo = getTaskerInfo(task);
+
+            return (
+              <div
+                key={task.id}
+                className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+                onClick={() => navigate(`/tasks/${task.id}`)}
+              >
+                <div className="p-4 space-y-3">
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-sm mb-1 line-clamp-2">
+                        {task.title}
+                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="secondary" className="text-xs">
+                          {categoryName}
+                        </Badge>
+                        <TaskStatusBadge status={task.status} size="sm" />
+                        {task.is_urgent && (
+                          <Badge variant="destructive" className="text-xs">
+                            Urgent
+                          </Badge>
                         )}
                       </div>
-                    ))}
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="font-bold text-primary">R{task.budget}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {task.budget_type || 'Fixed'}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
-                    <div>Awaiting Bids</div>
-                    <div>Assigned</div>
-                    <div>In Progress</div>
-                    <div>Review</div>
-                    <div>Done</div>
-                  </div>
-                </div>
 
-                {/* Bottom Row */}
-                <div className="flex items-center justify-between gap-2 mt-1">
-                  {task.tasker ? (
-                    <div className="flex items-center gap-2">
-                      <Avatar className="w-7 h-7 border border-border">
-                        <AvatarImage src={task.tasker.avatar} />
+                  {/* Meta info */}
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                    </div>
+                    {task.bid_count > 0 && (
+                      <span className="font-medium text-primary">
+                        {task.bid_count} bid{task.bid_count !== 1 ? 's' : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Tasker info for assigned tasks */}
+                  {taskerInfo && (
+                    <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={taskerInfo.avatar || undefined} />
+                        <AvatarFallback>{taskerInfo.name[0]}</AvatarFallback>
                       </Avatar>
-                      <div className="text-xs font-semibold flex items-center gap-1">
-                        {task.tasker.name} • ⭐ {task.tasker.rating}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium">{taskerInfo.name}</p>
+                        <p className="text-xs text-muted-foreground">Assigned Tasker</p>
                       </div>
                     </div>
-                  ) : (
-                    <div className="text-[11px] text-muted-foreground">No tasker yet</div>
                   )}
-                  <div className="flex gap-2">
-                    <button className="px-2.5 py-2 rounded-lg border border-primary bg-primary text-primary-foreground text-xs font-medium active:scale-95 transition-transform">
-                      {task.action}
-                    </button>
-                    <button className="p-2 rounded-lg border border-border bg-card active:scale-95 transition-transform">
-                      <MoreHorizontal className="w-[18px] h-[18px]" />
-                    </button>
+
+                  {/* Escrow progress for funded tasks */}
+                  {(task.status === 'in_progress' || task.status === 'awaiting_review') && (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Task Progress</span>
+                        <span className="font-medium">
+                          {task.status === 'awaiting_review' ? '85%' : '50%'}
+                        </span>
+                      </div>
+                      <Progress 
+                        value={task.status === 'awaiting_review' ? 85 : 50} 
+                        className="h-1.5"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {task.status === 'awaiting_review' 
+                          ? 'Task delivered. Release funds after approval.'
+                          : 'Funds held securely via TradeSafe Escrow.'
+                        }
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Action button */}
+                  <div onClick={(e) => e.stopPropagation()}>
+                    {getActionButton(task)}
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-
-          {/* Empty State (hidden by default) */}
-          <div className="hidden mt-4 p-4 border border-dashed border-border rounded-2xl bg-gradient-to-b from-secondary to-muted flex-col items-center gap-2.5 text-center">
-            <div className="w-[120px] h-[120px] rounded-2xl bg-card border border-border flex items-center justify-center">
-              <Hammer className="w-12 h-12 text-foreground" />
-            </div>
-            <div className="text-sm font-semibold">No tasks yet!</div>
-            <div className="text-xs text-muted-foreground">Post your first task and get bids within minutes.</div>
-            <button className="px-3 py-2.5 rounded-2xl gradient-secondary text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
-              Post a Task
-            </button>
-          </div>
-        </div>
-      </main>
+            );
+          })
+        )}
+      </div>
 
       {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
-        <Plus className="w-5 h-5 text-primary-foreground" />
+      <button
+        onClick={() => navigate('/post-task')}
+        className="fixed bottom-20 right-4 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-20"
+      >
+        <Plus className="w-6 h-6" />
       </button>
 
       <BottomNav />
