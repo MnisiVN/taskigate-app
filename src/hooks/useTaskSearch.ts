@@ -12,7 +12,10 @@ interface SearchFilters {
   maxBudget: number;
   locationType: string;
   isUrgent: boolean | null;
-  sortBy: 'newest' | 'budget_high' | 'budget_low' | 'popular';
+  sortBy: 'recommended' | 'newest' | 'due_soon' | 'closest' | 'budget_high' | 'budget_low' | 'popular';
+  availableTasksOnly: boolean;
+  tasksWithNoBids: boolean;
+  location: string;
 }
 
 export const useTaskSearch = (tasks: Task[]) => {
@@ -23,7 +26,10 @@ export const useTaskSearch = (tasks: Task[]) => {
     maxBudget: 100000,
     locationType: '',
     isUrgent: null,
-    sortBy: 'newest',
+    sortBy: 'recommended',
+    availableTasksOnly: false,
+    tasksWithNoBids: false,
+    location: '',
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -72,10 +78,50 @@ export const useTaskSearch = (tasks: Task[]) => {
       result = result.filter(task => task.is_urgent === filters.isUrgent);
     }
 
+    // Available tasks only filter
+    if (filters.availableTasksOnly) {
+      result = result.filter(task => task.status === 'open');
+    }
+
+    // Tasks with no bids filter
+    if (filters.tasksWithNoBids) {
+      result = result.filter(task => !task.bid_count || task.bid_count === 0);
+    }
+
+    // Location filter
+    if (filters.location) {
+      result = result.filter(task => 
+        task.location?.toLowerCase().includes(filters.location.toLowerCase())
+      );
+    }
+
     // Sort
     switch (filters.sortBy) {
+      case 'recommended':
+        // Combination of recency and bid activity
+        result.sort((a, b) => {
+          const aScore = new Date(a.created_at).getTime() / 1000000 + (a.bid_count || 0) * 10;
+          const bScore = new Date(b.created_at).getTime() / 1000000 + (b.bid_count || 0) * 10;
+          return bScore - aScore;
+        });
+        break;
       case 'newest':
         result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        break;
+      case 'due_soon':
+        result.sort((a, b) => {
+          const aDate = a.specific_date ? new Date(a.specific_date).getTime() : Infinity;
+          const bDate = b.specific_date ? new Date(b.specific_date).getTime() : Infinity;
+          return aDate - bDate;
+        });
+        break;
+      case 'closest':
+        // Sort by location presence (can be enhanced with actual distance)
+        result.sort((a, b) => {
+          if (a.location && !b.location) return -1;
+          if (!a.location && b.location) return 1;
+          return 0;
+        });
         break;
       case 'budget_high':
         result.sort((a, b) => b.budget - a.budget);
@@ -103,7 +149,10 @@ export const useTaskSearch = (tasks: Task[]) => {
       maxBudget: 100000,
       locationType: '',
       isUrgent: null,
-      sortBy: 'newest',
+      sortBy: 'recommended',
+      availableTasksOnly: false,
+      tasksWithNoBids: false,
+      location: '',
     });
   };
 
@@ -114,6 +163,9 @@ export const useTaskSearch = (tasks: Task[]) => {
     if (filters.minBudget > 0 || filters.maxBudget < 100000) count++;
     if (filters.locationType) count++;
     if (filters.isUrgent !== null) count++;
+    if (filters.availableTasksOnly) count++;
+    if (filters.tasksWithNoBids) count++;
+    if (filters.location) count++;
     return count;
   }, [filters]);
 
