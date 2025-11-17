@@ -33,8 +33,8 @@ export default function Discover() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
 
-  // Group tasks by sections
-  const { trendingTasks, newTasks, allTasks } = useMemo(() => {
+  // Group tasks by sections - use raw tasks for "All Open Tasks", filtered for others
+  const { trendingTasks, newTasks, nearbyTasks } = useMemo(() => {
     const now = new Date();
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     
@@ -49,7 +49,7 @@ export default function Discover() {
     return {
       trendingTasks: trending,
       newTasks: recent,
-      allTasks: filteredTasks
+      nearbyTasks: filteredTasks
     };
   }, [filteredTasks]);
 
@@ -313,16 +313,16 @@ export default function Discover() {
               </div>
             )}
 
-            {/* Tasks Near You */}
-            {filteredTasks.length > 0 && (
+            {/* Tasks Near You - Filtered */}
+            {nearbyTasks.length > 0 && activeFiltersCount > 0 && (
               <div className="space-y-3">
                 <div className="px-4 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">
-                    Tasks Near You ({filteredTasks.length} available)
+                    Filtered Tasks ({nearbyTasks.length} matches)
                   </h2>
                 </div>
                 <div className="space-y-3 px-4">
-                  {allTasks.map((task) => (
+                  {nearbyTasks.map((task) => (
                     <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                       <TaskCard
                         title={task.title}
@@ -341,33 +341,31 @@ export default function Discover() {
               </div>
             )}
 
-            {/* All Open Tasks */}
-            {tasks.length > 0 && (
-              <div className="space-y-3">
-                <div className="px-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-foreground">
-                    All Open Tasks ({tasks.length} available)
-                  </h2>
-                </div>
-                <div className="space-y-3 px-4">
-                  {tasks.map((task) => (
-                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                      <TaskCard
-                        title={task.title}
-                        description={task.description}
-                        budget={`R${task.budget}`}
-                        distance={task.location || undefined}
-                        category={task.category || 'General'}
-                        urgency={task.is_urgent ? 'urgent' : 'normal'}
-                        status="Open"
-                        postedAt={new Date(task.created_at)}
-                        image={task.attachments?.[0]}
-                      />
-                    </div>
-                  ))}
-                </div>
+            {/* All Open Tasks - Unfiltered, always shows all tasks */}
+            <div className="space-y-3">
+              <div className="px-4 flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-foreground">
+                  {activeFiltersCount > 0 ? 'All Open Tasks' : 'Tasks Near You'} ({tasks.length} available)
+                </h2>
               </div>
-            )}
+              <div className="space-y-3 px-4">
+                {tasks.map((task) => (
+                  <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                    <TaskCard
+                      title={task.title}
+                      description={task.description}
+                      budget={`R${task.budget}`}
+                      distance={task.location || undefined}
+                      category={task.category || 'General'}
+                      urgency={task.is_urgent ? 'urgent' : 'normal'}
+                      status="Open"
+                      postedAt={new Date(task.created_at)}
+                      image={task.attachments?.[0]}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
 
             {/* Post Task CTA for Clients */}
             {profile?.role === 'client' && (
