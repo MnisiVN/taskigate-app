@@ -1,10 +1,9 @@
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useOpenTasks } from "@/hooks/useTasks";
-import { useTopTaskers } from "@/hooks/useProfile";
 import { useTaskSearch } from "@/hooks/useTaskSearch";
 import { useAuth } from "@/contexts/AuthContext";
 import { TaskCard } from "@/components/TaskCard";
-import { TaskerCard } from "@/components/TaskerCard";
+import { getCategoryIcon } from "@/lib/iconMapping";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +21,6 @@ export default function Explore() {
   const { profile } = useAuth();
   const { categories, loading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useOpenTasks();
-  const { taskers, loading: taskersLoading } = useTopTaskers(6);
   const { filters, filteredTasks, updateFilter, clearFilters, activeFiltersCount } = useTaskSearch(tasks);
 
   return (
@@ -91,33 +89,27 @@ export default function Explore() {
       </div>
 
       <main className="max-w-lg mx-auto flex flex-col gap-3 py-3">
-        <div className="px-3">
-          <h2 className="text-base font-bold mb-2.5">Categories</h2>
+        <div>
+          <h2 className="text-base font-bold mb-2.5 px-3">Categories</h2>
           {categoriesLoading ? (
-            <div className="grid grid-cols-3 gap-2.5">{[1,2,3,4,5,6].map((i) => (<Skeleton key={i} className="h-20 rounded-xl" />))}</div>
-          ) : (
-            <div className="grid grid-cols-3 gap-2.5">
-              {categories.map((cat) => (
-                <button key={cat.id} onClick={() => updateFilter('categorySlug', cat.slug)} className="bg-card rounded-xl p-3 text-center border border-border/50 hover:shadow-sm active:scale-95 transition-all">
-                  <div className="text-3xl mb-1">{cat.icon}</div>
-                  <p className="text-xs font-medium">{cat.name}</p>
-                </button>
-              ))}
+            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
+              {[1,2,3,4,5,6].map((i) => (<Skeleton key={i} className="h-24 min-w-[100px] rounded-xl" />))}
             </div>
-          )}
-        </div>
-
-        <div className="px-3">
-          <h2 className="text-base font-bold mb-2.5">Top Taskers</h2>
-          {taskersLoading ? (
-            <div className="grid grid-cols-2 gap-2.5">{[1,2,3,4].map((i) => (<Skeleton key={i} className="h-32 rounded-xl" />))}</div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5">
-              {taskers.map((tasker) => (
-                <div key={tasker.id} onClick={() => navigate(`/taskers/${tasker.user_id}`)} className="cursor-pointer">
-                  <TaskerCard name={`${tasker.first_name} ${tasker.last_name}`} avatar={tasker.avatar_url || undefined} skills={[]} rating={tasker.rating || 0} reviewCount={tasker.total_reviews || 0} rate="R250" verified={tasker.kyc_status === 'verified'} />
-                </div>
-              ))}
+            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide px-3 pb-1">
+              {categories.map((cat) => {
+                const IconComponent = getCategoryIcon(cat.icon);
+                return (
+                  <button 
+                    key={cat.id} 
+                    onClick={() => updateFilter('categorySlug', cat.slug)} 
+                    className="bg-card rounded-xl p-3 text-center border border-border/50 hover:shadow-sm active:scale-95 transition-all min-w-[100px] flex-shrink-0"
+                  >
+                    <IconComponent className="h-8 w-8 mx-auto mb-1.5 text-primary" />
+                    <p className="text-xs font-medium">{cat.name}</p>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
