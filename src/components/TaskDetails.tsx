@@ -918,7 +918,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                     {/* Bids Overview */}
                     <section className="px-4 md:px-0">
-                      <div className="bg-background rounded-xl p-4 md:p-6 shadow-sm border border-border">
+                      <div className="bg-background rounded-lg p-4 md:p-6 shadow-card border border-border">
                         <div className="flex items-center justify-between mb-3 md:mb-4">
                           <h3 className="text-sm md:text-lg font-semibold text-foreground">Bids Received</h3>
                           {totalBidCount > 0 && (
@@ -1031,7 +1031,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                     {/* Task Actions - Desktop Only */}
                     <section className="hidden md:block px-4 md:px-0">
-                      <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
+                      <div className="bg-background rounded-lg p-6 shadow-card border border-border">
                         <h3 className="text-base font-semibold text-foreground mb-3">Actions</h3>
                         <div className="flex gap-3">
                           <Button 
@@ -1061,7 +1061,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     {/* Task Performance Stats */}
                     {isTaskOwner && totalBidCount > 0 && bids && bids.length > 0 && (
                       <section>
-                        <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
+                        <div className="bg-background rounded-lg p-6 shadow-card border border-border">
                           <h3 className="text-base font-semibold text-foreground mb-3">Bid Statistics</h3>
                           <div className="grid grid-cols-3 gap-3">
                             <div className="p-4 bg-primary/5 rounded-lg">
@@ -1088,7 +1088,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                     {/* Quick Actions - Desktop */}
                     <section>
-                      <div className="bg-background rounded-xl p-6 shadow-sm border border-border">
+                      <div className="bg-background rounded-lg p-6 shadow-card border border-border">
                         <h3 className="text-base font-semibold text-foreground mb-3">Quick Actions</h3>
                         <div className="space-y-2">
                           <button className="w-full flex items-center justify-between p-4 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
@@ -1183,7 +1183,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                   {/* Your Accepted Bid */}
                   <section className="px-4">
-                    <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-semibold text-foreground">Your Accepted Bid</h2>
                         <span className="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
@@ -1217,7 +1217,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                   {/* Payment Status */}
                   <section className="px-4">
-                    <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center space-x-3 mb-3">
                         <div className="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center">
                           <CreditCard className="h-5 w-5 text-warning" />
@@ -1248,7 +1248,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                   {/* Contact Client */}
                   <section className="px-4">
-                    <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                       <h2 className="text-sm font-semibold text-foreground mb-3">Contact Client</h2>
                       
                       <div className="flex items-center space-x-3 mb-3">
@@ -1284,7 +1284,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   {/* Other Bids */}
                   {otherBids && otherBids.length > 0 && (
                     <section className="px-4">
-                      <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+                      <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-semibold text-foreground">Other Bids ({totalBidCount - 1})</h2>
                         <button className="text-xs text-primary font-medium">View All</button>
@@ -1420,7 +1420,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Payment Action */}
                 <section className="px-4 md:px-0 py-2 md:py-0">
-                  <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <div className="flex items-center space-x-3 mb-3">
                       <div className="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center flex-shrink-0">
                         <CreditCard className="h-4 w-4 text-warning" />
@@ -1463,7 +1463,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Other Bids */}
                 {otherBids && otherBids.length > 0 && (
                   <section className="px-4 md:px-0 py-2 md:py-0">
-                    <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm md:text-base font-semibold text-foreground">Other Bids ({totalBidCount - 1})</h2>
                         <button 
@@ -1692,7 +1692,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Earnings Summary */}
                 <section className="px-4">
-                  <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-xl p-4 border border-success/20">
+                  <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-lg p-4 border border-success/20">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-foreground">Your Earnings</h2>
                       <span className="px-2 py-1 bg-success/20 text-success text-xs font-medium rounded-full">
@@ -1855,7 +1855,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Earnings Summary */}
                 <section className="px-4">
-                  <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-xl p-4 border border-success/20">
+                  <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-lg p-4 border border-success/20">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-foreground">Your Earnings</h2>
                       <span className="px-2 py-1 bg-success/20 text-success text-xs font-medium rounded-full">
@@ -2080,7 +2080,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Work Submitted by Tasker */}
                 <section className="px-4">
-                  <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <div className="flex items-center gap-2 mb-2">
                       <CheckCircle2 className="h-5 w-5 text-success" />
                       <h2 className="font-semibold text-foreground">Work Submitted by Tasker</h2>
@@ -2182,7 +2182,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Amendment Request Details */}
                 {pendingAmendment && (
                   <section className="px-4">
-                    <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center gap-2 mb-2">
                         <FileText className="h-5 w-5 text-primary" />
                         <h2 className="font-semibold text-foreground">Your Amendment Request</h2>
@@ -2258,7 +2258,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Description */}
                 <section className="px-4">
-                  <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <h2 className="font-semibold text-foreground mb-2">Description</h2>
                     <p className="text-sm text-muted-foreground whitespace-pre-wrap">{task.description}</p>
                   </div>
@@ -2358,7 +2358,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Amendment Details */}
                 {approvedAmendment && (
                   <section className="px-4">
-                    <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center gap-2 mb-2">
                         <CheckCircle2 className="h-5 w-5 text-success" />
                         <h2 className="font-semibold text-foreground">Amendment Details</h2>
@@ -2415,7 +2415,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Task Description */}
                 <section className="px-4">
-                  <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <h2 className="font-semibold text-foreground mb-2">Task Description</h2>
                     <p className="text-muted-foreground whitespace-pre-wrap">{task.description}</p>
                   </div>
@@ -2553,8 +2553,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Client */}
                 <section className="px-4">
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                    <h2 className="font-semibold text-gray-900 mb-3">Your Client</h2>
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                    <h2 className="font-semibold text-foreground mb-3">Your Client</h2>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-12 w-12 ring-2 ring-primary/10">
@@ -2585,10 +2585,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Your Submitted Work */}
                 <section className="px-4">
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <div className="flex items-center gap-2 mb-3">
                       <CheckCircle2 className="h-5 w-5 text-success" />
-                      <h2 className="font-semibold text-gray-900">Your Submitted Work</h2>
+                      <h2 className="font-semibold text-foreground">Your Submitted Work</h2>
                     </div>
                     
                     {(() => {
@@ -2687,10 +2687,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Amendment Request from Client */}
                 {pendingAmendment && (
                   <section className="px-4">
-                    <div className="bg-warning/5 rounded-xl p-4 border border-warning/20">
+                    <div className="bg-warning/5 rounded-lg p-4 border border-warning/20">
                       <div className="flex items-center gap-2 mb-3">
                         <AlertCircle className="h-5 w-5 text-warning" />
-                        <h2 className="font-semibold text-gray-900">Amendment Request</h2>
+                        <h2 className="font-semibold text-foreground">Amendment Request</h2>
                       </div>
                       
                       <div className="space-y-2">
@@ -2902,10 +2902,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Amendment Details */}
                 {approvedAmendment && (
                   <section className="px-4">
-                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center gap-2 mb-3">
                         <FileText className="h-5 w-5 text-primary" />
-                        <h2 className="font-semibold text-gray-900">Amendment Details</h2>
+                        <h2 className="font-semibold text-foreground">Amendment Details</h2>
                       </div>
                       
                       <div className="space-y-2">
@@ -2939,8 +2939,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Updated Earnings */}
                 <section className="px-4">
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                    <h2 className="font-semibold text-gray-900 mb-3">Updated Earnings</h2>
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                    <h2 className="font-semibold text-foreground mb-3">Updated Earnings</h2>
                     
                     <div className="space-y-3">
                       <div className="p-3 bg-muted rounded-lg">
@@ -2989,16 +2989,16 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Task Description */}
                 <section className="px-4">
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                    <h2 className="font-semibold text-gray-900 mb-3">Task Details</h2>
-                    <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">{task.description}</p>
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                    <h2 className="font-semibold text-foreground mb-3">Task Details</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{task.description}</p>
                   </div>
                 </section>
 
                 {/* Your Client */}
                 <section className="px-4">
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                    <h2 className="font-semibold text-gray-900 mb-3">Your Client</h2>
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                    <h2 className="font-semibold text-foreground mb-3">Your Client</h2>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-12 w-12 ring-2 ring-primary/10">
@@ -3160,10 +3160,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                   {/* Work Submitted Section */}
                   <section className="px-4">
-                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center gap-2 mb-3">
                         <CheckCircle2 className="h-5 w-5 text-success" />
-                        <h2 className="font-semibold text-gray-900">Work Submitted for Review</h2>
+                        <h2 className="font-semibold text-foreground">Work Submitted for Review</h2>
                       </div>
                       <p className="text-sm text-gray-600 mb-4">
                         Review the completed work and decide whether to accept or request changes
@@ -3407,9 +3407,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Earnings Summary */}
                 <section className="px-4">
-                  <div className="bg-gradient-to-r from-warning/10 to-warning/5 rounded-xl p-4 border border-warning/20">
+                  <div className="bg-gradient-to-r from-warning/10 to-warning/5 rounded-lg p-4 border border-warning/20">
                     <div className="flex items-center justify-between mb-3">
-                      <h2 className="font-semibold text-gray-900">Your Earnings</h2>
+                      <h2 className="font-semibold text-foreground">Your Earnings</h2>
                       <span className="px-2 py-1 bg-warning/20 text-warning text-xs font-medium rounded-full">
                         <Clock className="inline h-3 w-3 mr-1" />
                         Pending
@@ -3443,7 +3443,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Submitted Evidence */}
                 {completionEvidence && completionEvidence.length > 0 && (
                   <section className="px-4">
-                    <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center justify-between mb-3">
                         <h2 className="font-semibold text-gray-900">Work Submitted</h2>
                         <span className="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
@@ -3514,7 +3514,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Client Info */}
                 <section className="px-4">
-                  <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="font-semibold text-gray-900">Your Client</h2>
                       <span className="px-2 py-1 bg-warning/10 text-warning text-xs font-medium rounded-full">
@@ -3669,7 +3669,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                 {/* Payment Details */}
                 <section className="px-4">
-                  <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+                  <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                     <div className="flex items-center space-x-3 mb-3">
                       <div className="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
                         <Shield className="h-5 w-5 text-success" />
@@ -3852,10 +3852,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   {/* Completion Evidence */}
                   {completionEvidence && Array.isArray(completionEvidence) && completionEvidence.length > 0 && (
                     <section className="px-4">
-                      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center gap-2 mb-3">
                           <CheckCircle2 className="h-5 w-5 text-success" />
-                          <h2 className="font-semibold text-gray-900">Completion Evidence</h2>
+                          <h2 className="font-semibold text-foreground">Completion Evidence</h2>
                         </div>
                         <p className="text-sm text-gray-600 mb-4">
                           The work that was submitted upon completion of this task
@@ -4086,10 +4086,10 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   {/* Completion Evidence */}
                   {completionEvidence && Array.isArray(completionEvidence) && completionEvidence.length > 0 && (
                     <section className="px-4">
-                      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center gap-2 mb-3">
                           <CheckCircle2 className="h-5 w-5 text-success" />
-                          <h2 className="font-semibold text-gray-900">Completion Evidence</h2>
+                          <h2 className="font-semibold text-foreground">Completion Evidence</h2>
                         </div>
                         <p className="text-sm text-gray-600 mb-4">
                           The work you submitted upon completion

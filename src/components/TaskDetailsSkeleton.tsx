@@ -102,7 +102,7 @@ export const TaskDetailsSkeleton = () => {
           {/* Bid Items */}
           <div className="space-y-3 md:space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="border border-border rounded-xl p-3 md:p-4 hover:border-primary/20 transition-colors">
+              <div key={i} className="border border-border rounded-lg p-3 md:p-4 hover:border-primary/20 transition-colors">
                 <div className="flex items-start gap-3">
                   <Skeleton className="h-10 w-10 md:h-12 md:w-12 rounded-full shrink-0" />
                   <div className="flex-1 min-w-0 space-y-2">

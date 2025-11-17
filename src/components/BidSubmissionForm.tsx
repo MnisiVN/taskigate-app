@@ -339,9 +339,9 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
             
             {/* Task Summary Card */}
             {taskTitle && (
-              <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-4 border border-primary/10">
+              <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-lg p-4 border border-primary/10">
                 <div className="flex items-start space-x-3">
-                  <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <Wrench className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
