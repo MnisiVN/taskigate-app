@@ -42,7 +42,12 @@ export default function Discover() {
       .slice(0, 5);
     
     const nearby = tasks
-      .filter(task => task.location && profile?.location && task.location === profile.location)
+      .filter(task => {
+        if (!task.location || !profile?.location) return false;
+        const taskLoc = task.location.toLowerCase();
+        const profileLoc = profile.location.toLowerCase();
+        return taskLoc.includes(profileLoc) || profileLoc.includes(taskLoc);
+      })
       .slice(0, 5);
     
     return {
