@@ -39,7 +39,7 @@ export const QuickActions = () => {
           return (
             <button
               key={action.label}
-              className="bg-primary/5 rounded-2xl border border-primary/10 p-3 flex items-center gap-2 transition-all duration-200 hover:bg-primary/10 hover:border-primary/20 active:scale-[0.98] min-h-[70px] text-left"
+              className="bg-primary/5 rounded-lg border border-primary/10 p-4 flex items-center gap-2 transition-smooth hover:bg-primary/10 hover:border-primary/20 active:scale-[0.98] min-h-[70px] text-left"
             >
               <div className="w-5 h-5 flex-shrink-0 flex items-center justify-center">
                 <Icon className="w-5 h-5 text-primary" />

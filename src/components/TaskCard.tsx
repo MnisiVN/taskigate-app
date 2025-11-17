@@ -31,15 +31,15 @@ export const TaskCard = ({
   postedAt,
 }: TaskCardProps) => {
   return (
-    <div
-      className={cn(
-        "bg-card rounded-2xl border border-border/50 overflow-hidden transition-smooth hover:shadow-sm active:scale-[0.99] cursor-pointer",
+      <div
+        className={cn(
+        "bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card",
         className
       )}
     >
       <div className="flex gap-3 p-3">
         {/* Image - Left Side Full Height */}
-        <div className="w-24 h-24 rounded-xl overflow-hidden bg-muted flex-shrink-0">
+        <div className="w-24 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0">
           {image ? (
             <img 
               src={image} 

@@ -361,7 +361,7 @@ export default function BidDetails() {
 
           {/* Task Hero */}
           <section className="px-4">
-            <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+            <div className="bg-background rounded-lg p-4 shadow-card border border-border">
               <div>
                 <h1 className="text-base font-bold text-foreground mb-2">{bid.tasks?.title}</h1>
                 <p className="text-xs text-muted-foreground">
@@ -396,7 +396,7 @@ export default function BidDetails() {
             
             {/* Tasker Profile & Proposal */}
             <section className="px-4">
-              <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+              <div className="bg-background rounded-lg p-4 shadow-card border border-border">
               <div className="flex items-start space-x-3 mb-4">
                 <Avatar className="h-12 w-12 border border-border">
                   <AvatarImage 
@@ -499,7 +499,7 @@ export default function BidDetails() {
             {/* Payment Status Card */}
             {bid.status === 'accepted' && (
               <section className="px-4">
-                <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+                <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                 <div className="flex items-start space-x-3 mb-3">
                   <div className="p-2 bg-warning/10 rounded-lg">
                     <AlertCircle className="h-5 w-5 text-warning" />
@@ -538,7 +538,7 @@ export default function BidDetails() {
 
             {/* Portfolio & Evidence */}
             <section className="px-4">
-              <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+              <div className="bg-background rounded-lg p-4 shadow-card border border-border">
               <div className="flex items-center space-x-2 mb-3">
                 <h3 className="font-semibold text-foreground">Portfolio & Work Evidence</h3>
                 {bid.attachments && bid.attachments.length > 0 && (
@@ -715,7 +715,7 @@ export default function BidDetails() {
             {/* Task Progress Timeline */}
             {bid.status === 'accepted' && (
               <section className="px-4">
-                <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+                <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                 <h3 className="font-semibold text-foreground mb-4">Task Progress</h3>
                 
                 <div className="space-y-4">

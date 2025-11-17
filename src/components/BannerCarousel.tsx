@@ -95,7 +95,7 @@ export const BannerCarousel = () => {
           <div
             key={banner.id}
             className={cn(
-              "snap-start shrink-0 w-[90%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px]",
+              "snap-start shrink-0 w-[90%] rounded-lg flex items-stretch relative overflow-hidden group shadow-card hover:shadow-elevated transition-smooth active:scale-[0.98] min-h-[107px]",
               banner.bgColor,
               banner.textColor,
               "animate-fade-in"

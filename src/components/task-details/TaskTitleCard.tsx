@@ -28,7 +28,7 @@ export const TaskTitleCard = ({
   isTaskOwner = false,
 }: TaskTitleCardProps) => {
   return (
-    <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
       <div className="flex items-start justify-between mb-2">
         <div className="flex-1 pr-2">
           <h1 className="text-base md:text-lg font-bold text-foreground mb-2 leading-tight">{title}</h1>
