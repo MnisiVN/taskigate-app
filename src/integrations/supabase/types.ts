@@ -1093,6 +1093,7 @@ export type Database = {
           max_budget: number | null
           min_budget: number | null
           preferred_time: string | null
+          requirements: string[] | null
           review_deadline: string | null
           specific_date: string | null
           status: Database["public"]["Enums"]["task_status"]
@@ -1122,6 +1123,7 @@ export type Database = {
           max_budget?: number | null
           min_budget?: number | null
           preferred_time?: string | null
+          requirements?: string[] | null
           review_deadline?: string | null
           specific_date?: string | null
           status?: Database["public"]["Enums"]["task_status"]
@@ -1151,6 +1153,7 @@ export type Database = {
           max_budget?: number | null
           min_budget?: number | null
           preferred_time?: string | null
+          requirements?: string[] | null
           review_deadline?: string | null
           specific_date?: string | null
           status?: Database["public"]["Enums"]["task_status"]

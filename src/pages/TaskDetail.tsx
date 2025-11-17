@@ -55,13 +55,13 @@ export default function TaskDetailsPage() {
         budgetDisplay = `R${data.budget}`;
       }
 
-      // TODO: Add requirements field to tasks table
-      // For now, we'll parse from description or use placeholder
-      const requirements: string[] = [];
+      // Get requirements from database
+      const requirements = data.requirements || [];
       
-      // Generate map URL for static map preview (can be replaced with actual map service)
+      // Generate map URL for static map preview
+      // Note: To enable maps, add MAPBOX_ACCESS_TOKEN to Supabase Edge Function Secrets
       const mapUrl = data.location && data.location !== 'Not specified'
-        ? `https://api.mapbox.com/styles/v1/mapbox/light-v11/static/pin-s+3b82f6(${encodeURIComponent(data.location || '')})/auto/600x200@2x?access_token=YOUR_MAPBOX_TOKEN`
+        ? undefined // Will be replaced with actual Mapbox static map once token is configured
         : undefined;
 
       return {
