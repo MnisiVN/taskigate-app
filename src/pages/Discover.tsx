@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TaskCard } from "@/components/TaskCard";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { BottomNav } from "@/components/BottomNav";
-import { HeroCarousel } from "@/components/browse/HeroCarousel";
+
 import { CategorySkeleton, TaskListSkeleton } from "@/components/discover/DiscoverSkeleton";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,7 @@ export default function Discover() {
     return {
       trendingTasks: trending,
       newTasks: recent,
-      allTasks: filteredTasks.slice(0, 20)
+      allTasks: filteredTasks
     };
   }, [filteredTasks]);
 
@@ -202,11 +202,6 @@ export default function Discover() {
         </div>
       </div>
 
-      {/* Hero Carousel */}
-      <div className="mt-3">
-        <HeroCarousel />
-      </div>
-
       {/* Quick Filter Badges */}
       <div className="px-4 py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
@@ -264,14 +259,14 @@ export default function Discover() {
                     key={cat.id}
                     onClick={() => updateFilter('categorySlug', isSelected ? '' : cat.slug)}
                     className={cn(
-                      "inline-flex flex-col items-center gap-1.5 px-3 py-2 rounded-lg border transition-all",
+                      "inline-flex flex-row items-center gap-2 px-3 py-2 rounded-full border transition-all",
                       isSelected 
                         ? "bg-primary border-primary text-primary-foreground" 
                         : "bg-background border-border hover:border-primary/50"
                     )}
                   >
-                    <Icon className="h-5 w-5" />
-                    <span className="text-[10px] font-medium whitespace-nowrap">
+                    <Icon className="h-4 w-4" />
+                    <span className="text-xs font-medium whitespace-nowrap">
                       {cat.name}
                     </span>
                   </button>
