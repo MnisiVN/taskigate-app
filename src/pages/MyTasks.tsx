@@ -7,35 +7,32 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, Clock } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, CheckCircle2, AlertTriangle, CheckCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 
-type TabKey = "all" | "awaiting_bids" | "review_bids" | "assigned" | "in_progress" | "awaiting_review" | "completed" | "disputed";
+type TabKey = "review_bids" | "awaiting_review" | "disputed" | "completed";
 
 interface TabConfig {
   key: TabKey;
   label: string;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 const tabs: TabConfig[] = [
-  { key: "all", label: "All" },
-  { key: "awaiting_bids", label: "Awaiting Bids" },
-  { key: "review_bids", label: "Review Bids" },
-  { key: "assigned", label: "Assigned" },
-  { key: "in_progress", label: "In Progress" },
-  { key: "awaiting_review", label: "Awaiting Review" },
-  { key: "completed", label: "Completed" },
-  { key: "disputed", label: "Disputed" },
+  { key: "review_bids", label: "Review Bids", icon: ClipboardList },
+  { key: "awaiting_review", label: "Awaiting Review", icon: Clock },
+  { key: "disputed", label: "Disputed", icon: AlertTriangle },
+  { key: "completed", label: "Completed", icon: CheckCheck },
 ];
 
 export default function MyTasks() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { data: tasksData, isLoading } = useMyTasks(user?.id);
-  const [activeTab, setActiveTab] = useState<TabKey>("all");
+  const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
 
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -43,14 +40,8 @@ export default function MyTasks() {
     switch (activeTab) {
       case "all":
         return tasksData.posted || [];
-      case "awaiting_bids":
-        return tasksData.clientOpen || [];
       case "review_bids":
         return tasksData.clientReviewBids || [];
-      case "assigned":
-        return [...(tasksData.clientAwaitingStart || []), ...(tasksData.clientPendingPayment || [])];
-      case "in_progress":
-        return tasksData.clientInProgress || [];
       case "awaiting_review":
         return tasksData.clientApproveCompletion || [];
       case "completed":
@@ -64,20 +55,14 @@ export default function MyTasks() {
 
   const filteredTasks = getFilteredTasks();
 
-  const getTaskCount = (tabKey: TabKey) => {
+  const getTaskCount = (tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
     
     switch (tabKey) {
       case "all":
         return tasksData.posted?.length || 0;
-      case "awaiting_bids":
-        return tasksData.clientOpen?.length || 0;
       case "review_bids":
         return tasksData.clientReviewBids?.length || 0;
-      case "assigned":
-        return (tasksData.clientAwaitingStart?.length || 0) + (tasksData.clientPendingPayment?.length || 0);
-      case "in_progress":
-        return tasksData.clientInProgress?.length || 0;
       case "awaiting_review":
         return tasksData.clientApproveCompletion?.length || 0;
       case "completed":
@@ -109,65 +94,47 @@ export default function MyTasks() {
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search your tasks..." 
-              className="pl-9 bg-background/95 border-border/50"
+            <Input
+              placeholder="Search tasks..."
+              className="pl-9 h-9 bg-background/50 border-border/50 placeholder:text-muted-foreground focus-visible:ring-primary"
             />
           </div>
-          <Button 
-            size="icon" 
-            variant="ghost"
-            onClick={() => navigate('/post-task')}
-            className="flex-shrink-0"
+          <Button
+            size="sm"
+            onClick={() => navigate("/post-task")}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4 mr-1.5" />
+            Post Task
           </Button>
         </div>
+      </div>
 
-        {/* Quick Actions */}
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
+      {/* Quick Filters - Below header like Discover */}
+      <div className="border-b border-border bg-background/50 backdrop-blur-sm sticky top-[86px] z-10">
+        <div className="flex gap-1.5 px-3 py-2.5 overflow-x-auto">
           <Badge
             variant={activeTab === "all" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
+            className="cursor-pointer shrink-0 hover:bg-secondary/80 transition-colors"
             onClick={() => setActiveTab("all")}
           >
             All ({getTaskCount("all")})
           </Badge>
-          <Badge
-            variant={activeTab === "awaiting_bids" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("awaiting_bids")}
-          >
-            Awaiting Bids ({getTaskCount("awaiting_bids")})
-          </Badge>
-          <Badge
-            variant={activeTab === "review_bids" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("review_bids")}
-          >
-            Review ({getTaskCount("review_bids")})
-          </Badge>
-          <Badge
-            variant={activeTab === "in_progress" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("in_progress")}
-          >
-            In Progress ({getTaskCount("in_progress")})
-          </Badge>
-          <Badge
-            variant={activeTab === "awaiting_review" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("awaiting_review")}
-          >
-            Review ({getTaskCount("awaiting_review")})
-          </Badge>
-          <Badge
-            variant={activeTab === "completed" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("completed")}
-          >
-            Completed ({getTaskCount("completed")})
-          </Badge>
+          {tabs.map((tab) => {
+            const count = getTaskCount(tab.key);
+            const Icon = tab.icon;
+            return (
+              <Badge
+                key={tab.key}
+                variant={activeTab === tab.key ? "default" : "secondary"}
+                className="cursor-pointer shrink-0 hover:bg-secondary/80 transition-colors flex items-center gap-1.5"
+                onClick={() => setActiveTab(tab.key)}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {tab.label} {count > 0 && `(${count})`}
+              </Badge>
+            );
+          })}
         </div>
       </div>
 
