@@ -175,11 +175,11 @@ export default function MyTasks() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-sm font-semibold leading-tight flex-1">{task.title}</div>
                   <div className="flex gap-1.5 flex-shrink-0">
-                    <Badge variant="outline" className="text-[11px] px-1.5 py-0.5">
+                    <Badge variant="outline" className="text-[10px] px-1.5 py-0.5">
                       {task.category}
                     </Badge>
                     <Badge
-                      className={`text-[11px] px-1.5 py-0.5 ${
+                      className={`text-[10px] px-1.5 py-0.5 ${
                         task.statusColor === "blue"
                           ? "bg-secondary text-secondary-foreground"
                           : task.statusColor === "green"
