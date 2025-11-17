@@ -144,14 +144,14 @@ export default function Discover() {
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">Location</Label>
                   <Select 
-                    value={filters.location} 
-                    onValueChange={(value) => updateFilter('location', value)}
+                    value={filters.location || "all"} 
+                    onValueChange={(value) => updateFilter('location', value === "all" ? "" : value)}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Any location" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Any location</SelectItem>
+                      <SelectItem value="all">Any location</SelectItem>
                       <SelectItem value="johannesburg">Johannesburg</SelectItem>
                       <SelectItem value="cape town">Cape Town</SelectItem>
                       <SelectItem value="durban">Durban</SelectItem>
