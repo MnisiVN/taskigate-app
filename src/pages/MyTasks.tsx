@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, Search, Plus, MessageSquare, Wallet, Clock, Scale, CheckCircle2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Search, Plus, Clock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
@@ -88,84 +89,6 @@ export default function MyTasks() {
     }
   };
 
-  const getActionButton = (task: any) => {
-    if (task.status === 'open' && task.bid_count > 0) {
-      return (
-        <Button 
-          size="sm" 
-          onClick={() => navigate(`/tasks/${task.id}`)}
-          className="w-full"
-        >
-          View {task.bid_count} Bid{task.bid_count !== 1 ? 's' : ''}
-        </Button>
-      );
-    }
-    
-    if (task.status === 'awaiting_review') {
-      return (
-        <Button 
-          size="sm" 
-          onClick={() => navigate(`/tasks/${task.id}`)}
-          className="w-full"
-        >
-          <CheckCircle2 className="w-4 h-4 mr-1" />
-          Approve Completion
-        </Button>
-      );
-    }
-    
-    if (task.status === 'assigned' || task.status === 'funded' || task.status === 'in_progress') {
-      return (
-        <Button 
-          size="sm" 
-          variant="outline"
-          onClick={() => navigate(`/messages?task=${task.id}`)}
-          className="w-full"
-        >
-          <MessageSquare className="w-4 h-4 mr-1" />
-          Chat with Tasker
-        </Button>
-      );
-    }
-
-    if (task.status === 'completed') {
-      return (
-        <Button 
-          size="sm" 
-          variant="secondary"
-          onClick={() => navigate(`/tasks/${task.id}`)}
-          className="w-full"
-        >
-          View Details
-        </Button>
-      );
-    }
-
-    if (task.status === 'disputed') {
-      return (
-        <Button 
-          size="sm" 
-          variant="destructive"
-          onClick={() => navigate(`/tasks/${task.id}`)}
-          className="w-full"
-        >
-          <Scale className="w-4 h-4 mr-1" />
-          View Dispute
-        </Button>
-      );
-    }
-
-    return (
-      <Button 
-        size="sm" 
-        variant="outline"
-        onClick={() => navigate(`/tasks/${task.id}`)}
-        className="w-full"
-      >
-        View Details
-      </Button>
-    );
-  };
 
   const getTaskerInfo = (task: any) => {
     if (!task.accepted_bid_id || !task.bids) return null;
@@ -181,89 +104,70 @@ export default function MyTasks() {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
-      {/* Header */}
-      <div className="bg-card px-4 py-3 border-b border-border sticky top-0 z-10">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <Avatar className="w-9 h-9 border-2 border-primary">
-              <AvatarImage src={profile?.avatar_url || undefined} />
-              <AvatarFallback>
-                {profile?.first_name?.[0]}{profile?.last_name?.[0]}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h1 className="text-sm font-semibold text-foreground">My Tasks</h1>
-              <p className="text-xs text-muted-foreground">
-                {filteredTasks.length} task{filteredTasks.length !== 1 ? 's' : ''}
-              </p>
-            </div>
+      {/* Header with Search */}
+      <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search your tasks..." 
+              className="pl-9 bg-background/95 border-border/50"
+            />
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
-            </Button>
-            <Button variant="ghost" size="icon">
-              <Search className="w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
-          <Button
-            size="sm"
+          <Button 
+            size="icon" 
+            variant="ghost"
             onClick={() => navigate('/post-task')}
             className="flex-shrink-0"
           >
-            <Plus className="w-4 h-4 mr-1" />
-            Post Task
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => navigate('/messages')}
-            className="flex-shrink-0"
-          >
-            <MessageSquare className="w-4 h-4 mr-1" />
-            Messages
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => navigate('/profile?tab=wallet')}
-            className="flex-shrink-0"
-          >
-            <Wallet className="w-4 h-4 mr-1" />
-            Wallet
+            <Plus className="w-5 h-5" />
           </Button>
         </div>
-      </div>
 
-      {/* Status Tabs */}
-      <div className="sticky top-[120px] z-10 bg-background border-b border-border">
-        <div className="flex gap-2 overflow-x-auto px-4 py-3 scrollbar-hide">
-          {tabs.map((tab) => {
-            const count = getTaskCount(tab.key);
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                  activeTab === tab.key
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
-              >
-                {tab.label}
-                {count > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-background/20 text-[10px]">
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        {/* Quick Actions */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
+          <Badge
+            variant={activeTab === "all" ? "default" : "secondary"}
+            className="cursor-pointer whitespace-nowrap"
+            onClick={() => setActiveTab("all")}
+          >
+            All ({getTaskCount("all")})
+          </Badge>
+          <Badge
+            variant={activeTab === "awaiting_bids" ? "default" : "secondary"}
+            className="cursor-pointer whitespace-nowrap"
+            onClick={() => setActiveTab("awaiting_bids")}
+          >
+            Awaiting Bids ({getTaskCount("awaiting_bids")})
+          </Badge>
+          <Badge
+            variant={activeTab === "review_bids" ? "default" : "secondary"}
+            className="cursor-pointer whitespace-nowrap"
+            onClick={() => setActiveTab("review_bids")}
+          >
+            Review ({getTaskCount("review_bids")})
+          </Badge>
+          <Badge
+            variant={activeTab === "in_progress" ? "default" : "secondary"}
+            className="cursor-pointer whitespace-nowrap"
+            onClick={() => setActiveTab("in_progress")}
+          >
+            In Progress ({getTaskCount("in_progress")})
+          </Badge>
+          <Badge
+            variant={activeTab === "awaiting_review" ? "default" : "secondary"}
+            className="cursor-pointer whitespace-nowrap"
+            onClick={() => setActiveTab("awaiting_review")}
+          >
+            Review ({getTaskCount("awaiting_review")})
+          </Badge>
+          <Badge
+            variant={activeTab === "completed" ? "default" : "secondary"}
+            className="cursor-pointer whitespace-nowrap"
+            onClick={() => setActiveTab("completed")}
+          >
+            Completed ({getTaskCount("completed")})
+          </Badge>
         </div>
       </div>
 
@@ -380,11 +284,6 @@ export default function MyTasks() {
                       </p>
                     </div>
                   )}
-
-                  {/* Action button */}
-                  <div onClick={(e) => e.stopPropagation()}>
-                    {getActionButton(task)}
-                  </div>
                 </div>
               </div>
             );
