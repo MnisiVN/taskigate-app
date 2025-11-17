@@ -35,25 +35,21 @@ export default function Discover() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
 
-  // Group tasks by sections - use raw tasks for "All Open Tasks", filtered for others
-  const { trendingTasks, newTasks, nearbyTasks } = useMemo(() => {
-    const now = new Date();
-    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    
-    const trending = filteredTasks
+  // Group tasks by sections
+  const { trendingTasks, nearbyTasks } = useMemo(() => {
+    const trending = tasks
       .filter(task => (task.bid_count || 0) >= 2)
       .slice(0, 5);
     
-    const recent = filteredTasks
-      .filter(task => new Date(task.created_at) > oneDayAgo)
+    const nearby = tasks
+      .filter(task => task.location && profile?.location && task.location === profile.location)
       .slice(0, 5);
     
     return {
       trendingTasks: trending,
-      newTasks: recent,
-      nearbyTasks: filteredTasks
+      nearbyTasks: nearby
     };
-  }, [filteredTasks]);
+  }, [tasks, profile?.location]);
 
   const handleQuickFilter = (filterType: string) => {
     clearFilters();
@@ -390,29 +386,22 @@ export default function Discover() {
           <>
             {/* When filters are active, only show filtered results */}
             {activeFiltersCount > 0 ? (
-              <div className="space-y-3">
-                <div className="px-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Filtered Tasks ({filteredTasks.length} {filteredTasks.length === 1 ? 'match' : 'matches'})
-                  </h2>
-                </div>
-                <div className="space-y-3 px-4">
-                  {filteredTasks.map((task) => (
-                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                      <TaskCard
-                        title={task.title}
-                        description={task.description}
-                        budget={`R${task.budget}`}
-                        distance={task.location || undefined}
-                        category={task.category || 'General'}
-                        urgency={task.is_urgent ? 'urgent' : 'normal'}
-                        status="Open"
-                        postedAt={new Date(task.created_at)}
-                        image={task.attachments?.[0]}
-                      />
-                    </div>
-                  ))}
-                </div>
+              <div className="space-y-3 px-4">
+                {filteredTasks.map((task) => (
+                  <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                    <TaskCard
+                      title={task.title}
+                      description={task.description}
+                      budget={`R${task.budget}`}
+                      distance={task.location || undefined}
+                      category={task.category || 'General'}
+                      urgency={task.is_urgent ? 'urgent' : 'normal'}
+                      status="Open"
+                      postedAt={new Date(task.created_at)}
+                      image={task.attachments?.[0]}
+                    />
+                  </div>
+                ))}
               </div>
             ) : (
               <>
@@ -443,15 +432,15 @@ export default function Discover() {
                   </div>
                 )}
 
-                {/* New Tasks */}
-                {newTasks.length > 0 && (
+                {/* Tasks Near You */}
+                {nearbyTasks.length > 0 && (
                   <div className="space-y-3">
                     <div className="px-4 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-primary" />
-                      <h2 className="text-sm font-semibold text-foreground">New Tasks</h2>
+                      <MapPin className="w-4 h-4 text-primary" />
+                      <h2 className="text-sm font-semibold text-foreground">Tasks Near You</h2>
                     </div>
                     <div className="space-y-3 px-4">
-                      {newTasks.map((task) => (
+                      {nearbyTasks.map((task) => (
                         <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                           <TaskCard
                             title={task.title}
