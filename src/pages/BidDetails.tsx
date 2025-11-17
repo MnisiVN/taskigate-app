@@ -349,7 +349,7 @@ export default function BidDetails() {
           )}
           
           {bid.status === 'pending' && (
-            <section className="px-4 pt-4 pb-2">
+            <section className="px-4 pt-4 mb-3">
               <div className="px-4 py-3 bg-warning/10 border border-warning/20 rounded-lg">
                 <div className="flex items-center space-x-2">
                   <Clock className="h-4 w-4 text-warning flex-shrink-0" />
@@ -360,7 +360,7 @@ export default function BidDetails() {
           )}
 
           {/* Content Container */}
-          <main className="space-y-2 pt-4">
+          <main className="space-y-3">
             {/* Task Hero */}
             <section className="px-4">
               <div className="bg-background rounded-lg p-4 shadow-card border border-border">
