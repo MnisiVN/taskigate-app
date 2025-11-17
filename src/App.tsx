@@ -37,6 +37,7 @@ const App = () => (
             <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
             <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
             <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+            <Route path="/task/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
             <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
             <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
             <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
