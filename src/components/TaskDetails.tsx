@@ -2,6 +2,8 @@ import { MapPin, Calendar, HandCoins, ArrowLeft, Star, CheckCircle2, Shield, Clo
 import { TaskTitleCard } from "./task-details/TaskTitleCard";
 import { TaskDescriptionCard } from "./task-details/TaskDescriptionCard";
 import { TaskPhotosCard } from "./task-details/TaskPhotosCard";
+import { TaskRequirementsCard } from "./task-details/TaskRequirementsCard";
+import { TaskLocationCard } from "./task-details/TaskLocationCard";
 import { AssignedTaskerCard } from "./task-details/AssignedTaskerCard";
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -64,6 +66,8 @@ interface TaskDetailsProps {
       avatar: string;
     };
     photos?: string[];
+    requirements?: string[];
+    mapUrl?: string;
     completion_evidence?: Array<{
       notes?: string;
       fileUrls?: string[];
@@ -658,6 +662,21 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         photos={task.photos || []}
                         onPhotoClick={(url) => setSelectedImageUrl(url)}
                         onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+
+                    {/* Task Requirements Card */}
+                    {task.requirements && task.requirements.length > 0 && (
+                      <section className="px-4 md:px-0">
+                        <TaskRequirementsCard requirements={task.requirements} />
+                      </section>
+                    )}
+
+                    {/* Task Location Card */}
+                    <section className="px-4 md:px-0">
+                      <TaskLocationCard 
+                        location={task.location}
+                        mapUrl={task.mapUrl}
                       />
                     </section>
 

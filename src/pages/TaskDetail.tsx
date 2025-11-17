@@ -55,6 +55,15 @@ export default function TaskDetailsPage() {
         budgetDisplay = `R${data.budget}`;
       }
 
+      // TODO: Add requirements field to tasks table
+      // For now, we'll parse from description or use placeholder
+      const requirements: string[] = [];
+      
+      // Generate map URL for static map preview (can be replaced with actual map service)
+      const mapUrl = data.location && data.location !== 'Not specified'
+        ? `https://api.mapbox.com/styles/v1/mapbox/light-v11/static/pin-s+3b82f6(${encodeURIComponent(data.location || '')})/auto/600x200@2x?access_token=YOUR_MAPBOX_TOKEN`
+        : undefined;
+
       return {
         id: data.id,
         title: data.title,
@@ -74,6 +83,8 @@ export default function TaskDetailsPage() {
           avatar: data.profiles?.avatar_url || '',
         },
         photos: data.attachments || [],
+        requirements: requirements.length > 0 ? requirements : undefined,
+        mapUrl: mapUrl,
         completion_evidence: data.completion_evidence as any,
         updated_at: data.updated_at,
         completion_requested_at: data.completion_requested_at || undefined,
