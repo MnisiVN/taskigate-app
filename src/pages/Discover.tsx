@@ -16,8 +16,10 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus } from "lucide-react";
+import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
@@ -117,19 +119,58 @@ export default function Discover() {
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Filter Tasks</SheetTitle>
+                <SheetTitle>Filters</SheetTitle>
               </SheetHeader>
               
               <div className="space-y-6 mt-6">
-                {/* Budget Filter */}
+                {/* Category */}
+                <div>
+                  <Label className="mb-3 block text-sm font-semibold">Category</Label>
+                  <CategoryMultiSelect
+                    categories={categories}
+                    selectedCategories={selectedCategories}
+                    onApply={(cats) => {
+                      setSelectedCategories(cats);
+                      if (cats.length > 0) {
+                        updateFilter('categorySlug', cats[0]);
+                      } else {
+                        updateFilter('categorySlug', '');
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Location */}
+                <div>
+                  <Label className="mb-3 block text-sm font-semibold">Location</Label>
+                  <Select 
+                    value={filters.location} 
+                    onValueChange={(value) => updateFilter('location', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Any location" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Any location</SelectItem>
+                      <SelectItem value="johannesburg">Johannesburg</SelectItem>
+                      <SelectItem value="cape town">Cape Town</SelectItem>
+                      <SelectItem value="durban">Durban</SelectItem>
+                      <SelectItem value="pretoria">Pretoria</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Price Range */}
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">
-                    Budget: R{filters.minBudget} - R{filters.maxBudget}
+                    Price Range: {filters.minBudget === 0 && filters.maxBudget === 100000 
+                      ? 'Any price' 
+                      : `R${filters.minBudget} - R${filters.maxBudget}`}
                   </Label>
                   <Slider 
                     min={0} 
-                    max={10000} 
-                    step={100} 
+                    max={100000} 
+                    step={1000} 
                     value={[filters.minBudget, filters.maxBudget]} 
                     onValueChange={([min, max]) => {
                       updateFilter('minBudget', min);
@@ -139,25 +180,90 @@ export default function Discover() {
                   />
                 </div>
 
+                {/* Other Filters */}
+                <div>
+                  <Label className="mb-3 block text-sm font-semibold">Other Filters</Label>
+                  
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between space-x-2">
+                      <div className="flex-1">
+                        <Label htmlFor="available-only" className="font-normal cursor-pointer">
+                          Available tasks only
+                        </Label>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Hide tasks that are already assigned
+                        </p>
+                      </div>
+                      <Switch
+                        id="available-only"
+                        checked={filters.availableTasksOnly}
+                        onCheckedChange={(checked) => updateFilter('availableTasksOnly', checked)}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between space-x-2">
+                      <div className="flex-1">
+                        <Label htmlFor="no-bids" className="font-normal cursor-pointer">
+                          Tasks with no bids only
+                        </Label>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Hide tasks that have bids
+                        </p>
+                      </div>
+                      <Switch
+                        id="no-bids"
+                        checked={filters.tasksWithNoBids}
+                        onCheckedChange={(checked) => updateFilter('tasksWithNoBids', checked)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {/* Sort By */}
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">Sort By</Label>
                   <RadioGroup value={filters.sortBy} onValueChange={(value: any) => updateFilter('sortBy', value)}>
                     <div className="flex items-center space-x-2 py-2">
-                      <RadioGroupItem value="newest" id="newest" />
-                      <Label htmlFor="newest" className="font-normal cursor-pointer">Newest First</Label>
+                      <RadioGroupItem value="recommended" id="recommended" />
+                      <Label htmlFor="recommended" className="font-normal cursor-pointer flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4" />
+                        Recommended
+                      </Label>
                     </div>
                     <div className="flex items-center space-x-2 py-2">
-                      <RadioGroupItem value="budget_high" id="budget_high" />
-                      <Label htmlFor="budget_high" className="font-normal cursor-pointer">Highest Budget</Label>
+                      <RadioGroupItem value="newest" id="newest" />
+                      <Label htmlFor="newest" className="font-normal cursor-pointer flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        Most recently posted
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2 py-2">
+                      <RadioGroupItem value="due_soon" id="due_soon" />
+                      <Label htmlFor="due_soon" className="font-normal cursor-pointer flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        Due soon
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2 py-2">
+                      <RadioGroupItem value="closest" id="closest" />
+                      <Label htmlFor="closest" className="font-normal cursor-pointer flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        Closest to me
+                      </Label>
                     </div>
                     <div className="flex items-center space-x-2 py-2">
                       <RadioGroupItem value="budget_low" id="budget_low" />
-                      <Label htmlFor="budget_low" className="font-normal cursor-pointer">Lowest Budget</Label>
+                      <Label htmlFor="budget_low" className="font-normal cursor-pointer flex items-center gap-2">
+                        <ArrowDown className="h-4 w-4" />
+                        Lowest price
+                      </Label>
                     </div>
                     <div className="flex items-center space-x-2 py-2">
-                      <RadioGroupItem value="most_bids" id="most_bids" />
-                      <Label htmlFor="most_bids" className="font-normal cursor-pointer">Most Popular</Label>
+                      <RadioGroupItem value="budget_high" id="budget_high" />
+                      <Label htmlFor="budget_high" className="font-normal cursor-pointer flex items-center gap-2">
+                        <ArrowUp className="h-4 w-4" />
+                        Highest price
+                      </Label>
                     </div>
                   </RadioGroup>
                 </div>
@@ -175,19 +281,6 @@ export default function Discover() {
               </div>
             </SheetContent>
           </Sheet>
-        </div>
-        
-        {/* Category and Subcategory Multi-Select */}
-        <div className="flex items-center gap-2">
-          <CategoryMultiSelect
-            categories={categories}
-            selectedCategories={selectedCategories}
-            onApply={(cats) => {
-              setSelectedCategories(cats);
-              updateFilter('categorySlug', cats[0] || '');
-            }}
-            className="flex-1"
-          />
         </div>
       </div>
 
