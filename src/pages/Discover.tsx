@@ -5,6 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TaskCard } from "@/components/TaskCard";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { BottomNav } from "@/components/BottomNav";
+import { CategoryMultiSelect } from "@/components/browse/CategoryMultiSelect";
+import { SubcategoryMultiSelect } from "@/components/browse/SubcategoryMultiSelect";
 
 import { CategorySkeleton, TaskListSkeleton } from "@/components/discover/DiscoverSkeleton";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +20,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 export default function Discover() {
   const navigate = useNavigate();
@@ -26,6 +28,10 @@ export default function Discover() {
   const { categories, loading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useOpenTasks();
   const { filters, filteredTasks, updateFilter, clearFilters, activeFiltersCount } = useTaskSearch(tasks);
+
+  // Track selected categories and subcategories for multi-select
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
 
   // Group tasks by sections
   const { trendingTasks, newTasks, allTasks } = useMemo(() => {
@@ -83,7 +89,7 @@ export default function Discover() {
 
   return (
     <div className="min-h-screen pb-20 relative bg-background">
-      {/* Header with Search & Filter */}
+      {/* Header with Search & Filters */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
@@ -115,36 +121,6 @@ export default function Discover() {
               </SheetHeader>
               
               <div className="space-y-6 mt-6">
-                {/* Category Filter */}
-                <div>
-                  <Label className="mb-3 block text-sm font-semibold">Category</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button 
-                      variant={filters.categorySlug === '' ? 'default' : 'outline'} 
-                      size="sm" 
-                      onClick={() => updateFilter('categorySlug', '')}
-                      className="text-xs"
-                    >
-                      All Categories
-                    </Button>
-                    {categories.map((cat) => {
-                      const Icon = getCategoryIcon(cat.icon);
-                      return (
-                        <Button 
-                          key={cat.id} 
-                          variant={filters.categorySlug === cat.slug ? 'default' : 'outline'} 
-                          size="sm" 
-                          onClick={() => updateFilter('categorySlug', cat.slug)}
-                          className="text-xs justify-start gap-2"
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                          {cat.name}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 {/* Budget Filter */}
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">
@@ -200,6 +176,19 @@ export default function Discover() {
             </SheetContent>
           </Sheet>
         </div>
+        
+        {/* Category and Subcategory Multi-Select */}
+        <div className="flex items-center gap-2">
+          <CategoryMultiSelect
+            categories={categories}
+            selectedCategories={selectedCategories}
+            onApply={(cats) => {
+              setSelectedCategories(cats);
+              updateFilter('categorySlug', cats[0] || '');
+            }}
+            className="flex-1"
+          />
+        </div>
       </div>
 
       {/* Quick Filter Badges */}
@@ -241,41 +230,6 @@ export default function Discover() {
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
         </ScrollArea>
-      </div>
-
-      {/* Categories - Horizontal Scroll */}
-      <div className="border-b border-border">
-        {categoriesLoading ? (
-          <CategorySkeleton />
-        ) : (
-          <ScrollArea className="w-full whitespace-nowrap">
-            <div className="flex gap-2 px-4 py-3">
-              {categories.map((cat) => {
-                const Icon = getCategoryIcon(cat.icon);
-                const isSelected = filters.categorySlug === cat.slug;
-                
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => updateFilter('categorySlug', isSelected ? '' : cat.slug)}
-                    className={cn(
-                      "inline-flex flex-row items-center gap-2 px-3 py-2 rounded-full border transition-all",
-                      isSelected 
-                        ? "bg-primary border-primary text-primary-foreground" 
-                        : "bg-background border-border hover:border-primary/50"
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="text-xs font-medium whitespace-nowrap">
-                      {cat.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <ScrollBar orientation="horizontal" className="hidden" />
-          </ScrollArea>
-        )}
       </div>
 
       {/* Tasks Content */}
