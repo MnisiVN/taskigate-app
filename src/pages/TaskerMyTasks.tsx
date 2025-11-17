@@ -7,35 +7,35 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, Clock, Compass } from "lucide-react";
+import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 
-type TabKey = "all" | "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed";
+type TabKey = "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed";
 
 interface TabConfig {
   key: TabKey;
   label: string;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 const tabs: TabConfig[] = [
-  { key: "all", label: "All" },
-  { key: "recommended", label: "Recommended" },
-  { key: "pending_bids", label: "Bids Submitted" },
-  { key: "awaiting_payment", label: "Awaiting Payment" },
-  { key: "ready_to_start", label: "Ready to Start" },
-  { key: "active_work", label: "Active Work" },
-  { key: "awaiting_approval", label: "Awaiting Approval" },
-  { key: "completed", label: "Completed" },
+  { key: "recommended", label: "Recommended", icon: Sparkles },
+  { key: "pending_bids", label: "Bids Submitted", icon: Clock },
+  { key: "awaiting_payment", label: "Awaiting Payment", icon: DollarSign },
+  { key: "ready_to_start", label: "Ready to Start", icon: Play },
+  { key: "active_work", label: "Active Work", icon: Wrench },
+  { key: "awaiting_approval", label: "Awaiting Approval", icon: CheckCircle2 },
+  { key: "completed", label: "Completed", icon: CheckCheck },
 ];
 
 export default function TaskerMyTasks() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: tasksData, isLoading } = useMyTasks(user?.id);
-  const [activeTab, setActiveTab] = useState<TabKey>("all");
+  const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
 
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -64,7 +64,7 @@ export default function TaskerMyTasks() {
 
   const filteredTasks = getFilteredTasks();
 
-  const getTaskCount = (tabKey: TabKey) => {
+  const getTaskCount = (tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
     
     switch (tabKey) {
@@ -109,18 +109,18 @@ export default function TaskerMyTasks() {
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search your tasks..." 
-              className="pl-9 bg-background/95 border-border/50"
+            <Input
+              placeholder="Search tasks..."
+              className="pl-9 h-9 bg-background/50 border-border/50 placeholder:text-muted-foreground focus-visible:ring-primary"
             />
           </div>
-          <Button 
-            size="icon" 
-            variant="ghost"
-            onClick={() => navigate('/discover')}
-            className="flex-shrink-0"
+          <Button
+            size="sm"
+            onClick={() => navigate("/discover")}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9"
           >
-            <Compass className="w-5 h-5" />
+            <Search className="w-4 h-4 mr-1.5" />
+            Discover
           </Button>
         </div>
 
@@ -195,7 +195,7 @@ export default function TaskerMyTasks() {
             </p>
             {activeTab === "all" && (
               <Button onClick={() => navigate('/discover')}>
-                <Compass className="w-4 h-4 mr-2" />
+                <Search className="w-4 h-4 mr-2" />
                 Browse Tasks
               </Button>
             )}
@@ -318,7 +318,7 @@ export default function TaskerMyTasks() {
         onClick={() => navigate('/discover')}
         className="fixed bottom-20 right-4 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-20"
       >
-        <Compass className="w-6 h-6" />
+        <Search className="w-6 h-6" />
       </button>
 
       <BottomNav />
