@@ -388,70 +388,16 @@ export default function Discover() {
           </div>
         ) : (
           <>
-            {/* Trending Tasks */}
-            {trendingTasks.length > 0 && (
-              <div className="space-y-3">
-                <div className="px-4 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-primary" />
-                  <h2 className="text-sm font-semibold text-foreground">Trending Tasks</h2>
-                </div>
-                <div className="space-y-3 px-4">
-                  {trendingTasks.map((task) => (
-                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                      <TaskCard
-                        title={task.title}
-                        description={task.description}
-                        budget={`R${task.budget}`}
-                        distance={task.location || undefined}
-                        category={task.category || 'General'}
-                        urgency={task.is_urgent ? 'urgent' : 'normal'}
-                        status="Open"
-                        postedAt={new Date(task.created_at)}
-                        image={task.attachments?.[0]}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* New Tasks */}
-            {newTasks.length > 0 && (
-              <div className="space-y-3">
-                <div className="px-4 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  <h2 className="text-sm font-semibold text-foreground">New Tasks</h2>
-                </div>
-                <div className="space-y-3 px-4">
-                  {newTasks.map((task) => (
-                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                      <TaskCard
-                        title={task.title}
-                        description={task.description}
-                        budget={`R${task.budget}`}
-                        distance={task.location || undefined}
-                        category={task.category || 'General'}
-                        urgency={task.is_urgent ? 'urgent' : 'normal'}
-                        status="Open"
-                        postedAt={new Date(task.created_at)}
-                        image={task.attachments?.[0]}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Tasks Near You - Filtered */}
-            {nearbyTasks.length > 0 && activeFiltersCount > 0 && (
+            {/* When filters are active, only show filtered results */}
+            {activeFiltersCount > 0 ? (
               <div className="space-y-3">
                 <div className="px-4 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">
-                    Filtered Tasks ({nearbyTasks.length} matches)
+                    Filtered Tasks ({filteredTasks.length} {filteredTasks.length === 1 ? 'match' : 'matches'})
                   </h2>
                 </div>
                 <div className="space-y-3 px-4">
-                  {nearbyTasks.map((task) => (
+                  {filteredTasks.map((task) => (
                     <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                       <TaskCard
                         title={task.title}
@@ -468,33 +414,89 @@ export default function Discover() {
                   ))}
                 </div>
               </div>
-            )}
-
-            {/* All Open Tasks - Unfiltered, always shows all tasks */}
-            <div className="space-y-3">
-              <div className="px-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-foreground">
-                  {activeFiltersCount > 0 ? 'All Open Tasks' : 'Tasks Near You'} ({tasks.length} available)
-                </h2>
-              </div>
-              <div className="space-y-3 px-4">
-                {tasks.map((task) => (
-                  <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                    <TaskCard
-                      title={task.title}
-                      description={task.description}
-                      budget={`R${task.budget}`}
-                      distance={task.location || undefined}
-                      category={task.category || 'General'}
-                      urgency={task.is_urgent ? 'urgent' : 'normal'}
-                      status="Open"
-                      postedAt={new Date(task.created_at)}
-                      image={task.attachments?.[0]}
-                    />
+            ) : (
+              <>
+                {/* Trending Tasks */}
+                {trendingTasks.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="px-4 flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                      <h2 className="text-sm font-semibold text-foreground">Trending Tasks</h2>
+                    </div>
+                    <div className="space-y-3 px-4">
+                      {trendingTasks.map((task) => (
+                        <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                          <TaskCard
+                            title={task.title}
+                            description={task.description}
+                            budget={`R${task.budget}`}
+                            distance={task.location || undefined}
+                            category={task.category || 'General'}
+                            urgency={task.is_urgent ? 'urgent' : 'normal'}
+                            status="Open"
+                            postedAt={new Date(task.created_at)}
+                            image={task.attachments?.[0]}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
+                )}
+
+                {/* New Tasks */}
+                {newTasks.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="px-4 flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-primary" />
+                      <h2 className="text-sm font-semibold text-foreground">New Tasks</h2>
+                    </div>
+                    <div className="space-y-3 px-4">
+                      {newTasks.map((task) => (
+                        <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                          <TaskCard
+                            title={task.title}
+                            description={task.description}
+                            budget={`R${task.budget}`}
+                            distance={task.location || undefined}
+                            category={task.category || 'General'}
+                            urgency={task.is_urgent ? 'urgent' : 'normal'}
+                            status="Open"
+                            postedAt={new Date(task.created_at)}
+                            image={task.attachments?.[0]}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* All Open Tasks */}
+                <div className="space-y-3">
+                  <div className="px-4 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-foreground">
+                      All Open Tasks ({tasks.length} available)
+                    </h2>
+                  </div>
+                  <div className="space-y-3 px-4">
+                    {tasks.map((task) => (
+                      <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                        <TaskCard
+                          title={task.title}
+                          description={task.description}
+                          budget={`R${task.budget}`}
+                          distance={task.location || undefined}
+                          category={task.category || 'General'}
+                          urgency={task.is_urgent ? 'urgent' : 'normal'}
+                          status="Open"
+                          postedAt={new Date(task.created_at)}
+                          image={task.attachments?.[0]}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Post Task CTA for Clients */}
             {profile?.role === 'client' && (
