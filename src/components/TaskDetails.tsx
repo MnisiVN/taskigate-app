@@ -611,7 +611,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4 md:p-6">
                       <div className="flex items-center justify-between mb-2">
@@ -838,7 +838,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <div className="px-4 md:px-6 py-3 md:py-4 bg-primary/10 border border-primary/20 rounded-lg">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
@@ -1136,7 +1136,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               <div className="min-h-screen bg-background pb-32">
                 <main>
                   {/* Status Banner */}
-                  <section className="px-4 md:px-0 py-4 md:py-0">
+                  <section className="px-4 md:px-0 py-2 md:py-0">
                     <div className="px-4 py-3 bg-warning/10 border border-warning/20 rounded-lg">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
@@ -1357,7 +1357,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
               <main className="pb-32 md:pb-0 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <div className="px-4 py-3 bg-warning/10 border border-warning/20 rounded-lg">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
@@ -1608,7 +1608,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner Card */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-success/5 border-success/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between">
@@ -1772,7 +1772,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner Card */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between">
@@ -1924,7 +1924,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
               <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-2">
@@ -2470,7 +2470,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
               <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner Card */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-warning/5 border-warning/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between">
@@ -2818,7 +2818,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 pt-[73px]">
               <main className="space-y-2">
                 {/* Status Banner Card */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-success/5 border-success/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between">
@@ -3321,7 +3321,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner Card */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-warning/5 border-warning/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between">
@@ -3604,7 +3604,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner Card */}
-                <section className="px-4 md:px-0 py-4 md:py-0">
+                <section className="px-4 md:px-0 py-2 md:py-0">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between">
