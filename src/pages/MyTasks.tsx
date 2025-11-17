@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
@@ -7,8 +7,9 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
@@ -32,8 +33,9 @@ const tabs: TabConfig[] = [
 export default function MyTasks() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const { data: tasksData, isLoading } = useMyTasks(user?.id);
+  const { data: tasksData, isLoading, error } = useMyTasks(user?.id);
   const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -54,7 +56,24 @@ export default function MyTasks() {
     }
   };
 
-  const filteredTasks = getFilteredTasks();
+  const filteredTasks = useMemo(() => {
+    const tasks = getFilteredTasks();
+    
+    if (!searchQuery.trim()) return tasks;
+    
+    const query = searchQuery.toLowerCase();
+    return tasks.filter((task: any) => {
+      const title = task.title?.toLowerCase() || '';
+      const description = task.description?.toLowerCase() || '';
+      const categoryName = task.service_subcategories?.name?.toLowerCase() || task.category?.toLowerCase() || '';
+      const budget = task.budget?.toString() || '';
+      
+      return title.includes(query) || 
+             description.includes(query) || 
+             categoryName.includes(query) ||
+             budget.includes(query);
+    });
+  }, [getFilteredTasks, searchQuery]);
 
   const getTaskCount = (tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
@@ -77,9 +96,9 @@ export default function MyTasks() {
 
 
   const getTaskerInfo = (task: any) => {
-    if (!task.accepted_bid_id || !task.bids) return null;
+    if (!task.accepted_bid_id || !task.bids || !Array.isArray(task.bids)) return null;
     
-    const acceptedBid = task.bids.find((bid: any) => bid.id === task.accepted_bid_id);
+    const acceptedBid = task.bids.find((bid: any) => bid?.id === task.accepted_bid_id);
     if (!acceptedBid) return null;
 
     return {
@@ -87,6 +106,25 @@ export default function MyTasks() {
       avatar: null
     };
   };
+
+  if (error) {
+    return (
+      <div className="min-h-screen pb-20 bg-background">
+        <div className="bg-primary-solid px-3 py-3 border-b border-border">
+          <h1 className="text-lg font-semibold">My Tasks</h1>
+        </div>
+        <div className="p-4">
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Failed to load tasks. Please try refreshing the page.
+            </AlertDescription>
+          </Alert>
+        </div>
+        <BottomNav />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -97,6 +135,8 @@ export default function MyTasks() {
             <Input
               type="search"
               placeholder="Search tasks..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 pr-10 bg-card border-border rounded-2xl"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
@@ -157,14 +197,18 @@ export default function MyTasks() {
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
-            <h3 className="text-lg font-semibold mb-1">No tasks found</h3>
+            <h3 className="text-lg font-semibold mb-1">
+              {searchQuery ? "No matching tasks" : "No tasks found"}
+            </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              {activeTab === "all" 
-                ? "You haven't posted any tasks yet"
-                : `No tasks in "${tabs.find(t => t.key === activeTab)?.label}" status`
+              {searchQuery 
+                ? "Try adjusting your search terms"
+                : activeTab === "all" 
+                  ? "You haven't posted any tasks yet"
+                  : `No tasks in "${tabs.find(t => t.key === activeTab)?.label}" status`
               }
             </p>
-            {activeTab === "all" && (
+            {!searchQuery && activeTab === "all" && (
               <Button onClick={() => navigate('/post-task')}>
                 <Plus className="w-4 h-4 mr-2" />
                 Post Your First Task
@@ -173,8 +217,10 @@ export default function MyTasks() {
           </div>
         ) : (
           filteredTasks.map((task: any) => {
+            if (!task) return null;
             const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
             const taskerInfo = getTaskerInfo(task);
+            const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
 
             return (
               <div
@@ -213,11 +259,11 @@ export default function MyTasks() {
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                      {task.created_at && formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
                     </div>
-                    {task.bid_count > 0 && (
+                    {bidCount > 0 && (
                       <span className="font-medium text-primary">
-                        {task.bid_count} bid{task.bid_count !== 1 ? 's' : ''}
+                        {bidCount} bid{bidCount !== 1 ? 's' : ''}
                       </span>
                     )}
                   </div>
