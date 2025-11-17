@@ -392,7 +392,7 @@ export default function BidDetails() {
           </section>
 
           {/* Content Container */}
-          <main>
+          <main className="space-y-2">
             
             {/* Tasker Profile & Proposal */}
             <section className="px-4">
