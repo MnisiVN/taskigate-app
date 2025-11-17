@@ -29,7 +29,7 @@ export const AcceptedBidBanner = ({
   const hourlyRate = estimatedHours > 0 ? taskerEarnings / estimatedHours : 0;
 
   return (
-    <section className="px-4 py-2">
+    <section className="px-4 pt-2">
       <Card className={cn(
         "p-4 border relative overflow-hidden animate-slide-in-bounce",
         isTasker 
