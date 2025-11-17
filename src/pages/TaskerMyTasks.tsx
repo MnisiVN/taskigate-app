@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck } from "lucide-react";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
@@ -107,68 +108,55 @@ export default function TaskerMyTasks() {
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <div className="flex-1 relative">
             <Input
+              type="search"
               placeholder="Search tasks..."
-              className="pl-9 h-9 bg-background/50 border-border/50 placeholder:text-muted-foreground focus-visible:ring-primary"
+              className="pl-10 pr-10 bg-card border-border rounded-2xl"
             />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
           </div>
-          <Button
-            size="sm"
+          
+          <Button 
+            variant="outline" 
+            size="icon" 
             onClick={() => navigate("/discover")}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9"
+            className="rounded-lg"
           >
-            <Search className="w-4 h-4 mr-1.5" />
-            Discover
+            <Search className="w-[18px] h-[18px]" />
           </Button>
         </div>
+      </div>
 
-        {/* Quick Actions */}
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
-          <Badge
-            variant={activeTab === "all" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("all")}
-          >
-            All ({getTaskCount("all")})
-          </Badge>
-          <Badge
-            variant={activeTab === "recommended" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("recommended")}
-          >
-            Recommended ({getTaskCount("recommended")})
-          </Badge>
-          <Badge
-            variant={activeTab === "pending_bids" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("pending_bids")}
-          >
-            Bids ({getTaskCount("pending_bids")})
-          </Badge>
-          <Badge
-            variant={activeTab === "active_work" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("active_work")}
-          >
-            Active ({getTaskCount("active_work")})
-          </Badge>
-          <Badge
-            variant={activeTab === "awaiting_approval" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("awaiting_approval")}
-          >
-            Review ({getTaskCount("awaiting_approval")})
-          </Badge>
-          <Badge
-            variant={activeTab === "completed" ? "default" : "secondary"}
-            className="cursor-pointer whitespace-nowrap"
-            onClick={() => setActiveTab("completed")}
-          >
-            Completed ({getTaskCount("completed")})
-          </Badge>
-        </div>
+      {/* Quick Filter Badges */}
+      <div className="px-4 py-3 border-b border-border">
+        <ScrollArea className="w-full whitespace-nowrap">
+          <div className="flex gap-2">
+            <Badge
+              variant={activeTab === "all" ? "default" : "outline"}
+              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
+              onClick={() => setActiveTab("all")}
+            >
+              All ({getTaskCount("all")})
+            </Badge>
+            {tabs.map((tab) => {
+              const count = getTaskCount(tab.key);
+              const Icon = tab.icon;
+              return (
+                <Badge
+                  key={tab.key}
+                  variant={activeTab === tab.key ? "default" : "outline"}
+                  className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
+                  onClick={() => setActiveTab(tab.key)}
+                >
+                  <Icon className="w-3.5 h-3.5 mr-1.5" />
+                  {tab.label} {count > 0 && `(${count})`}
+                </Badge>
+              );
+            })}
+          </div>
+          <ScrollBar orientation="horizontal" className="hidden" />
+        </ScrollArea>
       </div>
 
       {/* Task List */}
