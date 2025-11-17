@@ -15,7 +15,8 @@ const Index = () => {
     }
   }, [user, loading, navigate]);
 
-  if (loading) {
+  // Show loading while authenticating or loading profile
+  if (loading || (user && !profile)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -23,6 +24,7 @@ const Index = () => {
     );
   }
 
+  // Redirect to auth if no user
   if (!user) {
     return null;
   }

@@ -71,7 +71,7 @@ export const Header = () => {
         variant: "destructive",
       });
     } else {
-      navigate("/login");
+      navigate("/auth");
     }
   };
 
