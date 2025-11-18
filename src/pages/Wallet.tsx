@@ -1,136 +1,118 @@
-import { BottomNav } from "@/components/BottomNav";
-import { WalletOverview } from "@/components/profile/WalletOverview";
-import { AddFundsTab } from "@/components/profile/AddFundsTab";
-import { WithdrawTab } from "@/components/profile/WithdrawTab";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Wallet as WalletIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AddFundsTab } from "@/components/myoffice/AddFundsTab";
+import { WithdrawTab } from "@/components/myoffice/WithdrawTab";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { TokenData } from "@/lib/tradeSafeClient";
+import { tradeSafeClient } from "@/lib/tradeSafeClient";
 
-const Wallet = () => {
+export default function WalletPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(true);
-  const [tokenData, setTokenData] = useState<TokenData | null>(null);
+  const [balance, setBalance] = useState<number>(0);
   const [tokenId, setTokenId] = useState<string>("");
-  const [userRole, setUserRole] = useState<'client' | 'tasker'>('client');
+  const [tokenData, setTokenData] = useState<any>(null);
 
   useEffect(() => {
-    const loadWalletData = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) {
-          navigate("/auth");
-          return;
-        }
+    fetchWalletData();
+  }, []);
 
-        // Get user role
-        const { data: roleData } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", session.user.id);
-        
-        if (roleData && roleData.length > 0) {
-          const roles = roleData.map(r => r.role);
-          setUserRole(roles.includes('tasker') ? 'tasker' : 'client');
-        }
+  const fetchWalletData = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-        // Get token data from profile
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("tradesafe_token_id")
-          .eq("user_id", session.user.id)
-          .single();
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tradesafe_token_id')
+        .eq('user_id', user.id)
+        .single();
 
-        if (profile?.tradesafe_token_id) {
-          setTokenId(profile.tradesafe_token_id);
-          // Mock token data for now
-          setTokenData({
-            id: profile.tradesafe_token_id,
-            balance: 0,
-            name: session.user.email || "",
-            reference: profile.tradesafe_token_id
-          });
-        }
-      } catch (error) {
-        console.error('Failed to load wallet data:', error);
-        toast({
-          variant: "destructive",
-          title: "Failed to load wallet",
-          description: "Please try again later"
-        });
-      } finally {
-        setLoading(false);
+      if (profile?.tradesafe_token_id) {
+        setTokenId(profile.tradesafe_token_id);
+        const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
+        setTokenData(tokenInfo);
+        setBalance(tokenInfo?.balance || 0);
       }
-    };
 
-    loadWalletData();
-  }, [navigate, toast]);
+      const { data: wallet } = await supabase
+        .from('wallets')
+        .select('balance')
+        .eq('user_id', user.id)
+        .single();
 
-  const handleRefresh = async () => {
-    setLoading(true);
-    // Reload wallet data
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setLoading(false);
+      if (wallet) {
+        setBalance(Number(wallet.balance));
+      }
+    } catch (error) {
+      console.error('Error fetching wallet:', error);
+    }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background pb-20 md:pb-0 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        <div className="mb-6">
+    <div className="min-h-screen bg-background">
+      <div className="hidden md:block">
+        <Header />
+      </div>
+      <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-10">
+        <div className="flex items-center gap-3 p-4">
           <Button
             variant="ghost"
-            size="sm"
-            onClick={() => navigate("/profile")}
-            className="mb-4"
+            size="icon"
+            onClick={() => navigate('/profile')}
+            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
           >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Profile
+            <ArrowLeft className="h-5 w-5" />
           </Button>
+          <h1 className="text-lg font-semibold text-primary-foreground">My Wallet</h1>
         </div>
-
-        <WalletOverview 
-          tokenData={tokenData}
-          loading={loading}
-          role={userRole}
-          onSettings={() => navigate("/settings")}
-          onRefresh={handleRefresh}
-        />
-
-        {tokenId && (
-          <Tabs defaultValue="add-funds" className="mt-6">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="add-funds">Add Funds</TabsTrigger>
-              <TabsTrigger value="withdraw">Withdraw</TabsTrigger>
-            </TabsList>
-            <TabsContent value="add-funds">
-              <AddFundsTab tokenId={tokenId} />
-            </TabsContent>
-            <TabsContent value="withdraw">
-              <WithdrawTab 
-                tokenId={tokenId} 
-                tokenData={tokenData || { id: tokenId, balance: 0 }}
-                onWithdrawSuccess={handleRefresh}
-              />
-            </TabsContent>
-          </Tabs>
-        )}
       </div>
-      <BottomNav />
+      <main className="container mx-auto px-4 py-6 pb-24 md:pb-6">
+
+        <Card className="p-6 mb-6 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <WalletIcon className="h-5 w-5 text-primary" />
+            </div>
+            <span className="text-sm text-muted-foreground font-medium">Available Balance</span>
+          </div>
+          <p className="text-4xl font-bold">R {balance.toFixed(2)}</p>
+        </Card>
+
+        <Tabs defaultValue="add" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="add">Add Funds</TabsTrigger>
+            <TabsTrigger value="withdraw">Withdraw</TabsTrigger>
+          </TabsList>
+          <TabsContent value="add">
+            <Card className="p-6">
+              {tokenId ? (
+                <AddFundsTab tokenId={tokenId} />
+              ) : (
+                <p className="text-center text-muted-foreground">Loading wallet...</p>
+              )}
+            </Card>
+          </TabsContent>
+          <TabsContent value="withdraw">
+            <Card className="p-6">
+              {tokenId && tokenData ? (
+                <WithdrawTab 
+                  tokenId={tokenId} 
+                  tokenData={tokenData}
+                  onWithdrawSuccess={fetchWalletData}
+                />
+              ) : (
+                <p className="text-center text-muted-foreground">Loading wallet...</p>
+              )}
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </main>
     </div>
   );
-};
-
-export default Wallet;
+}
