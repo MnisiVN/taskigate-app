@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
 import { Wallet, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,9 +82,10 @@ export const AddFundsTab = ({ tokenId }: AddFundsTabProps) => {
   };
 
   return (
-    <form onSubmit={handleAddFunds} className="space-y-6">
-      {/* Info Card */}
-      <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
+    <Card className="p-6">
+      <form onSubmit={handleAddFunds} className="space-y-6">
+        {/* Info Card */}
+        <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
         <div className="flex items-start gap-3">
           <div className="p-2 bg-primary/10 rounded-lg shrink-0">
             <Wallet className="h-5 w-5 text-primary" />
@@ -139,24 +141,25 @@ export const AddFundsTab = ({ tokenId }: AddFundsTabProps) => {
         ))}
       </div>
 
-      {/* Submit Button */}
-      <Button
-        type="submit"
-        className="w-full h-14 text-base font-semibold gap-2"
-        disabled={isLoading || !amount}
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" />
-            Processing...
-          </>
-        ) : (
-          <>
-            <Wallet className="h-5 w-5" />
-            Continue to Checkout
-          </>
-        )}
-      </Button>
-    </form>
+        {/* Submit Button */}
+        <Button
+          type="submit"
+          className="w-full h-14 text-base font-semibold gap-2"
+          disabled={isLoading || !amount}
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Processing...
+            </>
+          ) : (
+            <>
+              <Wallet className="h-5 w-5" />
+              Continue to Checkout
+            </>
+          )}
+        </Button>
+      </form>
+    </Card>
   );
 };
