@@ -182,12 +182,12 @@ const Profile = () => {
     { icon: User, label: "My Profile", path: "/profile-page", description: "View and edit your profile" },
     { icon: Wallet, label: "Wallet & Payments", path: "/wallet", description: "Manage your funds" },
     { icon: DollarSign, label: "Transactions", path: "/transactions", description: "View payment history" },
-    { icon: Star, label: "Reviews", path: "/reviews", description: "Your ratings and feedback" },
     { icon: TrendingUp, label: "Analytics", path: "/analytics", description: "Performance insights" },
   ];
 
   const activityItems = [
     { icon: Calendar, label: "Calendar", path: "/calendar", description: "Schedule and deadlines" },
+    { icon: Star, label: "Reviews", path: "/reviews", description: "Your ratings and feedback" },
     { icon: Heart, label: "Favorites", path: "/favorites", description: "Saved taskers and tasks" },
     { icon: Shield, label: "Disputes", path: "/disputes", description: "Manage disputes" },
   ];
