@@ -181,9 +181,9 @@ const Profile = () => {
   const mainMenuItems = [
     { icon: User, label: "My Profile", path: "/profile-page", description: "View and edit your profile" },
     { icon: Wallet, label: "Wallet & Payments", path: "/wallet", description: "Manage your funds" },
+    { icon: DollarSign, label: "Transactions", path: "/transactions", description: "View payment history" },
     { icon: Star, label: "Reviews", path: "/reviews", description: "Your ratings and feedback" },
     { icon: TrendingUp, label: "Analytics", path: "/analytics", description: "Performance insights" },
-    { icon: DollarSign, label: "Transactions", path: "/transactions", description: "View payment history" },
   ];
 
   const activityItems = [
