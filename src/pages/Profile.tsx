@@ -7,32 +7,136 @@ import { Card } from "@/components/ui/card";
 import {
   ShieldCheck, Pencil, Settings, Wallet, LineChart,
   MessageSquare, HelpCircle, LogOut, Star, MapPin,
-  Phone, Mail
+  Phone, Mail, Loader2
 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { useWallet } from "@/hooks/useWallet";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Profile {
+  user_id: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+  location: string | null;
+  phone: string | null;
+  rating: number | null;
+  total_reviews: number | null;
+  kyc_status: string | null;
+  role: string;
+}
+
+interface Wallet {
+  balance: number;
+  currency: string;
+}
 
 export default function Profile() {
-  const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { wallet } = useWallet();
+  const [loading, setLoading] = useState(true);
+  const [userName, setUserName] = useState<string>("");
+  const [userEmail, setUserEmail] = useState<string>("");
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
+  const [userInitials, setUserInitials] = useState<string>("");
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        navigate("/auth");
+        return;
+      }
+
+      setUserEmail(session.user.email || "");
+
+      // Fetch all roles from user_roles table
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id);
+      
+      // If user has multiple roles, prioritize tasker > admin > client
+      if (roleData && roleData.length > 0) {
+        const roles = roleData.map(r => r.role);
+        if (roles.includes('tasker')) {
+          setUserRole('tasker');
+        } else if (roles.includes('admin')) {
+          setUserRole('admin');
+        } else {
+          setUserRole(roles[0]);
+        }
+      } else {
+        setUserRole('client');
+      }
+
+      // Fetch profile data
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (profileData) {
+        setProfile(profileData as Profile);
+        
+        const fullName = profileData.first_name && profileData.last_name
+          ? `${profileData.first_name} ${profileData.last_name}`
+          : session.user.email?.split('@')[0] || 'User';
+        
+        setUserName(fullName);
+        
+        const initials = profileData.first_name && profileData.last_name
+          ? `${profileData.first_name[0]}${profileData.last_name[0]}`.toUpperCase()
+          : session.user.email?.[0].toUpperCase() || 'U';
+        
+        setUserInitials(initials);
+        setAvatarUrl(profileData.avatar_url || "");
+      }
+
+      // Fetch wallet data
+      const { data: walletData } = await supabase
+        .from("wallets")
+        .select("balance, currency")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (walletData) {
+        setWallet(walletData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load profile data",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogout = async () => {
-    await signOut();
+    await supabase.auth.signOut();
     navigate("/auth");
   };
 
-  const userName = profile?.first_name && profile?.last_name
-    ? `${profile.first_name} ${profile.last_name}`
-    : user?.email?.split('@')[0] || 'User';
+  const isTasker = userRole === 'tasker';
 
-  const userInitials = profile?.first_name && profile?.last_name
-    ? `${profile.first_name[0]}${profile.last_name[0]}`.toUpperCase()
-    : user?.email?.[0].toUpperCase() || 'U';
-
-  const isTasker = profile?.role === 'tasker';
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -59,7 +163,7 @@ export default function Profile() {
             <div className="flex items-start gap-4">
               <div className="relative">
                 <Avatar className="h-20 w-20 border-4 border-primary/20">
-                  <AvatarImage src={profile?.avatar_url || ''} />
+                  <AvatarImage src={avatarUrl} />
                   <AvatarFallback className="bg-primary text-primary-foreground text-xl">
                     {userInitials}
                   </AvatarFallback>
@@ -108,10 +212,10 @@ export default function Profile() {
                   <span>{profile.phone}</span>
                 </div>
               )}
-              {user?.email && (
+              {userEmail && (
                 <div className="flex items-center gap-3 text-sm">
                   <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span>{user.email}</span>
+                  <span>{userEmail}</span>
                 </div>
               )}
             </div>
