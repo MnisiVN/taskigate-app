@@ -65,7 +65,6 @@ const Auth = () => {
     try {
       const { error } = await signIn(data.email, data.password);
       if (error) throw new Error(error);
-      toast.success('Welcome back!');
       navigate('/');
     } catch (error: any) {
       toast.error(error.message || 'An error occurred');
