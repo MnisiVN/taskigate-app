@@ -27,21 +27,33 @@ export const useWallet = () => {
           .from('wallets')
           .select('*')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (error) throw error;
         
-        setWallet(data);
+        // If wallet doesn't exist, create one
+        if (!data) {
+          const { data: newWallet, error: createError } = await supabase
+            .from('wallets')
+            .insert({
+              user_id: user.id,
+              balance: 0,
+              currency: 'ZAR'
+            })
+            .select()
+            .single();
+
+          if (createError) throw createError;
+          setWallet(newWallet);
+        } else {
+          setWallet(data);
+        }
+        
         setError(null);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to fetch wallet';
         setError(message);
         console.error('Error fetching wallet:', err);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: message,
-        });
       } finally {
         setLoading(false);
       }
