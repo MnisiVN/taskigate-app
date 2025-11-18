@@ -51,17 +51,17 @@ const Transactions = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-10">
-        <div className="flex items-center gap-3 p-4">
+      <div className="bg-background border-b border-border sticky top-0 z-10">
+        <div className="flex items-center gap-2 p-4">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate('/profile')}
-            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+            className="shrink-0 h-9 w-9"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-lg font-semibold text-primary-foreground">Transactions</h1>
+          <span className="text-base font-normal text-foreground">Back to Profile</span>
         </div>
       </div>
       
