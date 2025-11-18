@@ -15,7 +15,7 @@ import { AddFundsTab } from "./AddFundsTab";
 import { WithdrawTab } from "./WithdrawTab";
 import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
 import { EarningsAnalytics } from "./EarningsAnalytics";
-import { TierProgress } from "./TierProgress";
+
 import { RoleMetrics } from "./RoleMetrics";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -231,16 +231,6 @@ export const WalletOverview = ({
                 </div>
               </div>
             </Card>
-            
-            {role === 'tasker' && analytics.taskerMetrics && (
-              <TierProgress
-                currentTier={currentTier}
-                totalEarnings={analytics.taskerMetrics.totalEarnings}
-                completedTasks={analytics.taskerMetrics.completedTasks}
-                completionRate={analytics.taskerMetrics.completionRate}
-                responseRate={analytics.taskerMetrics.responseRate}
-              />
-            )}
           </div>
         )}
 
