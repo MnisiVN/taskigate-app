@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import TaskerHome from "./pages/TaskerHome";
 import Discover from "./pages/Discover";
 import MyTasks from "./pages/MyTasks";
+import MyTasksRouter from "./pages/MyTasksRouter";
 import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import Install from "./pages/Install";
@@ -41,7 +42,7 @@ const App = () => (
             <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
             <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
             <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
-            <Route path="/my-tasks" element={<ProtectedRoute><MyTasks /></ProtectedRoute>} />
+            <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
             <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/install" element={<Install />} />
