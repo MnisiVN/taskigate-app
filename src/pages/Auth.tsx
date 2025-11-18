@@ -66,7 +66,7 @@ const Auth = () => {
       const { error } = await signIn(data.email, data.password);
       if (error) throw new Error(error);
       toast.success('Welcome back!');
-      navigate('/client-home');
+      navigate('/');
     } catch (error: any) {
       toast.error(error.message || 'An error occurred');
     } finally {
@@ -96,7 +96,7 @@ const Auth = () => {
       });
       if (error) throw new Error(error);
       toast.success('Account created successfully!');
-      navigate(data.goal === 'client' ? '/client-home' : '/tasker-home');
+      navigate('/');
     } catch (error: any) {
       toast.error(error.message || 'An error occurred');
     } finally {
