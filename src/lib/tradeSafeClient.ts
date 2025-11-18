@@ -37,6 +37,10 @@ export interface StatementEntry {
 }
 
 export const tradeSafeClient = {
+  getToken: async (tokenId: string) => {
+    // Implementation - fetch token data
+    return null;
+  },
   updateSettings: async (tokenId: string, settings: any) => {
     // Implementation
   },

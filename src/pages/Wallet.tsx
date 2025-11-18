@@ -1,134 +1,139 @@
+import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useWallet } from "@/hooks/useWallet";
-import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
-import { useAuth } from "@/contexts/AuthContext";
-import { Wallet as WalletIcon, ArrowUpRight, ArrowDownLeft, Plus } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AddFundsTab } from "@/components/profile/AddFundsTab";
+import { WithdrawTab } from "@/components/profile/WithdrawTab";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { tradeSafeClient } from "@/lib/tradeSafeClient";
+import { Wallet as WalletIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Wallet = () => {
-  const { user, profile } = useAuth();
-  const { wallet, loading: walletLoading } = useWallet();
-  const role = profile?.role === 'tasker' ? 'tasker' : 'client';
-  const { data: analytics, isLoading: analyticsLoading } = useWalletAnalytics(user?.id, role);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [balance, setBalance] = useState<number>(0);
+  const [tokenId, setTokenId] = useState<string>("");
+  const [tokenData, setTokenData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  const isLoading = walletLoading || analyticsLoading;
+  useEffect(() => {
+    fetchWalletData();
+  }, []);
+
+  const fetchWalletData = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigate("/auth");
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tradesafe_token_id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (profile?.tradesafe_token_id) {
+        setTokenId(profile.tradesafe_token_id);
+        const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
+        setTokenData(tokenInfo);
+        if (tokenInfo?.balance) {
+          setBalance(tokenInfo.balance);
+        }
+      }
+
+      const { data: wallet } = await supabase
+        .from('wallets')
+        .select('balance')
+        .eq('user_id', user.id)
+        .single();
+
+      if (wallet) {
+        setBalance(Number(wallet.balance));
+      }
+    } catch (error) {
+      console.error('Error fetching wallet:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load wallet data",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background pb-20">
       <Header />
       
-      <main className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Wallet & Payments</h1>
-          <p className="text-muted-foreground">Manage your funds and payment methods</p>
-        </div>
-
+      <main className="max-w-2xl mx-auto px-4 py-6">
         {/* Balance Card */}
-        <Card className="p-6 mb-6 bg-gradient-to-br from-primary/10 to-primary/5">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
-              <WalletIcon className="h-6 w-6 text-primary" />
+        <Card className="p-6 mb-6 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <WalletIcon className="h-5 w-5 text-primary" />
             </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Available Balance</p>
-              {isLoading ? (
-                <Skeleton className="h-8 w-32 mt-1" />
-              ) : (
-                <p className="text-3xl font-bold text-foreground">
-                  R {wallet?.balance?.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
-                </p>
-              )}
-            </div>
+            <span className="text-sm text-muted-foreground font-medium">Available Balance</span>
           </div>
+          <p className="text-4xl font-bold text-foreground">
+            R {loading ? "..." : balance.toFixed(2)}
+          </p>
+        </Card>
+
+        {/* Tabs for Add Funds and Withdraw */}
+        <Tabs defaultValue="add" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="add">Add Funds</TabsTrigger>
+            <TabsTrigger value="withdraw">Withdraw</TabsTrigger>
+          </TabsList>
           
-          <div className="flex gap-3">
-            <Button className="flex-1 gap-2">
-              <Plus className="h-4 w-4" />
-              Add Funds
-            </Button>
-            <Button variant="outline" className="flex-1 gap-2">
-              <ArrowUpRight className="h-4 w-4" />
-              Withdraw
-            </Button>
-          </div>
-        </Card>
-
-        {/* Quick Stats */}
-        {profile?.role === 'tasker' ? (
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <Card className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <ArrowDownLeft className="h-4 w-4 text-green-500" />
-                <p className="text-sm text-muted-foreground">This Month</p>
-              </div>
-              {isLoading ? (
-                <Skeleton className="h-7 w-24" />
+          <TabsContent value="add">
+            <Card className="p-6">
+              {loading ? (
+                <p className="text-center text-muted-foreground">Loading wallet...</p>
+              ) : tokenId ? (
+                <AddFundsTab tokenId={tokenId} />
               ) : (
-                <p className="text-2xl font-bold text-foreground">
-                  R {analytics?.earnings?.month?.toLocaleString('en-ZA', { minimumFractionDigits: 2 }) || '0.00'}
-                </p>
+                <div className="text-center space-y-3">
+                  <p className="text-muted-foreground">
+                    Your wallet needs to be set up before you can add funds.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Please complete your profile setup in Settings.
+                  </p>
+                </div>
               )}
             </Card>
-            
-            <Card className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <ArrowDownLeft className="h-4 w-4 text-green-500" />
-                <p className="text-sm text-muted-foreground">Last 7 Days</p>
-              </div>
-              {isLoading ? (
-                <Skeleton className="h-7 w-24" />
+          </TabsContent>
+          
+          <TabsContent value="withdraw">
+            <Card className="p-6">
+              {loading ? (
+                <p className="text-center text-muted-foreground">Loading wallet...</p>
+              ) : tokenId && tokenData ? (
+                <WithdrawTab 
+                  tokenId={tokenId} 
+                  tokenData={tokenData}
+                  onWithdrawSuccess={fetchWalletData}
+                />
               ) : (
-                <p className="text-2xl font-bold text-foreground">
-                  R {analytics?.earnings?.week?.toLocaleString('en-ZA', { minimumFractionDigits: 2 }) || '0.00'}
-                </p>
+                <div className="text-center space-y-3">
+                  <p className="text-muted-foreground">
+                    Your wallet needs to be set up before you can withdraw funds.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Please complete your profile setup in Settings.
+                  </p>
+                </div>
               )}
             </Card>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <Card className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <ArrowUpRight className="h-4 w-4 text-red-500" />
-                <p className="text-sm text-muted-foreground">This Month</p>
-              </div>
-              {isLoading ? (
-                <Skeleton className="h-7 w-24" />
-              ) : (
-                <p className="text-2xl font-bold text-foreground">
-                  R {analytics?.earnings?.month?.toLocaleString('en-ZA', { minimumFractionDigits: 2 }) || '0.00'}
-                </p>
-              )}
-            </Card>
-            
-            <Card className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <ArrowUpRight className="h-4 w-4 text-red-500" />
-                <p className="text-sm text-muted-foreground">Last 7 Days</p>
-              </div>
-              {isLoading ? (
-                <Skeleton className="h-7 w-24" />
-              ) : (
-                <p className="text-2xl font-bold text-foreground">
-                  R {analytics?.earnings?.week?.toLocaleString('en-ZA', { minimumFractionDigits: 2 }) || '0.00'}
-                </p>
-              )}
-            </Card>
-          </div>
-        )}
-
-        {/* Payment Methods */}
-        <Card className="p-6">
-          <h2 className="text-lg font-semibold mb-4">Payment Methods</h2>
-          <div className="text-center py-8 text-muted-foreground">
-            <p>No payment methods added yet</p>
-            <Button variant="outline" className="mt-4">
-              Add Payment Method
-            </Button>
-          </div>
-        </Card>
+          </TabsContent>
+        </Tabs>
       </main>
 
       <BottomNav />
