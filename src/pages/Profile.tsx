@@ -106,10 +106,21 @@ export default function Profile() {
         .from("wallets")
         .select("balance, currency")
         .eq("user_id", session.user.id)
-        .single();
+        .maybeSingle();
 
       if (walletData) {
         setWallet(walletData);
+      } else {
+        // Create wallet if it doesn't exist
+        const { data: newWallet, error: walletError } = await supabase
+          .from("wallets")
+          .insert({ user_id: session.user.id, balance: 0, currency: "ZAR" })
+          .select("balance, currency")
+          .single();
+
+        if (newWallet && !walletError) {
+          setWallet(newWallet);
+        }
       }
     } catch (error) {
       console.error("Error loading user data:", error);
