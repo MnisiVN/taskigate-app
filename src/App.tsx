@@ -11,6 +11,7 @@ import MyTasks from "./pages/MyTasks";
 import MyTasksRouter from "./pages/MyTasksRouter";
 import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
+import ProfilePage from "./pages/ProfilePage";
 import Wallet from "./pages/Wallet";
 import Transactions from "./pages/Transactions";
 import Analytics from "./pages/Analytics";
@@ -54,8 +55,9 @@ const App = () => (
             <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
             <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
             <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
-            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
             <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
             <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
