@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { BottomNav } from "@/components/BottomNav";
 import {
   User,
   Wallet,
@@ -309,6 +310,7 @@ const Profile = () => {
           </button>
         </Card>
       </div>
+      <BottomNav />
     </div>
   );
 };
