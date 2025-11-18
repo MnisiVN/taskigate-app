@@ -1,12 +1,10 @@
-import { Header } from "@/components/Header";
-import { BottomNav } from "@/components/BottomNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { User, Lock, Globe, Shield, LogOut } from "lucide-react";
+import { User, Lock, Globe, Shield, LogOut, ArrowLeft } from "lucide-react";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -31,14 +29,22 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <Header />
+    <div className="min-h-screen bg-background">
+      <div className="bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-10">
+        <div className="flex items-center gap-3 p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate('/profile')}
+            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-lg font-semibold text-primary-foreground">Settings</h1>
+        </div>
+      </div>
       
       <main className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Settings</h1>
-          <p className="text-muted-foreground">Manage your account preferences</p>
-        </div>
 
         <Card className="divide-y mb-6">
           <button className="w-full p-4 flex items-center gap-4 hover:bg-accent/5 transition-colors text-left">
@@ -91,8 +97,6 @@ const Settings = () => {
           Sign Out
         </Button>
       </main>
-
-      <BottomNav />
     </div>
   );
 };

@@ -1,19 +1,29 @@
-import { Header } from "@/components/Header";
-import { BottomNav } from "@/components/BottomNav";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Mail, MessageSquare, CheckCircle } from "lucide-react";
+import { Bell, Mail, MessageSquare, CheckCircle, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const NotificationsSettings = () => {
+  const navigate = useNavigate();
+  
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <Header />
+    <div className="min-h-screen bg-background">
+      <div className="bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-10">
+        <div className="flex items-center gap-3 p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate('/profile')}
+            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-lg font-semibold text-primary-foreground">Notifications</h1>
+        </div>
+      </div>
       
       <main className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Notifications</h1>
-          <p className="text-muted-foreground">Manage your notification preferences</p>
-        </div>
 
         <Card className="divide-y">
           <div className="p-4 flex items-center justify-between">
@@ -69,8 +79,6 @@ const NotificationsSettings = () => {
           </div>
         </Card>
       </main>
-
-      <BottomNav />
     </div>
   );
 };
