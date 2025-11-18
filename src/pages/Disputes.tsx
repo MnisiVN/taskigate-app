@@ -1,18 +1,28 @@
-import { Header } from "@/components/Header";
-import { BottomNav } from "@/components/BottomNav";
 import { Card } from "@/components/ui/card";
-import { Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Shield, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Disputes = () => {
+  const navigate = useNavigate();
+  
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <Header />
+    <div className="min-h-screen bg-background">
+      <div className="bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-10">
+        <div className="flex items-center gap-3 p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate('/profile')}
+            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-lg font-semibold text-primary-foreground">Disputes</h1>
+        </div>
+      </div>
       
       <main className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Disputes</h1>
-          <p className="text-muted-foreground">Manage and resolve disputes</p>
-        </div>
 
         <Card className="p-12 text-center">
           <div className="flex justify-center mb-4">
@@ -26,8 +36,6 @@ const Disputes = () => {
           </p>
         </Card>
       </main>
-
-      <BottomNav />
     </div>
   );
 };

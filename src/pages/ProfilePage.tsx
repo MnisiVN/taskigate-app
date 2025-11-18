@@ -1,5 +1,3 @@
-import { Header } from "@/components/Header";
-import { BottomNav } from "@/components/BottomNav";
 import { TierBadge } from "@/components/TierBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,6 +12,7 @@ import {
   Shield,
   Award,
   DollarSign,
+  ArrowLeft,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -113,8 +112,7 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background pb-20">
-        <Header />
+      <div className="min-h-screen bg-background">
         <div className="w-full px-4 py-6">
           <Card className="p-6 mb-6">
             <div className="flex items-start gap-4 mb-6">
@@ -127,14 +125,12 @@ const ProfilePage = () => {
             </div>
           </Card>
         </div>
-        <BottomNav />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <Header />
+    <div className="min-h-screen bg-background">
       
       <div className="w-full px-4 py-6">
         {/* Profile Header */}
@@ -309,8 +305,6 @@ const ProfilePage = () => {
           )}
         </Card>
       </div>
-
-      <BottomNav />
     </div>
   );
 };
