@@ -273,7 +273,7 @@ const Profile = () => {
             
             <div className="flex-1">
               <p className="text-2xl font-bold text-foreground">
-                {userRole === 'tasker' ? `${stats.stat3.toFixed(1)}⭐` : stats.stat3}
+                {userRole === 'tasker' ? stats.stat3.toFixed(1) : stats.stat3}
               </p>
               <p className="text-xs text-muted-foreground">
                 {userRole === 'tasker' ? 'Rating' : 'Completed'}
