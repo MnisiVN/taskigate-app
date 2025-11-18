@@ -34,6 +34,17 @@ export interface StatementEntry {
 }
 
 export const tradeSafeClient = {
+  getToken: async (tokenId: string): Promise<TokenData | null> => {
+    // Placeholder implementation
+    // In production, this would call the TradeSafe API
+    return {
+      id: tokenId,
+      balance: 0,
+      name: "",
+      reference: tokenId
+    };
+  },
+
   getStatement: async (tokenId: string, limit: number, page: number): Promise<StatementEntry[]> => {
     // Placeholder implementation
     return [];
