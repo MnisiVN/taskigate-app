@@ -253,7 +253,7 @@ const Profile = () => {
           <div className="flex items-center justify-around text-center">
             <div className="flex-1">
               <p className="text-2xl font-bold text-foreground">
-                R{stats.stat1.toLocaleString()}
+                R{stats.stat1 >= 1000 ? `${(stats.stat1 / 1000).toFixed(1)}K` : stats.stat1.toLocaleString()}
               </p>
               <p className="text-xs text-muted-foreground">
                 {userRole === 'tasker' ? 'Earned' : 'Spent'}
