@@ -1,77 +1,75 @@
-import { BottomNav } from "@/components/BottomNav";
-import { TransactionsTab } from "@/components/profile/TransactionsTab";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { Header } from "@/components/Header";
+import { TransactionsTab } from "@/components/myoffice/TransactionsTab";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
-const Transactions = () => {
+export default function TransactionsPage() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
   const [tokenId, setTokenId] = useState<string>("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadTokenId = async () => {
+    const fetchTokenId = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) {
-          navigate("/auth");
-          return;
-        }
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
 
         const { data: profile } = await supabase
-          .from("profiles")
-          .select("tradesafe_token_id")
-          .eq("user_id", session.user.id)
+          .from('profiles')
+          .select('tradesafe_token_id')
+          .eq('user_id', user.id)
           .single();
 
         if (profile?.tradesafe_token_id) {
           setTokenId(profile.tradesafe_token_id);
         }
       } catch (error) {
-        console.error('Failed to load token:', error);
+        console.error('Error fetching token:', error);
+        toast({
+          variant: "destructive",
+          title: "Error loading transactions",
+          description: "Could not load wallet information"
+        });
       } finally {
         setLoading(false);
       }
     };
 
-    loadTokenId();
-  }, [navigate]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background pb-20 md:pb-0 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+    fetchTokenId();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        <div className="mb-6">
+    <div className="min-h-screen bg-background">
+      <div className="hidden md:block">
+        <Header />
+      </div>
+      <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-10">
+        <div className="flex items-center gap-3 p-4">
           <Button
             variant="ghost"
-            size="sm"
-            onClick={() => navigate("/profile")}
-            className="mb-4"
+            size="icon"
+            onClick={() => navigate('/profile')}
+            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
           >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Profile
+            <ArrowLeft className="h-5 w-5" />
           </Button>
+          <h1 className="text-lg font-semibold text-primary-foreground">Transactions</h1>
         </div>
-        {tokenId ? (
+      </div>
+      <main className="container mx-auto px-4 py-6 pb-24 md:pb-6 max-w-4xl">
+        {loading ? (
+          <p className="text-center text-muted-foreground">Loading...</p>
+        ) : tokenId ? (
           <TransactionsTab tokenId={tokenId} />
         ) : (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">Please set up your wallet first</p>
-          </div>
+          <p className="text-center text-muted-foreground">Wallet not configured</p>
         )}
-      </div>
-      <BottomNav />
+      </main>
     </div>
   );
-};
-
-export default Transactions;
+}
