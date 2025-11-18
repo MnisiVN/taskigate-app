@@ -93,12 +93,14 @@ const Wallet = () => {
           </TabsList>
           
           <TabsContent value="add">
-            <Card className="p-6">
-              {loading ? (
+            {loading ? (
+              <Card className="p-6">
                 <p className="text-center text-muted-foreground">Loading wallet...</p>
-              ) : tokenId ? (
-                <AddFundsTab tokenId={tokenId} />
-              ) : (
+              </Card>
+            ) : tokenId ? (
+              <AddFundsTab tokenId={tokenId} />
+            ) : (
+              <Card className="p-6">
                 <div className="text-center space-y-3">
                   <p className="text-muted-foreground">
                     Your wallet needs to be set up before you can add funds.
@@ -107,21 +109,23 @@ const Wallet = () => {
                     Please complete your profile setup in Settings.
                   </p>
                 </div>
-              )}
-            </Card>
+              </Card>
+            )}
           </TabsContent>
           
           <TabsContent value="withdraw">
-            <Card className="p-6">
-              {loading ? (
+            {loading ? (
+              <Card className="p-6">
                 <p className="text-center text-muted-foreground">Loading wallet...</p>
-              ) : tokenId && tokenData ? (
-                <WithdrawTab 
-                  tokenId={tokenId} 
-                  tokenData={tokenData}
-                  onWithdrawSuccess={fetchWalletData}
-                />
-              ) : (
+              </Card>
+            ) : tokenId && tokenData ? (
+              <WithdrawTab 
+                tokenId={tokenId} 
+                tokenData={tokenData}
+                onWithdrawSuccess={fetchWalletData}
+              />
+            ) : (
+              <Card className="p-6">
                 <div className="text-center space-y-3">
                   <p className="text-muted-foreground">
                     Your wallet needs to be set up before you can withdraw funds.
@@ -130,8 +134,8 @@ const Wallet = () => {
                     Please complete your profile setup in Settings.
                   </p>
                 </div>
-              )}
-            </Card>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
       </main>
