@@ -180,7 +180,7 @@ const Profile = () => {
 
   const mainMenuItems = [
     { icon: User, label: "My Profile", path: "/profile-page", description: "View and edit your profile" },
-    { icon: Wallet, label: "Wallet", path: "/wallet", description: "Manage your funds" },
+    { icon: Wallet, label: "Wallet & Payments", path: "/wallet", description: "Manage your funds" },
     { icon: DollarSign, label: "Transactions", path: "/transactions", description: "View payment history" },
     { icon: TrendingUp, label: "Analytics", path: "/analytics", description: "Performance insights" },
   ];
