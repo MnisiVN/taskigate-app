@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BottomNav } from "@/components/BottomNav";
 import {
@@ -37,6 +38,7 @@ const Profile = () => {
   const [userRole, setUserRole] = useState<string | null>(null);
   const [hasToken, setHasToken] = useState<boolean>(true);
   const [isGeneratingToken, setIsGeneratingToken] = useState<boolean>(false);
+  const [stats, setStats] = useState({ stat1: 0, stat2: 0, stat3: 0 });
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -66,7 +68,7 @@ const Profile = () => {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("first_name, last_name, avatar_url, tradesafe_token_id")
+          .select("first_name, last_name, avatar_url, tradesafe_token_id, rating")
           .eq("user_id", session.user.id)
           .single();
 
@@ -77,6 +79,51 @@ const Profile = () => {
           const initials = `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase() || "U";
           setUserInitials(initials);
           setHasToken(!!profile.tradesafe_token_id);
+        }
+
+        // Fetch role-specific stats
+        if (roleData && roleData.length > 0) {
+          const roles = roleData.map(r => r.role);
+          const isTasker = roles.includes('tasker');
+
+          if (isTasker) {
+            // Tasker stats: earnings, completed tasks, rating
+            const { data: completedTasks } = await supabase
+              .from('tasks')
+              .select('id, budget', { count: 'exact' })
+              .eq('status', 'completed')
+              .in('id', 
+                (await supabase
+                  .from('bids')
+                  .select('task_id')
+                  .eq('tasker_id', session.user.id)
+                  .eq('status', 'accepted')
+                ).data?.map(b => b.task_id) || []
+              );
+
+            const totalEarnings = completedTasks?.reduce((sum, task) => sum + (task.budget || 0), 0) || 0;
+            
+            setStats({
+              stat1: totalEarnings,
+              stat2: completedTasks?.length || 0,
+              stat3: profile.rating || 0
+            });
+          } else {
+            // Client stats: total spent, tasks posted, tasks completed
+            const { data: allTasks, count: totalPosted } = await supabase
+              .from('tasks')
+              .select('id, budget, status', { count: 'exact' })
+              .eq('client_id', session.user.id);
+
+            const completedTasks = allTasks?.filter(t => t.status === 'completed') || [];
+            const totalSpent = completedTasks.reduce((sum, task) => sum + (task.budget || 0), 0);
+
+            setStats({
+              stat1: totalSpent,
+              stat2: totalPosted || 0,
+              stat3: completedTasks.length
+            });
+          }
         }
       }
     };
@@ -198,6 +245,40 @@ const Profile = () => {
                 Edit
               </Link>
             </Button>
+          </div>
+          
+          <Separator className="my-4" />
+          
+          {/* Role-based Stats */}
+          <div className="flex items-center justify-around text-center">
+            <div className="flex-1">
+              <p className="text-2xl font-bold text-foreground">
+                R{stats.stat1.toLocaleString()}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {userRole === 'tasker' ? 'Earned' : 'Spent'}
+              </p>
+            </div>
+            
+            <Separator orientation="vertical" className="h-12" />
+            
+            <div className="flex-1">
+              <p className="text-2xl font-bold text-foreground">{stats.stat2}</p>
+              <p className="text-xs text-muted-foreground">
+                {userRole === 'tasker' ? 'Completed' : 'Tasks Posted'}
+              </p>
+            </div>
+            
+            <Separator orientation="vertical" className="h-12" />
+            
+            <div className="flex-1">
+              <p className="text-2xl font-bold text-foreground">
+                {userRole === 'tasker' ? `${stats.stat3.toFixed(1)}⭐` : stats.stat3}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {userRole === 'tasker' ? 'Rating' : 'Completed'}
+              </p>
+            </div>
           </div>
         </Card>
 
