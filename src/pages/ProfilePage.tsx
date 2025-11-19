@@ -187,12 +187,12 @@ const ProfilePage = () => {
           </div>
 
           <Button
-            variant="outline"
-            className="w-full gap-2"
+            variant="default"
+            className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
             onClick={() => document.getElementById('avatar-upload')?.click()}
             disabled={uploading}
           >
-            <Upload className="h-4 w-4" />
+            <Upload className="h-5 w-5" />
             {uploading ? "Uploading..." : "Upload Photo"}
           </Button>
           <input
@@ -218,7 +218,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, first_name: e.target.value })
               }
               placeholder="Enter your first name"
-              className="text-base h-11 border-input"
+              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
             />
           </div>
 
@@ -234,7 +234,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, last_name: e.target.value })
               }
               placeholder="Enter your last name"
-              className="text-base h-11 border-input"
+              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
             />
           </div>
 
@@ -250,7 +250,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, phone: e.target.value })
               }
               placeholder="Enter your phone number"
-              className="text-base h-11 border-input"
+              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
             />
           </div>
 
@@ -266,7 +266,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, location: e.target.value })
               }
               placeholder="Enter your location"
-              className="text-base h-11 border-input"
+              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
             />
           </div>
 
@@ -294,7 +294,7 @@ const ProfilePage = () => {
             }
             placeholder="Tell us about yourself..."
             rows={5}
-            className="text-base resize-none border-input"
+            className="text-base resize-none border-2 border-border focus-visible:border-primary bg-background"
             maxLength={maxBioLength}
           />
           <div className="text-right text-sm font-medium text-muted-foreground">
