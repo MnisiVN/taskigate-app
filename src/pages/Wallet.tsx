@@ -9,8 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { Wallet as WalletIcon, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
 import { useAuth } from "@/contexts/AuthContext";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -89,9 +89,13 @@ const Wallet = () => {
             </div>
             <span className="text-sm text-muted-foreground font-medium">Available Balance</span>
           </div>
-          <p className="text-4xl font-bold text-foreground">
-            R {loading ? "..." : balance.toFixed(2)}
-          </p>
+          {loading ? (
+            <Skeleton className="h-12 w-48" />
+          ) : (
+            <p className="text-4xl font-bold text-foreground">
+              R {balance.toFixed(2)}
+            </p>
+          )}
         </Card>
 
         {/* Tabs for Add Funds and Withdraw */}
@@ -103,8 +107,10 @@ const Wallet = () => {
           
           <TabsContent value="add">
             {loading ? (
-              <Card className="p-6">
-                <p className="text-center text-muted-foreground">Loading wallet...</p>
+              <Card className="p-6 space-y-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
               </Card>
             ) : tokenId ? (
               <AddFundsTab tokenId={tokenId} />
@@ -124,8 +130,10 @@ const Wallet = () => {
           
           <TabsContent value="withdraw">
             {loading ? (
-              <Card className="p-6">
-                <p className="text-center text-muted-foreground">Loading wallet...</p>
+              <Card className="p-6 space-y-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
               </Card>
             ) : tokenId && tokenData ? (
               <WithdrawTab 
