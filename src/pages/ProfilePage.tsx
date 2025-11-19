@@ -168,9 +168,9 @@ const ProfilePage = () => {
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Profile Picture Section */}
-        <div className="bg-card rounded-lg p-6 space-y-4">
+        <div className="bg-card border border-border rounded-lg p-6 space-y-4">
           <div className="flex justify-center">
-            <Avatar className="h-32 w-32">
+            <Avatar className="h-32 w-32 border-2 border-border">
               <AvatarImage src={profile.avatar_url || undefined} />
               <AvatarFallback className="text-2xl">
                 {profile.first_name?.[0] || ''}
@@ -187,7 +187,7 @@ const ProfilePage = () => {
           </div>
 
           <Button
-            variant="outline"
+            variant="default"
             className="w-full gap-2"
             onClick={() => document.getElementById('avatar-upload')?.click()}
             disabled={uploading}
@@ -205,7 +205,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Profile Form Fields */}
-        <div className="bg-card rounded-lg p-6 space-y-6">
+        <div className="bg-card border border-border rounded-lg p-6 space-y-6">
           {/* First Name */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm font-medium">
@@ -285,7 +285,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Bio Section */}
-        <div className="bg-card rounded-lg p-6 space-y-3">
+        <div className="bg-card border border-border rounded-lg p-6 space-y-3">
           <div className="text-sm font-medium">Bio</div>
           <Textarea
             value={profile.bio || ""}
@@ -294,7 +294,7 @@ const ProfilePage = () => {
             }
             placeholder="Tell us about yourself"
             rows={5}
-            className="text-base resize-none"
+            className="text-base resize-none border-input"
             maxLength={maxBioLength}
           />
           <div className="text-right text-sm text-muted-foreground">
