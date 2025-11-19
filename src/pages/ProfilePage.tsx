@@ -218,7 +218,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, first_name: e.target.value })
               }
               placeholder="Enter your first name"
-              className="text-base"
+              className="text-base border-2 border-border"
             />
           </div>
 
@@ -234,7 +234,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, last_name: e.target.value })
               }
               placeholder="Enter your last name"
-              className="text-base"
+              className="text-base border-2 border-border"
             />
           </div>
 
@@ -250,7 +250,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, phone: e.target.value })
               }
               placeholder="Enter your phone number"
-              className="text-base"
+              className="text-base border-2 border-border"
             />
           </div>
 
@@ -266,7 +266,7 @@ const ProfilePage = () => {
                 setProfile({ ...profile, location: e.target.value })
               }
               placeholder="Enter your location"
-              className="text-base"
+              className="text-base border-2 border-border"
             />
           </div>
 
@@ -279,7 +279,7 @@ const ProfilePage = () => {
             <Input
               value={profile.user_type || ""}
               disabled
-              className="bg-muted text-base"
+              className="bg-muted text-base border-2 border-border"
             />
           </div>
         </div>
@@ -294,7 +294,7 @@ const ProfilePage = () => {
             }
             placeholder="Tell us about yourself"
             rows={5}
-            className="text-base resize-none border-input"
+            className="text-base resize-none border-2 border-border"
             maxLength={maxBioLength}
           />
           <div className="text-right text-sm text-muted-foreground">
