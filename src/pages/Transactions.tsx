@@ -1,52 +1,102 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { useWallet } from "@/hooks/useWallet";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowDownLeft, ArrowUpRight, Loader2, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { tradeSafeClient } from "@/lib/tradeSafeClient";
+import { useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 const Transactions = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { wallet } = useWallet();
+  const { user, profile } = useAuth();
+  const { toast } = useToast();
+  const [tokenId, setTokenId] = useState<string>("");
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data: transactions, isLoading } = useQuery({
-    queryKey: ['wallet-transactions', wallet?.id],
-    queryFn: async () => {
-      if (!wallet?.id) return [];
+  // Fetch token ID from profile
+  useEffect(() => {
+    const fetchTokenId = async () => {
+      if (!user?.id) return;
       
-      const { data, error } = await supabase
-        .from('wallet_ledger')
-        .select('*')
-        .eq('wallet_id', wallet.id)
-        .order('created_at', { ascending: false });
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('tradesafe_token_id')
+        .eq('user_id', user.id)
+        .single();
       
-      if (error) throw error;
-      return data;
+      if (profileData?.tradesafe_token_id) {
+        setTokenId(profileData.tradesafe_token_id);
+      }
+    };
+    
+    fetchTokenId();
+  }, [user?.id]);
+
+  // Infinite query for transactions
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+  } = useInfiniteQuery({
+    queryKey: ['tradesafe-transactions', tokenId],
+    queryFn: async ({ pageParam = 1 }) => {
+      if (!tokenId) return [];
+      
+      const transactions = await tradeSafeClient.getStatement(tokenId, 20, pageParam);
+      return transactions;
     },
-    enabled: !!wallet?.id,
+    getNextPageParam: (lastPage, allPages) => {
+      // If we got a full page (20 items), there might be more
+      if (lastPage.length === 20) {
+        return allPages.length + 1;
+      }
+      return undefined;
+    },
+    enabled: !!tokenId,
+    initialPageParam: 1,
   });
 
+  // Intersection observer for infinite scroll
+  useEffect(() => {
+    if (!loadMoreRef.current || !hasNextPage || isFetchingNextPage) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(loadMoreRef.current);
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  // Flatten all pages into single array
+  const transactions = data?.pages.flat() || [];
+
   const getTransactionIcon = (type: string) => {
-    if (type === 'deposit' || type === 'release' || type === 'refund' || type === 'top_up') {
+    if (type === 'CREDIT') {
       return <ArrowDownLeft className="h-5 w-5 text-green-500" />;
     }
     return <ArrowUpRight className="h-5 w-5 text-red-500" />;
   };
 
-  const getTransactionLabel = (type: string) => {
-    const labels: Record<string, string> = {
-      top_up: 'Top Up',
-      deposit: 'Deposit',
-      release: 'Payment Received',
-      refund: 'Refund',
-      withdrawal: 'Withdrawal',
-      fee: 'Fee',
-    };
-    return labels[type] || type;
+  const getTransactionLabel = (type: string, reference?: string) => {
+    if (type === 'CREDIT') {
+      return reference || 'Payment Received';
+    }
+    return reference || 'Payment Sent';
   };
 
   return (
@@ -66,42 +116,72 @@ const Transactions = () => {
       </div>
       
       <main className="container mx-auto px-4 py-6 max-w-2xl">
-
         {isLoading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : transactions && transactions.length > 0 ? (
           <Card className="divide-y">
-            {transactions.map((transaction) => (
-              <div key={transaction.id} className="p-4 flex items-center gap-4">
-                <div className="h-10 w-10 rounded-full bg-accent/50 flex items-center justify-center shrink-0">
-                  {getTransactionIcon(transaction.type)}
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="p-4 flex items-center gap-4">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-48" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground">
-                    {getTransactionLabel(transaction.type)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {format(new Date(transaction.created_at), 'MMM d, yyyy • h:mm a')}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className={`font-semibold ${
-                    transaction.type === 'deposit' || transaction.type === 'release' || transaction.type === 'refund' || transaction.type === 'top_up'
-                      ? 'text-green-600'
-                      : 'text-red-600'
-                  }`}>
-                    {transaction.type === 'deposit' || transaction.type === 'release' || transaction.type === 'refund' || transaction.type === 'top_up' ? '+' : '-'}
-                    R {Math.abs(Number(transaction.amount)).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {transaction.currency}
-                  </p>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-3 w-12" />
                 </div>
               </div>
             ))}
           </Card>
+        ) : isError ? (
+          <Card className="p-12 text-center">
+            <p className="text-destructive">Failed to load transactions</p>
+          </Card>
+        ) : transactions && transactions.length > 0 ? (
+          <>
+            <Card className="divide-y">
+              {transactions.map((transaction) => (
+                <div key={transaction.id} className="p-4 flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-full bg-accent/50 flex items-center justify-center shrink-0">
+                    {getTransactionIcon(transaction.type)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-foreground">
+                      {getTransactionLabel(transaction.type, transaction.description)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
+                    </p>
+                    {transaction.status && (
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {transaction.status.toLowerCase()}
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <p className={`font-semibold ${
+                      transaction.type === 'CREDIT'
+                        ? 'text-green-600'
+                        : 'text-red-600'
+                    }`}>
+                      {transaction.type === 'CREDIT' ? '+' : '-'}
+                      R {Math.abs(transaction.amount / 100).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </Card>
+            
+            {/* Load more trigger */}
+            <div ref={loadMoreRef} className="py-4 text-center">
+              {isFetchingNextPage ? (
+                <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+              ) : hasNextPage ? (
+                <p className="text-sm text-muted-foreground">Scroll for more</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">No more transactions</p>
+              )}
+            </div>
+          </>
         ) : (
           <Card className="p-12 text-center">
             <p className="text-muted-foreground">No transactions yet</p>
