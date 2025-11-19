@@ -15,6 +15,7 @@ interface ProfileData {
   phone: string | null;
   location: string | null;
   user_type: string | null;
+  role: string | null;
   bio: string | null;
   avatar_url: string | null;
 }
@@ -30,6 +31,7 @@ const ProfilePage = () => {
     phone: "",
     location: "",
     user_type: "",
+    role: "",
     bio: "",
     avatar_url: "",
   });
@@ -48,7 +50,7 @@ const ProfilePage = () => {
 
       const { data: profileData, error } = await supabase
         .from("profiles")
-        .select("first_name, last_name, phone, location, user_type, bio, avatar_url")
+        .select("first_name, last_name, phone, location, user_type, role, bio, avatar_url")
         .eq("user_id", session.user.id)
         .single();
 
@@ -61,6 +63,7 @@ const ProfilePage = () => {
           phone: profileData.phone,
           location: profileData.location,
           user_type: profileData.user_type,
+          role: profileData.role,
           bio: profileData.bio,
           avatar_url: profileData.avatar_url,
         });
@@ -277,9 +280,9 @@ const ProfilePage = () => {
               <span>User Type</span>
             </div>
             <Input
-              value={profile.user_type || ""}
+              value={profile.role ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1) : ""}
               disabled
-              className="bg-muted text-base border-2 border-border"
+              className="bg-muted text-base border-2 border-border capitalize"
             />
           </div>
         </div>
