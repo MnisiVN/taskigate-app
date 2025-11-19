@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
         `,
         variables: { 
           id: tokenId, 
-          value: parseFloat(amount),
+          value: Math.round(parseFloat(amount) * 100), // Convert ZAR to cents
           embed: false,
           minutes: 15
         }
