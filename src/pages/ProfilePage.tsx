@@ -152,47 +152,47 @@ const ProfilePage = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Simplified Back Navigation */}
-      <div className="bg-card border-b sticky top-0 z-10 shadow-sm">
+      <div className="bg-background border-b sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => navigate('/profile')}
-            className="gap-2 hover:bg-accent"
+            className="gap-2 hover:bg-transparent p-0"
           >
-            <ArrowLeft className="h-5 w-5 text-foreground" />
-            <span className="text-base font-medium text-foreground">Back to Profile</span>
+            <ArrowLeft className="h-5 w-5" />
+            <span className="text-base">Back to Profile</span>
           </Button>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Profile Picture Section */}
-        <div className="bg-card rounded-lg border shadow-sm p-6 space-y-4">
+        <div className="bg-card rounded-lg p-6 space-y-4">
           <div className="flex justify-center">
-            <Avatar className="h-32 w-32 ring-2 ring-primary/10">
+            <Avatar className="h-32 w-32">
               <AvatarImage src={profile.avatar_url || undefined} />
-              <AvatarFallback className="text-2xl bg-primary/10 text-primary font-semibold">
-                {profile.first_name?.[0] || 'U'}
-                {profile.last_name?.[0] || 'P'}
+              <AvatarFallback className="text-2xl">
+                {profile.first_name?.[0] || ''}
+                {profile.last_name?.[0] || ''}
               </AvatarFallback>
             </Avatar>
           </div>
 
           <div className="text-center space-y-2">
-            <h2 className="text-xl font-bold text-foreground">Profile Picture</h2>
-            <p className="text-sm text-muted-foreground font-medium">
+            <h2 className="text-xl font-semibold">Profile Picture</h2>
+            <p className="text-sm text-muted-foreground">
               Upload a professional photo to help clients recognize you
             </p>
           </div>
 
           <Button
-            variant="default"
-            className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+            variant="outline"
+            className="w-full gap-2"
             onClick={() => document.getElementById('avatar-upload')?.click()}
             disabled={uploading}
           >
-            <Upload className="h-5 w-5" />
+            <Upload className="h-4 w-4" />
             {uploading ? "Uploading..." : "Upload Photo"}
           </Button>
           <input
@@ -205,11 +205,11 @@ const ProfilePage = () => {
         </div>
 
         {/* Profile Form Fields */}
-        <div className="bg-card rounded-lg border shadow-sm p-6 space-y-6">
+        <div className="bg-card rounded-lg p-6 space-y-6">
           {/* First Name */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <User className="h-5 w-5 text-primary" />
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <User className="h-4 w-4" />
               <span>First Name</span>
             </div>
             <Input
@@ -218,14 +218,14 @@ const ProfilePage = () => {
                 setProfile({ ...profile, first_name: e.target.value })
               }
               placeholder="Enter your first name"
-              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
+              className="text-base"
             />
           </div>
 
           {/* Last Name */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <User className="h-5 w-5 text-primary" />
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <User className="h-4 w-4" />
               <span>Last Name</span>
             </div>
             <Input
@@ -234,14 +234,14 @@ const ProfilePage = () => {
                 setProfile({ ...profile, last_name: e.target.value })
               }
               placeholder="Enter your last name"
-              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
+              className="text-base"
             />
           </div>
 
           {/* Phone Number */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Phone className="h-5 w-5 text-primary" />
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Phone className="h-4 w-4" />
               <span>Phone Number</span>
             </div>
             <Input
@@ -250,14 +250,14 @@ const ProfilePage = () => {
                 setProfile({ ...profile, phone: e.target.value })
               }
               placeholder="Enter your phone number"
-              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
+              className="text-base"
             />
           </div>
 
           {/* Location */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <MapPin className="h-5 w-5 text-primary" />
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <MapPin className="h-4 w-4" />
               <span>Location</span>
             </div>
             <Input
@@ -266,38 +266,38 @@ const ProfilePage = () => {
                 setProfile({ ...profile, location: e.target.value })
               }
               placeholder="Enter your location"
-              className="text-base h-11 border-2 border-border focus-visible:border-primary bg-background"
+              className="text-base"
             />
           </div>
 
           {/* User Type */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Briefcase className="h-5 w-5 text-muted-foreground" />
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Briefcase className="h-4 w-4" />
               <span>User Type</span>
             </div>
             <Input
               value={profile.user_type || ""}
               disabled
-              className="bg-muted/50 text-base h-11 font-medium"
+              className="bg-muted text-base"
             />
           </div>
         </div>
 
         {/* Bio Section */}
-        <div className="bg-card rounded-lg border shadow-sm p-6 space-y-3">
-          <div className="text-sm font-semibold text-foreground">Bio</div>
+        <div className="bg-card rounded-lg p-6 space-y-3">
+          <div className="text-sm font-medium">Bio</div>
           <Textarea
             value={profile.bio || ""}
             onChange={(e) =>
               setProfile({ ...profile, bio: e.target.value.slice(0, maxBioLength) })
             }
-            placeholder="Tell us about yourself..."
+            placeholder="Tell us about yourself"
             rows={5}
-            className="text-base resize-none border-2 border-border focus-visible:border-primary bg-background"
+            className="text-base resize-none"
             maxLength={maxBioLength}
           />
-          <div className="text-right text-sm font-medium text-muted-foreground">
+          <div className="text-right text-sm text-muted-foreground">
             {bioLength}/{maxBioLength} characters
           </div>
         </div>
@@ -306,9 +306,9 @@ const ProfilePage = () => {
         <Button
           onClick={handleSave}
           disabled={loading}
-          className="w-full h-12 text-base font-semibold shadow-md"
+          className="w-full h-12 text-base bg-primary hover:bg-primary/90"
         >
-          {loading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Changes
         </Button>
       </div>
