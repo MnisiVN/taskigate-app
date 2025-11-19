@@ -9,14 +9,23 @@ import { useToast } from "@/hooks/use-toast";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { Wallet as WalletIcon, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Wallet = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [balance, setBalance] = useState<number>(0);
+  const { user, profile } = useAuth();
   const [tokenId, setTokenId] = useState<string>("");
   const [tokenData, setTokenData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  
+  // Use analytics to get actual balance from wallet_ledger
+  const userRole = profile?.role === 'admin' ? 'client' : (profile?.role || 'client');
+  const { data: analytics } = useWalletAnalytics(user?.id, userRole);
+  
+  // Calculate actual balance from wallet_ledger
+  const balance = analytics?.earnings.ninetyDays || 0;
 
   useEffect(() => {
     fetchWalletData();
@@ -40,20 +49,9 @@ const Wallet = () => {
         setTokenId(profile.tradesafe_token_id);
         const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
         setTokenData(tokenInfo);
-        if (tokenInfo?.balance) {
-          setBalance(tokenInfo.balance);
-        }
       }
 
-      const { data: wallet } = await supabase
-        .from('wallets')
-        .select('balance')
-        .eq('user_id', user.id)
-        .single();
-
-      if (wallet) {
-        setBalance(Number(wallet.balance));
-      }
+      // Balance is now calculated from analytics hook
     } catch (error) {
       console.error('Error fetching wallet:', error);
       toast({
