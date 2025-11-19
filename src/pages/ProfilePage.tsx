@@ -161,7 +161,7 @@ const ProfilePage = () => {
             className="gap-2 hover:bg-transparent p-0"
           >
             <ArrowLeft className="h-5 w-5" />
-            <span className="text-base">Back to Profile</span>
+            <span className="text-base">Profile</span>
           </Button>
         </div>
       </div>

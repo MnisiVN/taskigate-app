@@ -79,7 +79,7 @@ const Wallet = () => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <span className="text-base font-normal text-foreground">Back to Profile</span>
+          <span className="text-base font-normal text-foreground">Wallet</span>
         </div>
       </div>
       

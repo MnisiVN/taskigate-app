@@ -34,7 +34,7 @@ const Analytics = () => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <span className="text-base font-normal text-foreground">Back to Profile</span>
+          <span className="text-base font-normal text-foreground">Analytics</span>
         </div>
       </div>
       
