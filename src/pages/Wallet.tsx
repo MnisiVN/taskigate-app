@@ -20,12 +20,8 @@ const Wallet = () => {
   const [tokenData, setTokenData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
-  // Use analytics to get actual balance from wallet_ledger
-  const userRole = profile?.role === 'admin' ? 'client' : (profile?.role || 'client');
-  const { data: analytics } = useWalletAnalytics(user?.id, userRole);
-  
-  // Calculate actual balance from wallet_ledger
-  const balance = analytics?.earnings.ninetyDays || 0;
+  // Get balance from TradeSafe token
+  const balance = tokenData?.balance || 0;
 
   useEffect(() => {
     fetchWalletData();
@@ -48,15 +44,18 @@ const Wallet = () => {
       if (profile?.tradesafe_token_id) {
         setTokenId(profile.tradesafe_token_id);
         const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
+        
+        if (!tokenInfo) {
+          throw new Error('Failed to fetch token data from TradeSafe');
+        }
+        
         setTokenData(tokenInfo);
       }
-
-      // Balance is now calculated from analytics hook
     } catch (error) {
       console.error('Error fetching wallet:', error);
       toast({
         title: "Error",
-        description: "Failed to load wallet data",
+        description: error instanceof Error ? error.message : "Failed to load wallet data",
         variant: "destructive",
       });
     } finally {
