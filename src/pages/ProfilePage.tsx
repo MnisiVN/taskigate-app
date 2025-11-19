@@ -169,7 +169,7 @@ const ProfilePage = () => {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-3">
         {/* Profile Picture Section */}
         <div className="bg-card border border-border rounded-lg p-6 space-y-4">
           <div className="flex justify-center">
