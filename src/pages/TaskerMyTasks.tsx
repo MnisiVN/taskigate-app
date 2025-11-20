@@ -67,7 +67,7 @@ export default function TaskerMyTasks() {
     if (!tasksData) return [];
     switch (activeTab) {
       case "all":
-        return [...(tasksData.withBids || []), ...(tasksData.assigned || [])];
+        return tasksData.all || [];
       case "recommended":
         return tasksData.taskerRecommended || [];
       case "pending_bids":
@@ -103,7 +103,7 @@ export default function TaskerMyTasks() {
     if (!tasksData) return 0;
     switch (tabKey) {
       case "all":
-        return (tasksData.withBids?.length || 0) + (tasksData.assigned?.length || 0);
+        return tasksData.all?.length || 0;
       case "recommended":
         return tasksData.taskerRecommended?.length || 0;
       case "pending_bids":
