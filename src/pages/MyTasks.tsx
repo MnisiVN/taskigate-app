@@ -42,7 +42,7 @@ export default function MyTasks() {
     
     switch (activeTab) {
       case "all":
-        return tasksData.posted || [];
+        return tasksData.all || [];
       case "review_bids":
         return tasksData.clientReviewBids || [];
       case "awaiting_review":
@@ -80,7 +80,7 @@ export default function MyTasks() {
     
     switch (tabKey) {
       case "all":
-        return tasksData.posted?.length || 0;
+        return tasksData.all?.length || 0;
       case "review_bids":
         return tasksData.clientReviewBids?.length || 0;
       case "awaiting_review":
