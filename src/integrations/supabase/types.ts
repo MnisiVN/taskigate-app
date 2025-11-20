@@ -1169,6 +1169,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "tasks_category_slug_fkey"
+            columns: ["category_slug"]
+            isOneToOne: false
+            referencedRelation: "service_subcategories"
+            referencedColumns: ["slug"]
+          },
+          {
             foreignKeyName: "tasks_client_id_profiles_fkey"
             columns: ["client_id"]
             isOneToOne: false
