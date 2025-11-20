@@ -14,35 +14,57 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
-
 type TabKey = "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed";
-
 interface TabConfig {
   key: TabKey;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{
+    className?: string;
+  }>;
 }
-
-const tabs: TabConfig[] = [
-  { key: "recommended", label: "Recommended", icon: Sparkles },
-  { key: "pending_bids", label: "Bids Submitted", icon: Clock },
-  { key: "awaiting_payment", label: "Awaiting Payment", icon: DollarSign },
-  { key: "ready_to_start", label: "Ready to Start", icon: Play },
-  { key: "active_work", label: "Active Work", icon: Wrench },
-  { key: "awaiting_approval", label: "Awaiting Approval", icon: CheckCircle2 },
-  { key: "completed", label: "Completed", icon: CheckCheck },
-];
-
+const tabs: TabConfig[] = [{
+  key: "recommended",
+  label: "Recommended",
+  icon: Sparkles
+}, {
+  key: "pending_bids",
+  label: "Bids Submitted",
+  icon: Clock
+}, {
+  key: "awaiting_payment",
+  label: "Awaiting Payment",
+  icon: DollarSign
+}, {
+  key: "ready_to_start",
+  label: "Ready to Start",
+  icon: Play
+}, {
+  key: "active_work",
+  label: "Active Work",
+  icon: Wrench
+}, {
+  key: "awaiting_approval",
+  label: "Awaiting Approval",
+  icon: CheckCircle2
+}, {
+  key: "completed",
+  label: "Completed",
+  icon: CheckCheck
+}];
 export default function TaskerMyTasks() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { data: tasksData, isLoading, error } = useMyTasks(user?.id);
+  const {
+    user
+  } = useAuth();
+  const {
+    data: tasksData,
+    isLoading,
+    error
+  } = useMyTasks(user?.id);
   const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
-
   const getFilteredTasks = () => {
     if (!tasksData) return [];
-    
     switch (activeTab) {
       case "all":
         return [...(tasksData.withBids || []), ...(tasksData.assigned || [])];
@@ -64,12 +86,9 @@ export default function TaskerMyTasks() {
         return [];
     }
   };
-
   const filteredTasks = useMemo(() => {
     const tasks = getFilteredTasks();
-    
     if (!searchQuery.trim()) return tasks;
-    
     const query = searchQuery.toLowerCase();
     return tasks.filter((task: any) => {
       const title = task.title?.toLowerCase() || '';
@@ -77,18 +96,11 @@ export default function TaskerMyTasks() {
       const categoryName = task.service_subcategories?.name?.toLowerCase() || task.category?.toLowerCase() || '';
       const budget = task.budget?.toString() || '';
       const clientName = task.profiles ? `${task.profiles.first_name || ''} ${task.profiles.last_name || ''}`.toLowerCase() : '';
-      
-      return title.includes(query) || 
-             description.includes(query) || 
-             categoryName.includes(query) ||
-             budget.includes(query) ||
-             clientName.includes(query);
+      return title.includes(query) || description.includes(query) || categoryName.includes(query) || budget.includes(query) || clientName.includes(query);
     });
   }, [getFilteredTasks, searchQuery]);
-
   const getTaskCount = (tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
-    
     switch (tabKey) {
       case "all":
         return (tasksData.withBids?.length || 0) + (tasksData.assigned?.length || 0);
@@ -110,12 +122,10 @@ export default function TaskerMyTasks() {
         return 0;
     }
   };
-
   const getMyBidForTask = (task: any) => {
     if (!task.bids || !Array.isArray(task.bids) || !user?.id) return null;
     return task.bids.find((bid: any) => bid?.tasker_id === user.id);
   };
-
   const getClientInfo = (task: any) => {
     if (!task.profiles) return null;
     return {
@@ -123,10 +133,8 @@ export default function TaskerMyTasks() {
       avatar: task.profiles.avatar_url
     };
   };
-
   if (error) {
-    return (
-      <div className="min-h-screen pb-20 bg-background">
+    return <div className="min-h-screen pb-20 bg-background">
         <div className="bg-primary-solid px-3 py-3 border-b border-border">
           <h1 className="text-lg font-semibold">My Tasks</h1>
         </div>
@@ -139,34 +147,18 @@ export default function TaskerMyTasks() {
           </Alert>
         </div>
         <BottomNav />
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="min-h-screen pb-20 bg-background">
+  return <div className="min-h-screen pb-20 bg-background">
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Input
-              type="search"
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-10 bg-card border-border rounded-2xl"
-            />
+            <Input type="search" placeholder="Search tasks..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 pr-10 bg-card border-border rounded-2xl" />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
           </div>
           
-          <Button 
-            variant="outline" 
-            size="icon" 
-            onClick={() => navigate("/discover")}
-            className="rounded-lg"
-          >
-            <Search className="w-[18px] h-[18px]" />
-          </Button>
+          
         </div>
       </div>
 
@@ -174,28 +166,17 @@ export default function TaskerMyTasks() {
       <div className="px-4 py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
-            <Badge
-              variant={activeTab === "all" ? "default" : "outline"}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => setActiveTab("all")}
-            >
+            <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
               All ({getTaskCount("all")})
             </Badge>
-            {tabs.map((tab) => {
-              const count = getTaskCount(tab.key);
-              const Icon = tab.icon;
-              return (
-                <Badge
-                  key={tab.key}
-                  variant={activeTab === tab.key ? "default" : "outline"}
-                  className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-                  onClick={() => setActiveTab(tab.key)}
-                >
+            {tabs.map(tab => {
+            const count = getTaskCount(tab.key);
+            const Icon = tab.icon;
+            return <Badge key={tab.key} variant={activeTab === tab.key ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab(tab.key)}>
                   <Icon className="w-3.5 h-3.5 mr-1.5" />
                   {tab.label} {count > 0 && `(${count})`}
-                </Badge>
-              );
-            })}
+                </Badge>;
+          })}
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
         </ScrollArea>
@@ -203,52 +184,32 @@ export default function TaskerMyTasks() {
 
       {/* Task List */}
       <div className="px-4 py-4 space-y-3">
-        {isLoading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
+        {isLoading ? Array.from({
+        length: 3
+      }).map((_, i) => <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />
               <Skeleton className="h-8 w-full" />
-            </div>
-          ))
-        ) : filteredTasks.length === 0 ? (
-          <div className="text-center py-12">
+            </div>) : filteredTasks.length === 0 ? <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">
               {searchQuery ? "No matching tasks" : "No tasks found"}
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              {searchQuery 
-                ? "Try adjusting your search terms"
-                : activeTab === "all" 
-                  ? "No tasks available. Browse tasks to place bids."
-                  : activeTab === "recommended"
-                    ? "No recommended tasks at the moment. Check back soon!"
-                    : `No tasks in "${tabs.find(t => t.key === activeTab)?.label}" status`
-              }
+              {searchQuery ? "Try adjusting your search terms" : activeTab === "all" ? "No tasks available. Browse tasks to place bids." : activeTab === "recommended" ? "No recommended tasks at the moment. Check back soon!" : `No tasks in "${tabs.find(t => t.key === activeTab)?.label}" status`}
             </p>
-            {!searchQuery && (activeTab === "all" || activeTab === "recommended") && (
-              <Button onClick={() => navigate('/discover')}>
+            {!searchQuery && (activeTab === "all" || activeTab === "recommended") && <Button onClick={() => navigate('/discover')}>
                 <Compass className="w-4 h-4 mr-2" />
                 Browse Tasks
-              </Button>
-            )}
-          </div>
-        ) : (
-          filteredTasks.map((task: any) => {
-            if (!task) return null;
-            const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
-            const clientInfo = getClientInfo(task);
-            const myBid = getMyBidForTask(task);
-            const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-            const isRecommended = activeTab === "recommended";
-
-            return (
-              <div
-                key={task.id}
-                className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => navigate(`/tasks/${task.id}`)}
-              >
+              </Button>}
+          </div> : filteredTasks.map((task: any) => {
+        if (!task) return null;
+        const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+        const clientInfo = getClientInfo(task);
+        const myBid = getMyBidForTask(task);
+        const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+        const isRecommended = activeTab === "recommended";
+        return <div key={task.id} className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate(`/tasks/${task.id}`)}>
                 <div className="p-4 space-y-3">
                   {/* Header */}
                   <div className="flex items-start justify-between gap-2">
@@ -261,27 +222,21 @@ export default function TaskerMyTasks() {
                           {categoryName}
                         </Badge>
                         {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                        {task.is_urgent && (
-                          <Badge variant="destructive" className="text-xs">
+                        {task.is_urgent && <Badge variant="destructive" className="text-xs">
                             Urgent
-                          </Badge>
-                        )}
+                          </Badge>}
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      {myBid ? (
-                        <>
+                      {myBid ? <>
                           <p className="font-bold text-primary">R{myBid.amount}</p>
                           <p className="text-xs text-muted-foreground">Your bid</p>
-                        </>
-                      ) : (
-                        <>
+                        </> : <>
                           <p className="font-bold text-primary">R{task.budget}</p>
                           <p className="text-xs text-muted-foreground">
                             {task.budget_type || 'Fixed'}
                           </p>
-                        </>
-                      )}
+                        </>}
                     </div>
                   </div>
 
@@ -289,18 +244,17 @@ export default function TaskerMyTasks() {
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      {task.created_at && formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                      {task.created_at && formatDistanceToNow(new Date(task.created_at), {
+                  addSuffix: true
+                })}
                     </div>
-                    {!isRecommended && bidCount > 0 && (
-                      <span className="font-medium text-primary">
+                    {!isRecommended && bidCount > 0 && <span className="font-medium text-primary">
                         {bidCount} bid{bidCount !== 1 ? 's' : ''}
-                      </span>
-                    )}
+                      </span>}
                   </div>
 
                   {/* Client info for assigned tasks */}
-                  {clientInfo && !isRecommended && (
-                    <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
+                  {clientInfo && !isRecommended && <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
                       <Avatar className="w-8 h-8">
                         <AvatarImage src={clientInfo.avatar || undefined} />
                         <AvatarFallback>{clientInfo.name[0]}</AvatarFallback>
@@ -309,55 +263,38 @@ export default function TaskerMyTasks() {
                         <p className="text-xs font-medium">{clientInfo.name}</p>
                         <p className="text-xs text-muted-foreground">Client</p>
                       </div>
-                    </div>
-                  )}
+                    </div>}
 
                   {/* Escrow progress for active work */}
-                  {(task.status === 'in_progress' || task.status === 'awaiting_review') && (
-                    <div className="space-y-1">
+                  {(task.status === 'in_progress' || task.status === 'awaiting_review') && <div className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Task Progress</span>
                         <span className="font-medium">
                           {task.status === 'awaiting_review' ? '85%' : '50%'}
                         </span>
                       </div>
-                      <Progress 
-                        value={task.status === 'awaiting_review' ? 85 : 50} 
-                        className="h-1.5"
-                      />
+                      <Progress value={task.status === 'awaiting_review' ? 85 : 50} className="h-1.5" />
                       <p className="text-xs text-muted-foreground">
-                        {task.status === 'awaiting_review' 
-                          ? 'Awaiting client approval for payment release.'
-                          : 'Task in progress. Keep client updated.'
-                        }
+                        {task.status === 'awaiting_review' ? 'Awaiting client approval for payment release.' : 'Task in progress. Keep client updated.'}
                       </p>
-                    </div>
-                  )}
+                    </div>}
 
                   {/* Bid status for pending bids */}
-                  {myBid && myBid.status === 'pending' && (
-                    <div className="p-2 bg-muted rounded-lg">
+                  {myBid && myBid.status === 'pending' && <div className="p-2 bg-muted rounded-lg">
                       <p className="text-xs text-muted-foreground">
                         Bid submitted • {myBid.eta_days} day{myBid.eta_days !== 1 ? 's' : ''} ETA
                       </p>
-                    </div>
-                  )}
+                    </div>}
                 </div>
-              </div>
-            );
-          })
-        )}
+              </div>;
+      })}
       </div>
 
       {/* FAB */}
-      <button
-        onClick={() => navigate('/discover')}
-        className="fixed bottom-20 right-4 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-20"
-      >
+      <button onClick={() => navigate('/discover')} className="fixed bottom-20 right-4 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-20">
         <Search className="w-6 h-6" />
       </button>
 
       <BottomNav />
-    </div>
-  );
+    </div>;
 }
