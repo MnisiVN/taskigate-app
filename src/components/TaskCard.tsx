@@ -94,9 +94,9 @@ export const TaskCard = ({
                 <span className="font-medium">{clientRating}</span>
               </div>
               {distance && (
-                <div className="flex items-center gap-0.5">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>{distance}</span>
+                <div className="flex items-center gap-0.5 min-w-0">
+                  <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="truncate">{distance}</span>
                 </div>
               )}
             </div>
