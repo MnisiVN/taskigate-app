@@ -20,33 +20,54 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
   const { user, profile } = useAuth();
   const { toast } = useToast();
 
-  useEffect(() => {
+  const fetchTasks = async () => {
     if (!user) {
       setTasks([]);
       setLoading(false);
       return;
     }
 
-    const fetchTasks = async () => {
-      try {
-        setLoading(true);
+    try {
+      setLoading(true);
+      
+      // Filter by user role
+      if (filters?.role === 'client' || profile?.role === 'client') {
+        // Client: fetch their own tasks
+        let query = supabase.from('tasks').select(`
+          *,
+          bids!bids_task_id_tasks_fkey(count),
+          service_subcategories!tasks_category_slug_fkey(name)
+        `).eq('client_id', user.id);
+
+        // Filter by status if provided
+        if (filters?.status) {
+          query = query.eq('status', filters.status);
+        }
+
+        query = query.order('created_at', { ascending: false });
+        const { data, error } = await query;
+
+        if (error) throw error;
         
-        // Filter by user role
-        if (filters?.role === 'client' || profile?.role === 'client') {
-          // Client: fetch their own tasks
-          let query = supabase.from('tasks').select(`
-            *,
-            bids!bids_task_id_tasks_fkey(count),
-            service_subcategories!tasks_category_slug_fkey(name)
-          `).eq('client_id', user.id);
+        const tasksWithCounts = (data || []).map(task => ({
+          ...task,
+          bid_count: task.bids?.[0]?.count || 0,
+        }));
 
-          // Filter by status if provided
-          if (filters?.status) {
-            query = query.eq('status', filters.status);
-          }
-
-          query = query.order('created_at', { ascending: false });
-          const { data, error } = await query;
+        setTasks(tasksWithCounts);
+      } else if (filters?.role === 'tasker') {
+        // Tasker: show open tasks or their assigned tasks
+        if (filters?.status === 'open') {
+          // Show all open tasks
+          const { data, error } = await supabase
+            .from('tasks')
+            .select(`
+              *,
+              bids!bids_task_id_tasks_fkey(count),
+              service_subcategories!tasks_category_slug_fkey(name)
+            `)
+            .eq('status', 'open')
+            .order('created_at', { ascending: false });
 
           if (error) throw error;
           
@@ -56,19 +77,39 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
           }));
 
           setTasks(tasksWithCounts);
-        } else if (filters?.role === 'tasker') {
-          // Tasker: show open tasks or their assigned tasks
-          if (filters?.status === 'open') {
-            // Show all open tasks
-            const { data, error } = await supabase
+        } else {
+          // Show tasks where they have accepted bids
+          // First, get their accepted bids
+          const { data: acceptedBids, error: bidsError } = await supabase
+            .from('bids')
+            .select('id, task_id')
+            .eq('tasker_id', user.id)
+            .eq('status', 'accepted');
+
+          if (bidsError) throw bidsError;
+
+          if (!acceptedBids || acceptedBids.length === 0) {
+            setTasks([]);
+          } else {
+            const taskIds = acceptedBids.map(bid => bid.task_id);
+            
+            // Fetch tasks with those IDs
+            let query = supabase
               .from('tasks')
               .select(`
                 *,
                 bids!bids_task_id_tasks_fkey(count),
                 service_subcategories!tasks_category_slug_fkey(name)
               `)
-              .eq('status', 'open')
-              .order('created_at', { ascending: false });
+              .in('id', taskIds);
+
+            // Filter by status if provided
+            if (filters?.status) {
+              query = query.eq('status', filters.status);
+            }
+
+            query = query.order('created_at', { ascending: false });
+            const { data, error } = await query;
 
             if (error) throw error;
             
@@ -78,71 +119,30 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
             }));
 
             setTasks(tasksWithCounts);
-          } else {
-            // Show tasks where they have accepted bids
-            // First, get their accepted bids
-            const { data: acceptedBids, error: bidsError } = await supabase
-              .from('bids')
-              .select('id, task_id')
-              .eq('tasker_id', user.id)
-              .eq('status', 'accepted');
-
-            if (bidsError) throw bidsError;
-
-            if (!acceptedBids || acceptedBids.length === 0) {
-              setTasks([]);
-            } else {
-              const taskIds = acceptedBids.map(bid => bid.task_id);
-              
-              // Fetch tasks with those IDs
-              let query = supabase
-                .from('tasks')
-                .select(`
-                  *,
-                  bids!bids_task_id_tasks_fkey(count),
-                  service_subcategories!tasks_category_slug_fkey(name)
-                `)
-                .in('id', taskIds);
-
-              // Filter by status if provided
-              if (filters?.status) {
-                query = query.eq('status', filters.status);
-              }
-
-              query = query.order('created_at', { ascending: false });
-              const { data, error } = await query;
-
-              if (error) throw error;
-              
-              const tasksWithCounts = (data || []).map(task => ({
-                ...task,
-                bid_count: task.bids?.[0]?.count || 0,
-              }));
-
-              setTasks(tasksWithCounts);
-            }
           }
         }
-
-        setError(null);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to fetch tasks';
-        setError(message);
-        console.error('Error fetching tasks:', err);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: message,
-        });
-      } finally {
-        setLoading(false);
       }
-    };
 
+      setError(null);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch tasks';
+      setError(message);
+      console.error('Error fetching tasks:', err);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchTasks();
   }, [user, profile, filters?.status, filters?.role, toast]);
 
-  return { tasks, loading, error };
+  return { tasks, loading, error, refetch: fetchTasks };
 };
 
 export const useOpenTasks = () => {

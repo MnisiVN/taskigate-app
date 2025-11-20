@@ -24,12 +24,14 @@ import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 
 export default function Discover() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { categories, loading: categoriesLoading } = useServiceCategories();
-  const { tasks, loading: tasksLoading } = useOpenTasks();
+  const { tasks, loading: tasksLoading, refetch } = useOpenTasks();
   const { filters, filteredTasks, updateFilter, clearFilters, activeFiltersCount } = useTaskSearch(tasks);
 
   // Track selected categories and subcategories for multi-select
@@ -39,6 +41,13 @@ export default function Discover() {
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  // Pull to refresh
+  const { scrollableRef, isPulling, isRefreshing, pullDistance, threshold } = usePullToRefresh({
+    onRefresh: async () => {
+      await refetch();
+    },
+  });
   
   // Get visible tasks
   const visibleTasks = useMemo(() => {
@@ -131,7 +140,14 @@ export default function Discover() {
   };
 
   return (
-    <div className="min-h-screen pb-20 relative bg-background max-w-[375px] md:max-w-3xl mx-auto">
+    <div ref={scrollableRef} className="min-h-screen pb-20 relative bg-background max-w-[375px] md:max-w-3xl mx-auto overflow-auto">
+      <PullToRefreshIndicator 
+        isPulling={isPulling}
+        isRefreshing={isRefreshing}
+        pullDistance={pullDistance}
+        threshold={threshold}
+      />
+      
       {/* Header with Search & Filters */}
       <div className="bg-primary-solid px-3 md:px-6 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
