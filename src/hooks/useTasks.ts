@@ -75,39 +75,30 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
               bid_count: task.bids?.[0]?.count || 0,
             }));
 
-            // Fetch subcategory names
+            // Fetch subcategory names - use category field which contains subcategory slug
             const slugs = [...new Set(tasksWithCounts
-              .map(t => t.category_slug || t.category)
+              .map(t => t.category)
               .filter(Boolean)
             )];
             
-            console.log('🔍 Task slugs to fetch:', slugs);
-            
             let subcategoryMap = new Map<string, string>();
             if (slugs.length > 0) {
-              const { data: subcategories, error: subError } = await supabase
+              const { data: subcategories } = await supabase
                 .from('service_subcategories')
                 .select('slug, name')
                 .in('slug', slugs);
-
-              console.log('✅ Fetched subcategories:', subcategories);
-              console.log('❌ Subcategory fetch error:', subError);
 
               subcategories?.forEach(sub => {
                 subcategoryMap.set(sub.slug, sub.name);
               });
             }
 
-            console.log('📋 Subcategory map:', Object.fromEntries(subcategoryMap));
-
             // Add subcategory names to tasks
             const tasksWithNames = tasksWithCounts.map(task => {
-              const slugKey = task.category_slug || task.category;
-              const name = subcategoryMap.get(slugKey) || task.category || '';
-              console.log(`Task "${task.title}" slug: "${slugKey}" -> name: "${name}"`);
+              const name = subcategoryMap.get(task.category) || task.category || '';
               return {
                 ...task,
-                service_subcategories: slugKey ? { name } : null
+                service_subcategories: { name }
               };
             });
 
