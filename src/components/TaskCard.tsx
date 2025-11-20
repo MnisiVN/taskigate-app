@@ -17,6 +17,18 @@ interface TaskCardProps {
   postedAt?: Date;
 }
 
+const getStatusVariant = (status: string): "default" | "secondary" | "destructive" | "outline" => {
+  const statusLower = status.toLowerCase();
+  
+  if (statusLower.includes('open')) return 'default';
+  if (statusLower.includes('progress') || statusLower.includes('assigned') || statusLower.includes('escrow') || statusLower.includes('funded')) return 'secondary';
+  if (statusLower.includes('completed') || statusLower.includes('releasable')) return 'outline';
+  if (statusLower.includes('cancelled') || statusLower.includes('disputed')) return 'destructive';
+  if (statusLower.includes('awaiting') || statusLower.includes('review') || statusLower.includes('requested')) return 'secondary';
+  
+  return 'outline';
+};
+
 export const TaskCard = ({
   title,
   description,
@@ -75,7 +87,7 @@ export const TaskCard = ({
             <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
               {category}
             </Badge>
-            <Badge variant="outline" className="rounded-full text-[10px] px-2 py-0.5 border-border/50">
+            <Badge variant={getStatusVariant(status)} className="rounded-full text-[10px] px-2 py-0.5">
               {status}
             </Badge>
             {postedAt && (
