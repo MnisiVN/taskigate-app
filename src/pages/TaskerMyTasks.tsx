@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
@@ -7,14 +7,15 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass } from "lucide-react";
+import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2 } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 type TabKey = "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed";
 interface TabConfig {
   key: TabKey;
@@ -60,14 +61,22 @@ export default function TaskerMyTasks() {
   const {
     data: tasksData,
     isLoading,
-    error
+    error,
+    refetch
   } = useMyTasks(user?.id);
   const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const ITEMS_PER_PAGE = 20;
+  // Infinite scroll state
+  const [displayCount, setDisplayCount] = useState(20);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  // Pull to refresh
+  const { scrollableRef, isPulling, isRefreshing, pullDistance, threshold } = usePullToRefresh({
+    onRefresh: async () => {
+      await refetch();
+    },
+  });
   const getFilteredTasks = () => {
     if (!tasksData) return [];
     switch (activeTab) {
@@ -105,16 +114,35 @@ export default function TaskerMyTasks() {
     });
   }, [getFilteredTasks, searchQuery]);
   
-  // Calculate pagination
-  const totalPages = Math.ceil(filteredTasks.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const endIndex = startIndex + ITEMS_PER_PAGE;
-  const paginatedTasks = filteredTasks.slice(startIndex, endIndex);
+  // Get visible tasks for infinite scroll
+  const visibleTasks = useMemo(() => {
+    return filteredTasks.slice(0, displayCount);
+  }, [filteredTasks, displayCount]);
   
-  // Reset to page 1 when filters change
+  const hasMore = displayCount < filteredTasks.length;
+  
+  // Reset display count when filters change
   useMemo(() => {
-    setCurrentPage(1);
+    setDisplayCount(20);
   }, [filteredTasks.length, activeTab]);
+
+  // Intersection observer for infinite scroll
+  useEffect(() => {
+    if (!loadMoreRef.current || !hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setDisplayCount(prev => prev + 20);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(loadMoreRef.current);
+
+    return () => observer.disconnect();
+  }, [hasMore]);
   const getTaskCount = (tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
     switch (tabKey) {
@@ -165,7 +193,14 @@ export default function TaskerMyTasks() {
         <BottomNav />
       </div>;
   }
-  return <div className="min-h-screen pb-20 bg-background">
+  return <div ref={scrollableRef} className="min-h-screen pb-20 bg-background overflow-auto">
+      <PullToRefreshIndicator 
+        isPulling={isPulling}
+        isRefreshing={isRefreshing}
+        pullDistance={pullDistance}
+        threshold={threshold}
+      />
+      
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
@@ -218,7 +253,8 @@ export default function TaskerMyTasks() {
                 <Compass className="w-4 h-4 mr-2" />
                 Browse Tasks
               </Button>}
-          </div> : paginatedTasks.map((task: any) => {
+          </div> : <>
+            {visibleTasks.map((task: any) => {
         if (!task) return null;
         const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
         const clientInfo = getClientInfo(task);
@@ -304,52 +340,17 @@ export default function TaskerMyTasks() {
                 </div>
               </div>;
       })}
+            
+            {/* Load more trigger */}
+            <div ref={loadMoreRef} className="py-6 text-center">
+              {hasMore ? (
+                <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+              ) : visibleTasks.length > 0 && (
+                <p className="text-sm text-muted-foreground">No more tasks</p>
+              )}
+            </div>
+          </>}
       </div>
-
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <div className="flex justify-center pt-4 px-4 pb-4">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious 
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                />
-              </PaginationItem>
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                let pageNum;
-                if (totalPages <= 5) {
-                  pageNum = i + 1;
-                } else if (currentPage <= 3) {
-                  pageNum = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  pageNum = totalPages - 4 + i;
-                } else {
-                  pageNum = currentPage - 2 + i;
-                }
-                return (
-                  <PaginationItem key={pageNum}>
-                    <PaginationLink
-                      onClick={() => setCurrentPage(pageNum)}
-                      isActive={currentPage === pageNum}
-                      className="cursor-pointer"
-                    >
-                      {pageNum}
-                    </PaginationLink>
-                  </PaginationItem>
-                );
-              })}
-              <PaginationItem>
-                <PaginationNext 
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
-      )}
 
       {/* FAB */}
       <button onClick={() => navigate('/discover')} className="fixed bottom-20 right-4 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-20">
