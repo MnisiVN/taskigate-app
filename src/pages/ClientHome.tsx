@@ -42,9 +42,9 @@ const ClientHome = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto pb-20">
+    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
       {/* Header with gradient */}
-      <div className="bg-primary-solid px-3 pb-2.5 rounded-b-xl border-b border-border">
+      <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
@@ -77,9 +77,9 @@ const ClientHome = () => {
         </div>
 
         {/* Quick Actions with color accents */}
-        <div className="px-3 pb-3">
+        <div className="px-3 md:px-6 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Quick Actions</h2>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
             {quickActions.map((action) => (
               <button
                 key={action.label}
@@ -98,9 +98,9 @@ const ClientHome = () => {
         </div>
 
         {/* Recommended Taskers */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-foreground">Recommended Taskers for You</h2>
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Recommended Taskers for You</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
@@ -135,9 +135,9 @@ const ClientHome = () => {
         </div>
 
         {/* Active Tasks */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-foreground">Your Active Tasks</h2>
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Your Active Tasks</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
           {tasksLoading ? (
@@ -173,13 +173,13 @@ const ClientHome = () => {
         </div>
 
         {/* Categories with gradients */}
-        <div className="px-3 pb-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[15px] font-bold text-foreground">Suggested Categories</h2>
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Suggested Categories</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
         </div>
-        <div className="px-3 pb-3 grid grid-cols-3 gap-2">
+        <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
           {categoriesLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-[92px] border border-border rounded-lg bg-card/80 flex flex-col items-center justify-center gap-2 p-2">
@@ -208,7 +208,7 @@ const ClientHome = () => {
         </div>
 
         {/* Promos with gradients */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           {promos.map((promo, idx) => (
             <button
               key={idx}

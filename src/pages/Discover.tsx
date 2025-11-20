@@ -96,9 +96,9 @@ export default function Discover() {
   };
 
   return (
-    <div className="min-h-screen pb-20 relative bg-background">
+    <div className="min-h-screen pb-20 relative bg-background max-w-[375px] md:max-w-3xl mx-auto">
       {/* Header with Search & Filters */}
-      <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
+      <div className="bg-primary-solid px-3 md:px-6 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
             <Input

@@ -109,7 +109,7 @@ export default function MyTasks() {
 
   if (error) {
     return (
-      <div className="min-h-screen pb-20 bg-background">
+      <div className="min-h-screen pb-20 bg-background max-w-[375px] md:max-w-3xl mx-auto">
         <div className="bg-primary-solid px-3 py-3 border-b border-border">
           <h1 className="text-lg font-semibold">My Tasks</h1>
         </div>
@@ -127,7 +127,7 @@ export default function MyTasks() {
   }
 
   return (
-    <div className="min-h-screen pb-20 bg-background">
+    <div className="min-h-screen pb-20 bg-background max-w-[375px] md:max-w-3xl mx-auto">
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
@@ -185,7 +185,7 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-4 py-4 space-y-3">
+      <div className="px-4 md:px-6 py-4 md:py-6 space-y-3 md:space-y-4">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
