@@ -7,6 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -36,6 +37,10 @@ export default function MyTasks() {
   const { data: tasksData, isLoading, error } = useMyTasks(user?.id);
   const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 20;
 
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -74,6 +79,17 @@ export default function MyTasks() {
              budget.includes(query);
     });
   }, [getFilteredTasks, searchQuery]);
+  
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredTasks.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedTasks = filteredTasks.slice(startIndex, endIndex);
+  
+  // Reset to page 1 when filters change
+  useMemo(() => {
+    setCurrentPage(1);
+  }, [filteredTasks.length, activeTab]);
 
   const getTaskCount = (tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
@@ -216,71 +232,118 @@ export default function MyTasks() {
             )}
           </div>
         ) : (
-          filteredTasks.map((task: any) => {
-            if (!task) return null;
-            const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
-            const taskerInfo = getTaskerInfo(task);
-            const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+          <>
+            {paginatedTasks.map((task: any) => {
+              if (!task) return null;
+              const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+              const taskerInfo = getTaskerInfo(task);
+              const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
 
-            return (
-              <div
-                key={task.id}
-                className="bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card"
-                onClick={() => navigate(`/tasks/${task.id}`)}
-              >
-                <div className="p-3 space-y-1">
-                  {/* Header - Title & Status */}
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-sm text-foreground line-clamp-1 flex-1 leading-tight">
-                      {task.title}
-                    </h3>
-                    <TaskStatusBadge status={task.status} size="sm" />
-                  </div>
-                  
-                  {/* Category & Urgent Badge */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
-                      {categoryName}
-                    </Badge>
-                    {task.is_urgent && (
-                      <Badge variant="destructive" className="rounded-full text-[10px] px-2 py-0.5">
-                        Urgent
+              return (
+                <div
+                  key={task.id}
+                  className="bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card"
+                  onClick={() => navigate(`/tasks/${task.id}`)}
+                >
+                  <div className="p-3 space-y-1">
+                    {/* Header - Title & Status */}
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-semibold text-sm text-foreground line-clamp-1 flex-1 leading-tight">
+                        {task.title}
+                      </h3>
+                      <TaskStatusBadge status={task.status} size="sm" />
+                    </div>
+                    
+                    {/* Category & Urgent Badge */}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
+                        {categoryName}
                       </Badge>
-                    )}
-                  </div>
-
-                  {/* Bids or Tasker Info */}
-                  {taskerInfo ? (
-                    <div className="flex items-center gap-1.5 py-0.5">
-                      <Avatar className="h-4 w-4">
-                        <AvatarImage src={taskerInfo.avatar || undefined} />
-                        <AvatarFallback className="text-[8px]">{taskerInfo.name[0]}</AvatarFallback>
-                      </Avatar>
-                      <span className="text-[10px] text-muted-foreground">{taskerInfo.name}</span>
+                      {task.is_urgent && (
+                        <Badge variant="destructive" className="rounded-full text-[10px] px-2 py-0.5">
+                          Urgent
+                        </Badge>
+                      )}
                     </div>
-                  ) : bidCount > 0 && (
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <ClipboardList className="w-3 h-3" />
-                      <span>{bidCount} {bidCount === 1 ? 'bid' : 'bids'}</span>
-                    </div>
-                  )}
 
-                  {/* Footer - Budget & Time */}
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="text-sm font-bold text-primary flex-shrink-0">
-                      R{task.budget}
-                    </span>
-                    {task.created_at && (
+                    {/* Bids or Tasker Info */}
+                    {taskerInfo ? (
+                      <div className="flex items-center gap-1.5 py-0.5">
+                        <Avatar className="h-4 w-4">
+                          <AvatarImage src={taskerInfo.avatar || undefined} />
+                          <AvatarFallback className="text-[8px]">{taskerInfo.name[0]}</AvatarFallback>
+                        </Avatar>
+                        <span className="text-[10px] text-muted-foreground">{taskerInfo.name}</span>
+                      </div>
+                    ) : bidCount > 0 && (
                       <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        <span>{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+                        <ClipboardList className="w-3 h-3" />
+                        <span>{bidCount} {bidCount === 1 ? 'bid' : 'bids'}</span>
                       </div>
                     )}
+
+                    {/* Footer - Budget & Time */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className="text-sm font-bold text-primary flex-shrink-0">
+                        R{task.budget}
+                      </span>
+                      {task.created_at && (
+                        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          <span>{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+            
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex justify-center pt-4 px-4">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious 
+                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                      />
+                    </PaginationItem>
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
+                      return (
+                        <PaginationItem key={pageNum}>
+                          <PaginationLink
+                            onClick={() => setCurrentPage(pageNum)}
+                            isActive={currentPage === pageNum}
+                            className="cursor-pointer"
+                          >
+                            {pageNum}
+                          </PaginationLink>
+                        </PaginationItem>
+                      );
+                    })}
+                    <PaginationItem>
+                      <PaginationNext 
+                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                        className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
               </div>
-            );
-          })
+            )}
+          </>
         )}
       </div>
 
