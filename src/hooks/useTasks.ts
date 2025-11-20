@@ -36,7 +36,8 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
           // Client: fetch their own tasks
           let query = supabase.from('tasks').select(`
             *,
-            bids!bids_task_id_tasks_fkey(count)
+            bids!bids_task_id_tasks_fkey(count),
+            service_subcategories!tasks_category_slug_fkey(name)
           `).eq('client_id', user.id);
 
           // Filter by status if provided
@@ -63,7 +64,8 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
               .from('tasks')
               .select(`
                 *,
-                bids!bids_task_id_tasks_fkey(count)
+                bids!bids_task_id_tasks_fkey(count),
+                service_subcategories!tasks_category_slug_fkey(name)
               `)
               .eq('status', 'open')
               .order('created_at', { ascending: false });
@@ -75,34 +77,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
               bid_count: task.bids?.[0]?.count || 0,
             }));
 
-            // Fetch subcategory names - use category field which contains subcategory slug
-            const slugs = [...new Set(tasksWithCounts
-              .map(t => t.category)
-              .filter(Boolean)
-            )];
-            
-            let subcategoryMap = new Map<string, string>();
-            if (slugs.length > 0) {
-              const { data: subcategories } = await supabase
-                .from('service_subcategories')
-                .select('slug, name')
-                .in('slug', slugs);
-
-              subcategories?.forEach(sub => {
-                subcategoryMap.set(sub.slug, sub.name);
-              });
-            }
-
-            // Add subcategory names to tasks
-            const tasksWithNames = tasksWithCounts.map(task => {
-              const name = subcategoryMap.get(task.category) || task.category || '';
-              return {
-                ...task,
-                service_subcategories: { name }
-              };
-            });
-
-            setTasks(tasksWithNames);
+            setTasks(tasksWithCounts);
           } else {
             // Show tasks where they have accepted bids
             // First, get their accepted bids
@@ -124,7 +99,8 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
                 .from('tasks')
                 .select(`
                   *,
-                  bids!bids_task_id_tasks_fkey(count)
+                  bids!bids_task_id_tasks_fkey(count),
+                  service_subcategories!tasks_category_slug_fkey(name)
                 `)
                 .in('id', taskIds);
 
