@@ -81,24 +81,33 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
               .filter(Boolean)
             )];
             
+            console.log('🔍 Task slugs to fetch:', slugs);
+            
             let subcategoryMap = new Map<string, string>();
             if (slugs.length > 0) {
-              const { data: subcategories } = await supabase
+              const { data: subcategories, error: subError } = await supabase
                 .from('service_subcategories')
                 .select('slug, name')
                 .in('slug', slugs);
+
+              console.log('✅ Fetched subcategories:', subcategories);
+              console.log('❌ Subcategory fetch error:', subError);
 
               subcategories?.forEach(sub => {
                 subcategoryMap.set(sub.slug, sub.name);
               });
             }
 
+            console.log('📋 Subcategory map:', Object.fromEntries(subcategoryMap));
+
             // Add subcategory names to tasks
             const tasksWithNames = tasksWithCounts.map(task => {
               const slugKey = task.category_slug || task.category;
+              const name = subcategoryMap.get(slugKey) || task.category || '';
+              console.log(`Task "${task.title}" slug: "${slugKey}" -> name: "${name}"`);
               return {
                 ...task,
-                service_subcategories: slugKey ? { name: subcategoryMap.get(slugKey) || task.category || '' } : null
+                service_subcategories: slugKey ? { name } : null
               };
             });
 
