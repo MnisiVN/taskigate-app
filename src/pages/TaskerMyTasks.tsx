@@ -98,7 +98,7 @@ export default function TaskerMyTasks() {
     return tasks.filter((task: any) => {
       const title = task.title?.toLowerCase() || '';
       const description = task.description?.toLowerCase() || '';
-      const categoryName = task.service_subcategories?.name?.toLowerCase() || task.category?.toLowerCase() || '';
+      const categoryName = task.service_subcategories?.description?.toLowerCase() || task.category?.toLowerCase() || '';
       const budget = task.budget?.toString() || '';
       const clientName = task.profiles ? `${task.profiles.first_name || ''} ${task.profiles.last_name || ''}`.toLowerCase() : '';
       return title.includes(query) || description.includes(query) || categoryName.includes(query) || budget.includes(query) || clientName.includes(query);
@@ -220,7 +220,7 @@ export default function TaskerMyTasks() {
               </Button>}
           </div> : paginatedTasks.map((task: any) => {
         if (!task) return null;
-        const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+        const categoryName = task.service_subcategories?.description || task.category || 'Uncategorized';
         const clientInfo = getClientInfo(task);
         const myBid = getMyBidForTask(task);
         const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
