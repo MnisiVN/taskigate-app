@@ -56,9 +56,9 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
 
         setTasks(tasksWithCounts);
       } else if (filters?.role === 'tasker') {
-        // Tasker: show open tasks or their assigned tasks
-        if (filters?.status === 'open') {
-          // Show all open tasks
+        // Tasker: show all tasks or filter by status
+        if (filters?.status) {
+          // Show tasks with specific status
           const { data, error } = await supabase
             .from('tasks')
             .select(`
@@ -66,7 +66,26 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
               bids!bids_task_id_tasks_fkey(count),
               service_subcategories!tasks_category_slug_fkey(name)
             `)
-            .eq('status', 'open')
+            .eq('status', filters.status)
+            .order('created_at', { ascending: false });
+
+          if (error) throw error;
+          
+          const tasksWithCounts = (data || []).map(task => ({
+            ...task,
+            bid_count: task.bids?.[0]?.count || 0,
+          }));
+
+          setTasks(tasksWithCounts);
+        } else if (!filters?.status) {
+          // Show all tasks regardless of status
+          const { data, error } = await supabase
+            .from('tasks')
+            .select(`
+              *,
+              bids!bids_task_id_tasks_fkey(count),
+              service_subcategories!tasks_category_slug_fkey(name)
+            `)
             .order('created_at', { ascending: false });
 
           if (error) throw error;
@@ -146,7 +165,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
 };
 
 export const useOpenTasks = () => {
-  return useTasks({ status: 'open', role: 'tasker' });
+  return useTasks({ role: 'tasker' });
 };
 
 export const useMyTasks = () => {
