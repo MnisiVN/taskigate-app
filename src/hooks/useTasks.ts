@@ -75,7 +75,34 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
               bid_count: task.bids?.[0]?.count || 0,
             }));
 
-            setTasks(tasksWithCounts);
+            // Fetch subcategory names
+            const slugs = [...new Set(tasksWithCounts
+              .map(t => t.category_slug || t.category)
+              .filter(Boolean)
+            )];
+            
+            let subcategoryMap = new Map<string, string>();
+            if (slugs.length > 0) {
+              const { data: subcategories } = await supabase
+                .from('service_subcategories')
+                .select('slug, name')
+                .in('slug', slugs);
+
+              subcategories?.forEach(sub => {
+                subcategoryMap.set(sub.slug, sub.name);
+              });
+            }
+
+            // Add subcategory names to tasks
+            const tasksWithNames = tasksWithCounts.map(task => {
+              const slugKey = task.category_slug || task.category;
+              return {
+                ...task,
+                service_subcategories: slugKey ? { name: subcategoryMap.get(slugKey) || task.category || '' } : null
+              };
+            });
+
+            setTasks(tasksWithNames);
           } else {
             // Show tasks where they have accepted bids
             // First, get their accepted bids
