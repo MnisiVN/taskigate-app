@@ -420,7 +420,7 @@ export default function Discover() {
                       description={task.description}
                       budget={`R${task.budget}`}
                       distance={task.location || undefined}
-                      category={task.category || 'General'}
+                      category={(task as any).service_subcategories?.name || task.category || 'General'}
                       urgency={task.is_urgent ? 'urgent' : 'normal'}
                       status="Open"
                       postedAt={new Date(task.created_at)}
@@ -491,7 +491,7 @@ export default function Discover() {
                             description={task.description}
                             budget={`R${task.budget}`}
                             distance={task.location || undefined}
-                            category={task.category || 'General'}
+                            category={(task as any).service_subcategories?.name || task.category || 'General'}
                             urgency={task.is_urgent ? 'urgent' : 'normal'}
                             status="Open"
                             postedAt={new Date(task.created_at)}
@@ -518,7 +518,7 @@ export default function Discover() {
                             description={task.description}
                             budget={`R${task.budget}`}
                             distance={task.location || undefined}
-                            category={task.category || 'General'}
+                            category={(task as any).service_subcategories?.name || task.category || 'General'}
                             urgency={task.is_urgent ? 'urgent' : 'normal'}
                             status="Open"
                             postedAt={new Date(task.created_at)}
@@ -545,7 +545,7 @@ export default function Discover() {
                           description={task.description}
                           budget={`R${task.budget}`}
                           distance={task.location || undefined}
-                          category={task.category || 'General'}
+                          category={(task as any).service_subcategories?.name || task.category || 'General'}
                           urgency={task.is_urgent ? 'urgent' : 'normal'}
                           status="Open"
                           postedAt={new Date(task.created_at)}
