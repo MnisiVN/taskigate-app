@@ -84,15 +84,15 @@ export const TaskCard = ({
                 <span>{formatDistanceToNow(postedAt, { addSuffix: true })}</span>
               </div>
             )}
+            <div className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+              <Star className="w-3 h-3 fill-warning text-warning" />
+              <span className="font-medium">{clientRating}</span>
+            </div>
           </div>
 
-          {/* Footer - Rating, Distance & Budget */}
+          {/* Footer - Distance & Budget */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 text-xs text-muted-foreground min-w-0 flex-1">
-              <div className="flex items-center gap-0.5 flex-shrink-0">
-                <Star className="w-3.5 h-3.5 fill-warning text-warning" />
-                <span className="font-medium">{clientRating}</span>
-              </div>
               {distance && (
                 <div className="flex items-center gap-0.5 min-w-0 overflow-hidden">
                   <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
