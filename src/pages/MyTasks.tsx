@@ -15,6 +15,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 
 type TabKey = "review_bids" | "awaiting_review" | "disputed" | "completed";
 
@@ -34,13 +36,20 @@ const tabs: TabConfig[] = [
 export default function MyTasks() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const { data: tasksData, isLoading, error } = useMyTasks(user?.id);
+  const { data: tasksData, isLoading, error, refetch } = useMyTasks(user?.id);
   const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
   
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  // Pull to refresh
+  const { scrollableRef, isPulling, isRefreshing, pullDistance, threshold } = usePullToRefresh({
+    onRefresh: async () => {
+      await refetch();
+    },
+  });
 
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -162,7 +171,14 @@ export default function MyTasks() {
   }
 
   return (
-    <div className="min-h-screen pb-20 bg-background max-w-[375px] md:max-w-3xl mx-auto">
+    <div ref={scrollableRef} className="min-h-screen pb-20 bg-background max-w-[375px] md:max-w-3xl mx-auto overflow-auto">
+      <PullToRefreshIndicator 
+        isPulling={isPulling}
+        isRefreshing={isRefreshing}
+        pullDistance={pullDistance}
+        threshold={threshold}
+      />
+      
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
