@@ -70,7 +70,7 @@ export default function MyTasks() {
     return tasks.filter((task: any) => {
       const title = task.title?.toLowerCase() || '';
       const description = task.description?.toLowerCase() || '';
-      const categoryName = task.service_subcategories?.name?.toLowerCase() || task.category?.toLowerCase() || '';
+      const categoryName = task.service_subcategories?.description?.toLowerCase() || task.category?.toLowerCase() || '';
       const budget = task.budget?.toString() || '';
       
       return title.includes(query) || 
@@ -235,7 +235,7 @@ export default function MyTasks() {
           <>
             {paginatedTasks.map((task: any) => {
               if (!task) return null;
-              const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+              const categoryName = task.service_subcategories?.description || task.category || 'Uncategorized';
               const taskerInfo = getTaskerInfo(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
 
