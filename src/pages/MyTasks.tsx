@@ -141,15 +141,6 @@ export default function MyTasks() {
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
           </div>
-          
-          <Button 
-            variant="outline" 
-            size="icon" 
-            onClick={() => navigate("/post-task")}
-            className="rounded-lg"
-          >
-            <Plus className="w-[18px] h-[18px]" />
-          </Button>
         </div>
       </div>
 
