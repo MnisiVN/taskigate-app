@@ -62,9 +62,9 @@ const TaskerHome = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto pb-20">
+    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
       {/* Header with gradient */}
-      <div className="bg-primary-solid px-3 pb-2.5 rounded-b-xl border-b border-border">
+      <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
@@ -137,9 +137,9 @@ const TaskerHome = () => {
         </div>
 
         {/* Stats Cards with color accents */}
-        <div className="px-3 pb-3">
+        <div className="px-3 md:px-6 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Your Stats</h2>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
             {stats.map((stat) => (
               <button
                 key={stat.label}
@@ -158,9 +158,9 @@ const TaskerHome = () => {
         </div>
 
         {/* Available Tasks */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-foreground">Available Tasks Near You</h2>
+            <h2 className="text-[15px] md:text-base font-semibold text-foreground">Available Tasks Near You</h2>
             <button className="text-xs text-primary font-semibold">View All →</button>
           </div>
           {openTasksLoading ? (
@@ -211,7 +211,7 @@ const TaskerHome = () => {
         </div>
 
         {/* Earnings Summary */}
-        <div className="px-3 pb-3 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
           <div className="border border-border rounded-lg bg-gradient-to-br from-success/10 to-card p-3 flex items-center justify-between">
             <div className="flex flex-col gap-1">
@@ -229,7 +229,7 @@ const TaskerHome = () => {
         </div>
 
         {/* Tier Progress */}
-        <div className="px-3 pb-3 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <div className="border border-border rounded-lg bg-gradient-to-br from-warning/10 to-card p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
@@ -251,7 +251,7 @@ const TaskerHome = () => {
         </div>
 
         {/* Promos with gradients */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           {promos.map((promo, idx) => (
             <button
               key={idx}
