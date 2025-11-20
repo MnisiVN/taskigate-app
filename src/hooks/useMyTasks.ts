@@ -120,7 +120,7 @@ export const useMyTasks = (userId?: string | null) => {
 
       // Add subcategory names to posted tasks
       const postedWithNames = postedWithCounts.map((task: any) => {
-        const name = subcategoryMap.get(task.category_slug) || task.category_slug || '';
+        const name = subcategoryMap.get(task.category_slug) || task.category || 'Uncategorized';
         return {
           ...task,
           service_subcategories: { name }
@@ -269,7 +269,7 @@ export const useMyTasks = (userId?: string | null) => {
 
       // Add subcategory names to all tasks
       const tasksWithMyBidsNamed = tasksWithMyBids.map((task: any) => {
-        const name = subcategoryMap.get(task.category_slug) || task.category_slug || '';
+        const name = subcategoryMap.get(task.category_slug) || task.category || 'Uncategorized';
         return {
           ...task,
           service_subcategories: { name }
@@ -277,7 +277,7 @@ export const useMyTasks = (userId?: string | null) => {
       });
 
       const assignedTasksNamed = assignedTasks.map((task: any) => {
-        const name = subcategoryMap.get(task.category_slug) || task.category_slug || '';
+        const name = subcategoryMap.get(task.category_slug) || task.category || 'Uncategorized';
         return {
           ...task,
           service_subcategories: { name }
@@ -285,7 +285,7 @@ export const useMyTasks = (userId?: string | null) => {
       });
 
       const completedTasksNamed = completedTasks.map((task: any) => {
-        const name = subcategoryMap.get(task.category_slug) || task.category_slug || '';
+        const name = subcategoryMap.get(task.category_slug) || task.category || 'Uncategorized';
         return {
           ...task,
           service_subcategories: { name }
