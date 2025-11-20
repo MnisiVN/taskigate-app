@@ -531,11 +531,11 @@ export default function Discover() {
                   </div>
                 )}
 
-                {/* All Open Tasks */}
+                {/* All Tasks */}
                 <div className="space-y-3">
                   <div className="px-4 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-foreground">
-                      All Open Tasks ({filteredTasks.length} available)
+                      {filters.availableTasksOnly ? 'Available Tasks' : 'All Tasks'} ({filteredTasks.length})
                     </h2>
                   </div>
                   <div className="space-y-3 px-4">
