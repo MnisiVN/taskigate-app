@@ -458,7 +458,7 @@ export default function Discover() {
                         distance={task.location || undefined}
                         category={(task as any).service_subcategories?.name || task.category || 'General'}
                         urgency={task.is_urgent ? 'urgent' : 'normal'}
-                        status="Open"
+                        status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                         postedAt={new Date(task.created_at)}
                         image={task.attachments?.[0]}
                       />
@@ -494,7 +494,7 @@ export default function Discover() {
                             distance={task.location || undefined}
                             category={(task as any).service_subcategories?.name || task.category || 'General'}
                             urgency={task.is_urgent ? 'urgent' : 'normal'}
-                            status="Open"
+                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                             postedAt={new Date(task.created_at)}
                             image={task.attachments?.[0]}
                           />
@@ -521,7 +521,7 @@ export default function Discover() {
                             distance={task.location || undefined}
                             category={(task as any).service_subcategories?.name || task.category || 'General'}
                             urgency={task.is_urgent ? 'urgent' : 'normal'}
-                            status="Open"
+                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                             postedAt={new Date(task.created_at)}
                             image={task.attachments?.[0]}
                           />
@@ -548,7 +548,7 @@ export default function Discover() {
                           distance={task.location || undefined}
                           category={(task as any).service_subcategories?.name || task.category || 'General'}
                           urgency={task.is_urgent ? 'urgent' : 'normal'}
-                          status="Open"
+                          status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                           postedAt={new Date(task.created_at)}
                           image={task.attachments?.[0]}
                         />
