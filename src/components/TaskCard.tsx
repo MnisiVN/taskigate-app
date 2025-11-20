@@ -52,7 +52,7 @@ export const TaskCard = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 min-w-0 space-y-2">
+        <div className="flex-1 min-w-0 space-y-1">
           {/* Title & Urgency */}
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-semibold text-sm text-foreground line-clamp-1 leading-tight">
