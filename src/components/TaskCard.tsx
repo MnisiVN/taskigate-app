@@ -55,7 +55,7 @@ export const TaskCard = ({
         <div className="flex-1 min-w-0 space-y-2">
           {/* Title & Urgency */}
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-sm text-foreground line-clamp-2 leading-tight">
+            <h3 className="font-semibold text-sm text-foreground line-clamp-1 leading-tight">
               {title}
             </h3>
             {urgency === "urgent" && (
@@ -94,9 +94,9 @@ export const TaskCard = ({
                 <span className="font-medium">{clientRating}</span>
               </div>
               {distance && (
-                <div className="flex items-center gap-0.5">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>{distance}</span>
+                <div className="flex items-center gap-0.5 min-w-0">
+                  <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="truncate">{distance}</span>
                 </div>
               )}
             </div>
