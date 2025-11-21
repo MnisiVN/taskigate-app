@@ -60,9 +60,7 @@ export const AssignedTaskerCard = ({
           </div>
           <div className="text-right flex-shrink-0">
             
-            {etaDays && <div className="text-xs md:text-sm text-muted-foreground">
-                {etaDays} {etaDays === 1 ? 'day' : 'days'}
-              </div>}
+            {etaDays}
           </div>
         </div>
 
