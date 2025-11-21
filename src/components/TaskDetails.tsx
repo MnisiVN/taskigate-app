@@ -911,9 +911,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                       {/* Bid Statistics - Mobile */}
                       {totalBidCount > 0 && bids && bids.length > 0 && (
-                        <section className="px-4 md:hidden">
+                        <section className="px-[5px] md:hidden">
                           <Card>
-                            <CardContent className="p-4">
+                            <CardContent className="p-[5px]">
                               <h3 className="text-sm font-semibold text-foreground mb-3">Bid Statistics</h3>
                               <div className="grid grid-cols-3 gap-3">
                                 <div className="p-3 bg-primary/5 rounded-lg">
@@ -1096,7 +1096,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       {/* Task Performance Stats */}
                       {isTaskOwner && totalBidCount > 0 && bids && bids.length > 0 && (
                         <section>
-                          <div className="bg-background rounded-lg p-6 shadow-card border border-border">
+                          <div className="bg-background rounded-lg p-[5px] shadow-card border border-border">
                             <h3 className="text-base font-semibold text-foreground mb-3">Bid Statistics</h3>
                             <div className="grid grid-cols-3 gap-3">
                               <div className="p-4 bg-primary/5 rounded-lg">
