@@ -3920,7 +3920,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           if (isTaskOwner && task.status === "completed") {
             const completionEvidence = (task as any).completion_evidence || [];
             return (
-              <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[44px] md:pt-0">
+              <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
                 <main className="flex flex-col gap-2 px-[9px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Success Banner */}
                   <section className="px-[9px]">
@@ -4171,7 +4171,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const platformFee = acceptedBid ? acceptedBid.amount * (platformFeePercent / 100) : 0;
             const completionEvidence = (task as any).completion_evidence || [];
             return (
-              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[44px] md:pt-0">
+              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
                 <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Success Banner */}
                   <section className="px-[9px]">
