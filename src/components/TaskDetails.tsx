@@ -2569,7 +2569,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           if (isAcceptedTasker && task.status === "amendment_requested") {
             const pendingAmendment = amendments?.find((a) => a.status === "pending");
             const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
-            return (57
+            return (
               <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[57px] md:pt-0">
                 <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner Card */}
