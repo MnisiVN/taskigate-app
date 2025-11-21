@@ -261,7 +261,7 @@ export default function TaskerMyTasks() {
         const myBid = getMyBidForTask(task);
         const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
         const isRecommended = activeTab === "recommended";
-        return <div key={task.id} className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate(`/tasks/${task.id}`)}>
+        return <div key={task.id} className="bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card" onClick={() => navigate(`/tasks/${task.id}`)}>
                 <div className="p-3 space-y-1">
                   {/* Header */}
                   <div className="flex items-start justify-between gap-2">
