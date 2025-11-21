@@ -236,7 +236,7 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-2 md:px-3 py-4 md:py-6 space-y-3 md:space-y-4">
+      <div className="px-2 py-4 md:py-6 space-y-3 md:space-y-4">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
