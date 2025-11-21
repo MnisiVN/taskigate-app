@@ -453,11 +453,14 @@ export default function Discover() {
                     <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                       <TaskCard
                         title={task.title}
+                        description={task.description}
+                        budget={`R${task.budget}`}
+                        distance={task.location || undefined}
                         category={(task as any).service_subcategories?.name || task.category || 'General'}
-                        budget={task.budget}
-                        status={task.status}
-                        isUrgent={task.is_urgent}
-                        createdAt={task.created_at}
+                        urgency={task.is_urgent ? 'urgent' : 'normal'}
+                        status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        postedAt={new Date(task.created_at)}
+                        image={task.attachments?.[0]}
                       />
                     </div>
                   ))}
@@ -486,11 +489,14 @@ export default function Discover() {
                         <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                           <TaskCard
                             title={task.title}
+                            description={task.description}
+                            budget={`R${task.budget}`}
+                            distance={task.location || undefined}
                             category={(task as any).service_subcategories?.name || task.category || 'General'}
-                            budget={task.budget}
-                            status={task.status}
-                            isUrgent={task.is_urgent}
-                            createdAt={task.created_at}
+                            urgency={task.is_urgent ? 'urgent' : 'normal'}
+                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                            postedAt={new Date(task.created_at)}
+                            image={task.attachments?.[0]}
                           />
                         </div>
                       ))}
@@ -510,11 +516,14 @@ export default function Discover() {
                         <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                           <TaskCard
                             title={task.title}
+                            description={task.description}
+                            budget={`R${task.budget}`}
+                            distance={task.location || undefined}
                             category={(task as any).service_subcategories?.name || task.category || 'General'}
-                            budget={task.budget}
-                            status={task.status}
-                            isUrgent={task.is_urgent}
-                            createdAt={task.created_at}
+                            urgency={task.is_urgent ? 'urgent' : 'normal'}
+                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                            postedAt={new Date(task.created_at)}
+                            image={task.attachments?.[0]}
                           />
                         </div>
                       ))}
@@ -534,11 +543,14 @@ export default function Discover() {
                       <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                         <TaskCard
                           title={task.title}
+                          description={task.description}
+                          budget={`R${task.budget}`}
+                          distance={task.location || undefined}
                           category={(task as any).service_subcategories?.name || task.category || 'General'}
-                          budget={task.budget}
-                          status={task.status}
-                          isUrgent={task.is_urgent}
-                          createdAt={task.created_at}
+                          urgency={task.is_urgent ? 'urgent' : 'normal'}
+                          status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          postedAt={new Date(task.created_at)}
+                          image={task.attachments?.[0]}
                         />
                       </div>
                     ))}

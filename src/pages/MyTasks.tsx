@@ -3,16 +3,20 @@ import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2 } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
+import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
+import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
-import { TaskCard } from "@/components/TaskCard";
 
 type TabKey = "review_bids" | "awaiting_review" | "disputed" | "completed";
 
@@ -235,19 +239,10 @@ export default function MyTasks() {
       <div className="px-4 md:px-6 py-4 md:py-6 space-y-3 md:space-y-4">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-card rounded-2xl border border-border p-5 space-y-4">
-              <div className="flex items-start gap-3">
-                <Skeleton className="h-12 w-12 rounded-xl" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-5 w-3/4" />
-                  <Skeleton className="h-4 w-1/3" />
-                </div>
-              </div>
-              <Skeleton className="h-4 w-1/2" />
-              <div className="flex justify-between pt-2">
-                <Skeleton className="h-8 w-20" />
-                <Skeleton className="h-6 w-24" />
-              </div>
+            <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-8 w-full" />
             </div>
           ))
         ) : filteredTasks.length === 0 ? (
@@ -280,18 +275,62 @@ export default function MyTasks() {
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
 
               return (
-                <TaskCard
+                <div
                   key={task.id}
-                  title={task.title}
-                  category={categoryName}
-                  budget={task.budget}
-                  status={task.status}
-                  isUrgent={task.is_urgent}
-                  createdAt={task.created_at}
-                  bidCount={bidCount}
-                  taskerInfo={taskerInfo}
+                  className="bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card"
                   onClick={() => navigate(`/tasks/${task.id}`)}
-                />
+                >
+                  <div className="p-3 space-y-1">
+                    {/* Header - Title & Status */}
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-semibold text-sm text-foreground line-clamp-1 flex-1 leading-tight">
+                        {task.title}
+                      </h3>
+                      <TaskStatusBadge status={task.status} size="sm" />
+                    </div>
+                    
+                    {/* Category & Urgent Badge */}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
+                        {categoryName}
+                      </Badge>
+                      {task.is_urgent && (
+                        <Badge variant="destructive" className="rounded-full text-[10px] px-2 py-0.5">
+                          Urgent
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Bids or Tasker Info */}
+                    {taskerInfo ? (
+                      <div className="flex items-center gap-1.5 py-0.5">
+                        <Avatar className="h-4 w-4">
+                          <AvatarImage src={taskerInfo.avatar || undefined} />
+                          <AvatarFallback className="text-[8px]">{taskerInfo.name[0]}</AvatarFallback>
+                        </Avatar>
+                        <span className="text-[10px] text-muted-foreground">{taskerInfo.name}</span>
+                      </div>
+                    ) : bidCount > 0 && (
+                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <ClipboardList className="w-3 h-3" />
+                        <span>{bidCount} {bidCount === 1 ? 'bid' : 'bids'}</span>
+                      </div>
+                    )}
+
+                    {/* Footer - Budget & Time */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className="text-sm font-bold text-primary flex-shrink-0">
+                        R{task.budget}
+                      </span>
+                      {task.created_at && (
+                        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          <span>{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
               );
             })}
             
