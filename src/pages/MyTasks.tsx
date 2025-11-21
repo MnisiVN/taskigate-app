@@ -205,7 +205,7 @@ export default function MyTasks() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-4 py-3 border-b border-border">
+      <div className="px-2 py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
@@ -236,7 +236,7 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-4 md:px-6 py-4 md:py-6 space-y-3 md:space-y-4">
+      <div className="px-2 md:px-3 py-4 md:py-6 space-y-3 md:space-y-4">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
