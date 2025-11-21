@@ -140,7 +140,7 @@ export default function Discover() {
   };
 
   return (
-    <div ref={scrollableRef} className="min-h-screen pb-20 bg-background max-w-[375px] md:max-w-3xl mx-auto overflow-auto">
+    <div ref={scrollableRef} className="min-h-screen pb-20 bg-background overflow-auto">
       <PullToRefreshIndicator 
         isPulling={isPulling}
         isRefreshing={isRefreshing}
@@ -148,9 +148,9 @@ export default function Discover() {
         threshold={threshold}
       />
       
-      {/* Header with Search & Filters */}
+      {/* Header with Search & Filters - Full Width */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
-        <div className="flex items-center gap-2">
+        <div className="max-w-[375px] md:max-w-3xl mx-auto w-full flex items-center gap-2">
           <div className="flex-1 relative">
             <Input
               type="search"
@@ -342,8 +342,9 @@ export default function Discover() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-4 py-3 border-b border-border">
-        <ScrollArea className="w-full whitespace-nowrap">
+      <div className="border-b border-border">
+        <div className="max-w-[375px] md:max-w-3xl mx-auto px-4 py-3">
+          <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
               variant={isQuickFilterActive('trending') ? 'default' : 'outline'}
@@ -380,11 +381,13 @@ export default function Discover() {
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
         </ScrollArea>
+        </div>
       </div>
 
       {/* Category Chips */}
-      <div className="px-4 py-3 border-b border-border">
-        <ScrollArea className="w-full whitespace-nowrap">
+      <div className="border-b border-border">
+        <div className="max-w-[375px] md:max-w-3xl mx-auto px-4 py-3">
+          <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
               variant={!filters.categorySlug ? 'default' : 'outline'}
@@ -416,10 +419,11 @@ export default function Discover() {
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
         </ScrollArea>
+        </div>
       </div>
 
       {/* Tasks Content */}
-      <div className="py-4 space-y-6">
+      <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 space-y-6">
         {tasksLoading ? (
           <TaskListSkeleton />
         ) : filteredTasks.length === 0 ? (
