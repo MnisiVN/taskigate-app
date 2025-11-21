@@ -624,7 +624,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           // ====================
           if (task.status === "open" && !isTaskOwner) {
             return (
-              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
                 <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner */}
                   <section className="px-[9px] md:px-0 py-2 md:py-0">
@@ -1387,7 +1387,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           // View for CLIENT (task owner) when bid is accepted and awaiting payment
           if (isTaskOwner && task.status === "assigned" && escrowDetails?.status === "pending_deposit") {
             return (
-              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
                 <main className="pb-32 md:pb-0 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner */}
                   <section className="px-[9px] md:px-0 py-2 md:py-0">
@@ -1637,7 +1637,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
             const platformFee = acceptedBid ? acceptedBid.amount * (platformFeePercent / 100) : 0;
             return (
-              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[57px] md:pt-0">
                 <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner Card */}
                   <section className="px-[9px] md:px-0 py-2 md:py-0">
@@ -2057,7 +2057,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           if (isTaskOwner && task.status === "amendment_requested") {
             const pendingAmendment = amendments?.find((a) => a.status === "pending");
             return (
-              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[57px] md:pt-0">
                 <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Card */}
                   <section className="px-[9px]">
@@ -2381,7 +2381,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               : acceptedBid?.amount;
             const refundAmount = approvedAmendment?.proposed_refund || 0;
             return (
-              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[57px] md:pt-0">
                 <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Card */}
                   <section className="px-[9px]">
@@ -2966,7 +2966,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const newTaskerEarnings = newAmount ? newAmount * (1 - platformFeePercent / 100) : 0;
             const newPlatformFee = newAmount ? newAmount * (platformFeePercent / 100) : 0;
             return (
-              <div className="min-h-screen bg-background pb-32 pt-[73px]">
+              <div className="min-h-screen bg-background pb-32 pt-[57px]">
                 <main className="space-y-2">
                   {/* Status Banner Card */}
                   <section className="px-[9px] md:px-0 py-2 md:py-0">
@@ -3249,7 +3249,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   isSubmitting={requestCompletion.isPending}
                 />
 
-                <div className="min-h-screen bg-background pb-32 pt-[44px]">
+                <div className="min-h-screen bg-background pb-32 pt-[57px]">
                   <main className="space-y-2">
                     {/* Status Card */}
                     <section className="px-[9px]">
@@ -3733,7 +3733,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const platformFee = acceptedBid ? acceptedBid.amount * (platformFeePercent / 100) : 0;
             const totalPaid = acceptedBid ? Number(acceptedBid.amount) + Number(platformFee) : 0;
             return (
-              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[57px] md:pt-0">
                 <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner Card */}
                   <section className="px-[9px] md:px-0 py-2 md:py-0">
