@@ -263,80 +263,82 @@ export default function TaskerMyTasks() {
         const isRecommended = activeTab === "recommended";
         return <div key={task.id} className="bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card" onClick={() => navigate(`/tasks/${task.id}`)}>
                 <div className="p-3 space-y-1">
-                  {/* Header */}
+                  {/* Header - Title & Status */}
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm mb-1 line-clamp-2">
-                        {task.title}
-                      </h3>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Badge variant="secondary" className="text-xs">
-                          {categoryName}
-                        </Badge>
-                        {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                        {task.is_urgent && <Badge variant="destructive" className="text-xs">
-                            Urgent
-                          </Badge>}
-                      </div>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      {myBid ? <>
-                          <p className="font-bold text-primary">R{myBid.amount}</p>
-                          <p className="text-xs text-muted-foreground">Your bid</p>
-                        </> : <>
-                          <p className="font-bold text-primary">R{task.budget}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {task.budget_type || 'Fixed'}
-                          </p>
-                        </>}
-                    </div>
+                    <h3 className="font-semibold text-sm text-foreground line-clamp-1 flex-1 leading-tight">
+                      {task.title}
+                    </h3>
+                    {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
+                  </div>
+                  
+                  {/* Category & Urgent Badge */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
+                      {categoryName}
+                    </Badge>
+                    {task.is_urgent && (
+                      <Badge variant="destructive" className="rounded-full text-[10px] px-2 py-0.5">
+                        Urgent
+                      </Badge>
+                    )}
                   </div>
 
-                  {/* Meta info */}
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
-                      {task.created_at && formatDistanceToNow(new Date(task.created_at), {
-                  addSuffix: true
-                })}
+                  {/* My Bid or Budget Info */}
+                  {myBid ? (
+                    <div className="flex items-center gap-1.5 py-0.5">
+                      <span className="text-[10px] text-muted-foreground">Your bid:</span>
+                      <span className="font-bold text-primary text-sm">R{myBid.amount}</span>
                     </div>
-                    {!isRecommended && bidCount > 0 && <span className="font-medium text-primary">
-                        {bidCount} bid{bidCount !== 1 ? 's' : ''}
-                      </span>}
+                  ) : (
+                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <span>Budget: R{task.budget}</span>
+                      {task.budget_type && <span>• {task.budget_type}</span>}
+                    </div>
+                  )}
+
+                  {/* Footer - Bids & Time */}
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      <span>{task.created_at && formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+                    </div>
+                    {!isRecommended && bidCount > 0 && (
+                      <span className="font-medium text-primary">
+                        {bidCount} {bidCount === 1 ? 'bid' : 'bids'}
+                      </span>
+                    )}
                   </div>
 
                   {/* Client info for assigned tasks */}
-                  {clientInfo && !isRecommended && <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                      <Avatar className="w-8 h-8">
+                  {clientInfo && !isRecommended && (
+                    <div className="flex items-center gap-1.5 py-0.5">
+                      <Avatar className="h-4 w-4">
                         <AvatarImage src={clientInfo.avatar || undefined} />
-                        <AvatarFallback>{clientInfo.name[0]}</AvatarFallback>
+                        <AvatarFallback className="text-[8px]">{clientInfo.name[0]}</AvatarFallback>
                       </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium">{clientInfo.name}</p>
-                        <p className="text-xs text-muted-foreground">Client</p>
-                      </div>
-                    </div>}
+                      <span className="text-[10px] text-muted-foreground">{clientInfo.name}</span>
+                    </div>
+                  )}
 
                   {/* Escrow progress for active work */}
-                  {(task.status === 'in_progress' || task.status === 'awaiting_review') && <div className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">Task Progress</span>
+                  {(task.status === 'in_progress' || task.status === 'awaiting_review') && (
+                    <div className="space-y-0.5">
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="text-muted-foreground">Progress</span>
                         <span className="font-medium">
                           {task.status === 'awaiting_review' ? '85%' : '50%'}
                         </span>
                       </div>
-                      <Progress value={task.status === 'awaiting_review' ? 85 : 50} className="h-1.5" />
-                      <p className="text-xs text-muted-foreground">
-                        {task.status === 'awaiting_review' ? 'Awaiting client approval for payment release.' : 'Task in progress. Keep client updated.'}
-                      </p>
-                    </div>}
+                      <Progress value={task.status === 'awaiting_review' ? 85 : 50} className="h-1" />
+                    </div>
+                  )}
 
                   {/* Bid status for pending bids */}
-                  {myBid && myBid.status === 'pending' && <div className="p-2 bg-muted rounded-lg">
-                      <p className="text-xs text-muted-foreground">
-                        Bid submitted • {myBid.eta_days} day{myBid.eta_days !== 1 ? 's' : ''} ETA
-                      </p>
-                    </div>}
+                  {myBid && myBid.status === 'pending' && (
+                    <div className="text-[10px] text-muted-foreground">
+                      Bid submitted • {myBid.eta_days} day{myBid.eta_days !== 1 ? 's' : ''} ETA
+                    </div>
+                  )}
                 </div>
               </div>;
       })}
