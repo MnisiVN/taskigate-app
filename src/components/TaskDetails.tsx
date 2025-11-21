@@ -615,7 +615,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
-                <section className="px-4 md:px-0 py-2 md:py-0">
+                <section className="px-[9px] md:px-0 py-2 md:py-0">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4 md:p-6">
                       <div className="flex items-center justify-between mb-2">
@@ -637,7 +637,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   {/* Main Content Column */}
                   <div className="md:col-span-2 space-y-2">
                     {/* Task Title Card */}
-                    <section className="px-4 md:px-0">
+                    <section className="px-[9px] md:px-0">
                       <TaskTitleCard
                         title={task.title}
                         budget={task.budget}
@@ -652,12 +652,12 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
 
                     {/* Task Description Card */}
-                    <section className="px-4 md:px-0">
+                    <section className="px-[9px] md:px-0">
                       <TaskDescriptionCard description={task.description} />
                     </section>
 
                     {/* Task Photos Card */}
-                    <section className="px-4 md:px-0">
+                    <section className="px-[9px] md:px-0">
                       <TaskPhotosCard 
                         photos={task.photos || []}
                         onPhotoClick={(url) => setSelectedImageUrl(url)}
@@ -667,13 +667,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                     {/* Task Requirements Card */}
                     {task.requirements && task.requirements.length > 0 && (
-                      <section className="px-4 md:px-0">
+                      <section className="px-[9px] md:px-0">
                         <TaskRequirementsCard requirements={task.requirements} />
                       </section>
                     )}
 
                     {/* Task Location Card */}
-                    <section className="px-4 md:px-0">
+                    <section className="px-[9px] md:px-0">
                       <TaskLocationCard 
                         location={task.location}
                         mapUrl={task.mapUrl}
@@ -681,7 +681,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
 
                     {/* Action Buttons - Desktop Only */}
-                    <section className="hidden md:block px-4 md:px-0">
+                    <section className="hidden md:block px-[9px] md:px-0">
                       <Card>
                         <CardContent className="p-6">
                           {canBid ? (
@@ -738,7 +738,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                     {/* Current Bids Summary - Mobile */}
                     {totalBidCount > 0 && (
-                      <section className="px-4 md:hidden">
+                      <section className="px-[9px] md:hidden">
                         <Card>
                           <CardContent className="p-4">
                             <div className="flex items-center justify-between mb-3">
@@ -1133,7 +1133,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
               </main>
 
               {/* Bottom Action Bar - Mobile Only */}
-              <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom">
+              <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-[9px] py-3 z-40 safe-area-bottom">
                 <Button 
                   className="w-full"
                   onClick={() => setBidsExpanded(true)}
