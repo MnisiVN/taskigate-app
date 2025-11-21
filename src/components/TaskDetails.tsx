@@ -3509,7 +3509,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const completionEvidence = (task as any).completion_evidence || [];
             const reviewDeadline = (task as any).review_deadline;
             return (
-              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[57px] md:pt-0">
                 <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8 space-y-2">
                   {/* Status Banner Card */}
                   <section className="px-[9px] md:px-0">
