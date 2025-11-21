@@ -4418,26 +4418,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       </section>
                     )}
 
-                    {/* Your Client */}
-                    <section className="px-4 pb-4">
-                      <Card>
-                        <CardContent className="p-4">
-                          <h2 className="font-semibold text-gray-900 mb-3">Your Client</h2>
-                          <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg p-3 border border-primary/20">
-                            <div className="flex items-center space-x-3">
-                              <Avatar className="w-12 h-12">
-                                <AvatarImage src={task.postedBy.avatar} />
-                                <AvatarFallback>{task.postedBy.name[0]}</AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1">
-                                <p className="font-medium text-gray-900">{task.postedBy.name}</p>
-                                <p className="text-sm text-gray-600">Task Client</p>
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </section>
+                    {/* Your Client section removed - not needed in completed status */}
                   </div>
                 </main>
               </div>
