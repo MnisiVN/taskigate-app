@@ -4042,7 +4042,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const completionEvidence = (task as any).completion_evidence || [];
 
             return (
-              <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[40px] md:pt-0">
+              <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[43px] md:pt-0">
                 <main className="flex flex-col gap-3 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Success Banner */}
                   <section className="px-4">
