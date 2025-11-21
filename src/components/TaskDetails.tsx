@@ -1943,7 +1943,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
               <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 {/* Status Banner */}
-                <section className="px-4 md:px-0 py-2 md:py-0">
+                <section className="px-4 md:px-0">
                   <Card className="bg-primary/5 border-primary/20">
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-2">
@@ -1961,9 +1961,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </Card>
                 </section>
 
-                <div className="space-y-2 pt-4">
+                <div className="flex flex-col gap-3">
                   {/* Task Title Card */}
-                  <section className="px-4 md:py-0">
+                  <section className="px-4 md:px-0">
                     <TaskTitleCard
                       title={task.title}
                       budget={task.budget}
