@@ -234,7 +234,7 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-1 py-4 space-y-3">
+      <div className="px-1 py-4 md:py-6 space-y-3 md:space-y-4">
         {isLoading ? Array.from({
         length: 3
       }).map((_, i) => <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
@@ -262,7 +262,7 @@ export default function TaskerMyTasks() {
         const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
         const isRecommended = activeTab === "recommended";
         return <div key={task.id} className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate(`/tasks/${task.id}`)}>
-                <div className="p-4 space-y-3">
+                <div className="p-3 space-y-1">
                   {/* Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
