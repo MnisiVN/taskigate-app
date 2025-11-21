@@ -59,7 +59,7 @@ export const AssignedTaskerCard = ({
             </div>
           </div>
           <div className="text-right flex-shrink-0">
-            <div className="text-xl md:text-2xl font-bold text-success">R{bidAmount}</div>
+            
             {etaDays && <div className="text-xs md:text-sm text-muted-foreground">
                 {etaDays} {etaDays === 1 ? 'day' : 'days'}
               </div>}
