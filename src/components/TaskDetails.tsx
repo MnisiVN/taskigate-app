@@ -3757,56 +3757,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     />
                   </section>
 
-                  {/* Client Info */}
-                  <section className="px-4">
-                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
-                      <div className="flex items-center justify-between mb-3">
-                        <h2 className="font-semibold text-gray-900">Your Client</h2>
-                        <span className="px-2 py-1 bg-warning/10 text-warning text-xs font-medium rounded-full">
-                          <Clock className="inline h-3 w-3 mr-1" />
-                          Reviewing
-                        </span>
-                      </div>
-
-                      <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg p-3 border border-primary/20">
-                        <div className="flex items-center space-x-3 mb-3">
-                          <div className="w-12 h-12 rounded-full overflow-hidden relative">
-                            <Avatar className="w-full h-full">
-                              <AvatarImage src={task.postedBy.avatar} />
-                              <AvatarFallback>{task.postedBy.name[0]}</AvatarFallback>
-                            </Avatar>
-                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-white"></div>
-                          </div>
-                          <div className="flex-1">
-                            <p className="font-medium text-gray-900">{task.postedBy.name}</p>
-                            <div className="flex items-center text-xs text-gray-600">
-                              <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
-                              <span>4.9 (23 reviews)</span>
-                              <span className="mx-2">•</span>
-                              <span>Member since 2022</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="p-2 bg-warning/10 rounded-lg border border-warning/20">
-                          <p className="text-xs text-gray-700">
-                            <Clock className="inline h-3 w-3 mr-1 text-warning" />
-                            Your client is reviewing your submission. You'll be notified once approved.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-3">
-                        <Button
-                          className="w-full bg-primary text-white"
-                          onClick={() => navigate(`/messages?task=${task.id}`)}
-                        >
-                          <MessageSquare className="h-4 w-4 mr-2" />
-                          Message {task.postedBy.name.split(" ")[0]}
-                        </Button>
-                      </div>
-                    </div>
-                  </section>
+                  {/* Client Info - Hidden for completion_requested status */}
                 </main>
 
                 {/* Bottom Info Bar */}
