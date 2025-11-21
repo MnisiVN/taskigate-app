@@ -24,9 +24,9 @@ All colors MUST be HSL.
     --primary: 180 75% 28%;
     --primary-foreground: 180 10% 98%;
 
-    /* Teal secondary */
-    --secondary: 180 60% 35%;
-    --secondary-foreground: 180 10% 98%;
+    /* Light teal secondary */
+    --secondary: 168 50% 88%;
+    --secondary-foreground: 222 47% 11%;
 
     /* Neutral muted tones */
     --muted: 215 20% 65%;
