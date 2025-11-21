@@ -342,9 +342,9 @@ export default function Discover() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-4 py-3 border-b border-border">
+      <div className="py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-2">
+          <div className="flex gap-2 px-4">
             <Badge
               variant={isQuickFilterActive('trending') ? 'default' : 'outline'}
               className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
@@ -383,9 +383,9 @@ export default function Discover() {
       </div>
 
       {/* Category Chips */}
-      <div className="px-4 py-3 border-b border-border">
+      <div className="py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-2">
+          <div className="flex gap-2 px-4">
             <Badge
               variant={!filters.categorySlug ? 'default' : 'outline'}
               className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
