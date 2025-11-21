@@ -1978,13 +1978,13 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Description Card */}
-                  <section className="px-4 md:py-0">
+                  <section className="px-4 md:px-0">
                     <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-4 md:py-0">
+                    <section className="px-4 md:px-0">
                       <AssignedTaskerCard
                         tasker={acceptedBid.profiles}
                         bidAmount={acceptedBid.amount}
@@ -1999,7 +1999,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
+                  <section className="px-4 md:px-0">
                     <TaskPhotosCard 
                       photos={task.photos || []}
                       onPhotoClick={(url) => setSelectedImageUrl(url)}
