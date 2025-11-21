@@ -214,7 +214,7 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-0 py-3 border-b border-border">
+      <div className="px-[3px] py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
@@ -234,7 +234,7 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-0 py-4 md:py-6 space-y-3 md:space-y-4">
+      <div className="px-[3px] py-4 md:py-6 space-y-3 md:space-y-4">
         {isLoading ? Array.from({
         length: 3
       }).map((_, i) => <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
