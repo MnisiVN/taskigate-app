@@ -3559,7 +3559,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
             return (
               <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
-                <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8 space-y-3">
                   {/* Status Banner Card */}
                   <section className="px-4 md:px-0 py-2 md:py-0">
                     <Card className="bg-warning/5 border-warning/20">
