@@ -34,7 +34,7 @@ export const BidDetailsSkeleton = ({ onBack, showMobileHeader = true }: BidDetai
         <Skeleton className="h-10 w-24 mb-6 rounded-md" />
       </div>
 
-      <div className="container mx-auto px-4 pb-4 pt-4 md:pt-0">
+      <div className="container mx-auto px-[9px] pb-4 pt-4 md:pt-0 md:px-4">
         {/* Main Bid Card */}
         <Card className="p-4 md:p-6">
           <div className="space-y-4 md:space-y-6">
