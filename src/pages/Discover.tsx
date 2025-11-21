@@ -149,8 +149,8 @@ export default function Discover() {
       />
       
       {/* Header with Search & Filters */}
-      <div className="bg-primary-solid px-3 md:px-6 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
-        <div className="flex items-center gap-2">
+      <div className="bg-primary-solid py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
+        <div className="flex items-center gap-2 px-3 md:px-6">
           <div className="flex-1 relative">
             <Input
               type="search"
