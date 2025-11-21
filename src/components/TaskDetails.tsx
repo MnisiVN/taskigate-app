@@ -3808,7 +3808,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                 {/* Success Banner */}
                 <section className="px-4">
                   <Card className="bg-gradient-to-r from-success/10 to-success/5 border-success/20">
-                    <div className="px-4 pb-4 pt-3">
+                    <div className="px-4 pb-4 pt-2">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-success rounded-full flex items-center justify-center">
                           <CheckCircle2 className="h-5 w-5 text-white" />
