@@ -343,7 +343,7 @@ export default function Discover() {
 
       {/* Quick Filter Badges */}
       <div className="border-b border-border">
-        <div className="max-w-[375px] md:max-w-3xl mx-auto px-2 py-3">
+        <div className="max-w-[375px] md:max-w-3xl mx-auto px-1 py-3">
           <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
@@ -386,7 +386,7 @@ export default function Discover() {
 
       {/* Category Chips */}
       <div className="border-b border-border">
-        <div className="max-w-[375px] md:max-w-3xl mx-auto px-2 py-3">
+        <div className="max-w-[375px] md:max-w-3xl mx-auto px-1 py-3">
           <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
@@ -427,7 +427,7 @@ export default function Discover() {
         {tasksLoading ? (
           <TaskListSkeleton />
         ) : filteredTasks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 px-2">
+          <div className="flex flex-col items-center justify-center py-12 px-1">
             <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
               <Search className="w-10 h-10 text-muted-foreground" />
             </div>
@@ -452,7 +452,7 @@ export default function Discover() {
             {/* When filters are active, only show filtered results */}
             {activeFiltersCount > 0 ? (
               <>
-                <div className="space-y-3 px-2">
+                <div className="space-y-3 px-1">
                   {visibleTasks.map((task) => (
                     <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                       <TaskCard
@@ -484,11 +484,11 @@ export default function Discover() {
                 {/* Trending Tasks */}
                 {trendingTasks.length > 0 && (
                   <div className="space-y-3">
-                    <div className="px-2 flex items-center gap-2">
+                    <div className="px-1 flex items-center gap-2">
                       <TrendingUp className="w-4 h-4 text-primary" />
                       <h2 className="text-sm font-semibold text-foreground">Trending Tasks</h2>
                     </div>
-                    <div className="space-y-3 px-2">
+                    <div className="space-y-3 px-1">
                       {trendingTasks.map((task) => (
                         <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                           <TaskCard
@@ -511,11 +511,11 @@ export default function Discover() {
                 {/* Tasks Near You */}
                 {nearbyTasks.length > 0 && (
                   <div className="space-y-3">
-                    <div className="px-2 flex items-center gap-2">
+                    <div className="px-1 flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-primary" />
                       <h2 className="text-sm font-semibold text-foreground">Tasks Near You</h2>
                     </div>
-                    <div className="space-y-3 px-2">
+                    <div className="space-y-3 px-1">
                       {nearbyTasks.map((task) => (
                         <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                           <TaskCard
@@ -537,12 +537,12 @@ export default function Discover() {
 
                 {/* All Tasks */}
                 <div className="space-y-3">
-                  <div className="px-2 flex items-center justify-between">
+                  <div className="px-1 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-foreground">
                       {filters.availableTasksOnly ? 'Available Tasks' : 'All Tasks'} ({filteredTasks.length})
                     </h2>
                   </div>
-                  <div className="space-y-3 px-2">
+                  <div className="space-y-3 px-1">
                     {visibleTasks.map((task) => (
                       <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
                         <TaskCard
@@ -574,7 +574,7 @@ export default function Discover() {
 
             {/* Post Task CTA for Clients */}
             {profile?.role === 'client' && (
-              <div className="px-2 pt-2">
+              <div className="px-1 pt-2">
                 <Button 
                   onClick={() => navigate('/post-task')} 
                   className="w-full"
