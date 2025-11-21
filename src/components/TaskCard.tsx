@@ -17,16 +17,27 @@ interface TaskCardProps {
   postedAt?: Date;
 }
 
-const getStatusVariant = (status: string): "default" | "secondary" | "destructive" | "outline" => {
-  const statusLower = status.toLowerCase();
+const getStatusColor = (status: string): string => {
+  const statusLower = status.toLowerCase().replace(/\s+/g, '_');
   
-  if (statusLower.includes('open')) return 'default';
-  if (statusLower.includes('progress') || statusLower.includes('assigned') || statusLower.includes('escrow') || statusLower.includes('funded')) return 'secondary';
-  if (statusLower.includes('completed') || statusLower.includes('releasable')) return 'outline';
-  if (statusLower.includes('cancelled') || statusLower.includes('disputed')) return 'destructive';
-  if (statusLower.includes('awaiting') || statusLower.includes('review') || statusLower.includes('requested')) return 'secondary';
+  // Color mapping for each status
+  const colorMap: Record<string, string> = {
+    'open': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+    'in_escrow': 'bg-purple-500/10 text-purple-600 border-purple-500/20',
+    'in_progress': 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+    'assigned': 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20',
+    'funded': 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+    'completion_requested': 'bg-orange-500/10 text-orange-600 border-orange-500/20',
+    'awaiting_review': 'bg-yellow-500/10 text-yellow-700 border-yellow-500/20',
+    'completed': 'bg-green-500/10 text-green-600 border-green-500/20',
+    'disputed': 'bg-red-500/10 text-red-600 border-red-500/20',
+    'cancelled': 'bg-gray-500/10 text-gray-600 border-gray-500/20',
+    'cancelled_pending_refund': 'bg-slate-500/10 text-slate-600 border-slate-500/20',
+    'amendment_requested': 'bg-pink-500/10 text-pink-600 border-pink-500/20',
+    'amendment_approved': 'bg-teal-500/10 text-teal-600 border-teal-500/20',
+  };
   
-  return 'outline';
+  return colorMap[statusLower] || 'bg-muted text-muted-foreground border-border';
 };
 
 export const TaskCard = ({
@@ -87,7 +98,7 @@ export const TaskCard = ({
             <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
               {category}
             </Badge>
-            <Badge variant={getStatusVariant(status)} className="rounded-full text-[10px] px-2 py-0.5">
+            <Badge variant="outline" className={cn("rounded-full text-[10px] px-2 py-0.5 border font-medium", getStatusColor(status))}>
               {status}
             </Badge>
             {postedAt && (
