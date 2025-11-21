@@ -14,6 +14,7 @@ interface TaskTitleCardProps {
   };
   totalBidCount?: number;
   isTaskOwner?: boolean;
+  isAssigned?: boolean;
 }
 
 export const TaskTitleCard = ({
@@ -26,6 +27,7 @@ export const TaskTitleCard = ({
   postedBy,
   totalBidCount = 0,
   isTaskOwner = false,
+  isAssigned = false,
 }: TaskTitleCardProps) => {
   return (
     <div className="bg-card rounded-lg p-4 shadow-card border border-border">
@@ -45,7 +47,7 @@ export const TaskTitleCard = ({
         </div>
         <div className="text-right flex-shrink-0">
           <div className="text-lg md:text-xl font-bold text-foreground">{budget}</div>
-          <div className="text-xs text-muted-foreground">Budget</div>
+          <div className="text-xs text-muted-foreground">{isAssigned ? "Accepted Budget" : "Budget"}</div>
         </div>
       </div>
       

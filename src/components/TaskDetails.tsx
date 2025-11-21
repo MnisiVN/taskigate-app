@@ -271,6 +271,8 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
   }, [task.client_id, task.id, task.status, bids, user]);
 
   const userBid = bids?.find(bid => bid.tasker_id === currentUserId);
+  const acceptedBid = bids?.find(bid => bid.status === 'accepted');
+  const isTaskAssigned = !!acceptedBid;
   
   // Only show bid form when:
   // 1. Bids have finished loading
@@ -648,6 +650,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         postedBy={task.postedBy}
                         totalBidCount={totalBidCount}
                         isTaskOwner={false}
+                        isAssigned={isTaskAssigned}
                       />
                     </section>
 
@@ -888,6 +891,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         postedBy={task.postedBy}
                         totalBidCount={totalBidCount}
                         isTaskOwner={true}
+                        isAssigned={isTaskAssigned}
                       />
                     </section>
 
@@ -1183,6 +1187,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       postedBy={task.postedBy}
                       totalBidCount={totalBidCount}
                       isTaskOwner={false}
+                      isAssigned={isTaskAssigned}
                     />
                   </section>
 
@@ -1404,6 +1409,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={isTaskOwner}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -1657,6 +1663,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={isTaskOwner}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -1820,6 +1827,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={false}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -1974,6 +1982,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       postedBy={task.postedBy}
                       totalBidCount={totalBidCount}
                       isTaskOwner={isTaskOwner}
+                      isAssigned={isTaskAssigned}
                     />
                   </section>
 
@@ -2064,6 +2073,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       postedBy={task.postedBy}
                       totalBidCount={totalBidCount}
                       isTaskOwner={isTaskOwner}
+                      isAssigned={isTaskAssigned}
                     />
                   </section>
 
@@ -2341,6 +2351,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={isTaskOwner}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -2518,6 +2529,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={false}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -2866,6 +2878,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={false}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -3144,6 +3157,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       postedBy={task.postedBy}
                       totalBidCount={totalBidCount}
                       isTaskOwner={isTaskOwner}
+                      isAssigned={isTaskAssigned}
                     />
                   </section>
 
@@ -3372,6 +3386,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={false}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -3514,6 +3529,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={false}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -3653,6 +3669,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={isTaskOwner}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -3834,6 +3851,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={isTaskOwner}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
@@ -4051,6 +4069,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     postedBy={task.postedBy}
                     totalBidCount={totalBidCount}
                     isTaskOwner={false}
+                    isAssigned={isTaskAssigned}
                   />
                 </section>
 
