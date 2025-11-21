@@ -1986,7 +1986,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           // ====================
           if (isTaskOwner && task.status === "in_progress") {
             return (
-              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[44px] md:pt-0">
                 <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner */}
                   <section className="px-4 md:px-0">
