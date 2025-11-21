@@ -3727,26 +3727,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
                   )}
 
-                  {/* Task Title Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskTitleCard
-                      title={task.title}
-                      budget={task.budget}
-                      location={task.location}
-                      isRemote={task.isRemote}
-                      category={task.category}
-                      timeAgo={task.timeAgo}
-                      postedBy={task.postedBy}
-                      totalBidCount={totalBidCount}
-                      isTaskOwner={false}
-                      isAssigned={isTaskAssigned}
-                    />
-                  </section>
+                  {/* Task Title Card - Hidden for completion_requested status */}
 
-                  {/* Task Description Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
-                  </section>
+                  {/* Task Description Card - Hidden for completion_requested status */}
 
                   {/* Task Photos Card */}
                   <section className="px-4 md:py-0">
