@@ -1212,6 +1212,42 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     />
                   </section>
 
+                  {/* Your Accepted Bid */}
+                  <section className="px-4">
+                    <div className="bg-background rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-sm font-semibold text-foreground">Your Accepted Bid</h2>
+                        <span className="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
+                          <Check className="inline h-3 w-3 mr-1" />
+                          Accepted
+                        </span>
+                      </div>
+
+                      <div className="bg-gradient-to-r from-success/5 to-success/10 rounded-lg p-3 border border-success/20">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium text-foreground">Your Bid Amount</span>
+                          <span className="text-lg font-bold text-success">
+                            {acceptedBid ? `R${acceptedBid.amount}` : task.budget}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                          <span>Estimated Duration</span>
+                          <span>{(acceptedBid as any)?.completion_time || "6-8 hours"}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>Completion by</span>
+                          <span>Flexible</span>
+                        </div>
+                      </div>
+
+                      {acceptedBid?.message && (
+                        <div className="mt-3 p-3 bg-muted rounded-lg">
+                          <p className="text-sm text-muted-foreground italic">"{acceptedBid.message}"</p>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
                   {/* Payment Status */}
                   <section className="px-4">
                     <div className="bg-background rounded-lg p-4 shadow-card border border-border">
@@ -1392,6 +1428,22 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   <section className="px-4 md:px-0 py-2 md:py-0">
                     <TaskDescriptionCard description={task.description} />
                   </section>
+
+                  {/* Assigned Tasker Card */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4 md:px-0 py-2 md:py-0">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={(acceptedBid as any).time_estimate}
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
 
                   {/* Task Photos Card */}
                   <section className="px-4 md:px-0 py-2 md:py-0">
@@ -1584,7 +1636,6 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
           ) {
             const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
             const platformFee = acceptedBid ? acceptedBid.amount * (platformFeePercent / 100) : 0;
-            const pendingAmendment = amendments?.find((a) => a.status === "pending");
             return (
               <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
                 <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
@@ -1636,6 +1687,973 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       onShowAll={() => setIsPhotoGalleryOpen(true)}
                     />
                   </section>
+
+                  {/* Your Bid Reminder */}
+                  {acceptedBid && (
+                    <section className="px-4">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                            <Badge className="bg-success/10 text-success border-success/20">
+                              <Check className="h-3 w-3 mr-1" />
+                              Accepted
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Estimated Duration</span>
+                            <span className="text-sm font-semibold text-foreground">
+                              {acceptedBid.eta_days} {acceptedBid.eta_days === 1 ? "day" : "days"}
+                            </span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
+
+                  {/* Earnings Summary */}
+                  <section className="px-4">
+                    <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-lg p-4 border border-success/20">
+                      <div className="flex items-center justify-between mb-3">
+                        <h2 className="font-semibold text-foreground">Your Earnings</h2>
+                        <span className="px-2 py-1 bg-success/20 text-success text-xs font-medium rounded-full">
+                          <Check className="inline h-3 w-3 mr-1" />
+                          Secured
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">Task amount</span>
+                          <span className="text-lg font-bold text-foreground">R{acceptedBid?.amount || 0}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>Platform fee ({platformFeePercent}%)</span>
+                          <span>-R{platformFee.toFixed(2)}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm font-medium text-success pt-2 border-t border-success/20">
+                          <span>You'll receive</span>
+                          <span className="text-lg">R{taskerEarnings.toFixed(2)}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-2 p-2 bg-muted/50 rounded-lg">
+                        <div className="flex items-center text-xs text-muted-foreground">
+                          <AlertCircle className="h-3 w-3 mr-2 text-primary" />
+                          <span>Payment released when client approves completion</span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </main>
+
+                {/* Bottom Actions */}
+                <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 z-50">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                      <span>Payment secured • You'll earn R{taskerEarnings.toFixed(2)}</span>
+                      <span className="flex items-center text-success">
+                        <Shield className="h-3 w-3 mr-1" />
+                        Protected
+                      </span>
+                    </div>
+
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="bg-gray-100"
+                        onClick={() => navigate(`/messages?task=${task.id}`)}
+                      >
+                        <MessageSquare className="h-5 w-5" />
+                      </Button>
+                      <Button
+                        className="flex-1 bg-success text-white"
+                        onClick={handleStartTask}
+                        disabled={isStartingTask}
+                      >
+                        {isStartingTask ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Starting...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="h-4 w-4 mr-2" />
+                            Start Task
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // ====================
+          // IN PROGRESS STATUS - Tasker View
+          // ====================
+          if (isAcceptedTasker && task.status === "in_progress") {
+            const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
+            const platformFee = acceptedBid ? acceptedBid.amount * (platformFeePercent / 100) : 0;
+            return (
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
+                <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner Card */}
+                  <section className="px-4 md:px-0 py-2 md:py-0">
+                    <Card className="bg-primary/5 border-primary/20">
+                      <div className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                            <span className="text-sm font-medium text-primary">In Progress</span>
+                          </div>
+                          <span className="text-xs text-muted-foreground">Payment secured</span>
+                        </div>
+                        <div className="mt-2 text-xs text-foreground">
+                          <Shield className="inline h-3 w-3 mr-1 text-success" />
+                          Client payment is safely held in escrow
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  <section className="px-4">
+                    <TaskTitleCard
+                      title={task.title}
+                      budget={`R${acceptedBid?.amount || task.budget}`}
+                      location={task.location}
+                      isRemote={task.isRemote}
+                      category={task.category}
+                      timeAgo={task.timeAgo}
+                      postedBy={task.postedBy}
+                      totalBidCount={totalBidCount}
+                      isTaskOwner={false}
+                      isAssigned={isTaskAssigned}
+                    />
+                  </section>
+
+                  <section className="px-4">
+                    <TaskDescriptionCard description={task.description} />
+                  </section>
+
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-4">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(photo) => setSelectedImageUrl(photo)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
+
+                  {/* Your Bid Reminder */}
+                  {acceptedBid && (
+                    <section className="px-4">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                            <Badge className="bg-success/10 text-success border-success/20">
+                              <Check className="h-3 w-3 mr-1" />
+                              Accepted
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Estimated Duration</span>
+                            <span className="text-sm font-semibold text-foreground">
+                              {acceptedBid.eta_days} {acceptedBid.eta_days === 1 ? "day" : "days"}
+                            </span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
+
+                  {/* Earnings Summary */}
+                  <section className="px-4">
+                    <div className="bg-gradient-to-r from-success/10 to-success/5 rounded-lg p-4 border border-success/20">
+                      <div className="flex items-center justify-between mb-3">
+                        <h2 className="font-semibold text-foreground">Your Earnings</h2>
+                        <span className="px-2 py-1 bg-success/20 text-success text-xs font-medium rounded-full">
+                          <Check className="inline h-3 w-3 mr-1" />
+                          Secured
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">Task amount</span>
+                          <span className="text-lg font-bold text-foreground">R{acceptedBid?.amount || 0}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>Platform fee ({platformFeePercent}%)</span>
+                          <span>-R{platformFee.toFixed(2)}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm font-medium text-success pt-2 border-t border-success/20">
+                          <span>You'll receive</span>
+                          <span className="text-lg">R{taskerEarnings.toFixed(2)}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 p-2 bg-muted/50 rounded-lg">
+                        <div className="flex items-center text-xs text-foreground">
+                          <AlertCircle className="h-3 w-3 mr-2 text-primary" />
+                          <span>Payment released when client approves completion</span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </main>
+
+                {/* Bottom Actions */}
+                <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 z-50">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                      <span>Payment secured • You'll earn R{taskerEarnings.toFixed(2)}</span>
+                      <span className="flex items-center text-success">
+                        <Shield className="h-3 w-3 mr-1" />
+                        Protected
+                      </span>
+                    </div>
+
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="bg-gray-100"
+                        onClick={() => navigate(`/messages?task=${task.id}`)}
+                      >
+                        <MessageSquare className="h-5 w-5" />
+                      </Button>
+                      <Button className="flex-1 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Request Completion
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // ====================
+          // IN PROGRESS STATUS - Client View
+          // ====================
+          if (isTaskOwner && task.status === "in_progress") {
+            return (
+              <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[44px] md:pt-0">
+                <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-4 md:px-0">
+                    <Card className="bg-primary/5 border-primary/20">
+                      <div className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                            <span className="text-sm font-medium text-primary">In Progress</span>
+                          </div>
+                          <span className="text-xs text-muted-foreground">{task.timeAgo}</span>
+                        </div>
+                        <p className="text-xs text-foreground mt-2">
+                          <Hammer className="inline h-3 w-3 mr-1" />
+                          Your tasker is working on this task
+                        </p>
+                      </div>
+                    </Card>
+                  </section>
+
+                  <div className="flex flex-col gap-3">
+                    {/* Task Title Card */}
+                    <section className="px-4 md:px-0">
+                      <TaskTitleCard
+                        title={task.title}
+                        budget={task.budget}
+                        location={task.location}
+                        isRemote={task.isRemote}
+                        category={task.category}
+                        timeAgo={task.timeAgo}
+                        postedBy={task.postedBy}
+                        totalBidCount={totalBidCount}
+                        isTaskOwner={isTaskOwner}
+                        isAssigned={isTaskAssigned}
+                      />
+                    </section>
+
+                    {/* Task Description Card */}
+                    <section className="px-4 md:px-0">
+                      <TaskDescriptionCard description={task.description} />
+                    </section>
+
+                    {/* Assigned Tasker Card */}
+                    {acceptedBid && acceptedBid.profiles && (
+                      <section className="px-4 md:px-0">
+                        <AssignedTaskerCard
+                          tasker={acceptedBid.profiles}
+                          bidAmount={acceptedBid.amount}
+                          bidMessage={acceptedBid.message}
+                          timeEstimate={(acceptedBid as any).time_estimate}
+                          onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                          showMessageButton={true}
+                          title="Your Accepted Bid"
+                          etaDays={acceptedBid.eta_days}
+                        />
+                      </section>
+                    )}
+
+                    {/* Task Photos Card */}
+                    <section className="px-4 md:px-0">
+                      <TaskPhotosCard
+                        photos={task.photos || []}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  </div>
+                </main>
+
+                {/* Fixed Bottom Button */}
+                <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 z-50">
+                  <Button
+                    className="w-full bg-primary text-white"
+                    onClick={() => navigate(`/messages?taskId=${task.id}`)}
+                  >
+                    <MessageSquare className="mr-2 h-5 w-5" />
+                    Message {acceptedBid?.profiles?.first_name || "Tasker"}
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+
+          // ====================
+          // AMENDMENT REQUESTED STATUS - Client View
+          // ====================
+          if (isTaskOwner && task.status === "amendment_requested") {
+            const pendingAmendment = amendments?.find((a) => a.status === "pending");
+            return (
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
+                <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Card */}
+                  <section className="px-4">
+                    <Card className="bg-primary/5 border-primary/20">
+                      <div className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="bg-primary/10 p-2 rounded-lg">
+                            <Clock className="h-5 w-5 text-primary" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-gray-900 mb-1">Amendment Requested</p>
+                            <p className="text-sm text-gray-600">
+                              You've requested changes to the completed work. The tasker will review your request and
+                              respond.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Task Header */}
+                  <section className="px-4 md:py-0">
+                    <TaskTitleCard
+                      title={task.title}
+                      budget={task.budget}
+                      location={task.location}
+                      isRemote={task.isRemote}
+                      category={task.category}
+                      timeAgo={task.timeAgo}
+                      postedBy={task.postedBy}
+                      totalBidCount={totalBidCount}
+                      isTaskOwner={isTaskOwner}
+                      isAssigned={isTaskAssigned}
+                    />
+                  </section>
+
+                  {/* Task Description Card */}
+                  <section className="px-4 md:py-0">
+                    <TaskDescriptionCard description={task.description} />
+                  </section>
+
+                  {/* Assigned Tasker Card */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4 md:py-0">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={(acceptedBid as any).time_estimate}
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
+
+                  {/* Task Photos Card */}
+                  <section className="px-4 md:py-0">
+                    <TaskPhotosCard
+                      photos={task.photos || []}
+                      onPhotoClick={(url) => setSelectedImageUrl(url)}
+                      onShowAll={() => setIsPhotoGalleryOpen(true)}
+                    />
+                  </section>
+
+                  {/* Work Submitted by Tasker */}
+                  <section className="px-4">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle2 className="h-5 w-5 text-success" />
+                        <h2 className="font-semibold text-foreground">Work Submitted by Tasker</h2>
+                      </div>
+
+                      {(() => {
+                        const completionEvidence = Array.isArray((task as any).completion_evidence)
+                          ? (task as any).completion_evidence
+                          : [];
+                        if (completionEvidence.length > 0) {
+                          const notes = completionEvidence.find((e: any) => e.type === "notes");
+                          const files = completionEvidence.filter((e: any) => e.type === "file");
+                          return (
+                            <div className="p-4 bg-muted rounded-lg space-y-2">
+                              {notes?.content && (
+                                <div>
+                                  <p className="text-sm font-medium mb-1">Completion Notes:</p>
+                                  <p className="text-sm text-gray-600 whitespace-pre-wrap">{notes.content}</p>
+                                </div>
+                              )}
+
+                              {files.length > 0 && (
+                                <div>
+                                  <p className="text-sm font-medium mb-2">Evidence photos:</p>
+                                  {(() => {
+                                    const imageFiles = files.filter((f: any) =>
+                                      /\.(jpg|jpeg|png|gif|webp)$/i.test(f.url),
+                                    );
+                                    const photoCount = imageFiles.length;
+                                    if (photoCount === 0) return null;
+                                    const handlePhotoClick = () => {
+                                      setEvidencePhotos(imageFiles.map((f: any) => f.url));
+                                      setIsEvidenceGalleryOpen(true);
+                                    };
+                                    if (photoCount === 1) {
+                                      return (
+                                        <div
+                                          className="w-full aspect-[16/9] overflow-hidden bg-muted cursor-pointer"
+                                          onClick={handlePhotoClick}
+                                        >
+                                          <img
+                                            src={imageFiles[0].url}
+                                            alt="Evidence"
+                                            className="w-full h-full object-cover"
+                                          />
+                                        </div>
+                                      );
+                                    }
+                                    if (photoCount === 2) {
+                                      return (
+                                        <div className="grid grid-cols-2 gap-1">
+                                          {imageFiles.map((file: any, idx: number) => (
+                                            <div
+                                              key={idx}
+                                              className="aspect-square overflow-hidden bg-muted cursor-pointer"
+                                              onClick={handlePhotoClick}
+                                            >
+                                              <img
+                                                src={file.url}
+                                                alt={`Evidence ${idx + 1}`}
+                                                className="w-full h-full object-cover"
+                                              />
+                                            </div>
+                                          ))}
+                                        </div>
+                                      );
+                                    }
+                                    if (photoCount === 3) {
+                                      return (
+                                        <div className="space-y-1">
+                                          <div className="grid grid-cols-2 gap-1">
+                                            {imageFiles.slice(0, 2).map((file: any, idx: number) => (
+                                              <div
+                                                key={idx}
+                                                className="aspect-square overflow-hidden bg-muted cursor-pointer"
+                                                onClick={handlePhotoClick}
+                                              >
+                                                <img
+                                                  src={file.url}
+                                                  alt={`Evidence ${idx + 1}`}
+                                                  className="w-full h-full object-cover"
+                                                />
+                                              </div>
+                                            ))}
+                                          </div>
+                                          <div
+                                            className="w-full aspect-[2/1] overflow-hidden bg-muted cursor-pointer"
+                                            onClick={handlePhotoClick}
+                                          >
+                                            <img
+                                              src={imageFiles[2].url}
+                                              alt="Evidence 3"
+                                              className="w-full h-full object-cover"
+                                            />
+                                          </div>
+                                        </div>
+                                      );
+                                    }
+                                    if (photoCount === 4) {
+                                      return (
+                                        <div className="grid grid-cols-2 gap-1">
+                                          {imageFiles.map((file: any, idx: number) => (
+                                            <div
+                                              key={idx}
+                                              className="aspect-square overflow-hidden bg-muted cursor-pointer"
+                                              onClick={handlePhotoClick}
+                                            >
+                                              <img
+                                                src={file.url}
+                                                alt={`Evidence ${idx + 1}`}
+                                                className="w-full h-full object-cover"
+                                              />
+                                            </div>
+                                          ))}
+                                        </div>
+                                      );
+                                    }
+                                    return null;
+                                  })()}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
+                        return <p className="text-sm text-gray-500">No evidence provided</p>;
+                      })()}
+                    </div>
+                  </section>
+
+                  {/* Amendment Request Details */}
+                  {pendingAmendment && (
+                    <section className="px-4">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        <div className="flex items-center gap-2 mb-2">
+                          <FileText className="h-5 w-5 text-primary" />
+                          <h2 className="font-semibold text-foreground">Your Amendment Request</h2>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="p-3 bg-muted rounded-lg">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Category</p>
+                            <p className="text-sm text-gray-900">
+                              {pendingAmendment.reason_category
+                                .replace(/_/g, " ")
+                                .replace(/\b\w/g, (l) => l.toUpperCase())}
+                            </p>
+                          </div>
+
+                          <div className="p-3 bg-muted rounded-lg">
+                            <p className="text-xs font-medium text-gray-500 mb-1">Details</p>
+                            <p className="text-sm text-gray-900 whitespace-pre-wrap">
+                              {pendingAmendment.reason_details}
+                            </p>
+                          </div>
+
+                          {pendingAmendment.proposed_changes && (
+                            <div className="p-3 bg-muted rounded-lg">
+                              <p className="text-xs font-medium text-gray-500 mb-1">Proposed Changes</p>
+                              <p className="text-sm text-gray-900 whitespace-pre-wrap">
+                                {pendingAmendment.proposed_changes}
+                              </p>
+                            </div>
+                          )}
+
+                          {pendingAmendment.proposed_refund && acceptedBid && (
+                            <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                              <p className="text-xs font-medium text-gray-500 mb-3">Payment Breakdown</p>
+                              <div className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-gray-600">Originally Agreed Budget</span>
+                                  <span className="font-medium text-gray-900">R{acceptedBid.amount}</span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-gray-600">Proposed Refund</span>
+                                  <span className="font-medium text-red-600">-R{pendingAmendment.proposed_refund}</span>
+                                </div>
+                                <Separator />
+                                <div className="flex justify-between">
+                                  <span className="text-sm font-semibold text-gray-900">New Total</span>
+                                  <span className="text-lg font-bold text-primary">
+                                    R
+                                    {(Number(acceptedBid.amount) - Number(pendingAmendment.proposed_refund)).toFixed(2)}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="p-3 bg-warning/5 rounded-lg flex items-center gap-2">
+                            <AlertCircle className="h-4 w-4 text-warning" />
+                            <p className="text-xs text-gray-600">
+                              Waiting for tasker response. Created{" "}
+                              {formatDistanceToNow(new Date(pendingAmendment.created_at), {
+                                addSuffix: true,
+                              })}
+                              .
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Your Tasker */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={
+                          acceptedBid.eta_days
+                            ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? "day" : "days"}`
+                            : undefined
+                        }
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
+
+                  {/* Description */}
+                  <section className="px-4">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <h2 className="font-semibold text-foreground mb-2">Description</h2>
+                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">{task.description}</p>
+                    </div>
+                  </section>
+                </main>
+
+                {/* Bottom Actions */}
+                <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
+                  <Button variant="outline" className="w-full" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Message {acceptedBid?.profiles?.first_name || "Tasker"}
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+
+          // ====================
+          // AMENDMENT APPROVED STATUS - Client View
+          // ====================
+          if (isTaskOwner && task.status === "amendment_approved") {
+            const approvedAmendment = amendments?.find((a) => a.status === "amendment_approved");
+            const newAmount = approvedAmendment?.proposed_refund
+              ? acceptedBid?.amount - approvedAmendment.proposed_refund
+              : acceptedBid?.amount;
+            const refundAmount = approvedAmendment?.proposed_refund || 0;
+            return (
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
+                <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Card */}
+                  <section className="px-4">
+                    <Card className="bg-success/5 border-success/20">
+                      <div className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="bg-success/10 p-2 rounded-lg">
+                            <CheckCircle2 className="h-5 w-5 text-success" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-gray-900 mb-1">Amendment Approved</p>
+                            <p className="text-sm text-gray-600">
+                              The tasker has approved your amendment request. The task price has been adjusted.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Task Title Card */}
+                  <section className="px-4">
+                    <TaskTitleCard
+                      title={task.title}
+                      budget={task.budget}
+                      location={task.location}
+                      isRemote={task.isRemote}
+                      category={task.category}
+                      timeAgo={task.timeAgo}
+                      postedBy={task.postedBy}
+                      totalBidCount={totalBidCount}
+                      isTaskOwner={isTaskOwner}
+                      isAssigned={isTaskAssigned}
+                    />
+                  </section>
+
+                  {/* Task Description Card */}
+                  <section className="px-4">
+                    <TaskDescriptionCard description={task.description} />
+                  </section>
+
+                  {/* Assigned Tasker Card */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={(acceptedBid as any).time_estimate}
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
+
+                  {/* Task Photos Card */}
+                  <section className="px-4">
+                    <TaskPhotosCard
+                      photos={task.photos || []}
+                      onPhotoClick={(url) => setSelectedImageUrl(url)}
+                      onShowAll={() => setIsPhotoGalleryOpen(true)}
+                    />
+                  </section>
+
+                  {/* Amendment Details */}
+                  {approvedAmendment && (
+                    <section className="px-4">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        <div className="flex items-center gap-2 mb-2">
+                          <CheckCircle2 className="h-5 w-5 text-success" />
+                          <h2 className="font-semibold text-foreground">Amendment Details</h2>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="p-3 bg-muted rounded-lg">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
+                            <p className="text-sm text-gray-900">
+                              {approvedAmendment.reason_category
+                                .replace(/_/g, " ")
+                                .replace(/\b\w/g, (l) => l.toUpperCase())}
+                            </p>
+                          </div>
+
+                          <div className="p-3 bg-muted rounded-lg">
+                            <p className="text-xs font-medium text-gray-500 mb-1">Details</p>
+                            <p className="text-sm text-gray-900 whitespace-pre-wrap">
+                              {approvedAmendment.reason_details}
+                            </p>
+                          </div>
+
+                          {approvedAmendment.proposed_changes && (
+                            <div className="p-3 bg-muted rounded-lg">
+                              <p className="text-xs font-medium text-gray-500 mb-1">Agreed Changes</p>
+                              <p className="text-sm text-gray-900 whitespace-pre-wrap">
+                                {approvedAmendment.proposed_changes}
+                              </p>
+                            </div>
+                          )}
+
+                          {approvedAmendment.tasker_response && (
+                            <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                              <p className="text-xs font-medium text-gray-500 mb-1">Tasker's Response</p>
+                              <p className="text-sm text-gray-900 whitespace-pre-wrap">
+                                {approvedAmendment.tasker_response}
+                              </p>
+                            </div>
+                          )}
+
+                          {refundAmount > 0 && (
+                            <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                              <p className="text-xs font-medium text-gray-500 mb-3">Updated Payment</p>
+                              <div className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-gray-600">Originally Agreed Budget:</span>
+                                  <span className="text-gray-900">R{acceptedBid?.amount}</span>
+                                </div>
+                                <div className="flex justify-between text-sm text-success">
+                                  <span>Refund:</span>
+                                  <span>-R{refundAmount}</span>
+                                </div>
+                                <div className="flex justify-between text-base font-semibold pt-2 border-t border-success/20">
+                                  <span className="text-gray-900">New Amount:</span>
+                                  <span className="text-success">R{newAmount}</span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Task Description */}
+                  <section className="px-4">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <h2 className="font-semibold text-foreground mb-2">Task Description</h2>
+                      <p className="text-muted-foreground whitespace-pre-wrap">{task.description}</p>
+                    </div>
+                  </section>
+
+                  {/* Your Tasker */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={
+                          acceptedBid.eta_days
+                            ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? "day" : "days"}`
+                            : undefined
+                        }
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
+                </main>
+
+                {/* Bottom Actions */}
+                <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
+                    <span>Amendment approved • Task will continue</span>
+                    <span className="flex items-center text-success">
+                      <Shield className="h-3 w-3 mr-1" />
+                      Protected
+                    </span>
+                  </div>
+                  <Button className="w-full" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Contact Tasker
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+
+          // ====================
+          // AMENDMENT REQUESTED STATUS - Tasker View
+          // ====================
+          if (isAcceptedTasker && task.status === "amendment_requested") {
+            const pendingAmendment = amendments?.find((a) => a.status === "pending");
+            const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
+            return (
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
+                <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner Card */}
+                  <section className="px-4 md:px-0">
+                    <Card className="bg-warning/5 border-warning/20">
+                      <div className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-2 h-2 bg-warning rounded-full animate-pulse"></div>
+                            <span className="text-sm font-medium text-warning">Amendment Required</span>
+                          </div>
+                        </div>
+                        <div className="mt-2 text-xs text-foreground">
+                          <AlertCircle className="inline h-3 w-3 mr-1 text-warning" />
+                          Client has requested changes to your work
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Task Title Card */}
+                  <section className="px-4">
+                    <TaskTitleCard
+                      title={task.title}
+                      budget={task.budget}
+                      location={task.location}
+                      isRemote={task.isRemote}
+                      category={task.category}
+                      timeAgo={task.timeAgo}
+                      postedBy={task.postedBy}
+                      totalBidCount={totalBidCount}
+                      isTaskOwner={false}
+                      isAssigned={isTaskAssigned}
+                    />
+                  </section>
+
+                  {/* Task Description Card */}
+                  <section className="px-4">
+                    <TaskDescriptionCard description={task.description} />
+                  </section>
+
+                  {/* Task Photos Card */}
+                  <section className="px-4">
+                    <TaskPhotosCard
+                      photos={task.photos || []}
+                      onPhotoClick={(url) => setSelectedImageUrl(url)}
+                      onShowAll={() => setIsPhotoGalleryOpen(true)}
+                    />
+                  </section>
+
+                  {/* Your Bid Reminder */}
+                  {acceptedBid && (
+                    <section className="px-4">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                            <Badge className="bg-success/10 text-success border-success/20">
+                              <Check className="h-3 w-3 mr-1" />
+                              Accepted
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Estimated Duration</span>
+                            <span className="text-sm font-semibold text-foreground">
+                              {acceptedBid.eta_days} {acceptedBid.eta_days === 1 ? "day" : "days"}
+                            </span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
 
                   {/* Your Client */}
                   <section className="px-4">
@@ -2280,7 +3298,23 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       <TaskDescriptionCard description={task.description} />
                     </section>
 
-                  {/* Task Photos Card */}
+                    {/* Assigned Tasker Card */}
+                    {acceptedBid && acceptedBid.profiles && (
+                      <section className="px-4 md:py-0">
+                        <AssignedTaskerCard
+                          tasker={acceptedBid.profiles}
+                          bidAmount={acceptedBid.amount}
+                          bidMessage={acceptedBid.message}
+                          timeEstimate={(acceptedBid as any).time_estimate}
+                          onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                          showMessageButton={true}
+                          title="Your Accepted Bid"
+                          etaDays={acceptedBid.eta_days}
+                        />
+                      </section>
+                    )}
+
+                    {/* Task Photos Card */}
                     <section className="px-4 md:py-0">
                       <TaskPhotosCard
                         photos={task.photos || []}
@@ -2531,6 +3565,33 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     />
                   </section>
 
+                  {/* Your Bid Reminder */}
+                  {acceptedBid && (
+                    <section className="px-4">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Estimated Duration</span>
+                            <span className="text-sm font-semibold text-foreground">
+                              {acceptedBid.eta_days} {acceptedBid.eta_days === 1 ? "day" : "days"}
+                            </span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message:</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
+
                   {/* Earnings Summary */}
                   <section className="px-4">
                     <div className="bg-gradient-to-r from-warning/10 to-warning/5 rounded-lg p-4 border border-warning/20">
@@ -2714,7 +3775,23 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     <TaskDescriptionCard description={task.description} />
                   </section>
 
-                    {/* Task Photos Card */}
+                  {/* Assigned Tasker Card */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4 md:py-0">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={(acceptedBid as any).time_estimate}
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
+
+                  {/* Task Photos Card */}
                   <section className="px-4 md:py-0">
                     <TaskPhotosCard
                       photos={task.photos || []}
@@ -2884,6 +3961,22 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   <section className="px-4">
                     <TaskDescriptionCard description={task.description} />
                   </section>
+
+                  {/* Assigned Tasker Card */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-4">
+                      <AssignedTaskerCard
+                        tasker={acceptedBid.profiles}
+                        bidAmount={acceptedBid.amount}
+                        bidMessage={acceptedBid.message}
+                        timeEstimate={(acceptedBid as any).time_estimate}
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)}
+                        showMessageButton={true}
+                        title="Your Accepted Bid"
+                        etaDays={acceptedBid.eta_days}
+                      />
+                    </section>
+                  )}
 
                   {/* Task Photos Card */}
                   <section className="px-4">
