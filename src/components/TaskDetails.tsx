@@ -566,7 +566,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
       {/* Mobile Back Navigation Bar */}
       {onBack && (
         <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 fixed top-0 left-0 right-0 z-[1000]">
-          <div className="flex items-center justify-between gap-3 px-4 py-2">
+          <div className="flex items-center justify-between gap-3 px-4 py-1.5">
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
