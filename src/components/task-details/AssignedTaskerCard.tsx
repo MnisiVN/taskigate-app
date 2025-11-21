@@ -58,10 +58,7 @@ export const AssignedTaskerCard = ({
               </span>
             </div>
           </div>
-          <div className="text-right flex-shrink-0">
-            
-            {etaDays}
-          </div>
+          
         </div>
 
         {bidMessage && <div className="text-sm md:text-base text-foreground mb-3 italic leading-relaxed">
