@@ -3289,7 +3289,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   isSubmitting={requestCompletion.isPending}
                 />
 
-                <div className="min-h-screen bg-background pb-32 pt-[73px]">
+                <div className="min-h-screen bg-background pb-32 pt-[44px]">
                   <main className="space-y-2">
                     {/* Status Card */}
                     <section className="px-4">
