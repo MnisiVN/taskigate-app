@@ -1,7 +1,6 @@
 import { Star, Check, MessageSquare, Calendar, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-
 interface AssignedTaskerCardProps {
   tasker: {
     first_name?: string;
@@ -21,7 +20,6 @@ interface AssignedTaskerCardProps {
   title?: string;
   etaDays?: number;
 }
-
 export const AssignedTaskerCard = ({
   tasker,
   bidAmount,
@@ -30,10 +28,9 @@ export const AssignedTaskerCard = ({
   onMessageClick,
   showMessageButton = false,
   title = "Assigned Tasker",
-  etaDays,
+  etaDays
 }: AssignedTaskerCardProps) => {
-  return (
-    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+  return <div className="bg-card rounded-lg p-4 shadow-card border border-border">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg md:text-xl font-semibold text-foreground">{title}</h2>
         <span className="px-2 md:px-3 py-1 bg-success/10 text-success text-xs md:text-sm font-medium rounded-full">
@@ -57,27 +54,21 @@ export const AssignedTaskerCard = ({
             <div className="flex items-center text-xs md:text-sm text-muted-foreground">
               <Star className="h-3 w-3 md:h-4 md:w-4 text-warning mr-1 fill-warning" />
               <span>
-                {tasker.rating 
-                  ? `${Number(tasker.rating).toFixed(1)} (${tasker.total_reviews || 0} reviews)`
-                  : 'New Tasker'}
+                {tasker.rating ? `${Number(tasker.rating).toFixed(1)} (${tasker.total_reviews || 0} reviews)` : 'New Tasker'}
               </span>
             </div>
           </div>
           <div className="text-right flex-shrink-0">
             <div className="text-xl md:text-2xl font-bold text-success">R{bidAmount}</div>
-            {etaDays && (
-              <div className="text-xs md:text-sm text-muted-foreground">
+            {etaDays && <div className="text-xs md:text-sm text-muted-foreground">
                 {etaDays} {etaDays === 1 ? 'day' : 'days'}
-              </div>
-            )}
+              </div>}
           </div>
         </div>
 
-        {bidMessage && (
-          <div className="text-sm md:text-base text-foreground mb-3 italic leading-relaxed">
+        {bidMessage && <div className="text-sm md:text-base text-foreground mb-3 italic leading-relaxed">
             "{bidMessage}"
-          </div>
-        )}
+          </div>}
 
         <div className="space-y-2 text-sm md:text-base text-muted-foreground">
           <div className="flex items-center justify-between">
@@ -93,18 +84,8 @@ export const AssignedTaskerCard = ({
         </div>
       </div>
       
-      {showMessageButton && onMessageClick && (
-        <div className="mt-3">
-          <Button 
-            variant="outline"
-            className="w-full bg-card text-foreground border-border hover:bg-accent" 
-            onClick={onMessageClick}
-          >
-            <MessageSquare className="h-4 w-4 mr-2" />
-            Message {tasker.first_name}
-          </Button>
-        </div>
-      )}
-    </div>
-  );
+      {showMessageButton && onMessageClick && <div className="mt-3">
+          
+        </div>}
+    </div>;
 };
