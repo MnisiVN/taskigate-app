@@ -477,7 +477,7 @@ const Auth = () => {
         }}
       />
 
-      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-20">
+      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-18">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-primary mb-2">Login</h1>
           <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
