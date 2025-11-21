@@ -1422,7 +1422,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       timeEstimate={(acceptedBid as any).time_estimate}
                       onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                       showMessageButton={true}
-                      title="Your Tasker"
+                      title="Your Accepted Bid"
                       etaDays={acceptedBid.eta_days}
                     />
                   </section>
@@ -1992,7 +1992,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         timeEstimate={(acceptedBid as any).time_estimate}
                         onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                         showMessageButton={true}
-                        title="Your Tasker"
+                        title="Your Accepted Bid"
                         etaDays={acceptedBid.eta_days}
                       />
                     </section>
@@ -2082,7 +2082,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         timeEstimate={(acceptedBid as any).time_estimate}
                         onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                         showMessageButton={true}
-                        title="Your Tasker"
+                        title="Your Accepted Bid"
                         etaDays={acceptedBid.eta_days}
                       />
                     </section>
@@ -2269,7 +2269,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       timeEstimate={acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : undefined}
                       onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                       showMessageButton={true}
-                      title="Your Tasker"
+                      title="Your Accepted Bid"
                       etaDays={acceptedBid.eta_days}
                     />
                   </section>
@@ -2359,7 +2359,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       timeEstimate={(acceptedBid as any).time_estimate}
                       onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                       showMessageButton={true}
-                      title="Your Tasker"
+                      title="Your Accepted Bid"
                       etaDays={acceptedBid.eta_days}
                     />
                   </section>
@@ -2450,7 +2450,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       timeEstimate={acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : undefined}
                       onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                       showMessageButton={true}
-                      title="Your Tasker"
+                      title="Your Accepted Bid"
                       etaDays={acceptedBid.eta_days}
                     />
                   </section>
@@ -3162,7 +3162,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         timeEstimate={(acceptedBid as any).time_estimate}
                         onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                         showMessageButton={true}
-                        title="Your Tasker"
+                        title="Your Accepted Bid"
                         etaDays={acceptedBid.eta_days}
                       />
                     </section>
@@ -3671,7 +3671,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       timeEstimate={(acceptedBid as any).time_estimate}
                       onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                       showMessageButton={true}
-                      title="Your Tasker"
+                      title="Your Accepted Bid"
                       etaDays={acceptedBid.eta_days}
                     />
                   </section>
@@ -3852,7 +3852,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       timeEstimate={(acceptedBid as any).time_estimate}
                       onMessageClick={() => navigate(`/messages?task=${task.id}`)}
                       showMessageButton={true}
-                      title="Your Tasker"
+                      title="Your Accepted Bid"
                       etaDays={acceptedBid.eta_days}
                     />
                   </section>
