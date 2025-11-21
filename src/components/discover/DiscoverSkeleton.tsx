@@ -32,7 +32,7 @@ export const TaskCardSkeleton = () => (
 );
 
 export const TaskListSkeleton = () => (
-  <div className="space-y-3 px-4">
+  <div className="space-y-2 px-[9px]">
     {Array.from({ length: 3 }).map((_, i) => (
       <TaskCardSkeleton key={i} />
     ))}

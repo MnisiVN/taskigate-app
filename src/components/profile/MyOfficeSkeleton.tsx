@@ -6,7 +6,7 @@ import { QuickActionSkeleton, TaskListSkeleton } from "@/components/dashboard/Da
 
 export const MyOfficeOverviewSkeleton = () => {
   return (
-    <div className="space-y-6 md:space-y-8">
+    <div className="space-y-2 md:space-y-8 px-[9px] md:px-0">
       {/* Dashboard Header - Desktop Only */}
       <div className="mb-6 md:mb-8 hidden md:block">
         <Skeleton className="h-8 w-48 mb-2" />
@@ -91,7 +91,7 @@ export const MyOfficeOverviewSkeleton = () => {
 
 export const TransactionsSkeleton = () => {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 px-[9px] md:px-0">
       {[1, 2, 3, 4, 5].map((i) => (
         <Card key={i} className="p-4">
           <div className="flex items-center justify-between">
@@ -112,7 +112,7 @@ export const TransactionsSkeleton = () => {
 
 export const ProfileTabSkeleton = () => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 px-[9px] md:px-0">
       {/* Avatar Section */}
       <Card className="p-6">
         <div className="flex flex-col items-center gap-4">
@@ -144,7 +144,7 @@ export const ProfileTabSkeleton = () => {
 
 export const ReviewsSkeleton = () => {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 px-[9px] md:px-0">
       <Card className="p-6">
         <div className="flex items-center justify-between mb-4">
           <Skeleton className="h-6 w-32" />
