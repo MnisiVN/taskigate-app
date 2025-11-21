@@ -24,11 +24,11 @@ export const BottomNav = () => {
               <>
                 <item.icon className={cn(
                   "w-[22px] h-[22px] md:w-5 md:h-5 transition-all duration-200",
-                  isActive ? "text-sidebar-primary-foreground" : "text-sidebar-foreground"
+                  isActive ? "text-primary" : "text-muted-foreground"
                 )} />
                 <span className={cn(
                   "text-[11px] md:text-xs font-medium transition-all duration-200",
-                  isActive ? "text-sidebar-primary-foreground" : "text-sidebar-foreground"
+                  isActive ? "text-primary" : "text-muted-foreground"
                 )}>
                   {item.label}
                 </span>
