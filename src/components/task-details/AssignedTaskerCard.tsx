@@ -33,10 +33,7 @@ export const AssignedTaskerCard = ({
   return <div className="bg-card rounded-lg p-4 shadow-card border border-border">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg md:text-xl font-semibold text-foreground">{title}</h2>
-        <span className="px-2 md:px-3 py-1 bg-success/10 text-success text-xs md:text-sm font-medium rounded-full">
-          <Check className="inline h-3 w-3 mr-1" />
-          Assigned
-        </span>
+        
       </div>
       
       <div className="bg-gradient-to-r from-success/5 to-success/10 rounded-lg p-3 md:p-4 border border-success/20">
