@@ -140,8 +140,8 @@ export default function Discover() {
   };
 
   return (
-    <div ref={scrollableRef} className="min-h-screen pb-20 relative bg-background max-w-[375px] md:max-w-3xl mx-auto overflow-auto">
-      <PullToRefreshIndicator 
+    <div ref={scrollableRef} className="min-h-screen pb-20 bg-background max-w-[375px] md:max-w-3xl mx-auto overflow-auto">
+      <PullToRefreshIndicator
         isPulling={isPulling}
         isRefreshing={isRefreshing}
         pullDistance={pullDistance}
