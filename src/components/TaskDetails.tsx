@@ -3618,17 +3618,9 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         <CardHeader className="pb-3">
                           <div className="flex items-center justify-between">
                             <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
-                            <Badge className="bg-success/10 text-success border-success/20">
-                              <Check className="h-3 w-3 mr-1" />
-                              Accepted
-                            </Badge>
                           </div>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                            <span className="text-sm text-muted-foreground">Bid Amount</span>
-                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
-                          </div>
                           <div className="flex items-center justify-between">
                             <span className="text-sm text-muted-foreground">Estimated Duration</span>
                             <span className="text-sm font-semibold text-foreground">
