@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 export const TaskDetailsSkeleton = () => {
   return (
-    <div className="space-y-2 md:space-y-4 px-[9px] md:px-0 animate-fade-in">
+    <div className="space-y-2 md:space-y-4 px-[5px] md:px-0 animate-fade-in">
       {/* Back button - Desktop Only */}
       <div className="hidden md:block">
         <Skeleton className="h-10 w-24 rounded-md" />
