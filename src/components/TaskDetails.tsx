@@ -2077,7 +2077,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
             const pendingAmendment = amendments?.find((a) => a.status === "pending");
 
             return (
-              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[73px] md:pt-0">
+              <div className="min-h-screen bg-background pb-32 md:pb-8 pt-[44px] md:pt-0">
                 <main className="space-y-2 md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Card */}
                   <section className="px-4">
