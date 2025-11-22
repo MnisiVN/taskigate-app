@@ -670,13 +670,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       </section>
 
                       {/* Task Photos Card */}
-                      <section className="px-[5px] md:px-0">
-                        <TaskPhotosCard
-                          photos={task.photos || []}
-                          onPhotoClick={(url) => setSelectedImageUrl(url)}
-                          onShowAll={() => setIsPhotoGalleryOpen(true)}
-                        />
-                      </section>
+                      {task.photos && task.photos.length > 0 && (
+                        <section className="px-[5px] md:px-0">
+                          <TaskPhotosCard
+                            photos={task.photos}
+                            onPhotoClick={(url) => setSelectedImageUrl(url)}
+                            onShowAll={() => setIsPhotoGalleryOpen(true)}
+                          />
+                        </section>
+                      )}
 
                       {/* Task Requirements Card */}
                       {task.requirements && task.requirements.length > 0 && (
@@ -1204,13 +1206,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-4 md:py-0">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Your Accepted Bid */}
                   <section className="px-[5px]">
@@ -1446,13 +1450,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-[5px] md:px-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Payment Action */}
                   <section className="px-[5px] md:px-0">
@@ -1680,13 +1686,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-4 md:py-0">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && (
@@ -2005,13 +2013,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
 
                     {/* Task Photos Card */}
-                    <section className="px-[5px] md:px-0">
-                      <TaskPhotosCard
-                        photos={task.photos || []}
-                        onPhotoClick={(url) => setSelectedImageUrl(url)}
-                        onShowAll={() => setIsPhotoGalleryOpen(true)}
-                      />
-                    </section>
+                    {task.photos && task.photos.length > 0 && (
+                      <section className="px-[5px] md:px-0">
+                        <TaskPhotosCard
+                          photos={task.photos}
+                          onPhotoClick={(url) => setSelectedImageUrl(url)}
+                          onShowAll={() => setIsPhotoGalleryOpen(true)}
+                        />
+                      </section>
+                    )}
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && (
@@ -2111,13 +2121,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-4 md:py-0">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Work Submitted by Tasker */}
                   <section className="px-[5px]">
@@ -2434,13 +2446,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-[5px]">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-[5px]">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Amendment Details */}
                   {approvedAmendment && (
@@ -2606,13 +2620,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-[5px]">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-[5px]">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && (
@@ -3002,13 +3018,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-4 md:py-0">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && (
@@ -3309,13 +3327,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     )}
 
                     {/* Task Photos Card */}
-                    <section className="px-4 md:py-0">
-                      <TaskPhotosCard
-                        photos={task.photos || []}
-                        onPhotoClick={(url) => setSelectedImageUrl(url)}
-                        onShowAll={() => setIsPhotoGalleryOpen(true)}
-                      />
-                    </section>
+                    {task.photos && task.photos.length > 0 && (
+                      <section className="px-4 md:py-0">
+                        <TaskPhotosCard
+                          photos={task.photos}
+                          onPhotoClick={(url) => setSelectedImageUrl(url)}
+                          onShowAll={() => setIsPhotoGalleryOpen(true)}
+                        />
+                      </section>
+                    )}
 
                     {/* Work Submitted Section */}
                     <section className="px-[5px]">
@@ -3551,13 +3571,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-[5px]">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-[5px]">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && (
@@ -3779,13 +3801,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-4 md:py-0">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   {/* Payment Details */}
                   <section className="px-[5px]">
@@ -3966,13 +3990,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   )}
 
                   {/* Task Photos Card */}
-                  <section className="px-[5px]">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-[5px]">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   <div className="space-y-3">
                     {/* Completion Evidence */}
@@ -4202,13 +4228,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                   </section>
 
                   {/* Task Photos Card */}
-                  <section className="px-[5px]">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {task.photos && task.photos.length > 0 && (
+                    <section className="px-[5px]">
+                      <TaskPhotosCard
+                        photos={task.photos}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+                  )}
 
                   <div className="space-y-2">
                     {/* Earnings Summary */}
