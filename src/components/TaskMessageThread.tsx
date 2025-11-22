@@ -94,13 +94,11 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         address: locationData.address
       });
       setPendingAttachments(prev => [...prev, locationAttachment]);
-      toast.success("Location added");
     } else if (files.length > 0) {
       // Upload files
       const urls = await uploadMultipleFiles(files, taskId);
       if (urls.length > 0) {
         setPendingAttachments(prev => [...prev, ...urls]);
-        toast.success(`${urls.length} file(s) attached`);
       }
     }
   };
