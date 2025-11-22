@@ -23,6 +23,9 @@ export default function TaskDetailsPage() {
             first_name,
             last_name,
             avatar_url
+          ),
+          service_subcategories:category_slug (
+            name
           )
         `)
         .eq("id", taskId)
@@ -70,7 +73,7 @@ export default function TaskDetailsPage() {
         description: data.description,
         budget: budgetDisplay,
         location: data.location || 'Not specified',
-        category: data.category || 'General',
+        category: data.service_subcategories?.name || data.category || 'General',
         timeAgo: formatDistanceToNow(new Date(data.created_at), { addSuffix: true }),
         bids: bidCount,
         isRemote: data.location_type === 'remote',
