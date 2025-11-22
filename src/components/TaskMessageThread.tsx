@@ -79,7 +79,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const otherTypingUsers = Array.from(typingUsers).filter(id => id !== user?.id);
 
   return (
-    <div className="flex flex-col h-screen bg-[hsl(var(--muted)/0.3)]">
+    <div className="flex flex-col h-screen bg-background">
       {/* WhatsApp-style Header */}
       <div className="bg-[hsl(var(--primary))] px-3 py-2.5 flex items-center gap-3 shrink-0 shadow-sm">
         <button
@@ -96,19 +96,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         </div>
       </div>
 
-      {/* Messages - WhatsApp style background pattern */}
-      <div 
-        className="flex-1 overflow-y-auto px-3 py-3 space-y-1"
-        style={{
-          backgroundImage: `repeating-linear-gradient(
-            45deg,
-            hsl(var(--muted)/0.15) 0px,
-            hsl(var(--muted)/0.15) 10px,
-            transparent 10px,
-            transparent 20px
-          )`
-        }}
-      >
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
         {isLoading && (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
