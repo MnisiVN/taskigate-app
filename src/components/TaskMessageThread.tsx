@@ -165,8 +165,12 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                       </span>
                     </div>
                     
-                    {/* Message bubble - white/card background */}
-                    <div className="inline-block bg-card border border-border rounded-[18px] px-4 py-2.5 shadow-sm">
+                    {/* Message bubble with tail - white/card background */}
+                    <div className="relative inline-block bg-card border border-border rounded-2xl px-4 py-2.5 shadow-sm">
+                      {/* Tail pointer on left */}
+                      <div className="absolute -left-2 top-3 w-0 h-0 border-t-[10px] border-t-transparent border-r-[12px] border-r-card border-b-[10px] border-b-transparent" />
+                      <div className="absolute -left-[9px] top-3 w-0 h-0 border-t-[10px] border-t-transparent border-r-[12px] border-r-border border-b-[10px] border-b-transparent" />
+                      
                       <p className="text-[15px] text-foreground whitespace-pre-wrap break-words leading-[1.45]">
                         {msg.body}
                       </p>
@@ -191,8 +195,11 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                       </span>
                     </div>
                     
-                    {/* Message bubble - colored background */}
-                    <div className="inline-block gradient-primary text-primary-foreground rounded-[18px] px-4 py-2.5 shadow-sm">
+                    {/* Message bubble with tail - colored background */}
+                    <div className="relative inline-block gradient-primary text-primary-foreground rounded-2xl px-4 py-2.5 shadow-sm">
+                      {/* Tail pointer on right */}
+                      <div className="absolute -right-2 top-3 w-0 h-0 border-t-[10px] border-t-transparent border-l-[12px] border-l-[hsl(var(--primary))] border-b-[10px] border-b-transparent" />
+                      
                       <p className="text-[15px] whitespace-pre-wrap break-words leading-[1.45]">
                         {msg.body}
                       </p>
