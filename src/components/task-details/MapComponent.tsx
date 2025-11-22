@@ -75,8 +75,8 @@ export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinate
       zoomControl: false
     }).setView(coordinates, 13);
 
-    // Add CartoDB Voyager tile layer for balanced neutral appearance
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // Add CartoDB Positron tile layer for clean, light appearance
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       attribution: ''
     }).addTo(mapRef.current);
     
