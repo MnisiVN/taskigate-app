@@ -209,7 +209,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                     </AvatarFallback>
                   </Avatar>
 
-                  <div className={`max-w-[75%] md:max-w-[70%] ${isOwn ? "flex flex-col items-end" : ""}`}>
+                   <div className={`max-w-[75%] md:max-w-[70%] min-w-0 ${isOwn ? "flex flex-col items-end" : ""}`}>
                     <div className={`flex items-baseline gap-1.5 md:gap-2 mb-0.5 md:mb-1 ${isOwn ? "flex-row-reverse" : ""}`}>
                       <span className="text-xs font-medium text-foreground">
                         {isOwn ? "You" : senderName}
@@ -219,14 +219,14 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                       </span>
                     </div>
                     <div
-                      className={`inline-block rounded-2xl px-3 py-2 md:px-4 md:py-2.5 ${
+                      className={`inline-block rounded-2xl px-3 py-2 md:px-4 md:py-2.5 max-w-full ${
                         isOwn
                           ? "bg-primary text-primary-foreground rounded-tr-sm"
                           : "bg-card text-card-foreground rounded-tl-sm border border-border"
                       }`}
                     >
-                      <div className="flex items-end justify-between gap-2">
-                        <div className="flex-1">
+                      <div className="flex items-end justify-between gap-2 min-w-0">
+                        <div className="flex-1 min-w-0">
                           <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
                           {message.attachments && message.attachments.length > 0 && (
                             <MessageAttachments attachments={message.attachments} />
@@ -243,7 +243,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                         )}
                       </div>
                     </div>
-                  </div>
+                   </div>
                 </div>
               );
             })}
@@ -289,28 +289,32 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         )}
 
         <form onSubmit={handleSendMessage} className="flex gap-2 w-full max-w-2xl mx-auto">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 md:h-10 md:w-10 shrink-0"
-            onClick={() => setAttachmentPickerOpen(true)}
-            disabled={uploading}
-          >
-            {uploading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Paperclip className="h-4 w-4" />
-            )}
-          </Button>
-          <Input
-            value={messageText}
-            onChange={handleInputChange}
-            placeholder="Type your message..."
-            className="flex-1 h-9 md:h-10"
-            autoComplete="off"
-            disabled={uploading}
-          />
+          <div className="relative flex-1">
+            <Input
+              value={messageText}
+              onChange={handleInputChange}
+              placeholder="Type your message..."
+              className="flex-1 h-9 md:h-10 pr-20"
+              autoComplete="off"
+              disabled={uploading}
+            />
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 md:h-8 md:w-8 shrink-0"
+                onClick={() => setAttachmentPickerOpen(true)}
+                disabled={uploading}
+              >
+                {uploading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Paperclip className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
+          </div>
           <Button
             type="submit"
             disabled={(!messageText.trim() && pendingAttachments.length === 0) || sendMessage.isPending || uploading}

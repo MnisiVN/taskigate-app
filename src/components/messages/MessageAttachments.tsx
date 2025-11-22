@@ -96,7 +96,8 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
       {/* Locations */}
       {locations.map((att, idx) => {
         const { lat, lng, address } = att.metadata || {};
-        const mapUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}&zoom=15`;
+        const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
+        const staticMapUrl = `https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000(${lng},${lat})/${lng},${lat},14,0/300x150@2x?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw`;
         
         return (
           <a
@@ -104,16 +105,27 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
             href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 border border-border hover:bg-muted transition-colors"
+            className="block rounded-lg overflow-hidden bg-muted/50 border border-border hover:bg-muted transition-colors"
           >
-            <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium">Location Shared</div>
-              <div className="text-xs text-muted-foreground truncate">
-                {address || `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`}
+            <div className="relative w-full h-32">
+              <img 
+                src={staticMapUrl} 
+                alt="Location map" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <div className="absolute bottom-2 left-2 right-2">
+                <div className="flex items-center gap-2 text-white">
+                  <MapPin className="h-4 w-4 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-medium truncate">
+                      {address || `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`}
+                    </div>
+                  </div>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </div>
               </div>
             </div>
-            <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
           </a>
         );
       })}
