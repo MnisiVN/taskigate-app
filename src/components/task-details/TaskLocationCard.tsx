@@ -1,6 +1,18 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Navigation } from "lucide-react";
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { useEffect } from 'react';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+// Fix for default marker icon in react-leaflet
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
 
 interface TaskLocationCardProps {
   location: string;
@@ -9,6 +21,10 @@ interface TaskLocationCardProps {
 
 export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) => {
   if (!location || location === 'Not specified') return null;
+
+  // Default center for South Africa (Pretoria area)
+  const defaultCenter: [number, number] = [-25.7479, 28.2293];
+  const mapCenter = defaultCenter;
 
   const handleOpenInMaps = () => {
     // Open in Google Maps
@@ -42,21 +58,22 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
         </div>
 
         {/* Map Preview */}
-        <div className="relative rounded-lg overflow-hidden bg-muted h-32">
-          {mapUrl ? (
-            <img 
-              src={mapUrl} 
-              alt="Location map" 
-              className="w-full h-full object-cover"
+        <div className="relative rounded-lg overflow-hidden h-48 z-0">
+          <MapContainer
+            center={mapCenter}
+            zoom={13}
+            scrollWheelZoom={false}
+            className="h-full w-full"
+            zoomControl={true}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="text-center text-muted-foreground">
-                <Navigation className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p className="text-xs">Map preview unavailable</p>
-              </div>
-            </div>
-          )}
+            <Marker position={mapCenter}>
+              <Popup>{location}</Popup>
+            </Marker>
+          </MapContainer>
         </div>
       </CardContent>
     </Card>
