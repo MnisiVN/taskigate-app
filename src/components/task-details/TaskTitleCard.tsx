@@ -34,15 +34,9 @@ export const TaskTitleCard = ({
       <div className="flex items-start justify-between mb-2">
         <div className="flex-1 pr-2">
           <h1 className="text-base md:text-lg font-bold text-foreground mb-2 leading-tight">{title}</h1>
-          <div className="flex flex-col space-y-1 text-xs text-muted-foreground">
-            <div className="flex items-center">
-              <MapPin className="mr-1 h-3 w-3 text-primary flex-shrink-0" />
-              <span className="truncate">{isRemote ? "Remote" : location}</span>
-            </div>
-            <div className="flex items-center">
-              <Clock className="mr-1 h-3 w-3 text-muted-foreground flex-shrink-0" />
-              <span>{timeAgo}</span>
-            </div>
+          <div className="flex items-center text-xs text-muted-foreground">
+            <Clock className="mr-1 h-3 w-3 text-muted-foreground flex-shrink-0" />
+            <span>{timeAgo}</span>
           </div>
         </div>
         <div className="text-right flex-shrink-0">
