@@ -22,7 +22,7 @@ export const TaskTitleCard = ({
   isAssigned = false,
 }: TaskTitleCardProps) => {
   return (
-    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+    <div>
       <div className="flex items-start justify-between mb-2">
         <div className="flex-1 pr-2">
           <h1 className="text-base md:text-lg font-bold text-foreground mb-2 leading-tight">{title}</h1>
@@ -43,7 +43,7 @@ export const TaskTitleCard = ({
         </div>
       </div>
       
-      <div className="flex items-center flex-wrap gap-2 mb-2">
+      <div className="flex items-center flex-wrap gap-2">
         {category && (
           <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs font-medium rounded-full">
             <Tag className="inline h-3 w-3 mr-1" />
