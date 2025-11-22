@@ -1554,6 +1554,11 @@ export const TaskDetails = ({
                       <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                     </section>}
 
+                  {/* Task Location Card */}
+                  <section className="px-[5px] md:px-0">
+                    <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                  </section>
+
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
                       <Card className="bg-card border-border">
@@ -1697,6 +1702,11 @@ export const TaskDetails = ({
                           <TaskPhotosCard photos={task.photos} onPhotoClick={photo => setSelectedImageUrl(photo)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                         </div>
                       )}
+                      
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
                       
                       {/* Posted By Section */}
                       {task.postedBy && (
@@ -1852,6 +1862,11 @@ export const TaskDetails = ({
                             <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                           </div>
                         )}
+                        
+                        {/* Task Location Section */}
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                        </div>
                         
                         {/* Posted By Section */}
                         {task.postedBy && (
@@ -2310,6 +2325,11 @@ export const TaskDetails = ({
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                         </div>
                       )}
+                      
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
                       
                       {/* Posted By Section */}
                       {task.postedBy && (
@@ -2842,14 +2862,19 @@ export const TaskDetails = ({
                           <TaskDescriptionCard description={task.description} />
                         </div>
                         
-                        {/* Task Photos Section */}
-                        {task.photos && task.photos.length > 0 && (
-                          <div className="pt-3 border-t border-border mb-3">
-                            <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                          </div>
-                        )}
-                        
-                        {/* Posted By Section */}
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
+                      
+                      {/* Posted By Section */}
                         {task.postedBy && (
                           <div className="pt-3 border-t border-border">
                             <div className="flex items-center space-x-2">
@@ -3027,6 +3052,11 @@ export const TaskDetails = ({
                   {task.photos && task.photos.length > 0 && <section className="px-[5px]">
                       <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                     </section>}
+
+                  {/* Task Location Card */}
+                  <section className="px-[5px] md:px-0">
+                    <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                  </section>
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -3216,6 +3246,11 @@ export const TaskDetails = ({
                   {task.photos && task.photos.length > 0 && <section className="px-4 md:py-0">
                       <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                     </section>}
+
+                  {/* Task Location Card */}
+                  <section className="px-[5px] md:px-0">
+                    <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                  </section>
 
                   {/* Payment Details */}
                   <section className="px-[5px]">
@@ -3518,6 +3553,11 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
+                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -3709,6 +3749,11 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
+                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -3832,6 +3877,11 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
+                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -3946,6 +3996,11 @@ export const TaskDetails = ({
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                         </div>
                       )}
+                      
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
                       
                       {/* Posted By Section */}
                       {task.postedBy && (
@@ -4072,6 +4127,11 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
+                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -4191,6 +4251,11 @@ export const TaskDetails = ({
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                         </div>
                       )}
+                      
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
                       
                       {/* Posted By Section */}
                       {task.postedBy && (
@@ -4406,6 +4471,11 @@ export const TaskDetails = ({
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                         </div>
                       )}
+                      
+                      {/* Task Location Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </div>
                       
                       {/* Posted By Section */}
                       {task.postedBy && (
