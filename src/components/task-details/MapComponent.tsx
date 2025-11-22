@@ -8,9 +8,10 @@ interface MapComponentProps {
   location: string;
   center: [number, number];
   onGeocodedAddress?: (address: string) => void;
+  onCoordinates?: (coords: [number, number]) => void;
 }
 
-export const MapComponent = ({ location, center, onGeocodedAddress }: MapComponentProps) => {
+export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinates }: MapComponentProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [coordinates, setCoordinates] = useState<[number, number]>(center);
@@ -34,6 +35,11 @@ export const MapComponent = ({ location, center, onGeocodedAddress }: MapCompone
           // Pass the geocoded display name to parent
           if (onGeocodedAddress && data[0].display_name) {
             onGeocodedAddress(data[0].display_name);
+          }
+          
+          // Pass coordinates to parent
+          if (onCoordinates) {
+            onCoordinates([lat, lon]);
           }
           
           // Update map view if map is already initialized
