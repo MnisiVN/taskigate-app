@@ -5,9 +5,10 @@ import 'leaflet/dist/leaflet.css';
 interface MapComponentProps {
   location: string;
   center: [number, number];
+  onGeocodedAddress?: (address: string) => void;
 }
 
-export const MapComponent = ({ location, center }: MapComponentProps) => {
+export const MapComponent = ({ location, center, onGeocodedAddress }: MapComponentProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [coordinates, setCoordinates] = useState<[number, number]>(center);
@@ -27,6 +28,11 @@ export const MapComponent = ({ location, center }: MapComponentProps) => {
           const lat = parseFloat(data[0].lat);
           const lon = parseFloat(data[0].lon);
           setCoordinates([lat, lon]);
+          
+          // Pass the geocoded display name to parent
+          if (onGeocodedAddress && data[0].display_name) {
+            onGeocodedAddress(data[0].display_name);
+          }
           
           // Update map view if map is already initialized
           if (mapRef.current) {

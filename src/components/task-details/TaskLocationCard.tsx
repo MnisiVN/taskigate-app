@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Navigation } from "lucide-react";
 import { MapComponent } from "./MapComponent";
+import { useState } from "react";
 
 interface TaskLocationCardProps {
   location: string;
@@ -9,6 +10,8 @@ interface TaskLocationCardProps {
 }
 
 export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) => {
+  const [geocodedAddress, setGeocodedAddress] = useState<string>("");
+  
   if (!location || location === 'Not specified') return null;
 
   // Default center for South Africa (Pretoria area)
@@ -47,8 +50,21 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
         </div>
 
         {/* Map Preview */}
-        <div className="relative rounded-lg overflow-hidden h-48">
-          <MapComponent location={location} center={mapCenter} />
+        <div className="space-y-2">
+          <div className="relative rounded-lg overflow-hidden h-48">
+            <MapComponent 
+              location={location} 
+              center={mapCenter} 
+              onGeocodedAddress={setGeocodedAddress}
+            />
+          </div>
+          
+          {geocodedAddress && (
+            <div className="text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
+              <span className="font-medium">Geocoded location: </span>
+              {geocodedAddress}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
