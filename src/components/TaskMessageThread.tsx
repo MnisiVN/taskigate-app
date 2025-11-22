@@ -307,20 +307,22 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                     </Button>
                   )}
                 </div>
-
-                {/* Protection Notice */}
-                <div className="flex items-start gap-2 mt-3 p-2 rounded-md bg-muted/50">
-                  <Shield className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    For your protection, keep communication and payments within the platform. Content may be moderated if it violates our{" "}
-                    <button className="text-primary hover:underline">Community Guidelines</button>.
-                  </p>
-                </div>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* Protection Notice */}
+      <div className="flex-shrink-0 border-b border-border bg-muted/30">
+        <div className="flex items-start gap-2 p-3 md:p-4">
+          <Shield className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            For your protection, keep communication and payments within the platform. Content may be moderated if it violates our{" "}
+            <button className="text-primary hover:underline">Community Guidelines</button>.
+          </p>
+        </div>
+      </div>
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-3 md:px-4 py-3 md:py-4 bg-muted/30">
