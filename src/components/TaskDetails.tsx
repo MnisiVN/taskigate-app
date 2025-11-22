@@ -2004,6 +2004,15 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       <TaskDescriptionCard description={task.description} />
                     </section>
 
+                    {/* Task Photos Card */}
+                    <section className="px-[5px] md:px-0">
+                      <TaskPhotosCard
+                        photos={task.photos || []}
+                        onPhotoClick={(url) => setSelectedImageUrl(url)}
+                        onShowAll={() => setIsPhotoGalleryOpen(true)}
+                      />
+                    </section>
+
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && (
                       <section className="px-[5px] md:px-0">
@@ -2019,15 +2028,6 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                         />
                       </section>
                     )}
-
-                    {/* Task Photos Card */}
-                    <section className="px-[5px] md:px-0">
-                      <TaskPhotosCard
-                        photos={task.photos || []}
-                        onPhotoClick={(url) => setSelectedImageUrl(url)}
-                        onShowAll={() => setIsPhotoGalleryOpen(true)}
-                      />
-                    </section>
                   </div>
                 </main>
 
