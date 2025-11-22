@@ -97,7 +97,7 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
       {locations.map((att, idx) => {
         const { lat, lng, address } = att.metadata || {};
         const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
-        const staticMapUrl = `https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000(${lng},${lat})/${lng},${lat},14,0/300x150@2x?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw`;
+        const staticMapUrl = `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=14&size=300x150&markers=color:red%7C${lat},${lng}&scale=2&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8`;
         
         return (
           <a
@@ -112,6 +112,10 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
                 src={staticMapUrl} 
                 alt="Location map" 
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Fallback to a simple placeholder if image fails to load
+                  e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="150"%3E%3Crect fill="%23e5e7eb" width="300" height="150"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="system-ui" font-size="14"%3EMap unavailable%3C/text%3E%3C/svg%3E';
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <div className="absolute bottom-2 left-2 right-2">
