@@ -24,6 +24,7 @@ import { useBids, useUpdateBidStatus } from "@/hooks/useBids";
 import { useCompleteTask } from "@/hooks/useCompleteTask";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
 import { useDispute } from "@/hooks/useDispute";
+import { useDisputes } from "@/hooks/useDisputes";
 import { useCancelTask } from "@/hooks/useCancelTask";
 import { useCreateAmendment, useAmendments, useRespondToAmendment } from "@/hooks/useAmendment";
 import { usePaymentLink } from "@/hooks/usePaymentLink";
@@ -125,6 +126,9 @@ export const TaskDetails = ({
   const {
     data: amendments
   } = useAmendments(task.id);
+  const {
+    data: disputes
+  } = useDisputes();
   const updateBidStatus = useUpdateBidStatus();
   const completeTask = useCompleteTask();
   const requestCompletion = useRequestCompletion();
@@ -4134,6 +4138,467 @@ export const TaskDetails = ({
                       </Card>
                     </section>
                   )}
+                </main>
+              </div>;
+        }
+
+        // ====================
+        // DISPUTED STATUS - Client View
+        // ====================
+        if (isTaskOwner && task.status === "disputed") {
+          const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
+          const isDisputeOpener = taskDispute?.opener_id === currentUserId;
+          
+          return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
+                <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-[5px]">
+                    <Card className="bg-destructive/5 border-destructive/20">
+                      <div className="px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-destructive/10 rounded-full flex items-center justify-center">
+                            <AlertCircle className="h-5 w-5 text-destructive" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-destructive">Task Under Dispute</h3>
+                            <p className="text-xs text-destructive/80">
+                              {taskDispute?.status === 'open' 
+                                ? 'This dispute is being reviewed by our team' 
+                                : 'This dispute has been resolved'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Dispute Details */}
+                  {taskDispute && (
+                    <section className="px-[5px]">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        <div className="flex items-center space-x-3 mb-3">
+                          <div className="w-10 h-10 bg-destructive/10 rounded-lg flex items-center justify-center">
+                            <AlertCircle className="h-5 w-5 text-destructive" />
+                          </div>
+                          <div>
+                            <h2 className="font-semibold text-foreground">Dispute Details</h2>
+                            <p className="text-xs text-muted-foreground">
+                              Opened {formatDistanceToNow(new Date(taskDispute.created_at), { addSuffix: true })}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          {/* Dispute Status */}
+                          <div className="p-3 bg-muted rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-foreground">Status</span>
+                              <Badge className={taskDispute.status === 'open' ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}>
+                                {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {isDisputeOpener ? 'You opened this dispute' : 'The tasker opened this dispute'}
+                            </p>
+                          </div>
+
+                          {/* Dispute Reason */}
+                          <div className="p-3 bg-muted rounded-lg">
+                            <p className="text-xs font-medium text-muted-foreground mb-2">Reason for Dispute</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap">
+                              {taskDispute.reason}
+                            </p>
+                          </div>
+
+                          {/* Evidence Photos */}
+                          {taskDispute.evidence_urls && taskDispute.evidence_urls.length > 0 && (
+                            <div className="p-3 bg-muted rounded-lg">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Evidence Provided</p>
+                              <div className="grid grid-cols-2 gap-2">
+                                {taskDispute.evidence_urls.slice(0, 4).map((url, idx) => (
+                                  <div 
+                                    key={idx} 
+                                    className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                                    onClick={() => setSelectedImageUrl(url)}
+                                  >
+                                    <img 
+                                      src={url} 
+                                      alt={`Evidence ${idx + 1}`} 
+                                      className="w-full h-full object-cover" 
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                              {taskDispute.evidence_urls.length > 4 && (
+                                <p className="text-xs text-muted-foreground mt-2">
+                                  +{taskDispute.evidence_urls.length - 4} more images
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Resolution (if resolved) */}
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && (
+                            <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Resolution</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap">
+                                {taskDispute.resolution}
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-2">
+                                Resolved {formatDistanceToNow(new Date(taskDispute.resolved_at!), { addSuffix: true })}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Pending Review Notice */}
+                          {taskDispute.status === 'open' && (
+                            <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                              <div className="flex items-center space-x-2 text-warning">
+                                <Clock className="h-4 w-4" />
+                                <p className="text-sm font-medium">Under Review</p>
+                              </div>
+                              <p className="text-xs text-muted-foreground mt-2">
+                                Our team is reviewing this dispute. Both parties will be notified once a resolution is reached. Typical resolution time is 2-5 business days.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Escrow Status */}
+                  {escrowDetails && (
+                    <section className="px-[5px]">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        <div className="flex items-center space-x-3 mb-3">
+                          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <Shield className="h-5 w-5 text-primary" />
+                          </div>
+                          <div>
+                            <h2 className="font-semibold text-foreground">Escrow Status</h2>
+                            <p className="text-xs text-muted-foreground">Funds held securely</p>
+                          </div>
+                        </div>
+
+                        <div className="p-3 bg-muted rounded-lg">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium text-foreground">Amount in Escrow</span>
+                            <span className="text-lg font-bold text-foreground">R{escrowDetails.amount}</span>
+                          </div>
+                          <div className="flex items-center text-xs text-muted-foreground">
+                            <Shield className="h-3 w-3 mr-2 text-primary" />
+                            <span>Funds will be allocated based on dispute resolution</span>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Assigned Tasker */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-[5px]">
+                      <AssignedTaskerCard 
+                        tasker={acceptedBid.profiles} 
+                        bidAmount={acceptedBid.amount} 
+                        bidMessage={acceptedBid.message} 
+                        timeEstimate={(acceptedBid as any).time_estimate} 
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)} 
+                        showMessageButton={true}
+                        title="Assigned Tasker" 
+                        etaDays={acceptedBid.eta_days} 
+                      />
+                    </section>
+                  )}
+                </main>
+              </div>;
+        }
+
+        // ====================
+        // DISPUTED STATUS - Tasker View
+        // ====================
+        if (isAcceptedTasker && task.status === "disputed") {
+          const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
+          const isDisputeOpener = taskDispute?.opener_id === currentUserId;
+          
+          return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
+                <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-[5px]">
+                    <Card className="bg-destructive/5 border-destructive/20">
+                      <div className="px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-destructive/10 rounded-full flex items-center justify-center">
+                            <AlertCircle className="h-5 w-5 text-destructive" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-destructive">Task Under Dispute</h3>
+                            <p className="text-xs text-destructive/80">
+                              {taskDispute?.status === 'open' 
+                                ? 'This dispute is being reviewed by our team' 
+                                : 'This dispute has been resolved'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Dispute Details */}
+                  {taskDispute && (
+                    <section className="px-[5px]">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        <div className="flex items-center space-x-3 mb-3">
+                          <div className="w-10 h-10 bg-destructive/10 rounded-lg flex items-center justify-center">
+                            <AlertCircle className="h-5 w-5 text-destructive" />
+                          </div>
+                          <div>
+                            <h2 className="font-semibold text-foreground">Dispute Details</h2>
+                            <p className="text-xs text-muted-foreground">
+                              Opened {formatDistanceToNow(new Date(taskDispute.created_at), { addSuffix: true })}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          {/* Dispute Status */}
+                          <div className="p-3 bg-muted rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-foreground">Status</span>
+                              <Badge className={taskDispute.status === 'open' ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}>
+                                {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {isDisputeOpener ? 'You opened this dispute' : 'The client opened this dispute'}
+                            </p>
+                          </div>
+
+                          {/* Dispute Reason */}
+                          <div className="p-3 bg-muted rounded-lg">
+                            <p className="text-xs font-medium text-muted-foreground mb-2">Reason for Dispute</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap">
+                              {taskDispute.reason}
+                            </p>
+                          </div>
+
+                          {/* Evidence Photos */}
+                          {taskDispute.evidence_urls && taskDispute.evidence_urls.length > 0 && (
+                            <div className="p-3 bg-muted rounded-lg">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Evidence Provided</p>
+                              <div className="grid grid-cols-2 gap-2">
+                                {taskDispute.evidence_urls.slice(0, 4).map((url, idx) => (
+                                  <div 
+                                    key={idx} 
+                                    className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                                    onClick={() => setSelectedImageUrl(url)}
+                                  >
+                                    <img 
+                                      src={url} 
+                                      alt={`Evidence ${idx + 1}`} 
+                                      className="w-full h-full object-cover" 
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                              {taskDispute.evidence_urls.length > 4 && (
+                                <p className="text-xs text-muted-foreground mt-2">
+                                  +{taskDispute.evidence_urls.length - 4} more images
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Resolution (if resolved) */}
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && (
+                            <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Resolution</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap">
+                                {taskDispute.resolution}
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-2">
+                                Resolved {formatDistanceToNow(new Date(taskDispute.resolved_at!), { addSuffix: true })}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Pending Review Notice */}
+                          {taskDispute.status === 'open' && (
+                            <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                              <div className="flex items-center space-x-2 text-warning">
+                                <Clock className="h-4 w-4" />
+                                <p className="text-sm font-medium">Under Review</p>
+                              </div>
+                              <p className="text-xs text-muted-foreground mt-2">
+                                Our team is reviewing this dispute. Both parties will be notified once a resolution is reached. Typical resolution time is 2-5 business days.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Escrow Status */}
+                  {escrowDetails && (
+                    <section className="px-[5px]">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        <div className="flex items-center space-x-3 mb-3">
+                          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <Shield className="h-5 w-5 text-primary" />
+                          </div>
+                          <div>
+                            <h2 className="font-semibold text-foreground">Escrow Status</h2>
+                            <p className="text-xs text-muted-foreground">Funds held securely</p>
+                          </div>
+                        </div>
+
+                        <div className="p-3 bg-muted rounded-lg">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium text-foreground">Amount in Escrow</span>
+                            <span className="text-lg font-bold text-foreground">R{escrowDetails.amount}</span>
+                          </div>
+                          <div className="flex items-center text-xs text-muted-foreground">
+                            <Shield className="h-3 w-3 mr-2 text-primary" />
+                            <span>Funds will be allocated based on dispute resolution</span>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Your Bid */}
+                  {acceptedBid && (
+                    <section className="px-[5px]">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
+
+                  {/* Contact Support */}
+                  <section className="px-[5px]">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                          <MessageSquare className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <h2 className="font-semibold text-foreground">Need Help?</h2>
+                          <p className="text-xs text-muted-foreground">Contact our support team</p>
+                        </div>
+                      </div>
+
+                      <Button 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => navigate('/profile?tab=support')}
+                      >
+                        <MessageSquare className="h-4 w-4 mr-2" />
+                        Contact Support
+                      </Button>
+                    </div>
+                  </section>
                 </main>
               </div>;
         }
