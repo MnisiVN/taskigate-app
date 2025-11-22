@@ -45,7 +45,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const { data: taskDetails, isLoading: isLoadingTaskDetails } = useQuery({
     queryKey: ['task-details-header', taskId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: task, error: taskError } = await supabase
         .from('tasks')
         .select(`
           id,
@@ -53,13 +53,25 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
           budget,
           status,
           client_id,
+          accepted_bid_id,
           profiles:client_id (
             first_name,
             last_name,
             avatar_url
-          ),
-          accepted_bid_id,
-          bids (
+          )
+        `)
+        .eq('id', taskId)
+        .single();
+      
+      if (taskError) throw taskError;
+
+      let result: any = { ...task, bids: [] };
+
+      // If there's an accepted bid, fetch it separately
+      if (task.accepted_bid_id) {
+        const { data: bid, error: bidError } = await supabase
+          .from('bids')
+          .select(`
             id,
             tasker_id,
             amount,
@@ -68,17 +80,16 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
               last_name,
               avatar_url
             )
-          )
-        `)
-        .eq('id', taskId)
-        .single();
-      
-      if (error) {
-        console.error('Error fetching task details:', error);
-        throw error;
+          `)
+          .eq('id', task.accepted_bid_id)
+          .single();
+        
+        if (!bidError && bid) {
+          result.bids = [bid];
+        }
       }
-      console.log('Task details loaded:', data);
-      return data;
+      
+      return result;
     },
     enabled: !!taskId,
   });
@@ -215,8 +226,6 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const clientProfile = Array.isArray(taskDetails?.profiles) ? taskDetails.profiles[0] : taskDetails?.profiles;
   const taskerProfile = acceptedBid?.profiles ? (Array.isArray(acceptedBid.profiles) ? acceptedBid.profiles[0] : acceptedBid.profiles) : null;
   const otherUser = isTaskOwner ? taskerProfile : clientProfile;
-
-  console.log('TaskMessageThread render:', { taskId, taskDetails, isTaskOwner, otherUser, acceptedBid });
 
   return (
     <div className="flex flex-col h-full w-full">
