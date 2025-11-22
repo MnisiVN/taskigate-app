@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -10,12 +10,48 @@ interface MapComponentProps {
 export const MapComponent = ({ location, center }: MapComponentProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [coordinates, setCoordinates] = useState<[number, number]>(center);
+  const markerRef = useRef<L.Marker | null>(null);
+
+  // Geocode location to get precise coordinates
+  useEffect(() => {
+    const geocodeLocation = async () => {
+      try {
+        // Use Nominatim (OpenStreetMap) geocoding service
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}&limit=1`
+        );
+        const data = await response.json();
+        
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lon = parseFloat(data[0].lon);
+          setCoordinates([lat, lon]);
+          
+          // Update map view if map is already initialized
+          if (mapRef.current) {
+            mapRef.current.setView([lat, lon], 13);
+            
+            // Update marker position
+            if (markerRef.current) {
+              markerRef.current.setLatLng([lat, lon]);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Geocoding error:', error);
+        // Fall back to default center if geocoding fails
+      }
+    };
+
+    geocodeLocation();
+  }, [location]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
     // Initialize map
-    mapRef.current = L.map(containerRef.current).setView(center, 13);
+    mapRef.current = L.map(containerRef.current).setView(coordinates, 13);
 
     // Add OpenStreetMap tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -33,7 +69,7 @@ export const MapComponent = ({ location, center }: MapComponentProps) => {
       shadowSize: [41, 41]
     });
 
-    L.marker(center, { icon: customIcon })
+    markerRef.current = L.marker(coordinates, { icon: customIcon })
       .addTo(mapRef.current)
       .bindPopup(location);
 
@@ -43,8 +79,11 @@ export const MapComponent = ({ location, center }: MapComponentProps) => {
         mapRef.current.remove();
         mapRef.current = null;
       }
+      if (markerRef.current) {
+        markerRef.current = null;
+      }
     };
-  }, [center, location]);
+  }, [coordinates, location]);
 
   return <div ref={containerRef} className="h-full w-full rounded-lg" />;
 };
