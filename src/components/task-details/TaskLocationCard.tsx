@@ -23,7 +23,7 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2">
         <CardTitle className="text-lg">Location</CardTitle>
       </CardHeader>
       <CardContent className="px-4 pb-4 pt-3 space-y-4">
