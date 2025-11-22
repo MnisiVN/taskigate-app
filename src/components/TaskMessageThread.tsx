@@ -272,6 +272,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             <div className="flex items-center gap-2">
               {taskDetails.status === 'awaiting_review' && isTaskOwner && (
                 <Button 
+                  variant="outline"
                   size="sm" 
                   className="text-xs h-9 rounded-full"
                   onClick={() => navigate(`/task/${taskId}`)}
@@ -282,6 +283,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
               )}
               {taskDetails.status === 'in_progress' && !isTaskOwner && (
                 <Button 
+                  variant="outline"
                   size="sm" 
                   className="text-xs h-9 rounded-full"
                   onClick={() => navigate(`/task/${taskId}`)}
