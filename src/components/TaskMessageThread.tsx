@@ -79,18 +79,18 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const otherTypingUsers = Array.from(typingUsers).filter(id => id !== user?.id);
 
   return (
-    <div className="flex flex-col h-screen bg-[#f5f5f5]">
+    <div className="flex flex-col h-screen bg-muted/30">
       {/* Clean Header */}
-      <div className="bg-gradient-to-r from-[#e85d75] to-[#f57e8e] px-4 py-3.5 flex items-center gap-3 shrink-0 shadow-sm">
+      <div className="gradient-primary px-4 py-3.5 flex items-center gap-3 shrink-0 shadow-sm">
         <button
           onClick={onBack}
-          className="p-1 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors"
+          className="p-1 rounded-full hover:bg-background/10 active:bg-background/20 transition-colors"
         >
-          <ArrowLeft className="w-6 h-6 text-white" />
+          <ArrowLeft className="w-6 h-6 text-primary-foreground" />
         </button>
         <div className="flex-1 min-w-0">
-          <h2 className="font-medium text-[16px] text-white truncate leading-tight">{taskTitle}</h2>
-          <p className="text-[13px] text-white/90 truncate mt-0.5">
+          <h2 className="font-medium text-[16px] text-primary-foreground truncate leading-tight">{taskTitle}</h2>
+          <p className="text-[13px] text-primary-foreground/90 truncate mt-0.5">
             {otherTypingUsers.length > 0 ? "typing..." : "Task Conversation"}
           </p>
         </div>
@@ -114,12 +114,12 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
 
         {!isLoading && messages && messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center bg-white rounded-2xl p-6 shadow-sm">
-              <div className="w-14 h-14 rounded-full bg-[#e85d75]/10 flex items-center justify-center mx-auto mb-3">
-                <Send className="w-7 h-7 text-[#e85d75]" />
+            <div className="text-center bg-card rounded-2xl p-6 shadow-sm border border-border">
+              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                <Send className="w-7 h-7 text-primary" />
               </div>
-              <p className="text-sm font-medium text-gray-900 mb-1">No messages yet</p>
-              <p className="text-xs text-gray-500">Start the conversation!</p>
+              <p className="text-sm font-medium text-foreground mb-1">No messages yet</p>
+              <p className="text-xs text-muted-foreground">Start the conversation!</p>
             </div>
           </div>
         )}
@@ -133,10 +133,6 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             .split(" ")
             .map((n) => n[0])
             .join("");
-          
-          // Check if this message is from the same sender as previous
-          const prevMsg = index > 0 ? messages[index - 1] : null;
-          const isSameSender = prevMsg && prevMsg.sender_id === msg.sender_id;
 
           return (
             <div
@@ -148,7 +144,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                 <Avatar className="h-10 w-10 shrink-0 self-end">
                   <AvatarImage src={msg.sender?.avatar_url || undefined} />
                   <AvatarFallback className={`text-xs font-semibold ${
-                    isOwn ? "bg-[#f8c7ce] text-[#e85d75]" : "bg-[#e0e0e0] text-gray-600"
+                    isOwn ? "gradient-primary text-primary-foreground" : "bg-muted text-foreground"
                   }`}>
                     {initials}
                   </AvatarFallback>
@@ -158,10 +154,10 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                 <div className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
                   {/* Sender name and timestamp */}
                   <div className={`flex items-center gap-2 mb-1 px-1 ${isOwn ? "flex-row-reverse" : "flex-row"}`}>
-                    <span className="text-[13px] font-medium text-gray-900">
+                    <span className="text-[13px] font-medium text-foreground">
                       {isOwn ? "You" : senderName}
                     </span>
-                    <span className="text-[11px] text-gray-500">
+                    <span className="text-[11px] text-muted-foreground">
                       {formatDistanceToNow(new Date(msg.created_at), {
                         addSuffix: true,
                       }).replace('about ', '')}
@@ -172,8 +168,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                   <div
                     className={`rounded-[20px] px-4 py-2.5 shadow-sm ${
                       isOwn
-                        ? "bg-gradient-to-br from-[#e85d75] to-[#f57e8e] text-white"
-                        : "bg-white text-gray-900"
+                        ? "gradient-primary text-primary-foreground"
+                        : "bg-card text-foreground border border-border"
                     }`}
                   >
                     <p className="text-[15px] whitespace-pre-wrap break-words leading-relaxed">
@@ -190,10 +186,10 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         {otherTypingUsers.length > 0 && (
           <div className="flex gap-2 mb-4">
             <div className="w-10 h-10 shrink-0" />
-            <div className="flex gap-1.5 px-4 py-3 bg-white rounded-[20px] shadow-sm">
-              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" />
+            <div className="flex gap-1.5 px-4 py-3 bg-card border border-border rounded-[20px] shadow-sm">
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" />
             </div>
           </div>
         )}
@@ -202,7 +198,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
       </div>
 
       {/* Clean Input Area */}
-      <div className="px-4 py-3 bg-white border-t border-gray-200 shrink-0">
+      <div className="px-4 py-3 bg-card border-t border-border shrink-0">
         <div className="flex gap-3 items-center max-w-2xl mx-auto">
           <input
             ref={textareaRef as any}
@@ -211,7 +207,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Type your message..."
-            className="flex-1 h-12 px-5 bg-white border border-gray-300 rounded-full text-[15px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#e85d75] focus:ring-1 focus:ring-[#e85d75] transition-all"
+            className="flex-1 h-12 px-5 bg-background border border-input rounded-full text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             disabled={isSending}
           />
           <Button
@@ -220,14 +216,14 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             size="icon"
             className={`h-14 w-14 rounded-full shrink-0 transition-all shadow-lg ${
               message.trim() 
-                ? "bg-gradient-to-br from-[#e85d75] to-[#f57e8e] hover:shadow-xl" 
-                : "bg-gray-300"
+                ? "gradient-primary text-primary-foreground hover:shadow-xl" 
+                : "bg-muted text-muted-foreground"
             }`}
           >
             {isSending ? (
-              <Loader2 className="h-6 w-6 animate-spin text-white" />
+              <Loader2 className="h-6 w-6 animate-spin" />
             ) : (
-              <Send className="h-6 w-6 text-white" />
+              <Send className="h-6 w-6" />
             )}
           </Button>
         </div>
