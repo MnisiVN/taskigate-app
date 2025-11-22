@@ -3671,14 +3671,7 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
 
                   {/* Task Description Card - Hidden for completion_requested status */}
 
-                  {/* Task Photos Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskPhotosCard
-                      photos={task.photos || []}
-                      onPhotoClick={(url) => setSelectedImageUrl(url)}
-                      onShowAll={() => setIsPhotoGalleryOpen(true)}
-                    />
-                  </section>
+                  {/* Task Photos Card - Hidden for completion_requested status (already shown above) */}
 
                   {/* Client Info - Hidden for completion_requested status */}
                 </main>
