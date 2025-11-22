@@ -592,8 +592,8 @@ export const TaskDetails = ({
         if (task.status === "open" && !isTaskOwner) {
           return <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
                 <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
-                  {/* Status Banner */}
-                  <section className="px-[5px] md:px-0 py-2 md:py-0">
+                {/* Status Banner */}
+                  <section className="px-[5px] md:px-0">
                     <Card className="bg-primary/5 border-primary/20">
                       <div className="p-4 md:p-6">
                         <div className="flex items-center justify-between mb-2">
@@ -611,7 +611,7 @@ export const TaskDetails = ({
                     </Card>
                   </section>
 
-                  <div className="space-y-2 pt-4 md:pt-6 md:grid md:grid-cols-3 md:gap-4 md:space-y-0">
+                  <div className="space-y-2 md:grid md:grid-cols-3 md:gap-4 md:space-y-0">
                     {/* Main Content Column */}
                     <div className="md:col-span-2 space-y-2">
                       {/* Task Title Card */}
