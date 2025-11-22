@@ -264,50 +264,29 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         </div>
       </div>
 
-      {/* Task Info Card */}
+      {/* Action Buttons */}
       {taskDetails && (
         <div className="flex-shrink-0 border-b border-border bg-card">
           <div className="p-3 md:p-4">
-            <div className="flex items-start gap-3">
-              {/* Avatar */}
-              <Avatar className="h-10 w-10 md:h-12 md:w-12 shrink-0">
-                <AvatarImage src={otherUser?.avatar_url || undefined} />
-                <AvatarFallback className="bg-primary/10 text-primary text-sm">
-                  {getInitials(otherUser?.first_name, otherUser?.last_name)}
-                </AvatarFallback>
-              </Avatar>
-
-              {/* Task Info */}
-              <div className="flex-1 min-w-0">
-                <div className="mb-1">
-                  <h3 className="font-semibold text-sm md:text-base truncate">{taskDetails.title}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {otherUser?.first_name} {otherUser?.last_name}
-                  </p>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex gap-2 mt-3">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="flex-1 text-xs h-8"
-                    onClick={() => navigate(`/task/${taskId}`)}
-                  >
-                    <ExternalLink className="h-3 w-3 mr-1" />
-                    View task
-                  </Button>
-                  {taskDetails.status === 'awaiting_review' && isTaskOwner && (
-                    <Button 
-                      size="sm" 
-                      className="flex-1 text-xs h-8"
-                      onClick={() => navigate(`/task/${taskId}`)}
-                    >
-                      Release payment
-                    </Button>
-                  )}
-                </div>
-              </div>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="flex-1 text-xs h-9 rounded-full"
+                onClick={() => navigate(`/task/${taskId}`)}
+              >
+                <ExternalLink className="h-3 w-3 mr-1.5" />
+                View task
+              </Button>
+              {taskDetails.status === 'awaiting_review' && isTaskOwner && (
+                <Button 
+                  size="sm" 
+                  className="flex-1 text-xs h-9 rounded-full"
+                  onClick={() => navigate(`/task/${taskId}`)}
+                >
+                  Release payment
+                </Button>
+              )}
             </div>
           </div>
         </div>
