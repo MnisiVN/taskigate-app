@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { useTaskMessages } from "@/hooks/useTaskMessages";
 import { useSendMessage } from "@/hooks/useSendMessage";
+import { useMarkMessagesRead } from "@/hooks/useMarkMessagesRead";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, ArrowLeft, MessageSquare } from "lucide-react";
+import { Send, ArrowLeft, MessageSquare, Check, CheckCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
@@ -26,6 +27,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   
   const { data: messages, isLoading } = useTaskMessages(taskId);
   const sendMessage = useSendMessage();
+  const markMessagesRead = useMarkMessagesRead();
   const { typingUsers, setTyping } = useTypingIndicator(taskId);
 
   // Real-time subscription for messages
@@ -41,6 +43,17 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
       setCurrentUserId(user?.id || null);
     });
   }, []);
+
+  // Mark messages as read when thread is viewed
+  useEffect(() => {
+    if (taskId && !isLoading && messages && messages.length > 0) {
+      // Small delay to ensure messages are visible before marking as read
+      const timer = setTimeout(() => {
+        markMessagesRead.mutate({ taskId });
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [taskId, isLoading, messages?.length]);
 
   useEffect(() => {
     // Scroll to bottom when messages change
@@ -178,6 +191,15 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                     >
                       <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
                     </div>
+                    {isOwn && (
+                      <div className="flex items-center gap-1 mt-0.5">
+                        {message.read_at ? (
+                          <CheckCheck className="h-3 w-3 text-primary" />
+                        ) : (
+                          <Check className="h-3 w-3 text-muted-foreground" />
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               );

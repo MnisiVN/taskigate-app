@@ -286,6 +286,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          read_at: string | null
           sender_id: string
           thread_id: string
           thread_type: string
@@ -295,6 +296,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          read_at?: string | null
           sender_id: string
           thread_id: string
           thread_type: string
@@ -304,6 +306,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          read_at?: string | null
           sender_id?: string
           thread_id?: string
           thread_type?: string
@@ -1352,6 +1355,10 @@ export type Database = {
       is_task_participant: {
         Args: { task_uuid: string; user_uuid: string }
         Returns: boolean
+      }
+      mark_messages_as_read: {
+        Args: { p_thread_id: string; p_thread_type: string }
+        Returns: undefined
       }
       update_wallet_balance: {
         Args: { amount_change: number; user_uuid: string }
