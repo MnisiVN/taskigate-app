@@ -217,6 +217,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
       completion_requested: { label: "Review Pending", variant: "warning" },
       awaiting_review: { label: "Awaiting Review", variant: "warning" },
       completed: { label: "Completed", variant: "success" },
+      amendment_requested: { label: "Amendment Requested", variant: "warning" },
     };
     return statusMap[status] || { label: status, variant: "default" };
   };
