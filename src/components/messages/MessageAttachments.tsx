@@ -110,7 +110,9 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
       {locations.map((att, idx) => {
         const { lat, lng, address } = att.metadata || {};
         const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
-        const staticMapUrl = `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=14&size=300x150&markers=color:red%7C${lat},${lng}&scale=2&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8`;
+        // Using OpenStreetMap tiles - no API key required
+        const zoom = 14;
+        const staticMapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=${zoom}&size=600x300&markers=${lat},${lng},red`;
         
         return (
           <a
