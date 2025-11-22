@@ -137,56 +137,84 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
           return (
             <div
               key={msg.id}
-              className={`flex ${isOwn ? "justify-end" : "justify-start"} mb-4`}
+              className="mb-5"
             >
-              <div className={`flex ${isOwn ? "flex-row-reverse" : "flex-row"} gap-2 max-w-[80%]`}>
-                {/* Avatar */}
-                <Avatar className="h-10 w-10 shrink-0 self-end">
-                  <AvatarImage src={msg.sender?.avatar_url || undefined} />
-                  <AvatarFallback className={`text-xs font-semibold ${
-                    isOwn ? "gradient-primary text-primary-foreground" : "bg-muted text-foreground"
-                  }`}>
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
-                
-                {/* Message container */}
-                <div className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
-                  {/* Sender name and timestamp */}
-                  <div className={`flex items-center gap-2 mb-1 px-1 ${isOwn ? "flex-row-reverse" : "flex-row"}`}>
-                    <span className="text-[13px] font-medium text-foreground">
-                      {isOwn ? "You" : senderName}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {formatDistanceToNow(new Date(msg.created_at), {
-                        addSuffix: true,
-                      }).replace('about ', '')}
-                    </span>
-                  </div>
+              {/* Left-aligned message (other user) */}
+              {!isOwn && (
+                <div className="flex gap-3 items-start">
+                  {/* Avatar - aligned to top */}
+                  <Avatar className="h-10 w-10 shrink-0 mt-0.5">
+                    <AvatarImage src={msg.sender?.avatar_url || undefined} />
+                    <AvatarFallback className="bg-muted text-muted-foreground text-xs font-semibold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
                   
-                  {/* Message bubble */}
-                  <div
-                    className={`rounded-[20px] px-4 py-2.5 shadow-sm ${
-                      isOwn
-                        ? "gradient-primary text-primary-foreground"
-                        : "bg-card text-foreground border border-border"
-                    }`}
-                  >
-                    <p className="text-[15px] whitespace-pre-wrap break-words leading-relaxed">
-                      {msg.body}
-                    </p>
+                  <div className="flex-1 max-w-[75%]">
+                    {/* Name and timestamp above bubble */}
+                    <div className="flex items-center gap-2 mb-1.5 px-0.5">
+                      <span className="text-[14px] font-medium text-foreground">
+                        {senderName}
+                      </span>
+                      <span className="text-[12px] text-muted-foreground">
+                        {formatDistanceToNow(new Date(msg.created_at), {
+                          addSuffix: true,
+                        }).replace('about ', '')}
+                      </span>
+                    </div>
+                    
+                    {/* Message bubble - white/card background */}
+                    <div className="inline-block bg-card border border-border rounded-[18px] px-4 py-2.5 shadow-sm">
+                      <p className="text-[15px] text-foreground whitespace-pre-wrap break-words leading-[1.45]">
+                        {msg.body}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
+
+              {/* Right-aligned message (current user) */}
+              {isOwn && (
+                <div className="flex gap-3 items-start justify-end">
+                  <div className="flex-1 max-w-[75%] flex flex-col items-end">
+                    {/* Timestamp and "You" above bubble */}
+                    <div className="flex items-center gap-2 mb-1.5 px-0.5">
+                      <span className="text-[12px] text-muted-foreground">
+                        {formatDistanceToNow(new Date(msg.created_at), {
+                          addSuffix: true,
+                        }).replace('about ', '')}
+                      </span>
+                      <span className="text-[14px] font-medium text-foreground">
+                        You
+                      </span>
+                    </div>
+                    
+                    {/* Message bubble - colored background */}
+                    <div className="inline-block gradient-primary text-primary-foreground rounded-[18px] px-4 py-2.5 shadow-sm">
+                      <p className="text-[15px] whitespace-pre-wrap break-words leading-[1.45]">
+                        {msg.body}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Avatar - aligned to top */}
+                  <Avatar className="h-10 w-10 shrink-0 mt-0.5">
+                    <AvatarImage src={msg.sender?.avatar_url || undefined} />
+                    <AvatarFallback className="gradient-secondary text-secondary-foreground text-xs font-semibold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+              )}
             </div>
           );
         })}
 
         {/* Typing indicator */}
         {otherTypingUsers.length > 0 && (
-          <div className="flex gap-2 mb-4">
+          <div className="flex gap-3 items-start mb-5">
             <div className="w-10 h-10 shrink-0" />
-            <div className="flex gap-1.5 px-4 py-3 bg-card border border-border rounded-[20px] shadow-sm">
+            <div className="flex gap-1.5 px-4 py-3 bg-card border border-border rounded-[18px] shadow-sm">
               <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.3s]" />
               <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.15s]" />
               <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" />
@@ -197,9 +225,9 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Clean Input Area */}
+      {/* Input Area - Exact match to reference */}
       <div className="px-4 py-3 bg-card border-t border-border shrink-0">
-        <div className="flex gap-3 items-center max-w-2xl mx-auto">
+        <div className="flex gap-2.5 items-center">
           <input
             ref={textareaRef as any}
             type="text"
@@ -207,23 +235,23 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Type your message..."
-            className="flex-1 h-12 px-5 bg-background border border-input rounded-full text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            className="flex-1 h-[48px] px-5 bg-background border border-input rounded-full text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
             disabled={isSending}
           />
           <Button
             onClick={handleSend}
             disabled={!message.trim() || isSending}
             size="icon"
-            className={`h-14 w-14 rounded-full shrink-0 transition-all shadow-lg ${
+            className={`h-[52px] w-[52px] rounded-full shrink-0 transition-all shadow-md ${
               message.trim() 
-                ? "gradient-primary text-primary-foreground hover:shadow-xl" 
-                : "bg-muted text-muted-foreground"
+                ? "gradient-primary text-primary-foreground hover:shadow-lg" 
+                : "bg-muted text-muted-foreground hover:bg-muted"
             }`}
           >
             {isSending ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
-              <Send className="h-6 w-6" />
+              <Send className="h-5 w-5" />
             )}
           </Button>
         </div>
