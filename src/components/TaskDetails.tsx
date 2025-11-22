@@ -590,9 +590,10 @@ export const TaskDetails = ({
         // OPEN STATUS - Tasker viewing (can bid)
         // ====================
         if (task.status === "open" && !isTaskOwner) {
-          return <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
-                <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
-                {/* Status Banner */}
+        return <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
+              <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                <div className="space-y-2">
+                  {/* Status Banner */}
                   <section className="px-[5px] md:px-0">
                     <Card className="bg-primary/5 border-primary/20">
                       <div className="p-4 md:p-6">
@@ -732,7 +733,8 @@ export const TaskDetails = ({
                         </section>}
                     </div>
                   </div>
-                </main>
+                </div>
+              </main>
 
                 {/* Bottom Action Bar - Mobile Only */}
                 <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 z-50">
