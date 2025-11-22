@@ -246,6 +246,17 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
             <p className="text-xs text-muted-foreground">Task Conversation</p>
           </div>
+          {taskDetails && (
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="font-bold text-sm md:text-base">R{acceptedBid?.amount || taskDetails.budget}</div>
+              <Badge 
+                variant={getStatusDisplay(taskDetails.status).variant as any}
+                className="text-xs"
+              >
+                {getStatusDisplay(taskDetails.status).label}
+              </Badge>
+            </div>
+          )}
         </div>
       </div>
 
@@ -264,22 +275,11 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
 
               {/* Task Info */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2 mb-1">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-sm md:text-base truncate">{taskDetails.title}</h3>
-                    <p className="text-xs text-muted-foreground">
-                      {otherUser?.first_name} {otherUser?.last_name}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="font-bold text-sm md:text-base">R{acceptedBid?.amount || taskDetails.budget}</div>
-                    <Badge 
-                      variant={getStatusDisplay(taskDetails.status).variant as any}
-                      className="text-xs mt-1"
-                    >
-                      {getStatusDisplay(taskDetails.status).label}
-                    </Badge>
-                  </div>
+                <div className="mb-1">
+                  <h3 className="font-semibold text-sm md:text-base truncate">{taskDetails.title}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {otherUser?.first_name} {otherUser?.last_name}
+                  </p>
                 </div>
 
                 {/* Action Buttons */}
