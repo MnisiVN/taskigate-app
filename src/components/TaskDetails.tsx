@@ -1674,17 +1674,48 @@ export const TaskDetails = ({
                     </Card>
                   </section>
 
-                  <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={`R${acceptedBid?.amount || task.budget}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={`R${acceptedBid?.amount || task.budget}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={photo => setSelectedImageUrl(photo)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </section>
-
-                  <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
-                  </section>
-
-                  {task.photos && task.photos.length > 0 && <section className="px-[5px]">
-                      <TaskPhotosCard photos={task.photos} onPhotoClick={photo => setSelectedImageUrl(photo)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                    </section>}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -1798,20 +1829,48 @@ export const TaskDetails = ({
                   </section>
 
                   <div className="flex flex-col gap-2">
-                    {/* Task Title Card */}
+                    {/* Combined Task Info Card */}
                     <section className="px-[5px] md:px-0">
-                      <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        {/* Task Title Section */}
+                        <div className="mb-3">
+                          <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                        </div>
+                        
+                        {/* Task Description Section */}
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskDescriptionCard description={task.description} />
+                        </div>
+                        
+                        {/* Task Photos Section */}
+                        {task.photos && task.photos.length > 0 && (
+                          <div className="pt-3 border-t border-border mb-3">
+                            <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                          </div>
+                        )}
+                        
+                        {/* Posted By Section */}
+                        {task.postedBy && (
+                          <div className="pt-3 border-t border-border">
+                            <div className="flex items-center space-x-2">
+                              <Avatar className="w-8 h-8 flex-shrink-0">
+                                <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                                <AvatarFallback className="text-xs">
+                                  {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                                <div className="flex items-center text-xs text-muted-foreground">
+                                  <User className="mr-1 h-3 w-3" />
+                                  <span>Client</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </section>
-
-                    {/* Task Description Card */}
-                    <section className="px-[5px] md:px-0">
-                      <TaskDescriptionCard description={task.description} />
-                    </section>
-
-                    {/* Task Photos Card */}
-                    {task.photos && task.photos.length > 0 && <section className="px-[5px] md:px-0">
-                        <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                      </section>}
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
@@ -1857,24 +1916,52 @@ export const TaskDetails = ({
                     </Card>
                   </section>
 
-                  {/* Task Header */}
-                  <section className="px-4 md:py-0">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
-                  </section>
-
-                  {/* Task Description Card */}
-                  <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </section>
 
                   {/* Assigned Tasker Card */}
-                  {acceptedBid && acceptedBid.profiles && <section className="px-4 md:py-0">
+                  {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
                       <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
-                    </section>}
-
-                  {/* Task Photos Card */}
-                  {task.photos && task.photos.length > 0 && <section className="px-4 md:py-0">
-                      <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                     </section>}
 
                   {/* Work Submitted by Tasker */}
@@ -2200,20 +2287,48 @@ export const TaskDetails = ({
                     </Card>
                   </section>
 
-                  {/* Task Title Card */}
-                  <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </section>
-
-                  {/* Task Description Card */}
-                  <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
-                  </section>
-
-                  {/* Task Photos Card */}
-                  {task.photos && task.photos.length > 0 && <section className="px-[5px]">
-                      <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                    </section>}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -2710,24 +2825,52 @@ export const TaskDetails = ({
                       </Card>
                     </section>
 
-                    {/* Task Header */}
-                    <section className="px-4 md:py-0">
-                      <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
-                    </section>
-
-                    {/* Task Description Card */}
-                    <section className="px-4 md:py-0">
-                      <TaskDescriptionCard description={task.description} />
+                    {/* Combined Task Info Card */}
+                    <section className="px-[5px] md:px-0">
+                      <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                        {/* Task Title Section */}
+                        <div className="mb-3">
+                          <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                        </div>
+                        
+                        {/* Task Description Section */}
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskDescriptionCard description={task.description} />
+                        </div>
+                        
+                        {/* Task Photos Section */}
+                        {task.photos && task.photos.length > 0 && (
+                          <div className="pt-3 border-t border-border mb-3">
+                            <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                          </div>
+                        )}
+                        
+                        {/* Posted By Section */}
+                        {task.postedBy && (
+                          <div className="pt-3 border-t border-border">
+                            <div className="flex items-center space-x-2">
+                              <Avatar className="w-8 h-8 flex-shrink-0">
+                                <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                                <AvatarFallback className="text-xs">
+                                  {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                                <div className="flex items-center text-xs text-muted-foreground">
+                                  <User className="mr-1 h-3 w-3" />
+                                  <span>Client</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </section>
 
                     {/* Assigned Tasker Card */}
-                    {acceptedBid && acceptedBid.profiles && <section className="px-4 md:py-0">
+                    {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
                         <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
-                      </section>}
-
-                    {/* Task Photos Card */}
-                    {task.photos && task.photos.length > 0 && <section className="px-4 md:py-0">
-                        <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
                       </section>}
 
                     {/* Work Submitted Section */}
@@ -3351,20 +3494,48 @@ export const TaskDetails = ({
                     </Card>
                   </section>
 
-                  {/* Task Title Card */}
-                  <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </section>
-
-                  {/* Task Description Card */}
-                  <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
-                  </section>
-
-                  {/* Task Photos Card */}
-                  {task.photos && task.photos.length > 0 && <section className="px-[5px]">
-                      <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                    </section>}
 
                   <div className="space-y-2">
                     {/* Earnings Summary */}
