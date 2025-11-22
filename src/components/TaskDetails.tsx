@@ -616,12 +616,16 @@ export const TaskDetails = ({
                     <div className="md:col-span-2 space-y-2">
                       {/* Task Title Card */}
                       <section className="px-[5px] md:px-0">
-                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                       </section>
 
                       {/* Task Description Card */}
                       <section className="px-[5px] md:px-0">
-                        <TaskDescriptionCard description={task.description} />
+                        <TaskDescriptionCard 
+                          description={task.description}
+                          postedBy={task.postedBy}
+                          isTaskOwner={isTaskOwner}
+                        />
                       </section>
 
                       {/* Task Photos Card */}
@@ -785,12 +789,16 @@ export const TaskDetails = ({
                     <div className="md:col-span-2 space-y-2">
                       {/* Task Title */}
                       <section className="px-[5px] md:px-0">
-                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={true} isAssigned={isTaskAssigned} />
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                       </section>
 
                       {/* Task Description */}
                       <section className="px-[5px] md:px-0">
-                        <TaskDescriptionCard description={task.description} />
+                        <TaskDescriptionCard 
+                          description={task.description}
+                          postedBy={task.postedBy}
+                          isTaskOwner={isTaskOwner}
+                        />
                       </section>
 
                       {/* Task Photos */}
@@ -1032,12 +1040,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-4 md:py-0">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Task Photos Card */}
@@ -1225,12 +1237,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-[5px] md:px-0">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-[5px] md:px-0">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -1411,12 +1427,16 @@ export const TaskDetails = ({
 
                   {/* Task Hero */}
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={`R${acceptedBid?.amount || task.budget}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={`R${acceptedBid?.amount || task.budget}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Task Photos Card */}
@@ -1549,11 +1569,15 @@ export const TaskDetails = ({
                   </section>
 
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={`R${acceptedBid?.amount || task.budget}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={`R${acceptedBid?.amount || task.budget}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {task.photos && task.photos.length > 0 && <section className="px-[5px]">
@@ -1674,12 +1698,16 @@ export const TaskDetails = ({
                   <div className="flex flex-col gap-2">
                     {/* Task Title Card */}
                     <section className="px-[5px] md:px-0">
-                      <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                      <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                     </section>
 
                     {/* Task Description Card */}
                     <section className="px-[5px] md:px-0">
-                      <TaskDescriptionCard description={task.description} />
+                      <TaskDescriptionCard 
+                        description={task.description}
+                        postedBy={task.postedBy}
+                        isTaskOwner={isTaskOwner}
+                      />
                     </section>
 
                     {/* Task Photos Card */}
@@ -1733,12 +1761,16 @@ export const TaskDetails = ({
 
                   {/* Task Header */}
                   <section className="px-4 md:py-0">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -1941,12 +1973,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -2076,12 +2112,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Task Photos Card */}
@@ -2351,12 +2391,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-4 md:py-0">
-                    <TaskTitleCard title={task.title} budget={`R${newAmount}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={`R${newAmount}`} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Task Photos Card */}
@@ -2586,12 +2630,16 @@ export const TaskDetails = ({
 
                     {/* Task Header */}
                     <section className="px-4 md:py-0">
-                      <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                      <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                     </section>
 
                     {/* Task Description Card */}
                     <section className="px-4 md:py-0">
-                      <TaskDescriptionCard description={task.description} />
+                      <TaskDescriptionCard 
+                        description={task.description}
+                        postedBy={task.postedBy}
+                        isTaskOwner={isTaskOwner}
+                      />
                     </section>
 
                     {/* Assigned Tasker Card */}
@@ -2742,12 +2790,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Task Photos Card */}
@@ -2926,12 +2978,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-4 md:py-0">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -3069,12 +3125,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -3227,12 +3287,16 @@ export const TaskDetails = ({
 
                   {/* Task Title Card */}
                   <section className="px-[5px]">
-                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} postedBy={task.postedBy} totalBidCount={totalBidCount} isTaskOwner={false} isAssigned={isTaskAssigned} />
+                    <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                   </section>
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard description={task.description} />
+                    <TaskDescriptionCard 
+                      description={task.description}
+                      postedBy={task.postedBy}
+                      isTaskOwner={isTaskOwner}
+                    />
                   </section>
 
                   {/* Task Photos Card */}
