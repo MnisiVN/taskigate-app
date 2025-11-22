@@ -56,8 +56,16 @@ export const MapComponent = ({ location, center, onGeocodedAddress }: MapCompone
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    // Initialize map
-    mapRef.current = L.map(containerRef.current).setView(coordinates, 13);
+    // Initialize map with interactions disabled
+    mapRef.current = L.map(containerRef.current, {
+      dragging: false,
+      touchZoom: false,
+      doubleClickZoom: false,
+      scrollWheelZoom: false,
+      boxZoom: false,
+      keyboard: false,
+      zoomControl: false
+    }).setView(coordinates, 13);
 
     // Add OpenStreetMap tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
