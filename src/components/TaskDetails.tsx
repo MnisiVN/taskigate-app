@@ -3659,6 +3659,485 @@ export const TaskDetails = ({
                 </main>
               </div>;
         }
+
+        // ====================
+        // CANCELLED_PENDING_REFUND STATUS - Client View
+        // ====================
+        if (isTaskOwner && task.status === "cancelled_pending_refund") {
+          return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
+                <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-[5px]">
+                    <Card className="bg-warning/5 border-warning/20">
+                      <div className="px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-warning/10 rounded-full flex items-center justify-center">
+                            <Clock className="h-5 w-5 text-warning" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-warning">Task Cancelled - Refund Pending</h3>
+                            <p className="text-xs text-warning/80">
+                              Your refund is being processed
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Refund Status */}
+                  <section className="px-[5px]">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center">
+                          <ArrowLeft className="h-5 w-5 text-warning" />
+                        </div>
+                        <div>
+                          <h2 className="font-semibold text-foreground">Refund Processing</h2>
+                          <p className="text-xs text-muted-foreground">Your payment is being returned</p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium text-foreground">Refund Amount</span>
+                            <span className="text-lg font-bold text-foreground">
+                              {acceptedBid ? `R${acceptedBid.amount}` : task.budget}
+                            </span>
+                          </div>
+                          <div className="flex items-center text-xs text-warning">
+                            <Clock className="h-3 w-3 mr-2" />
+                            <span>Processing refund to your original payment method</span>
+                          </div>
+                        </div>
+
+                        <div className="text-xs text-muted-foreground space-y-1">
+                          <p>• Refunds typically take 5-10 business days</p>
+                          <p>• You'll receive an email confirmation once processed</p>
+                          <p>• Contact support if you have questions</p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Assigned Tasker (if applicable) */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-[5px]">
+                      <AssignedTaskerCard 
+                        tasker={acceptedBid.profiles} 
+                        bidAmount={acceptedBid.amount} 
+                        bidMessage={acceptedBid.message} 
+                        timeEstimate={(acceptedBid as any).time_estimate} 
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)} 
+                        showMessageButton={false}
+                        title="Assigned Tasker" 
+                        etaDays={acceptedBid.eta_days} 
+                      />
+                    </section>
+                  )}
+                </main>
+              </div>;
+        }
+
+        // ====================
+        // CANCELLED_PENDING_REFUND STATUS - Tasker View
+        // ====================
+        if (isAcceptedTasker && task.status === "cancelled_pending_refund") {
+          return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
+                <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-[5px]">
+                    <Card className="bg-muted/50 border-muted">
+                      <div className="px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
+                            <X className="h-5 w-5 text-muted-foreground" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-muted-foreground">Task Cancelled</h3>
+                            <p className="text-xs text-muted-foreground/80">
+                              The client cancelled this task
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Cancellation Info */}
+                  <section className="px-[5px]">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                          <AlertCircle className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <h2 className="font-semibold text-foreground">Task Cancelled</h2>
+                          <p className="text-xs text-muted-foreground">This task was cancelled by the client</p>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-muted rounded-lg">
+                        <p className="text-sm text-muted-foreground">
+                          The client has cancelled this task. No payment will be processed. You can browse other available tasks.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Your Bid */}
+                  {acceptedBid && (
+                    <section className="px-[5px]">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
+                </main>
+              </div>;
+        }
+
+        // ====================
+        // CANCELLED STATUS - Client View
+        // ====================
+        if (isTaskOwner && task.status === "cancelled") {
+          return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
+                <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-[5px]">
+                    <Card className="bg-muted/50 border-muted">
+                      <div className="px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
+                            <X className="h-5 w-5 text-muted-foreground" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-muted-foreground">Task Cancelled</h3>
+                            <p className="text-xs text-muted-foreground/80">
+                              This task has been cancelled
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Cancellation Details */}
+                  <section className="px-[5px]">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                          <X className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <h2 className="font-semibold text-foreground">Cancellation Complete</h2>
+                          <p className="text-xs text-muted-foreground">This task has been cancelled</p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {escrowDetails && (
+                          <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-foreground">Refund Completed</span>
+                              <span className="text-lg font-bold text-success">
+                                {acceptedBid ? `R${acceptedBid.amount}` : task.budget}
+                              </span>
+                            </div>
+                            <div className="flex items-center text-xs text-success">
+                              <CheckCircle2 className="h-3 w-3 mr-2" />
+                              <span>Funds returned to your account</span>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="p-3 bg-muted rounded-lg">
+                          <p className="text-sm text-muted-foreground">
+                            This task has been cancelled. {escrowDetails ? 'Your payment has been refunded.' : 'No payment was processed.'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Assigned Tasker (if applicable) */}
+                  {acceptedBid && acceptedBid.profiles && (
+                    <section className="px-[5px]">
+                      <AssignedTaskerCard 
+                        tasker={acceptedBid.profiles} 
+                        bidAmount={acceptedBid.amount} 
+                        bidMessage={acceptedBid.message} 
+                        timeEstimate={(acceptedBid as any).time_estimate} 
+                        onMessageClick={() => navigate(`/messages?task=${task.id}`)} 
+                        showMessageButton={false}
+                        title="Assigned Tasker" 
+                        etaDays={acceptedBid.eta_days} 
+                      />
+                    </section>
+                  )}
+                </main>
+              </div>;
+        }
+
+        // ====================
+        // CANCELLED STATUS - Tasker View
+        // ====================
+        if (isAcceptedTasker && task.status === "cancelled") {
+          return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
+                <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
+                  {/* Status Banner */}
+                  <section className="px-[5px]">
+                    <Card className="bg-muted/50 border-muted">
+                      <div className="px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
+                            <X className="h-5 w-5 text-muted-foreground" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-muted-foreground">Task Cancelled</h3>
+                            <p className="text-xs text-muted-foreground/80">
+                              This task has been cancelled
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </section>
+
+                  {/* Combined Task Info Card */}
+                  <section className="px-[5px] md:px-0">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      {/* Task Title Section */}
+                      <div className="mb-3">
+                        <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
+                      </div>
+                      
+                      {/* Task Description Section */}
+                      <div className="pt-3 border-t border-border mb-3">
+                        <TaskDescriptionCard description={task.description} />
+                      </div>
+                      
+                      {/* Task Photos Section */}
+                      {task.photos && task.photos.length > 0 && (
+                        <div className="pt-3 border-t border-border mb-3">
+                          <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                        </div>
+                      )}
+                      
+                      {/* Posted By Section */}
+                      {task.postedBy && (
+                        <div className="pt-3 border-t border-border">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                              <AvatarFallback className="text-xs">
+                                {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <User className="mr-1 h-3 w-3" />
+                                <span>Client</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Cancellation Info */}
+                  <section className="px-[5px]">
+                    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                          <X className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <h2 className="font-semibold text-foreground">Cancellation Complete</h2>
+                          <p className="text-xs text-muted-foreground">This task has been cancelled</p>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-muted rounded-lg">
+                        <p className="text-sm text-muted-foreground">
+                          This task has been cancelled. The client's payment has been refunded. You can browse other available tasks.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Your Bid */}
+                  {acceptedBid && (
+                    <section className="px-[5px]">
+                      <Card className="bg-card border-border">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
+                          </div>
+                          {acceptedBid.message && (
+                            <div className="pt-3 border-t border-border">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
+                              <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </section>
+                  )}
+                </main>
+              </div>;
+        }
+
         return null;
       })()}
 
