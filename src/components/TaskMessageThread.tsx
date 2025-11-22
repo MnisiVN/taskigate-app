@@ -209,17 +209,19 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   };
 
   const getStatusDisplay = (status: string) => {
-    const statusMap: Record<string, { label: string; variant: "default" | "secondary" | "success" | "warning" }> = {
-      open: { label: "Open", variant: "default" },
-      assigned: { label: "Assigned", variant: "secondary" },
-      in_escrow: { label: "In Escrow", variant: "warning" },
-      in_progress: { label: "In Progress", variant: "warning" },
-      completion_requested: { label: "Review Pending", variant: "warning" },
-      awaiting_review: { label: "Awaiting Review", variant: "warning" },
-      completed: { label: "Completed", variant: "success" },
-      amendment_requested: { label: "Amendment Requested", variant: "warning" },
+    const statusMap: Record<string, { label: string; color: string }> = {
+      open: { label: "Open", color: "text-foreground" },
+      assigned: { label: "Assigned", color: "text-blue-600 dark:text-blue-400" },
+      in_escrow: { label: "In Escrow", color: "text-orange-600 dark:text-orange-400" },
+      in_progress: { label: "In Progress", color: "text-orange-600 dark:text-orange-400" },
+      completion_requested: { label: "Review Pending", color: "text-orange-600 dark:text-orange-400" },
+      awaiting_review: { label: "Awaiting Review", color: "text-orange-600 dark:text-orange-400" },
+      completed: { label: "Completed", color: "text-green-600 dark:text-green-400" },
+      amendment_requested: { label: "Amendment Requested", color: "text-orange-600 dark:text-orange-400" },
+      disputed: { label: "Disputed", color: "text-red-600 dark:text-red-400" },
+      cancelled: { label: "Cancelled", color: "text-red-600 dark:text-red-400" },
     };
-    return statusMap[status] || { label: status, variant: "default" };
+    return statusMap[status] || { label: status, color: "text-muted-foreground" };
   };
 
   const isTaskOwner = taskDetails?.client_id === currentUserId;
@@ -253,7 +255,9 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">Task Conversation</p>
               {taskDetails && (
-                <p className="text-xs text-muted-foreground shrink-0">{getStatusDisplay(taskDetails.status).label}</p>
+                <p className={`text-xs font-medium shrink-0 ${getStatusDisplay(taskDetails.status).color}`}>
+                  {getStatusDisplay(taskDetails.status).label}
+                </p>
               )}
             </div>
           </div>
