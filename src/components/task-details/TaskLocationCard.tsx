@@ -69,25 +69,22 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
 
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-2 flex flex-row items-start justify-between">
         <CardTitle className="text-lg">Location</CardTitle>
+        {distance !== null && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
+            <MapPin className="w-3 h-3" />
+            <span>{distance < 1 ? `${(distance * 1000).toFixed(0)}m` : `${distance.toFixed(1)}km`} away</span>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="px-4 pb-4 pt-3 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-foreground font-medium">{location}</p>
-            <div className="flex items-center gap-2 mt-1">
-              {distance !== null && (
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="w-3 h-3" />
-                  <span>{distance < 1 ? `${(distance * 1000).toFixed(0)}m` : `${distance.toFixed(1)}km`} away</span>
-                </div>
-              )}
-              {distance !== null && <span className="text-xs text-muted-foreground">•</span>}
-              <p className="text-xs text-muted-foreground">
-                Exact address shared after booking
-              </p>
-            </div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Exact address shared after booking
+            </p>
           </div>
           
           <Button
