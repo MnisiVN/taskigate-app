@@ -243,20 +243,19 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             </Button>
           )}
           <div className="flex-1 min-w-0">
-            <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
-            <p className="text-xs text-muted-foreground">Task Conversation</p>
-          </div>
-          {taskDetails && (
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="font-bold text-sm md:text-base">R{acceptedBid?.amount || taskDetails.budget}</div>
-              <Badge 
-                variant={getStatusDisplay(taskDetails.status).variant as any}
-                className="text-xs"
-              >
-                {getStatusDisplay(taskDetails.status).label}
-              </Badge>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
+              {taskDetails && (
+                <div className="font-bold text-sm md:text-base shrink-0">R{acceptedBid?.amount || taskDetails.budget}</div>
+              )}
             </div>
-          )}
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">Task Conversation</p>
+              {taskDetails && (
+                <p className="text-xs text-muted-foreground shrink-0">{getStatusDisplay(taskDetails.status).label}</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
