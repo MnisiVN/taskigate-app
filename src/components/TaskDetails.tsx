@@ -625,17 +625,54 @@ export const TaskDetails = ({
                           
                           {/* Task Description Section */}
                           <div className="pt-3 border-t border-border mb-3">
-                            <TaskDescriptionCard 
-                              description={task.description}
-                              postedBy={task.postedBy}
-                              isTaskOwner={isTaskOwner}
-                            />
+                            <TaskDescriptionCard description={task.description} />
                           </div>
                           
                           {/* Task Photos Section */}
                           {task.photos && task.photos.length > 0 && (
-                            <div className="pt-3 border-t border-border">
+                            <div className="pt-3 border-t border-border mb-3">
                               <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                            </div>
+                          )}
+                          
+                          {/* Posted By Section */}
+                          {task.postedBy && (
+                            <div className="pt-3 border-t border-border">
+                              <div className="flex items-center space-x-2">
+                                {isTaskOwner ? (
+                                  <>
+                                    <Avatar className="w-8 h-8 flex-shrink-0">
+                                      <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                                      <AvatarFallback className="text-xs">
+                                        {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                      <p className="text-xs font-medium text-foreground">You posted this task</p>
+                                      <div className="flex items-center text-xs text-muted-foreground">
+                                        <Eye className="mr-1 h-3 w-3" />
+                                        <span>Visible to taskers</span>
+                                      </div>
+                                    </div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Avatar className="w-8 h-8 flex-shrink-0">
+                                      <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
+                                      <AvatarFallback className="text-xs">
+                                        {task.postedBy.name.split(' ').map(n => n.charAt(0)).join('').slice(0, 2).toUpperCase()}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                      <p className="text-xs font-medium text-foreground">Posted by {task.postedBy.name}</p>
+                                      <div className="flex items-center text-xs text-muted-foreground">
+                                        <User className="mr-1 h-3 w-3" />
+                                        <span>Client</span>
+                                      </div>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -803,11 +840,7 @@ export const TaskDetails = ({
 
                       {/* Task Description */}
                       <section className="px-[5px] md:px-0">
-                        <TaskDescriptionCard 
-                          description={task.description}
-                          postedBy={task.postedBy}
-                          isTaskOwner={isTaskOwner}
-                        />
+                        <TaskDescriptionCard description={task.description} />
                       </section>
 
                       {/* Task Photos */}
@@ -1054,11 +1087,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
@@ -1251,11 +1280,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-[5px] md:px-0">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -1441,11 +1466,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
@@ -1582,11 +1603,7 @@ export const TaskDetails = ({
                   </section>
 
                   <section className="px-[5px]">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {task.photos && task.photos.length > 0 && <section className="px-[5px]">
@@ -1712,11 +1729,7 @@ export const TaskDetails = ({
 
                     {/* Task Description Card */}
                     <section className="px-[5px] md:px-0">
-                      <TaskDescriptionCard 
-                        description={task.description}
-                        postedBy={task.postedBy}
-                        isTaskOwner={isTaskOwner}
-                      />
+                      <TaskDescriptionCard description={task.description} />
                     </section>
 
                     {/* Task Photos Card */}
@@ -1775,11 +1788,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -1987,11 +1996,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -2126,11 +2131,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
@@ -2405,11 +2406,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
@@ -2644,11 +2641,7 @@ export const TaskDetails = ({
 
                     {/* Task Description Card */}
                     <section className="px-4 md:py-0">
-                      <TaskDescriptionCard 
-                        description={task.description}
-                        postedBy={task.postedBy}
-                        isTaskOwner={isTaskOwner}
-                      />
+                      <TaskDescriptionCard description={task.description} />
                     </section>
 
                     {/* Assigned Tasker Card */}
@@ -2804,11 +2797,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
@@ -2992,11 +2981,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-4 md:py-0">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -3139,11 +3124,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Assigned Tasker Card */}
@@ -3301,11 +3282,7 @@ export const TaskDetails = ({
 
                   {/* Task Description Card */}
                   <section className="px-[5px]">
-                    <TaskDescriptionCard 
-                      description={task.description}
-                      postedBy={task.postedBy}
-                      isTaskOwner={isTaskOwner}
-                    />
+                    <TaskDescriptionCard description={task.description} />
                   </section>
 
                   {/* Task Photos Card */}
