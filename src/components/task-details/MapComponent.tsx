@@ -75,8 +75,8 @@ export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinate
       zoomControl: false
     }).setView(coordinates, 13);
 
-    // Add Stamen Toner Lite tile layer for minimalist grayscale appearance
-    L.tileLayer('https://stamen-tiles-{s}.a.ssl.fastly.net/toner-lite/{z}/{x}/{y}{r}.png', {
+    // Add OpenStreetMap tile layer without attribution
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: ''
     }).addTo(mapRef.current);
     
@@ -121,7 +121,7 @@ export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinate
             </button>
           </TooltipTrigger>
           <TooltipContent side="left">
-            <p className="text-xs">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors, © <a href="http://stamen.com" target="_blank" rel="noopener noreferrer" className="underline">Stamen Design</a></p>
+            <p className="text-xs">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
