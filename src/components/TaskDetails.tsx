@@ -2783,10 +2783,7 @@ export const TaskDetails = ({
                       <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center justify-between mb-3">
                           <h2 className="font-semibold text-gray-900">Work Submitted</h2>
-                          <span className="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
-                            <CheckCircle className="inline h-3 w-3 mr-1" />
-                            Submitted
-                          </span>
+                          
                         </div>
 
                         <div className="space-y-3">
