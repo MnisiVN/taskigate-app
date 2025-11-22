@@ -194,9 +194,9 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                         {isOwn && (
                           <div className="flex items-center shrink-0 self-end">
                             {message.read_at ? (
-                              <CheckCheck className="h-3 w-3 opacity-70" />
+                              <CheckCheck className="h-3 w-3 text-primary-foreground/60" />
                             ) : (
-                              <Check className="h-3 w-3 opacity-50" />
+                              <Check className="h-3 w-3 text-primary-foreground/40" />
                             )}
                           </div>
                         )}
