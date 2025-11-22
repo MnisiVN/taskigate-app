@@ -272,7 +272,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="flex-1 text-xs h-9 rounded-full"
+                className="text-xs h-9 rounded-full"
                 onClick={() => navigate(`/task/${taskId}`)}
               >
                 <ExternalLink className="h-3 w-3 mr-1.5" />
@@ -281,7 +281,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
               {taskDetails.status === 'awaiting_review' && isTaskOwner && (
                 <Button 
                   size="sm" 
-                  className="flex-1 text-xs h-9 rounded-full"
+                  className="text-xs h-9 rounded-full"
                   onClick={() => navigate(`/task/${taskId}`)}
                 >
                   Release payment
