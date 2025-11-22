@@ -79,7 +79,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const otherTypingUsers = Array.from(typingUsers).filter(id => id !== user?.id);
 
   return (
-    <div className="flex flex-col h-screen bg-muted/30">
+    <div className="flex flex-col h-screen bg-[#f0f0f0]">
       {/* Header - Exact match to reference */}
       <div className="gradient-primary px-4 py-3 flex items-center gap-3 shrink-0">
         <button
@@ -165,13 +165,9 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                       </span>
                     </div>
                     
-                    {/* Message bubble with tail - white/card background */}
-                    <div className="relative inline-block bg-card border border-border rounded-2xl px-4 py-2.5 shadow-sm">
-                      {/* Tail pointer on left */}
-                      <div className="absolute -left-2 top-3 w-0 h-0 border-t-[10px] border-t-transparent border-r-[12px] border-r-card border-b-[10px] border-b-transparent" />
-                      <div className="absolute -left-[9px] top-3 w-0 h-0 border-t-[10px] border-t-transparent border-r-[12px] border-r-border border-b-[10px] border-b-transparent" />
-                      
-                      <p className="text-[15px] text-foreground whitespace-pre-wrap break-words leading-[1.45]">
+                    {/* Message bubble - clean white rounded */}
+                    <div className="inline-block bg-white rounded-[22px] px-4 py-3 shadow-sm">
+                      <p className="text-[15px] text-gray-900 whitespace-pre-wrap break-words leading-[1.45]">
                         {msg.body}
                       </p>
                     </div>
@@ -195,11 +191,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                       </span>
                     </div>
                     
-                    {/* Message bubble with tail - colored background */}
-                    <div className="relative inline-block gradient-primary text-primary-foreground rounded-2xl px-4 py-2.5 shadow-sm">
-                      {/* Tail pointer on right */}
-                      <div className="absolute -right-2 top-3 w-0 h-0 border-t-[10px] border-t-transparent border-l-[12px] border-l-[hsl(var(--primary))] border-b-[10px] border-b-transparent" />
-                      
+                    {/* Message bubble - clean colored rounded */}
+                    <div className="inline-block gradient-primary text-primary-foreground rounded-[22px] px-4 py-3 shadow-sm">
                       <p className="text-[15px] whitespace-pre-wrap break-words leading-[1.45]">
                         {msg.body}
                       </p>
@@ -223,10 +216,10 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         {otherTypingUsers.length > 0 && (
           <div className="flex gap-3 items-start mb-5">
             <div className="w-10 h-10 shrink-0" />
-            <div className="flex gap-1.5 px-4 py-3 bg-card border border-border rounded-[18px] shadow-sm">
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" />
+            <div className="flex gap-1.5 px-4 py-3 bg-white rounded-[22px] shadow-sm">
+              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" />
             </div>
           </div>
         )}
@@ -234,8 +227,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area - Exact match to reference */}
-      <div className="px-4 py-3 bg-card border-t border-border shrink-0">
+      {/* Input Area - Fully rounded like reference */}
+      <div className="px-4 py-3 bg-white border-t border-gray-200 shrink-0">
         <div className="flex gap-2.5 items-center">
           <input
             ref={textareaRef as any}
@@ -244,17 +237,17 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Type your message..."
-            className="flex-1 h-[48px] px-5 bg-background border border-input rounded-full text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+            className="flex-1 h-[50px] px-5 bg-[#f5f5f5] border-0 rounded-full text-[15px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
             disabled={isSending}
           />
           <Button
             onClick={handleSend}
             disabled={!message.trim() || isSending}
             size="icon"
-            className={`h-[52px] w-[52px] rounded-full shrink-0 transition-all shadow-md ${
+            className={`h-[54px] w-[54px] rounded-full shrink-0 transition-all shadow-md ${
               message.trim() 
                 ? "gradient-primary text-primary-foreground hover:shadow-lg" 
-                : "bg-muted text-muted-foreground hover:bg-muted"
+                : "bg-gray-300 text-gray-500 hover:bg-gray-300"
             }`}
           >
             {isSending ? (
