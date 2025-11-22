@@ -1,230 +1,195 @@
+import { useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { 
-  ArrowLeft, Search, SlidersHorizontal, Inbox, Briefcase, LayoutDashboard, 
-  Scale, LifeBuoy, ChevronRight, Paperclip, Receipt, MoreHorizontal, 
-  Camera, CircleDollarSign, ShieldAlert, Mic, Send, MessageSquare, RefreshCcw
+  ArrowLeft, Search, MessageSquare, ChevronRight, Clock, Loader2
 } from "lucide-react";
-
-const pinnedChats = [
-  { title: "Fix plumbing leak", subtitle: "In Progress • Escrow Funded" },
-  { title: "Beauty service booking", subtitle: "Awaiting Review" },
-  { title: "Delivery job", subtitle: "Funded" },
-];
-
-const conversations = [
-  {
-    id: "1",
-    name: "Lerato P.",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    lastMessage: "Sure, I can start tomorrow morning.",
-    time: "2h ago",
-    unread: 2,
-    online: true,
-    taskTitle: "Install kitchen shelves",
-    taskStatus: "In Progress • Escrow Funded 💰",
-    hasAttachment: true,
-    isClient: true,
-  },
-  {
-    id: "2",
-    name: "Zinhle D.",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
-    lastMessage: "Please share a quick photo update once rails are mounted.",
-    time: "5h ago",
-    unread: 0,
-    online: false,
-    taskTitle: "Curtain rails in lounge",
-    taskStatus: "In Progress",
-    hasAttachment: false,
-    isClient: false,
-  },
-  {
-    id: "3",
-    name: "Thandi P.",
-    avatar: "https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=100&h=100&fit=crop",
-    lastMessage: "I'm reviewing the photos now, will confirm shortly.",
-    time: "Yesterday",
-    unread: 1,
-    online: true,
-    taskTitle: "Deep clean apartment",
-    taskStatus: "Awaiting Approval",
-    hasAttachment: false,
-    isClient: true,
-  },
-  {
-    id: "4",
-    name: "Ayanda K.",
-    avatar: "https://images.unsplash.com/photo-1463453091185-61582044d556?w=100&h=100&fit=crop",
-    lastMessage: "Support has requested additional photos for the cabinets.",
-    time: "2d",
-    unread: 0,
-    online: false,
-    taskTitle: "Paint kitchen cabinets",
-    taskStatus: "Dispute",
-    hasAttachment: false,
-    isClient: false,
-  },
-];
-
-const filterChips = [
-  { icon: Inbox, label: "All Chats", active: true },
-  { icon: Briefcase, label: "Active Tasks", active: false },
-  { icon: LayoutDashboard, label: "Completed", active: false },
-  { icon: Scale, label: "Disputes", active: false },
-  { icon: LifeBuoy, label: "Support", active: false },
-];
-
-const actionChips = [
-  { icon: RefreshCcw, label: "Request Change" },
-  { icon: Camera, label: "Submit Proof" },
-  { icon: CircleDollarSign, label: "Escrow Status" },
-  { icon: ShieldAlert, label: "Open Dispute" },
-];
+import { useTaskConversations } from "@/hooks/useTaskConversations";
+import { TaskMessageThread } from "@/components/TaskMessageThread";
+import { formatDistanceToNow } from "date-fns";
+import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
+import { ConversationSkeleton } from "@/components/messages/ConversationSkeleton";
+import { usePresence } from "@/hooks/usePresence";
 
 export default function Messages() {
+  const { data: conversations, isLoading } = useTaskConversations();
+  const { onlineUsers } = usePresence();
+  const [selectedTask, setSelectedTask] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Real-time subscription
+  useRealtimeSubscription({
+    table: 'messages',
+    queryKeys: [['task-conversations'], ...(selectedTask ? [['task-messages', selectedTask.id]] : [])],
+    enabled: true,
+  });
+
+  // Show message thread if task selected
+  if (selectedTask) {
+    return (
+      <TaskMessageThread
+        taskId={selectedTask.id}
+        taskTitle={selectedTask.title}
+        onBack={() => setSelectedTask(null)}
+      />
+    );
+  }
+
+  // Filter conversations by search
+  const filteredConversations = conversations?.filter((conv) =>
+    searchQuery
+      ? conv.other_user_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        conv.task_title.toLowerCase().includes(searchQuery.toLowerCase())
+      : true
+  );
+
   return (
     <div className="min-h-screen pb-20 relative bg-background">
       {/* Top Navigation Bar */}
-      <div className="bg-primary-solid px-3 py-2.5 flex items-center justify-between border-b border-border rounded-b-xl">
-        <div className="flex items-center gap-2.5">
-          <button className="p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
-            <ArrowLeft className="w-[18px] h-[18px] text-foreground" />
+      <div className="gradient-primary px-4 py-3 flex items-center justify-between border-b border-border/50">
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => window.history.back()}
+            className="p-2 rounded-lg bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform"
+          >
+            <ArrowLeft className="w-5 h-5 text-primary-foreground" />
           </button>
-          <div className="text-base font-semibold text-primary-foreground">Messages 💬</div>
+          <div>
+            <div className="text-lg font-bold text-primary-foreground">Messages</div>
+            <div className="text-xs text-primary-foreground/80">
+              {conversations?.length || 0} conversation{conversations?.length !== 1 ? 's' : ''}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button className="p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
-            <Search className="w-[18px] h-[18px] text-foreground" />
-          </button>
-          <button className="p-2 rounded-lg bg-card border border-border active:scale-95 transition-transform">
-            <SlidersHorizontal className="w-[18px] h-[18px] text-foreground" />
-          </button>
-        </div>
+        <button 
+          onClick={() => setSearchQuery(searchQuery ? "" : " ")}
+          className="p-2 rounded-lg bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform"
+        >
+          <Search className="w-5 h-5 text-primary-foreground" />
+        </button>
       </div>
 
-      <main className="max-w-lg mx-auto flex flex-col">
-        {/* Primary Tabs */}
-        <div className="px-2 py-2 flex gap-2 overflow-x-auto scrollbar-hide">
-          {filterChips.map((chip, idx) => {
-            const Icon = chip.icon;
-            return (
-              <button
-                key={idx}
-                className={`px-3 py-2 rounded-full border flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
-                  chip.active
-                    ? "gradient-quaternary text-primary-foreground border-transparent"
-                    : "bg-card border-border text-foreground"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{chip.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <main className="max-w-2xl mx-auto flex flex-col">
+        {/* Search Bar (conditional) */}
+        {searchQuery !== "" && (
+          <div className="px-4 pt-3 pb-2">
+            <input
+              type="text"
+              placeholder="Search conversations..."
+              value={searchQuery === " " ? "" : searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl bg-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              autoFocus
+            />
+          </div>
+        )}
 
-        {/* Pinned Conversations */}
-        <div className="flex items-center justify-between px-3 py-2">
-          <h2 className="text-[15px] font-semibold">Pinned Conversations 📌</h2>
-          <span className="text-xs text-muted-foreground">Tap to open</span>
-        </div>
-        <div className="px-3 pb-2 flex gap-2.5 overflow-x-auto scrollbar-hide">
-          {pinnedChats.map((chat, idx) => (
-            <button
-              key={idx}
-              className="min-w-[180px] border border-border rounded-2xl bg-gradient-to-br from-secondary to-muted p-2.5 flex flex-col gap-1.5 active:scale-95 transition-transform"
-            >
-              <div className="text-[13px] font-semibold text-left">{chat.title}</div>
-              <div className="text-xs text-muted-foreground text-left">{chat.subtitle}</div>
-            </button>
-          ))}
-        </div>
+        {/* Loading State */}
+        {isLoading && (
+          <div className="px-4 pt-4 space-y-3">
+            {[1, 2, 3, 4].map((i) => (
+              <ConversationSkeleton key={i} />
+            ))}
+          </div>
+        )}
 
-        {/* Conversations */}
-        <div className="flex items-center justify-between px-3 py-2">
-          <h2 className="text-[15px] font-semibold">Conversations</h2>
-          <span className="text-xs text-muted-foreground">Sorted by recent</span>
-        </div>
-
-        {/* Chat List */}
-        <div className="flex flex-col px-2 pb-3">
-          {conversations.map((conv) => (
-            <button
-              key={conv.id}
-              className={`flex gap-2.5 p-2.5 rounded-2xl border bg-card items-center m-1.5 active:scale-[0.98] transition-all ${
-                conv.unread > 0 ? "border-secondary" : "border-border"
-              }`}
-            >
-              {/* Avatar with status */}
-              <div className="relative">
-                <Avatar className={`w-12 h-12 border-2 ${conv.isClient ? "border-secondary" : "border-success"}`}>
-                  <AvatarImage src={conv.avatar} />
-                </Avatar>
-                <div
-                  className={`absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full ${
-                    conv.online ? "bg-success" : "bg-muted"
+        {/* Conversations List */}
+        {!isLoading && filteredConversations && filteredConversations.length > 0 && (
+          <div className="px-4 pt-4 space-y-2">
+            {filteredConversations.map((conv) => {
+              const isOnline = conv.other_user_id ? onlineUsers.has(conv.other_user_id) : false;
+              
+              return (
+                <button
+                  key={conv.task_id}
+                  onClick={() =>
+                    setSelectedTask({
+                      id: conv.task_id,
+                      title: conv.task_title,
+                    })
+                  }
+                  className={`w-full flex gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] ${
+                    conv.unread_count > 0
+                      ? "bg-primary/5 border-primary/20 hover:border-primary/30"
+                      : "bg-card border-border hover:bg-accent/50"
                   }`}
-                />
-              </div>
+                >
+                  {/* Avatar with online indicator */}
+                  <div className="relative shrink-0">
+                    <Avatar className="h-12 w-12 border-2 border-background">
+                      <AvatarImage src={conv.other_user_avatar || undefined} />
+                      <AvatarFallback className="gradient-primary text-primary-foreground font-semibold text-sm">
+                        {conv.other_user_name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div
+                      className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-background ${
+                        isOnline ? "bg-success" : "bg-muted"
+                      }`}
+                    />
+                  </div>
 
-              {/* Content */}
-              <div className="flex-1 flex flex-col gap-1 text-left min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-sm font-semibold truncate">{conv.name}</div>
-                  <div className="text-[11px] text-muted-foreground flex-shrink-0">{conv.time}</div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  {conv.hasAttachment && (
-                    <div className="w-[18px] h-[18px] rounded-md border border-border bg-input flex items-center justify-center flex-shrink-0">
-                      <Paperclip className="w-3.5 h-3.5 text-muted-foreground" />
+                  {/* Content */}
+                  <div className="flex-1 min-w-0 text-left">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <h3 className="font-semibold text-foreground truncate">
+                        {conv.other_user_name}
+                      </h3>
+                      <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {formatDistanceToNow(new Date(conv.last_message_time), {
+                          addSuffix: true,
+                        }).replace('about ', '')}
+                      </span>
                     </div>
-                  )}
-                  <div className="text-xs text-muted-foreground truncate flex-1">{conv.lastMessage}</div>
-                  {conv.unread > 0 && (
-                    <Badge className="min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-secondary-foreground text-[11px] font-bold flex-shrink-0">
-                      {conv.unread}
-                    </Badge>
-                  )}
-                </div>
+                    
+                    <p className="text-xs text-muted-foreground truncate mb-1.5">
+                      {conv.task_title}
+                    </p>
+                    
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm text-foreground/70 truncate flex-1">
+                        {conv.last_message}
+                      </p>
+                      {conv.unread_count > 0 && (
+                        <Badge className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                          {conv.unread_count > 9 ? '9+' : conv.unread_count}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <Badge variant="outline" className="text-[11px] px-2 py-0.5">
-                    {conv.taskTitle}
-                  </Badge>
-                  <Badge variant="outline" className="text-[11px] px-2 py-0.5">
-                    {conv.taskStatus}
-                  </Badge>
-                </div>
-              </div>
-
-              <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-            </button>
-          ))}
-        </div>
-
-
-        {/* Empty State (hidden by default) */}
-        <div className="hidden mx-3 mb-3 p-4 border border-dashed border-border rounded-2xl bg-gradient-to-b from-secondary to-muted flex-col items-center gap-2.5 text-center">
-          <div className="w-[120px] h-[120px] rounded-2xl bg-card border border-border flex items-center justify-center">
-            <MessageSquare className="w-12 h-12 text-muted-foreground" />
+                  <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 self-center" />
+                </button>
+              );
+            })}
           </div>
-          <div className="text-sm font-semibold">No messages yet!</div>
-          <div className="text-xs text-muted-foreground">
-            Start chatting with clients once you place or receive bids.
+        )}
+
+        {/* Empty State */}
+        {!isLoading && (!filteredConversations || filteredConversations.length === 0) && (
+          <div className="px-4 pt-12 pb-8 flex flex-col items-center justify-center text-center">
+            <div className="w-24 h-24 rounded-full gradient-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+              <MessageSquare className="w-12 h-12 text-primary" />
+            </div>
+            <h3 className="text-lg font-semibold mb-2">
+              {searchQuery ? "No conversations found" : "No messages yet"}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-xs">
+              {searchQuery
+                ? "Try adjusting your search"
+                : "Messages will appear here once a task is assigned"}
+            </p>
           </div>
-          <button className="px-3 py-2.5 rounded-full gradient-quaternary text-primary-foreground border border-border text-[13px] font-semibold active:scale-95 transition-transform">
-            Browse Tasks
-          </button>
-        </div>
+        )}
       </main>
-
-      {/* FAB */}
-      <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40">
-        <Send className="w-5 h-5 text-primary-foreground" />
-      </button>
 
       <BottomNav />
     </div>
