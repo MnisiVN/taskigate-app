@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTaskMessages } from "@/hooks/useTaskMessages";
 import { useSendMessage } from "@/hooks/useSendMessage";
 import { useMarkMessagesRead } from "@/hooks/useMarkMessagesRead";
@@ -7,7 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, ArrowLeft, MessageSquare, Check, CheckCheck, Paperclip, Loader2, MapPin, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Send, ArrowLeft, MessageSquare, Check, CheckCheck, Paperclip, Loader2, MapPin, FileText, ExternalLink, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
@@ -16,6 +18,7 @@ import { AttachmentPicker } from "@/components/messages/AttachmentPicker";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { useTypingIndicator } from "@/hooks/usePresence";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 interface TaskMessageThreadProps {
   taskId: string;
@@ -30,12 +33,51 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const [pendingAttachments, setPendingAttachments] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
+  const navigate = useNavigate();
   
   const { data: messages, isLoading } = useTaskMessages(taskId);
   const sendMessage = useSendMessage();
   const markMessagesRead = useMarkMessagesRead();
   const { uploadMultipleFiles, uploading } = useFileUpload();
   const { typingUsers, setTyping } = useTypingIndicator(taskId);
+
+  // Fetch task details for header
+  const { data: taskDetails } = useQuery({
+    queryKey: ['task-details-header', taskId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(`
+          id,
+          title,
+          budget,
+          status,
+          client_id,
+          profiles:client_id (
+            first_name,
+            last_name,
+            avatar_url
+          ),
+          accepted_bid_id,
+          bids!inner (
+            id,
+            tasker_id,
+            amount,
+            profiles:tasker_id (
+              first_name,
+              last_name,
+              avatar_url
+            )
+          )
+        `)
+        .eq('id', taskId)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!taskId,
+  });
 
   // Real-time subscription for messages
   useRealtimeSubscription({
@@ -151,27 +193,115 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
     return `${firstName?.charAt(0) || ""}${lastName?.charAt(0) || ""}`.toUpperCase();
   };
 
+  const getStatusDisplay = (status: string) => {
+    const statusMap: Record<string, { label: string; variant: "default" | "secondary" | "success" | "warning" }> = {
+      open: { label: "Open", variant: "default" },
+      assigned: { label: "Assigned", variant: "secondary" },
+      in_escrow: { label: "In Escrow", variant: "warning" },
+      in_progress: { label: "In Progress", variant: "warning" },
+      completion_requested: { label: "Review Pending", variant: "warning" },
+      awaiting_review: { label: "Awaiting Review", variant: "warning" },
+      completed: { label: "Completed", variant: "success" },
+    };
+    return statusMap[status] || { label: status, variant: "default" };
+  };
+
+  const isTaskOwner = taskDetails?.client_id === currentUserId;
+  const acceptedBid = taskDetails?.bids?.find((b: any) => b.id === taskDetails.accepted_bid_id);
+  const clientProfile = Array.isArray(taskDetails?.profiles) ? taskDetails.profiles[0] : taskDetails?.profiles;
+  const taskerProfile = acceptedBid?.profiles ? (Array.isArray(acceptedBid.profiles) ? acceptedBid.profiles[0] : acceptedBid.profiles) : null;
+  const otherUser = isTaskOwner ? taskerProfile : clientProfile;
+
   return (
     <div className="flex flex-col h-full w-full">
       {/* Header */}
-      <div className="flex-shrink-0 bg-primary backdrop-blur-sm border-b border-primary-foreground/20">
+      <div className="flex-shrink-0 bg-background border-b border-border">
         <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
           {onBack && (
             <Button
               variant="ghost"
               size="icon"
               onClick={onBack}
-              className="shrink-0 h-8 w-8 md:h-9 md:w-9 text-primary-foreground hover:bg-primary-foreground/10"
+              className="shrink-0 h-8 w-8 md:h-9 md:w-9"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
           )}
           <div className="flex-1 min-w-0">
-            <h2 className="font-semibold text-sm md:text-base truncate text-primary-foreground">{taskTitle}</h2>
-            <p className="text-xs text-primary-foreground/80">Task Conversation</p>
+            <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
+            <p className="text-xs text-muted-foreground">Task Conversation</p>
           </div>
         </div>
       </div>
+
+      {/* Task Info Card */}
+      {taskDetails && (
+        <div className="flex-shrink-0 border-b border-border bg-card">
+          <div className="p-3 md:p-4">
+            <div className="flex items-start gap-3">
+              {/* Avatar */}
+              <Avatar className="h-10 w-10 md:h-12 md:w-12 shrink-0">
+                <AvatarImage src={otherUser?.avatar_url || undefined} />
+                <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                  {getInitials(otherUser?.first_name, otherUser?.last_name)}
+                </AvatarFallback>
+              </Avatar>
+
+              {/* Task Info */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-sm md:text-base truncate">{taskDetails.title}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {otherUser?.first_name} {otherUser?.last_name}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="font-bold text-sm md:text-base">R{acceptedBid?.amount || taskDetails.budget}</div>
+                    <Badge 
+                      variant={getStatusDisplay(taskDetails.status).variant as any}
+                      className="text-xs mt-1"
+                    >
+                      {getStatusDisplay(taskDetails.status).label}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-2 mt-3">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1 text-xs h-8"
+                    onClick={() => navigate(`/task/${taskId}`)}
+                  >
+                    <ExternalLink className="h-3 w-3 mr-1" />
+                    View task
+                  </Button>
+                  {taskDetails.status === 'awaiting_review' && isTaskOwner && (
+                    <Button 
+                      size="sm" 
+                      className="flex-1 text-xs h-8"
+                      onClick={() => navigate(`/task/${taskId}`)}
+                    >
+                      Release payment
+                    </Button>
+                  )}
+                </div>
+
+                {/* Protection Notice */}
+                <div className="flex items-start gap-2 mt-3 p-2 rounded-md bg-muted/50">
+                  <Shield className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    For your protection, keep communication and payments within the platform. Content may be moderated if it violates our{" "}
+                    <button className="text-primary hover:underline">Community Guidelines</button>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-3 md:px-4 py-3 md:py-4 bg-muted/30">
