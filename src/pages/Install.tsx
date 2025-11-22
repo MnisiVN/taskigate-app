@@ -9,21 +9,48 @@ export default function Install() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
+    console.log('🔍 PWA Install: Checking installation status...');
+    
     // Check if app is already installed
     if (window.matchMedia('(display-mode: standalone)').matches) {
+      console.log('✅ PWA Install: App is already installed');
       setIsInstalled(true);
+      return;
     }
+
+    // Check if running as PWA on iOS
+    if ((window.navigator as any).standalone) {
+      console.log('✅ PWA Install: Running as standalone (iOS)');
+      setIsInstalled(true);
+      return;
+    }
+
+    console.log('⏳ PWA Install: Waiting for beforeinstallprompt event...');
+    console.log('💡 PWA Install: If event doesn\'t fire, you may need to:', 
+      '\n  1. Interact with the page for 30+ seconds',
+      '\n  2. Clear site data and reload',
+      '\n  3. Use browser menu to install manually');
 
     // Capture the beforeinstallprompt event
     const handler = (e: Event) => {
+      console.log('✅ PWA Install: beforeinstallprompt event fired!');
       e.preventDefault();
       setDeferredPrompt(e);
     };
 
     window.addEventListener('beforeinstallprompt', handler);
 
+    // Also listen for appinstalled event
+    const installedHandler = () => {
+      console.log('✅ PWA Install: App was installed');
+      setIsInstalled(true);
+    };
+
+    window.addEventListener('appinstalled', installedHandler);
+
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', installedHandler);
     };
   }, []);
 
