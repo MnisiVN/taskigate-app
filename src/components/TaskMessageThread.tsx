@@ -269,23 +269,23 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         {/* Action Buttons */}
         {taskDetails && (
           <div className="mb-3 md:mb-4">
-            <div className="flex justify-between gap-2">
-              <div className="flex gap-2">
-                {taskDetails.status === 'awaiting_review' && isTaskOwner && (
-                  <Button 
-                    size="sm" 
-                    className="text-xs h-9 rounded-full"
-                    onClick={() => navigate(`/task/${taskId}`)}
-                  >
-                    <CheckCheck className="h-3 w-3 mr-1.5" />
-                    Release payment
-                  </Button>
-                )}
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              {taskDetails.status === 'awaiting_review' && isTaskOwner ? (
+                <Button 
+                  size="sm" 
+                  className="text-xs h-9 rounded-full"
+                  onClick={() => navigate(`/task/${taskId}`)}
+                >
+                  <CheckCheck className="h-3 w-3 mr-1.5" />
+                  Release payment
+                </Button>
+              ) : (
+                <div />
+              )}
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="text-xs h-9 rounded-full"
+                className="text-xs h-9 rounded-full ml-auto"
                 onClick={() => navigate(`/task/${taskId}`)}
               >
                 <ExternalLink className="h-3 w-3 mr-1.5" />
