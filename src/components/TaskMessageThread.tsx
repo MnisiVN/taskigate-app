@@ -13,6 +13,7 @@ import { formatDistanceToNow } from "date-fns";
 import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
 import { MessageAttachments } from "@/components/messages/MessageAttachments";
 import { AttachmentPicker } from "@/components/messages/AttachmentPicker";
+import { MessageReactions } from "@/components/messages/MessageReactions";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { useTypingIndicator } from "@/hooks/usePresence";
 import { toast } from "sonner";
@@ -241,6 +242,12 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                         )}
                       </div>
                     </div>
+                    {currentUserId && (
+                      <MessageReactions 
+                        messageId={message.id} 
+                        currentUserId={currentUserId} 
+                      />
+                    )}
                    </div>
                 </div>
               );
