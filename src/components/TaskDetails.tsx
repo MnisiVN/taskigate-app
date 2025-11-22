@@ -3608,44 +3608,6 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                     </section>
                   )}
 
-                  {/* Earnings Summary */}
-                  <section className="px-[5px]">
-                    <div className="bg-gradient-to-r from-warning/10 to-warning/5 rounded-lg p-4 border border-warning/20">
-                      <div className="flex items-center justify-between mb-3">
-                        <h2 className="font-semibold text-foreground">Your Earnings</h2>
-                        <span className="px-2 py-1 bg-warning/20 text-warning text-xs font-medium rounded-full">
-                          <Clock className="inline h-3 w-3 mr-1" />
-                          Pending
-                        </span>
-                      </div>
-
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-700">Task amount</span>
-                          <span className="text-lg font-bold text-gray-900">R{acceptedBid?.amount || 0}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-gray-600">
-                          <span>Platform fee ({platformFeePercent}%)</span>
-                          <span>-R{platformFee.toFixed(2)}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-sm font-medium text-warning pt-2 border-t border-warning/20">
-                          <span>You'll receive</span>
-                          <span className="text-lg">R{taskerEarnings.toFixed(2)}</span>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 p-2 bg-white/50 rounded-lg">
-                        <div className="flex items-center text-xs text-gray-600">
-                          <AlertCircle className="h-3 w-3 mr-2 text-warning" />
-                          <span>
-                            Funds will be released after client approval (auto-approved in{" "}
-                            {reviewDeadline && formatDistanceToNow(new Date(reviewDeadline))})
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </section>
-
                   {/* Submitted Evidence */}
                   {completionEvidence && completionEvidence.length > 0 && (
                     <section className="px-[5px]">
@@ -3688,6 +3650,44 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                       </div>
                     </section>
                   )}
+
+                  {/* Earnings Summary */}
+                  <section className="px-[5px]">
+                    <div className="bg-gradient-to-r from-warning/10 to-warning/5 rounded-lg p-4 border border-warning/20">
+                      <div className="flex items-center justify-between mb-3">
+                        <h2 className="font-semibold text-foreground">Your Earnings</h2>
+                        <span className="px-2 py-1 bg-warning/20 text-warning text-xs font-medium rounded-full">
+                          <Clock className="inline h-3 w-3 mr-1" />
+                          Pending
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-700">Task amount</span>
+                          <span className="text-lg font-bold text-gray-900">R{acceptedBid?.amount || 0}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-gray-600">
+                          <span>Platform fee ({platformFeePercent}%)</span>
+                          <span>-R{platformFee.toFixed(2)}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm font-medium text-warning pt-2 border-t border-warning/20">
+                          <span>You'll receive</span>
+                          <span className="text-lg">R{taskerEarnings.toFixed(2)}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 p-2 bg-white/50 rounded-lg">
+                        <div className="flex items-center text-xs text-gray-600">
+                          <AlertCircle className="h-3 w-3 mr-2 text-warning" />
+                          <span>
+                            Funds will be released after client approval (auto-approved in{" "}
+                            {reviewDeadline && formatDistanceToNow(new Date(reviewDeadline))})
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
 
                   {/* Task Title Card - Hidden for completion_requested status */}
 
