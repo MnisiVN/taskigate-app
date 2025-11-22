@@ -617,16 +617,14 @@ export const TaskDetails = ({
                     <div className="md:col-span-2 space-y-2">
                       {/* Combined Task Info Card */}
                       <section className="px-[5px] md:px-0">
-                        <div className="bg-card rounded-lg shadow-card border border-border">
+                        <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                           {/* Task Title Section */}
-                          <div className="p-4">
+                          <div className="mb-3">
                             <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                           </div>
                           
-                          <div className="border-t border-border"></div>
-                          
                           {/* Task Description Section */}
-                          <div className="p-4">
+                          <div className="pt-3 border-t border-border mb-3">
                             <TaskDescriptionCard 
                               description={task.description}
                               postedBy={task.postedBy}
@@ -636,12 +634,9 @@ export const TaskDetails = ({
                           
                           {/* Task Photos Section */}
                           {task.photos && task.photos.length > 0 && (
-                            <>
-                              <div className="border-t border-border"></div>
-                              <div className="p-4">
-                                <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                              </div>
-                            </>
+                            <div className="pt-3 border-t border-border">
+                              <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                            </div>
                           )}
                         </div>
                       </section>
