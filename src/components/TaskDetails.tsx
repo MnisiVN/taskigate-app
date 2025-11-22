@@ -742,7 +742,7 @@ export const TaskDetails = ({
                       <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
-                      <Button className="flex-1 py-3 rounded-lg font-medium" onClick={() => setIsBidDialogOpen(true)}>
+                      <Button className="flex-1 h-12 rounded-lg font-medium" onClick={() => setIsBidDialogOpen(true)}>
                         <Gavel className="h-4 w-4 mr-2" />
                         Submit Bid
                       </Button>
@@ -750,12 +750,12 @@ export const TaskDetails = ({
                       <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
-                      <Button variant="outline" className="flex-1 py-3" disabled>
+                      <Button variant="outline" className="flex-1 h-12" disabled>
                         <Check className="h-4 w-4 mr-2" />
                         Bid Submitted
                       </Button>
                     </div> : shouldShowBecomeTaskerInvite ? <div className="flex space-x-3">
-                      <Button className="flex-1 py-3" onClick={() => navigate("/become-tasker")}>
+                      <Button className="flex-1 h-12" onClick={() => navigate("/become-tasker")}>
                         Become a Tasker to Bid
                       </Button>
                     </div> : null}
@@ -1009,7 +1009,7 @@ export const TaskDetails = ({
 
                 {/* Bottom Action Bar - Mobile Only */}
                 <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-[5px] py-3 z-40 safe-area-bottom">
-                  <Button className="w-full" onClick={() => setBidsExpanded(true)} disabled={totalBidCount === 0}>
+                  <Button className="w-full h-12" onClick={() => setBidsExpanded(true)} disabled={totalBidCount === 0}>
                     <Check className="h-4 w-4 mr-2" />
                     Review Bids ({totalBidCount})
                   </Button>
@@ -1202,11 +1202,11 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="secondary" className="flex-1">
+                      <Button variant="secondary" className="flex-1 h-12">
                         <AlertCircle className="h-4 w-4 mr-2" />
                         Need Help?
                       </Button>
-                      <Button className="flex-1" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button className="flex-1 h-12" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-4 w-4 mr-2" />
                         Message Client
                       </Button>
@@ -1359,7 +1359,7 @@ export const TaskDetails = ({
                     <div className="flex space-x-2">
                       <Dialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
                         <DialogTrigger asChild>
-                          <Button variant="outline" className="flex-1">
+                          <Button variant="outline" className="flex-1 h-12">
                             <X className="mr-2 h-4 w-4" />
                             Cancel
                           </Button>
@@ -1385,7 +1385,7 @@ export const TaskDetails = ({
                           </div>
                         </DialogContent>
                       </Dialog>
-                      <Button className="flex-1" onClick={handlePayNow} disabled={processingBid || getPaymentLink.isPending}>
+                      <Button className="flex-1 h-12" onClick={handlePayNow} disabled={processingBid || getPaymentLink.isPending}>
                         {processingBid || getPaymentLink.isPending ? <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             Processing...
@@ -1525,10 +1525,10 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="icon" className="bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
-                      <Button className="flex-1 bg-success text-white" onClick={handleStartTask} disabled={isStartingTask}>
+                      <Button className="flex-1 h-12 bg-success text-white" onClick={handleStartTask} disabled={isStartingTask}>
                         {isStartingTask ? <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                             Starting...
@@ -1659,10 +1659,10 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="icon" className="bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
-                      <Button className="flex-1 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
+                      <Button className="flex-1 h-12 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
                         <CheckCircle className="h-4 w-4 mr-2" />
                         Request Completion
                       </Button>
@@ -2340,10 +2340,10 @@ export const TaskDetails = ({
                 {/* Bottom Actions */}
                 <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
                   <div className="flex gap-3">
-                    <Button variant="outline" size="icon" className="shrink-0" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                    <Button variant="outline" size="icon" className="w-12 h-12 shrink-0" onClick={() => navigate(`/messages?task=${task.id}`)}>
                       <MessageSquare className="h-4 w-4" />
                     </Button>
-                    <Button className="flex-1" onClick={() => {
+                    <Button className="flex-1 h-12" onClick={() => {
                   if (pendingAmendment) {
                     setSelectedAmendmentId(pendingAmendment.id);
                     setIsAmendmentSheetOpen(true);
@@ -2581,10 +2581,10 @@ export const TaskDetails = ({
                   </div>
 
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="icon" className="bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                    <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
                       <MessageSquare className="h-5 w-5" />
                     </Button>
-                    <Button className="flex-1 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
+                    <Button className="flex-1 h-12 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
                       <CheckCircle className="h-4 w-4 mr-2" />
                       Request Completion
                     </Button>
@@ -2738,10 +2738,10 @@ export const TaskDetails = ({
                         </span>
                       </p>
                       <div className="flex items-center gap-2">
-                        <Button variant="outline" className="flex-1" onClick={() => setIsDeclineModalOpen(true)} disabled={completeTask.isPending}>
+                        <Button variant="outline" className="flex-1 h-12" onClick={() => setIsDeclineModalOpen(true)} disabled={completeTask.isPending}>
                           Decline
                         </Button>
-                        <Button onClick={handleCompleteTask} disabled={completeTask.isPending} className="flex-1">
+                        <Button onClick={handleCompleteTask} disabled={completeTask.isPending} className="flex-1 h-12">
                           {completeTask.isPending ? <>
                               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                               Accepting...
@@ -2938,10 +2938,10 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="icon" className="bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
-                      <Button className="flex-1 bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20" disabled>
+                      <Button className="flex-1 h-12 bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20" disabled>
                         <Timer className="h-4 w-4 mr-2" />
                         Awaiting Client Review
                       </Button>
@@ -3060,7 +3060,7 @@ export const TaskDetails = ({
                     <div className="flex space-x-2">
                       <Dialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
                         <DialogTrigger asChild>
-                          <Button variant="outline" className="flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200">
+                          <Button variant="outline" className="flex-1 h-12 bg-gray-100 text-gray-700 hover:bg-gray-200">
                             <X className="h-4 w-4 mr-2" />
                             Cancel Task
                           </Button>
@@ -3089,7 +3089,7 @@ export const TaskDetails = ({
                           </div>
                         </DialogContent>
                       </Dialog>
-                      <Button className="flex-1 bg-primary text-white" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button className="flex-1 h-12 bg-primary text-white" onClick={() => navigate(`/messages?task=${task.id}`)}>
                         <MessageSquare className="h-4 w-4 mr-2" />
                         Message {acceptedBid?.profiles?.first_name || "Tasker"}
                       </Button>
@@ -3516,10 +3516,10 @@ export const TaskDetails = ({
                           </div>}
 
                         {bid.status === "pending" && <div className="flex space-x-2">
-                            <Button className="flex-1" onClick={() => handleAcceptBid(bid.id)} disabled={processingBid}>
+                            <Button className="flex-1 h-12" onClick={() => handleAcceptBid(bid.id)} disabled={processingBid}>
                               Accept Bid
                             </Button>
-                            <Button variant="outline" onClick={() => handleRejectBid(bid.id)} disabled={processingBid}>
+                            <Button variant="outline" className="h-12" onClick={() => handleRejectBid(bid.id)} disabled={processingBid}>
                               Decline
                             </Button>
                           </div>}
@@ -3582,10 +3582,10 @@ export const TaskDetails = ({
                           </div>}
 
                         {bid.status === "pending" && <div className="flex space-x-2">
-                            <Button className="flex-1" onClick={() => handleAcceptBid(bid.id)} disabled={processingBid}>
+                            <Button className="flex-1 h-12" onClick={() => handleAcceptBid(bid.id)} disabled={processingBid}>
                               Accept Bid
                             </Button>
-                            <Button variant="outline" onClick={() => handleRejectBid(bid.id)} disabled={processingBid}>
+                            <Button variant="outline" className="h-12" onClick={() => handleRejectBid(bid.id)} disabled={processingBid}>
                               Decline
                             </Button>
                           </div>}
