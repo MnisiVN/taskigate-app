@@ -72,7 +72,7 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
       <CardHeader className="pb-2 flex flex-row items-start justify-between">
         <CardTitle className="text-lg">Location</CardTitle>
         {distance !== null && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="w-3 h-3" />
             <span>{distance < 1 ? `${(distance * 1000).toFixed(0)}m` : `${distance.toFixed(1)}km`} away</span>
           </div>
