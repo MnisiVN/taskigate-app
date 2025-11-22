@@ -1,33 +1,34 @@
-import { useState, useRef, useEffect } from "react";
-import { ArrowLeft, Send, Loader2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { useState, useEffect, useRef } from "react";
 import { useTaskMessages } from "@/hooks/useTaskMessages";
 import { useSendMessage } from "@/hooks/useSendMessage";
-import { useAuth } from "@/contexts/AuthContext";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Send, ArrowLeft, MessageSquare } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
+import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { useTypingIndicator } from "@/hooks/usePresence";
-import { Skeleton } from "@/components/ui/skeleton";
 
 interface TaskMessageThreadProps {
   taskId: string;
   taskTitle: string;
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThreadProps) => {
-  const { user } = useAuth();
-  const [message, setMessage] = useState("");
+  const [messageText, setMessageText] = useState("");
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout>();
   
   const { data: messages, isLoading } = useTaskMessages(taskId);
-  const { mutate: sendMessage, isPending: isSending } = useSendMessage();
+  const sendMessage = useSendMessage();
   const { typingUsers, setTyping } = useTypingIndicator(taskId);
-  
-  // Real-time updates
+
+  // Real-time subscription for messages
   useRealtimeSubscription({
     table: 'messages',
     queryKeys: [['task-messages', taskId]],
@@ -35,228 +36,186 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
     enabled: true,
   });
 
-  // Auto-scroll to bottom
   useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setCurrentUserId(user?.id || null);
+    });
+  }, []);
+
+  useEffect(() => {
+    // Scroll to bottom when messages change
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Handle typing indicator
   useEffect(() => {
-    if (message.trim()) {
-      setTyping(true);
-      const timer = setTimeout(() => setTyping(false), 3000);
-      return () => {
-        clearTimeout(timer);
+    return () => {
+      try {
+        if (typingTimeoutRef.current) {
+          clearTimeout(typingTimeoutRef.current);
+        }
         setTyping(false);
-      };
-    } else {
-      setTyping(false);
-    }
-  }, [message, setTyping]);
+      } catch (error) {
+        console.error("Error in cleanup:", error);
+      }
+    };
+  }, [setTyping]);
 
-  const handleSend = () => {
-    if (!message.trim() || isSending) return;
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!messageText.trim()) return;
+
+    const messageToSend = messageText.trim();
+    setMessageText("");
     
-    sendMessage({
+    try {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      setTyping(false);
+    } catch (error) {
+      console.error("Error clearing typing indicator:", error);
+    }
+    
+    await sendMessage.mutateAsync({
       taskId,
-      body: message.trim(),
-    }, {
-      onSuccess: () => {
-        setMessage("");
-        textareaRef.current?.focus();
-      },
+      body: messageToSend,
     });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setMessageText(e.target.value);
+    
+    // Clear existing timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
     }
+    
+    // Set typing to true
+    setTyping(true);
+    
+    // Set timeout to clear typing after 2 seconds of inactivity
+    typingTimeoutRef.current = setTimeout(() => {
+      setTyping(false);
+    }, 2000);
   };
 
-  // Get unique typing users (excluding current user)
-  const otherTypingUsers = Array.from(typingUsers).filter(id => id !== user?.id);
+  const getInitials = (firstName?: string | null, lastName?: string | null) => {
+    if (!firstName && !lastName) return "U";
+    return `${firstName?.charAt(0) || ""}${lastName?.charAt(0) || ""}`.toUpperCase();
+  };
 
   return (
-    <div className="flex flex-col h-screen bg-[#f0f0f0]">
-      {/* Header - Exact match to reference */}
-      <div className="gradient-primary px-4 py-3 flex items-center gap-3 shrink-0">
-        <button
-          onClick={onBack}
-          className="p-2 -ml-2 rounded-full hover:bg-background/10 active:bg-background/20 transition-colors"
-        >
-          <ArrowLeft className="w-6 h-6 text-primary-foreground" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <h2 className="text-[17px] font-medium text-primary-foreground truncate leading-tight">
-            {taskTitle}
-          </h2>
-          <p className="text-[14px] text-primary-foreground/85 truncate leading-tight mt-0.5">
-            Task Conversation
-          </p>
+    <div className="flex flex-col h-full w-full">
+      {/* Header */}
+      <div className="flex-shrink-0 bg-primary backdrop-blur-sm border-b border-primary-foreground/20">
+        <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
+          {onBack && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onBack}
+              className="shrink-0 h-8 w-8 md:h-9 md:w-9 text-primary-foreground hover:bg-primary-foreground/10"
+            >
+              <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
+            </Button>
+          )}
+          <div className="flex-1 min-w-0">
+            <h2 className="font-semibold text-sm md:text-base truncate text-primary-foreground">{taskTitle}</h2>
+            <p className="text-xs text-primary-foreground/80">Task Conversation</p>
+          </div>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
-        {isLoading && (
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex gap-3">
-                <Skeleton className="h-10 w-10 rounded-full shrink-0" />
-                <div className="space-y-2 flex-1">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-16 w-48 rounded-2xl" />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
+      <div className="flex-1 overflow-y-auto px-3 md:px-4 py-3 md:py-4 bg-muted/30">
+        {isLoading && <MessageSkeleton />}
+        
         {!isLoading && messages && messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center bg-card rounded-2xl p-6 shadow-sm border border-border">
-              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-                <Send className="w-7 h-7 text-primary" />
-              </div>
-              <p className="text-sm font-medium text-foreground mb-1">No messages yet</p>
-              <p className="text-xs text-muted-foreground">Start the conversation!</p>
+            <div className="text-center text-muted-foreground py-8">
+              <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-50" />
+              <p className="font-medium">No messages yet</p>
+              <p className="text-sm">Start the conversation!</p>
             </div>
           </div>
         )}
+        
+        {!isLoading && messages && messages.length > 0 && (
+          <div className="space-y-3 md:space-y-4 w-full max-w-2xl mx-auto pb-2">
+            {messages.map((message) => {
+              const isOwn = message.sender_id === currentUserId;
+              const senderName = message.sender
+                ? `${message.sender.first_name || ""} ${message.sender.last_name || ""}`.trim()
+                : "Unknown";
 
-        {!isLoading && messages && messages.map((msg, index) => {
-          const isOwn = msg.sender_id === user?.id;
-          const senderName = msg.sender
-            ? `${msg.sender.first_name || ""} ${msg.sender.last_name || ""}`.trim() || "Unknown"
-            : "Unknown";
-          const initials = senderName
-            .split(" ")
-            .map((n) => n[0])
-            .join("");
-
-          return (
-            <div
-              key={msg.id}
-              className="mb-5"
-            >
-              {/* Left-aligned message (other user) */}
-              {!isOwn && (
-                <div className="flex gap-3 items-start">
-                  {/* Avatar - aligned to top */}
-                  <Avatar className="h-10 w-10 shrink-0 mt-0.5">
-                    <AvatarImage src={msg.sender?.avatar_url || undefined} />
-                    <AvatarFallback className="bg-muted text-muted-foreground text-xs font-semibold">
-                      {initials}
+              return (
+                <div
+                  key={message.id}
+                  className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""}`}
+                >
+                  <Avatar className="h-7 w-7 md:h-8 md:w-8 shrink-0">
+                    <AvatarImage src={message.sender?.avatar_url || undefined} />
+                    <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                      {getInitials(message.sender?.first_name, message.sender?.last_name)}
                     </AvatarFallback>
                   </Avatar>
-                  
-                  <div className="flex-1 max-w-[75%]">
-                    {/* Name and timestamp above bubble */}
-                    <div className="flex items-center gap-2 mb-1.5 px-0.5">
-                      <span className="text-[14px] font-medium text-foreground">
-                        {senderName}
+
+                  <div className={`max-w-[75%] md:max-w-[70%] ${isOwn ? "flex flex-col items-end" : ""}`}>
+                    <div className={`flex items-baseline gap-1.5 md:gap-2 mb-0.5 md:mb-1 ${isOwn ? "flex-row-reverse" : ""}`}>
+                      <span className="text-xs font-medium text-foreground">
+                        {isOwn ? "You" : senderName}
                       </span>
-                      <span className="text-[12px] text-muted-foreground">
-                        {formatDistanceToNow(new Date(msg.created_at), {
-                          addSuffix: true,
-                        }).replace('about ', '')}
+                      <span className="text-[10px] md:text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(message.created_at), { addSuffix: true }).replace('about ', '')}
                       </span>
                     </div>
-                    
-                    {/* Message bubble - clean white rounded */}
-                    <div className="inline-block bg-white rounded-[22px] px-4 py-3 shadow-sm">
-                      <p className="text-[15px] text-gray-900 whitespace-pre-wrap break-words leading-[1.45]">
-                        {msg.body}
-                      </p>
+                    <div
+                      className={`inline-block rounded-2xl px-3 py-2 md:px-4 md:py-2.5 ${
+                        isOwn
+                          ? "bg-primary text-primary-foreground rounded-tr-sm"
+                          : "bg-card text-card-foreground rounded-tl-sm border border-border"
+                      }`}
+                    >
+                      <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
                     </div>
                   </div>
                 </div>
-              )}
-
-              {/* Right-aligned message (current user) */}
-              {isOwn && (
-                <div className="flex gap-3 items-start justify-end">
-                  <div className="flex-1 max-w-[75%] flex flex-col items-end">
-                    {/* Timestamp and "You" above bubble */}
-                    <div className="flex items-center gap-2 mb-1.5 px-0.5">
-                      <span className="text-[12px] text-muted-foreground">
-                        {formatDistanceToNow(new Date(msg.created_at), {
-                          addSuffix: true,
-                        }).replace('about ', '')}
-                      </span>
-                      <span className="text-[14px] font-medium text-foreground">
-                        You
-                      </span>
-                    </div>
-                    
-                    {/* Message bubble - clean colored rounded */}
-                    <div className="inline-block gradient-primary text-primary-foreground rounded-[22px] px-4 py-3 shadow-sm">
-                      <p className="text-[15px] whitespace-pre-wrap break-words leading-[1.45]">
-                        {msg.body}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Avatar - aligned to top */}
-                  <Avatar className="h-10 w-10 shrink-0 mt-0.5">
-                    <AvatarImage src={msg.sender?.avatar_url || undefined} />
-                    <AvatarFallback className="gradient-secondary text-secondary-foreground text-xs font-semibold">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                </div>
-              )}
-            </div>
-          );
-        })}
-
-        {/* Typing indicator */}
-        {otherTypingUsers.length > 0 && (
-          <div className="flex gap-3 items-start mb-5">
-            <div className="w-10 h-10 shrink-0" />
-            <div className="flex gap-1.5 px-4 py-3 bg-white rounded-[22px] shadow-sm">
-              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" />
-            </div>
+              );
+            })}
+            <div ref={messagesEndRef} />
           </div>
         )}
-
-        <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area - Fully rounded like reference */}
-      <div className="px-4 py-3 bg-white border-t border-gray-200 shrink-0">
-        <div className="flex gap-2.5 items-center">
-          <input
-            ref={textareaRef as any}
-            type="text"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={handleKeyDown}
+      {/* Input */}
+      <div className="flex-shrink-0 bg-background border-t border-border p-3 md:p-4">
+        {typingUsers.size > 0 && Array.from(typingUsers).some(id => id !== currentUserId) && (
+          <div className="text-xs text-muted-foreground mb-2 px-2">
+            <span className="inline-flex gap-1 items-center">
+              <span className="animate-bounce" style={{ animationDelay: '0ms' }}>●</span>
+              <span className="animate-bounce" style={{ animationDelay: '150ms' }}>●</span>
+              <span className="animate-bounce" style={{ animationDelay: '300ms' }}>●</span>
+              <span className="ml-2">typing...</span>
+            </span>
+          </div>
+        )}
+        <form onSubmit={handleSendMessage} className="flex gap-2 w-full max-w-2xl mx-auto">
+          <Input
+            value={messageText}
+            onChange={handleInputChange}
             placeholder="Type your message..."
-            className="flex-1 h-[50px] px-5 bg-[#f5f5f5] border-0 rounded-full text-[15px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-            disabled={isSending}
+            className="flex-1 h-9 md:h-10"
+            autoComplete="off"
           />
           <Button
-            onClick={handleSend}
-            disabled={!message.trim() || isSending}
+            type="submit"
+            disabled={!messageText.trim() || sendMessage.isPending}
             size="icon"
-            className={`h-[54px] w-[54px] rounded-full shrink-0 transition-all shadow-md ${
-              message.trim() 
-                ? "gradient-primary text-primary-foreground hover:shadow-lg" 
-                : "bg-gray-300 text-gray-500 hover:bg-gray-300"
-            }`}
+            className="h-9 w-9 md:h-10 md:w-10 shrink-0"
           >
-            {isSending ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
-            ) : (
-              <Send className="h-5 w-5" />
-            )}
+            <Send className="h-4 w-4" />
           </Button>
-        </div>
+        </form>
       </div>
     </div>
   );
