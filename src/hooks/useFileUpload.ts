@@ -1,6 +1,36 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import imageCompression from "browser-image-compression";
+
+const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+const compressImage = async (file: File): Promise<File> => {
+  // Only compress if it's an image
+  if (!IMAGE_TYPES.includes(file.type)) {
+    return file;
+  }
+
+  try {
+    console.log(`Original image size: ${(file.size / 1024 / 1024).toFixed(2)} MB`);
+    
+    const options = {
+      maxSizeMB: 1,
+      maxWidthOrHeight: 1920,
+      useWebWorker: true,
+      fileType: file.type,
+    };
+
+    const compressedFile = await imageCompression(file, options);
+    console.log(`Compressed image size: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
+    
+    return compressedFile;
+  } catch (error) {
+    console.error('Error compressing image:', error);
+    // Return original file if compression fails
+    return file;
+  }
+};
 
 export const useFileUpload = () => {
   const [uploading, setUploading] = useState(false);
@@ -11,15 +41,18 @@ export const useFileUpload = () => {
       setUploading(true);
       setProgress(0);
 
+      // Compress image if applicable
+      const fileToUpload = await compressImage(file);
+
       // Generate unique filename
-      const fileExt = file.name.split('.').pop();
+      const fileExt = fileToUpload.name.split('.').pop();
       const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
       const filePath = `${taskId}/${fileName}`;
 
       // Upload file
       const { error: uploadError, data } = await supabase.storage
         .from('message-attachments')
-        .upload(filePath, file, {
+        .upload(filePath, fileToUpload, {
           cacheControl: '3600',
           upsert: false
         });
