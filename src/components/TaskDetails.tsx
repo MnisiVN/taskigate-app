@@ -17,8 +17,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "./ui/drawer";
+import { Sheet, SheetContent } from "./ui/sheet";
 import { Textarea } from "./ui/textarea";
 import { Label } from "./ui/label";
+import { TaskMessageThread } from "./TaskMessageThread";
 import { cn } from "@/lib/utils";
 import { useBids, useUpdateBidStatus } from "@/hooks/useBids";
 import { useCompleteTask } from "@/hooks/useCompleteTask";
@@ -112,6 +114,7 @@ export const TaskDetails = ({
   const [evidencePhotos, setEvidencePhotos] = useState<string[]>([]);
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
   const [isAmendmentSheetOpen, setIsAmendmentSheetOpen] = useState(false);
+  const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const [startTaskMessage, setStartTaskMessage] = useState("Starting task...");
 
   // Bids are fetched via RPC function (bypasses RLS, works like bid count)
@@ -703,7 +706,7 @@ export const TaskDetails = ({
                                   <Gavel className="h-5 w-5 mr-2" />
                                   Submit Your Bid
                                 </Button>
-                                <Button variant="outline" size="lg" className="w-full py-6" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                                <Button variant="outline" size="lg" className="w-full py-6" onClick={() => setIsMessageSheetOpen(true)}>
                                   <MessageSquare className="h-5 w-5 mr-2" />
                                   Message Client
                                 </Button>
@@ -713,7 +716,7 @@ export const TaskDetails = ({
                                   <p className="font-semibold text-success">Bid Submitted</p>
                                   <p className="text-2xl font-bold text-foreground mt-1">R{userBid.amount}</p>
                                 </div>
-                                <Button variant="outline" size="lg" className="w-full py-6" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                                <Button variant="outline" size="lg" className="w-full py-6" onClick={() => setIsMessageSheetOpen(true)}>
                                   <MessageSquare className="h-5 w-5 mr-2" />
                                   Message Client
                                 </Button>
@@ -789,7 +792,7 @@ export const TaskDetails = ({
                 {/* Bottom Action Bar - Mobile Only */}
                 <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 z-50">
                   {canBid ? <div className="flex space-x-3">
-                      <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
                       <Button className="flex-1 h-12 rounded-lg font-medium" onClick={() => setIsBidDialogOpen(true)}>
@@ -797,7 +800,7 @@ export const TaskDetails = ({
                         Submit Bid
                       </Button>
                     </div> : userBid ? <div className="flex space-x-3">
-                      <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
                       <Button variant="outline" className="flex-1 h-12" disabled>
@@ -1266,7 +1269,7 @@ export const TaskDetails = ({
                         <div className="w-2 h-2 bg-success rounded-full"></div>
                       </div>
 
-                      <Button className="w-full" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button className="w-full" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-4 w-4 mr-2" />
                         Send Message
                       </Button>
@@ -1324,7 +1327,7 @@ export const TaskDetails = ({
                         <AlertCircle className="h-4 w-4 mr-2" />
                         Need Help?
                       </Button>
-                      <Button className="flex-1 h-12" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button className="flex-1 h-12" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-4 w-4 mr-2" />
                         Message Client
                       </Button>
@@ -1367,7 +1370,7 @@ export const TaskDetails = ({
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
-                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                     </section>}
 
                   {/* Task Photos Card */}
@@ -1642,7 +1645,7 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
                       <Button className="flex-1 h-12 bg-success text-white" onClick={handleStartTask} disabled={isStartingTask}>
@@ -1810,7 +1813,7 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
                       <Button className="flex-1 h-12 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
@@ -1901,7 +1904,7 @@ export const TaskDetails = ({
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
-                        <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                        <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                       </section>}
                   </div>
                 </main>
@@ -1988,7 +1991,7 @@ export const TaskDetails = ({
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
-                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                     </section>}
 
                   {/* Work Submitted by Tasker */}
@@ -2129,7 +2132,7 @@ export const TaskDetails = ({
 
                   {/* Your Tasker */}
                   {acceptedBid && acceptedBid.profiles && <section className="px-[5px]">
-                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? "day" : "days"}` : undefined} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? "day" : "days"}` : undefined} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                     </section>}
 
                   {/* Description */}
@@ -2143,7 +2146,7 @@ export const TaskDetails = ({
 
                 {/* Bottom Actions */}
                 <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
-                  <Button variant="outline" className="w-full" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                  <Button variant="outline" className="w-full" onClick={() => setIsMessageSheetOpen(true)}>
                     <MessageSquare className="h-4 w-4 mr-2" />
                     Message {acceptedBid?.profiles?.first_name || "Tasker"}
                   </Button>
@@ -2191,7 +2194,7 @@ export const TaskDetails = ({
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && <section className="px-[5px]">
-                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                     </section>}
 
                   {/* Task Photos Card */}
@@ -2267,7 +2270,7 @@ export const TaskDetails = ({
 
                   {/* Your Tasker */}
                   {acceptedBid && acceptedBid.profiles && <section className="px-[5px]">
-                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? "day" : "days"}` : undefined} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? "day" : "days"}` : undefined} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                     </section>}
                 </main>
 
@@ -2280,7 +2283,7 @@ export const TaskDetails = ({
                       Protected
                     </span>
                   </div>
-                  <Button className="w-full" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                  <Button className="w-full" onClick={() => setIsMessageSheetOpen(true)}>
                     <MessageSquare className="h-4 w-4 mr-2" />
                     Contact Tasker
                   </Button>
@@ -2415,7 +2418,7 @@ export const TaskDetails = ({
                             </div>
                           </div>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                        <Button variant="outline" size="sm" onClick={() => setIsMessageSheetOpen(true)}>
                           <MessageSquare className="h-4 w-4 mr-2" />
                           Message
                         </Button>
@@ -2573,7 +2576,7 @@ export const TaskDetails = ({
                 {/* Bottom Actions */}
                 <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
                   <div className="flex gap-3">
-                    <Button variant="outline" size="icon" className="w-12 h-12 shrink-0" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                    <Button variant="outline" size="icon" className="w-12 h-12 shrink-0" onClick={() => setIsMessageSheetOpen(true)}>
                       <MessageSquare className="h-4 w-4" />
                     </Button>
                     <Button className="flex-1 h-12" onClick={() => {
@@ -2790,7 +2793,7 @@ export const TaskDetails = ({
                             </div>
                           </div>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                        <Button variant="outline" size="sm" onClick={() => setIsMessageSheetOpen(true)}>
                           <MessageSquare className="h-4 w-4 mr-2" />
                           Message
                         </Button>
@@ -2810,7 +2813,7 @@ export const TaskDetails = ({
                   </div>
 
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                    <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => setIsMessageSheetOpen(true)}>
                       <MessageSquare className="h-5 w-5" />
                     </Button>
                     <Button className="flex-1 h-12 bg-primary text-white" onClick={() => setIsEvidenceModalOpen(true)}>
@@ -2911,7 +2914,7 @@ export const TaskDetails = ({
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
-                        <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                        <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
                       </section>}
 
                     {/* Work Submitted Section */}
@@ -3201,7 +3204,7 @@ export const TaskDetails = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => navigate(`/messages?task=${task.id}`)}>
+                      <Button variant="outline" size="icon" className="w-12 h-12 bg-gray-100" onClick={() => setIsMessageSheetOpen(true)}>
                         <MessageSquare className="h-5 w-5" />
                       </Button>
                       <Button className="flex-1 h-12 bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20" disabled>
@@ -4882,6 +4885,17 @@ export const TaskDetails = ({
         <LoadingOverlay isOpen={processingBid || isStartingTask || completeTask.isPending || requestCompletion.isPending || cancelTask.isPending || respondToAmendment.isPending || createAmendment.isPending || createDispute.isPending || updateBidStatus.isPending} message={processingBid ? loadingMessage : isStartingTask ? "Starting task..." : completeTask.isPending ? "Releasing funds..." : requestCompletion.isPending ? "Submitting completion..." : createDispute.isPending ? "Opening dispute..." : cancelTask.isPending ? "Cancelling task..." : createAmendment.isPending ? "Submitting request..." : respondToAmendment.isPending ? "Responding to amendment..." : updateBidStatus.isPending ? "Processing bid..." : "Processing..."} />
 
         <PhotoGalleryModal open={isEvidenceGalleryOpen} onOpenChange={setIsEvidenceGalleryOpen} photos={evidencePhotos} taskTitle="Evidence Photos" />
+        
+        {/* Message Sheet */}
+        <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+          <SheetContent side="right" className="w-full sm:max-w-2xl p-0">
+            <TaskMessageThread 
+              taskId={task.id} 
+              taskTitle={task.title}
+              onBack={() => setIsMessageSheetOpen(false)}
+            />
+          </SheetContent>
+        </Sheet>
       </div>
     </>;
 };
