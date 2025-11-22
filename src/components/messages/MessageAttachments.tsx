@@ -1,4 +1,4 @@
-import { FileText, MapPin, Download, ExternalLink } from "lucide-react";
+import { FileText, MapPin, Download, ExternalLink, FileSpreadsheet, FileCode, FileArchive, FileImage, File } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Attachment {
@@ -14,6 +14,18 @@ interface Attachment {
 interface MessageAttachmentsProps {
   attachments: string[];
 }
+
+const getFileIcon = (url: string) => {
+  const lowerUrl = url.toLowerCase();
+  
+  if (lowerUrl.match(/\.pdf(\?|$)/)) return FileText;
+  if (lowerUrl.match(/\.(xlsx?|csv)(\?|$)/)) return FileSpreadsheet;
+  if (lowerUrl.match(/\.(docx?|txt|rtf)(\?|$)/)) return FileCode;
+  if (lowerUrl.match(/\.(zip|rar|7z|tar|gz)(\?|$)/)) return FileArchive;
+  if (lowerUrl.match(/\.(jpg|jpeg|png|webp|gif|heic|svg)(\?|$)/)) return FileImage;
+  
+  return File;
+};
 
 const parseAttachment = (url: string): Attachment => {
   try {
@@ -78,6 +90,7 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
       {/* Documents */}
       {documents.map((att, idx) => {
         const fileName = att.url.split('/').pop()?.split('?')[0] || 'Document';
+        const FileIcon = getFileIcon(att.url);
         return (
           <a
             key={`doc-${idx}`}
@@ -86,7 +99,7 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
             rel="noopener noreferrer"
             className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border hover:bg-muted transition-colors"
           >
-            <FileText className="h-5 w-5 text-muted-foreground shrink-0" />
+            <FileIcon className="h-5 w-5 text-muted-foreground shrink-0" />
             <span className="text-sm flex-1 truncate">{fileName}</span>
             <Download className="h-4 w-4 text-muted-foreground shrink-0" />
           </a>
