@@ -26,22 +26,20 @@ export const TaskTitleCard = ({
       <div className="flex items-start justify-between mb-2">
         <div className="flex-1 pr-2">
           <h1 className="text-base md:text-lg font-bold text-foreground mb-2 leading-tight">{title}</h1>
+          <div className="flex items-center text-xs text-muted-foreground">
+            <Clock className="mr-1 h-3 w-3 text-muted-foreground flex-shrink-0" />
+            <span>{timeAgo}</span>
+          </div>
         </div>
         <div className="text-right flex-shrink-0">
           <div className="text-lg md:text-xl font-bold text-foreground">{budget}</div>
           <div className="text-xs text-muted-foreground mb-2">{isAssigned ? "Accepted Budget" : "Budget"}</div>
-          <div className="flex items-center justify-end gap-3 text-xs text-muted-foreground">
-            <div className="flex items-center">
-              <Clock className="mr-1 h-3 w-3 text-muted-foreground flex-shrink-0" />
-              <span>{timeAgo}</span>
+          {totalBidCount > 0 && (
+            <div className="flex items-center justify-end text-xs text-muted-foreground">
+              <Gavel className="mr-1 h-3 w-3" />
+              <span>{totalBidCount} {totalBidCount === 1 ? 'bid' : 'bids'}</span>
             </div>
-            {totalBidCount > 0 && (
-              <div className="flex items-center">
-                <Gavel className="mr-1 h-3 w-3" />
-                <span>{totalBidCount} {totalBidCount === 1 ? 'bid' : 'bids'}</span>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
       
