@@ -594,7 +594,7 @@ export const TaskDetails = ({
         // OPEN STATUS - Tasker viewing (can bid)
         // ====================
         if (task.status === "open" && !isTaskOwner) {
-        return <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
+          return <div className="min-h-screen bg-background pb-20 md:pb-8 pt-[57px] md:pt-0">
               <main className="md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                 <div className="space-y-2">
                   {/* Status Banner */}
@@ -633,18 +633,14 @@ export const TaskDetails = ({
                           </div>
                           
                           {/* Task Photos Section */}
-                          {task.photos && task.photos.length > 0 && (
-                            <div className="pt-3 border-t border-border mb-3">
+                          {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                               <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                            </div>
-                          )}
+                            </div>}
                           
                           {/* Posted By Section */}
-                          {task.postedBy && (
-                            <div className="pt-3 border-t border-border">
+                          {task.postedBy && <div className="pt-3 border-t border-border">
                               <div className="flex items-center space-x-2">
-                                {isTaskOwner ? (
-                                  <>
+                                {isTaskOwner ? <>
                                     <Avatar className="w-8 h-8 flex-shrink-0">
                                       <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
                                       <AvatarFallback className="text-xs">
@@ -658,9 +654,7 @@ export const TaskDetails = ({
                                         <span>Visible to taskers</span>
                                       </div>
                                     </div>
-                                  </>
-                                ) : (
-                                  <>
+                                  </> : <>
                                     <Avatar className="w-8 h-8 flex-shrink-0">
                                       <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
                                       <AvatarFallback className="text-xs">
@@ -674,11 +668,9 @@ export const TaskDetails = ({
                                         <span>Client</span>
                                       </div>
                                     </div>
-                                  </>
-                                )}
+                                  </>}
                               </div>
-                            </div>
-                          )}
+                            </div>}
                         </div>
                       </section>
 
@@ -688,11 +680,9 @@ export const TaskDetails = ({
                         </section>}
 
                       {/* Task Location Card */}
-                      {!task.isRemote && (
-                        <section className="px-[5px] md:px-0">
+                      {!task.isRemote && <section className="px-[5px] md:px-0">
                           <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </section>
-                      )}
+                        </section>}
 
                       {/* Action Buttons - Desktop Only */}
                       <section className="hidden md:block px-[5px] md:px-0">
@@ -768,8 +758,8 @@ export const TaskDetails = ({
                                       <div className="font-bold text-sm text-foreground">R{bid.amount}</div>
                                       <div className="text-xs text-muted-foreground">
                                         {formatDistanceToNow(new Date(bid.created_at), {
-                                  addSuffix: true
-                                })}
+                                    addSuffix: true
+                                  })}
                                       </div>
                                     </div>
                                   </div>)}
@@ -853,18 +843,14 @@ export const TaskDetails = ({
                           </div>
                           
                           {/* Task Photos Section */}
-                          {task.photos && task.photos.length > 0 && (
-                            <div className="pt-3 border-t border-border mb-3">
+                          {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                               <TaskPhotosCard photos={task.photos} onPhotoClick={setSelectedImageUrl} />
-                            </div>
-                          )}
+                            </div>}
                           
                           {/* Posted By Section */}
-                          {task.postedBy && (
-                            <div className="pt-3 border-t border-border">
+                          {task.postedBy && <div className="pt-3 border-t border-border">
                               <div className="flex items-center space-x-2">
-                                {isTaskOwner ? (
-                                  <>
+                                {isTaskOwner ? <>
                                     <Avatar className="w-8 h-8 flex-shrink-0">
                                       <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
                                       <AvatarFallback className="text-xs">
@@ -878,9 +864,7 @@ export const TaskDetails = ({
                                         <span>Visible to taskers</span>
                                       </div>
                                     </div>
-                                  </>
-                                ) : (
-                                  <>
+                                  </> : <>
                                     <Avatar className="w-8 h-8 flex-shrink-0">
                                       <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
                                       <AvatarFallback className="text-xs">
@@ -894,11 +878,9 @@ export const TaskDetails = ({
                                         <span>Client</span>
                                       </div>
                                     </div>
-                                  </>
-                                )}
+                                  </>}
                               </div>
-                            </div>
-                          )}
+                            </div>}
                         </div>
                       </section>
 
@@ -1148,15 +1130,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -1172,8 +1151,7 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
@@ -1557,11 +1535,9 @@ export const TaskDetails = ({
                     </section>}
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -1701,15 +1677,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={photo => setSelectedImageUrl(photo)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -1725,17 +1698,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -1744,10 +1714,7 @@ export const TaskDetails = ({
                           <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                            <span className="text-sm text-muted-foreground">Bid Amount</span>
-                            <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
-                          </div>
+                          
                           <div className="flex items-center justify-between">
                             <span className="text-sm text-muted-foreground">Estimated Duration</span>
                             <span className="text-sm font-semibold text-foreground">
@@ -1863,15 +1830,12 @@ export const TaskDetails = ({
                         </div>
                         
                         {/* Task Photos Section */}
-                        {task.photos && task.photos.length > 0 && (
-                          <div className="pt-3 border-t border-border mb-3">
+                        {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                             <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                          </div>
-                        )}
+                          </div>}
                         
                         {/* Posted By Section */}
-                        {task.postedBy && (
-                          <div className="pt-3 border-t border-border">
+                        {task.postedBy && <div className="pt-3 border-t border-border">
                             <div className="flex items-center space-x-2">
                               <Avatar className="w-8 h-8 flex-shrink-0">
                                 <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -1887,17 +1851,14 @@ export const TaskDetails = ({
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        )}
+                          </div>}
                       </div>
                     </section>
 
                     {/* Task Location Card */}
-                    {!task.isRemote && (
-                      <section className="px-[5px] md:px-0">
+                    {!task.isRemote && <section className="px-[5px] md:px-0">
                         <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                      </section>
-                    )}
+                      </section>}
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
@@ -1957,15 +1918,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -1981,8 +1939,7 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
@@ -2328,15 +2285,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -2352,17 +2306,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -2873,15 +2824,12 @@ export const TaskDetails = ({
                         </div>
                         
                         {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                        {task.postedBy && (
-                          <div className="pt-3 border-t border-border">
+                        {task.postedBy && <div className="pt-3 border-t border-border">
                             <div className="flex items-center space-x-2">
                               <Avatar className="w-8 h-8 flex-shrink-0">
                                 <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -2897,17 +2845,14 @@ export const TaskDetails = ({
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        )}
+                          </div>}
                       </div>
                     </section>
 
                     {/* Task Location Card */}
-                    {!task.isRemote && (
-                      <section className="px-[5px] md:px-0">
+                    {!task.isRemote && <section className="px-[5px] md:px-0">
                         <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                      </section>
-                    )}
+                      </section>}
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
@@ -3066,11 +3011,9 @@ export const TaskDetails = ({
                     </section>}
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -3262,11 +3205,9 @@ export const TaskDetails = ({
                     </section>}
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Payment Details */}
                   <section className="px-[5px]">
@@ -3563,15 +3504,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -3587,17 +3525,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   <div className="space-y-2">
                     {/* Earnings Summary */}
@@ -3761,15 +3696,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -3785,17 +3717,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Refund Status */}
                   <section className="px-[5px]">
@@ -3834,20 +3763,9 @@ export const TaskDetails = ({
                   </section>
 
                   {/* Assigned Tasker (if applicable) */}
-                  {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-[5px]">
-                      <AssignedTaskerCard 
-                        tasker={acceptedBid.profiles} 
-                        bidAmount={acceptedBid.amount} 
-                        bidMessage={acceptedBid.message} 
-                        timeEstimate={(acceptedBid as any).time_estimate} 
-                        onMessageClick={() => navigate(`/messages?task=${task.id}`)} 
-                        showMessageButton={false}
-                        title="Assigned Tasker" 
-                        etaDays={acceptedBid.eta_days} 
-                      />
-                    </section>
-                  )}
+                  {acceptedBid && acceptedBid.profiles && <section className="px-[5px]">
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={false} title="Assigned Tasker" etaDays={acceptedBid.eta_days} />
+                    </section>}
                 </main>
               </div>;
         }
@@ -3891,15 +3809,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -3915,17 +3830,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Cancellation Info */}
                   <section className="px-[5px]">
@@ -3949,8 +3861,7 @@ export const TaskDetails = ({
                   </section>
 
                   {/* Your Bid */}
-                  {acceptedBid && (
-                    <section className="px-[5px]">
+                  {acceptedBid && <section className="px-[5px]">
                       <Card className="bg-card border-border">
                         <CardHeader className="pb-3">
                           <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
@@ -3960,16 +3871,13 @@ export const TaskDetails = ({
                             <span className="text-sm text-muted-foreground">Bid Amount</span>
                             <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
                           </div>
-                          {acceptedBid.message && (
-                            <div className="pt-3 border-t border-border">
+                          {acceptedBid.message && <div className="pt-3 border-t border-border">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
                               <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
-                            </div>
-                          )}
+                            </div>}
                         </CardContent>
                       </Card>
-                    </section>
-                  )}
+                    </section>}
                 </main>
               </div>;
         }
@@ -4013,15 +3921,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -4037,17 +3942,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Cancellation Details */}
                   <section className="px-[5px]">
@@ -4063,8 +3965,7 @@ export const TaskDetails = ({
                       </div>
 
                       <div className="space-y-3">
-                        {escrowDetails && (
-                          <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                        {escrowDetails && <div className="p-3 bg-success/5 rounded-lg border border-success/20">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-sm font-medium text-foreground">Refund Completed</span>
                               <span className="text-lg font-bold text-success">
@@ -4075,8 +3976,7 @@ export const TaskDetails = ({
                               <CheckCircle2 className="h-3 w-3 mr-2" />
                               <span>Funds returned to your account</span>
                             </div>
-                          </div>
-                        )}
+                          </div>}
 
                         <div className="p-3 bg-muted rounded-lg">
                           <p className="text-sm text-muted-foreground">
@@ -4088,20 +3988,9 @@ export const TaskDetails = ({
                   </section>
 
                   {/* Assigned Tasker (if applicable) */}
-                  {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-[5px]">
-                      <AssignedTaskerCard 
-                        tasker={acceptedBid.profiles} 
-                        bidAmount={acceptedBid.amount} 
-                        bidMessage={acceptedBid.message} 
-                        timeEstimate={(acceptedBid as any).time_estimate} 
-                        onMessageClick={() => navigate(`/messages?task=${task.id}`)} 
-                        showMessageButton={false}
-                        title="Assigned Tasker" 
-                        etaDays={acceptedBid.eta_days} 
-                      />
-                    </section>
-                  )}
+                  {acceptedBid && acceptedBid.profiles && <section className="px-[5px]">
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={false} title="Assigned Tasker" etaDays={acceptedBid.eta_days} />
+                    </section>}
                 </main>
               </div>;
         }
@@ -4145,15 +4034,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -4169,17 +4055,14 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Cancellation Info */}
                   <section className="px-[5px]">
@@ -4203,8 +4086,7 @@ export const TaskDetails = ({
                   </section>
 
                   {/* Your Bid */}
-                  {acceptedBid && (
-                    <section className="px-[5px]">
+                  {acceptedBid && <section className="px-[5px]">
                       <Card className="bg-card border-border">
                         <CardHeader className="pb-3">
                           <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
@@ -4214,16 +4096,13 @@ export const TaskDetails = ({
                             <span className="text-sm text-muted-foreground">Bid Amount</span>
                             <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
                           </div>
-                          {acceptedBid.message && (
-                            <div className="pt-3 border-t border-border">
+                          {acceptedBid.message && <div className="pt-3 border-t border-border">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
                               <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
-                            </div>
-                          )}
+                            </div>}
                         </CardContent>
                       </Card>
-                    </section>
-                  )}
+                    </section>}
                 </main>
               </div>;
         }
@@ -4234,7 +4113,6 @@ export const TaskDetails = ({
         if (isTaskOwner && task.status === "disputed") {
           const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
           const isDisputeOpener = taskDispute?.opener_id === currentUserId;
-          
           return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
                 <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner */}
@@ -4248,9 +4126,7 @@ export const TaskDetails = ({
                           <div className="flex-1">
                             <h3 className="font-semibold text-destructive">Task Under Dispute</h3>
                             <p className="text-xs text-destructive/80">
-                              {taskDispute?.status === 'open' 
-                                ? 'This dispute is being reviewed by our team' 
-                                : 'This dispute has been resolved'}
+                              {taskDispute?.status === 'open' ? 'This dispute is being reviewed by our team' : 'This dispute has been resolved'}
                             </p>
                           </div>
                         </div>
@@ -4272,15 +4148,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -4296,21 +4169,17 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Dispute Details */}
-                  {taskDispute && (
-                    <section className="px-[5px]">
+                  {taskDispute && <section className="px-[5px]">
                       <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center space-x-3 mb-3">
                           <div className="w-10 h-10 bg-destructive/10 rounded-lg flex items-center justify-center">
@@ -4319,7 +4188,9 @@ export const TaskDetails = ({
                           <div>
                             <h2 className="font-semibold text-foreground">Dispute Details</h2>
                             <p className="text-xs text-muted-foreground">
-                              Opened {formatDistanceToNow(new Date(taskDispute.created_at), { addSuffix: true })}
+                              Opened {formatDistanceToNow(new Date(taskDispute.created_at), {
+                          addSuffix: true
+                        })}
                             </p>
                           </div>
                         </div>
@@ -4347,48 +4218,33 @@ export const TaskDetails = ({
                           </div>
 
                           {/* Evidence Photos */}
-                          {taskDispute.evidence_urls && taskDispute.evidence_urls.length > 0 && (
-                            <div className="p-3 bg-muted rounded-lg">
+                          {taskDispute.evidence_urls && taskDispute.evidence_urls.length > 0 && <div className="p-3 bg-muted rounded-lg">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Evidence Provided</p>
                               <div className="grid grid-cols-2 gap-2">
-                                {taskDispute.evidence_urls.slice(0, 4).map((url, idx) => (
-                                  <div 
-                                    key={idx} 
-                                    className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                                    onClick={() => setSelectedImageUrl(url)}
-                                  >
-                                    <img 
-                                      src={url} 
-                                      alt={`Evidence ${idx + 1}`} 
-                                      className="w-full h-full object-cover" 
-                                    />
-                                  </div>
-                                ))}
+                                {taskDispute.evidence_urls.slice(0, 4).map((url, idx) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setSelectedImageUrl(url)}>
+                                    <img src={url} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
+                                  </div>)}
                               </div>
-                              {taskDispute.evidence_urls.length > 4 && (
-                                <p className="text-xs text-muted-foreground mt-2">
+                              {taskDispute.evidence_urls.length > 4 && <p className="text-xs text-muted-foreground mt-2">
                                   +{taskDispute.evidence_urls.length - 4} more images
-                                </p>
-                              )}
-                            </div>
-                          )}
+                                </p>}
+                            </div>}
 
                           {/* Resolution (if resolved) */}
-                          {taskDispute.status === 'resolved' && taskDispute.resolution && (
-                            <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/5 rounded-lg border border-success/20">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Resolution</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">
                                 {taskDispute.resolution}
                               </p>
                               <p className="text-xs text-muted-foreground mt-2">
-                                Resolved {formatDistanceToNow(new Date(taskDispute.resolved_at!), { addSuffix: true })}
+                                Resolved {formatDistanceToNow(new Date(taskDispute.resolved_at!), {
+                          addSuffix: true
+                        })}
                               </p>
-                            </div>
-                          )}
+                            </div>}
 
                           {/* Pending Review Notice */}
-                          {taskDispute.status === 'open' && (
-                            <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
                               <div className="flex items-center space-x-2 text-warning">
                                 <Clock className="h-4 w-4" />
                                 <p className="text-sm font-medium">Under Review</p>
@@ -4396,16 +4252,13 @@ export const TaskDetails = ({
                               <p className="text-xs text-muted-foreground mt-2">
                                 Our team is reviewing this dispute. Both parties will be notified once a resolution is reached. Typical resolution time is 2-5 business days.
                               </p>
-                            </div>
-                          )}
+                            </div>}
                         </div>
                       </div>
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Escrow Status */}
-                  {escrowDetails && (
-                    <section className="px-[5px]">
+                  {escrowDetails && <section className="px-[5px]">
                       <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center space-x-3 mb-3">
                           <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
@@ -4428,24 +4281,12 @@ export const TaskDetails = ({
                           </div>
                         </div>
                       </div>
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Assigned Tasker */}
-                  {acceptedBid && acceptedBid.profiles && (
-                    <section className="px-[5px]">
-                      <AssignedTaskerCard 
-                        tasker={acceptedBid.profiles} 
-                        bidAmount={acceptedBid.amount} 
-                        bidMessage={acceptedBid.message} 
-                        timeEstimate={(acceptedBid as any).time_estimate} 
-                        onMessageClick={() => navigate(`/messages?task=${task.id}`)} 
-                        showMessageButton={true}
-                        title="Assigned Tasker" 
-                        etaDays={acceptedBid.eta_days} 
-                      />
-                    </section>
-                  )}
+                  {acceptedBid && acceptedBid.profiles && <section className="px-[5px]">
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => navigate(`/messages?task=${task.id}`)} showMessageButton={true} title="Assigned Tasker" etaDays={acceptedBid.eta_days} />
+                    </section>}
                 </main>
               </div>;
         }
@@ -4456,7 +4297,6 @@ export const TaskDetails = ({
         if (isAcceptedTasker && task.status === "disputed") {
           const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
           const isDisputeOpener = taskDispute?.opener_id === currentUserId;
-          
           return <div className="min-h-screen bg-background pb-12 md:pb-8 pt-[57px] md:pt-0">
                 <main className="flex flex-col gap-2 px-[5px] md:max-w-7xl md:mx-auto md:px-6 md:py-8">
                   {/* Status Banner */}
@@ -4470,9 +4310,7 @@ export const TaskDetails = ({
                           <div className="flex-1">
                             <h3 className="font-semibold text-destructive">Task Under Dispute</h3>
                             <p className="text-xs text-destructive/80">
-                              {taskDispute?.status === 'open' 
-                                ? 'This dispute is being reviewed by our team' 
-                                : 'This dispute has been resolved'}
+                              {taskDispute?.status === 'open' ? 'This dispute is being reviewed by our team' : 'This dispute has been resolved'}
                             </p>
                           </div>
                         </div>
@@ -4494,15 +4332,12 @@ export const TaskDetails = ({
                       </div>
                       
                       {/* Task Photos Section */}
-                      {task.photos && task.photos.length > 0 && (
-                        <div className="pt-3 border-t border-border mb-3">
+                      {task.photos && task.photos.length > 0 && <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
+                        </div>}
                       
                       {/* Posted By Section */}
-                      {task.postedBy && (
-                        <div className="pt-3 border-t border-border">
+                      {task.postedBy && <div className="pt-3 border-t border-border">
                           <div className="flex items-center space-x-2">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                               <AvatarImage src={task.postedBy.avatar} alt={task.postedBy.name} />
@@ -4518,21 +4353,17 @@ export const TaskDetails = ({
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </section>
 
                   {/* Task Location Card */}
-                  {!task.isRemote && (
-                    <section className="px-[5px] md:px-0">
+                  {!task.isRemote && <section className="px-[5px] md:px-0">
                       <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Dispute Details */}
-                  {taskDispute && (
-                    <section className="px-[5px]">
+                  {taskDispute && <section className="px-[5px]">
                       <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center space-x-3 mb-3">
                           <div className="w-10 h-10 bg-destructive/10 rounded-lg flex items-center justify-center">
@@ -4541,7 +4372,9 @@ export const TaskDetails = ({
                           <div>
                             <h2 className="font-semibold text-foreground">Dispute Details</h2>
                             <p className="text-xs text-muted-foreground">
-                              Opened {formatDistanceToNow(new Date(taskDispute.created_at), { addSuffix: true })}
+                              Opened {formatDistanceToNow(new Date(taskDispute.created_at), {
+                          addSuffix: true
+                        })}
                             </p>
                           </div>
                         </div>
@@ -4569,48 +4402,33 @@ export const TaskDetails = ({
                           </div>
 
                           {/* Evidence Photos */}
-                          {taskDispute.evidence_urls && taskDispute.evidence_urls.length > 0 && (
-                            <div className="p-3 bg-muted rounded-lg">
+                          {taskDispute.evidence_urls && taskDispute.evidence_urls.length > 0 && <div className="p-3 bg-muted rounded-lg">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Evidence Provided</p>
                               <div className="grid grid-cols-2 gap-2">
-                                {taskDispute.evidence_urls.slice(0, 4).map((url, idx) => (
-                                  <div 
-                                    key={idx} 
-                                    className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                                    onClick={() => setSelectedImageUrl(url)}
-                                  >
-                                    <img 
-                                      src={url} 
-                                      alt={`Evidence ${idx + 1}`} 
-                                      className="w-full h-full object-cover" 
-                                    />
-                                  </div>
-                                ))}
+                                {taskDispute.evidence_urls.slice(0, 4).map((url, idx) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setSelectedImageUrl(url)}>
+                                    <img src={url} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
+                                  </div>)}
                               </div>
-                              {taskDispute.evidence_urls.length > 4 && (
-                                <p className="text-xs text-muted-foreground mt-2">
+                              {taskDispute.evidence_urls.length > 4 && <p className="text-xs text-muted-foreground mt-2">
                                   +{taskDispute.evidence_urls.length - 4} more images
-                                </p>
-                              )}
-                            </div>
-                          )}
+                                </p>}
+                            </div>}
 
                           {/* Resolution (if resolved) */}
-                          {taskDispute.status === 'resolved' && taskDispute.resolution && (
-                            <div className="p-3 bg-success/5 rounded-lg border border-success/20">
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/5 rounded-lg border border-success/20">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Resolution</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">
                                 {taskDispute.resolution}
                               </p>
                               <p className="text-xs text-muted-foreground mt-2">
-                                Resolved {formatDistanceToNow(new Date(taskDispute.resolved_at!), { addSuffix: true })}
+                                Resolved {formatDistanceToNow(new Date(taskDispute.resolved_at!), {
+                          addSuffix: true
+                        })}
                               </p>
-                            </div>
-                          )}
+                            </div>}
 
                           {/* Pending Review Notice */}
-                          {taskDispute.status === 'open' && (
-                            <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
                               <div className="flex items-center space-x-2 text-warning">
                                 <Clock className="h-4 w-4" />
                                 <p className="text-sm font-medium">Under Review</p>
@@ -4618,16 +4436,13 @@ export const TaskDetails = ({
                               <p className="text-xs text-muted-foreground mt-2">
                                 Our team is reviewing this dispute. Both parties will be notified once a resolution is reached. Typical resolution time is 2-5 business days.
                               </p>
-                            </div>
-                          )}
+                            </div>}
                         </div>
                       </div>
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Escrow Status */}
-                  {escrowDetails && (
-                    <section className="px-[5px]">
+                  {escrowDetails && <section className="px-[5px]">
                       <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center space-x-3 mb-3">
                           <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
@@ -4650,12 +4465,10 @@ export const TaskDetails = ({
                           </div>
                         </div>
                       </div>
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Your Bid */}
-                  {acceptedBid && (
-                    <section className="px-[5px]">
+                  {acceptedBid && <section className="px-[5px]">
                       <Card className="bg-card border-border">
                         <CardHeader className="pb-3">
                           <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
@@ -4665,16 +4478,13 @@ export const TaskDetails = ({
                             <span className="text-sm text-muted-foreground">Bid Amount</span>
                             <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
                           </div>
-                          {acceptedBid.message && (
-                            <div className="pt-3 border-t border-border">
+                          {acceptedBid.message && <div className="pt-3 border-t border-border">
                               <p className="text-xs font-medium text-muted-foreground mb-2">Your Message</p>
                               <p className="text-sm text-foreground leading-relaxed">{acceptedBid.message}</p>
-                            </div>
-                          )}
+                            </div>}
                         </CardContent>
                       </Card>
-                    </section>
-                  )}
+                    </section>}
 
                   {/* Contact Support */}
                   <section className="px-[5px]">
@@ -4689,11 +4499,7 @@ export const TaskDetails = ({
                         </div>
                       </div>
 
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => navigate('/profile?tab=support')}
-                      >
+                      <Button variant="outline" className="w-full" onClick={() => navigate('/profile?tab=support')}>
                         <MessageSquare className="h-4 w-4 mr-2" />
                         Contact Support
                       </Button>
@@ -4702,7 +4508,6 @@ export const TaskDetails = ({
                 </main>
               </div>;
         }
-
         return null;
       })()}
 
