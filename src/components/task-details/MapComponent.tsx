@@ -75,8 +75,8 @@ export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinate
       zoomControl: false
     }).setView(coordinates, 13);
 
-    // Add CartoDB Voyager tile layer for balanced neutral appearance
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // Add Stamen Toner Lite tile layer for minimalist grayscale appearance
+    L.tileLayer('https://stamen-tiles-{s}.a.ssl.fastly.net/toner-lite/{z}/{x}/{y}{r}.png', {
       attribution: ''
     }).addTo(mapRef.current);
     
@@ -121,7 +121,7 @@ export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinate
             </button>
           </TooltipTrigger>
           <TooltipContent side="left">
-            <p className="text-xs">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer" className="underline">CARTO</a></p>
+            <p className="text-xs">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors, © <a href="http://stamen.com" target="_blank" rel="noopener noreferrer" className="underline">Stamen Design</a></p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
