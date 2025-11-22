@@ -79,33 +79,43 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const otherTypingUsers = Array.from(typingUsers).filter(id => id !== user?.id);
 
   return (
-    <div className="flex flex-col h-screen bg-background">
-      {/* Header */}
-      <div className="gradient-primary px-4 py-3 flex items-center gap-3 border-b border-border/50 shrink-0">
+    <div className="flex flex-col h-screen bg-[hsl(var(--muted)/0.3)]">
+      {/* WhatsApp-style Header */}
+      <div className="bg-[hsl(var(--primary))] px-3 py-2.5 flex items-center gap-3 shrink-0 shadow-sm">
         <button
           onClick={onBack}
-          className="p-2 rounded-lg bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform"
+          className="p-1.5 rounded-full hover:bg-background/10 active:bg-background/20 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 text-primary-foreground" />
+          <ArrowLeft className="w-6 h-6 text-primary-foreground" />
         </button>
         <div className="flex-1 min-w-0">
-          <h2 className="font-semibold text-primary-foreground truncate">{taskTitle}</h2>
-          <p className="text-xs text-primary-foreground/80 truncate">
-            {otherTypingUsers.length > 0 ? "Typing..." : "Tap to view task"}
+          <h2 className="font-medium text-[15px] text-primary-foreground truncate">{taskTitle}</h2>
+          <p className="text-[13px] text-primary-foreground/80 truncate">
+            {otherTypingUsers.length > 0 ? "typing..." : "Click to view task"}
           </p>
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      {/* Messages - WhatsApp style background pattern */}
+      <div 
+        className="flex-1 overflow-y-auto px-3 py-3 space-y-1"
+        style={{
+          backgroundImage: `repeating-linear-gradient(
+            45deg,
+            hsl(var(--muted)/0.15) 0px,
+            hsl(var(--muted)/0.15) 10px,
+            transparent 10px,
+            transparent 20px
+          )`
+        }}
+      >
         {isLoading && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex gap-2">
                 <Skeleton className="h-8 w-8 rounded-full shrink-0" />
                 <div className="space-y-2 flex-1">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-16 w-full max-w-md" />
+                  <Skeleton className="h-12 w-48 rounded-lg" />
                 </div>
               </div>
             ))}
@@ -114,17 +124,17 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
 
         {!isLoading && messages && messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full gradient-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-3">
-                <Send className="w-8 h-8 text-primary" />
+            <div className="text-center bg-background/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm">
+              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                <Send className="w-7 h-7 text-primary" />
               </div>
-              <p className="text-sm text-muted-foreground">No messages yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Send the first message!</p>
+              <p className="text-sm font-medium text-foreground mb-1">No messages yet</p>
+              <p className="text-xs text-muted-foreground">Start the conversation!</p>
             </div>
           </div>
         )}
 
-        {!isLoading && messages && messages.map((msg) => {
+        {!isLoading && messages && messages.map((msg, index) => {
           const isOwn = msg.sender_id === user?.id;
           const senderName = msg.sender
             ? `${msg.sender.first_name || ""} ${msg.sender.last_name || ""}`.trim() || "Unknown"
@@ -133,55 +143,76 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             .split(" ")
             .map((n) => n[0])
             .join("");
+          
+          // Check if this message is from the same sender as previous
+          const prevMsg = index > 0 ? messages[index - 1] : null;
+          const isSameSender = prevMsg && prevMsg.sender_id === msg.sender_id;
+          const showAvatar = !isOwn && !isSameSender;
 
           return (
             <div
               key={msg.id}
-              className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""}`}
+              className={`flex gap-1.5 ${isOwn ? "justify-end" : "justify-start"} ${
+                isSameSender ? "mt-0.5" : "mt-2"
+              }`}
             >
+              {/* Avatar for other users */}
               {!isOwn && (
-                <Avatar className="h-8 w-8 shrink-0">
-                  <AvatarImage src={msg.sender?.avatar_url || undefined} />
-                  <AvatarFallback className="gradient-primary text-primary-foreground text-xs">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="w-8 h-8 shrink-0">
+                  {showAvatar && (
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={msg.sender?.avatar_url || undefined} />
+                      <AvatarFallback className="bg-primary/10 text-primary text-xs font-medium">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                </div>
               )}
               
-              <div className={`flex-1 ${isOwn ? "flex justify-end" : ""}`}>
-                <div
-                  className={`inline-block max-w-[75%] rounded-2xl px-4 py-2.5 ${
-                    isOwn
-                      ? "gradient-primary text-primary-foreground"
-                      : "bg-card border border-border"
-                  }`}
-                >
-                  {!isOwn && (
-                    <p className="text-xs font-semibold mb-1 opacity-80">
-                      {senderName}
-                    </p>
-                  )}
-                  <p className={`text-sm whitespace-pre-wrap break-words ${isOwn ? "text-primary-foreground" : "text-foreground"}`}>
+              {/* Message bubble - WhatsApp style */}
+              <div
+                className={`relative max-w-[75%] ${
+                  isOwn
+                    ? "bg-[hsl(var(--primary)/0.15)] rounded-tl-xl rounded-tr-xl rounded-bl-xl rounded-br-sm"
+                    : "bg-background rounded-tl-sm rounded-tr-xl rounded-bl-xl rounded-br-xl"
+                } px-3 py-2 shadow-sm`}
+              >
+                {/* Sender name for group context */}
+                {!isOwn && !isSameSender && (
+                  <p className="text-[13px] font-semibold text-primary mb-0.5">
+                    {senderName}
+                  </p>
+                )}
+                
+                {/* Message text */}
+                <div className="flex items-end gap-2">
+                  <p className="text-[15px] text-foreground whitespace-pre-wrap break-words leading-[1.4]">
                     {msg.body}
                   </p>
-                  <p className={`text-xs mt-1 ${isOwn ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                    {formatDistanceToNow(new Date(msg.created_at), {
-                      addSuffix: true,
-                    }).replace('about ', '')}
-                  </p>
+                  
+                  {/* Timestamp inside bubble - WhatsApp style */}
+                  <span className={`text-[11px] text-muted-foreground/70 shrink-0 self-end pb-0.5`}>
+                    {new Date(msg.created_at).toLocaleTimeString('en-US', {
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      hour12: true
+                    })}
+                  </span>
                 </div>
               </div>
             </div>
           );
         })}
 
-        {/* Typing indicator */}
+        {/* Typing indicator - WhatsApp style */}
         {otherTypingUsers.length > 0 && (
-          <div className="flex gap-2 items-center">
-            <div className="flex gap-1 px-4 py-2.5 bg-card border border-border rounded-2xl">
-              <div className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce" />
+          <div className="flex gap-1.5 mt-2">
+            <div className="w-8 h-8 shrink-0" />
+            <div className="flex gap-1.5 px-3 py-2.5 bg-background rounded-tl-sm rounded-tr-xl rounded-bl-xl rounded-br-xl shadow-sm">
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" />
             </div>
           </div>
         )}
@@ -189,23 +220,28 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
-      <div className="px-4 py-3 border-t border-border bg-background shrink-0">
+      {/* WhatsApp-style Input */}
+      <div className="px-3 py-2.5 bg-background border-t border-border shrink-0">
         <div className="flex gap-2 items-end max-w-2xl mx-auto">
           <Textarea
             ref={textareaRef}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message..."
-            className="min-h-[44px] max-h-32 resize-none bg-card border-border"
+            placeholder="Message"
+            className="min-h-[42px] max-h-32 resize-none bg-muted/50 border-0 rounded-3xl px-4 py-2.5 text-[15px] focus-visible:ring-1 focus-visible:ring-primary"
             rows={1}
             disabled={isSending}
           />
           <Button
             onClick={handleSend}
             disabled={!message.trim() || isSending}
-            className="gradient-primary text-primary-foreground h-11 w-11 p-0 shrink-0"
+            size="icon"
+            className={`h-[42px] w-[42px] rounded-full shrink-0 transition-all ${
+              message.trim() 
+                ? "bg-primary hover:bg-primary/90 text-primary-foreground" 
+                : "bg-muted text-muted-foreground"
+            }`}
           >
             {isSending ? (
               <Loader2 className="h-5 w-5 animate-spin" />
