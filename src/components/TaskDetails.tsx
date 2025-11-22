@@ -4888,7 +4888,7 @@ export const TaskDetails = ({
         
         {/* Message Sheet */}
         <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
-          <SheetContent side="right" className="w-full sm:max-w-2xl p-0">
+          <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
             <TaskMessageThread 
               taskId={task.id} 
               taskTitle={task.title}

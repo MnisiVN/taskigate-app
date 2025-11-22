@@ -42,7 +42,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const { typingUsers, setTyping } = useTypingIndicator(taskId);
 
   // Fetch task details for header
-  const { data: taskDetails } = useQuery({
+  const { data: taskDetails, isLoading: isLoadingTaskDetails } = useQuery({
     queryKey: ['task-details-header', taskId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -73,7 +73,11 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         .eq('id', taskId)
         .single();
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching task details:', error);
+        throw error;
+      }
+      console.log('Task details loaded:', data);
       return data;
     },
     enabled: !!taskId,
@@ -211,6 +215,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
   const clientProfile = Array.isArray(taskDetails?.profiles) ? taskDetails.profiles[0] : taskDetails?.profiles;
   const taskerProfile = acceptedBid?.profiles ? (Array.isArray(acceptedBid.profiles) ? acceptedBid.profiles[0] : acceptedBid.profiles) : null;
   const otherUser = isTaskOwner ? taskerProfile : clientProfile;
+
+  console.log('TaskMessageThread render:', { taskId, taskDetails, isTaskOwner, otherUser, acceptedBid });
 
   return (
     <div className="flex flex-col h-full w-full">
