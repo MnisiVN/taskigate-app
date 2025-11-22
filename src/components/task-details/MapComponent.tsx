@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface MapComponentProps {
   location: string;
@@ -67,10 +69,13 @@ export const MapComponent = ({ location, center, onGeocodedAddress }: MapCompone
       zoomControl: false
     }).setView(coordinates, 13);
 
-    // Add OpenStreetMap tile layer
+    // Add OpenStreetMap tile layer without attribution
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      attribution: ''
     }).addTo(mapRef.current);
+    
+    // Remove default attribution control
+    mapRef.current.attributionControl?.remove();
 
     // Add marker
     const customIcon = L.icon({
@@ -99,5 +104,21 @@ export const MapComponent = ({ location, center, onGeocodedAddress }: MapCompone
     };
   }, [coordinates, location]);
 
-  return <div ref={containerRef} className="h-full w-full rounded-lg" />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full rounded-lg" />
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button className="absolute bottom-2 right-2 bg-background/80 backdrop-blur-sm p-1.5 rounded-full shadow-sm hover:bg-background transition-colors">
+              <Info className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="left">
+            <p className="text-xs">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    </div>
+  );
 };
