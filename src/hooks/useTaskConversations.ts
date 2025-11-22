@@ -71,7 +71,7 @@ export const useTaskConversations = () => {
         // Get only the last message per task (much more efficient than 200 messages)
         supabase
           .from("messages")
-          .select("body, created_at, sender_id, thread_id")
+          .select("body, created_at, sender_id, thread_id, read_at")
           .eq("thread_type", "task")
           .in("thread_id", taskIds)
           .order("created_at", { ascending: false })
@@ -98,8 +98,8 @@ export const useTaskConversations = () => {
         if (!lastMessageMap.has(msg.thread_id)) {
           lastMessageMap.set(msg.thread_id, msg);
         }
-        // Simple unread count: messages not from current user
-        if (msg.sender_id !== user.id) {
+        // Count unread messages: messages not from current user that haven't been read yet
+        if (msg.sender_id !== user.id && !msg.read_at) {
           unreadCountMap.set(msg.thread_id, (unreadCountMap.get(msg.thread_id) || 0) + 1);
         }
       });
