@@ -26,7 +26,7 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
       <CardHeader className="pb-3">
         <CardTitle className="text-lg">Location</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="p-4 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-foreground font-medium">{location}</p>
