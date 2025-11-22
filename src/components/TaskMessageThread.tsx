@@ -59,7 +59,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             avatar_url
           ),
           accepted_bid_id,
-          bids!inner (
+          bids (
             id,
             tasker_id,
             amount,
