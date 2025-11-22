@@ -3620,32 +3620,108 @@ export const TaskDetails = ({ task, onBack }: TaskDetailsProps) => {
                           </span>
                         </div>
 
-                        <div className="space-y-2">
-                          {completionEvidence.map((evidence: any, idx: number) => (
-                            <div key={idx} className="bg-muted rounded-lg p-3">
-                              {evidence.type === "notes" && evidence.content && (
-                                <div>
-                                  <p className="text-xs font-medium text-gray-700 mb-1">Completion Notes</p>
-                                  <p className="text-sm text-gray-900">{evidence.content}</p>
-                                </div>
-                              )}
-                              {evidence.type === "file" && evidence.url && (
-                                <div>
-                                  <p className="text-xs font-medium text-gray-700 mb-2">Attached Evidence</p>
-                                  <div
-                                    className="aspect-video rounded-lg overflow-hidden cursor-pointer"
-                                    onClick={() => setSelectedImageUrl(evidence.url)}
+                        <div className="space-y-3">
+                          {/* Completion Notes */}
+                          {completionEvidence.some((e: any) => e.type === "notes" && e.content) && (
+                            <div className="bg-muted rounded-lg p-3">
+                              <p className="text-xs font-medium text-gray-700 mb-1">Completion Notes</p>
+                              {completionEvidence
+                                .filter((e: any) => e.type === "notes" && e.content)
+                                .map((evidence: any, idx: number) => (
+                                  <p key={idx} className="text-sm text-gray-900">{evidence.content}</p>
+                                ))}
+                            </div>
+                          )}
+
+                          {/* Evidence Photos in Grid */}
+                          {(() => {
+                            const photos = completionEvidence
+                              .filter((e: any) => e.type === "file" && e.url)
+                              .map((e: any) => e.url);
+                            
+                            if (photos.length === 0) return null;
+
+                            return (
+                              <div>
+                                <p className="text-xs font-medium text-gray-700 mb-2">Attached Evidence</p>
+                                {photos.length === 1 && (
+                                  <div 
+                                    className="w-full aspect-video overflow-hidden rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                    onClick={() => setSelectedImageUrl(photos[0])}
                                   >
-                                    <img
-                                      src={evidence.url}
-                                      alt="Completion evidence"
-                                      className="w-full h-full object-cover"
+                                    <img 
+                                      className="w-full h-full object-cover" 
+                                      src={photos[0]} 
+                                      alt="Evidence photo"
                                     />
                                   </div>
-                                </div>
-                              )}
-                            </div>
-                          ))}
+                                )}
+                                {photos.length === 2 && (
+                                  <div className="grid grid-cols-2 gap-1">
+                                    {photos.map((photo, idx) => (
+                                      <div 
+                                        key={idx} 
+                                        className="aspect-square overflow-hidden rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                        onClick={() => setSelectedImageUrl(photo)}
+                                      >
+                                        <img 
+                                          className="w-full h-full object-cover" 
+                                          src={photo} 
+                                          alt={`Evidence photo ${idx + 1}`}
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                                {photos.length === 3 && (
+                                  <div className="space-y-1">
+                                    <div className="grid grid-cols-2 gap-1">
+                                      {photos.slice(0, 2).map((photo, idx) => (
+                                        <div 
+                                          key={idx} 
+                                          className="aspect-square overflow-hidden rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                          onClick={() => setSelectedImageUrl(photo)}
+                                        >
+                                          <img 
+                                            className="w-full h-full object-cover" 
+                                            src={photo} 
+                                            alt={`Evidence photo ${idx + 1}`}
+                                          />
+                                        </div>
+                                      ))}
+                                    </div>
+                                    <div 
+                                      className="w-full aspect-[2/1] overflow-hidden rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                      onClick={() => setSelectedImageUrl(photos[2])}
+                                    >
+                                      <img 
+                                        className="w-full h-full object-cover" 
+                                        src={photos[2]} 
+                                        alt="Evidence photo 3"
+                                      />
+                                    </div>
+                                  </div>
+                                )}
+                                {photos.length >= 4 && (
+                                  <div className="grid grid-cols-2 gap-1">
+                                    {photos.slice(0, 4).map((photo, idx) => (
+                                      <div 
+                                        key={idx} 
+                                        className="aspect-square overflow-hidden rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                        onClick={() => setSelectedImageUrl(photo)}
+                                      >
+                                        <img 
+                                          className="w-full h-full object-cover" 
+                                          src={photo} 
+                                          alt={`Evidence photo ${idx + 1}`}
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </div>
                     </section>
