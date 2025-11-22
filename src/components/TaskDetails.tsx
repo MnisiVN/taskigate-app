@@ -623,10 +623,8 @@ export const TaskDetails = ({
                             <TaskTitleCard title={task.title} budget={task.budget} location={task.location} isRemote={task.isRemote} category={task.category} timeAgo={task.timeAgo} totalBidCount={totalBidCount} isAssigned={isTaskAssigned} />
                           </div>
                           
-                          <Separator />
-                          
                           {/* Task Description Section */}
-                          <div className="p-4">
+                          <div className="p-4 border-t border-border">
                             <TaskDescriptionCard 
                               description={task.description}
                               postedBy={task.postedBy}
@@ -636,12 +634,9 @@ export const TaskDetails = ({
                           
                           {/* Task Photos Section */}
                           {task.photos && task.photos.length > 0 && (
-                            <>
-                              <Separator />
-                              <div className="p-4">
-                                <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                              </div>
-                            </>
+                            <div className="p-4 border-t border-border">
+                              <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
+                            </div>
                           )}
                         </div>
                       </section>
