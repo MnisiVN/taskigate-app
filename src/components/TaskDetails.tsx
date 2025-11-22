@@ -1707,13 +1707,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -1736,6 +1729,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -1869,13 +1869,6 @@ export const TaskDetails = ({
                           </div>
                         )}
                         
-                        {/* Task Location Section */}
-                        {!task.isRemote && (
-                          <div className="pt-3 border-t border-border mb-3">
-                            <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                          </div>
-                        )}
-                        
                         {/* Posted By Section */}
                         {task.postedBy && (
                           <div className="pt-3 border-t border-border">
@@ -1898,6 +1891,13 @@ export const TaskDetails = ({
                         )}
                       </div>
                     </section>
+
+                    {/* Task Location Card */}
+                    {!task.isRemote && (
+                      <section className="px-[5px] md:px-0">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </section>
+                    )}
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
@@ -2334,13 +2334,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -2363,6 +2356,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Your Bid Reminder */}
                   {acceptedBid && <section className="px-[5px]">
@@ -2872,17 +2872,10 @@ export const TaskDetails = ({
                           <TaskDescriptionCard description={task.description} />
                         </div>
                         
-                      {/* Task Photos Section */}
+                        {/* Task Photos Section */}
                       {task.photos && task.photos.length > 0 && (
                         <div className="pt-3 border-t border-border mb-3">
                           <TaskPhotosCard photos={task.photos} onPhotoClick={url => setSelectedImageUrl(url)} onShowAll={() => setIsPhotoGalleryOpen(true)} />
-                        </div>
-                      )}
-                      
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
                         </div>
                       )}
                       
@@ -2908,6 +2901,13 @@ export const TaskDetails = ({
                         )}
                       </div>
                     </section>
+
+                    {/* Task Location Card */}
+                    {!task.isRemote && (
+                      <section className="px-[5px] md:px-0">
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                      </section>
+                    )}
 
                     {/* Assigned Tasker Card */}
                     {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
@@ -3569,13 +3569,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -3598,6 +3591,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   <div className="space-y-2">
                     {/* Earnings Summary */}
@@ -3767,13 +3767,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -3796,6 +3789,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Refund Status */}
                   <section className="px-[5px]">
@@ -3897,13 +3897,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -3926,6 +3919,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Cancellation Info */}
                   <section className="px-[5px]">
@@ -4019,13 +4019,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -4048,6 +4041,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Cancellation Details */}
                   <section className="px-[5px]">
@@ -4151,13 +4151,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -4180,6 +4173,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Cancellation Info */}
                   <section className="px-[5px]">
@@ -4278,13 +4278,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -4307,6 +4300,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Dispute Details */}
                   {taskDispute && (
@@ -4500,13 +4500,6 @@ export const TaskDetails = ({
                         </div>
                       )}
                       
-                      {/* Task Location Section */}
-                      {!task.isRemote && (
-                        <div className="pt-3 border-t border-border mb-3">
-                          <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-                        </div>
-                      )}
-                      
                       {/* Posted By Section */}
                       {task.postedBy && (
                         <div className="pt-3 border-t border-border">
@@ -4529,6 +4522,13 @@ export const TaskDetails = ({
                       )}
                     </div>
                   </section>
+
+                  {/* Task Location Card */}
+                  {!task.isRemote && (
+                    <section className="px-[5px] md:px-0">
+                      <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                    </section>
+                  )}
 
                   {/* Dispute Details */}
                   {taskDispute && (
