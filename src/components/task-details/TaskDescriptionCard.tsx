@@ -15,8 +15,12 @@ export const TaskDescriptionCard = ({ description, postedBy, isTaskOwner = false
     <div className="bg-card rounded-lg p-4 shadow-card border border-border">
       <h2 className="text-sm md:text-base font-semibold text-foreground mb-3">Task Description</h2>
       
+      <p className="text-muted-foreground text-xs md:text-sm leading-relaxed whitespace-pre-wrap mb-3">
+        {description}
+      </p>
+      
       {postedBy && (
-        <div className="flex items-center space-x-2 mb-3 pb-3 border-b border-border">
+        <div className="flex items-center space-x-2 pt-3 border-t border-border">
           {isTaskOwner ? (
             <>
               <Avatar className="w-8 h-8 flex-shrink-0">
@@ -52,10 +56,6 @@ export const TaskDescriptionCard = ({ description, postedBy, isTaskOwner = false
           )}
         </div>
       )}
-      
-      <p className="text-muted-foreground text-xs md:text-sm leading-relaxed whitespace-pre-wrap">
-        {description}
-      </p>
     </div>
   );
 };
