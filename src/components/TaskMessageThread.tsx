@@ -295,7 +295,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         {/* Protection Notice */}
         <div className="mb-3 md:mb-4 bg-muted/50 rounded-lg border border-border/50">
           <div className="flex items-start gap-2 p-3">
-            <Shield className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />
+            <Shield className="h-3 w-3 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground leading-relaxed">
               For your protection, keep communication and payments within the platform. Content may be moderated if it violates our{" "}
               <button className="text-primary hover:underline">Community Guidelines</button>.
