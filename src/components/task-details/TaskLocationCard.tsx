@@ -22,11 +22,23 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
         <CardTitle className="text-lg">Location</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div>
-          <p className="text-foreground font-medium">{location}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Exact address shared after booking
-          </p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-foreground font-medium">{location}</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Exact address shared after booking
+            </p>
+          </div>
+          
+          <Button
+            variant="secondary"
+            size="sm"
+            className="gap-2 shadow-sm shrink-0"
+            onClick={handleOpenInMaps}
+          >
+            <Navigation className="w-4 h-4" />
+            Open in Maps
+          </Button>
         </div>
 
         {/* Map Preview */}
@@ -45,17 +57,6 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
               </div>
             </div>
           )}
-          
-          {/* Open in Maps Button Overlay */}
-          <Button
-            variant="secondary"
-            size="sm"
-            className="absolute top-2 right-2 gap-2 shadow-md"
-            onClick={handleOpenInMaps}
-          >
-            <Navigation className="w-4 h-4" />
-            Open in Maps
-          </Button>
         </div>
       </CardContent>
     </Card>
