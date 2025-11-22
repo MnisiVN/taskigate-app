@@ -80,18 +80,20 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
 
   return (
     <div className="flex flex-col h-screen bg-muted/30">
-      {/* Clean Header */}
-      <div className="gradient-primary px-4 py-3.5 flex items-center gap-3 shrink-0 shadow-sm">
+      {/* Header - Exact match to reference */}
+      <div className="gradient-primary px-4 py-3 flex items-center gap-3 shrink-0">
         <button
           onClick={onBack}
-          className="p-1 rounded-full hover:bg-background/10 active:bg-background/20 transition-colors"
+          className="p-2 -ml-2 rounded-full hover:bg-background/10 active:bg-background/20 transition-colors"
         >
           <ArrowLeft className="w-6 h-6 text-primary-foreground" />
         </button>
         <div className="flex-1 min-w-0">
-          <h2 className="font-medium text-[16px] text-primary-foreground truncate leading-tight">{taskTitle}</h2>
-          <p className="text-[13px] text-primary-foreground/90 truncate mt-0.5">
-            {otherTypingUsers.length > 0 ? "typing..." : "Task Conversation"}
+          <h2 className="text-[17px] font-medium text-primary-foreground truncate leading-tight">
+            {taskTitle}
+          </h2>
+          <p className="text-[14px] text-primary-foreground/85 truncate leading-tight mt-0.5">
+            Task Conversation
           </p>
         </div>
       </div>
