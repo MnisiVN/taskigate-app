@@ -31,11 +31,13 @@ export default function Messages() {
   // Show message thread if task selected
   if (selectedTask) {
     return (
-      <TaskMessageThread
-        taskId={selectedTask.id}
-        taskTitle={selectedTask.title}
-        onBack={() => setSelectedTask(null)}
-      />
+      <div className="fixed inset-0 z-50 bg-background">
+        <TaskMessageThread
+          taskId={selectedTask.id}
+          taskTitle={selectedTask.title}
+          onBack={() => setSelectedTask(null)}
+        />
+      </div>
     );
   }
 
