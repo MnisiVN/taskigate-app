@@ -189,17 +189,19 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                           : "bg-card text-card-foreground rounded-tl-sm border border-border"
                       }`}
                     >
-                      <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
-                    </div>
-                    {isOwn && (
-                      <div className="flex items-center gap-1 mt-0.5">
-                        {message.read_at ? (
-                          <CheckCheck className="h-3 w-3 text-primary" />
-                        ) : (
-                          <Check className="h-3 w-3 text-muted-foreground" />
+                      <div className="flex items-end justify-between gap-2">
+                        <p className="text-sm whitespace-pre-wrap break-words flex-1">{message.body}</p>
+                        {isOwn && (
+                          <div className="flex items-center shrink-0 self-end">
+                            {message.read_at ? (
+                              <CheckCheck className="h-3 w-3 opacity-70" />
+                            ) : (
+                              <Check className="h-3 w-3 opacity-50" />
+                            )}
+                          </div>
                         )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               );
