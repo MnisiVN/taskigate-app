@@ -50,6 +50,7 @@ export const useSendMessage = () => {
           thread_type: "task",
           attachments: variables.attachments || [],
           created_at: new Date().toISOString(),
+          read_at: null,
           sender: null,
         };
         

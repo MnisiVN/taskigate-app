@@ -2,16 +2,20 @@ import { useState, useEffect, useRef } from "react";
 import { useTaskMessages } from "@/hooks/useTaskMessages";
 import { useSendMessage } from "@/hooks/useSendMessage";
 import { useMarkMessagesRead } from "@/hooks/useMarkMessagesRead";
+import { useFileUpload } from "@/hooks/useFileUpload";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, ArrowLeft, MessageSquare, Check, CheckCheck } from "lucide-react";
+import { Send, ArrowLeft, MessageSquare, Check, CheckCheck, Paperclip, Loader2, MapPin, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
+import { MessageAttachments } from "@/components/messages/MessageAttachments";
+import { AttachmentPicker } from "@/components/messages/AttachmentPicker";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { useTypingIndicator } from "@/hooks/usePresence";
+import { toast } from "sonner";
 
 interface TaskMessageThreadProps {
   taskId: string;
@@ -22,12 +26,15 @@ interface TaskMessageThreadProps {
 export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThreadProps) => {
   const [messageText, setMessageText] = useState("");
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
+  const [pendingAttachments, setPendingAttachments] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   
   const { data: messages, isLoading } = useTaskMessages(taskId);
   const sendMessage = useSendMessage();
   const markMessagesRead = useMarkMessagesRead();
+  const { uploadMultipleFiles, uploading } = useFileUpload();
   const { typingUsers, setTyping } = useTypingIndicator(taskId);
 
   // Real-time subscription for messages
@@ -73,12 +80,40 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
     };
   }, [setTyping]);
 
+  const handleAttachmentsSelected = async (
+    files: File[],
+    type: 'file' | 'location',
+    locationData?: { lat: number; lng: number; address?: string }
+  ) => {
+    if (type === 'location' && locationData) {
+      // Add location as a JSON string
+      const locationAttachment = JSON.stringify({
+        type: 'location',
+        lat: locationData.lat,
+        lng: locationData.lng,
+        address: locationData.address
+      });
+      setPendingAttachments(prev => [...prev, locationAttachment]);
+      toast.success("Location added");
+    } else if (files.length > 0) {
+      // Upload files
+      const urls = await uploadMultipleFiles(files, taskId);
+      if (urls.length > 0) {
+        setPendingAttachments(prev => [...prev, ...urls]);
+        toast.success(`${urls.length} file(s) attached`);
+      }
+    }
+  };
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!messageText.trim()) return;
+    if (!messageText.trim() && pendingAttachments.length === 0) return;
 
-    const messageToSend = messageText.trim();
+    const messageToSend = messageText.trim() || "Shared attachments";
+    const attachments = [...pendingAttachments];
+    
     setMessageText("");
+    setPendingAttachments([]);
     
     try {
       if (typingTimeoutRef.current) {
@@ -92,6 +127,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
     await sendMessage.mutateAsync({
       taskId,
       body: messageToSend,
+      attachments: attachments.length > 0 ? attachments : undefined,
     });
   };
 
@@ -190,7 +226,12 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
                       }`}
                     >
                       <div className="flex items-end justify-between gap-2">
-                        <p className="text-sm whitespace-pre-wrap break-words flex-1">{message.body}</p>
+                        <div className="flex-1">
+                          <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
+                          {message.attachments && message.attachments.length > 0 && (
+                            <MessageAttachments attachments={message.attachments} />
+                          )}
+                        </div>
                         {isOwn && (
                           <div className="flex items-center shrink-0 self-end">
                             {message.read_at ? (
@@ -223,17 +264,56 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
             </span>
           </div>
         )}
+        
+        {/* Pending attachments preview */}
+        {pendingAttachments.length > 0 && (
+          <div className="mb-2 flex gap-2 flex-wrap">
+            {pendingAttachments.map((att, idx) => (
+              <div key={idx} className="relative w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
+                {att.startsWith('{') ? (
+                  <MapPin className="h-6 w-6 text-primary" />
+                ) : att.match(/\.(jpg|jpeg|png|webp|gif)(\?|$)/i) ? (
+                  <img src={att} alt="" className="w-full h-full object-cover rounded-lg" />
+                ) : (
+                  <FileText className="h-6 w-6 text-muted-foreground" />
+                )}
+                <button
+                  onClick={() => setPendingAttachments(prev => prev.filter((_, i) => i !== idx))}
+                  className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <form onSubmit={handleSendMessage} className="flex gap-2 w-full max-w-2xl mx-auto">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 md:h-10 md:w-10 shrink-0"
+            onClick={() => setAttachmentPickerOpen(true)}
+            disabled={uploading}
+          >
+            {uploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Paperclip className="h-4 w-4" />
+            )}
+          </Button>
           <Input
             value={messageText}
             onChange={handleInputChange}
             placeholder="Type your message..."
             className="flex-1 h-9 md:h-10"
             autoComplete="off"
+            disabled={uploading}
           />
           <Button
             type="submit"
-            disabled={!messageText.trim() || sendMessage.isPending}
+            disabled={(!messageText.trim() && pendingAttachments.length === 0) || sendMessage.isPending || uploading}
             size="icon"
             className="h-9 w-9 md:h-10 md:w-10 shrink-0"
           >
@@ -241,6 +321,12 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
           </Button>
         </form>
       </div>
+
+      <AttachmentPicker
+        open={attachmentPickerOpen}
+        onClose={() => setAttachmentPickerOpen(false)}
+        onAttachmentsSelected={handleAttachmentsSelected}
+      />
     </div>
   );
 };
