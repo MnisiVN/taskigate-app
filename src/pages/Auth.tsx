@@ -3,80 +3,63 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  User,
-  MapPin,
-  Phone,
-  CreditCard,
-  CheckCircle,
-  DollarSign,
-  Building2,
-} from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, MapPin, Phone, CreditCard, CheckCircle, DollarSign, Building2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import logo from "@/assets/logo-taskigate.png";
-
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  rememberMe: z.boolean().optional(),
+  rememberMe: z.boolean().optional()
 });
-
 const signupStep1Schema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   location: z.string().min(1, "Location is required"),
   phone: z.string().min(10, "Valid phone number is required"),
-  idNumber: z.string().min(1, "RSA ID / Passport Number is required"),
+  idNumber: z.string().min(1, "RSA ID / Passport Number is required")
 });
-
 const signupStep2Schema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   goal: z.enum(["client", "tasker"]),
   userType: z.enum(["individual", "business"]),
-  agreeToTerms: z.boolean().refine((val) => val === true, "You must agree to terms"),
+  agreeToTerms: z.boolean().refine(val => val === true, "You must agree to terms")
 });
-
 type LoginFormData = z.infer<typeof loginSchema>;
 type SignupStep1Data = z.infer<typeof signupStep1Schema>;
 type SignupStep2Data = z.infer<typeof signupStep2Schema>;
-
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [signupStep, setSignupStep] = useState(1);
   const [step1Data, setStep1Data] = useState<SignupStep1Data | null>(null);
-
   const navigate = useNavigate();
-  const { signIn, signUp } = useAuth();
-
+  const {
+    signIn,
+    signUp
+  } = useAuth();
   const loginForm = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginSchema)
   });
-
   const step1Form = useForm<SignupStep1Data>({
-    resolver: zodResolver(signupStep1Schema),
+    resolver: zodResolver(signupStep1Schema)
   });
-
   const step2Form = useForm<SignupStep2Data>({
     resolver: zodResolver(signupStep2Schema),
     defaultValues: {
       goal: "client",
       userType: "individual",
-      agreeToTerms: false,
-    },
+      agreeToTerms: false
+    }
   });
-
   const onLoginSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      const { error } = await signIn(data.email, data.password);
+      const {
+        error
+      } = await signIn(data.email, data.password);
       if (error) throw new Error(error);
       navigate("/");
     } catch (error: any) {
@@ -85,18 +68,17 @@ const Auth = () => {
       setIsLoading(false);
     }
   };
-
   const onStep1Submit = (data: SignupStep1Data) => {
     setStep1Data(data);
     setSignupStep(2);
   };
-
   const onStep2Submit = async (data: SignupStep2Data) => {
     if (!step1Data) return;
-
     setIsLoading(true);
     try {
-      const { error } = await signUp({
+      const {
+        error
+      } = await signUp({
         email: data.email,
         password: data.password,
         firstName: step1Data.firstName,
@@ -104,7 +86,7 @@ const Auth = () => {
         phone: step1Data.phone,
         location: step1Data.location,
         userType: data.userType,
-        role: data.goal,
+        role: data.goal
       });
       if (error) throw new Error(error);
       toast.success("Account created successfully!");
@@ -116,15 +98,10 @@ const Auth = () => {
     }
   };
   if (!isLogin && signupStep === 1) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(160deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--input)) 100%)",
-          }}
-        />
+    return <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
+        <div className="absolute inset-0" style={{
+        background: "linear-gradient(160deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--input)) 100%)"
+      }} />
 
         <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
           <div className="text-center mb-6">
@@ -147,10 +124,7 @@ const Auth = () => {
             </div>
           </div>
 
-          <form
-            onSubmit={step1Form.handleSubmit(onStep1Submit)}
-            className="bg-card/90 backdrop-blur-sm border border-border rounded-3xl p-6 flex flex-col gap-4 shadow-card"
-          >
+          <form onSubmit={step1Form.handleSubmit(onStep1Submit)} className="bg-card/90 backdrop-blur-sm border border-border rounded-3xl p-6 flex flex-col gap-4 shadow-card">
             <div>
               <h2 className="text-xl font-bold mb-1">Personal Information</h2>
               <p className="text-sm text-muted-foreground">Tell us about yourself to get started</p>
@@ -160,60 +134,36 @@ const Auth = () => {
               <label className="text-sm font-medium">First name *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <User className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step1Form.register("firstName")}
-                  placeholder="Johanna"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step1Form.register("firstName")} placeholder="Johanna" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
-              {step1Form.formState.errors.firstName && (
-                <p className="text-xs text-destructive">{step1Form.formState.errors.firstName.message}</p>
-              )}
+              {step1Form.formState.errors.firstName && <p className="text-xs text-destructive">{step1Form.formState.errors.firstName.message}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Last name *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <User className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step1Form.register("lastName")}
-                  placeholder="Terry"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step1Form.register("lastName")} placeholder="Terry" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
-              {step1Form.formState.errors.lastName && (
-                <p className="text-xs text-destructive">{step1Form.formState.errors.lastName.message}</p>
-              )}
+              {step1Form.formState.errors.lastName && <p className="text-xs text-destructive">{step1Form.formState.errors.lastName.message}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Enter your home suburb *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <MapPin className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step1Form.register("location")}
-                  placeholder="Cape Town, South Africa"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step1Form.register("location")} placeholder="Cape Town, South Africa" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
-              {step1Form.formState.errors.location && (
-                <p className="text-xs text-destructive">{step1Form.formState.errors.location.message}</p>
-              )}
+              {step1Form.formState.errors.location && <p className="text-xs text-destructive">{step1Form.formState.errors.location.message}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Phone Number *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <Phone className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step1Form.register("phone")}
-                  placeholder="+27 12 345 6789 or 012 345 6789"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step1Form.register("phone")} placeholder="+27 12 345 6789 or 012 345 6789" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
-              {step1Form.formState.errors.phone && (
-                <p className="text-xs text-destructive">{step1Form.formState.errors.phone.message}</p>
-              )}
+              {step1Form.formState.errors.phone && <p className="text-xs text-destructive">{step1Form.formState.errors.phone.message}</p>}
               <p className="text-xs text-muted-foreground">Required for secure payments via TradeSafe</p>
             </div>
 
@@ -221,56 +171,34 @@ const Auth = () => {
               <label className="text-sm font-medium">RSA ID / Passport Number *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <CreditCard className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step1Form.register("idNumber")}
-                  placeholder="ID or Passport Number"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step1Form.register("idNumber")} placeholder="ID or Passport Number" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
-              {step1Form.formState.errors.idNumber && (
-                <p className="text-xs text-destructive">{step1Form.formState.errors.idNumber.message}</p>
-              )}
+              {step1Form.formState.errors.idNumber && <p className="text-xs text-destructive">{step1Form.formState.errors.idNumber.message}</p>}
             </div>
 
-            <button
-              type="submit"
-              className="w-full py-3 rounded-full text-primary-foreground text-sm font-medium transition-all mt-2"
-              style={{
-                background: "var(--gradient-button)",
-              }}
-            >
+            <button type="submit" className="w-full py-3 rounded-full text-primary-foreground text-sm font-medium transition-all mt-2" style={{
+            background: "var(--gradient-button)"
+          }}>
               Continue to Account Setup
             </button>
 
             <div className="text-center mt-2">
               <span className="text-xs text-muted-foreground">Already have an account? </span>
-              <button
-                type="button"
-                onClick={() => setIsLogin(true)}
-                className="text-xs text-primary font-medium hover:underline"
-              >
+              <button type="button" onClick={() => setIsLogin(true)} className="text-xs text-primary font-medium hover:underline">
                 Log in
               </button>
             </div>
           </form>
         </div>
-      </div>
-    );
+      </div>;
   }
-
   if (!isLogin && signupStep === 2) {
     const goal = step2Form.watch("goal");
     const userType = step2Form.watch("userType");
-
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(160deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--input)) 100%)",
-          }}
-        />
+    return <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
+        <div className="absolute inset-0" style={{
+        background: "linear-gradient(160deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--input)) 100%)"
+      }} />
 
         <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
           <div className="text-center mb-6">
@@ -293,10 +221,7 @@ const Auth = () => {
             </div>
           </div>
 
-          <form
-            onSubmit={step2Form.handleSubmit(onStep2Submit)}
-            className="bg-card/90 backdrop-blur-sm border border-border rounded-3xl p-6 flex flex-col gap-4 shadow-card"
-          >
+          <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="bg-card/90 backdrop-blur-sm border border-border rounded-3xl p-6 flex flex-col gap-4 shadow-card">
             <div>
               <h2 className="text-xl font-bold mb-1">Account Info</h2>
               <p className="text-sm text-muted-foreground">Set up your account details</p>
@@ -306,57 +231,31 @@ const Auth = () => {
               <label className="text-sm font-medium">Email *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <Mail className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step2Form.register("email")}
-                  type="email"
-                  placeholder="your@email.com"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step2Form.register("email")} type="email" placeholder="your@email.com" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
-              {step2Form.formState.errors.email && (
-                <p className="text-xs text-destructive">{step2Form.formState.errors.email.message}</p>
-              )}
+              {step2Form.formState.errors.email && <p className="text-xs text-destructive">{step2Form.formState.errors.email.message}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Password *</label>
               <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
                 <Lock className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-                <input
-                  {...step2Form.register("password")}
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
+                <input {...step2Form.register("password")} type={showPassword ? "text" : "password"} placeholder="••••••••" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="ml-auto flex-shrink-0">
-                  {showPassword ? (
-                    <EyeOff className="w-[18px] h-[18px] text-muted-foreground" />
-                  ) : (
-                    <Eye className="w-[18px] h-[18px] text-muted-foreground" />
-                  )}
+                  {showPassword ? <EyeOff className="w-[18px] h-[18px] text-muted-foreground" /> : <Eye className="w-[18px] h-[18px] text-muted-foreground" />}
                 </button>
               </div>
-              {step2Form.formState.errors.password && (
-                <p className="text-xs text-destructive">{step2Form.formState.errors.password.message}</p>
-              )}
+              {step2Form.formState.errors.password && <p className="text-xs text-destructive">{step2Form.formState.errors.password.message}</p>}
             </div>
 
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">What is your main goal on Taskigate? *</label>
               <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => step2Form.setValue("goal", "client")}
-                  className={`p-4 rounded-2xl border-2 transition-all ${goal === "client" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("goal", "client")} className={`p-4 rounded-2xl border-2 transition-all ${goal === "client" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
                   <CheckCircle className="w-6 h-6 mx-auto mb-2" />
                   <p className="text-sm font-medium">Get things done</p>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => step2Form.setValue("goal", "tasker")}
-                  className={`p-4 rounded-2xl border-2 transition-all ${goal === "tasker" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("goal", "tasker")} className={`p-4 rounded-2xl border-2 transition-all ${goal === "tasker" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
                   <DollarSign className="w-6 h-6 mx-auto mb-2" />
                   <p className="text-sm font-medium">Earn money</p>
                 </button>
@@ -366,19 +265,11 @@ const Auth = () => {
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">Tell us about yourself *</label>
               <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => step2Form.setValue("userType", "individual")}
-                  className={`p-4 rounded-2xl border-2 transition-all ${userType === "individual" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("userType", "individual")} className={`p-4 rounded-2xl border-2 transition-all ${userType === "individual" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
                   <User className="w-6 h-6 mx-auto mb-2" />
                   <p className="text-sm font-medium">Individual</p>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => step2Form.setValue("userType", "business")}
-                  className={`p-4 rounded-2xl border-2 transition-all ${userType === "business" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("userType", "business")} className={`p-4 rounded-2xl border-2 transition-all ${userType === "business" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
                   <Building2 className="w-6 h-6 mx-auto mb-2" />
                   <p className="text-sm font-medium">Business user</p>
                 </button>
@@ -394,101 +285,67 @@ const Auth = () => {
               </label>
 
               <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  {...step2Form.register("agreeToTerms")}
-                  type="checkbox"
-                  className="w-5 h-5 mt-0.5 rounded border border-border accent-primary"
-                />
+                <input {...step2Form.register("agreeToTerms")} type="checkbox" className="w-5 h-5 mt-0.5 rounded border border-border accent-primary" />
                 <span className="text-xs">
                   I agree to the <span className="text-primary">Terms & Conditions</span>,{" "}
                   <span className="text-primary">Community Guidelines</span>, and{" "}
                   <span className="text-primary">Privacy Policy</span> *
                 </span>
               </label>
-              {step2Form.formState.errors.agreeToTerms && (
-                <p className="text-xs text-destructive">{step2Form.formState.errors.agreeToTerms.message}</p>
-              )}
+              {step2Form.formState.errors.agreeToTerms && <p className="text-xs text-destructive">{step2Form.formState.errors.agreeToTerms.message}</p>}
             </div>
 
             <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => setSignupStep(1)}
-                className="flex-1 py-3 rounded-full border border-border text-sm font-medium transition-all hover:bg-secondary/50"
-              >
+              <button type="button" onClick={() => setSignupStep(1)} className="flex-1 py-3 rounded-full border border-border text-sm font-medium transition-all hover:bg-secondary/50">
                 Back
               </button>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all"
-                style={{
-                  background: "var(--gradient-button)",
-                }}
-              >
+              <button type="submit" disabled={isLoading} className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all" style={{
+              background: "var(--gradient-button)"
+            }}>
                 {isLoading ? "Creating..." : "Create account"}
               </button>
             </div>
 
             <div className="text-center mt-2">
               <span className="text-xs text-muted-foreground">Already have an account? </span>
-              <button
-                type="button"
-                onClick={() => setIsLogin(true)}
-                className="text-xs text-primary font-medium hover:underline"
-              >
+              <button type="button" onClick={() => setIsLogin(true)} className="text-xs text-primary font-medium hover:underline">
                 Log in
               </button>
             </div>
           </form>
         </div>
-      </div>
-    );
+      </div>;
   }
+  return <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
+      <div className="absolute inset-0" style={{
+      background: "linear-gradient(160deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--input)) 100%)"
+    }} />
 
-  return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          background: "linear-gradient(160deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--input)) 100%)",
-        }}
-      />
-
-      <div
-        className="absolute rounded-full opacity-70"
-        style={{
-          width: "360px",
-          height: "360px",
-          top: "-120px",
-          left: "-80px",
-          background: "hsl(var(--secondary))",
-          filter: "blur(40px)",
-        }}
-      />
-      <div
-        className="absolute rounded-full opacity-70"
-        style={{
-          width: "300px",
-          height: "300px",
-          bottom: "120px",
-          right: "-60px",
-          background: "hsl(var(--card))",
-          filter: "blur(40px)",
-        }}
-      />
+      <div className="absolute rounded-full opacity-70" style={{
+      width: "360px",
+      height: "360px",
+      top: "-120px",
+      left: "-80px",
+      background: "hsl(var(--secondary))",
+      filter: "blur(40px)"
+    }} />
+      <div className="absolute rounded-full opacity-70" style={{
+      width: "300px",
+      height: "300px",
+      bottom: "120px",
+      right: "-60px",
+      background: "hsl(var(--card))",
+      filter: "blur(40px)"
+    }} />
 
       <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-20">
         <div className="text-center mb-4">
           <img src={logo} alt="Taskigate" className="w-48 h-auto mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-primary mb-2">Login</h1>
+          
           <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
         </div>
 
-        <form
-          onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-          className="relative bg-card/90 backdrop-blur-sm border border-border rounded-[40px] p-4 flex flex-col gap-3 shadow-card"
-        >
+        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/90 backdrop-blur-sm border border-border rounded-[40px] p-4 flex flex-col gap-3 shadow-card">
           <h2 className="text-lg font-semibold">Welcome back 👋</h2>
           <p className="text-[13px] text-muted-foreground">Login to manage your tasks or find your next opportunity.</p>
 
@@ -496,48 +353,26 @@ const Auth = () => {
             <label className="text-[13px] font-medium">Email</label>
             <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
               <Mail className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-              <input
-                {...loginForm.register("email")}
-                type="email"
-                placeholder="you@example.com"
-                className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
-              />
+              <input {...loginForm.register("email")} type="email" placeholder="you@example.com" className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground" />
             </div>
-            {loginForm.formState.errors.email && (
-              <p className="text-[11px] text-destructive">{loginForm.formState.errors.email.message}</p>
-            )}
+            {loginForm.formState.errors.email && <p className="text-[11px] text-destructive">{loginForm.formState.errors.email.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label className="text-[13px] font-medium">Password</label>
             <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5">
               <Lock className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-              <input
-                {...loginForm.register("password")}
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
-              />
+              <input {...loginForm.register("password")} type={showPassword ? "text" : "password"} placeholder="••••••••" className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground" />
               <button type="button" onClick={() => setShowPassword(!showPassword)} className="ml-auto flex-shrink-0">
-                {showPassword ? (
-                  <EyeOff className="w-[18px] h-[18px] text-muted-foreground" />
-                ) : (
-                  <Eye className="w-[18px] h-[18px] text-muted-foreground" />
-                )}
+                {showPassword ? <EyeOff className="w-[18px] h-[18px] text-muted-foreground" /> : <Eye className="w-[18px] h-[18px] text-muted-foreground" />}
               </button>
             </div>
-            {loginForm.formState.errors.password && (
-              <p className="text-[11px] text-destructive">{loginForm.formState.errors.password.message}</p>
-            )}
+            {loginForm.formState.errors.password && <p className="text-[11px] text-destructive">{loginForm.formState.errors.password.message}</p>}
           </div>
 
           <div className="flex items-center justify-between">
             <label className="flex items-center gap-1.5 cursor-pointer">
-              <input
-                {...loginForm.register("rememberMe")}
-                type="checkbox"
-                className="w-[18px] h-[18px] rounded border border-border accent-primary"
-              />
+              <input {...loginForm.register("rememberMe")} type="checkbox" className="w-[18px] h-[18px] rounded border border-border accent-primary" />
               <span className="text-[12px]">Remember me</span>
             </label>
             <button type="button" className="text-[12px] text-primary font-medium">
@@ -545,14 +380,9 @@ const Auth = () => {
             </button>
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3 rounded-[30px] border border-primary text-primary-foreground text-[14px] font-medium disabled:opacity-50 transition-all"
-            style={{
-              background: "var(--gradient-button)",
-            }}
-          >
+          <button type="submit" disabled={isLoading} className="w-full py-3 rounded-[30px] border border-primary text-primary-foreground text-[14px] font-medium disabled:opacity-50 transition-all" style={{
+          background: "var(--gradient-button)"
+        }}>
             {isLoading ? "Loading..." : "Login Securely →"}
           </button>
 
@@ -563,17 +393,11 @@ const Auth = () => {
           </div>
 
           <div className="flex gap-2">
-            <button
-              type="button"
-              className="flex-1 bg-card border border-border rounded-[30px] py-2.5 flex items-center justify-center gap-2 text-[13px] font-medium hover:bg-secondary/50 transition-colors"
-            >
+            <button type="button" className="flex-1 bg-card border border-border rounded-[30px] py-2.5 flex items-center justify-center gap-2 text-[13px] font-medium hover:bg-secondary/50 transition-colors">
               <Mail className="w-[18px] h-[18px]" />
               Google
             </button>
-            <button
-              type="button"
-              className="flex-1 bg-card border border-border rounded-[30px] py-2.5 flex items-center justify-center gap-2 text-[13px] font-medium hover:bg-secondary/50 transition-colors"
-            >
+            <button type="button" className="flex-1 bg-card border border-border rounded-[30px] py-2.5 flex items-center justify-center gap-2 text-[13px] font-medium hover:bg-secondary/50 transition-colors">
               <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
               </svg>
@@ -587,20 +411,15 @@ const Auth = () => {
 
           <div className="flex items-center justify-center gap-2 mt-2">
             <span className="text-[13px] text-muted-foreground">New to Taskigate?</span>
-            <button
-              type="button"
-              onClick={() => {
-                setIsLogin(false);
-                setSignupStep(1);
-              }}
-              className="text-[13px] text-primary font-medium hover:underline"
-            >
+            <button type="button" onClick={() => {
+            setIsLogin(false);
+            setSignupStep(1);
+          }} className="text-[13px] text-primary font-medium hover:underline">
               Create an account →
             </button>
           </div>
         </form>
       </div>
-    </div>
-  );
+    </div>;
 };
 export default Auth;
