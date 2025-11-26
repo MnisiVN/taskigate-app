@@ -338,7 +338,7 @@ const Auth = () => {
       filter: "blur(40px)"
     }} />
 
-      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-12">
+      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
         <div className="text-center mb-4">
           <img src={logo} alt="Taskigate" className="w-48 h-auto mx-auto mb-4" />
           
