@@ -95,7 +95,7 @@ export const useTaskSearch = (tasks: Task[]) => {
       );
     }
 
-    // Sort
+    // Sort and filter based on sortBy
     switch (filters.sortBy) {
       case 'recommended':
         // Combination of recency and bid activity
@@ -106,6 +106,10 @@ export const useTaskSearch = (tasks: Task[]) => {
         });
         break;
       case 'newest':
+        // Filter to tasks created in last 48 hours
+        const twoDaysAgo = new Date();
+        twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+        result = result.filter(task => new Date(task.created_at) > twoDaysAgo);
         result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         break;
       case 'due_soon':
@@ -116,7 +120,8 @@ export const useTaskSearch = (tasks: Task[]) => {
         });
         break;
       case 'closest':
-        // Sort by location presence (can be enhanced with actual distance)
+        // Filter to only tasks with location
+        result = result.filter(task => task.location && task.location_type === 'in-person');
         result.sort((a, b) => {
           if (a.location && !b.location) return -1;
           if (!a.location && b.location) return 1;
@@ -130,6 +135,8 @@ export const useTaskSearch = (tasks: Task[]) => {
         result.sort((a, b) => a.budget - b.budget);
         break;
       case 'popular':
+        // Filter to tasks with at least 1 bid
+        result = result.filter(task => (task.bid_count || 0) > 0);
         result.sort((a, b) => (b.bid_count || 0) - (a.bid_count || 0));
         break;
     }
