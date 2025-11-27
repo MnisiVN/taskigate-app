@@ -1,4 +1,5 @@
 import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
@@ -10,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIcon } from "@/lib/iconMapping";
 
 const ClientHome = () => {
+  const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { categories: dbCategories, loading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useMyTasks();
@@ -83,6 +85,11 @@ const ClientHome = () => {
             {quickActions.map((action) => (
               <button
                 key={action.label}
+                onClick={() => {
+                  if (action.label === "Post a Task") {
+                    navigate("/post-task-options");
+                  }
+                }}
                 className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
