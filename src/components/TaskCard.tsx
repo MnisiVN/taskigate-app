@@ -62,12 +62,19 @@ export const TaskCard = ({
         className
       )}
     >
-      {/* Urgent badge - top right corner */}
+      {/* Status badge - top right corner */}
+      <div className="absolute top-2 right-2 z-10">
+        <Badge variant="outline" className={cn("rounded text-[8px] px-1.5 py-0 border font-medium", getStatusColor(status))}>
+          {status}
+        </Badge>
+      </div>
+
+      {/* Urgent badge - sits on top border */}
       {urgency === "urgent" && (
-        <div className="absolute top-2 right-2 z-10">
+        <div className="absolute -top-1 right-12 z-10">
           <Badge 
             variant="destructive" 
-            className="shrink-0 rounded text-[8px] px-1.5 py-0.5 shadow-lg border-2 border-destructive/20"
+            className="shrink-0 rounded text-[7px] px-1 py-0 shadow-md border border-destructive/30"
           >
             Urgent
           </Badge>
@@ -102,17 +109,13 @@ export const TaskCard = ({
             </p>
           </div>
 
-          {/* Middle section - Category & Status */}
+          {/* Middle section - Category & Posted time */}
           <div className="flex items-center gap-1.5 flex-wrap mb-1">
             {/* Category as text with icon */}
             <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
               {CategoryIcon && <CategoryIcon className="w-2.5 h-2.5" />}
               <span>{category}</span>
             </div>
-            
-            <Badge variant="outline" className={cn("rounded text-[8px] px-1.5 py-0 border font-medium", getStatusColor(status))}>
-              {status}
-            </Badge>
             
             {postedAt && (
               <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
