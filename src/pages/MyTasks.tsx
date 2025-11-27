@@ -319,6 +319,11 @@ export default function MyTasks() {
                           {task.title}
                         </h3>
                       </div>
+                      <div className="shrink-0">
+                        <span className="font-bold text-base md:text-xl text-primary">
+                          {acceptedBidAmount ? `R${acceptedBidAmount}` : `R${task.budget}`}
+                        </span>
+                      </div>
                     </div>
                     
                     <div className="flex items-center gap-1 text-muted-foreground text-xs">
@@ -331,11 +336,6 @@ export default function MyTasks() {
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm">
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <span className="font-semibold text-foreground">
-                          {acceptedBidAmount ? `R${acceptedBidAmount}` : `R${task.budget}`}
-                        </span>
-                      </div>
                       
                       <div className="flex items-center gap-1 text-muted-foreground">
                         <MapPin className="h-3 w-3 md:h-4 md:w-4" />
