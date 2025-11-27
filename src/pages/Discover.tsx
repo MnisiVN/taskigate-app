@@ -104,9 +104,11 @@ export default function Discover() {
         updateFilter('sortBy', 'newest');
         break;
       case 'urgent':
+        updateFilter('sortBy', 'recommended');
         updateFilter('isUrgent', true);
         break;
       case 'remote':
+        updateFilter('sortBy', 'recommended');
         updateFilter('locationType', 'remote');
         break;
     }
