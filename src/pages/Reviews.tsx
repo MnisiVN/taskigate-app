@@ -68,8 +68,8 @@ const Reviews = () => {
       return completedTasks
         .filter(task => !reviewedTaskIds.has(task.id))
         .map(task => {
-          const bid = task.bids[0];
-          const taskerProfile = Array.isArray(bid.profiles) ? bid.profiles[0] : bid.profiles;
+          const bid = task.bids as any; // bids is a single object, not an array
+          const taskerProfile = bid.profiles;
           return {
             id: task.id,
             title: task.title,
