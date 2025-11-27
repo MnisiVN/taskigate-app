@@ -14,10 +14,10 @@ export interface TaskTemplate {
   sort_order: number;
   created_at: string;
   updated_at: string;
-  subcategory?: {
+  service_subcategories?: {
     name: string;
     category_id: number;
-    category: {
+    service_categories?: {
       name: string;
     };
   };
@@ -42,19 +42,13 @@ export const useTaskTemplates = () => {
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching templates:', error);
+        throw error;
+      }
       
-      // Transform the data to match our interface
-      return (data || []).map(template => ({
-        ...template,
-        subcategory: {
-          name: template.service_subcategories?.name,
-          category_id: template.service_subcategories?.category_id,
-          category: {
-            name: template.service_subcategories?.service_categories?.name
-          }
-        }
-      })) as TaskTemplate[];
+      console.log('Fetched templates:', data);
+      return data as TaskTemplate[];
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
