@@ -15,6 +15,7 @@ interface TaskCardProps {
   image?: string;
   status?: string;
   postedAt?: Date;
+  isNew?: boolean;
 }
 const getStatusColor = (status: string): string => {
   const statusLower = status.toLowerCase().replace(/\s+/g, "_");
@@ -50,6 +51,7 @@ export const TaskCard = ({
   image,
   status = "Open",
   postedAt,
+  isNew = false,
 }: TaskCardProps) => {
   return (
     <div
@@ -77,6 +79,17 @@ export const TaskCard = ({
             className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md border border-destructive/30"
           >
             Urgent
+          </Badge>
+        </div>
+      )}
+
+      {/* New badge - top left corner */}
+      {isNew && (
+        <div className="absolute -top-3.5 -left-1 z-10">
+          <Badge
+            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md bg-green-500 hover:bg-green-500 text-white border border-green-600/30"
+          >
+            New
           </Badge>
         </div>
       )}
