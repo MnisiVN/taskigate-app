@@ -79,11 +79,11 @@ const AllTemplates = () => {
               return (
                 <div
                   key={template.id}
-                  className="border rounded-xl p-4 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer group"
+                  className="border p-4 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer group"
                   onClick={() => handleTemplateClick(template)}
                 >
                   <div className="flex items-start justify-between mb-3">
-                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <div className="w-12 h-12 bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                       <Icon className="text-primary h-5 w-5" />
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
