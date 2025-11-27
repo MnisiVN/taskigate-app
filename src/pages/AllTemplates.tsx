@@ -82,9 +82,6 @@ const AllTemplates = () => {
                   className="border p-4 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer group"
                   onClick={() => handleTemplateClick(template)}
                 >
-                  <div className="flex items-start justify-end mb-3">
-                    <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </div>
                   <h3 className="font-semibold mb-1">{template.title}</h3>
                   <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{template.description}</p>
                   <div className="flex items-center justify-between text-xs gap-2">
@@ -92,7 +89,10 @@ const AllTemplates = () => {
                       <Icon className="text-primary h-4 w-4" />
                       <span className="text-muted-foreground">{categoryName}</span>
                     </div>
-                    <span className="font-semibold text-primary">{estimatedBudget}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-primary">{estimatedBudget}</span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
                   </div>
                 </div>
               );
