@@ -88,6 +88,8 @@ const ClientHome = () => {
                 onClick={() => {
                   if (action.label === "Post a Task") {
                     navigate("/post-task-options");
+                  } else if (action.label === "My Tasks") {
+                    navigate("/my-tasks");
                   }
                 }}
                 className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
