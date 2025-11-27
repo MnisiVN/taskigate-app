@@ -277,7 +277,7 @@ export default function TaskerMyTasks() {
                 <div
                   key={task.id}
                   className={cn(
-                    "p-3 md:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
+                    "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
                     task.is_urgent && "border-warning/50"
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
@@ -301,15 +301,15 @@ export default function TaskerMyTasks() {
                     </div>
                   )}
                   
-                  <div className="space-y-2 md:space-y-3">
+                  <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-sm md:text-lg leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                        <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
                           {task.title}
                         </h3>
                       </div>
                       <div className="shrink-0">
-                        <span className="font-bold text-base md:text-xl text-primary">
+                        <span className="font-bold text-base text-primary">
                           {myBid ? `R${myBid.amount}` : `R${task.budget}`}
                         </span>
                       </div>
@@ -320,48 +320,47 @@ export default function TaskerMyTasks() {
                       <span>{categoryName}</span>
                     </div>
                     
-                    <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
+                    <p className="text-xs text-muted-foreground line-clamp-2">
                       {task.description}
                     </p>
                     
-                    <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm">
-                      
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <MapPin className="h-3 w-3 md:h-4 md:w-4" />
-                        <span className={cn(isRemote && "text-primary font-medium")}>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                      <div className="flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
                           {isRemote ? "Remote" : location}
                         </span>
                       </div>
                       
-                      <div className="flex items-center gap-1 text-muted-foreground ml-auto">
-                        <Clock className="h-3 w-3 md:h-4 md:w-4" />
-                        <span>{timeAgo}</span>
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        <span className="whitespace-nowrap">{timeAgo}</span>
                       </div>
                     </div>
                     
                     {/* Progress bar for active tasks */}
                     {showProgress && (
-                      <div className="space-y-1">
+                      <div className="space-y-0.5 pt-1">
                         <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                           <span>Progress</span>
                           <span>{progressValue}%</span>
                         </div>
-                        <Progress value={progressValue} className="h-1.5" />
+                        <Progress value={progressValue} className="h-1" />
                       </div>
                     )}
                     
-                    <div className="flex items-center justify-between pt-0.5 md:pt-1">
-                      <div className="flex items-center gap-1.5 md:gap-2">
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
                         {!isRecommended && bidCount > 0 && (
-                          <span className="text-xs md:text-sm font-medium text-primary">
+                          <span className="text-xs font-medium text-primary whitespace-nowrap">
                             {bidCount} {bidCount === 1 ? "bid" : "bids"}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2">
                         {task.profiles && (
-                          <Avatar className="h-7 w-7 md:h-8 md:w-8">
+                          <Avatar className="h-7 w-7">
                             <AvatarImage src={task.profiles.avatar_url || ''} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
                             <AvatarFallback className="text-xs">
                               {task.profiles.first_name?.[0]}{task.profiles.last_name?.[0]}
