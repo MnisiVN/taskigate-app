@@ -476,8 +476,8 @@ export default function Discover() {
               <>
                 {/* All Tasks - No sections */}
                 <div className="space-y-2">
-                  <div className="px-[9px] flex items-center justify-end">
-                    <h2 className="text-[10px] font-normal text-muted-foreground/70 pr-1">
+                  <div className="px-[9px] flex items-center justify-end -mt-1">
+                    <h2 className="text-[8px] font-normal text-muted-foreground/60 pr-1">
                       {activeQuickFilter 
                         ? `${activeQuickFilter === 'nearYou' ? 'Near You' : 
                             activeQuickFilter === 'trending' ? 'Trending' : 
