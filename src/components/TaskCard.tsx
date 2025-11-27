@@ -1,4 +1,4 @@
-import { Star, MapPin, Clock, LucideIcon, AlertCircle, Sparkles } from "lucide-react";
+import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -10,7 +10,7 @@ interface TaskCardProps {
   category: string;
   categoryIcon?: LucideIcon;
   urgency?: "urgent" | "normal";
-  clientRating?: number;
+  bidCount?: number;
   className?: string;
   image?: string;
   status?: string;
@@ -46,7 +46,7 @@ export const TaskCard = ({
   category,
   categoryIcon: CategoryIcon,
   urgency = "normal",
-  clientRating = 4.5,
+  bidCount = 0,
   className,
   image,
   status = "Open",
@@ -130,10 +130,11 @@ export const TaskCard = ({
               </div>
             )}
 
-            <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
-              <Star className="w-2.5 h-2.5 fill-warning text-warning" />
-              <span className="font-medium">{clientRating}</span>
-            </div>
+            {bidCount > 0 && (
+              <span className="text-[9px] font-medium text-primary">
+                {bidCount} {bidCount === 1 ? "bid" : "bids"}
+              </span>
+            )}
           </div>
 
           {/* Bottom section - Distance & Budget */}
