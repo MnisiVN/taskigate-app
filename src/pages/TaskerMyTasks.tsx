@@ -284,7 +284,7 @@ export default function TaskerMyTasks() {
                 >
                   {/* New Badge */}
                   {isNew && (
-                    <div className="absolute -top-3.5 -left-1 z-10">
+                    <div className="absolute -top-2.5 -left-1 z-10">
                       <Badge className="bg-accent text-accent-foreground shadow-sm gap-0.5 animate-fade-in text-[6px] px-1 py-0">
                         <span>New</span>
                       </Badge>
@@ -293,7 +293,7 @@ export default function TaskerMyTasks() {
                   
                   {/* Urgent Indicator */}
                   {task.is_urgent && (
-                    <div className="absolute -top-3.5 -right-1 z-10">
+                    <div className="absolute -top-2.5 -right-1 z-10">
                       <Badge variant="destructive" className="shadow-sm gap-0.5 animate-pulse text-[6px] px-1 py-0">
                         <AlertCircle className="h-2.5 w-2.5" />
                         Urgent
