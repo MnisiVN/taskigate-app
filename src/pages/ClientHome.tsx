@@ -92,6 +92,8 @@ const ClientHome = () => {
                     navigate("/my-tasks");
                   } else if (action.label === "Payments") {
                     navigate("/payments");
+                  } else if (action.label === "My Reviews") {
+                    navigate("/reviews");
                   }
                 }}
                 className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
