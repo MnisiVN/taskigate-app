@@ -45,7 +45,7 @@ const Reviews = () => {
           budget,
           updated_at,
           accepted_bid_id,
-          bids!inner(tasker_id, profiles!inner(user_id, first_name, last_name, avatar_url))
+          bids!fk_tasks_accepted_bid!inner(tasker_id, profiles!inner(user_id, first_name, last_name, avatar_url))
         `)
         .eq('client_id', user.id)
         .eq('status', 'completed')
