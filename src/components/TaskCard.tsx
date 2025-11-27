@@ -87,7 +87,7 @@ export const TaskCard = ({
           </div>
 
           {/* Middle section - Category & Posted time */}
-          <div className="flex items-center gap-1.5 flex-wrap mb-1 -ml-0.5">
+          <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground flex-wrap mb-1">
             {/* Category as text with icon */}
             <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
               {CategoryIcon && <CategoryIcon className="w-2.5 h-2.5" />}
