@@ -236,17 +236,19 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-1 py-4 md:py-6 space-y-3 md:space-y-4">
+      <div className="px-1 py-4 md:py-6 grid grid-cols-2 gap-3">
         {isLoading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-3">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-              <Skeleton className="h-8 w-full" />
+          Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
+              <Skeleton className="aspect-[4/3] w-full" />
+              <div className="p-3 space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
             </div>
           ))
         ) : filteredTasks.length === 0 ? (
-          <div className="text-center py-12">
+          <div className="col-span-2 text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">
               {searchQuery ? "No matching tasks" : "No tasks found"}
@@ -273,61 +275,71 @@ export default function MyTasks() {
               const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
               const taskerInfo = getTaskerInfo(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+              const photos = task.attachments || [];
 
               return (
                 <div
                   key={task.id}
-                  className="bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card"
+                  className="bg-card rounded-lg border border-border overflow-hidden transition-all duration-200 cursor-pointer hover:shadow-card group"
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
-                  <div className="p-3 space-y-1">
-                    {/* Header - Title & Status */}
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-1 flex-1 leading-tight">
-                        {task.title}
-                      </h3>
+                  {/* Image Section */}
+                  <div className="aspect-[4/3] bg-secondary relative overflow-hidden">
+                    {photos.length > 0 ? (
+                      <img 
+                        src={photos[0]} 
+                        alt={task.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ClipboardList className="h-12 w-12 text-muted-foreground/30" />
+                      </div>
+                    )}
+                    
+                    {/* Status Badge */}
+                    <div className="absolute top-2 right-2">
                       <TaskStatusBadge status={task.status} size="sm" />
                     </div>
                     
-                    {/* Category & Urgent Badge */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
-                        {categoryName}
-                      </Badge>
-                      {task.is_urgent && (
-                        <Badge variant="destructive" className="rounded-full text-[10px] px-2 py-0.5">
+                    {/* Urgent Badge */}
+                    {task.is_urgent && (
+                      <div className="absolute top-2 left-2">
+                        <Badge variant="destructive" className="shadow-sm text-[10px] px-1.5 py-0.5">
                           Urgent
                         </Badge>
-                      )}
-                    </div>
-
-                    {/* Bids or Tasker Info */}
-                    {taskerInfo ? (
-                      <div className="flex items-center gap-1.5 py-0.5">
-                        <Avatar className="h-4 w-4">
-                          <AvatarImage src={taskerInfo.avatar || undefined} />
-                          <AvatarFallback className="text-[8px]">{taskerInfo.name[0]}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-[10px] text-muted-foreground">{taskerInfo.name}</span>
-                      </div>
-                    ) : bidCount > 0 && (
-                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                        <ClipboardList className="w-3 h-3" />
-                        <span>{bidCount} {bidCount === 1 ? 'bid' : 'bids'}</span>
                       </div>
                     )}
-
-                    {/* Footer - Budget & Time */}
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span className="text-sm font-bold text-primary flex-shrink-0">
+                  </div>
+                  
+                  {/* Content Section */}
+                  <div className="p-3 space-y-2">
+                    {/* Title */}
+                    <h3 className="font-medium text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
+                      {task.title}
+                    </h3>
+                    
+                    {/* Category */}
+                    <Badge variant="secondary" className="text-[10px] font-normal">
+                      {categoryName}
+                    </Badge>
+                    
+                    {/* Price & Bids */}
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-bold text-primary">
                         R{task.budget}
                       </span>
-                      {task.created_at && (
-                        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                          <Clock className="w-3 h-3" />
-                          <span>{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
-                        </div>
+                      {bidCount > 0 && (
+                        <span className="text-xs text-muted-foreground">
+                          {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                        </span>
                       )}
+                    </div>
+                    
+                    {/* Time */}
+                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span>{task.created_at && formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
                     </div>
                   </div>
                 </div>
@@ -335,7 +347,7 @@ export default function MyTasks() {
             })}
             
             {/* Load more trigger */}
-            <div ref={loadMoreRef} className="py-6 text-center">
+            <div ref={loadMoreRef} className="col-span-2 py-6 text-center">
               {hasMore ? (
                 <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
               ) : visibleTasks.length > 0 && (
