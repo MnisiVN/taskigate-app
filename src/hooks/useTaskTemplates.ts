@@ -31,10 +31,10 @@ export const useTaskTemplates = () => {
         .from('task_templates')
         .select(`
           *,
-          subcategory:service_subcategories!task_templates_subcategory_slug_fkey(
+          service_subcategories!inner(
             name,
             category_id,
-            category:service_categories!service_subcategories_category_id_fkey(
+            service_categories!inner(
               name
             )
           )
@@ -43,7 +43,18 @@ export const useTaskTemplates = () => {
         .order('sort_order', { ascending: true });
 
       if (error) throw error;
-      return data as TaskTemplate[];
+      
+      // Transform the data to match our interface
+      return (data || []).map(template => ({
+        ...template,
+        subcategory: {
+          name: template.service_subcategories?.name,
+          category_id: template.service_subcategories?.category_id,
+          category: {
+            name: template.service_subcategories?.service_categories?.name
+          }
+        }
+      })) as TaskTemplate[];
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
