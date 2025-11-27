@@ -57,7 +57,7 @@ export const TaskCard = ({
     <div
       className={cn(
         "bg-card rounded-lg border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
-        urgency === "urgent" ? "border-destructive/40" : "border-border",
+        urgency === "urgent" ? "border-warning/50" : "border-border",
         className,
       )}
     >
@@ -71,25 +71,25 @@ export const TaskCard = ({
         </Badge>
       </div>
 
-      {/* Urgent badge - overlaps at corner */}
-      {urgency === "urgent" && (
-        <div className="absolute -top-3.5 -right-1 z-10">
+      {/* New badge - top left corner */}
+      {isNew && (
+        <div className="absolute -top-1.5 -left-1.5 z-10 animate-fade-in">
           <Badge
-            variant="destructive"
-            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md border border-destructive/30"
+            className="shrink-0 rounded text-[10px] px-1.5 py-0.5 shadow-sm bg-accent hover:bg-accent text-accent-foreground border-accent"
           >
-            Urgent
+            New
           </Badge>
         </div>
       )}
 
-      {/* New badge - top left corner */}
-      {isNew && (
-        <div className="absolute -top-3.5 -left-1 z-10 animate-fade-in">
+      {/* Urgent badge - top right corner */}
+      {urgency === "urgent" && (
+        <div className="absolute -top-1.5 -right-1.5 z-10">
           <Badge
-            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md bg-green-500 hover:bg-green-500 text-white border border-green-600/30"
+            variant="destructive"
+            className="shrink-0 rounded text-[10px] px-1.5 py-0.5 shadow-sm gap-1 animate-pulse"
           >
-            New
+            Urgent
           </Badge>
         </div>
       )}
