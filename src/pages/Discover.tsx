@@ -443,6 +443,7 @@ export default function Discover() {
                   {visibleTasks.map((task) => {
                     const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                     const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+                    const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
                     
                     return (
                       <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
@@ -457,6 +458,7 @@ export default function Discover() {
                           status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                           postedAt={new Date(task.created_at)}
                           image={task.attachments?.[0]}
+                          isNew={isNew}
                         />
                       </div>
                     );
@@ -491,6 +493,7 @@ export default function Discover() {
                     {visibleTasks.map((task) => {
                       const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                       const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+                      const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
                       
                       return (
                         <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
@@ -505,6 +508,7 @@ export default function Discover() {
                             status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                             postedAt={new Date(task.created_at)}
                             image={task.attachments?.[0]}
+                            isNew={isNew}
                           />
                         </div>
                       );
