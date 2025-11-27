@@ -277,7 +277,7 @@ export default function TaskerMyTasks() {
                 <div
                   key={task.id}
                   className={cn(
-                    "p-2.5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
+                    "p-2.5 hover:border-primary/20 transition-colors cursor-pointer group relative bg-card rounded-lg border border-border",
                     task.is_urgent && "border-warning/50"
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
