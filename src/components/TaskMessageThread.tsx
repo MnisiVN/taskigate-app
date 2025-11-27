@@ -213,7 +213,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
       open: { label: "Open", color: "text-foreground" },
       assigned: { label: "Assigned", color: "text-blue-600 dark:text-blue-400" },
       in_escrow: { label: "In Escrow", color: "text-orange-600 dark:text-orange-400" },
-      in_progress: { label: "In Progress", color: "text-orange-600 dark:text-orange-400" },
+      in_progress: { label: "In Progress", color: "text-muted-foreground" },
       completion_requested: { label: "Review Pending", color: "text-orange-600 dark:text-orange-400" },
       awaiting_review: { label: "Awaiting Review", color: "text-orange-600 dark:text-orange-400" },
       completed: { label: "Completed", color: "text-green-600 dark:text-green-400" },
