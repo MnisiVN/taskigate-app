@@ -13,6 +13,7 @@ import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import ProfilePage from "./pages/ProfilePage";
 import Wallet from "./pages/Wallet";
+import Payments from "./pages/Payments";
 import Transactions from "./pages/Transactions";
 import Analytics from "./pages/Analytics";
 import Calendar from "./pages/Calendar";
@@ -62,6 +63,7 @@ const App = () => (
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+          <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
             <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
             <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
