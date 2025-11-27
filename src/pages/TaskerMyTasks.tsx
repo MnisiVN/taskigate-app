@@ -236,7 +236,7 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-3 py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="px-3 py-4 md:py-6 space-y-3">
         {isLoading ? Array.from({
         length: 6
       }).map((_, i) => <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
@@ -245,7 +245,7 @@ export default function TaskerMyTasks() {
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
               </div>
-            </div>) : filteredTasks.length === 0 ? <div className="col-span-2 text-center py-12">
+            </div>) : filteredTasks.length === 0 ? <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">
               {searchQuery ? "No matching tasks" : "No tasks found"}
@@ -373,7 +373,7 @@ export default function TaskerMyTasks() {
             })}
             
             {/* Load more trigger */}
-            <div ref={loadMoreRef} className="col-span-2 py-6 text-center">
+            <div ref={loadMoreRef} className="py-6 text-center">
               {hasMore ? (
                 <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
               ) : visibleTasks.length > 0 && (
