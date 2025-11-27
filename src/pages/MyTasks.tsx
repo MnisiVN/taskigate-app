@@ -335,7 +335,7 @@ export default function MyTasks() {
                       {task.description}
                     </p>
                     
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <MapPin className="h-3 w-3" />
                         <span className={cn("truncate max-w-[120px]", task.location_type === 'remote' && "text-primary font-medium")}>
@@ -349,8 +349,8 @@ export default function MyTasks() {
                       </div>
                     </div>
                     
-                    <div className="flex items-center justify-between pt-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
                         <TaskStatusBadge status={task.status} size="sm" />
                         {bidCount > 0 && (
                           <span className="text-xs font-medium text-primary whitespace-nowrap">
@@ -358,16 +358,14 @@ export default function MyTasks() {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2">
-                        {task.profiles && (
-                          <Avatar className="h-7 w-7">
-                            <AvatarImage src={task.profiles.avatar_url || ''} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                            <AvatarFallback className="text-xs">
-                              {task.profiles.first_name?.[0]}{task.profiles.last_name?.[0]}
-                            </AvatarFallback>
-                          </Avatar>
-                        )}
-                      </div>
+                      {task.profiles && (
+                        <Avatar className="h-7 w-7">
+                          <AvatarImage src={task.profiles.avatar_url || ''} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
+                          <AvatarFallback className="text-xs">
+                            {task.profiles.first_name?.[0]}{task.profiles.last_name?.[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
                     </div>
                   </div>
                 </div>
