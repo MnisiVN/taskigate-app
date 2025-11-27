@@ -932,6 +932,59 @@ export type Database = {
           },
         ]
       }
+      task_templates: {
+        Row: {
+          created_at: string
+          description: string
+          icon_name: string
+          id: string
+          is_active: boolean
+          max_budget: number
+          min_budget: number
+          slug: string
+          sort_order: number
+          subcategory_slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          icon_name: string
+          id?: string
+          is_active?: boolean
+          max_budget: number
+          min_budget: number
+          slug: string
+          sort_order?: number
+          subcategory_slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          max_budget?: number
+          min_budget?: number
+          slug?: string
+          sort_order?: number
+          subcategory_slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_templates_subcategory_slug_fkey"
+            columns: ["subcategory_slug"]
+            isOneToOne: false
+            referencedRelation: "service_subcategories"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       tasker_availability: {
         Row: {
           created_at: string
