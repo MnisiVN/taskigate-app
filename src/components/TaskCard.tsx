@@ -2,7 +2,6 @@ import { Star, MapPin, Clock, LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
-
 interface TaskCardProps {
   title: string;
   description: string;
@@ -17,10 +16,9 @@ interface TaskCardProps {
   status?: string;
   postedAt?: Date;
 }
-
 const getStatusColor = (status: string): string => {
   const statusLower = status.toLowerCase().replace(/\s+/g, '_');
-  
+
   // Color mapping for each status
   const colorMap: Record<string, string> = {
     'open': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -35,12 +33,10 @@ const getStatusColor = (status: string): string => {
     'cancelled': 'bg-gray-500/10 text-gray-600 border-gray-500/20',
     'cancelled_pending_refund': 'bg-slate-500/10 text-slate-600 border-slate-500/20',
     'amendment_requested': 'bg-pink-500/10 text-pink-600 border-pink-500/20',
-    'amendment_approved': 'bg-teal-500/10 text-teal-600 border-teal-500/20',
+    'amendment_approved': 'bg-teal-500/10 text-teal-600 border-teal-500/20'
   };
-  
   return colorMap[statusLower] || 'bg-muted text-muted-foreground border-border';
 };
-
 export const TaskCard = ({
   title,
   description,
@@ -53,16 +49,9 @@ export const TaskCard = ({
   className,
   image,
   status = "Open",
-  postedAt,
+  postedAt
 }: TaskCardProps) => {
-  return (
-      <div
-        className={cn(
-        "bg-card rounded-lg border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
-        urgency === "urgent" ? "border-destructive/40" : "border-border",
-        className
-      )}
-    >
+  return <div className={cn("bg-card rounded-lg border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative", urgency === "urgent" ? "border-destructive/40" : "border-border", className)}>
       {/* Status badge - top right corner */}
       <div className="absolute top-2 right-2 z-10">
         <Badge variant="outline" className={cn("rounded text-[8px] px-1.5 py-0 border font-medium", getStatusColor(status))}>
@@ -71,29 +60,16 @@ export const TaskCard = ({
       </div>
 
       {/* Urgent badge - overlaps at corner */}
-      {urgency === "urgent" && (
-        <div className="absolute -top-3.5 -right-1 z-10">
-          <Badge 
-            variant="destructive" 
-            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md border border-destructive/30"
-          >
+      {urgency === "urgent" && <div className="absolute -top-3.5 -right-1 z-10">
+          <Badge variant="destructive" className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md border border-destructive/30">
             Urgent
           </Badge>
-        </div>
-      )}
+        </div>}
       
       <div className="flex gap-2.5 p-2.5 h-24">
         {/* Image - Left Side Full Height */}
         <div className="w-20 h-full rounded-md overflow-hidden bg-muted flex-shrink-0">
-          {image ? (
-            <img 
-              src={image} 
-              alt={title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-primary opacity-20" />
-          )}
+          {image ? <img src={image} alt={title} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gradient-primary opacity-20" />}
         </div>
 
         {/* Content */}
@@ -115,15 +91,15 @@ export const TaskCard = ({
             {/* Category as text with icon */}
             <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
               {CategoryIcon && <CategoryIcon className="w-2.5 h-2.5" />}
-              <span>{category}</span>
+              
             </div>
             
-            {postedAt && (
-              <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+            {postedAt && <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
                 <Clock className="w-2.5 h-2.5" />
-                <span>{formatDistanceToNow(postedAt, { addSuffix: true })}</span>
-              </div>
-            )}
+                <span>{formatDistanceToNow(postedAt, {
+                addSuffix: true
+              })}</span>
+              </div>}
             
             <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
               <Star className="w-2.5 h-2.5 fill-warning text-warning" />
@@ -134,12 +110,10 @@ export const TaskCard = ({
           {/* Bottom section - Distance & Budget */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground min-w-0 flex-1">
-              {distance && (
-                <div className="flex items-center gap-0.5 min-w-0 overflow-hidden">
+              {distance && <div className="flex items-center gap-0.5 min-w-0 overflow-hidden">
                   <MapPin className="w-3 h-3 flex-shrink-0" />
                   <span className="truncate">{distance}</span>
-                </div>
-              )}
+                </div>}
             </div>
             <span className="text-xs font-bold text-primary flex-shrink-0">
               {budget}
@@ -147,6 +121,5 @@ export const TaskCard = ({
           </div>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
