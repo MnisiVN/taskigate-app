@@ -57,7 +57,7 @@ export const TaskCard = ({
     <div
       className={cn(
         "bg-card rounded-lg border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
-        urgency === "urgent" ? "border-warning/50" : "border-border",
+        urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
         className,
       )}
     >
