@@ -72,7 +72,7 @@ export const TaskCard = ({
 
       {/* Urgent badge - overlaps at corner */}
       {urgency === "urgent" && (
-        <div className="absolute -top-3 -right-1 z-10">
+        <div className="absolute -top-3.5 -right-1 z-10">
           <Badge 
             variant="destructive" 
             className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md border border-destructive/30"
