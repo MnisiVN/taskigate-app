@@ -7,7 +7,6 @@ import { getCategoryIcon } from "@/lib/iconMapping";
 import { BottomNav } from "@/components/BottomNav";
 import { CategoryMultiSelect } from "@/components/browse/CategoryMultiSelect";
 import { SubcategoryMultiSelect } from "@/components/browse/SubcategoryMultiSelect";
-
 import { CategorySkeleton, TaskListSkeleton } from "@/components/discover/DiscoverSkeleton";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -26,36 +25,55 @@ import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
-
 export default function Discover() {
   const navigate = useNavigate();
-  const { profile } = useAuth();
-  const { categories, loading: categoriesLoading } = useServiceCategories();
-  const { tasks, loading: tasksLoading, refetch } = useOpenTasks();
-  const { filters, filteredTasks, updateFilter, clearFilters, activeFiltersCount } = useTaskSearch(tasks, profile?.location);
+  const {
+    profile
+  } = useAuth();
+  const {
+    categories,
+    loading: categoriesLoading
+  } = useServiceCategories();
+  const {
+    tasks,
+    loading: tasksLoading,
+    refetch
+  } = useOpenTasks();
+  const {
+    filters,
+    filteredTasks,
+    updateFilter,
+    clearFilters,
+    activeFiltersCount
+  } = useTaskSearch(tasks, profile?.location);
 
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
-  
+
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Pull to refresh
-  const { scrollableRef, isPulling, isRefreshing, pullDistance, threshold } = usePullToRefresh({
+  const {
+    scrollableRef,
+    isPulling,
+    isRefreshing,
+    pullDistance,
+    threshold
+  } = usePullToRefresh({
     onRefresh: async () => {
       await refetch();
-    },
+    }
   });
-  
+
   // Get visible tasks
   const visibleTasks = useMemo(() => {
     return filteredTasks.slice(0, displayCount);
   }, [filteredTasks, displayCount]);
-  
   const hasMore = displayCount < filteredTasks.length;
-  
+
   // Reset display count when filters change
   useMemo(() => {
     setDisplayCount(20);
@@ -67,21 +85,16 @@ export default function Discover() {
   // Intersection observer for infinite scroll
   useEffect(() => {
     if (!loadMoreRef.current || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setDisplayCount(prev => prev + 20);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        setDisplayCount(prev => prev + 20);
+      }
+    }, {
+      threshold: 0.1
+    });
     observer.observe(loadMoreRef.current);
-
     return () => observer.disconnect();
   }, [hasMore]);
-
   const handleQuickFilter = (filterType: string) => {
     // If clicking the same filter, deactivate it
     if (activeQuickFilter === filterType) {
@@ -89,10 +102,8 @@ export default function Discover() {
       clearFilters();
       return;
     }
-
     clearFilters();
     setActiveQuickFilter(filterType);
-    
     switch (filterType) {
       case 'nearYou':
         updateFilter('sortBy', 'closest');
@@ -113,31 +124,17 @@ export default function Discover() {
         break;
     }
   };
-
   const isQuickFilterActive = (filterType: string) => {
     return activeQuickFilter === filterType;
   };
-
-  return (
-    <div ref={scrollableRef} className="min-h-screen pb-20 bg-background overflow-auto">
-      <PullToRefreshIndicator 
-        isPulling={isPulling}
-        isRefreshing={isRefreshing}
-        pullDistance={pullDistance}
-        threshold={threshold}
-      />
+  return <div ref={scrollableRef} className="min-h-screen pb-20 bg-background overflow-auto">
+      <PullToRefreshIndicator isPulling={isPulling} isRefreshing={isRefreshing} pullDistance={pullDistance} threshold={threshold} />
       
       {/* Header with Search & Filters - Full Width */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="max-w-[375px] md:max-w-3xl mx-auto w-full flex items-center gap-2">
           <div className="flex-1 relative">
-            <Input
-              type="search"
-              placeholder="Search tasks, services, locations..."
-              value={filters.searchQuery}
-              onChange={(e) => updateFilter('searchQuery', e.target.value)}
-              className="pl-10 pr-10 bg-card border-border rounded-2xl"
-            />
+            <Input type="search" placeholder="Search tasks, services, locations..." value={filters.searchQuery} onChange={e => updateFilter('searchQuery', e.target.value)} className="pl-10 pr-10 bg-card border-border rounded-2xl" />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
             <Mic className="absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
           </div>
@@ -146,11 +143,9 @@ export default function Discover() {
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="relative rounded-lg">
                 <SlidersHorizontal className="w-[18px] h-[18px]" />
-                {activeFiltersCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
+                {activeFiltersCount > 0 && <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
                     {activeFiltersCount}
-                  </Badge>
-                )}
+                  </Badge>}
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
@@ -162,27 +157,20 @@ export default function Discover() {
                 {/* Category */}
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">Category</Label>
-                  <CategoryMultiSelect
-                    categories={categories}
-                    selectedCategories={selectedCategories}
-                    onApply={(cats) => {
-                      setSelectedCategories(cats);
-                      if (cats.length > 0) {
-                        updateFilter('categorySlug', cats[0]);
-                      } else {
-                        updateFilter('categorySlug', '');
-                      }
-                    }}
-                  />
+                  <CategoryMultiSelect categories={categories} selectedCategories={selectedCategories} onApply={cats => {
+                  setSelectedCategories(cats);
+                  if (cats.length > 0) {
+                    updateFilter('categorySlug', cats[0]);
+                  } else {
+                    updateFilter('categorySlug', '');
+                  }
+                }} />
                 </div>
 
                 {/* Location */}
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">Location</Label>
-                  <Select 
-                    value={filters.location || "all"} 
-                    onValueChange={(value) => updateFilter('location', value === "all" ? "" : value)}
-                  >
+                  <Select value={filters.location || "all"} onValueChange={value => updateFilter('location', value === "all" ? "" : value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Any location" />
                     </SelectTrigger>
@@ -199,21 +187,12 @@ export default function Discover() {
                 {/* Price Range */}
                 <div>
                   <Label className="mb-3 block text-sm font-semibold">
-                    Price Range: {filters.minBudget === 0 && filters.maxBudget === 100000 
-                      ? 'Any price' 
-                      : `R${filters.minBudget} - R${filters.maxBudget}`}
+                    Price Range: {filters.minBudget === 0 && filters.maxBudget === 100000 ? 'Any price' : `R${filters.minBudget} - R${filters.maxBudget}`}
                   </Label>
-                  <Slider 
-                    min={0} 
-                    max={100000} 
-                    step={1000} 
-                    value={[filters.minBudget, filters.maxBudget]} 
-                    onValueChange={([min, max]) => {
-                      updateFilter('minBudget', min);
-                      updateFilter('maxBudget', max);
-                    }} 
-                    className="mt-2"
-                  />
+                  <Slider min={0} max={100000} step={1000} value={[filters.minBudget, filters.maxBudget]} onValueChange={([min, max]) => {
+                  updateFilter('minBudget', min);
+                  updateFilter('maxBudget', max);
+                }} className="mt-2" />
                 </div>
 
                 {/* Other Filters */}
@@ -230,11 +209,7 @@ export default function Discover() {
                           Hide tasks that are already assigned
                         </p>
                       </div>
-                      <Switch
-                        id="available-only"
-                        checked={filters.availableTasksOnly}
-                        onCheckedChange={(checked) => updateFilter('availableTasksOnly', checked)}
-                      />
+                      <Switch id="available-only" checked={filters.availableTasksOnly} onCheckedChange={checked => updateFilter('availableTasksOnly', checked)} />
                     </div>
 
                     <div className="flex items-center justify-between space-x-2">
@@ -246,11 +221,7 @@ export default function Discover() {
                           Hide tasks that have bids
                         </p>
                       </div>
-                      <Switch
-                        id="no-bids"
-                        checked={filters.tasksWithNoBids}
-                        onCheckedChange={(checked) => updateFilter('tasksWithNoBids', checked)}
-                      />
+                      <Switch id="no-bids" checked={filters.tasksWithNoBids} onCheckedChange={checked => updateFilter('tasksWithNoBids', checked)} />
                     </div>
                   </div>
                 </div>
@@ -305,15 +276,9 @@ export default function Discover() {
                 </div>
 
                 {/* Clear Filters */}
-                {activeFiltersCount > 0 && (
-                  <Button 
-                    variant="outline" 
-                    onClick={clearFilters} 
-                    className="w-full"
-                  >
+                {activeFiltersCount > 0 && <Button variant="outline" onClick={clearFilters} className="w-full">
                     Clear All Filters ({activeFiltersCount})
-                  </Button>
-                )}
+                  </Button>}
               </div>
             </SheetContent>
           </Sheet>
@@ -325,43 +290,23 @@ export default function Discover() {
         <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
           <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
-            <Badge
-              variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => handleQuickFilter('nearYou')}
-            >
+            <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
               <MapPin className="w-3.5 h-3.5 mr-1.5" />
               Near You
             </Badge>
-            <Badge
-              variant={isQuickFilterActive('trending') ? 'default' : 'outline'}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => handleQuickFilter('trending')}
-            >
+            <Badge variant={isQuickFilterActive('trending') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('trending')}>
               <TrendingUp className="w-3.5 h-3.5 mr-1.5" />
               Trending
             </Badge>
-            <Badge
-              variant={isQuickFilterActive('new') ? 'default' : 'outline'}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => handleQuickFilter('new')}
-            >
+            <Badge variant={isQuickFilterActive('new') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('new')}>
               <Sparkles className="w-3.5 h-3.5 mr-1.5" />
               New
             </Badge>
-            <Badge
-              variant={isQuickFilterActive('urgent') ? 'default' : 'outline'}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => handleQuickFilter('urgent')}
-            >
+            <Badge variant={isQuickFilterActive('urgent') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('urgent')}>
               <Clock className="w-3.5 h-3.5 mr-1.5" />
               Urgent
             </Badge>
-            <Badge
-              variant={isQuickFilterActive('remote') ? 'default' : 'outline'}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => handleQuickFilter('remote')}
-            >
+            <Badge variant={isQuickFilterActive('remote') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('remote')}>
               <Wifi className="w-3.5 h-3.5 mr-1.5" />
               Remote
             </Badge>
@@ -376,32 +321,21 @@ export default function Discover() {
         <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
           <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
-            <Badge
-              variant={!filters.categorySlug ? 'default' : 'outline'}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => {
-                updateFilter('categorySlug', '');
-                setSelectedCategories([]);
-              }}
-            >
+            <Badge variant={!filters.categorySlug ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => {
+              updateFilter('categorySlug', '');
+              setSelectedCategories([]);
+            }}>
               All Categories
             </Badge>
-            {categories.map((category) => {
+            {categories.map(category => {
               const IconComponent = getCategoryIcon(category.icon);
-              return (
-                <Badge
-                  key={category.id}
-                  variant={filters.categorySlug === category.slug ? 'default' : 'outline'}
-                  className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-                  onClick={() => {
-                    updateFilter('categorySlug', category.slug);
-                    setSelectedCategories([category.slug]);
-                  }}
-                >
+              return <Badge key={category.id} variant={filters.categorySlug === category.slug ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => {
+                updateFilter('categorySlug', category.slug);
+                setSelectedCategories([category.slug]);
+              }}>
                   <IconComponent className="w-3.5 h-3.5 mr-1.5" />
                   {category.name}
-                </Badge>
-              );
+                </Badge>;
             })}
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
@@ -411,10 +345,7 @@ export default function Discover() {
 
       {/* Tasks Content */}
       <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 space-y-6">
-        {tasksLoading ? (
-          <TaskListSkeleton />
-        ) : filteredTasks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 px-[9px]">
+        {tasksLoading ? <TaskListSkeleton /> : filteredTasks.length === 0 ? <div className="flex flex-col items-center justify-center py-12 px-[9px]">
             <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
               <Search className="w-10 h-10 text-muted-foreground" />
             </div>
@@ -422,129 +353,63 @@ export default function Discover() {
             <p className="text-sm text-muted-foreground text-center mb-6">
               Try adjusting your filters or search query
             </p>
-            {activeFiltersCount > 0 && (
-              <Button variant="outline" onClick={clearFilters}>
+            {activeFiltersCount > 0 && <Button variant="outline" onClick={clearFilters}>
                 Clear All Filters
-              </Button>
-            )}
-            {profile?.role === 'client' && (
-              <Button onClick={() => navigate('/post-task')} className="mt-4">
+              </Button>}
+            {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4">
                 <Plus className="w-4 h-4 mr-2" />
                 Post a Task
-              </Button>
-            )}
-          </div>
-        ) : (
-          <>
+              </Button>}
+          </div> : <>
             {/* When filters are active, only show filtered results */}
-            {activeFiltersCount > 0 ? (
-              <>
+            {activeFiltersCount > 0 ? <>
                  <div className="space-y-2 px-[9px]">
-                  {visibleTasks.map((task) => {
-                    const taskCategory = categories.find(cat => cat.slug === task.category_slug);
-                    const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
-                    const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
-                    
-                    return (
-                      <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                        <TaskCard
-                          title={task.title}
-                          description={task.description}
-                          budget={`R${task.budget}`}
-                          distance={task.location || undefined}
-                          category={(task as any).service_subcategories?.name || task.category || 'General'}
-                          categoryIcon={CategoryIcon}
-                          urgency={task.is_urgent ? 'urgent' : 'normal'}
-                          status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                          postedAt={new Date(task.created_at)}
-                          image={task.attachments?.[0]}
-                          isNew={isNew}
-                        />
-                      </div>
-                    );
-                  })}
+                  {visibleTasks.map(task => {
+              const taskCategory = categories.find(cat => cat.slug === task.category_slug);
+              const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+              const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
+              return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                        <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} />
+                      </div>;
+            })}
                 </div>
                 
                 {/* Load more trigger */}
                 <div ref={loadMoreRef} className="py-6 text-center">
-                  {hasMore ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
-                  ) : visibleTasks.length > 0 && (
-                    <p className="text-sm text-muted-foreground">No more tasks</p>
-                  )}
+                  {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
                 </div>
-              </>
-            ) : (
-              <>
+              </> : <>
                 {/* All Tasks - No sections */}
                 <div className="space-y-2">
-                  <div className="px-[9px] flex items-center justify-end -mt-2">
-                    <h2 className="text-[8px] font-normal text-muted-foreground/60 pr-1">
-                      {activeQuickFilter 
-                        ? `${activeQuickFilter === 'nearYou' ? 'Near You' : 
-                            activeQuickFilter === 'trending' ? 'Trending' : 
-                            activeQuickFilter === 'new' ? 'New' : 
-                            activeQuickFilter === 'urgent' ? 'Urgent' : 
-                            'Remote'} Tasks (${filteredTasks.length})` 
-                        : `All Tasks (${filteredTasks.length})`}
-                    </h2>
-                  </div>
+                  
                   <div className="space-y-2 px-[9px]">
-                    {visibleTasks.map((task) => {
-                      const taskCategory = categories.find(cat => cat.slug === task.category_slug);
-                      const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
-                      const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
-                      
-                      return (
-                        <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                          <TaskCard
-                            title={task.title}
-                            description={task.description}
-                            budget={`R${task.budget}`}
-                            distance={task.location || undefined}
-                            category={(task as any).service_subcategories?.name || task.category || 'General'}
-                            categoryIcon={CategoryIcon}
-                            urgency={task.is_urgent ? 'urgent' : 'normal'}
-                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                            postedAt={new Date(task.created_at)}
-                            image={task.attachments?.[0]}
-                            isNew={isNew}
-                          />
-                        </div>
-                      );
-                    })}
+                    {visibleTasks.map(task => {
+                const taskCategory = categories.find(cat => cat.slug === task.category_slug);
+                const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+                const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
+                return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                          <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} />
+                        </div>;
+              })}
                   </div>
                   
                   {/* Load more trigger */}
                   <div ref={loadMoreRef} className="py-6 text-center">
-                    {hasMore ? (
-                      <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
-                    ) : visibleTasks.length > 0 && (
-                      <p className="text-sm text-muted-foreground">No more tasks</p>
-                    )}
+                    {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
                   </div>
                 </div>
-              </>
-            )}
+              </>}
 
             {/* Post Task CTA for Clients */}
-            {profile?.role === 'client' && (
-              <div className="px-[9px] pt-2">
-                <Button 
-                  onClick={() => navigate('/post-task')} 
-                  className="w-full"
-                  variant="outline"
-                >
+            {profile?.role === 'client' && <div className="px-[9px] pt-2">
+                <Button onClick={() => navigate('/post-task')} className="w-full" variant="outline">
                   <Plus className="w-4 h-4 mr-2" />
                   Post Your Own Task
                 </Button>
-              </div>
-            )}
-          </>
-        )}
+              </div>}
+          </>}
       </div>
 
       <BottomNav />
-    </div>
-  );
+    </div>;
 }
