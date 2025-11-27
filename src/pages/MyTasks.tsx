@@ -207,8 +207,8 @@ export default function MyTasks() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-1 py-3 border-b border-border">
-        <ScrollArea className="w-full whitespace-nowrap">
+      <div className="px-3 py-3 border-b border-border overflow-hidden">
+        <ScrollArea className="w-full whitespace-nowrap overflow-hidden">
           <div className="flex gap-2">
             <Badge
               variant={activeTab === "all" ? "default" : "outline"}
@@ -238,7 +238,7 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-1 py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="px-3 py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3">
         {isLoading ? (
           Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
