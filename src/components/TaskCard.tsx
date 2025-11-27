@@ -85,7 +85,7 @@ export const TaskCard = ({
 
       {/* New badge - top left corner */}
       {isNew && (
-        <div className="absolute -top-3.5 -left-1 z-10">
+        <div className="absolute -top-3.5 -left-1 z-10 animate-fade-in">
           <Badge
             className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md bg-green-500 hover:bg-green-500 text-white border border-green-600/30"
           >
