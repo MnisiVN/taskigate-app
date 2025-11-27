@@ -68,16 +68,22 @@ export default function TaskerMyTasks() {
   } = useMyTasks(user?.id);
   const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Pull to refresh
-  const { scrollableRef, isPulling, isRefreshing, pullDistance, threshold } = usePullToRefresh({
+  const {
+    scrollableRef,
+    isPulling,
+    isRefreshing,
+    pullDistance,
+    threshold
+  } = usePullToRefresh({
     onRefresh: async () => {
       await refetch();
-    },
+    }
   });
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -115,14 +121,13 @@ export default function TaskerMyTasks() {
       return title.includes(query) || description.includes(query) || categoryName.includes(query) || budget.includes(query) || clientName.includes(query);
     });
   }, [getFilteredTasks, searchQuery]);
-  
+
   // Get visible tasks for infinite scroll
   const visibleTasks = useMemo(() => {
     return filteredTasks.slice(0, displayCount);
   }, [filteredTasks, displayCount]);
-  
   const hasMore = displayCount < filteredTasks.length;
-  
+
   // Reset display count when filters change
   useMemo(() => {
     setDisplayCount(20);
@@ -131,18 +136,14 @@ export default function TaskerMyTasks() {
   // Intersection observer for infinite scroll
   useEffect(() => {
     if (!loadMoreRef.current || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setDisplayCount(prev => prev + 20);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        setDisplayCount(prev => prev + 20);
+      }
+    }, {
+      threshold: 0.1
+    });
     observer.observe(loadMoreRef.current);
-
     return () => observer.disconnect();
   }, [hasMore]);
   const getTaskCount = (tabKey: TabKey | "all") => {
@@ -196,12 +197,7 @@ export default function TaskerMyTasks() {
       </div>;
   }
   return <div ref={scrollableRef} className="min-h-screen pb-20 bg-background overflow-auto">
-      <PullToRefreshIndicator 
-        isPulling={isPulling}
-        isRefreshing={isRefreshing}
-        pullDistance={pullDistance}
-        threshold={threshold}
-      />
+      <PullToRefreshIndicator isPulling={isPulling} isRefreshing={isRefreshing} pullDistance={pullDistance} threshold={threshold} />
       
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
@@ -259,126 +255,27 @@ export default function TaskerMyTasks() {
               </Button>}
           </div> : <>
             {visibleTasks.map((task: any) => {
-              if (!task) return null;
-              const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
-              const categoryIconName = task.service_subcategories?.icon || 'Briefcase';
-              const CategoryIcon = getCategoryIcon(categoryIconName);
-              const myBid = getMyBidForTask(task);
-              const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-              const isRecommended = activeTab === "recommended";
-              const showProgress = task.status === 'in_progress' || task.status === 'awaiting_review';
-              const progressValue = task.status === 'awaiting_review' ? 85 : 50;
-              const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true }) : '';
-              const location = task.location || 'Not specified';
-              const isRemote = task.location_type === 'remote';
-              const isNew = task.created_at && (Date.now() - new Date(task.created_at).getTime()) < 24 * 60 * 60 * 1000;
-
-              return (
-                <div
-                  key={task.id}
-                  className={cn(
-                    "p-2.5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
-                    task.is_urgent && "border-warning/50"
-                  )}
-                  onClick={() => navigate(`/tasks/${task.id}`)}
-                >
-                  {/* New Badge */}
-                  {isNew && (
-                    <div className="absolute -top-1.5 -right-1.5 z-10">
-                      <Badge className="bg-accent text-accent-foreground shadow-sm gap-1 animate-fade-in text-[10px] px-1.5 py-0.5">
-                        <span>New</span>
-                      </Badge>
-                    </div>
-                  )}
-                  
-                  {/* Urgent Indicator */}
-                  {task.is_urgent && (
-                    <div className="absolute -top-1.5 -left-1.5 z-10">
-                      <Badge variant="destructive" className="shadow-sm gap-1 animate-pulse text-[10px] px-1.5 py-0.5">
-                        <AlertCircle className="h-3 w-3" />
-                        Urgent
-                      </Badge>
-                    </div>
-                  )}
-                  
-                  <div className="space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                          {task.title}
-                        </h3>
-                      </div>
-                      <div className="shrink-0">
-                        <span className="font-bold text-base text-primary">
-                          {myBid ? `R${myBid.amount}` : `R${task.budget}`}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-1 text-muted-foreground text-xs">
-                      <CategoryIcon className="h-3 w-3" />
-                      <span>{categoryName}</span>
-                    </div>
-                    
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {task.description}
-                    </p>
-                    
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
-                          {isRemote ? "Remote" : location}
-                        </span>
-                      </div>
-                      
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        <span className="whitespace-nowrap">{timeAgo}</span>
-                      </div>
-                    </div>
-                    
-                    {/* Progress bar for active tasks - only adds space when shown */}
-                    {showProgress && (
-                      <div className="space-y-0.5">
-                        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-                          <span>Progress</span>
-                          <span>{progressValue}%</span>
-                        </div>
-                        <Progress value={progressValue} className="h-1" />
-                      </div>
-                    )}
-                    
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                        {!isRecommended && bidCount > 0 && (
-                          <span className="text-xs font-medium text-primary whitespace-nowrap">
-                            {bidCount} {bidCount === 1 ? "bid" : "bids"}
-                          </span>
-                        )}
-                      </div>
-                      {task.profiles && (
-                        <Avatar className="h-7 w-7">
-                          <AvatarImage src={task.profiles.avatar_url || ''} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                          <AvatarFallback className="text-xs">
-                            {task.profiles.first_name?.[0]}{task.profiles.last_name?.[0]}
-                          </AvatarFallback>
-                        </Avatar>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          if (!task) return null;
+          const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+          const categoryIconName = task.service_subcategories?.icon || 'Briefcase';
+          const CategoryIcon = getCategoryIcon(categoryIconName);
+          const myBid = getMyBidForTask(task);
+          const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+          const isRecommended = activeTab === "recommended";
+          const showProgress = task.status === 'in_progress' || task.status === 'awaiting_review';
+          const progressValue = task.status === 'awaiting_review' ? 85 : 50;
+          const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), {
+            addSuffix: true
+          }) : '';
+          const location = task.location || 'Not specified';
+          const isRemote = task.location_type === 'remote';
+          const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
+          return;
+        })}
             
             {/* Load more trigger */}
             <div ref={loadMoreRef} className="col-span-2 py-6 text-center">
-              {hasMore ? (
-                <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
-              ) : visibleTasks.length > 0 && (
-                <p className="text-sm text-muted-foreground">No more tasks</p>
-              )}
+              {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
             </div>
           </>}
       </div>
