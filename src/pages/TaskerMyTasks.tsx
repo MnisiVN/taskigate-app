@@ -310,16 +310,16 @@ export default function TaskerMyTasks() {
                       </div>
                     </div>
                     
+                    <div className="flex items-center gap-1 text-muted-foreground text-xs">
+                      <CategoryIcon className="h-3 w-3" />
+                      <span>{categoryName}</span>
+                    </div>
+                    
                     <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
                       {task.description}
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm">
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <CategoryIcon className="h-3 w-3 md:h-4 md:w-4" />
-                        <span>{categoryName}</span>
-                      </div>
-                      
                       <div className="flex items-center gap-1 text-muted-foreground">
                         <span className="font-semibold text-foreground">
                           {myBid ? `R${myBid.amount}` : `R${task.budget}`}
