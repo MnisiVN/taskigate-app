@@ -584,7 +584,7 @@ const PostTask = () => {
       // Clear pending task data
       sessionStorage.removeItem("pendingTask");
 
-      navigate("/browse");
+      navigate("/my-tasks");
     } catch (error: any) {
       console.error("Error posting task:", error);
       const errorMsg = error?.message?.toLowerCase() || "";
