@@ -439,22 +439,28 @@ export default function Discover() {
             {/* When filters are active, only show filtered results */}
             {activeFiltersCount > 0 ? (
               <>
-                <div className="space-y-2 px-[9px]">
-                  {visibleTasks.map((task) => (
-                    <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                      <TaskCard
-                        title={task.title}
-                        description={task.description}
-                        budget={`R${task.budget}`}
-                        distance={task.location || undefined}
-                        category={(task as any).service_subcategories?.name || task.category || 'General'}
-                        urgency={task.is_urgent ? 'urgent' : 'normal'}
-                        status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                        postedAt={new Date(task.created_at)}
-                        image={task.attachments?.[0]}
-                      />
-                    </div>
-                  ))}
+                 <div className="space-y-2 px-[9px]">
+                  {visibleTasks.map((task) => {
+                    const taskCategory = categories.find(cat => cat.slug === task.category_slug);
+                    const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+                    
+                    return (
+                      <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                        <TaskCard
+                          title={task.title}
+                          description={task.description}
+                          budget={`R${task.budget}`}
+                          distance={task.location || undefined}
+                          category={(task as any).service_subcategories?.name || task.category || 'General'}
+                          categoryIcon={CategoryIcon}
+                          urgency={task.is_urgent ? 'urgent' : 'normal'}
+                          status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          postedAt={new Date(task.created_at)}
+                          image={task.attachments?.[0]}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
                 
                 {/* Load more trigger */}
@@ -482,21 +488,27 @@ export default function Discover() {
                     </h2>
                   </div>
                   <div className="space-y-2 px-[9px]">
-                    {visibleTasks.map((task) => (
-                      <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                        <TaskCard
-                          title={task.title}
-                          description={task.description}
-                          budget={`R${task.budget}`}
-                          distance={task.location || undefined}
-                          category={(task as any).service_subcategories?.name || task.category || 'General'}
-                          urgency={task.is_urgent ? 'urgent' : 'normal'}
-                          status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                          postedAt={new Date(task.created_at)}
-                          image={task.attachments?.[0]}
-                        />
-                      </div>
-                    ))}
+                    {visibleTasks.map((task) => {
+                      const taskCategory = categories.find(cat => cat.slug === task.category_slug);
+                      const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+                      
+                      return (
+                        <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                          <TaskCard
+                            title={task.title}
+                            description={task.description}
+                            budget={`R${task.budget}`}
+                            distance={task.location || undefined}
+                            category={(task as any).service_subcategories?.name || task.category || 'General'}
+                            categoryIcon={CategoryIcon}
+                            urgency={task.is_urgent ? 'urgent' : 'normal'}
+                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                            postedAt={new Date(task.created_at)}
+                            image={task.attachments?.[0]}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                   
                   {/* Load more trigger */}

@@ -1,4 +1,4 @@
-import { Star, MapPin, Clock } from "lucide-react";
+import { Star, MapPin, Clock, LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -9,6 +9,7 @@ interface TaskCardProps {
   budget: string;
   distance?: string;
   category: string;
+  categoryIcon?: LucideIcon;
   urgency?: "urgent" | "normal";
   clientRating?: number;
   className?: string;
@@ -46,6 +47,7 @@ export const TaskCard = ({
   budget,
   distance,
   category,
+  categoryIcon: CategoryIcon,
   urgency = "normal",
   clientRating = 4.5,
   className,
@@ -56,13 +58,25 @@ export const TaskCard = ({
   return (
       <div
         className={cn(
-        "bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card",
+        "bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
         className
       )}
     >
-      <div className="flex gap-3 p-3">
+      {/* Urgent badge - top right corner */}
+      {urgency === "urgent" && (
+        <div className="absolute top-2 right-2 z-10">
+          <Badge 
+            variant="destructive" 
+            className="shrink-0 rounded text-[8px] px-1.5 py-0.5 shadow-lg border-2 border-destructive/20"
+          >
+            Urgent
+          </Badge>
+        </div>
+      )}
+      
+      <div className="flex gap-2.5 p-2.5 h-24">
         {/* Image - Left Side Full Height */}
-        <div className="w-24 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+        <div className="w-20 h-full rounded-md overflow-hidden bg-muted flex-shrink-0">
           {image ? (
             <img 
               src={image} 
@@ -75,55 +89,55 @@ export const TaskCard = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 min-w-0 space-y-1">
-          {/* Title & Urgency */}
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-sm text-foreground line-clamp-1 leading-tight">
+        <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
+          {/* Top section - Title */}
+          <div>
+            <h3 className="font-semibold text-xs text-foreground line-clamp-1 leading-tight mb-0.5">
               {title}
             </h3>
-            {urgency === "urgent" && (
-              <Badge variant="destructive" className="shrink-0 rounded-full text-[10px] px-2 py-0.5">
-                Urgent
-              </Badge>
-            )}
+            
+            {/* Description */}
+            <p className="text-[10px] text-muted-foreground line-clamp-1 mb-1">
+              {description}
+            </p>
           </div>
 
-          {/* Description */}
-          <p className="text-xs text-muted-foreground line-clamp-1">
-            {description}
-          </p>
-
-          {/* Category, Status & Posted Time */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant="secondary" className="rounded-full text-[10px] px-2 py-0.5">
-              {category}
-            </Badge>
-            <Badge variant="outline" className={cn("rounded-full text-[10px] px-2 py-0.5 border font-medium", getStatusColor(status))}>
+          {/* Middle section - Category & Status */}
+          <div className="flex items-center gap-1.5 flex-wrap mb-1">
+            {/* Category as text with icon */}
+            <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+              {CategoryIcon && <CategoryIcon className="w-2.5 h-2.5" />}
+              <span>{category}</span>
+            </div>
+            
+            <Badge variant="outline" className={cn("rounded text-[8px] px-1.5 py-0 border font-medium", getStatusColor(status))}>
               {status}
             </Badge>
+            
             {postedAt && (
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                <Clock className="w-3 h-3" />
+              <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+                <Clock className="w-2.5 h-2.5" />
                 <span>{formatDistanceToNow(postedAt, { addSuffix: true })}</span>
               </div>
             )}
-            <div className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
-              <Star className="w-3 h-3 fill-warning text-warning" />
+            
+            <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+              <Star className="w-2.5 h-2.5 fill-warning text-warning" />
               <span className="font-medium">{clientRating}</span>
             </div>
           </div>
 
-          {/* Footer - Distance & Budget */}
+          {/* Bottom section - Distance & Budget */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 text-xs text-muted-foreground min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground min-w-0 flex-1">
               {distance && (
                 <div className="flex items-center gap-0.5 min-w-0 overflow-hidden">
-                  <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                  <MapPin className="w-3 h-3 flex-shrink-0" />
                   <span className="truncate">{distance}</span>
                 </div>
               )}
             </div>
-            <span className="text-sm font-bold text-primary flex-shrink-0">
+            <span className="text-xs font-bold text-primary flex-shrink-0">
               {budget}
             </span>
           </div>
