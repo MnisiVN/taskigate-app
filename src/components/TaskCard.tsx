@@ -75,7 +75,7 @@ export const TaskCard = ({
       {isNew && (
         <div className="absolute -top-2.5 -left-1 z-10 animate-fade-in">
           <Badge
-            className="shrink-0 rounded text-[8px] px-1.5 py-0.5 shadow-sm bg-accent hover:bg-accent text-accent-foreground border-accent"
+            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm bg-accent hover:bg-accent text-accent-foreground border-accent"
           >
             New
           </Badge>
@@ -87,9 +87,9 @@ export const TaskCard = ({
         <div className="absolute -top-2.5 -right-1 z-10">
           <Badge
             variant="destructive"
-            className="shrink-0 rounded text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
+            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 animate-pulse"
           >
-            <AlertCircle className="h-2.5 w-2.5" />
+            <AlertCircle className="h-2 w-2" />
             Urgent
           </Badge>
         </div>
