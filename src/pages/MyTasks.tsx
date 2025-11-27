@@ -207,8 +207,8 @@ export default function MyTasks() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-3 py-3 border-b border-border overflow-hidden">
-        <ScrollArea className="w-full whitespace-nowrap overflow-hidden">
+      <div className="px-1 py-3 border-b border-border">
+        <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
               variant={activeTab === "all" ? "default" : "outline"}
@@ -238,7 +238,7 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3 px-0">
+      <div className="px-1 py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3">
         {isLoading ? (
           Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
@@ -288,7 +288,7 @@ export default function MyTasks() {
                 <div
                   key={task.id}
                   className={cn(
-                    "p-2.5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
+                    "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
                     task.is_urgent && "border-warning/50"
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
@@ -312,7 +312,7 @@ export default function MyTasks() {
                     </div>
                   )}
                   
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
