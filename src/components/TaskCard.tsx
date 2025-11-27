@@ -84,7 +84,7 @@ export const TaskCard = ({
 
       {/* Urgent badge - top right corner */}
       {urgency === "urgent" && (
-        <div className="absolute -top-2.5 -right-1 z-10">
+        <div className="absolute -top-3 -right-1 z-10">
           <Badge
             variant="destructive"
             className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 animate-pulse"
