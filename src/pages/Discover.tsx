@@ -32,7 +32,7 @@ export default function Discover() {
   const { profile } = useAuth();
   const { categories, loading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading, refetch } = useOpenTasks();
-  const { filters, filteredTasks, updateFilter, clearFilters, activeFiltersCount } = useTaskSearch(tasks);
+  const { filters, filteredTasks, updateFilter, clearFilters, activeFiltersCount } = useTaskSearch(tasks, profile?.location);
 
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
