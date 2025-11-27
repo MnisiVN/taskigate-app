@@ -549,11 +549,6 @@ const PostTask = () => {
       }
 
       // Resolve slugs just before submit to avoid race conditions
-      const categorySlug = (() => {
-        const cid = form.getValues("categoryId");
-        const cat = categories?.find((c) => c.id === cid) || selectedCategory;
-        return cat?.slug || "";
-      })();
       const subcategorySlug = selectedSubcategory?.slug || selectedSubcategorySlug || "";
 
       const budget =
@@ -566,7 +561,7 @@ const PostTask = () => {
         title: formData.title,
         description: formData.description,
         category: subcategorySlug,
-        category_slug: categorySlug,
+        category_slug: subcategorySlug,
         location: formData.locationType === "remote" ? "Remote" : formData.location || "",
         location_type: formData.locationType,
         budget: budget,
