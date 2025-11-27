@@ -31,8 +31,8 @@ export default function Discover() {
     profile
   } = useAuth();
   const {
-    categories,
-    loading: categoriesLoading
+    data: categories,
+    isLoading: categoriesLoading
   } = useServiceCategories();
   const {
     tasks,
