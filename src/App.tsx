@@ -30,6 +30,7 @@ import BidDetails from "./pages/BidDetails";
 import TaskerProfile from "./pages/TaskerProfile";
 import PostTask from "./pages/PostTask";
 import PostTaskOptions from "./pages/PostTaskOptions";
+import AllTemplates from "./pages/AllTemplates";
 import TaskerOnboarding from "./pages/TaskerOnboarding";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -55,6 +56,7 @@ const App = () => (
             <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
             <Route path="/post-task-options" element={<ProtectedRoute><PostTaskOptions /></ProtectedRoute>} />
             <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
+            <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
             <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
             <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
