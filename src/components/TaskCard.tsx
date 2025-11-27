@@ -95,7 +95,7 @@ export const TaskCard = ({
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
           {/* Top section - Title */}
           <div className="pr-14">
-            <h3 className="font-semibold text-xs text-foreground truncate leading-tight mb-0.5">{title}</h3>
+            <h3 className="font-bold text-xs text-foreground truncate leading-tight mb-0.5">{title}</h3>
 
             {/* Description */}
             <p className="text-[10px] text-muted-foreground line-clamp-1 mb-1">{description}</p>
