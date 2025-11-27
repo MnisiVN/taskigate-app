@@ -236,7 +236,7 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-3 py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="px-3 py-4 md:py-6 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-[375px] md:max-w-full mx-auto">
         {isLoading ? Array.from({
         length: 6
       }).map((_, i) => <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
