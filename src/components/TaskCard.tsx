@@ -92,7 +92,6 @@ export const TaskCard = ({
             <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
               {CategoryIcon && <CategoryIcon className="w-2.5 h-2.5" />}
             </div>
-            
             {postedAt && <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
                 <Clock className="w-2.5 h-2.5" />
                 <span>{formatDistanceToNow(postedAt, {
