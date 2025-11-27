@@ -58,7 +58,8 @@ export const TaskCard = ({
   return (
       <div
         className={cn(
-        "bg-card rounded-lg border border-border overflow-hidden transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
+        "bg-card rounded-lg border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
+        urgency === "urgent" ? "border-destructive/40" : "border-border",
         className
       )}
     >
@@ -69,12 +70,12 @@ export const TaskCard = ({
         </Badge>
       </div>
 
-      {/* Urgent badge - sits on top border */}
+      {/* Urgent badge - overlaps at corner */}
       {urgency === "urgent" && (
-        <div className="absolute -top-1 right-12 z-10">
+        <div className="absolute -top-1.5 -right-1 z-10">
           <Badge 
             variant="destructive" 
-            className="shrink-0 rounded text-[7px] px-1 py-0 shadow-md border border-destructive/30"
+            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-md border border-destructive/30"
           >
             Urgent
           </Badge>
