@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -289,14 +289,16 @@ export default function MyTasks() {
                   key={task.id}
                   className={cn(
                     "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
-                    task.is_urgent && "border-warning/50"
+                    task.is_urgent && "border-warning/50",
+                    isNew && !task.is_urgent && "border-green-500/50"
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
                   {/* New Badge */}
                   {isNew && (
-                    <div className="absolute -top-2.5 -left-1 z-10">
-                      <Badge className="bg-accent text-accent-foreground shadow-sm gap-0.5 animate-fade-in text-[6px] px-1 py-0">
+                    <div className="absolute -top-3 -left-1 z-10 animate-fade-in">
+                      <Badge className="bg-green-500 hover:bg-green-500 text-white border-green-600 border shadow-sm gap-0.5 text-[6px] px-1 py-0">
+                        <Sparkles className="h-2 w-2" />
                         <span>New</span>
                       </Badge>
                     </div>
