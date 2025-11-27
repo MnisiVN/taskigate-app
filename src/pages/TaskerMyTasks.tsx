@@ -7,7 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin } from "lucide-react";
+import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,6 +17,7 @@ import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
+import { getCategoryIcon } from "@/lib/iconMapping";
 type TabKey = "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed";
 interface TabConfig {
   key: TabKey;
@@ -260,6 +261,8 @@ export default function TaskerMyTasks() {
             {visibleTasks.map((task: any) => {
               if (!task) return null;
               const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+              const categoryIconName = task.service_subcategories?.icon || 'Briefcase';
+              const CategoryIcon = getCategoryIcon(categoryIconName);
               const myBid = getMyBidForTask(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
               const isRecommended = activeTab === "recommended";
@@ -305,11 +308,6 @@ export default function TaskerMyTasks() {
                           {task.title}
                         </h3>
                       </div>
-                      <div className="flex flex-wrap gap-1 md:gap-2 shrink-0">
-                        <Badge variant="secondary" className="font-medium text-[10px]">
-                          {categoryName}
-                        </Badge>
-                      </div>
                     </div>
                     
                     <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
@@ -317,6 +315,11 @@ export default function TaskerMyTasks() {
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm">
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <CategoryIcon className="h-3 w-3 md:h-4 md:w-4" />
+                        <span>{categoryName}</span>
+                      </div>
+                      
                       <div className="flex items-center gap-1 text-muted-foreground">
                         <span className="font-semibold text-foreground">
                           {myBid ? `R${myBid.amount}` : `R${task.budget}`}

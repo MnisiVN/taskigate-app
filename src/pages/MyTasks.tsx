@@ -18,6 +18,7 @@ import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
+import { getCategoryIcon } from "@/lib/iconMapping";
 
 type TabKey = "review_bids" | "awaiting_review" | "disputed" | "completed";
 
@@ -274,6 +275,8 @@ export default function MyTasks() {
             {visibleTasks.map((task: any) => {
               if (!task) return null;
               const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
+              const categoryIconName = task.service_subcategories?.icon || 'Briefcase';
+              const CategoryIcon = getCategoryIcon(categoryIconName);
               const taskerInfo = getTaskerInfo(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
               const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true }) : '';
@@ -316,11 +319,6 @@ export default function MyTasks() {
                           {task.title}
                         </h3>
                       </div>
-                      <div className="flex flex-wrap gap-1 md:gap-2 shrink-0">
-                        <Badge variant="secondary" className="font-medium text-[10px]">
-                          {categoryName}
-                        </Badge>
-                      </div>
                     </div>
                     
                     <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
@@ -328,6 +326,11 @@ export default function MyTasks() {
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm">
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <CategoryIcon className="h-3 w-3 md:h-4 md:w-4" />
+                        <span>{categoryName}</span>
+                      </div>
+                      
                       <div className="flex items-center gap-1 text-muted-foreground">
                         <span className="font-semibold text-foreground">
                           {acceptedBidAmount ? `R${acceptedBidAmount}` : `R${task.budget}`}
