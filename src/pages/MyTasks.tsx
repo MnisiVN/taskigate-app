@@ -8,11 +8,12 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2 } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
+import { cn } from "@/lib/utils";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -275,77 +276,85 @@ export default function MyTasks() {
               const categoryName = task.service_subcategories?.name || task.category || 'Uncategorized';
               const taskerInfo = getTaskerInfo(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-              const photos = task.attachments || [];
               const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true }) : '';
+              const isNew = task.created_at && (Date.now() - new Date(task.created_at).getTime()) < 24 * 60 * 60 * 1000;
+              const acceptedBidAmount = task.accepted_bid_id && task.bids ? 
+                task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
 
               return (
                 <div
                   key={task.id}
-                  className="overflow-hidden hover:shadow-card transition-all duration-200 cursor-pointer group relative border-border/50 bg-card rounded-lg border"
+                  className={cn(
+                    "p-3 md:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
+                    task.is_urgent && "border-warning/50"
+                  )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
-                  {/* Image Section */}
-                  <div className="aspect-[4/3] bg-secondary relative overflow-hidden">
-                    {photos.length > 0 ? (
-                      <img 
-                        src={photos[0]} 
-                        alt={task.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ClipboardList className="h-12 w-12 text-muted-foreground/30" />
-                      </div>
-                    )}
-                    
-                    {/* Badges overlay on image */}
-                    <div className="absolute top-2 left-2 right-2 flex justify-between items-start">
-                      <div className="flex gap-1 flex-wrap">
-                        {task.is_urgent && (
-                          <Badge variant="destructive" className="shadow-sm text-[10px] px-1.5 py-0.5">
-                            Urgent
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Content Section */}
-                  <div className="p-3 space-y-2">
-                    {/* Title */}
-                    <h3 className="font-medium text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
-                      {task.title}
-                    </h3>
-                    
-                    {/* Category Badge */}
-                    <div>
-                      <Badge variant="secondary" className="text-[10px] font-normal">
-                        {categoryName}
+                  {/* New Badge */}
+                  {isNew && (
+                    <div className="absolute -top-1.5 -right-1.5 z-10">
+                      <Badge className="bg-accent text-accent-foreground shadow-sm gap-1 animate-fade-in text-[10px] px-1.5 py-0.5">
+                        <span>New</span>
                       </Badge>
                     </div>
-                    
-                    {/* Price */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-bold text-primary">
-                          R{task.budget}
-                        </span>
+                  )}
+                  
+                  {/* Urgent Indicator */}
+                  {task.is_urgent && (
+                    <div className="absolute -top-1.5 -left-1.5 z-10">
+                      <Badge variant="destructive" className="shadow-sm gap-1 animate-pulse text-[10px] px-1.5 py-0.5">
+                        <AlertCircle className="h-3 w-3" />
+                        Urgent
+                      </Badge>
+                    </div>
+                  )}
+                  
+                  <div className="space-y-2 md:space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-sm md:text-lg leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                          {task.title}
+                        </h3>
                       </div>
-                      {bidCount > 0 && (
-                        <span className="text-xs text-muted-foreground">
-                          {bidCount} {bidCount === 1 ? "offer" : "offers"}
-                        </span>
-                      )}
+                      <div className="flex flex-wrap gap-1 md:gap-2 shrink-0">
+                        <Badge variant="secondary" className="font-medium text-[10px]">
+                          {categoryName}
+                        </Badge>
+                      </div>
                     </div>
                     
-                    {/* Location & Time */}
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <TaskStatusBadge status={task.status} size="sm" />
+                    <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
+                      {task.description}
+                    </p>
+                    
+                    <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm">
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <span className="font-semibold text-foreground">
+                          {acceptedBidAmount ? `R${acceptedBidAmount}` : `R${task.budget}`}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
+                      
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <MapPin className="h-3 w-3 md:h-4 md:w-4" />
+                        <span className={cn(task.location_type === 'remote' && "text-primary font-medium")}>
+                          {task.location_type === 'remote' ? "Remote" : task.location}
+                        </span>
+                      </div>
+                      
+                      <div className="flex items-center gap-1 text-muted-foreground ml-auto">
+                        <Clock className="h-3 w-3 md:h-4 md:w-4" />
                         <span>{timeAgo}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between pt-0.5 md:pt-1">
+                      <div className="flex items-center gap-1.5 md:gap-2">
+                        <TaskStatusBadge status={task.status} size="sm" />
+                        {bidCount > 0 && (
+                          <span className="text-xs md:text-sm font-medium text-primary">
+                            {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
