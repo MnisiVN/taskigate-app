@@ -359,6 +359,16 @@ export default function MyTasks() {
                           </span>
                         )}
                       </div>
+                      <div className="flex items-center gap-2">
+                        {task.profiles && (
+                          <Avatar className="h-7 w-7 md:h-8 md:w-8">
+                            <AvatarImage src={task.profiles.avatar_url || ''} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
+                            <AvatarFallback className="text-xs">
+                              {task.profiles.first_name?.[0]}{task.profiles.last_name?.[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
