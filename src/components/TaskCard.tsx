@@ -75,7 +75,7 @@ export const TaskCard = ({
       {isNew && (
         <div className="absolute -top-3 -left-1 z-10 animate-fade-in">
           <Badge
-            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 bg-green-500/10 hover:bg-green-500/10 text-green-600 border-green-500/50 border"
+            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border"
           >
             <Sparkles className="h-2 w-2" />
             New
