@@ -18,6 +18,11 @@ import {
   Calendar,
   GraduationCap,
   FileCheck,
+  Trees,
+  Package,
+  Camera,
+  Book,
+  Laptop,
   LucideIcon
 } from "lucide-react";
 
@@ -41,6 +46,11 @@ const iconMap: Record<string, LucideIcon> = {
   Calendar,
   GraduationCap,
   FileCheck,
+  Trees,
+  Package,
+  Camera,
+  Book,
+  Laptop,
   Broom: Sparkles, // Using Sparkles as Broom doesn't exist
   Saw: Wrench, // Using Wrench as fallback for Saw
 };
