@@ -72,8 +72,8 @@ export default function TaskerProfile() {
               <p className="text-sm text-muted-foreground mb-4">
                 This tasker profile could not be found.
               </p>
-              <Button onClick={() => navigate('/explore')}>
-                Browse Taskers
+              <Button onClick={() => navigate('/discover')}>
+                Browse Tasks
               </Button>
             </div>
           </CardContent>

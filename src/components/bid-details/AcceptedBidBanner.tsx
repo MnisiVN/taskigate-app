@@ -29,12 +29,12 @@ export const AcceptedBidBanner = ({
   const hourlyRate = estimatedHours > 0 ? taskerEarnings / estimatedHours : 0;
 
   return (
-    <section className="px-4 py-2">
+    <section className="px-4 pt-2">
       <Card className={cn(
-        "p-4 border-2 bg-gradient-to-br relative overflow-hidden animate-slide-in-bounce",
+        "p-4 border relative overflow-hidden animate-slide-in-bounce",
         isTasker 
-          ? "border-success/50 from-success/10 to-success/5" 
-          : "border-warning/50 from-warning/10 to-warning/5"
+          ? "bg-success/10 border-success/20" 
+          : "bg-warning/10 border-warning/20"
       )}>
         {/* Decorative background pattern */}
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none">

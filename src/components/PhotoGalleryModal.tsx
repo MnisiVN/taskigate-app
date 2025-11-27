@@ -24,11 +24,11 @@ export function PhotoGalleryModal({ open, onOpenChange, photos, taskTitle }: Pho
           <X className="h-5 w-5" />
         </button>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[70vh] overflow-y-auto">
+      <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory max-h-[70vh] pb-4 scrollbar-hide">
         {photos.map((photo, index) => (
           <div
             key={index}
-            className="aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer hover:opacity-90 transition-opacity"
+            className="flex-shrink-0 w-80 h-80 rounded-lg overflow-hidden bg-muted cursor-pointer hover:opacity-90 transition-opacity snap-start"
             onClick={() => window.open(photo, '_blank')}
           >
             <img
@@ -39,6 +39,15 @@ export function PhotoGalleryModal({ open, onOpenChange, photos, taskTitle }: Pho
           </div>
         ))}
       </div>
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
     </div>
   );
 

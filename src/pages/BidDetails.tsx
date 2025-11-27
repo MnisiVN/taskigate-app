@@ -272,7 +272,7 @@ export default function BidDetails() {
         </div>
 
         {/* Desktop Back Button */}
-      <div className="hidden md:block container mx-auto px-4 pt-4">
+      <div className="hidden md:block container mx-auto px-[9px] pt-4">
         <Button
           variant="ghost"
           onClick={() => taskId ? navigate(`/tasks/${taskId}`) : navigate(-1)}
@@ -283,7 +283,7 @@ export default function BidDetails() {
         </Button>
       </div>
 
-        <div className="container mx-auto px-4 pb-4 pt-4 md:pt-0">
+        <div className="container mx-auto px-[9px] pb-4 pt-4 md:pt-0">
           <Card className="p-6 text-center">
             <p className="text-muted-foreground">Bid not found</p>
             {error && (
@@ -349,54 +349,53 @@ export default function BidDetails() {
           )}
           
           {bid.status === 'pending' && (
-            <section className="px-4 py-2">
-              <div className="px-4 py-3 bg-muted/10 border border-border rounded-lg">
+            <section className="px-[9px] pt-4 mb-3">
+              <div className="px-4 py-3 bg-warning/10 border border-warning/20 rounded-lg">
                 <div className="flex items-center space-x-2">
-                  <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <Clock className="h-4 w-4 text-warning flex-shrink-0" />
                   <p className="text-sm text-muted-foreground">Bid submitted and under review</p>
                 </div>
               </div>
             </section>
           )}
 
-          {/* Task Hero */}
-          <section className="px-4 py-2">
-            <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
-              <div>
-                <h1 className="text-base font-bold text-foreground mb-2">{bid.tasks?.title}</h1>
-                <p className="text-xs text-muted-foreground">
-                  Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
-                </p>
-              </div>
-              
-              {bid.tasks?.budget && (
-                <div className="flex items-center justify-between pt-3 mt-3 border-t border-border">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Task Budget</p>
-                    <p className="text-sm font-semibold text-foreground">R{bid.tasks.budget}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Bid Amount</p>
-                    <p className={cn(
-                      "text-lg font-bold",
-                      parseFloat(bid.amount.toString()) <= parseFloat(bid.tasks.budget.toString())
-                        ? "text-success"
-                        : "text-warning"
-                    )}>
-                      R{bid.amount}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-
           {/* Content Container */}
-          <main>
+          <main className="space-y-3">
+            {/* Task Hero */}
+            <section className="px-[9px]">
+              <div className="bg-background rounded-lg p-4 shadow-card border border-border">
+                <div>
+                  <h1 className="text-base font-bold text-foreground mb-2">{bid.tasks?.title}</h1>
+                  <p className="text-xs text-muted-foreground">
+                    Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
+                  </p>
+                </div>
+                
+                {bid.tasks?.budget && (
+                  <div className="flex items-center justify-between pt-3 mt-3 border-t border-border">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Task Budget</p>
+                      <p className="text-sm font-semibold text-foreground">R{bid.tasks.budget}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground">Bid Amount</p>
+                      <p className={cn(
+                        "text-lg font-bold",
+                        parseFloat(bid.amount.toString()) <= parseFloat(bid.tasks.budget.toString())
+                          ? "text-success"
+                          : "text-warning"
+                      )}>
+                        R{bid.amount}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
             
             {/* Tasker Profile & Proposal */}
-            <section className="px-4 py-2">
-              <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+            <section className="px-[9px]">
+              <div className="bg-background rounded-lg p-4 shadow-card border border-border">
               <div className="flex items-start space-x-3 mb-4">
                 <Avatar className="h-12 w-12 border border-border">
                   <AvatarImage 
@@ -498,8 +497,8 @@ export default function BidDetails() {
 
             {/* Payment Status Card */}
             {bid.status === 'accepted' && (
-              <section className="px-4 py-2">
-                <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+              <section className="px-[9px]">
+                <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                 <div className="flex items-start space-x-3 mb-3">
                   <div className="p-2 bg-warning/10 rounded-lg">
                     <AlertCircle className="h-5 w-5 text-warning" />
@@ -537,8 +536,8 @@ export default function BidDetails() {
             )}
 
             {/* Portfolio & Evidence */}
-            <section className="px-4 py-2">
-              <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+            <section className="px-[9px]">
+              <div className="bg-background rounded-lg p-4 shadow-card border border-border">
               <div className="flex items-center space-x-2 mb-3">
                 <h3 className="font-semibold text-foreground">Portfolio & Work Evidence</h3>
                 {bid.attachments && bid.attachments.length > 0 && (
@@ -714,8 +713,8 @@ export default function BidDetails() {
             
             {/* Task Progress Timeline */}
             {bid.status === 'accepted' && (
-              <section className="px-4 py-2">
-                <div className="bg-background rounded-xl p-4 shadow-sm border border-border">
+              <section className="px-[9px]">
+                <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                 <h3 className="font-semibold text-foreground mb-4">Task Progress</h3>
                 
                 <div className="space-y-4">
@@ -790,7 +789,7 @@ export default function BidDetails() {
 
         {/* Bottom Action Bar - Fixed */}
         {canAcceptBid && !(updateBidStatus.isPending || isProcessing) && (
-          <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom">
+          <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border px-[9px] py-3 z-40 safe-area-bottom">
             <div className="max-w-2xl mx-auto space-y-2">
               <div className="flex gap-2">
                 {taskId && (

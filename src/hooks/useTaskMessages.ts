@@ -9,6 +9,7 @@ interface Message {
   thread_type: string;
   attachments: string[] | null;
   created_at: string;
+  read_at: string | null;
   sender?: {
     first_name: string | null;
     last_name: string | null;
@@ -25,7 +26,7 @@ export const useTaskMessages = (taskId: string | undefined) => {
       // Parallel fetch messages and profiles for better performance
       const { data: messages, error } = await supabase
         .from("messages")
-        .select("id, body, sender_id, thread_id, thread_type, attachments, created_at")
+        .select("id, body, sender_id, thread_id, thread_type, attachments, created_at, read_at")
         .eq("thread_type", "task")
         .eq("thread_id", taskId)
         .order("created_at", { ascending: true })

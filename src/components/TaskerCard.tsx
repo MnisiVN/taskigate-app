@@ -33,7 +33,7 @@ export const TaskerCard = ({
   };
 
   return (
-    <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-3 transition-all duration-200 hover:shadow-md active:scale-[0.98] w-full">
+    <div className="bg-card rounded-lg shadow-card border border-border p-4 transition-smooth hover:shadow-elevated active:scale-[0.98] w-full">
       <div className="flex flex-col items-center text-center gap-2">
         {/* Avatar Section */}
         <div className="relative">

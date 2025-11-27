@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 export const TaskDetailsSkeleton = () => {
   return (
-    <div className="space-y-3 md:space-y-4 animate-fade-in">
+    <div className="space-y-2 md:space-y-4 px-[5px] md:px-0 animate-fade-in">
       {/* Back button - Desktop Only */}
       <div className="hidden md:block">
         <Skeleton className="h-10 w-24 rounded-md" />
@@ -102,7 +102,7 @@ export const TaskDetailsSkeleton = () => {
           {/* Bid Items */}
           <div className="space-y-3 md:space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="border border-border rounded-xl p-3 md:p-4 hover:border-primary/20 transition-colors">
+              <div key={i} className="border border-border rounded-lg p-3 md:p-4 hover:border-primary/20 transition-colors">
                 <div className="flex items-start gap-3">
                   <Skeleton className="h-10 w-10 md:h-12 md:w-12 rounded-full shrink-0" />
                   <div className="flex-1 min-w-0 space-y-2">

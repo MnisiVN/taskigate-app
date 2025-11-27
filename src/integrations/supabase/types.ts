@@ -280,12 +280,45 @@ export type Database = {
         }
         Relationships: []
       }
+      message_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          message_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          id?: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           attachments: string[] | null
           body: string
           created_at: string
           id: string
+          read_at: string | null
           sender_id: string
           thread_id: string
           thread_type: string
@@ -295,6 +328,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          read_at?: string | null
           sender_id: string
           thread_id: string
           thread_type: string
@@ -304,6 +338,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          read_at?: string | null
           sender_id?: string
           thread_id?: string
           thread_type?: string
@@ -1093,6 +1128,7 @@ export type Database = {
           max_budget: number | null
           min_budget: number | null
           preferred_time: string | null
+          requirements: string[] | null
           review_deadline: string | null
           specific_date: string | null
           status: Database["public"]["Enums"]["task_status"]
@@ -1122,6 +1158,7 @@ export type Database = {
           max_budget?: number | null
           min_budget?: number | null
           preferred_time?: string | null
+          requirements?: string[] | null
           review_deadline?: string | null
           specific_date?: string | null
           status?: Database["public"]["Enums"]["task_status"]
@@ -1151,6 +1188,7 @@ export type Database = {
           max_budget?: number | null
           min_budget?: number | null
           preferred_time?: string | null
+          requirements?: string[] | null
           review_deadline?: string | null
           specific_date?: string | null
           status?: Database["public"]["Enums"]["task_status"]
@@ -1164,6 +1202,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "bids"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_category_slug_fkey"
+            columns: ["category_slug"]
+            isOneToOne: false
+            referencedRelation: "service_subcategories"
+            referencedColumns: ["slug"]
           },
           {
             foreignKeyName: "tasks_client_id_profiles_fkey"
@@ -1342,6 +1387,10 @@ export type Database = {
       is_task_participant: {
         Args: { task_uuid: string; user_uuid: string }
         Returns: boolean
+      }
+      mark_messages_as_read: {
+        Args: { p_thread_id: string; p_thread_type: string }
+        Returns: undefined
       }
       update_wallet_balance: {
         Args: { amount_change: number; user_uuid: string }

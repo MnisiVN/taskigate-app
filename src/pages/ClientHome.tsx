@@ -1,4 +1,5 @@
 import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
@@ -10,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIcon } from "@/lib/iconMapping";
 
 const ClientHome = () => {
+  const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { categories: dbCategories, loading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useMyTasks();
@@ -42,9 +44,9 @@ const ClientHome = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] sm:mx-auto pb-20">
+    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
       {/* Header with gradient */}
-      <div className="bg-primary-solid px-3 pb-2.5 rounded-b-xl border-b border-border">
+      <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
@@ -77,12 +79,17 @@ const ClientHome = () => {
         </div>
 
         {/* Quick Actions with color accents */}
-        <div className="px-3 pb-3">
+        <div className="px-3 md:px-6 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Quick Actions</h2>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
             {quickActions.map((action) => (
               <button
                 key={action.label}
+                onClick={() => {
+                  if (action.label === "Post a Task") {
+                    navigate("/post-task-options");
+                  }
+                }}
                 className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
@@ -98,9 +105,9 @@ const ClientHome = () => {
         </div>
 
         {/* Recommended Taskers */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-foreground">Recommended Taskers for You</h2>
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Recommended Taskers for You</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
@@ -135,9 +142,9 @@ const ClientHome = () => {
         </div>
 
         {/* Active Tasks */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-foreground">Your Active Tasks</h2>
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Your Active Tasks</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
           {tasksLoading ? (
@@ -173,13 +180,13 @@ const ClientHome = () => {
         </div>
 
         {/* Categories with gradients */}
-        <div className="px-3 pb-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[15px] font-bold text-foreground">Suggested Categories</h2>
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Suggested Categories</h2>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
         </div>
-        <div className="px-3 pb-3 grid grid-cols-3 gap-2">
+        <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
           {categoriesLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-[92px] border border-border rounded-lg bg-card/80 flex flex-col items-center justify-center gap-2 p-2">
@@ -208,7 +215,7 @@ const ClientHome = () => {
         </div>
 
         {/* Promos with gradients */}
-        <div className="px-3 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           {promos.map((promo, idx) => (
             <button
               key={idx}

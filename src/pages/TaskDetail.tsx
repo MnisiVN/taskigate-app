@@ -23,6 +23,9 @@ export default function TaskDetailsPage() {
             first_name,
             last_name,
             avatar_url
+          ),
+          service_subcategories:category_slug (
+            name
           )
         `)
         .eq("id", taskId)
@@ -55,13 +58,22 @@ export default function TaskDetailsPage() {
         budgetDisplay = `R${data.budget}`;
       }
 
+      // Get requirements from database
+      const requirements = data.requirements || [];
+      
+      // Generate map URL for static map preview
+      // Note: To enable maps, add MAPBOX_ACCESS_TOKEN to Supabase Edge Function Secrets
+      const mapUrl = data.location && data.location !== 'Not specified'
+        ? undefined // Will be replaced with actual Mapbox static map once token is configured
+        : undefined;
+
       return {
         id: data.id,
         title: data.title,
         description: data.description,
         budget: budgetDisplay,
         location: data.location || 'Not specified',
-        category: data.category || 'General',
+        category: data.service_subcategories?.name || data.category || 'General',
         timeAgo: formatDistanceToNow(new Date(data.created_at), { addSuffix: true }),
         bids: bidCount,
         isRemote: data.location_type === 'remote',
@@ -74,6 +86,8 @@ export default function TaskDetailsPage() {
           avatar: data.profiles?.avatar_url || '',
         },
         photos: data.attachments || [],
+        requirements: requirements.length > 0 ? requirements : undefined,
+        mapUrl: mapUrl,
         completion_evidence: data.completion_evidence as any,
         updated_at: data.updated_at,
         completion_requested_at: data.completion_requested_at || undefined,
@@ -86,7 +100,7 @@ export default function TaskDetailsPage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="container mx-auto px-4 py-8">
+        <div className="container mx-auto px-[9px] py-8">
           <TaskDetailsSkeleton />
         </div>
       </div>
@@ -110,5 +124,5 @@ export default function TaskDetailsPage() {
     );
   }
 
-  return <TaskDetails task={task} onBack={() => navigate('/my-tasks')} />;
+  return <TaskDetails task={task} onBack={() => navigate(-1)} />;
 }
