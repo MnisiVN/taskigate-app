@@ -149,6 +149,8 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
         // Filter to tasks with at least 1 bid
         result = result.filter(task => (task.bid_count || 0) > 0);
         result.sort((a, b) => (b.bid_count || 0) - (a.bid_count || 0));
+        // Limit to top 10 trending tasks
+        result = result.slice(0, 10);
         break;
     }
 
