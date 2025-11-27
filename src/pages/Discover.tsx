@@ -365,11 +365,12 @@ export default function Discover() {
             {activeFiltersCount > 0 ? <>
                  <div className="space-y-2 px-[9px]">
                   {visibleTasks.map(task => {
-              const taskCategory = categories.find(cat => cat.slug === task.category_slug);
-              const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
-              const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
-              return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                        <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} />
+                  const taskCategory = categories.find(cat => cat.slug === task.category_slug);
+                  const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
+                  const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
+                  const bidCount = (task as any).bid_count ?? (Array.isArray((task as any).bids) ? (task as any).bids.length : 0);
+                  return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
+                        <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} />
                       </div>;
             })}
                 </div>
@@ -387,8 +388,9 @@ export default function Discover() {
                 const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                 const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
                 const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
+                const bidCount = (task as any).bid_count ?? (Array.isArray((task as any).bids) ? (task as any).bids.length : 0);
                 return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                          <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} />
+                          <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} />
                         </div>;
               })}
                   </div>
