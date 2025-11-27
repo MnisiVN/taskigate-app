@@ -12,8 +12,7 @@ const AllTemplates = () => {
   const { data: templates, isLoading, error } = useTaskTemplates();
 
   const handleTemplateClick = (template: TaskTemplate) => {
-    const categoryName = template.subcategory?.category?.name || '';
-    const estimatedBudget = `R${template.min_budget.toLocaleString()} - R${template.max_budget.toLocaleString()}`;
+    const categoryName = template.service_subcategories?.service_categories?.name || '';
     
     navigate('/post-task', { 
       state: { 
@@ -73,7 +72,7 @@ const AllTemplates = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {templates.map((template) => {
               const Icon = getCategoryIcon(template.icon_name);
-              const categoryName = template.subcategory?.category?.name || '';
+              const categoryName = template.service_subcategories?.service_categories?.name || '';
               const estimatedBudget = `R${template.min_budget.toLocaleString()} - R${template.max_budget.toLocaleString()}`;
               
               return (
