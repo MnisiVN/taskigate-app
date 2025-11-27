@@ -141,7 +141,7 @@ export default function Discover() {
           
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="relative rounded-full">
+              <Button variant="outline" size="icon" className="relative rounded-xl">
                 <SlidersHorizontal className="w-[18px] h-[18px]" />
                 {activeFiltersCount > 0 && <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
                     {activeFiltersCount}
