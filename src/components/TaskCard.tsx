@@ -1,4 +1,4 @@
-import { Star, MapPin, Clock, LucideIcon } from "lucide-react";
+import { Star, MapPin, Clock, LucideIcon, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -89,6 +89,7 @@ export const TaskCard = ({
             variant="destructive"
             className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 animate-pulse"
           >
+            <AlertCircle className="h-2.5 w-2.5" />
             Urgent
           </Badge>
         </div>
