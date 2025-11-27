@@ -91,7 +91,6 @@ export const TaskCard = ({
             {/* Category as text with icon */}
             <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
               {CategoryIcon && <CategoryIcon className="w-2.5 h-2.5" />}
-              
             </div>
             
             {postedAt && <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
