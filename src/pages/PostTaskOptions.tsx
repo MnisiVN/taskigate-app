@@ -23,7 +23,7 @@ const PostTaskOptions = () => {
       description: "Quick setup with pre-made task templates",
       bgColor: "bg-gradient-to-br from-blue-500/10 to-blue-500/5",
       iconColor: "text-blue-500",
-      route: "/post-task?template=true"
+      route: "/all-templates"
     }
   ];
 
