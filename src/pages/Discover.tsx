@@ -61,31 +61,8 @@ export default function Discover() {
     setDisplayCount(20);
   }, [filteredTasks.length]);
 
-  // Group tasks by sections
-  const { trendingTasks, newTasks, nearbyTasks } = useMemo(() => {
-    const trending = tasks
-      .filter(task => (task.bid_count || 0) >= 2)
-      .slice(0, 5);
-    
-    const recent = tasks
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-      .slice(0, 5);
-    
-    const nearby = tasks
-      .filter(task => {
-        if (!task.location || !profile?.location) return false;
-        const taskLoc = task.location.toLowerCase();
-        const profileLoc = profile.location.toLowerCase();
-        return taskLoc.includes(profileLoc) || profileLoc.includes(taskLoc);
-      })
-      .slice(0, 5);
-    
-    return {
-      trendingTasks: trending,
-      newTasks: recent,
-      nearbyTasks: nearby
-    };
-  }, [tasks, profile?.location]);
+  // Track active quick filter
+  const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
 
   // Intersection observer for infinite scroll
   useEffect(() => {
@@ -106,9 +83,20 @@ export default function Discover() {
   }, [hasMore]);
 
   const handleQuickFilter = (filterType: string) => {
+    // If clicking the same filter, deactivate it
+    if (activeQuickFilter === filterType) {
+      setActiveQuickFilter(null);
+      clearFilters();
+      return;
+    }
+
     clearFilters();
+    setActiveQuickFilter(filterType);
     
     switch (filterType) {
+      case 'nearYou':
+        updateFilter('sortBy', 'closest');
+        break;
       case 'trending':
         updateFilter('sortBy', 'popular');
         break;
@@ -125,18 +113,7 @@ export default function Discover() {
   };
 
   const isQuickFilterActive = (filterType: string) => {
-    switch (filterType) {
-      case 'trending':
-        return filters.sortBy === 'popular';
-      case 'new':
-        return filters.sortBy === 'newest';
-      case 'urgent':
-        return filters.isUrgent === true;
-      case 'remote':
-        return filters.locationType === 'remote';
-      default:
-        return false;
-    }
+    return activeQuickFilter === filterType;
   };
 
   return (
@@ -347,6 +324,14 @@ export default function Discover() {
           <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
             <Badge
+              variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'}
+              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
+              onClick={() => handleQuickFilter('nearYou')}
+            >
+              <MapPin className="w-3.5 h-3.5 mr-1.5" />
+              Near You
+            </Badge>
+            <Badge
               variant={isQuickFilterActive('trending') ? 'default' : 'outline'}
               className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
               onClick={() => handleQuickFilter('trending')}
@@ -481,65 +466,17 @@ export default function Discover() {
               </>
             ) : (
               <>
-                {/* Trending Tasks */}
-                {trendingTasks.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="px-[9px] flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-primary" />
-                      <h2 className="text-sm font-semibold text-foreground">Trending Tasks</h2>
-                    </div>
-                    <div className="space-y-2 px-[9px]">
-                      {trendingTasks.map((task) => (
-                        <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                          <TaskCard
-                            title={task.title}
-                            description={task.description}
-                            budget={`R${task.budget}`}
-                            distance={task.location || undefined}
-                            category={(task as any).service_subcategories?.name || task.category || 'General'}
-                            urgency={task.is_urgent ? 'urgent' : 'normal'}
-                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                            postedAt={new Date(task.created_at)}
-                            image={task.attachments?.[0]}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Tasks Near You */}
-                {nearbyTasks.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="px-[9px] flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-primary" />
-                      <h2 className="text-sm font-semibold text-foreground">Tasks Near You</h2>
-                    </div>
-                    <div className="space-y-2 px-[9px]">
-                      {nearbyTasks.map((task) => (
-                        <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                          <TaskCard
-                            title={task.title}
-                            description={task.description}
-                            budget={`R${task.budget}`}
-                            distance={task.location || undefined}
-                            category={(task as any).service_subcategories?.name || task.category || 'General'}
-                            urgency={task.is_urgent ? 'urgent' : 'normal'}
-                            status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                            postedAt={new Date(task.created_at)}
-                            image={task.attachments?.[0]}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* All Tasks */}
+                {/* All Tasks - No sections */}
                 <div className="space-y-2">
                   <div className="px-[9px] flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-foreground">
-                      {filters.availableTasksOnly ? 'Available Tasks' : 'All Tasks'} ({filteredTasks.length})
+                      {activeQuickFilter 
+                        ? `${activeQuickFilter === 'nearYou' ? 'Near You' : 
+                            activeQuickFilter === 'trending' ? 'Trending' : 
+                            activeQuickFilter === 'new' ? 'New' : 
+                            activeQuickFilter === 'urgent' ? 'Urgent' : 
+                            'Remote'} Tasks (${filteredTasks.length})` 
+                        : `All Tasks (${filteredTasks.length})`}
                     </h2>
                   </div>
                   <div className="space-y-2 px-[9px]">
