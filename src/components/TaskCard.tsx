@@ -1,4 +1,4 @@
-import { Star, MapPin, Clock, LucideIcon, AlertCircle } from "lucide-react";
+import { Star, MapPin, Clock, LucideIcon, AlertCircle, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -73,10 +73,11 @@ export const TaskCard = ({
 
       {/* New badge - top left corner */}
       {isNew && (
-        <div className="absolute -top-2.5 -left-1 z-10 animate-fade-in">
+        <div className="absolute -top-3 -left-1 z-10 animate-fade-in">
           <Badge
-            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm bg-accent hover:bg-accent text-accent-foreground border-accent"
+            className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 bg-green-500/10 hover:bg-green-500/10 text-green-600 border-green-500/50 border"
           >
+            <Sparkles className="h-2 w-2" />
             New
           </Badge>
         </div>
