@@ -124,5 +124,5 @@ export default function TaskDetailsPage() {
     );
   }
 
-  return <TaskDetails task={task} onBack={() => navigate('/my-tasks')} />;
+  return <TaskDetails task={task} onBack={() => navigate(-1)} />;
 }
