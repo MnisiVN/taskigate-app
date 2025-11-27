@@ -288,7 +288,7 @@ export default function MyTasks() {
                 <div
                   key={task.id}
                   className={cn(
-                    "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
+                    "p-2.5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
                     task.is_urgent && "border-warning/50"
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
@@ -312,7 +312,7 @@ export default function MyTasks() {
                     </div>
                   )}
                   
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
