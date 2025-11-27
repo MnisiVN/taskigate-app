@@ -1,51 +1,125 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
-interface ServiceCategory {
+export interface ServiceCategory {
   id: number;
-  name: string;
   slug: string;
+  name: string;
   icon: string;
-  sort_order: number | null;
-  is_active: boolean | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface ServiceSubcategory {
+  id: number;
+  category_id: number;
+  slug: string;
+  name: string;
+  description: string | null;
+  regulated: boolean;
+  ruleset_ref: string | null;
+  search_tags: string[];
+  scoping_questions: string[];
+  is_active: boolean;
+}
+
+export interface ServicePriceHint {
+  id: string;
+  subcategory_slug: string;
+  currency: string;
+  basis: string;
+  hourly_min: number | null;
+  hourly_max: number | null;
+  fixed_min: number | null;
+  fixed_max: number | null;
+  callout_min: number | null;
+  callout_max: number | null;
+  per_unit_min: number | null;
+  per_unit_max: number | null;
+  unit_type: string | null;
+  labour_only: boolean;
+  notes: string | null;
 }
 
 export const useServiceCategories = () => {
-  const [categories, setCategories] = useState<ServiceCategory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
+  return useQuery({
+    queryKey: ['service-categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('service_categories')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order');
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
-          .from('service_categories')
-          .select('*')
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true });
+      if (error) throw error;
+      return data as ServiceCategory[];
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
+};
 
-        if (error) throw error;
-        
-        setCategories(data || []);
-        setError(null);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to fetch categories';
-        setError(message);
-        toast({
-          variant: 'destructive',
-          title: 'Database Error',
-          description: message,
-        });
-      } finally {
-        setLoading(false);
+export const useServiceSubcategories = (categoryId?: number) => {
+  return useQuery({
+    queryKey: ['service-subcategories', categoryId],
+    queryFn: async () => {
+      let query = supabase
+        .from('service_subcategories')
+        .select('*')
+        .eq('is_active', true);
+
+      if (categoryId) {
+        query = query.eq('category_id', categoryId);
       }
-    };
 
-    fetchCategories();
-  }, [toast]);
+      const { data, error } = await query.order('name');
 
-  return { categories, loading, error };
+      if (error) throw error;
+      return data as ServiceSubcategory[];
+    },
+  });
+};
+
+export const useServicePriceHint = (subcategorySlug?: string) => {
+  return useQuery({
+    queryKey: ['service-price-hint', subcategorySlug],
+    queryFn: async () => {
+      if (!subcategorySlug) return null;
+
+      const { data, error } = await supabase
+        .from('service_price_hints')
+        .select('*')
+        .eq('subcategory_slug', subcategorySlug)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data as ServicePriceHint | null;
+    },
+    enabled: !!subcategorySlug,
+  });
+};
+
+export const useSearchServices = (searchTerm: string) => {
+  return useQuery({
+    queryKey: ['search-services', searchTerm],
+    queryFn: async () => {
+      if (!searchTerm || searchTerm.length < 2) return [];
+
+      const { data, error } = await supabase
+        .from('service_subcategories')
+        .select(`
+          *,
+          service_categories (
+            name,
+            icon
+          )
+        `)
+        .eq('is_active', true)
+        .or(`name.ilike.%${searchTerm}%,search_tags.cs.{${searchTerm}}`);
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: searchTerm.length >= 2,
+  });
 };

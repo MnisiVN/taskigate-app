@@ -13,7 +13,7 @@ import { getCategoryIcon } from "@/lib/iconMapping";
 const ClientHome = () => {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const { categories: dbCategories, loading: categoriesLoading } = useServiceCategories();
+  const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useMyTasks();
   const { taskers, loading: taskersLoading } = useTopTaskers(3);
   const { wallet } = useWallet();
