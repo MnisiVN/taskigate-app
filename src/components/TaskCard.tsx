@@ -89,7 +89,7 @@ export const TaskCard = ({
             variant="destructive"
             className="shrink-0 rounded text-[6px] px-1 py-0 shadow-sm gap-0.5 animate-pulse"
           >
-            <AlertCircle className="h-2.5 w-2.5" />
+            <AlertCircle className="h-2 w-2" />
             Urgent
           </Badge>
         </div>
