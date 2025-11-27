@@ -276,11 +276,12 @@ export default function MyTasks() {
               const taskerInfo = getTaskerInfo(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
               const photos = task.attachments || [];
+              const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true }) : '';
 
               return (
                 <div
                   key={task.id}
-                  className="bg-card rounded-lg border border-border overflow-hidden transition-all duration-200 cursor-pointer hover:shadow-card group"
+                  className="overflow-hidden hover:shadow-card transition-all duration-200 cursor-pointer group relative border-border/50 bg-card rounded-lg border"
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
                   {/* Image Section */}
@@ -297,19 +298,16 @@ export default function MyTasks() {
                       </div>
                     )}
                     
-                    {/* Status Badge */}
-                    <div className="absolute top-2 right-2">
-                      <TaskStatusBadge status={task.status} size="sm" />
-                    </div>
-                    
-                    {/* Urgent Badge */}
-                    {task.is_urgent && (
-                      <div className="absolute top-2 left-2">
-                        <Badge variant="destructive" className="shadow-sm text-[10px] px-1.5 py-0.5">
-                          Urgent
-                        </Badge>
+                    {/* Badges overlay on image */}
+                    <div className="absolute top-2 left-2 right-2 flex justify-between items-start">
+                      <div className="flex gap-1 flex-wrap">
+                        {task.is_urgent && (
+                          <Badge variant="destructive" className="shadow-sm text-[10px] px-1.5 py-0.5">
+                            Urgent
+                          </Badge>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                   
                   {/* Content Section */}
@@ -319,27 +317,36 @@ export default function MyTasks() {
                       {task.title}
                     </h3>
                     
-                    {/* Category */}
-                    <Badge variant="secondary" className="text-[10px] font-normal">
-                      {categoryName}
-                    </Badge>
+                    {/* Category Badge */}
+                    <div>
+                      <Badge variant="secondary" className="text-[10px] font-normal">
+                        {categoryName}
+                      </Badge>
+                    </div>
                     
-                    {/* Price & Bids */}
+                    {/* Price */}
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-primary">
-                        R{task.budget}
-                      </span>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-lg font-bold text-primary">
+                          R{task.budget}
+                        </span>
+                      </div>
                       {bidCount > 0 && (
                         <span className="text-xs text-muted-foreground">
-                          {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                          {bidCount} {bidCount === 1 ? "offer" : "offers"}
                         </span>
                       )}
                     </div>
                     
-                    {/* Time */}
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span>{task.created_at && formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+                    {/* Location & Time */}
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <TaskStatusBadge status={task.status} size="sm" />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        <span>{timeAgo}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
