@@ -182,7 +182,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
     if (filters.categorySlug) count++;
     if (filters.minBudget > 0 || filters.maxBudget < 100000) count++;
     if (filters.locationType) count++;
-    if (filters.isUrgent !== null) count++;
+    // isUrgent filter does not add to badge count
     if (filters.availableTasksOnly) count++;
     if (filters.tasksWithNoBids) count++;
     if (filters.location) count++;
