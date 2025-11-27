@@ -18,7 +18,7 @@ interface SearchFilters {
   location: string;
 }
 
-export const useTaskSearch = (tasks: Task[]) => {
+export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
   const [filters, setFilters] = useState<SearchFilters>({
     searchQuery: '',
     categorySlug: '',
@@ -120,8 +120,19 @@ export const useTaskSearch = (tasks: Task[]) => {
         });
         break;
       case 'closest':
-        // Filter to only tasks with location
-        result = result.filter(task => task.location && task.location_type === 'in-person');
+        // Filter to tasks in the same city/region as user
+        if (userLocation) {
+          // Extract city from user location (e.g., "Johannesburg, Gauteng" -> "Johannesburg")
+          const userCity = userLocation.split(',')[0].trim().toLowerCase();
+          result = result.filter(task => {
+            if (!task.location || task.location_type !== 'in-person') return false;
+            const taskCity = task.location.split(',')[0].trim().toLowerCase();
+            return taskCity.includes(userCity) || userCity.includes(taskCity);
+          });
+        } else {
+          // If no user location, just show tasks with location
+          result = result.filter(task => task.location && task.location_type === 'in-person');
+        }
         result.sort((a, b) => {
           if (a.location && !b.location) return -1;
           if (!a.location && b.location) return 1;
@@ -142,7 +153,7 @@ export const useTaskSearch = (tasks: Task[]) => {
     }
 
     return result;
-  }, [tasks, debouncedSearch, filters]);
+  }, [tasks, debouncedSearch, filters, userLocation]);
 
   const updateFilter = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
     setFilters(prev => ({ ...prev, [key]: value }));
