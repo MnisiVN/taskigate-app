@@ -2,12 +2,12 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Shield, Gift, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
-import tradesafeLogo from "@/assets/accent/tradesafe-logo-full.svg";
-import handymanImage from "@/assets/accent/banner-handyman.jpg";
-import verifiedTaskersImage from "@/assets/accent/banner-verified-taskers.jpg";
-import rewardsImage from "@/assets/accent/banner-rewards-sa.jpg";
-import escrowIllustration from "@/assets/accent/escrow-illustration.png";
-import epsLogo from "@/assets/accent/eps-logo-white.svg";
+import tradesafeLogo from "@/assets/tradesafe-logo-full.svg";
+import handymanImage from "@/assets/banner-handyman.jpg";
+import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
+import rewardsImage from "@/assets/banner-rewards-sa.jpg";
+import escrowIllustration from "@/assets/escrow-illustration.png";
+import epsLogo from "@/assets/eps-logo-white.svg";
 
 interface Banner {
   id: string;
