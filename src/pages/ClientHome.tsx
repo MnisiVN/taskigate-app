@@ -96,7 +96,7 @@ const ClientHome = () => {
                     navigate("/reviews");
                   }
                 }}
-                className={`border-2 border-border rounded-lg bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
+                className={`border-2 border-border rounded-xl bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
                   <action.icon className={`w-5 h-5 ${action.color}`} />
