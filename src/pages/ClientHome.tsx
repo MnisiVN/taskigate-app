@@ -119,7 +119,7 @@ const ClientHome = () => {
           <div className="flex gap-2 overflow-x-auto scrollbar-hide">
             {taskersLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="min-w-[144px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2">
+                <div key={i} className="min-w-[144px] border border-border rounded-xl bg-card p-2 flex flex-col gap-2">
                   <Skeleton className="w-full h-24 rounded-md" />
                   <Skeleton className="h-4 w-20 mx-auto" />
                   <Skeleton className="h-3 w-24 mx-auto" />
@@ -127,7 +127,7 @@ const ClientHome = () => {
               ))
             ) : taskers.length > 0 ? (
               taskers.map((tasker) => (
-                <button key={tasker.id} className="min-w-[164px] border border-border rounded-lg bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
+                <button key={tasker.id} className="min-w-[164px] border border-border rounded-xl bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-[68px] h-[68px] rounded-full overflow-hidden border border-border">
                       <img src={tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={`${tasker.first_name}`} className="w-full h-full object-cover" />
@@ -155,13 +155,13 @@ const ClientHome = () => {
           </div>
           {tasksLoading ? (
             <div className="flex gap-2">
-              <Skeleton className="min-w-[228px] h-[200px] rounded-lg" />
-              <Skeleton className="min-w-[228px] h-[200px] rounded-lg" />
+              <Skeleton className="min-w-[228px] h-[200px] rounded-xl" />
+              <Skeleton className="min-w-[228px] h-[200px] rounded-xl" />
             </div>
           ) : activeTasks.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {activeTasks.map((task) => (
-                <button key={task.id} className="min-w-[228px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
+                <button key={task.id} className="min-w-[228px] border border-border rounded-xl bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
                   <div className="w-full h-[92px] rounded-md overflow-hidden border border-border bg-primary/5 flex items-center justify-center">
                     <Briefcase className="w-10 h-10 text-primary/40" />
                   </div>
@@ -195,7 +195,7 @@ const ClientHome = () => {
         <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
           {categoriesLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-[92px] border border-border rounded-lg bg-card/80 flex flex-col items-center justify-center gap-2 p-2">
+              <div key={i} className="h-[92px] border border-border rounded-xl bg-card/80 flex flex-col items-center justify-center gap-2 p-2">
                 <Skeleton className="w-8 h-8 rounded" />
                 <Skeleton className="h-3 w-16" />
               </div>
@@ -206,7 +206,7 @@ const ClientHome = () => {
               return (
                 <button
                   key={cat.id}
-                  className="h-[92px] border border-border rounded-lg bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                  className="h-[92px] border border-border rounded-xl bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
                 >
                   <Icon className="w-8 h-8 text-primary" />
                   <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
@@ -225,7 +225,7 @@ const ClientHome = () => {
           {promos.map((promo, idx) => (
             <button
               key={idx}
-              className="border border-border rounded-lg bg-gradient-to-br from-secondary to-muted text-secondary-foreground p-2.5 flex items-center gap-2 min-h-[52px] active:scale-[0.98] transition-all"
+              className="border border-border rounded-xl bg-gradient-to-br from-secondary to-muted text-secondary-foreground p-2.5 flex items-center gap-2 min-h-[52px] active:scale-[0.98] transition-all"
             >
               <div className="w-[18px] h-[18px] flex items-center justify-center flex-shrink-0">
                 <promo.icon className="w-[18px] h-[18px]" />
