@@ -143,7 +143,7 @@ const TaskerHome = () => {
             {stats.map((stat) => (
               <button
                 key={stat.label}
-                className={`border-2 border-border rounded-lg bg-card ${stat.bgColor} p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
+                className={`border-2 border-border rounded-xl bg-card ${stat.bgColor} p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
               >
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
@@ -165,13 +165,13 @@ const TaskerHome = () => {
           </div>
           {openTasksLoading ? (
             <div className="flex gap-2">
-              <Skeleton className="min-w-[260px] h-[220px] rounded-lg" />
-              <Skeleton className="min-w-[260px] h-[220px] rounded-lg" />
+              <Skeleton className="min-w-[260px] h-[220px] rounded-xl" />
+              <Skeleton className="min-w-[260px] h-[220px] rounded-xl" />
             </div>
           ) : openTasks.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {openTasks.slice(0, 5).map((task) => (
-                <button key={task.id} className="min-w-[260px] border border-border rounded-lg bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
+                <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
                   <div className="w-full h-[100px] rounded-md overflow-hidden border border-border relative bg-primary/5 flex items-center justify-center">
                     <Briefcase className="w-10 h-10 text-primary/40" />
                     {task.is_urgent && (
@@ -213,7 +213,7 @@ const TaskerHome = () => {
         {/* Earnings Summary */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
-          <div className="border border-border rounded-lg bg-gradient-to-br from-success/10 to-card p-3 flex items-center justify-between">
+          <div className="border border-border rounded-xl bg-gradient-to-br from-success/10 to-card p-3 flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-xs text-muted-foreground">Total Earned</div>
               <div className="text-2xl font-bold text-foreground">R4,320</div>
@@ -230,7 +230,7 @@ const TaskerHome = () => {
 
         {/* Tier Progress */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-          <div className="border border-border rounded-lg bg-gradient-to-br from-warning/10 to-card p-3">
+          <div className="border border-border rounded-xl bg-gradient-to-br from-warning/10 to-card p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Award className="w-5 h-5 text-warning" />
@@ -255,7 +255,7 @@ const TaskerHome = () => {
           {promos.map((promo, idx) => (
             <button
               key={idx}
-              className="border border-border rounded-lg bg-gradient-to-br from-secondary to-muted text-secondary-foreground p-2.5 flex items-center gap-2 min-h-[52px] active:scale-[0.98] transition-all"
+              className="border border-border rounded-xl bg-gradient-to-br from-secondary to-muted text-secondary-foreground p-2.5 flex items-center gap-2 min-h-[52px] active:scale-[0.98] transition-all"
             >
               <div className="w-[18px] h-[18px] flex items-center justify-center flex-shrink-0">
                 <promo.icon className="w-[18px] h-[18px]" />
