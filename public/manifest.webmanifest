@@ -1,5 +1,5 @@
 {
-  "name": "Taskigate - Connect with Local Taskers",
+  "name": "Taskigate",
   "short_name": "Taskigate",
   "description": "South African marketplace connecting clients and taskers with secure TradeSafe escrow payments",
   "start_url": "/",
@@ -15,20 +15,8 @@
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
       "src": "/pwa-192x192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
@@ -41,45 +29,5 @@
   ],
   "categories": ["business", "productivity", "lifestyle"],
   "screenshots": [],
-  "shortcuts": [
-    {
-      "name": "Browse Tasks",
-      "short_name": "Browse",
-      "description": "Browse available tasks",
-      "url": "/",
-      "icons": [
-        {
-          "src": "/pwa-192x192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "My Tasks",
-      "short_name": "Tasks",
-      "description": "View your tasks",
-      "url": "/my-tasks",
-      "icons": [
-        {
-          "src": "/pwa-192x192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Messages",
-      "short_name": "Messages",
-      "description": "View your messages",
-      "url": "/messages",
-      "icons": [
-        {
-          "src": "/pwa-192x192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ]
+  "shortcuts": []
 }
