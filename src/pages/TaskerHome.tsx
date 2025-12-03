@@ -1,11 +1,14 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, Zap, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Flame, Users } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, Zap, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Flame, Users, User } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks, useOpenTasks } from "@/hooks/useTasks";
 import { useWallet } from "@/hooks/useWallet";
 import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryImage } from "@/lib/categoryImages";
+import { useNavigate } from "react-router-dom";
 
 const TaskerHome = () => {
   const { profile, user } = useAuth();
@@ -13,10 +16,29 @@ const TaskerHome = () => {
   const { tasks: openTasks, loading: openTasksLoading } = useOpenTasks();
   const { wallet } = useWallet();
   const { data: recommendedTasks, isLoading: recommendedLoading } = useRecommendedTasks(user?.id);
+  const { unreadCount } = useNotifications();
+  const { data: analytics, isLoading: analyticsLoading } = useWalletAnalytics(user?.id, 'tasker');
+  const navigate = useNavigate();
 
   // Calculate stats from real data
   const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded'].includes(t.status));
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
+  
+  // Tier calculation based on completed tasks
+  const getTierInfo = (completed: number) => {
+    if (completed >= 100) return { name: 'Lion', emoji: '🦁', next: null, progress: 100 };
+    if (completed >= 50) return { name: 'Meerkat', emoji: '🦡', next: 'Lion', progress: ((completed - 50) / 50) * 100 };
+    if (completed >= 20) return { name: 'Warthog', emoji: '🐗', next: 'Meerkat', progress: ((completed - 20) / 30) * 100 };
+    if (completed >= 5) return { name: 'Springbok', emoji: '🦌', next: 'Warthog', progress: ((completed - 5) / 15) * 100 };
+    return { name: 'Starter', emoji: '🌱', next: 'Springbok', progress: (completed / 5) * 100 };
+  };
+  
+  const tierInfo = getTierInfo(completedCount);
+  
+  // Calculate weekly earnings trend
+  const weeklyEarnings = analytics?.earnings?.week || 0;
+  const lastWeekEarnings = analytics?.earnings?.month ? (analytics.earnings.month - weeklyEarnings) / 3 : 0;
+  const earningsTrend = lastWeekEarnings > 0 ? ((weeklyEarnings - lastWeekEarnings) / lastWeekEarnings) * 100 : 0;
   
   const stats = [
     { label: "Wallet Balance", value: wallet ? `R${wallet.balance.toFixed(0)}` : "R0", icon: DollarSign, color: "text-primary", bgColor: "bg-primary/5" },
@@ -70,22 +92,30 @@ const TaskerHome = () => {
       <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
-              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="Profile" className="w-full h-full object-cover" />
-            </div>
+            <button onClick={() => navigate('/profile')} className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-5 h-5 text-muted-foreground" />
+              )}
+            </button>
             <div className="flex flex-col leading-tight">
-              <div className="text-[15px] font-semibold text-primary-foreground">Welcome back, {profile?.first_name || 'Tasker'} 🦁</div>
+              <div className="text-[15px] font-semibold text-primary-foreground">Welcome back, {profile?.first_name || 'Tasker'} {tierInfo.emoji}</div>
               <div className="text-xs text-primary-foreground/90">Ready to earn today?</div>
             </div>
           </div>
-          <button className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
+          <button onClick={() => navigate('/notifications')} className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
             <Bell className="w-[22px] h-[22px] text-primary-foreground" />
-            <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">5</span>
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </button>
         </div>
         
         {/* Search Bar - Pill shaped */}
-        <button className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
+        <button onClick={() => navigate('/discover')} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
           <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
           <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for tasks near you…</span>
           <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
@@ -165,11 +195,11 @@ const TaskerHome = () => {
           <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex items-center justify-between">
               <h2 className="text-[15px] md:text-base font-semibold text-foreground">Tasks In Progress</h2>
-              <button className="text-xs text-primary font-semibold">View All →</button>
+              <button onClick={() => navigate('/my-tasks')} className="text-xs text-primary font-semibold">View All →</button>
             </div>
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {activeTasks.map((task) => (
-                <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                   <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                     <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                     <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground">
@@ -205,7 +235,7 @@ const TaskerHome = () => {
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] md:text-base font-semibold text-foreground">Available Tasks Near You</h2>
-            <button className="text-xs text-primary font-semibold">View All →</button>
+            <button onClick={() => navigate('/discover')} className="text-xs text-primary font-semibold">View All →</button>
           </div>
           {openTasksLoading ? (
             <div className="flex gap-2">
@@ -215,7 +245,7 @@ const TaskerHome = () => {
           ) : openTasks.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {openTasks.slice(0, 5).map((task) => (
-                <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                   <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                     <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                     {task.is_urgent && (
@@ -262,13 +292,19 @@ const TaskerHome = () => {
           <div className="border border-border rounded-xl bg-gradient-to-br from-success/10 to-card p-3 flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-xs text-muted-foreground">Total Earned</div>
-              <div className="text-2xl font-bold text-foreground">R4,320</div>
-              <div className="text-xs text-success font-semibold flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />
-                +18% from last week
-              </div>
+              {analyticsLoading ? (
+                <Skeleton className="h-8 w-24" />
+              ) : (
+                <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>
+              )}
+              {earningsTrend !== 0 && !analyticsLoading && (
+                <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                  <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
+                  {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
+                </div>
+              )}
             </div>
-            <button className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+            <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
               Withdraw
             </button>
           </div>
@@ -301,7 +337,7 @@ const TaskerHome = () => {
               </div>
               <div className="flex flex-col gap-2">
                 {highScoreTasks.map((task) => (
-                  <button key={task.id} className="border border-border rounded-xl bg-card p-3 flex gap-3 active:scale-[0.98] transition-transform text-left">
+                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card p-3 flex gap-3 active:scale-[0.98] transition-transform text-left">
                     <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
                       <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                     </div>
@@ -339,14 +375,16 @@ const TaskerHome = () => {
                 <span className="text-[13px] font-semibold text-foreground">Tier Progress</span>
               </div>
               <div className="text-[11px] font-bold border border-warning bg-warning text-warning-foreground px-2 py-1 rounded-full">
-                Warthog 🐗
+                {tierInfo.name} {tierInfo.emoji}
               </div>
             </div>
             <div className="h-2 bg-input rounded-full overflow-hidden border border-border mb-2">
-              <div className="h-full bg-warning rounded-full transition-all duration-500" style={{ width: "85%" }} />
+              <div className="h-full bg-warning rounded-full transition-all duration-500" style={{ width: `${tierInfo.progress}%` }} />
             </div>
             <div className="flex items-center justify-between">
-              <div className="text-xs text-muted-foreground">85% toward Meerkat Tier</div>
+              <div className="text-xs text-muted-foreground">
+                {tierInfo.next ? `${tierInfo.progress.toFixed(0)}% toward ${tierInfo.next} Tier` : 'Maximum tier reached!'}
+              </div>
               <button className="text-xs font-semibold text-primary">Details →</button>
             </div>
           </div>
@@ -393,7 +431,7 @@ const TaskerHome = () => {
               </div>
               <div className="flex gap-2 overflow-x-auto scrollbar-hide">
                 {recentTasks.map((task) => (
-                  <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                     <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                       <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                       <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary/50 px-2 py-1 rounded-full bg-primary/90 text-primary-foreground">
@@ -444,7 +482,7 @@ const TaskerHome = () => {
               </div>
               <div className="flex gap-2 overflow-x-auto scrollbar-hide">
                 {hotTasks.map((task) => (
-                  <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                     <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                       <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                       <div className="absolute top-2 left-2 text-[10px] font-bold border border-destructive/50 px-2 py-1 rounded-full bg-destructive/90 text-destructive-foreground">
@@ -493,7 +531,7 @@ const TaskerHome = () => {
               </div>
               <div className="flex gap-2 overflow-x-auto scrollbar-hide">
                 {lowCompTasks.map((task) => (
-                  <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                     <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                       <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                       <div className="absolute top-2 left-2 text-[10px] font-bold border border-success/50 px-2 py-1 rounded-full bg-success/90 text-success-foreground">
