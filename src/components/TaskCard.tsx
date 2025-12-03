@@ -87,9 +87,9 @@ export const TaskCard = ({
         </div>
       )}
 
-      <div className="flex gap-2.5 p-2.5 h-24">
-        {/* Image - Left Side Full Height */}
-        <div className="w-20 h-full rounded-md overflow-hidden bg-muted flex-shrink-0">
+      <div className="flex h-24">
+        {/* Image - Left Side Full Height attached to edges */}
+        <div className="w-20 h-full rounded-l-xl overflow-hidden bg-muted flex-shrink-0">
           {image ? (
             <img src={image} alt={title} className="w-full h-full object-cover" />
           ) : (
@@ -98,7 +98,7 @@ export const TaskCard = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
+        <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5">
           {/* Top section - Title */}
           <div className="pr-7">
             <h3 className="font-bold text-sm text-foreground line-clamp-2 leading-tight">{title}</h3>
