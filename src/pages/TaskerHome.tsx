@@ -352,6 +352,54 @@ const TaskerHome = () => {
           </div>
         </div>
 
+        {/* Recently Posted - tasks from last hour */}
+        {(() => {
+          const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+          const recentTasks = openTasks.filter(task => new Date(task.created_at) >= oneHourAgo);
+          if (recentTasks.length === 0) return null;
+          return (
+            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <h2 className="text-[15px] font-semibold text-foreground">Recently Posted</h2>
+                </div>
+              </div>
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                {recentTasks.map((task) => (
+                  <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                    <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
+                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                      <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary/50 px-2 py-1 rounded-full bg-primary/90 text-primary-foreground">
+                        ⏱️ Just Posted
+                      </div>
+                    </div>
+                    <div className="p-2 flex flex-col gap-2">
+                      <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <MapPin className="w-3 h-3" />
+                        <span>{task.location || 'Remote'}</span>
+                      </div>
+                      <div className="flex gap-1.5 flex-wrap">
+                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                          R{task.budget}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          Just now
+                        </div>
+                        <div className="text-xs font-semibold text-primary">Apply →</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Promos with gradients */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           {promos.map((promo, idx) => (
