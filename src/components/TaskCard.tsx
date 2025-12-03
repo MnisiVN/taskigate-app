@@ -89,11 +89,17 @@ export const TaskCard = ({
 
       <div className="flex h-24">
         {/* Image - Left Side Full Height attached to edges */}
-        <div className="w-20 h-full rounded-l-xl overflow-hidden bg-muted flex-shrink-0">
+        <div className="w-20 h-full rounded-l-xl overflow-hidden bg-muted/50 flex-shrink-0">
           {image ? (
             <img src={image} alt={title} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full bg-gradient-primary opacity-20" />
+            <div className="w-full h-full bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center">
+              {CategoryIcon ? (
+                <CategoryIcon className="w-8 h-8 text-primary/30" />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-primary/10" />
+              )}
+            </div>
           )}
         </div>
 
