@@ -81,9 +81,9 @@ const TaskerHome = () => {
   ];
 
   const promos = [
-    { icon: Timer, text: "Complete 3 tasks today and earn a R50 bonus!" },
-    { icon: Award, text: "Get KYC verified for instant payouts & priority matching." },
-    { icon: Target, text: "Refer fellow taskers. Earn R100 per signup!" },
+    { icon: Timer, text: "Complete 3 tasks today", subtitle: "Earn a R50 bonus", iconBg: "bg-primary/10 text-primary" },
+    { icon: Award, text: "Get KYC verified", subtitle: "Instant payouts & priority matching", iconBg: "bg-amber-500/10 text-amber-600" },
+    { icon: Target, text: "Refer fellow taskers", subtitle: "Earn R100 per signup", iconBg: "bg-emerald-500/10 text-emerald-600" },
   ];
 
   return (
@@ -564,18 +564,21 @@ const TaskerHome = () => {
           );
         })()}
 
-        {/* Promos with gradients */}
+        {/* Quick Actions */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           {promos.map((promo, idx) => (
             <button
               key={idx}
-              className="border border-border rounded-xl bg-gradient-to-br from-secondary to-muted text-secondary-foreground p-2.5 flex items-center gap-2 min-h-[52px] active:scale-[0.98] transition-all"
+              className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-sm active:scale-[0.98] transition-all"
             >
-              <div className="w-[18px] h-[18px] flex items-center justify-center flex-shrink-0">
-                <promo.icon className="w-[18px] h-[18px]" />
+              <div className={`w-10 h-10 rounded-lg ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
+                <promo.icon className="w-5 h-5" />
               </div>
-              <div className="text-[13px] font-semibold flex-1 text-left leading-snug">{promo.text}</div>
-              <ChevronRight className="w-[18px] h-[18px] flex-shrink-0" />
+              <div className="flex-1 text-left">
+                <div className="text-sm font-semibold text-foreground">{promo.text}</div>
+                <div className="text-xs text-muted-foreground">{promo.subtitle}</div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </button>
           ))}
         </div>
