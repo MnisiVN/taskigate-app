@@ -65,7 +65,7 @@ export const TaskCard = ({
       <div className="absolute top-2 right-2 z-10">
         <Badge
           variant="outline"
-          className={cn("rounded text-[8px] px-1.5 py-0 border font-medium", getStatusColor(status))}
+          className={cn("rounded text-[10px] px-2 py-0.5 border font-medium", getStatusColor(status))}
         >
           {status}
         </Badge>
