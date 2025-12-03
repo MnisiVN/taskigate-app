@@ -171,8 +171,8 @@ const TaskerHome = () => {
           ) : openTasks.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {openTasks.slice(0, 5).map((task) => (
-                <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
-                  <div className="w-full h-[100px] rounded-md overflow-hidden border border-border relative bg-primary/5 flex items-center justify-center">
+                <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <div className="w-full h-[100px] overflow-hidden border-b border-border relative bg-primary/5 flex items-center justify-center">
                     <Briefcase className="w-10 h-10 text-primary/40" />
                     {task.is_urgent && (
                       <div className="absolute top-2 left-2 text-[10px] font-bold border border-destructive px-2 py-1 rounded-full bg-destructive text-destructive-foreground">
@@ -180,27 +180,29 @@ const TaskerHome = () => {
                       </div>
                     )}
                   </div>
-                  <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <MapPin className="w-3 h-3" />
-                    <span>{task.location || 'Remote'}</span>
-                  </div>
-                  <div className="flex gap-1.5 flex-wrap">
-                    <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                      R{task.budget}
+                  <div className="p-2 flex flex-col gap-2">
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MapPin className="w-3 h-3" />
+                      <span>{task.location || 'Remote'}</span>
                     </div>
-                    {task.bid_count > 0 && (
-                      <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
-                        {task.bid_count} bids
+                    <div className="flex gap-1.5 flex-wrap">
+                      <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                        R{task.budget}
                       </div>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between mt-1">
-                    <div className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {new Date(task.created_at).toLocaleDateString()}
+                      {task.bid_count > 0 && (
+                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
+                          {task.bid_count} bids
+                        </div>
+                      )}
                     </div>
-                    <div className="text-xs font-semibold text-primary">Apply →</div>
+                    <div className="flex items-center justify-between mt-1">
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {new Date(task.created_at).toLocaleDateString()}
+                      </div>
+                      <div className="text-xs font-semibold text-primary">Apply →</div>
+                    </div>
                   </div>
                 </button>
               ))}
