@@ -25,10 +25,10 @@ const ClientHome = () => {
   ).slice(0, 2);
 
   const quickActions = [
-    { icon: PlusCircle, label: "Post a Task", description: "Get help in minutes", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Briefcase, label: "My Tasks", description: "Track your jobs", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Wallet, label: "Payments", description: "Manage funds safely", color: "text-primary", bgColor: "bg-primary/5" },
-    { icon: Star, label: "My Reviews", description: "Rate your taskers", color: "text-primary", bgColor: "bg-primary/5" },
+    { icon: PlusCircle, label: "Post a Task", description: "Get help in minutes", iconBg: "bg-primary/10", iconColor: "text-primary" },
+    { icon: Briefcase, label: "My Tasks", description: "Track your jobs", iconBg: "bg-blue-500/10", iconColor: "text-blue-500" },
+    { icon: Wallet, label: "Payments", description: "Manage funds safely", iconBg: "bg-success/10", iconColor: "text-success" },
+    { icon: Star, label: "My Reviews", description: "Rate your taskers", iconBg: "bg-warning/10", iconColor: "text-warning" },
   ];
 
   const heroSlides = [
@@ -97,14 +97,14 @@ const ClientHome = () => {
                     navigate("/reviews");
                   }
                 }}
-                className={`border-2 border-border rounded-xl bg-card ${action.bgColor} p-3 flex items-center gap-2.5 min-h-[76px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md`}
+                className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 min-h-[76px] hover:shadow-md active:scale-95 transition-all"
               >
-                <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                  <action.icon className={`w-5 h-5 ${action.color}`} />
+                <div className={`w-10 h-10 rounded-full ${action.iconBg} flex items-center justify-center flex-shrink-0`}>
+                  <action.icon className={`w-5 h-5 ${action.iconColor}`} />
                 </div>
                 <div className="flex flex-col text-left">
-                  <div className="text-[13px] font-bold text-foreground">{action.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{action.description}</div>
+                  <div className="text-[13px] font-semibold text-foreground">{action.label}</div>
+                  <div className="text-[11px] text-muted-foreground">{action.description}</div>
                 </div>
               </button>
             ))}
@@ -198,8 +198,8 @@ const ClientHome = () => {
         <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
           {categoriesLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-[92px] border border-border rounded-xl bg-card/80 flex flex-col items-center justify-center gap-2 p-2">
-                <Skeleton className="w-8 h-8 rounded" />
+              <div key={i} className="h-[92px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+                <Skeleton className="w-10 h-10 rounded-full" />
                 <Skeleton className="h-3 w-16" />
               </div>
             ))
@@ -209,9 +209,11 @@ const ClientHome = () => {
               return (
                 <button
                   key={cat.id}
-                  className="h-[92px] border border-border rounded-xl bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                  className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
                 >
-                  <Icon className="w-8 h-8 text-primary" />
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Icon className="w-5 h-5 text-primary" />
+                  </div>
                   <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
                 </button>
               );
