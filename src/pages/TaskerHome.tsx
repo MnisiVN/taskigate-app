@@ -274,55 +274,61 @@ const TaskerHome = () => {
           </div>
         </div>
 
-        {/* Recommended For You */}
-        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
-            </div>
-            <button className="text-xs text-primary font-semibold">View All →</button>
-          </div>
-          {recommendedLoading ? (
-            <div className="flex flex-col gap-2">
-              {[1, 2, 3].map(i => (
-                <Skeleton key={i} className="h-[80px] rounded-xl" />
-              ))}
-            </div>
-          ) : recommendedTasks && recommendedTasks.length > 0 ? (
-            <div className="flex flex-col gap-2 max-h-[400px] overflow-y-auto scrollbar-hide">
-              {(recommendedTasks as any[]).slice(0, 5).map((task) => (
-                <button key={task.id} className="border border-border rounded-xl bg-card p-3 flex gap-3 active:scale-[0.98] transition-transform text-left">
-                  <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                    <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col justify-between">
-                    <div>
-                      <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                        <MapPin className="w-3 h-3" />
-                        <span className="line-clamp-1">{task.location || 'Remote'}</span>
+        {/* Recommended For You - only show if tasks with score >= 70 exist */}
+        {(() => {
+          const highScoreTasks = (recommendedTasks as any[] || []).filter(t => (t.matchScore || 0) >= 70).slice(0, 5);
+          if (recommendedLoading) {
+            return (
+              <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {[1, 2, 3].map(i => (
+                    <Skeleton key={i} className="h-[80px] rounded-xl" />
+                  ))}
+                </div>
+              </div>
+            );
+          }
+          if (highScoreTasks.length === 0) return null;
+          return (
+            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
+              </div>
+              <div className="flex flex-col gap-2">
+                {highScoreTasks.map((task) => (
+                  <button key={task.id} className="border border-border rounded-xl bg-card p-3 flex gap-3 active:scale-[0.98] transition-transform text-left">
+                    <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div>
+                        <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                          <MapPin className="w-3 h-3" />
+                          <span className="line-clamp-1">{task.location || 'Remote'}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
+                          R{task.budget}
+                        </div>
+                        <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                          <Target className="w-3 h-3" />
+                          {task.matchScore}% match
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between mt-1">
-                      <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
-                        R{task.budget}
-                      </div>
-                      <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                        <Target className="w-3 h-3" />
-                        {task.matchScore || 0}% match
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                ))}
+              </div>
             </div>
-          ) : (
-            <div className="text-sm text-muted-foreground text-center py-4 border border-border rounded-xl bg-card">
-              No recommendations available yet
-            </div>
-          )}
-        </div>
+          );
+        })()}
 
         {/* Tier Progress */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
