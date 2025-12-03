@@ -352,8 +352,34 @@ const TaskerHome = () => {
           </div>
         </div>
 
+        {/* Task Sections Loading Skeleton */}
+        {openTasksLoading && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Skeleton className="w-4 h-4 rounded" />
+              <Skeleton className="h-5 w-32" />
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col overflow-hidden">
+                  <Skeleton className="w-full h-[100px]" />
+                  <div className="p-2 flex flex-col gap-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-6 w-16 rounded-full" />
+                    <div className="flex justify-between">
+                      <Skeleton className="h-3 w-16" />
+                      <Skeleton className="h-3 w-12" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Recently Posted - tasks from last hour */}
-        {(() => {
+        {!openTasksLoading && (() => {
           const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
           const recentTasks = openTasks.filter(task => new Date(task.created_at) >= oneHourAgo);
           if (recentTasks.length === 0) return null;
@@ -401,7 +427,7 @@ const TaskerHome = () => {
         })()}
 
         {/* Hot Right Now - tasks with most bids in last 24 hours */}
-        {(() => {
+        {!openTasksLoading && (() => {
           const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
           const hotTasks = openTasks
             .filter(task => new Date(task.created_at) >= oneDayAgo && (task.bid_count || 0) > 0)
@@ -452,7 +478,7 @@ const TaskerHome = () => {
         })()}
 
         {/* Low Competition - tasks with zero bids */}
-        {(() => {
+        {!openTasksLoading && (() => {
           const lowCompTasks = openTasks
             .filter(task => (task.bid_count || 0) === 0)
             .slice(0, 5);
