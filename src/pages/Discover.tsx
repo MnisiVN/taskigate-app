@@ -328,32 +328,6 @@ export default function Discover() {
         </div>
       </div>
 
-      {/* Category Chips */}
-      <div className="border-b border-border">
-        <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
-          <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-2">
-            <Badge variant={!filters.categorySlug ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => {
-              updateFilter('categorySlug', '');
-              setSelectedCategories([]);
-            }}>
-              All Categories
-            </Badge>
-            {categories.map(category => {
-              const IconComponent = getCategoryIcon(category.icon);
-              return <Badge key={category.id} variant={filters.categorySlug === category.slug ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => {
-                updateFilter('categorySlug', category.slug);
-                setSelectedCategories([category.slug]);
-              }}>
-                  <IconComponent className="w-3.5 h-3.5 mr-1.5" />
-                  {category.name}
-                </Badge>;
-            })}
-          </div>
-          <ScrollBar orientation="horizontal" className="hidden" />
-        </ScrollArea>
-        </div>
-      </div>
 
       {/* Tasks Content */}
       <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 space-y-6">
