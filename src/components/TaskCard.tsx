@@ -110,18 +110,18 @@ export const TaskCard = ({
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
           {/* Top section - Title */}
           <div className="pr-7">
-            <h3 className="font-bold text-xs text-foreground truncate leading-tight mb-0.5">{title}</h3>
+            <h3 className="font-bold text-sm text-foreground truncate leading-tight mb-0.5">{title}</h3>
 
             {/* Description */}
-            <p className="text-[10px] text-muted-foreground line-clamp-1 mb-1">{description}</p>
+            <p className="text-xs text-muted-foreground line-clamp-1 mb-1">{description}</p>
           </div>
 
           {/* Middle section - Category & Posted time */}
-          <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground flex-wrap mb-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap mb-1">
             {/* Category as text with icon */}
             {postedAt && (
-              <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
-                <Clock className="w-2.5 h-2.5" />
+              <div className="flex items-center gap-0.5 text-[11px] text-muted-foreground">
+                <Clock className="w-3 h-3" />
                 <span>
                   {formatDistanceToNow(postedAt, {
                     addSuffix: true,
@@ -131,7 +131,7 @@ export const TaskCard = ({
             )}
 
             {bidCount > 0 && (
-              <span className="text-[9px] font-medium text-primary">
+              <span className="text-[11px] font-medium text-primary">
                 {bidCount} {bidCount === 1 ? "bid" : "bids"}
               </span>
             )}
@@ -139,15 +139,15 @@ export const TaskCard = ({
 
           {/* Bottom section - Distance & Budget */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 flex-1">
               {distance && (
                 <div className="flex items-center gap-0.5 min-w-0 overflow-hidden">
-                  <MapPin className="w-3 h-3 flex-shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
                   <span className="truncate">{distance}</span>
                 </div>
               )}
             </div>
-            <span className="text-xs font-bold text-primary flex-shrink-0">{budget}</span>
+            <span className="text-sm font-bold text-primary flex-shrink-0">{budget}</span>
           </div>
         </div>
       </div>
