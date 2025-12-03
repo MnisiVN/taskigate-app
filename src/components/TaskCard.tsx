@@ -2,12 +2,14 @@ import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
+import { getCategoryImage } from "@/lib/categoryImages";
 interface TaskCardProps {
   title: string;
   description: string;
   budget: string;
   distance?: string;
   category: string;
+  categorySlug?: string | null;
   categoryIcon?: LucideIcon;
   urgency?: "urgent" | "normal";
   bidCount?: number;
@@ -44,6 +46,7 @@ export const TaskCard = ({
   budget,
   distance,
   category,
+  categorySlug,
   categoryIcon: CategoryIcon,
   urgency = "normal",
   bidCount = 0,
@@ -53,6 +56,8 @@ export const TaskCard = ({
   postedAt,
   isNew = false,
 }: TaskCardProps) => {
+  // Get category placeholder image if no task image
+  const displayImage = image || getCategoryImage(categorySlug);
   return (
     <div
       className={cn(
@@ -89,18 +94,8 @@ export const TaskCard = ({
 
       <div className="flex h-24">
         {/* Image - Left Side Full Height attached to edges */}
-        <div className="w-20 h-full rounded-l-xl overflow-hidden bg-muted/50 flex-shrink-0">
-          {image ? (
-            <img src={image} alt={title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full bg-muted/30 flex items-center justify-center">
-              {CategoryIcon ? (
-                <CategoryIcon className="w-8 h-8 text-muted-foreground/20" />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-muted-foreground/10" />
-              )}
-            </div>
-          )}
+        <div className="w-20 h-full rounded-l-xl overflow-hidden bg-muted/30 flex-shrink-0">
+          <img src={displayImage} alt={title} className="w-full h-full object-cover" />
         </div>
 
         {/* Content */}
