@@ -9,6 +9,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIcon } from "@/lib/iconMapping";
+import { getCategoryImage } from "@/lib/categoryImages";
 
 const ClientHome = () => {
   const navigate = useNavigate();
@@ -162,8 +163,8 @@ const ClientHome = () => {
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {activeTasks.map((task) => (
                 <button key={task.id} className="min-w-[228px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                  <div className="w-full h-[92px] overflow-hidden border-b border-border bg-primary/5 flex items-center justify-center">
-                    <Briefcase className="w-10 h-10 text-primary/40" />
+                  <div className="w-full h-[92px] overflow-hidden border-b border-border">
+                    <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                   </div>
                   <div className="p-2 flex flex-col gap-2">
                     <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>

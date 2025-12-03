@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks, useOpenTasks } from "@/hooks/useTasks";
 import { useWallet } from "@/hooks/useWallet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCategoryImage } from "@/lib/categoryImages";
 
 const TaskerHome = () => {
   const { profile } = useAuth();
@@ -172,8 +173,8 @@ const TaskerHome = () => {
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {openTasks.slice(0, 5).map((task) => (
                 <button key={task.id} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                  <div className="w-full h-[100px] overflow-hidden border-b border-border relative bg-primary/5 flex items-center justify-center">
-                    <Briefcase className="w-10 h-10 text-primary/40" />
+                  <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
+                    <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                     {task.is_urgent && (
                       <div className="absolute top-2 left-2 text-[10px] font-bold border border-destructive px-2 py-1 rounded-full bg-destructive text-destructive-foreground">
                         🔥 Urgent
