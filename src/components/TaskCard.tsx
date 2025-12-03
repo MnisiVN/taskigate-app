@@ -93,11 +93,11 @@ export const TaskCard = ({
           {image ? (
             <img src={image} alt={title} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center">
+            <div className="w-full h-full bg-muted/30 flex items-center justify-center">
               {CategoryIcon ? (
-                <CategoryIcon className="w-8 h-8 text-primary/30" />
+                <CategoryIcon className="w-8 h-8 text-muted-foreground/20" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-primary/10" />
+                <div className="w-8 h-8 rounded-full bg-muted-foreground/10" />
               )}
             </div>
           )}
