@@ -161,21 +161,23 @@ const ClientHome = () => {
           ) : activeTasks.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {activeTasks.map((task) => (
-                <button key={task.id} className="min-w-[228px] border border-border rounded-xl bg-card p-2 flex flex-col gap-2 active:scale-[0.98] transition-transform text-left">
-                  <div className="w-full h-[92px] rounded-md overflow-hidden border border-border bg-primary/5 flex items-center justify-center">
+                <button key={task.id} className="min-w-[228px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <div className="w-full h-[92px] overflow-hidden border-b border-border bg-primary/5 flex items-center justify-center">
                     <Briefcase className="w-10 h-10 text-primary/40" />
                   </div>
-                  <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                  <div className="flex gap-1.5 flex-wrap">
-                    <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full bg-secondary text-secondary-foreground capitalize">{task.status.replace(/_/g, ' ')}</div>
-                    {task.bid_count > 0 && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.bid_count} bids</div>}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="text-xs text-muted-foreground flex-1">R{task.budget}</div>
-                  </div>
-                  <div className="flex items-center justify-between mt-1">
-                    <div className="text-xs font-semibold text-primary">View Task →</div>
-                    <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.category || 'General'}</div>
+                  <div className="p-2 flex flex-col gap-2">
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    <div className="flex gap-1.5 flex-wrap">
+                      <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full bg-secondary text-secondary-foreground capitalize">{task.status.replace(/_/g, ' ')}</div>
+                      {task.bid_count > 0 && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.bid_count} bids</div>}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-xs text-muted-foreground flex-1">R{task.budget}</div>
+                    </div>
+                    <div className="flex items-center justify-between mt-1">
+                      <div className="text-xs font-semibold text-primary">View Task →</div>
+                      <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.category || 'General'}</div>
+                    </div>
                   </div>
                 </button>
               ))}
