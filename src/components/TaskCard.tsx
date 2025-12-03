@@ -61,15 +61,6 @@ export const TaskCard = ({
         className,
       )}
     >
-      {/* Status badge - top right corner */}
-      <div className="absolute top-2 right-2 z-10">
-        <Badge
-          variant="outline"
-          className={cn("rounded text-[10px] px-2 py-0.5 border font-medium", getStatusColor(status))}
-        >
-          {status}
-        </Badge>
-      </div>
 
       {/* New badge - top left corner */}
       {isNew && (
@@ -113,25 +104,33 @@ export const TaskCard = ({
             <h3 className="font-bold text-sm text-foreground line-clamp-2 leading-tight">{title}</h3>
           </div>
 
-          {/* Middle section - Category & Posted time */}
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap mb-1">
-            {/* Category as text with icon */}
-            {postedAt && (
-              <div className="flex items-center gap-0.5 text-[11px] text-muted-foreground">
-                <Clock className="w-3 h-3" />
-                <span>
-                  {formatDistanceToNow(postedAt, {
-                    addSuffix: true,
-                  })}
-                </span>
-              </div>
-            )}
+          {/* Middle section - Posted time & Status */}
+          <div className="flex items-center justify-between gap-1.5 mb-1">
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              {postedAt && (
+                <div className="flex items-center gap-0.5">
+                  <Clock className="w-3 h-3" />
+                  <span>
+                    {formatDistanceToNow(postedAt, {
+                      addSuffix: true,
+                    })}
+                  </span>
+                </div>
+              )}
 
-            {bidCount > 0 && (
-              <span className="text-[11px] font-medium text-primary">
-                {bidCount} {bidCount === 1 ? "bid" : "bids"}
-              </span>
-            )}
+              {bidCount > 0 && (
+                <span className="text-[11px] font-medium text-primary">
+                  {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                </span>
+              )}
+            </div>
+            
+            <Badge
+              variant="outline"
+              className={cn("rounded text-[10px] px-2 py-0.5 border font-medium", getStatusColor(status))}
+            >
+              {status}
+            </Badge>
           </div>
 
           {/* Bottom section - Distance & Budget */}
