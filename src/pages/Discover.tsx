@@ -8,6 +8,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { CategoryMultiSelect } from "@/components/browse/CategoryMultiSelect";
 import { SubcategoryMultiSelect } from "@/components/browse/SubcategoryMultiSelect";
 import { CategorySkeleton, TaskListSkeleton } from "@/components/discover/DiscoverSkeleton";
+import { NewTasksNotification } from "@/components/NewTasksNotification";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,8 +24,6 @@ import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
-import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 export default function Discover() {
   const navigate = useNavigate();
   const {
@@ -55,18 +54,31 @@ export default function Discover() {
   const [displayCount, setDisplayCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Pull to refresh
-  const {
-    scrollableRef,
-    isPulling,
-    isRefreshing,
-    pullDistance,
-    threshold
-  } = usePullToRefresh({
-    onRefresh: async () => {
-      await refetch();
+  // Track new tasks for notification
+  const [lastKnownTaskCount, setLastKnownTaskCount] = useState<number | null>(null);
+  const [newTasksCount, setNewTasksCount] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Detect new tasks
+  useEffect(() => {
+    if (tasks.length > 0) {
+      if (lastKnownTaskCount === null) {
+        setLastKnownTaskCount(tasks.length);
+      } else if (tasks.length > lastKnownTaskCount) {
+        setNewTasksCount(tasks.length - lastKnownTaskCount);
+      }
     }
-  });
+  }, [tasks.length, lastKnownTaskCount]);
+
+  const handleRefreshForNewTasks = async () => {
+    setIsRefreshing(true);
+    await refetch();
+    setNewTasksCount(0);
+    setLastKnownTaskCount(tasks.length);
+    setIsRefreshing(false);
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Get visible tasks
   const visibleTasks = useMemo(() => {
@@ -127,8 +139,8 @@ export default function Discover() {
   const isQuickFilterActive = (filterType: string) => {
     return activeQuickFilter === filterType;
   };
-  return <div ref={scrollableRef} className="min-h-screen pb-20 bg-background overflow-auto">
-      <PullToRefreshIndicator isPulling={isPulling} isRefreshing={isRefreshing} pullDistance={pullDistance} threshold={threshold} />
+  return <div className="min-h-screen pb-20 bg-background">
+      <NewTasksNotification count={newTasksCount} onRefresh={handleRefreshForNewTasks} isRefreshing={isRefreshing} />
       
       {/* Header with Search & Filters - Full Width */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
