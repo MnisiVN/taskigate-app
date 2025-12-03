@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -151,33 +151,46 @@ const ClientHome = () => {
         {/* Active Tasks */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] md:text-base font-bold text-foreground">Your Active Tasks</h2>
-            <button className="text-xs text-primary font-semibold">View all</button>
+            <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
+            <button onClick={() => navigate('/my-tasks')} className="text-xs text-primary font-semibold">View All →</button>
           </div>
           {tasksLoading ? (
             <div className="flex gap-2">
-              <Skeleton className="min-w-[228px] h-[200px] rounded-xl" />
-              <Skeleton className="min-w-[228px] h-[200px] rounded-xl" />
+              <Skeleton className="min-w-[260px] h-[220px] rounded-xl" />
+              <Skeleton className="min-w-[260px] h-[220px] rounded-xl" />
             </div>
           ) : activeTasks.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {activeTasks.map((task) => (
-                <button key={task.id} className="min-w-[228px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                  <div className="w-full h-[92px] overflow-hidden border-b border-border">
+                <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                     <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground capitalize">
+                      🔄 {task.status.replace(/_/g, ' ')}
+                    </div>
                   </div>
                   <div className="p-2 flex flex-col gap-2">
                     <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                    <div className="flex gap-1.5 flex-wrap">
-                      <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full bg-secondary text-secondary-foreground capitalize">{task.status.replace(/_/g, ' ')}</div>
-                      {task.bid_count > 0 && <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.bid_count} bids</div>}
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MapPin className="w-3 h-3" />
+                      <span>{task.location || 'Remote'}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <div className="text-xs text-muted-foreground flex-1">R{task.budget}</div>
+                    <div className="flex gap-1.5 flex-wrap">
+                      <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                        R{task.budget}
+                      </div>
+                      {task.bid_count > 0 && (
+                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
+                          {task.bid_count} bids
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center justify-between mt-1">
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {new Date(task.created_at).toLocaleDateString()}
+                      </div>
                       <div className="text-xs font-semibold text-primary">View Task →</div>
-                      <div className="text-[11px] font-semibold border border-border px-1.5 py-0.5 rounded-full text-muted-foreground bg-input">{task.category || 'General'}</div>
                     </div>
                   </div>
                 </button>
