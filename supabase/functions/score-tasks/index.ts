@@ -23,14 +23,12 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
     
-    // Create client with user's auth header for proper JWT validation
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       global: {
         headers: { Authorization: authHeader },
       },
     });
 
-    // Get the authenticated user (JWT is already verified by Supabase edge function runtime)
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError) {
       console.error('❌ Auth error:', userError);
@@ -60,14 +58,14 @@ serve(async (req) => {
       });
     }
 
-    // Get tasker profile with work history
+    // Get tasker profile
     const { data: profile } = await supabase
       .from("profiles")
-      .select("bio, location, rating, total_reviews")
+      .select("bio, rating, total_reviews")
       .eq("user_id", user.id)
       .single();
 
-    // Get tasker's completed tasks for context
+    // Get tasker's completed tasks for category history
     const { data: completedBids } = await supabase
       .from("bids")
       .select("task_id")
@@ -87,10 +85,10 @@ serve(async (req) => {
       workHistory = pastTasks || [];
     }
 
-    // Get tasks to score
+    // Get tasks to score with all needed fields
     const { data: tasks } = await supabase
       .from("tasks")
-      .select("id, title, description, category, location, budget")
+      .select("id, title, description, category, budget, is_urgent, created_at")
       .in("id", taskIds);
 
     if (!tasks || tasks.length === 0) {
@@ -99,34 +97,34 @@ serve(async (req) => {
       });
     }
 
-    // Simple algorithmic scoring (no AI costs)
+    // Get bid counts for each task
+    const { data: bidCounts } = await supabase
+      .from("bids")
+      .select("task_id")
+      .in("task_id", taskIds);
+
+    const bidCountMap: Record<string, number> = {};
+    if (bidCounts) {
+      for (const bid of bidCounts) {
+        bidCountMap[bid.task_id] = (bidCountMap[bid.task_id] || 0) + 1;
+      }
+    }
+
+    // Scoring algorithm
     const scores: Record<string, number> = {};
-    
     const taskerCategories = new Set(workHistory.map(t => t.category?.toLowerCase()));
-    const taskerLocation = profile?.location?.toLowerCase() || '';
+    const now = new Date();
     
     for (const task of tasks) {
       let score = 0;
       
-      // Category match (40 points)
+      // Category match (30 points)
       const taskCategory = task.category?.toLowerCase() || '';
       if (taskerCategories.has(taskCategory)) {
-        score += 40;
+        score += 30;
       } else if (workHistory.length === 0) {
-        // New taskers get 20 points for any task
-        score += 20;
-      }
-      
-      // Location match (20 points)
-      const taskLocation = task.location?.toLowerCase() || '';
-      if (taskLocation && taskerLocation) {
-        if (taskLocation === taskerLocation) {
-          score += 20;
-        } else if (taskLocation.includes(taskerLocation) || taskerLocation.includes(taskLocation)) {
-          score += 10;
-        }
-      } else if (!taskLocation || taskLocation.includes('remote')) {
-        score += 15; // Remote tasks get partial points
+        // New taskers get 15 points for any task
+        score += 15;
       }
       
       // Budget appropriateness (20 points)
@@ -142,6 +140,24 @@ serve(async (req) => {
       if (profile?.bio) score += 5;
       if (profile?.rating && profile.rating >= 4) score += 10;
       if (profile?.total_reviews && profile.total_reviews >= 5) score += 5;
+      
+      // Urgency bonus (15 points)
+      if (task.is_urgent) {
+        score += 15;
+      }
+      
+      // Bid competition (10 points) - fewer bids = higher score
+      const bidCount = bidCountMap[task.id] || 0;
+      if (bidCount === 0) score += 10;
+      else if (bidCount <= 2) score += 7;
+      else if (bidCount <= 5) score += 4;
+      
+      // Task recency (5 points) - newer tasks score higher
+      const createdAt = new Date(task.created_at);
+      const hoursOld = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60);
+      if (hoursOld <= 24) score += 5;
+      else if (hoursOld <= 72) score += 3;
+      else if (hoursOld <= 168) score += 1;
       
       scores[task.id] = Math.min(100, score);
     }
