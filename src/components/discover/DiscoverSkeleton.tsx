@@ -12,19 +12,26 @@ export const CategorySkeleton = () => (
 );
 
 export const TaskCardSkeleton = () => (
-  <div className="bg-card rounded-lg border border-border overflow-hidden p-3">
-    <div className="flex gap-3">
-      <Skeleton className="w-24 h-24 rounded-lg flex-shrink-0" />
-      <div className="flex-1 space-y-2">
+  <div className="bg-card rounded-xl border border-border overflow-hidden">
+    <div className="flex h-24">
+      {/* Image skeleton - matches TaskCard w-20 */}
+      <Skeleton className="w-20 h-full rounded-l-xl flex-shrink-0" />
+      
+      {/* Content skeleton */}
+      <div className="flex-1 flex flex-col justify-between p-2.5">
+        {/* Title */}
         <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-full" />
-        <div className="flex gap-1.5">
-          <Skeleton className="h-5 w-16 rounded-full" />
-          <Skeleton className="h-5 w-12 rounded-full" />
-        </div>
-        <div className="flex justify-between">
+        
+        {/* Middle - time & status */}
+        <div className="flex items-center justify-between">
           <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-5 w-14 rounded-full" />
+        </div>
+        
+        {/* Bottom - distance & budget */}
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-4 w-12" />
         </div>
       </div>
     </div>
