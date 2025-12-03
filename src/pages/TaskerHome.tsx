@@ -41,10 +41,10 @@ const TaskerHome = () => {
   const earningsTrend = lastWeekEarnings > 0 ? ((weeklyEarnings - lastWeekEarnings) / lastWeekEarnings) * 100 : 0;
   
   const stats = [
-    { label: "Wallet Balance", value: wallet ? `R${wallet.balance.toFixed(0)}` : "R0", icon: DollarSign, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Active Jobs", value: activeTasks.length.toString(), icon: Briefcase, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Completed", value: completedCount.toString(), icon: CheckCircle, color: "text-primary", bgColor: "bg-primary/5" },
-    { label: "Rating", value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★", icon: Star, color: "text-primary", bgColor: "bg-primary/5" },
+    { label: "Wallet Balance", value: wallet ? `R${wallet.balance.toFixed(0)}` : "R0", icon: DollarSign, iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600" },
+    { label: "Active Jobs", value: activeTasks.length.toString(), icon: Briefcase, iconBg: "bg-primary/10", iconColor: "text-primary" },
+    { label: "Completed", value: completedCount.toString(), icon: CheckCircle, iconBg: "bg-blue-500/10", iconColor: "text-blue-600" },
+    { label: "Rating", value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★", icon: Star, iconBg: "bg-amber-500/10", iconColor: "text-amber-600" },
   ];
 
   const heroSlides = [
@@ -179,8 +179,8 @@ const TaskerHome = () => {
                 className="border border-border rounded-xl bg-card p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md"
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                    <stat.icon className={`w-4 h-4 ${stat.color}`} />
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>
+                    <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
                   </div>
                   <div className="text-xs font-medium text-muted-foreground text-left">{stat.label}</div>
                 </div>
