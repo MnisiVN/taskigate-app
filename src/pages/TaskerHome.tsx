@@ -289,7 +289,7 @@ const TaskerHome = () => {
         {/* Earnings Summary */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
-          <div className="border border-border rounded-xl bg-gradient-to-br from-success/10 to-card p-3 flex items-center justify-between">
+          <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-xs text-muted-foreground">Total Earned</div>
               {analyticsLoading ? (
