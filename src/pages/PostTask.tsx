@@ -253,13 +253,15 @@ const PostTask = () => {
 
   // Handle template data or restore pending task
   useEffect(() => {
-    // Check for template data first
-    if (templateData && categories && !sessionStorage.getItem("pendingTask")) {
+    // Check for template data first (only in template mode, not pre-selected category mode)
+    if (isTemplateMode && categories && !sessionStorage.getItem("pendingTask")) {
       // Find matching category and subcategory
-      const matchingCategory = categories.find(cat => cat.name.toLowerCase().includes(templateData.templateCategory?.toLowerCase() || ""));
-      if (matchingCategory) {
-        setSelectedCategoryId(matchingCategory.id);
-        form.setValue("categoryId", matchingCategory.id);
+      if (templateData?.templateCategory) {
+        const matchingCategory = categories.find(cat => cat.name.toLowerCase().includes(templateData.templateCategory?.toLowerCase() || ""));
+        if (matchingCategory) {
+          setSelectedCategoryId(matchingCategory.id);
+          form.setValue("categoryId", matchingCategory.id);
+        }
       }
 
       // Pre-fill form fields
@@ -301,7 +303,14 @@ const PostTask = () => {
         console.error("Failed to restore task data:", error);
       }
     }
-  }, [form, toast, templateData, categories]);
+  }, [form, toast, isTemplateMode, templateData, categories]);
+
+  // Set form value when pre-selected category is provided
+  useEffect(() => {
+    if (hasPreSelectedCategory && templateData?.preSelectedCategoryId) {
+      form.setValue("categoryId", templateData.preSelectedCategoryId);
+    }
+  }, [hasPreSelectedCategory, templateData?.preSelectedCategoryId, form]);
 
   // Auto-select subcategory when using template
   useEffect(() => {
