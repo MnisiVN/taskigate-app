@@ -79,6 +79,23 @@ const normalSteps = [{
   name: "location",
   label: "Location"
 }];
+const preSelectedCategorySteps = [{
+  id: 1,
+  name: "subcategory",
+  label: "Service"
+}, {
+  id: 2,
+  name: "details",
+  label: "Details"
+}, {
+  id: 3,
+  name: "budget",
+  label: "Budget"
+}, {
+  id: 4,
+  name: "location",
+  label: "Location"
+}];
 const templateSteps = [{
   id: 1,
   name: "details",
@@ -188,9 +205,9 @@ const PostTask = () => {
     preSelectedCategoryName?: string;
   } | null;
   const isTemplateMode = !!templateData && !!templateData.templateTitle;
-  const hasPreSelectedCategory = !!templateData?.preSelectedCategoryId;
-  const steps = isTemplateMode ? templateSteps : normalSteps;
-  const [currentStep, setCurrentStep] = useState(hasPreSelectedCategory ? 2 : 1);
+  const hasPreSelectedCategory = !!templateData?.preSelectedCategoryId && !isTemplateMode;
+  const steps = isTemplateMode ? templateSteps : hasPreSelectedCategory ? preSelectedCategorySteps : normalSteps;
+  const [currentStep, setCurrentStep] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(templateData?.preSelectedCategoryId || null);
   const [selectedSubcategorySlug, setSelectedSubcategorySlug] = useState<string>("");
@@ -645,35 +662,23 @@ const PostTask = () => {
         <div>
           <div className="mb-6">
             <h2 className="text-xl md:text-2xl font-bold mb-2">
-              {isTemplateMode ? <>
-                  {currentStep === 1 && "Review your task"}
-                  {currentStep === 2 && "Set your budget"}
-                  {currentStep === 3 && "Location & timing"}
-                </> : <>
-                  {currentStep === 1 && "Choose category"}
-                  {currentStep === 2 && "Select service"}
-                  {currentStep === 3 && "Task details"}
-                  {currentStep === 4 && "Your budget"}
-                  {currentStep === 5 && "Location & timing"}
-                </>}
+              {steps[currentStep - 1]?.name === "category" && "Choose category"}
+              {steps[currentStep - 1]?.name === "subcategory" && "Select service"}
+              {steps[currentStep - 1]?.name === "details" && (isTemplateMode ? "Review your task" : "Task details")}
+              {steps[currentStep - 1]?.name === "budget" && (isTemplateMode ? "Set your budget" : "Your budget")}
+              {steps[currentStep - 1]?.name === "location" && "Location & timing"}
             </h2>
             <p className="text-sm md:text-base text-muted-foreground">
-              {isTemplateMode ? <>
-                  {currentStep === 1 && "Review and adjust the pre-filled details"}
-                  {currentStep === 2 && "Set a competitive budget for your task"}
-                  {currentStep === 3 && "When and where do you need it done?"}
-                </> : <>
-                  {currentStep === 1 && "What type of help do you need?"}
-                  {currentStep === 2 && "Find the exact service you're looking for"}
-                  {currentStep === 3 && "Tell us what needs to be done"}
-                  {currentStep === 4 && "What's your budget for this task?"}
-                  {currentStep === 5 && "When and where do you need it done?"}
-                </>}
+              {steps[currentStep - 1]?.name === "category" && "What type of help do you need?"}
+              {steps[currentStep - 1]?.name === "subcategory" && "Find the exact service you're looking for"}
+              {steps[currentStep - 1]?.name === "details" && (isTemplateMode ? "Review and adjust the pre-filled details" : "Tell us what needs to be done")}
+              {steps[currentStep - 1]?.name === "budget" && (isTemplateMode ? "Set a competitive budget for your task" : "What's your budget for this task?")}
+              {steps[currentStep - 1]?.name === "location" && "When and where do you need it done?"}
             </p>
           </div>
 
-          {/* Step 1: Category Selection (Normal Mode Only) */}
-          {!isTemplateMode && currentStep === 1 && <div className="pb-6 md:pb-0">
+          {/* Category Selection */}
+          {steps[currentStep - 1]?.name === "category" && <div className="pb-6 md:pb-0">
               {loadingCategories ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {[1, 2, 3, 4, 5, 6].map(i => <Card key={i} className="p-5 animate-pulse border-0 shadow-none bg-muted/30">
                       <div className="flex items-center gap-4">
@@ -701,8 +706,8 @@ const PostTask = () => {
                 </div>}
             </div>}
 
-          {/* Step 2: Subcategory Selection (Normal Mode Only) */}
-          {!isTemplateMode && currentStep === 2 && <div className="space-y-4 pb-6 md:pb-0">
+          {/* Service/Subcategory Selection */}
+          {steps[currentStep - 1]?.name === "subcategory" && <div className="space-y-4 pb-6 md:pb-0">
               
 
               {selectedCategory && (() => {
@@ -762,8 +767,8 @@ const PostTask = () => {
                 </div>}
             </div>}
 
-          {/* Step 3/1: Task Details (Normal Step 3 or Template Step 1) */}
-          {(isTemplateMode && currentStep === 1 || !isTemplateMode && currentStep === 3) && <div className="space-y-4 pb-6 md:pb-0">
+          {/* Task Details */}
+          {steps[currentStep - 1]?.name === "details" && <div className="space-y-4 pb-6 md:pb-0">
               {/* Scoping Questions as Guidelines */}
               {selectedSubcategory?.scoping_questions && selectedSubcategory.scoping_questions.length > 0 && <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl">
                   <div className="flex items-start gap-3">
@@ -843,8 +848,8 @@ const PostTask = () => {
               </div>
             </div>}
 
-          {/* Step 4/2: Budget (Normal Step 4 or Template Step 2) */}
-          {(isTemplateMode && currentStep === 2 || !isTemplateMode && currentStep === 4) && <div className="space-y-4 pb-6 md:pb-0">
+          {/* Budget */}
+          {steps[currentStep - 1]?.name === "budget" && <div className="space-y-4 pb-6 md:pb-0">
               {/* Price Hints */}
               {priceHint && <div className="p-3 bg-card border border-border rounded-xl">
                   <div className="flex items-start gap-3">
@@ -946,8 +951,8 @@ const PostTask = () => {
               </div>
             </div>}
 
-          {/* Step 5/3: Location & Date (Normal Step 5 or Template Step 3) */}
-          {(isTemplateMode && currentStep === 3 || !isTemplateMode && currentStep === 5) && <div className="space-y-4 pb-6 md:pb-0">
+          {/* Location & Date */}
+          {steps[currentStep - 1]?.name === "location" && <div className="space-y-4 pb-6 md:pb-0">
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium">
