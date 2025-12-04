@@ -123,42 +123,42 @@ export default function TaskerProfile() {
       <div className="max-w-3xl mx-auto p-4 space-y-3">
         {/* Profile Header */}
         <Card className="rounded-xl overflow-hidden">
-          <CardContent className="pt-6">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-              <Avatar className="h-24 w-24 border-4 border-border shrink-0">
+          <CardContent className="pt-4 pb-4">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3">
+              <Avatar className="h-16 w-16 border-2 border-border shrink-0">
                 <AvatarImage src={tasker.avatar_url || undefined} />
-                <AvatarFallback className="text-2xl bg-primary/10 text-primary">
+                <AvatarFallback className="text-lg bg-primary/10 text-primary">
                   {tasker.first_name?.charAt(0)}{tasker.last_name?.charAt(0)}
                 </AvatarFallback>
               </Avatar>
               
               <div className="flex-1 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                  <h2 className="text-2xl font-bold">{taskerName}</h2>
+                <div className="flex items-center justify-center sm:justify-start gap-2 mb-0.5">
+                  <h2 className="text-xl font-bold">{taskerName}</h2>
                   {tasker.kyc_status === 'verified' && (
-                    <BadgeCheck className="h-6 w-6 text-primary" />
+                    <BadgeCheck className="h-5 w-5 text-primary" />
                   )}
                 </div>
                 
                 {tasker.location && (
-                  <div className="flex items-center justify-center sm:justify-start gap-1 text-muted-foreground mb-2">
-                    <MapPin className="h-4 w-4" />
+                  <div className="flex items-center justify-center sm:justify-start gap-1 text-muted-foreground text-sm mb-1">
+                    <MapPin className="h-3.5 w-3.5" />
                     <span>{tasker.location}</span>
                   </div>
                 )}
                 
-                <div className="flex items-center justify-center sm:justify-start gap-2 mb-3">
+                <div className="flex items-center justify-center sm:justify-start gap-2">
                   <div className="flex items-center gap-1">
-                    <Star className="h-5 w-5 fill-warning text-warning" />
-                    <span className="text-lg font-semibold">{(tasker.rating || 0).toFixed(1)}</span>
+                    <Star className="h-4 w-4 fill-warning text-warning" />
+                    <span className="font-semibold">{(tasker.rating || 0).toFixed(1)}</span>
                   </div>
-                  <span className="text-muted-foreground">
+                  <span className="text-sm text-muted-foreground">
                     ({tasker.total_reviews || 0} reviews)
                   </span>
                 </div>
 
                 {tasker.user_type && (
-                  <Badge variant="secondary" className="mb-3">
+                  <Badge variant="secondary" className="mt-2 text-xs">
                     {tasker.user_type}
                   </Badge>
                 )}
