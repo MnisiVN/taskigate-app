@@ -1,11 +1,4 @@
-import { User, Users, X } from "lucide-react";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerClose,
-} from "@/components/ui/drawer";
+import { User, Users, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface CompletedTaskForRebook {
@@ -37,32 +30,33 @@ export function BookAgainSheet({
   onRebookSameTasker,
   onPostSimilarTask,
 }: BookAgainSheetProps) {
-  if (!task) return null;
+  if (!open || !task) return null;
 
   const taskerName = task.tasker?.first_name || "the same tasker";
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="px-4 pb-8">
-        <DrawerHeader className="relative">
-          <DrawerTitle className="text-center text-lg font-semibold">
-            Book Again
-          </DrawerTitle>
-          <DrawerClose asChild>
-            <button className="absolute right-0 top-0 p-2 rounded-full hover:bg-muted">
-              <X className="w-5 h-5 text-muted-foreground" />
-            </button>
-          </DrawerClose>
-        </DrawerHeader>
+    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-border">
+        <h1 className="text-xl font-semibold text-foreground">Book Again</h1>
+        <button
+          onClick={() => onOpenChange(false)}
+          className="p-2 rounded-full hover:bg-muted transition-colors"
+        >
+          <X className="w-5 h-5 text-muted-foreground" />
+        </button>
+      </div>
 
-        {/* Task Summary */}
-        <div className="bg-muted/50 rounded-xl p-4 mb-4">
-          <h3 className="font-semibold text-foreground line-clamp-2 mb-2">
+      {/* Content */}
+      <div className="flex-1 flex flex-col p-6 max-w-lg mx-auto w-full">
+        {/* Task Summary Card */}
+        <div className="bg-muted/30 rounded-xl p-5 mb-8">
+          <h2 className="font-semibold text-foreground text-lg line-clamp-2 mb-3">
             {task.title}
-          </h3>
+          </h2>
           {task.tasker && (
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-full overflow-hidden border border-border bg-muted">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full overflow-hidden border border-border bg-muted flex-shrink-0">
                 {task.tasker.avatar_url ? (
                   <img
                     src={task.tasker.avatar_url}
@@ -70,60 +64,73 @@ export function BookAgainSheet({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                  <div className="w-full h-full flex items-center justify-center text-sm font-semibold text-muted-foreground">
                     {task.tasker.first_name?.charAt(0) || "?"}
                   </div>
                 )}
               </div>
               <span className="text-sm text-muted-foreground">
-                Completed by {task.tasker.first_name}
+                Previously completed by{" "}
+                <span className="text-foreground font-medium">
+                  {task.tasker.first_name}
+                </span>
               </span>
             </div>
           )}
-          <div className="text-sm font-semibold text-success">
-            R{task.budget}
+          <div className="text-lg font-semibold text-primary">
+            R{task.budget.toLocaleString()}
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col gap-3">
+        {/* Options */}
+        <div className="space-y-4">
+          <p className="text-muted-foreground text-sm mb-2">
+            How would you like to proceed?
+          </p>
+
           {task.tasker && (
-            <Button
+            <button
               onClick={onRebookSameTasker}
-              className="w-full h-14 text-left justify-start gap-3"
-              variant="default"
+              className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-md transition-all group"
             >
-              <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                <User className="w-5 h-5" />
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <User className="w-6 h-6 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-foreground mb-1">
+                    Book {taskerName} Again
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    They'll be notified first and invited to bid on your task
+                  </p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
               </div>
-              <div className="flex flex-col items-start">
-                <span className="font-semibold">Book {taskerName} Again</span>
-                <span className="text-xs opacity-80">
-                  They'll be notified to bid first
-                </span>
-              </div>
-            </Button>
+            </button>
           )}
 
-          <Button
+          <button
             onClick={onPostSimilarTask}
-            variant="outline"
-            className="w-full h-14 text-left justify-start gap-3"
+            className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-md transition-all group"
           >
-            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-              <Users className="w-5 h-5 text-muted-foreground" />
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                <Users className="w-6 h-6 text-muted-foreground" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-foreground mb-1">
+                  Post Similar Task
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Open to all taskers – get multiple bids
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
             </div>
-            <div className="flex flex-col items-start">
-              <span className="font-semibold text-foreground">
-                Post Similar Task
-              </span>
-              <span className="text-xs text-muted-foreground">
-                Open to all taskers
-              </span>
-            </div>
-          </Button>
+          </button>
         </div>
-      </DrawerContent>
-    </Drawer>
+      </div>
+    </div>
   );
 }
