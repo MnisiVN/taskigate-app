@@ -1,70 +1,85 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { useTaskerDetails } from "@/hooks/useTaskerDetails";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { InviteToBidModal } from "@/components/InviteToBidModal";
 import { 
   ArrowLeft, MapPin, Star, BadgeCheck, 
-  MessageCircle, Loader2, AlertCircle 
+  MessageCircle, Loader2, AlertCircle,
+  Briefcase, Clock, Users, TrendingUp,
+  Award, Send, Calendar
 } from "lucide-react";
-import type { Tables } from "@/integrations/supabase/types";
-
-type Profile = Tables<'profiles'>;
+import { format } from "date-fns";
+import { getCategoryIcon } from "@/lib/iconMapping";
 
 export default function TaskerProfile() {
   const { taskerId } = useParams();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { user, profile } = useAuth();
   
-  const [tasker, setTasker] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: tasker, isLoading, error } = useTaskerDetails(taskerId);
+  const [showInviteModal, setShowInviteModal] = useState(false);
 
-  useEffect(() => {
-    const fetchTasker = async () => {
-      if (!taskerId) return;
-      
-      try {
-        setLoading(true);
-        
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', taskerId)
-          .single();
-        
-        if (error) throw error;
-        setTasker(data);
-        
-      } catch (error) {
-        console.error('Error fetching tasker:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Failed to load tasker profile',
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
+  const isClient = profile?.role === 'client';
+  const taskerName = tasker 
+    ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker'
+    : 'Tasker';
 
-    fetchTasker();
-  }, [taskerId, toast]);
+  // Group skills by category
+  const skillsByCategory = tasker?.skills.reduce((acc, skill) => {
+    const categoryName = skill.subcategory.category.name;
+    if (!acc[categoryName]) {
+      acc[categoryName] = {
+        icon: skill.subcategory.category.icon,
+        skills: [],
+      };
+    }
+    acc[categoryName].skills.push(skill);
+    return acc;
+  }, {} as Record<string, { icon: string; skills: typeof tasker.skills }>) || {};
 
-  if (loading) {
+  const renderStars = (rating: number) => (
+    <div className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`h-4 w-4 ${
+            star <= rating
+              ? "fill-warning text-warning"
+              : "text-muted-foreground/30"
+          }`}
+        />
+      ))}
+    </div>
+  );
+
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen bg-background pb-20">
+        <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
+          <div className="flex items-center gap-3 p-4">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+        </div>
+        <div className="max-w-3xl mx-auto p-4 space-y-6">
+          <Card><CardContent className="pt-6"><Skeleton className="h-40 w-full" /></CardContent></Card>
+          <Card><CardContent className="pt-6"><Skeleton className="h-24 w-full" /></CardContent></Card>
+          <Card><CardContent className="pt-6"><Skeleton className="h-32 w-full" /></CardContent></Card>
+        </div>
       </div>
     );
   }
 
-  if (!tasker) {
+  if (error || !tasker) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
+        <Card className="max-w-md w-full rounded-xl">
           <CardContent className="flex flex-col items-center gap-4 pt-6">
             <AlertCircle className="h-12 w-12 text-muted-foreground" />
             <div className="text-center">
@@ -72,9 +87,7 @@ export default function TaskerProfile() {
               <p className="text-sm text-muted-foreground mb-4">
                 This tasker profile could not be found.
               </p>
-              <Button onClick={() => navigate('/discover')}>
-                Browse Tasks
-              </Button>
+              <Button onClick={() => navigate(-1)}>Go Back</Button>
             </div>
           </CardContent>
         </Card>
@@ -86,123 +99,295 @@ export default function TaskerProfile() {
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
-        <div className="flex items-center gap-3 p-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="rounded-full"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-lg font-semibold">Tasker Profile</h1>
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(-1)}
+              className="rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-lg font-semibold">Tasker Profile</h1>
+          </div>
+          {isClient && (
+            <Button size="sm" onClick={() => setShowInviteModal(true)}>
+              <Send className="h-4 w-4 mr-2" />
+              Invite to Bid
+            </Button>
+          )}
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto p-4 space-y-6">
+      <div className="max-w-3xl mx-auto p-4 space-y-4">
         {/* Profile Header */}
-        <Card>
+        <Card className="rounded-xl overflow-hidden">
           <CardContent className="pt-6">
-            <div className="flex flex-col items-center text-center gap-4">
-              <Avatar className="h-24 w-24 border-4 border-border">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+              <Avatar className="h-24 w-24 border-4 border-border shrink-0">
                 <AvatarImage src={tasker.avatar_url || undefined} />
-                <AvatarFallback className="text-2xl">
+                <AvatarFallback className="text-2xl bg-primary/10 text-primary">
                   {tasker.first_name?.charAt(0)}{tasker.last_name?.charAt(0)}
                 </AvatarFallback>
               </Avatar>
               
-              <div>
-                <div className="flex items-center justify-center gap-2 mb-1">
-                  <h2 className="text-2xl font-bold">
-                    {tasker.first_name} {tasker.last_name}
-                  </h2>
+              <div className="flex-1 text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
+                  <h2 className="text-2xl font-bold">{taskerName}</h2>
                   {tasker.kyc_status === 'verified' && (
                     <BadgeCheck className="h-6 w-6 text-primary" />
                   )}
                 </div>
                 
                 {tasker.location && (
-                  <div className="flex items-center justify-center gap-1 text-muted-foreground mb-3">
+                  <div className="flex items-center justify-center sm:justify-start gap-1 text-muted-foreground mb-2">
                     <MapPin className="h-4 w-4" />
                     <span>{tasker.location}</span>
                   </div>
                 )}
                 
-                <div className="flex items-center justify-center gap-1 mb-4">
-                  <Star className="h-5 w-5 fill-warning text-warning" />
-                  <span className="text-xl font-semibold">{tasker.rating || 0}</span>
+                <div className="flex items-center justify-center sm:justify-start gap-2 mb-3">
+                  <div className="flex items-center gap-1">
+                    <Star className="h-5 w-5 fill-warning text-warning" />
+                    <span className="text-lg font-semibold">{(tasker.rating || 0).toFixed(1)}</span>
+                  </div>
                   <span className="text-muted-foreground">
                     ({tasker.total_reviews || 0} reviews)
                   </span>
                 </div>
-                
-                <Button className="w-full sm:w-auto">
-                  <MessageCircle className="h-4 w-4 mr-2" />
-                  Message Tasker
-                </Button>
+
+                {tasker.user_type && (
+                  <Badge variant="secondary" className="mb-3">
+                    {tasker.user_type}
+                  </Badge>
+                )}
               </div>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Bio */}
-        {tasker.bio && (
-          <Card>
-            <CardContent className="pt-6">
-              <h3 className="font-semibold text-lg mb-3">About</h3>
-              <p className="text-muted-foreground whitespace-pre-wrap">{tasker.bio}</p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Verification Status */}
-        <Card>
-          <CardContent className="pt-6">
-            <h3 className="font-semibold text-lg mb-3">Verification</h3>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">KYC Status</span>
-                <Badge variant={tasker.kyc_status === 'verified' ? 'default' : 'secondary'}>
-                  {tasker.kyc_status || 'unverified'}
-                </Badge>
-              </div>
-              {tasker.user_type && (
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">User Type</span>
-                  <span className="font-medium">{tasker.user_type}</span>
-                </div>
+            {/* Quick Actions */}
+            <div className="flex gap-2 mt-4 pt-4 border-t border-border">
+              <Button className="flex-1" variant="outline">
+                <MessageCircle className="h-4 w-4 mr-2" />
+                Message
+              </Button>
+              {isClient && (
+                <Button className="flex-1" onClick={() => setShowInviteModal(true)}>
+                  <Send className="h-4 w-4 mr-2" />
+                  Invite to Bid
+                </Button>
               )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Stats */}
-        <Card>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <Card className="rounded-xl">
+            <CardContent className="p-4 text-center">
+              <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />
+              <p className="text-2xl font-bold">{tasker.stats.completedTasks}</p>
+              <p className="text-xs text-muted-foreground">Jobs Done</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-xl">
+            <CardContent className="p-4 text-center">
+              <Star className="h-5 w-5 mx-auto mb-1 text-warning" />
+              <p className="text-2xl font-bold">{(tasker.stats.averageRating).toFixed(1)}</p>
+              <p className="text-xs text-muted-foreground">Avg Rating</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-xl">
+            <CardContent className="p-4 text-center">
+              <Users className="h-5 w-5 mx-auto mb-1 text-green-500" />
+              <p className="text-2xl font-bold">{tasker.stats.repeatClients}</p>
+              <p className="text-xs text-muted-foreground">Repeat Clients</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-xl">
+            <CardContent className="p-4 text-center">
+              <TrendingUp className="h-5 w-5 mx-auto mb-1 text-blue-500" />
+              <p className="text-2xl font-bold">{tasker.stats.responseRate}%</p>
+              <p className="text-xs text-muted-foreground">Response Rate</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Bio */}
+        {tasker.bio && (
+          <Card className="rounded-xl">
+            <CardContent className="pt-6">
+              <h3 className="font-semibold text-lg mb-3">About</h3>
+              <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                {tasker.bio}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Skills & Categories */}
+        {Object.keys(skillsByCategory).length > 0 && (
+          <Card className="rounded-xl">
+            <CardContent className="pt-6">
+              <h3 className="font-semibold text-lg mb-4">Skills & Expertise</h3>
+              <div className="space-y-4">
+                {Object.entries(skillsByCategory).map(([categoryName, data]) => {
+                  const IconComponent = getCategoryIcon(data.icon);
+                  return (
+                    <div key={categoryName}>
+                    <div className="flex items-center gap-2 mb-2">
+                        <IconComponent className="h-4 w-4 text-primary" />
+                        <span className="font-medium text-sm">{categoryName}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {data.skills.map(skill => (
+                          <Badge key={skill.id} variant="secondary" className="text-xs">
+                            {skill.subcategory.name}
+                            {skill.experience_years && skill.experience_years > 0 && (
+                              <span className="ml-1 text-muted-foreground">
+                                • {skill.experience_years}y
+                              </span>
+                            )}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Service Areas */}
+        {tasker.serviceAreas.length > 0 && (
+          <Card className="rounded-xl">
+            <CardContent className="pt-6">
+              <h3 className="font-semibold text-lg mb-4">Services & Rates</h3>
+              <div className="space-y-3">
+                {tasker.serviceAreas.slice(0, 6).map(area => (
+                  <div key={area.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                    <div>
+                      <p className="font-medium text-sm">{area.subcategory.name}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        {area.location}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-primary">
+                        {area.currency} {area.rate.toLocaleString()}
+                      </p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {area.pricing_type.replace('_', ' ')}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Portfolio */}
+        {tasker.portfolio.length > 0 && (
+          <Card className="rounded-xl">
+            <CardContent className="pt-6">
+              <h3 className="font-semibold text-lg mb-4">Portfolio</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {tasker.portfolio.map(item => (
+                  <div key={item.id} className="aspect-square rounded-lg overflow-hidden bg-muted">
+                    <img
+                      src={item.image_url}
+                      alt={item.title || 'Portfolio item'}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Reviews */}
+        <Card className="rounded-xl">
           <CardContent className="pt-6">
-            <h3 className="font-semibold text-lg mb-3">Statistics</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-4 bg-muted rounded-lg">
-                <p className="text-2xl font-bold text-primary">{tasker.total_reviews || 0}</p>
-                <p className="text-sm text-muted-foreground">Total Reviews</p>
-              </div>
-              <div className="text-center p-4 bg-muted rounded-lg">
-                <p className="text-2xl font-bold text-primary">{tasker.rating || 0}</p>
-                <p className="text-sm text-muted-foreground">Average Rating</p>
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-lg">Reviews</h3>
+              <Badge variant="secondary">
+                {tasker.stats.totalReviews} total
+              </Badge>
             </div>
+            
+            {tasker.reviews.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Award className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>No reviews yet</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {tasker.reviews.map(review => (
+                  <div key={review.id} className="border-b border-border last:border-0 pb-4 last:pb-0">
+                    <div className="flex items-start gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={review.rater?.avatar_url || undefined} />
+                        <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                          {review.rater?.first_name?.charAt(0)}
+                          {review.rater?.last_name?.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <div>
+                            <p className="font-medium text-sm">
+                              {review.rater?.first_name} {review.rater?.last_name?.charAt(0)}.
+                            </p>
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <Calendar className="h-3 w-3" />
+                              {format(new Date(review.created_at), 'MMM d, yyyy')}
+                            </div>
+                          </div>
+                          {renderStars(review.rating)}
+                        </div>
+                        {review.task_title && (
+                          <p className="text-xs text-muted-foreground mb-1">
+                            Task: {review.task_title}
+                          </p>
+                        )}
+                        {review.comment && (
+                          <p className="text-sm text-muted-foreground mt-2">
+                            {review.comment}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        {/* Reviews Section */}
-        <Card>
+        {/* Member Since */}
+        <Card className="rounded-xl">
           <CardContent className="pt-6">
-            <h3 className="font-semibold text-lg mb-3">Reviews</h3>
-            <div className="text-center py-8 text-muted-foreground">
-              <p>Reviews will be displayed here once available</p>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Member since</span>
+              <span className="font-medium">
+                {format(new Date(tasker.created_at), 'MMMM yyyy')}
+              </span>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Invite Modal */}
+      <InviteToBidModal
+        open={showInviteModal}
+        onOpenChange={setShowInviteModal}
+        taskerId={taskerId!}
+        taskerName={taskerName}
+      />
     </div>
   );
 }
