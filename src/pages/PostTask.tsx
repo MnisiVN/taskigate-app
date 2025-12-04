@@ -312,18 +312,18 @@ const PostTask = () => {
     }
   }, [hasPreSelectedCategory, templateData?.preSelectedCategoryId, form]);
 
-  // Auto-select subcategory when using template
+  // Auto-select subcategory when using template (NOT for pre-selected category mode)
   useEffect(() => {
-    if (templateData && subcategories && subcategories.length > 0 && !form.getValues("subcategoryId")) {
-      // Try to find the specific subcategory by slug from template
-      const targetSubcategory = templateData.templateSubcategorySlug ? subcategories.find(sub => sub.slug === templateData.templateSubcategorySlug) : subcategories[0]; // Fallback to first if no slug provided
+    if (isTemplateMode && templateData?.templateSubcategorySlug && subcategories && subcategories.length > 0 && !form.getValues("subcategoryId")) {
+      // Only auto-select in template mode with a specific subcategory slug
+      const targetSubcategory = subcategories.find(sub => sub.slug === templateData.templateSubcategorySlug);
 
       if (targetSubcategory) {
         form.setValue("subcategoryId", targetSubcategory.id);
         setSelectedSubcategorySlug(targetSubcategory.slug);
       }
     }
-  }, [templateData, subcategories, form]);
+  }, [isTemplateMode, templateData, subcategories, form]);
   const selectedCategory = categories?.find(c => c.id === selectedCategoryId);
   const selectedSubcategory = subcategories?.find(s => s.id === form.watch("subcategoryId"));
   const handleCategorySelect = (categoryId: number) => {
@@ -335,7 +335,8 @@ const PostTask = () => {
   const handleSubcategorySelect = (subcategoryId: number, slug: string) => {
     form.setValue("subcategoryId", subcategoryId);
     setSelectedSubcategorySlug(slug);
-    setCurrentStep(3);
+    // Go to next step (Details): step 3 for normal mode, step 2 for pre-selected category mode
+    setCurrentStep(hasPreSelectedCategory ? 2 : 3);
   };
   const handleNext = async () => {
     let isValid = false;
