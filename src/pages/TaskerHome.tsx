@@ -6,8 +6,10 @@ import { useWallet } from "@/hooks/useWallet";
 import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryImage } from "@/lib/categoryImages";
+import { getCategoryIcon } from "@/lib/iconMapping";
 import { useNavigate } from "react-router-dom";
 
 const TaskerHome = () => {
@@ -18,6 +20,7 @@ const TaskerHome = () => {
   const { data: recommendedTasks, isLoading: recommendedLoading } = useRecommendedTasks(user?.id);
   const { unreadCount } = useNotifications();
   const { data: analytics, isLoading: analyticsLoading } = useWalletAnalytics(user?.id, 'tasker');
+  const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const navigate = useNavigate();
 
   // Calculate stats from real data
@@ -581,6 +584,53 @@ const TaskerHome = () => {
               <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </button>
           ))}
+        </div>
+
+        {/* Browse Categories */}
+        <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Browse by Category</h2>
+            <button onClick={() => navigate('/discover')} className="text-xs text-primary font-semibold">View all</button>
+          </div>
+        </div>
+        <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
+          {categoriesLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-[92px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+                <Skeleton className="w-10 h-10 rounded-full" />
+                <Skeleton className="h-3 w-16" />
+              </div>
+            ))
+          ) : dbCategories && dbCategories.length > 0 ? (
+            dbCategories.slice(0, 6).map((cat, idx) => {
+              const Icon = getCategoryIcon(cat.icon);
+              const categoryColors = [
+                { bg: "bg-primary/10", color: "text-primary" },
+                { bg: "bg-amber-500/10", color: "text-amber-600" },
+                { bg: "bg-emerald-500/10", color: "text-emerald-600" },
+                { bg: "bg-blue-500/10", color: "text-blue-600" },
+                { bg: "bg-rose-500/10", color: "text-rose-600" },
+                { bg: "bg-violet-500/10", color: "text-violet-600" },
+              ];
+              const colorStyle = categoryColors[idx % categoryColors.length];
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => navigate(`/discover?category=${cat.slug}`)}
+                  className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                >
+                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
+                    <Icon className={`w-5 h-5 ${colorStyle.color}`} />
+                  </div>
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
+                </button>
+              );
+            })
+          ) : (
+            <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
+              No categories available
+            </div>
+          )}
         </div>
       </div>
 
