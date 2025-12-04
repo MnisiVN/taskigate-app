@@ -743,7 +743,7 @@ const ClientHome = () => {
               <Sparkles className="w-4 h-4 text-primary" />
               <h2 className="text-[15px] md:text-base font-bold text-foreground">Suggested For You</h2>
             </div>
-            <button className="text-xs text-primary font-semibold">View all</button>
+            <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
           </div>
         </div>
         <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
