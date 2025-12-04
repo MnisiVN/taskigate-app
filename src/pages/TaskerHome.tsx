@@ -205,6 +205,7 @@ const TaskerHome = () => {
                 </div>
                 <h2 className="text-[15px] md:text-base font-bold text-foreground">Top Earners This Week</h2>
               </div>
+              <button onClick={() => navigate('/leaderboard')} className="text-xs text-primary font-semibold">View All →</button>
             </div>
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               {earnersLoading ? (

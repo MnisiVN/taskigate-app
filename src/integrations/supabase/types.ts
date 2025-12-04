@@ -1395,6 +1395,20 @@ export type Database = {
         }
         Returns: string
       }
+      get_leaderboard: {
+        Args: { limit_count?: number; time_period?: string }
+        Returns: {
+          avatar_url: string
+          completed_tasks: number
+          first_name: string
+          last_name: string
+          rank: number
+          rating: number
+          total_earned: number
+          total_reviews: number
+          user_id: string
+        }[]
+      }
       get_or_create_user_token: { Args: { user_uuid: string }; Returns: string }
       get_task_bid_count: { Args: { task_uuid: string }; Returns: number }
       get_task_bids: {
