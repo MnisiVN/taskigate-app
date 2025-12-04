@@ -8,27 +8,26 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
-import { 
-  ArrowLeft, MapPin, Star, BadgeCheck, 
-  MessageCircle, Loader2, AlertCircle,
-  Briefcase, Clock, Users, TrendingUp,
-  Award, Send, Calendar
-} from "lucide-react";
+import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Send, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
-
 export default function TaskerProfile() {
-  const { taskerId } = useParams();
+  const {
+    taskerId
+  } = useParams();
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
-  
-  const { data: tasker, isLoading, error } = useTaskerDetails(taskerId);
+  const {
+    user,
+    profile
+  } = useAuth();
+  const {
+    data: tasker,
+    isLoading,
+    error
+  } = useTaskerDetails(taskerId);
   const [showInviteModal, setShowInviteModal] = useState(false);
-
   const isClient = profile?.role === 'client';
-  const taskerName = tasker 
-    ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker'
-    : 'Tasker';
+  const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
 
   // Group skills by category
   const skillsByCategory = tasker?.skills.reduce((acc, skill) => {
@@ -36,31 +35,20 @@ export default function TaskerProfile() {
     if (!acc[categoryName]) {
       acc[categoryName] = {
         icon: skill.subcategory.category.icon,
-        skills: [],
+        skills: []
       };
     }
     acc[categoryName].skills.push(skill);
     return acc;
-  }, {} as Record<string, { icon: string; skills: typeof tasker.skills }>) || {};
-
-  const renderStars = (rating: number) => (
-    <div className="flex gap-0.5">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          className={`h-4 w-4 ${
-            star <= rating
-              ? "fill-warning text-warning"
-              : "text-muted-foreground/30"
-          }`}
-        />
-      ))}
-    </div>
-  );
-
+  }, {} as Record<string, {
+    icon: string;
+    skills: typeof tasker.skills;
+  }>) || {};
+  const renderStars = (rating: number) => <div className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map(star => <Star key={star} className={`h-4 w-4 ${star <= rating ? "fill-warning text-warning" : "text-muted-foreground/30"}`} />)}
+    </div>;
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background pb-20">
+    return <div className="min-h-screen bg-background pb-20">
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
           <div className="flex items-center gap-3 p-4">
             <Skeleton className="h-10 w-10 rounded-full" />
@@ -72,13 +60,10 @@ export default function TaskerProfile() {
           <Card><CardContent className="pt-6"><Skeleton className="h-24 w-full" /></CardContent></Card>
           <Card><CardContent className="pt-6"><Skeleton className="h-32 w-full" /></CardContent></Card>
         </div>
-      </div>
-    );
+      </div>;
   }
-
   if (error || !tasker) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    return <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="max-w-md w-full rounded-xl">
           <CardContent className="flex flex-col items-center gap-4 pt-6">
             <AlertCircle className="h-12 w-12 text-muted-foreground" />
@@ -91,32 +76,22 @@ export default function TaskerProfile() {
             </div>
           </CardContent>
         </Card>
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="min-h-screen bg-background pb-20">
+  return <div className="min-h-screen bg-background pb-20">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(-1)}
-              className="rounded-full"
-            >
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full">
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <h1 className="text-lg font-semibold">Tasker Profile</h1>
           </div>
-          {isClient && (
-            <Button size="sm" className="rounded-xl" onClick={() => setShowInviteModal(true)}>
+          {isClient && <Button size="sm" className="rounded-xl" onClick={() => setShowInviteModal(true)}>
               <Send className="h-4 w-4 mr-2" />
               Invite to Bid
-            </Button>
-          )}
+            </Button>}
         </div>
       </div>
 
@@ -135,17 +110,13 @@ export default function TaskerProfile() {
               <div className="flex-1 text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 mb-0.5">
                   <h2 className="text-xl font-bold">{taskerName}</h2>
-                  {tasker.kyc_status === 'verified' && (
-                    <BadgeCheck className="h-5 w-5 text-primary" />
-                  )}
+                  {tasker.kyc_status === 'verified' && <BadgeCheck className="h-5 w-5 text-primary" />}
                 </div>
                 
-                {tasker.location && (
-                  <div className="flex items-center justify-center sm:justify-start gap-1 text-muted-foreground text-sm mb-1">
+                {tasker.location && <div className="flex items-center justify-center sm:justify-start gap-1 text-muted-foreground text-sm mb-1">
                     <MapPin className="h-3.5 w-3.5" />
                     <span>{tasker.location}</span>
-                  </div>
-                )}
+                  </div>}
                 
                 <div className="flex items-center justify-center sm:justify-start gap-2">
                   <div className="flex items-center gap-1">
@@ -157,27 +128,14 @@ export default function TaskerProfile() {
                   </span>
                 </div>
 
-                {tasker.user_type && (
-                  <Badge variant="secondary" className="mt-2 text-xs">
+                {tasker.user_type && <Badge variant="secondary" className="mt-2 text-xs">
                     {tasker.user_type}
-                  </Badge>
-                )}
+                  </Badge>}
               </div>
             </div>
 
             {/* Quick Actions */}
-            <div className="flex gap-2 mt-4 pt-4 border-t border-border">
-              <Button className="flex-1 rounded-xl" variant="outline">
-                <MessageCircle className="h-4 w-4 mr-2" />
-                Message
-              </Button>
-              {isClient && (
-                <Button className="flex-1 rounded-xl" onClick={() => setShowInviteModal(true)}>
-                  <Send className="h-4 w-4 mr-2" />
-                  Invite to Bid
-                </Button>
-              )}
-            </div>
+            
           </CardContent>
         </Card>
 
@@ -193,7 +151,7 @@ export default function TaskerProfile() {
           <Card className="rounded-xl">
             <CardContent className="p-4 text-center">
               <Star className="h-5 w-5 mx-auto mb-1 text-warning" />
-              <p className="text-2xl font-bold">{(tasker.stats.averageRating).toFixed(1)}</p>
+              <p className="text-2xl font-bold">{tasker.stats.averageRating.toFixed(1)}</p>
               <p className="text-xs text-muted-foreground">Avg Rating</p>
             </CardContent>
           </Card>
@@ -214,59 +172,47 @@ export default function TaskerProfile() {
         </div>
 
         {/* Bio */}
-        {tasker.bio && (
-          <Card className="rounded-xl">
+        {tasker.bio && <Card className="rounded-xl">
             <CardContent className="pt-6">
               <h3 className="font-semibold text-lg mb-3">About</h3>
               <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
                 {tasker.bio}
               </p>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {/* Skills & Categories */}
-        {Object.keys(skillsByCategory).length > 0 && (
-          <Card className="rounded-xl">
+        {Object.keys(skillsByCategory).length > 0 && <Card className="rounded-xl">
             <CardContent className="pt-6">
               <h3 className="font-semibold text-lg mb-4">Skills & Expertise</h3>
               <div className="space-y-4">
                 {Object.entries(skillsByCategory).map(([categoryName, data]) => {
-                  const IconComponent = getCategoryIcon(data.icon);
-                  return (
-                    <div key={categoryName}>
+              const IconComponent = getCategoryIcon(data.icon);
+              return <div key={categoryName}>
                     <div className="flex items-center gap-2 mb-2">
                         <IconComponent className="h-4 w-4 text-primary" />
                         <span className="font-medium text-sm">{categoryName}</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {data.skills.map(skill => (
-                          <Badge key={skill.id} variant="secondary" className="text-xs">
+                        {data.skills.map(skill => <Badge key={skill.id} variant="secondary" className="text-xs">
                             {skill.subcategory.name}
-                            {skill.experience_years && skill.experience_years > 0 && (
-                              <span className="ml-1 text-muted-foreground">
+                            {skill.experience_years && skill.experience_years > 0 && <span className="ml-1 text-muted-foreground">
                                 • {skill.experience_years}y
-                              </span>
-                            )}
-                          </Badge>
-                        ))}
+                              </span>}
+                          </Badge>)}
                       </div>
-                    </div>
-                  );
-                })}
+                    </div>;
+            })}
               </div>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {/* Service Areas */}
-        {tasker.serviceAreas.length > 0 && (
-          <Card className="rounded-xl">
+        {tasker.serviceAreas.length > 0 && <Card className="rounded-xl">
             <CardContent className="pt-6">
               <h3 className="font-semibold text-lg mb-4">Services & Rates</h3>
               <div className="space-y-3">
-                {tasker.serviceAreas.slice(0, 6).map(area => (
-                  <div key={area.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                {tasker.serviceAreas.slice(0, 6).map(area => <div key={area.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                     <div>
                       <p className="font-medium text-sm">{area.subcategory.name}</p>
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -282,32 +228,22 @@ export default function TaskerProfile() {
                         {area.pricing_type.replace('_', ' ')}
                       </p>
                     </div>
-                  </div>
-                ))}
+                  </div>)}
               </div>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {/* Portfolio */}
-        {tasker.portfolio.length > 0 && (
-          <Card className="rounded-xl">
+        {tasker.portfolio.length > 0 && <Card className="rounded-xl">
             <CardContent className="pt-6">
               <h3 className="font-semibold text-lg mb-4">Portfolio</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {tasker.portfolio.map(item => (
-                  <div key={item.id} className="aspect-square rounded-lg overflow-hidden bg-muted">
-                    <img
-                      src={item.image_url}
-                      alt={item.title || 'Portfolio item'}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ))}
+                {tasker.portfolio.map(item => <div key={item.id} className="aspect-square rounded-lg overflow-hidden bg-muted">
+                    <img src={item.image_url} alt={item.title || 'Portfolio item'} className="w-full h-full object-cover" />
+                  </div>)}
               </div>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {/* Reviews */}
         <Card className="rounded-xl">
@@ -319,15 +255,11 @@ export default function TaskerProfile() {
               </Badge>
             </div>
             
-            {tasker.reviews.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
+            {tasker.reviews.length === 0 ? <div className="text-center py-8 text-muted-foreground">
                 <Award className="h-12 w-12 mx-auto mb-3 opacity-50" />
                 <p>No reviews yet</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {tasker.reviews.map(review => (
-                  <div key={review.id} className="border-b border-border last:border-0 pb-4 last:pb-0">
+              </div> : <div className="space-y-4">
+                {tasker.reviews.map(review => <div key={review.id} className="border-b border-border last:border-0 pb-4 last:pb-0">
                     <div className="flex items-start gap-3">
                       <Avatar className="h-10 w-10">
                         <AvatarImage src={review.rater?.avatar_url || undefined} />
@@ -349,22 +281,16 @@ export default function TaskerProfile() {
                           </div>
                           {renderStars(review.rating)}
                         </div>
-                        {review.task_title && (
-                          <p className="text-xs text-muted-foreground mb-1">
+                        {review.task_title && <p className="text-xs text-muted-foreground mb-1">
                             Task: {review.task_title}
-                          </p>
-                        )}
-                        {review.comment && (
-                          <p className="text-sm text-muted-foreground mt-2">
+                          </p>}
+                        {review.comment && <p className="text-sm text-muted-foreground mt-2">
                             {review.comment}
-                          </p>
-                        )}
+                          </p>}
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  </div>)}
+              </div>}
           </CardContent>
         </Card>
 
@@ -382,12 +308,6 @@ export default function TaskerProfile() {
       </div>
 
       {/* Invite Modal */}
-      <InviteToBidModal
-        open={showInviteModal}
-        onOpenChange={setShowInviteModal}
-        taskerId={taskerId!}
-        taskerName={taskerName}
-      />
-    </div>
-  );
+      <InviteToBidModal open={showInviteModal} onOpenChange={setShowInviteModal} taskerId={taskerId!} taskerName={taskerName} />
+    </div>;
 }
