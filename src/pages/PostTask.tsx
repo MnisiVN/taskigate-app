@@ -364,8 +364,36 @@ const PostTask = () => {
           }
           break;
       }
+    } else if (hasPreSelectedCategory) {
+      // Pre-selected category mode: 4 steps (Service, Details, Budget, Location)
+      switch (currentStep) {
+        case 1:
+          // Service/Subcategory
+          isValid = form.getValues("subcategoryId") > 0;
+          break;
+        case 2:
+          // Details
+          isValid = await form.trigger(["title", "description"]);
+          break;
+        case 3:
+          // Budget
+          if (form.getValues("budgetType") === "fixed") {
+            isValid = await form.trigger(["minBudget", "maxBudget"]);
+          } else {
+            isValid = await form.trigger(["hourlyRate", "estimatedHours"]);
+          }
+          break;
+        case 4:
+          // Location - Final step
+          if (form.getValues("locationType") === "in-person") {
+            isValid = await form.trigger(["location"]);
+          } else {
+            isValid = true;
+          }
+          break;
+      }
     } else {
-      // Normal mode: 5 steps
+      // Normal mode: 5 steps (Category, Service, Details, Budget, Location)
       switch (currentStep) {
         case 1:
           isValid = form.getValues("categoryId") > 0;
