@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, TrendingUp, Heart, Repeat, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -10,6 +10,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
+import { useWhatOthersCompleted, useMyCompletedTasks } from "@/hooks/useRecentlyCompletedTasks";
+import { useTrendingServices } from "@/hooks/useTrendingServices";
+import { useFavoriteTaskers } from "@/hooks/useFavoriteTaskers";
+import { useSeasonalSuggestions } from "@/hooks/useSeasonalSuggestions";
+import { formatDistanceToNow } from "date-fns";
 
 const ClientHome = () => {
   const navigate = useNavigate();
@@ -18,6 +23,13 @@ const ClientHome = () => {
   const { tasks, loading: tasksLoading } = useMyTasks();
   const { taskers, loading: taskersLoading } = useTopTaskers(3);
   const { wallet } = useWallet();
+  
+  // New hooks for additional sections
+  const { data: othersCompleted, isLoading: othersLoading } = useWhatOthersCompleted(5);
+  const { data: trendingServices, isLoading: trendingLoading } = useTrendingServices(6);
+  const { data: myCompleted, isLoading: myCompletedLoading } = useMyCompletedTasks(user?.id, 5);
+  const { data: favoriteTaskers, isLoading: favoritesLoading } = useFavoriteTaskers(user?.id, 5);
+  const { season, suggestions: seasonalSuggestions } = useSeasonalSuggestions();
   
   // Filter active tasks (in progress or awaiting review)
   const activeTasks = tasks.filter(t => 
@@ -43,6 +55,13 @@ const ClientHome = () => {
     { icon: IdCard, text: "Get KYC Verified", subtitle: "Faster payments & priority taskers.", iconBg: "bg-success/10", iconColor: "text-success" },
     { icon: Gift, text: "Refer Friends", subtitle: "Earn R50 credits instantly!", iconBg: "bg-warning/10", iconColor: "text-warning" },
   ];
+
+  const seasonLabels: Record<string, string> = {
+    summer: "☀️ Summer",
+    autumn: "🍂 Autumn", 
+    winter: "❄️ Winter",
+    spring: "🌸 Spring",
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
@@ -108,6 +127,221 @@ const ClientHome = () => {
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* 1. What Others Are Getting Done */}
+        {(othersLoading || (othersCompleted && othersCompleted.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-success" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">What Others Are Getting Done</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {othersLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="min-w-[200px] border border-border rounded-xl bg-card p-3">
+                    <Skeleton className="h-4 w-32 mb-2" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                ))
+              ) : (
+                othersCompleted?.map((task) => (
+                  <div key={task.id} className="min-w-[200px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full overflow-hidden border border-border bg-muted">
+                        {task.client.avatar_url ? (
+                          <img src={task.client.avatar_url} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                            {task.client.first_name?.charAt(0) || "?"}
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground">{task.client.first_name} got</span>
+                    </div>
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>R{task.budget}</span>
+                      <span>{formatDistanceToNow(new Date(task.completed_at), { addSuffix: true })}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 2. Trending Services This Week */}
+        {(trendingLoading || (trendingServices && trendingServices.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-primary" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Trending This Week</h2>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {trendingLoading ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="border border-border rounded-xl bg-card p-2.5 flex flex-col items-center gap-1.5">
+                    <Skeleton className="w-8 h-8 rounded-full" />
+                    <Skeleton className="h-3 w-16" />
+                  </div>
+                ))
+              ) : (
+                trendingServices?.map((service, idx) => {
+                  const Icon = getCategoryIcon(service.icon);
+                  const colors = [
+                    "bg-primary/10 text-primary",
+                    "bg-amber-500/10 text-amber-600",
+                    "bg-emerald-500/10 text-emerald-600",
+                    "bg-blue-500/10 text-blue-600",
+                    "bg-rose-500/10 text-rose-600",
+                    "bg-violet-500/10 text-violet-600",
+                  ];
+                  return (
+                    <button
+                      key={service.category_slug}
+                      onClick={() => navigate(`/discover?category=${service.category_slug}`)}
+                      className="border border-border rounded-xl bg-card p-2.5 flex flex-col items-center gap-1.5 hover:shadow-md active:scale-[0.98] transition-all"
+                    >
+                      <div className={`w-8 h-8 rounded-full ${colors[idx % colors.length].split(" ")[0]} flex items-center justify-center`}>
+                        <Icon className={`w-4 h-4 ${colors[idx % colors.length].split(" ")[1]}`} />
+                      </div>
+                      <div className="text-[11px] font-semibold text-foreground text-center leading-tight line-clamp-2">{service.category_name}</div>
+                      <div className="text-[10px] text-muted-foreground">{service.task_count} tasks</div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 3. Your Recently Completed Tasks */}
+        {user && (myCompletedLoading || (myCompleted && myCompleted.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Repeat className="w-4 h-4 text-blue-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Book Again</h2>
+              </div>
+              <button onClick={() => navigate('/my-tasks?status=completed')} className="text-xs text-primary font-semibold">View All</button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {myCompletedLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="min-w-[220px] h-[100px] rounded-xl" />
+                ))
+              ) : (
+                myCompleted?.map((task: any) => (
+                  <button
+                    key={task.id}
+                    onClick={() => navigate('/post-task-options')}
+                    className="min-w-[220px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2 text-left hover:shadow-md active:scale-[0.98] transition-all"
+                  >
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    {task.tasker && (
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-full overflow-hidden border border-border bg-muted">
+                          {task.tasker.avatar_url ? (
+                            <img src={task.tasker.avatar_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[10px] font-semibold text-muted-foreground">
+                              {task.tasker.first_name?.charAt(0) || "?"}
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-xs text-muted-foreground">by {task.tasker.first_name}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-success">R{task.budget}</span>
+                      <span className="text-[11px] text-primary font-semibold">Book again →</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 4. Favorite Taskers */}
+        {user && (favoritesLoading || (favoriteTaskers && favoriteTaskers.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-rose-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Your Go-To Taskers</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {favoritesLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="min-w-[130px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2">
+                    <Skeleton className="w-14 h-14 rounded-full" />
+                    <Skeleton className="h-3 w-16" />
+                  </div>
+                ))
+              ) : (
+                favoriteTaskers?.map((tasker) => (
+                  <button
+                    key={tasker.id}
+                    onClick={() => navigate(`/tasker/${tasker.id}`)}
+                    className="min-w-[130px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2 hover:shadow-md active:scale-[0.98] transition-all"
+                  >
+                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-rose-200 bg-muted">
+                      {tasker.avatar_url ? (
+                        <img src={tasker.avatar_url} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-lg font-semibold text-muted-foreground">
+                          {tasker.first_name?.charAt(0) || "?"}
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-[13px] font-semibold text-foreground text-center">{tasker.first_name} {tasker.last_name?.charAt(0)}.</div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Star className="w-3 h-3 text-warning fill-warning" />
+                      <span>{tasker.rating?.toFixed(1) || '5.0'}</span>
+                      <span>• {tasker.tasks_completed} jobs</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 5. Seasonal Suggestions */}
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-500" />
+              <h2 className="text-[15px] md:text-base font-bold text-foreground">{seasonLabels[season]} Suggestions</h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {seasonalSuggestions.map((suggestion) => {
+              const Icon = getCategoryIcon(suggestion.icon);
+              return (
+                <button
+                  key={suggestion.category_slug}
+                  onClick={() => navigate(`/post-task-options`)}
+                  className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-md active:scale-[0.98] transition-all"
+                >
+                  <div className={`w-10 h-10 rounded-full ${suggestion.color.split(" ")[0]} flex items-center justify-center flex-shrink-0`}>
+                    <Icon className={`w-5 h-5 ${suggestion.color.split(" ")[1]}`} />
+                  </div>
+                  <div className="flex flex-col text-left">
+                    <div className="text-[13px] font-semibold text-foreground">{suggestion.title}</div>
+                    <div className="text-[11px] text-muted-foreground">{suggestion.description}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
