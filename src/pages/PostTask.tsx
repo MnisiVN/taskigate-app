@@ -727,12 +727,21 @@ const PostTask = () => {
                       </div>
                     </div>)}
                 </div> : <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {(searchTerm ? searchResults : subcategories)?.map(subcategory => {
+                  {(searchTerm ? searchResults : subcategories)?.map((subcategory, index) => {
               const isSelected = form.watch("subcategoryId") === subcategory.id;
+              const colorVariants = [
+                { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-600 dark:text-blue-400" },
+                { bg: "bg-emerald-100 dark:bg-emerald-900/30", text: "text-emerald-600 dark:text-emerald-400" },
+                { bg: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-600 dark:text-amber-400" },
+                { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-600 dark:text-purple-400" },
+                { bg: "bg-rose-100 dark:bg-rose-900/30", text: "text-rose-600 dark:text-rose-400" },
+                { bg: "bg-cyan-100 dark:bg-cyan-900/30", text: "text-cyan-600 dark:text-cyan-400" },
+              ];
+              const colorStyle = colorVariants[index % colorVariants.length];
               return <div key={subcategory.id} className={cn("p-3 rounded-xl bg-card cursor-pointer transition-all", isSelected ? "border border-primary shadow-sm" : "border border-border hover:border-primary/50 hover:shadow-sm")} onClick={() => handleSubcategorySelect(subcategory.id, subcategory.slug)}>
                         <div className="flex items-center gap-3">
-                          <div className={cn("w-9 h-9 rounded-full flex items-center justify-center shrink-0", isSelected ? "bg-primary/20" : "bg-muted/50")}>
-                            <Layers className={cn("h-4 w-4", isSelected ? "text-primary" : "text-muted-foreground")} />
+                          <div className={cn("w-9 h-9 rounded-full flex items-center justify-center shrink-0", isSelected ? "bg-primary/20" : colorStyle.bg)}>
+                            <Layers className={cn("h-4 w-4", isSelected ? "text-primary" : colorStyle.text)} />
                           </div>
                           <div className="flex-1 min-w-0">
                             <h3 className={cn("font-medium text-sm", isSelected && "text-primary")}>
