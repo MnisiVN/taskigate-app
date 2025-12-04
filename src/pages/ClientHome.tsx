@@ -127,21 +127,34 @@ const ClientHome = () => {
                 </div>
               ))
             ) : taskers.length > 0 ? (
-              taskers.map((tasker) => (
-                <button key={tasker.id} className="min-w-[164px] border border-border rounded-xl bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-[68px] h-[68px] rounded-full overflow-hidden border border-border">
-                      <img src={tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={`${tasker.first_name}`} className="w-full h-full object-cover" />
+              taskers.map((tasker, idx) => {
+                const avatarColors = [
+                  "bg-primary/20 border-primary/30",
+                  "bg-amber-500/20 border-amber-500/30",
+                  "bg-emerald-500/20 border-emerald-500/30",
+                  "bg-blue-500/20 border-blue-500/30",
+                  "bg-rose-500/20 border-rose-500/30",
+                  "bg-violet-500/20 border-violet-500/30",
+                ];
+                const colorStyle = avatarColors[idx % avatarColors.length];
+                return (
+                  <button key={tasker.id} className="min-w-[164px] border border-border rounded-xl bg-card p-2.5 flex flex-col gap-2 active:scale-[0.98] transition-transform">
+                    <div className="flex flex-col items-center gap-2">
+                      <div className={`w-[76px] h-[76px] rounded-full ${colorStyle} flex items-center justify-center`}>
+                        <div className="w-[64px] h-[64px] rounded-full overflow-hidden border-2 border-background">
+                          <img src={tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={`${tasker.first_name}`} className="w-full h-full object-cover" />
+                        </div>
+                      </div>
+                      <div className="text-[13px] font-semibold text-center text-foreground">{tasker.first_name} {tasker.last_name?.charAt(0)}.</div>
+                      <div className="text-xs text-muted-foreground text-center leading-tight">{tasker.location || 'Tasker'}</div>
                     </div>
-                    <div className="text-[13px] font-semibold text-center text-foreground">{tasker.first_name} {tasker.last_name?.charAt(0)}.</div>
-                    <div className="text-xs text-muted-foreground text-center leading-tight">{tasker.location || 'Tasker'}</div>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="text-foreground">★ {tasker.rating?.toFixed(1) || '5.0'} ({tasker.total_reviews || 0})</div>
-                    {tasker.kyc_status === 'verified' && <div className="text-[11px] border border-success bg-success text-success-foreground px-1.5 py-0.5 rounded font-semibold">✅</div>}
-                  </div>
-                </button>
-              ))
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="text-foreground">★ {tasker.rating?.toFixed(1) || '5.0'} ({tasker.total_reviews || 0})</div>
+                      {tasker.kyc_status === 'verified' && <div className="text-[11px] border border-success bg-success text-success-foreground px-1.5 py-0.5 rounded font-semibold">✅</div>}
+                    </div>
+                  </button>
+                );
+              })
             ) : (
               <div className="text-sm text-muted-foreground">No taskers found</div>
             )}
