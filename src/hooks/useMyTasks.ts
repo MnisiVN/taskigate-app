@@ -329,7 +329,7 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const clientInProgress = postedWithNames.filter((task: any) => 
-        task.status === 'in_progress'
+        !['completed', 'disputed', 'cancelled', 'cancelled_pending_refund'].includes(task.status)
       );
 
       const clientDisputed = postedWithNames.filter((task: any) => 
