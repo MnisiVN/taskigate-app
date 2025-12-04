@@ -121,10 +121,10 @@ export default function TaskerProfile() {
                 <div className="flex items-center justify-center sm:justify-start gap-2">
                   <div className="flex items-center gap-1">
                     <Star className="h-4 w-4 fill-warning text-warning" />
-                    <span className="font-semibold">{(tasker.rating || 0).toFixed(1)}</span>
+                    <span className="font-semibold">{tasker.stats.averageRating.toFixed(1)}</span>
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    ({tasker.total_reviews || 0} reviews)
+                    ({tasker.stats.totalReviews} reviews)
                   </span>
                 </div>
 
