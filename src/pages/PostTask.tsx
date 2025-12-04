@@ -184,12 +184,15 @@ const PostTask = () => {
     templateDescription?: string;
     templateMinBudget?: string;
     templateMaxBudget?: string;
+    preSelectedCategoryId?: number;
+    preSelectedCategoryName?: string;
   } | null;
-  const isTemplateMode = !!templateData;
+  const isTemplateMode = !!templateData && !!templateData.templateTitle;
+  const hasPreSelectedCategory = !!templateData?.preSelectedCategoryId;
   const steps = isTemplateMode ? templateSteps : normalSteps;
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(hasPreSelectedCategory ? 2 : 1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(templateData?.preSelectedCategoryId || null);
   const [selectedSubcategorySlug, setSelectedSubcategorySlug] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);

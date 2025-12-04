@@ -769,7 +769,7 @@ const ClientHome = () => {
               return (
                 <button
                   key={cat.id}
-                  onClick={() => navigate('/post-task-options')}
+                  onClick={() => navigate('/post-task', { state: { preSelectedCategoryId: cat.id, preSelectedCategoryName: cat.name } })}
                   className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2 relative"
                 >
                   {cat.reason === 'frequent' && (
