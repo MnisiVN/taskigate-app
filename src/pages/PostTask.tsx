@@ -658,11 +658,11 @@ const PostTask = () => {
       <div className="max-w-4xl mx-auto px-4 md:px-6 py-6 md:py-12">
         {/* Desktop Progress Section */}
         <div className="hidden md:block mb-8">
-          <div className="bg-card rounded-2xl shadow-soft p-8 border">
-            <div className="flex items-center justify-between mb-6">
+          <div className="bg-card rounded-xl p-6 border border-border">
+            <div className="flex items-center justify-between mb-5">
               <div>
-                <h1 className="text-2xl font-bold">Post a Task</h1>
-                <p className="text-sm text-muted-foreground mt-1">Complete all steps to post your task</p>
+                <h1 className="text-xl font-bold text-foreground">Post a Task</h1>
+                <p className="text-xs text-muted-foreground mt-0.5">Complete all steps to post your task</p>
               </div>
               <Button variant="ghost" size="sm" onClick={() => (currentStep > 1 ? handleBack() : navigate(-1))}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -674,20 +674,20 @@ const PostTask = () => {
             <div className="flex items-center">
               {steps.map((step, index) => (
                 <div key={step.id} className="flex items-center flex-1">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <div
                       className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300",
+                        "w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs transition-colors",
                         currentStep >= step.id
-                          ? "bg-primary text-primary-foreground shadow-glow"
+                          ? "bg-primary text-primary-foreground"
                           : "bg-muted text-muted-foreground",
                       )}
                     >
-                      {currentStep > step.id ? <CheckCircle2 className="h-5 w-5" /> : step.id}
+                      {currentStep > step.id ? <CheckCircle2 className="h-4 w-4" /> : step.id}
                     </div>
                     <span
                       className={cn(
-                        "text-sm font-medium whitespace-nowrap",
+                        "text-xs font-medium whitespace-nowrap",
                         currentStep >= step.id ? "text-primary" : "text-muted-foreground",
                       )}
                     >
@@ -697,7 +697,7 @@ const PostTask = () => {
                   {index < steps.length - 1 && (
                     <div
                       className={cn(
-                        "flex-1 h-1 mx-4 rounded transition-all duration-300",
+                        "flex-1 h-0.5 mx-3 rounded transition-colors",
                         currentStep > step.id ? "bg-primary" : "bg-muted",
                       )}
                     />
@@ -762,7 +762,7 @@ const PostTask = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {categories?.map((category) => {
                     const IconComponent = getCategoryIcon(category.icon, category.name);
                     const isSelected = selectedCategoryId === category.id;
@@ -770,8 +770,7 @@ const PostTask = () => {
                       <div
                         key={category.id}
                         className={cn(
-                          "group relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200",
-                          "active:scale-[0.98] touch-manipulation",
+                          "p-3 border rounded-xl bg-card cursor-pointer transition-colors",
                           isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
                         )}
                         onClick={() => handleCategorySelect(category.id)}
@@ -779,23 +778,18 @@ const PostTask = () => {
                         <div className="flex items-center gap-3">
                           <div
                             className={cn(
-                              "w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200",
-                              isSelected ? "bg-primary/10" : "bg-muted group-hover:bg-primary/10",
+                              "w-9 h-9 rounded-full flex items-center justify-center",
+                              isSelected ? "bg-primary/10" : "bg-muted",
                             )}
                           >
                             <IconComponent
                               className={cn(
-                                "h-5 w-5 transition-colors",
-                                isSelected ? "text-primary" : "text-muted-foreground group-hover:text-primary",
+                                "h-4 w-4",
+                                isSelected ? "text-primary" : "text-muted-foreground",
                               )}
                             />
                           </div>
-                          <h3
-                            className={cn(
-                              "text-sm font-medium transition-colors flex-1",
-                              isSelected ? "text-primary" : "text-foreground group-hover:text-primary",
-                            )}
-                          >
+                          <h3 className={cn("text-sm font-medium flex-1", isSelected && "text-primary")}>
                             {category.name}
                           </h3>
                           {isSelected && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
@@ -852,29 +846,29 @@ const PostTask = () => {
                       <div
                         key={subcategory.id}
                         className={cn(
-                          "p-4 rounded-lg cursor-pointer transition-all duration-200 active:scale-[0.98] touch-manipulation",
+                          "p-3 rounded-xl bg-card cursor-pointer transition-colors",
                           isSelected
-                            ? "border-2 border-primary bg-primary/5"
-                            : "border-2 border-border hover:border-primary/50",
+                            ? "border border-primary bg-primary/5"
+                            : "border border-border hover:border-primary/50",
                         )}
                         onClick={() => handleSubcategorySelect(subcategory.id, subcategory.slug)}
                       >
                         <div className="flex items-start gap-3">
                           <div className="flex-1 min-w-0">
-                            <h3 className={cn("font-medium mb-1 text-sm", isSelected && "text-primary")}>
+                            <h3 className={cn("font-medium text-sm", isSelected && "text-primary")}>
                               {subcategory.name}
                             </h3>
                             {subcategory.description && (
-                              <p className="text-xs text-muted-foreground line-clamp-2">{subcategory.description}</p>
+                              <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{subcategory.description}</p>
                             )}
                             {subcategory.regulated && (
-                              <Badge variant="secondary" className="mt-2 text-xs">
+                              <Badge variant="secondary" className="mt-2 text-[10px]">
                                 <AlertCircle className="h-3 w-3 mr-1" />
                                 Regulated
                               </Badge>
                             )}
                           </div>
-                          {isSelected && <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />}
+                          {isSelected && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
                         </div>
                       </div>
                     );
@@ -889,16 +883,16 @@ const PostTask = () => {
             <div className="space-y-4 pb-6 md:pb-0">
               {/* Scoping Questions as Guidelines */}
               {selectedSubcategory?.scoping_questions && selectedSubcategory.scoping_questions.length > 0 && (
-                <div className="p-4 bg-accent/5 border-2 border-accent/20 rounded-lg">
+                <div className="p-3 bg-card border border-border rounded-xl">
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
-                      <AlertCircle className="h-4 w-4 text-accent" />
+                    <div className="w-7 h-7 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                      <AlertCircle className="h-3.5 w-3.5 text-accent" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-semibold mb-2">Include these details</h3>
-                      <ul className="space-y-1.5 text-xs">
+                      <h3 className="text-xs font-semibold mb-1.5">Include these details</h3>
+                      <ul className="space-y-1 text-xs text-muted-foreground">
                         {selectedSubcategory.scoping_questions.map((question, index) => (
-                          <li key={index} className="flex items-start gap-2">
+                          <li key={index} className="flex items-start gap-1.5">
                             <span className="text-accent mt-0.5 shrink-0">•</span>
                             <span className="flex-1">{question}</span>
                           </li>
@@ -1027,26 +1021,26 @@ const PostTask = () => {
             <div className="space-y-4 pb-6 md:pb-0">
               {/* Price Hints */}
               {priceHint && (
-                <div className="p-4 bg-accent/5 border-2 border-accent/20 rounded-lg">
+                <div className="p-3 bg-card border border-border rounded-xl">
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
-                      <TrendingUp className="h-4 w-4 text-accent" />
+                    <div className="w-7 h-7 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                      <TrendingUp className="h-3.5 w-3.5 text-accent" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-semibold mb-2">Market Price Guide</h3>
-                      <div className="space-y-1.5 text-xs">
+                      <h3 className="text-xs font-semibold mb-1.5">Market Price Guide</h3>
+                      <div className="space-y-1 text-xs text-muted-foreground">
                         {priceHint.fixed_min && priceHint.fixed_max && (
                           <p>
-                            <strong>Fixed:</strong> R{priceHint.fixed_min.toLocaleString()} - R
+                            <strong className="text-foreground">Fixed:</strong> R{priceHint.fixed_min.toLocaleString()} - R
                             {priceHint.fixed_max.toLocaleString()}
                           </p>
                         )}
                         {priceHint.hourly_min && priceHint.hourly_max && (
                           <p>
-                            <strong>Hourly:</strong> R{priceHint.hourly_min} - R{priceHint.hourly_max}/hr
+                            <strong className="text-foreground">Hourly:</strong> R{priceHint.hourly_min} - R{priceHint.hourly_max}/hr
                           </p>
                         )}
-                        {priceHint.notes && <p className="text-xs text-muted-foreground mt-1">{priceHint.notes}</p>}
+                        {priceHint.notes && <p className="text-muted-foreground mt-1">{priceHint.notes}</p>}
                       </div>
                     </div>
                   </div>
@@ -1170,11 +1164,11 @@ const PostTask = () => {
                   </p>
                 )}
 
-                <div className="p-3 bg-primary/5 border-2 border-primary/20 rounded-lg">
-                  <p className="text-sm flex items-center gap-2">
-                    <Lightbulb className="h-4 w-4 text-primary shrink-0" />
+                <div className="p-3 bg-card border border-border rounded-xl">
+                  <p className="text-xs flex items-center gap-2">
+                    <Lightbulb className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>
-                      <strong>No platform fees for you!</strong> Your budget goes directly to the tasker.
+                      <strong>No platform fees!</strong> Your budget goes directly to the tasker.
                     </span>
                   </p>
                 </div>
@@ -1297,14 +1291,14 @@ const PostTask = () => {
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border">
                   <Checkbox
                     id="has-preferred-time"
                     checked={form.watch("hasPreferredTime")}
                     onCheckedChange={(checked) => form.setValue("hasPreferredTime", checked as boolean)}
-                    className="h-5 w-5"
+                    className="h-4 w-4"
                   />
-                  <Label htmlFor="has-preferred-time" className="cursor-pointer text-sm font-medium flex-1">
+                  <Label htmlFor="has-preferred-time" className="cursor-pointer text-xs font-medium flex-1">
                     I have a preferred time
                   </Label>
                 </div>
@@ -1323,19 +1317,19 @@ const PostTask = () => {
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-warning/20 bg-warning/5">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-warning/30">
                   <Checkbox
                     id="is-urgent"
                     checked={form.watch("isUrgent")}
                     onCheckedChange={(checked) => form.setValue("isUrgent", checked as boolean)}
-                    className="h-5 w-5"
+                    className="h-4 w-4"
                   />
                   <Label htmlFor="is-urgent" className="cursor-pointer flex-1">
                     <div className="flex items-center gap-2">
-                      <AlertCircle className="h-4 w-4 text-warning shrink-0" />
-                      <span className="text-sm font-medium">Mark as urgent</span>
+                      <AlertCircle className="h-3.5 w-3.5 text-warning shrink-0" />
+                      <span className="text-xs font-medium">Mark as urgent</span>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">Get faster responses from taskers</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">Get faster responses from taskers</p>
                   </Label>
                 </div>
               </div>
