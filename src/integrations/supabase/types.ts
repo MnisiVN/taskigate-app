@@ -1418,6 +1418,17 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_top_earners_this_week: {
+        Args: { limit_count?: number }
+        Returns: {
+          avatar_url: string
+          completed_tasks: number
+          first_name: string
+          last_name: string
+          total_earned: number
+          user_id: string
+        }[]
+      }
       get_user_role: {
         Args: { user_uuid: string }
         Returns: Database["public"]["Enums"]["app_role"]
