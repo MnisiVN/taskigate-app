@@ -68,6 +68,7 @@ export const useMyCompletedTasks = (userId: string | undefined, limit: number = 
         .select(`
           id,
           title,
+          description,
           category_slug,
           location,
           budget,
@@ -91,6 +92,7 @@ export const useMyCompletedTasks = (userId: string | undefined, limit: number = 
       return (data || []).map((task: any) => ({
         id: task.id,
         title: task.title,
+        description: task.description,
         category_slug: task.category_slug,
         location: task.location,
         budget: task.budget,

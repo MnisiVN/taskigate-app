@@ -203,10 +203,23 @@ const PostTask = () => {
     templateMaxBudget?: string;
     preSelectedCategoryId?: number;
     preSelectedCategoryName?: string;
+    // Rebook fields
+    rebookFromTaskId?: string;
+    rebookTitle?: string;
+    rebookDescription?: string;
+    rebookCategorySlug?: string;
+    rebookLocation?: string;
+    rebookBudget?: number;
+    preferredTaskerId?: string;
+    preferredTaskerName?: string;
   } | null;
-  const isTemplateMode = !!templateData && !!templateData.templateTitle;
-  const hasPreSelectedCategory = !!templateData?.preSelectedCategoryId && !isTemplateMode;
-  const steps = isTemplateMode ? templateSteps : hasPreSelectedCategory ? preSelectedCategorySteps : normalSteps;
+  
+  const isRebookMode = !!templateData?.rebookFromTaskId;
+  const isTemplateMode = !!templateData && !!templateData.templateTitle && !isRebookMode;
+  const hasPreSelectedCategory = !!templateData?.preSelectedCategoryId && !isTemplateMode && !isRebookMode;
+  
+  // Rebook mode uses same 3-step flow as template mode (Details, Budget, Location)
+  const steps = isTemplateMode || isRebookMode ? templateSteps : hasPreSelectedCategory ? preSelectedCategorySteps : normalSteps;
   const [currentStep, setCurrentStep] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(templateData?.preSelectedCategoryId || null);
@@ -251,8 +264,40 @@ const PostTask = () => {
     }
   });
 
+  // Handle rebook mode data pre-fill
+  useEffect(() => {
+    if (isRebookMode && templateData && !sessionStorage.getItem("pendingTask")) {
+      // Pre-fill form fields from rebook data
+      if (templateData.rebookTitle) {
+        form.setValue("title", templateData.rebookTitle);
+      }
+      if (templateData.rebookDescription) {
+        form.setValue("description", templateData.rebookDescription);
+      }
+      if (templateData.rebookBudget) {
+        form.setValue("maxBudget", templateData.rebookBudget.toString());
+        form.setValue("minBudget", Math.round(templateData.rebookBudget * 0.8).toString());
+      }
+      if (templateData.rebookLocation) {
+        form.setValue("location", templateData.rebookLocation);
+        form.setValue("locationType", templateData.rebookLocation === "Remote" ? "remote" : "in-person");
+      }
+      
+      // Set category slug for rebook
+      if (templateData.rebookCategorySlug) {
+        setSelectedSubcategorySlug(templateData.rebookCategorySlug);
+      }
+      
+      setCurrentStep(1);
+      return;
+    }
+  }, [isRebookMode, templateData, form]);
+
   // Handle template data or restore pending task
   useEffect(() => {
+    // Skip if in rebook mode
+    if (isRebookMode) return;
+    
     // Check for template data first (only in template mode, not pre-selected category mode)
     if (isTemplateMode && categories && !sessionStorage.getItem("pendingTask")) {
       // Find matching category and subcategory
@@ -303,7 +348,7 @@ const PostTask = () => {
         console.error("Failed to restore task data:", error);
       }
     }
-  }, [form, toast, isTemplateMode, templateData, categories]);
+  }, [form, toast, isTemplateMode, isRebookMode, templateData, categories]);
 
   // Set form value when pre-selected category is provided
   useEffect(() => {
@@ -340,8 +385,8 @@ const PostTask = () => {
   };
   const handleNext = async () => {
     let isValid = false;
-    if (isTemplateMode) {
-      // Template mode: 3 steps (Details, Budget, Location)
+    if (isTemplateMode || isRebookMode) {
+      // Template/Rebook mode: 3 steps (Details, Budget, Location)
       switch (currentStep) {
         case 1:
           // Details
@@ -491,8 +536,8 @@ const PostTask = () => {
     setUploadedPhotos(uploadedPhotos.filter(url => url !== urlToRemove));
   };
   const handleSubmit = async () => {
-    // In template mode, make sure category/service are set before validating
-    if (isTemplateMode) {
+    // In template mode (but not rebook mode), make sure category/service are set before validating
+    if (isTemplateMode && !isRebookMode) {
       const categoryId = form.getValues("categoryId");
       const subcategoryId = form.getValues("subcategoryId");
       try {
@@ -515,6 +560,13 @@ const PostTask = () => {
       } catch (_) {
         // Ignore and continue to validation
       }
+    }
+    
+    // In rebook mode, skip category/subcategory validation as we use the slug directly
+    if (isRebookMode) {
+      // Set dummy values to pass validation
+      form.setValue("categoryId", 1);
+      form.setValue("subcategoryId", 1);
     }
     const isValid = await form.trigger();
     if (!isValid) {
@@ -581,8 +633,17 @@ const PostTask = () => {
       }
 
       // Resolve slugs just before submit to avoid race conditions
-      const subcategorySlug = selectedSubcategory?.slug || selectedSubcategorySlug || "";
+      // For rebook mode, use the rebookCategorySlug; otherwise use selected subcategory
+      const subcategorySlug = isRebookMode && templateData?.rebookCategorySlug 
+        ? templateData.rebookCategorySlug 
+        : (selectedSubcategory?.slug || selectedSubcategorySlug || "");
       const budget = formData.budgetType === "fixed" ? parseFloat(formData.maxBudget || "0") : parseFloat(formData.hourlyRate || "0");
+      
+      // Include preferred_tasker_id if in rebook mode with a preferred tasker
+      const preferredTaskerId = isRebookMode && templateData?.preferredTaskerId 
+        ? templateData.preferredTaskerId 
+        : null;
+      
       const {
         error
       } = await supabase.from("tasks").insert({
@@ -605,7 +666,8 @@ const PostTask = () => {
         preferred_time: formData.preferredTime || null,
         is_urgent: formData.isUrgent || false,
         status: "open",
-        attachments: photoUrls
+        attachments: photoUrls,
+        preferred_tasker_id: preferredTaskerId
       });
       if (error) throw error;
 
@@ -649,9 +711,13 @@ const PostTask = () => {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-base font-semibold">Post a Task</h1>
+            <h1 className="text-base font-semibold">
+              {isRebookMode ? 'Book Again' : 'Post a Task'}
+            </h1>
             <p className="text-xs text-muted-foreground">
-              Step {currentStep} of {steps.length}
+              {isRebookMode && templateData?.preferredTaskerName 
+                ? `Inviting ${templateData.preferredTaskerName} to bid` 
+                : `Step ${currentStep} of ${steps.length}`}
             </p>
           </div>
         </div>
