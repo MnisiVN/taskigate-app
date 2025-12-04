@@ -52,6 +52,21 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 
+const categoryColors = [
+  { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-600 dark:text-blue-400" },
+  { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-600 dark:text-green-400" },
+  { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-600 dark:text-purple-400" },
+  { bg: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-600 dark:text-orange-400" },
+  { bg: "bg-pink-100 dark:bg-pink-900/30", text: "text-pink-600 dark:text-pink-400" },
+  { bg: "bg-cyan-100 dark:bg-cyan-900/30", text: "text-cyan-600 dark:text-cyan-400" },
+  { bg: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-600 dark:text-amber-400" },
+  { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-600 dark:text-indigo-400" },
+  { bg: "bg-rose-100 dark:bg-rose-900/30", text: "text-rose-600 dark:text-rose-400" },
+  { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-600 dark:text-teal-400" },
+  { bg: "bg-lime-100 dark:bg-lime-900/30", text: "text-lime-600 dark:text-lime-400" },
+  { bg: "bg-violet-100 dark:bg-violet-900/30", text: "text-violet-600 dark:text-violet-400" },
+];
+
 const normalSteps = [
   { id: 1, name: "category", label: "Category" },
   { id: 2, name: "subcategory", label: "Service" },
@@ -763,31 +778,22 @@ const PostTask = () => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {categories?.map((category) => {
+                  {categories?.map((category, idx) => {
                     const IconComponent = getCategoryIcon(category.icon, category.name);
                     const isSelected = selectedCategoryId === category.id;
+                    const colorSet = categoryColors[idx % categoryColors.length];
                     return (
                       <div
                         key={category.id}
                         className={cn(
                           "p-3 border rounded-xl bg-card cursor-pointer transition-colors",
-                          isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
+                          isSelected ? "border-primary" : "border-border hover:border-primary/50",
                         )}
                         onClick={() => handleCategorySelect(category.id)}
                       >
                         <div className="flex items-center gap-3">
-                          <div
-                            className={cn(
-                              "w-9 h-9 rounded-full flex items-center justify-center",
-                              isSelected ? "bg-primary/10" : "bg-muted",
-                            )}
-                          >
-                            <IconComponent
-                              className={cn(
-                                "h-4 w-4",
-                                isSelected ? "text-primary" : "text-muted-foreground",
-                              )}
-                            />
+                          <div className={cn("w-9 h-9 rounded-full flex items-center justify-center", colorSet.bg)}>
+                            <IconComponent className={cn("h-4 w-4", colorSet.text)} />
                           </div>
                           <h3 className={cn("text-sm font-medium flex-1", isSelected && "text-primary")}>
                             {category.name}
