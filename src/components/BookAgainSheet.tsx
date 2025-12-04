@@ -1,5 +1,4 @@
-import { User, Users, X, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { User, Users, ArrowLeft, ArrowRight, Sparkles, RotateCcw } from "lucide-react";
 
 interface CompletedTaskForRebook {
   id: string;
@@ -37,26 +36,36 @@ export function BookAgainSheet({
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <h1 className="text-xl font-semibold text-foreground">Book Again</h1>
+      <div className="flex items-center gap-3 p-4 border-b border-border">
         <button
           onClick={() => onOpenChange(false)}
           className="p-2 rounded-full hover:bg-muted transition-colors"
         >
-          <X className="w-5 h-5 text-muted-foreground" />
+          <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center">
+            <RotateCcw className="w-4 h-4 text-white" />
+          </div>
+          <h1 className="text-xl font-semibold text-foreground">Book Again</h1>
+        </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 flex flex-col p-6 max-w-lg mx-auto w-full">
         {/* Task Summary Card */}
-        <div className="bg-muted/30 rounded-xl p-5 mb-8">
-          <h2 className="font-semibold text-foreground text-lg line-clamp-2 mb-3">
-            {task.title}
-          </h2>
+        <div className="bg-gradient-to-br from-primary/5 to-emerald-500/5 border border-primary/20 rounded-xl p-5 mb-8">
+          <div className="flex items-start gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center flex-shrink-0">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <h2 className="font-semibold text-foreground text-lg line-clamp-2 pt-2">
+              {task.title}
+            </h2>
+          </div>
           {task.tasker && (
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-border bg-muted flex-shrink-0">
+            <div className="flex items-center gap-3 mb-3 ml-13">
+              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/30 bg-muted flex-shrink-0">
                 {task.tasker.avatar_url ? (
                   <img
                     src={task.tasker.avatar_url}
@@ -77,7 +86,7 @@ export function BookAgainSheet({
               </span>
             </div>
           )}
-          <div className="text-lg font-semibold text-primary">
+          <div className="text-lg font-semibold text-primary ml-13">
             R{task.budget.toLocaleString()}
           </div>
         </div>
@@ -91,11 +100,11 @@ export function BookAgainSheet({
           {task.tasker && (
             <button
               onClick={onRebookSameTasker}
-              className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-md transition-all group"
+              className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-lg transition-all group"
             >
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <User className="w-6 h-6 text-primary" />
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <User className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-foreground mb-1">
@@ -105,18 +114,18 @@ export function BookAgainSheet({
                     They'll be notified first and invited to bid on your task
                   </p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all flex-shrink-0 mt-1" />
               </div>
             </button>
           )}
 
           <button
             onClick={onPostSimilarTask}
-            className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-md transition-all group"
+            className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-cyan-500/50 hover:shadow-lg transition-all group"
           >
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-                <Users className="w-6 h-6 text-muted-foreground" />
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                <Users className="w-6 h-6 text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-foreground mb-1">
@@ -126,7 +135,7 @@ export function BookAgainSheet({
                   Open to all taskers – get multiple bids
                 </p>
               </div>
-              <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
+              <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-cyan-500 group-hover:translate-x-1 transition-all flex-shrink-0 mt-1" />
             </div>
           </button>
         </div>
