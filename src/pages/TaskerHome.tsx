@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, Zap, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Flame, Users, User, Trophy } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, Zap, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks, useOpenTasks } from "@/hooks/useTasks";
@@ -8,6 +8,10 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useTopEarners } from "@/hooks/useTopEarners";
+import { useInvitedTasks } from "@/hooks/useInvitedTasks";
+import { useTaskerMonthlyStats } from "@/hooks/useTaskerMonthlyStats";
+import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
+import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
@@ -23,6 +27,10 @@ const TaskerHome = () => {
   const { data: analytics, isLoading: analyticsLoading } = useWalletAnalytics(user?.id, 'tasker');
   const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const { data: topEarners, isLoading: earnersLoading } = useTopEarners(5);
+  const { data: invitedTasks, isLoading: invitedLoading } = useInvitedTasks(user?.id);
+  const { data: monthlyStats, isLoading: monthlyStatsLoading } = useTaskerMonthlyStats(user?.id);
+  const { data: recentReviews, isLoading: reviewsLoading } = useRecentReviewsReceived(user?.id, 5);
+  const { data: pendingActions, isLoading: pendingActionsLoading } = usePendingTaskerActions(user?.id);
   const navigate = useNavigate();
 
   // Calculate stats from real data
@@ -90,6 +98,18 @@ const TaskerHome = () => {
     { icon: Award, text: "Get KYC verified", subtitle: "Instant payouts & priority matching", iconBg: "bg-amber-500/10", iconColor: "text-amber-600" },
     { icon: Target, text: "Refer fellow taskers", subtitle: "Earn R100 per signup", iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600" },
   ];
+
+  // Profile completeness check
+  const profileChecks = [
+    { key: 'avatar', label: 'Profile photo', complete: !!profile?.avatar_url },
+    { key: 'bio', label: 'Bio', complete: !!profile?.bio && profile.bio.length > 10 },
+    { key: 'kyc', label: 'KYC verification', complete: profile?.kyc_status === 'verified' },
+    { key: 'location', label: 'Location', complete: !!profile?.location },
+  ];
+  const completedChecks = profileChecks.filter(c => c.complete).length;
+  const incompleteItems = profileChecks.filter(c => !c.complete);
+  const profileCompletionPercent = Math.round((completedChecks / profileChecks.length) * 100);
+  const showCompleteProfile = incompleteItems.length > 0;
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
@@ -195,6 +215,133 @@ const TaskerHome = () => {
           </div>
         </div>
 
+        {/* Attention Required */}
+        {(pendingActionsLoading || (pendingActions && pendingActions.total > 0)) && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
+                <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
+              </div>
+              <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
+              {pendingActions && pendingActions.total > 0 && (
+                <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+                  {pendingActions.total}
+                </span>
+              )}
+            </div>
+            {pendingActionsLoading ? (
+              <Skeleton className="h-20 rounded-xl" />
+            ) : pendingActions && pendingActions.total > 0 ? (
+              <div className="flex flex-col gap-2">
+                {pendingActions.awaitingClientReview > 0 && (
+                  <button
+                    onClick={() => navigate('/my-tasks?filter=awaiting_review')}
+                    className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
+                      <Clock className="w-5 h-5 text-amber-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Awaiting Client Review</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.awaitingClientReview} task{pendingActions.awaitingClientReview !== 1 ? 's' : ''} pending approval</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+                {pendingActions.amendmentsToRespond > 0 && (
+                  <button
+                    onClick={() => navigate('/my-tasks?filter=amendment_requested')}
+                    className="border border-rose-500/30 rounded-xl bg-rose-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center">
+                      <AlertTriangle className="w-5 h-5 text-rose-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Amendment Requests</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.amendmentsToRespond} request{pendingActions.amendmentsToRespond !== 1 ? 's' : ''} need your response</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+                {pendingActions.unreadMessages > 0 && (
+                  <button
+                    onClick={() => navigate('/messages')}
+                    className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                      <MessageSquare className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Unread Messages</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.unreadMessages} message{pendingActions.unreadMessages !== 1 ? 's' : ''} awaiting reply</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+            ) : null}
+          </div>
+        )}
+
+        {/* Tasks You're Invited To */}
+        {(invitedLoading || (invitedTasks && invitedTasks.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-violet-500/10 flex items-center justify-center">
+                  <Mail className="w-3.5 h-3.5 text-violet-600" />
+                </div>
+                <h2 className="text-[15px] font-bold text-foreground">You're Invited!</h2>
+              </div>
+              <button onClick={() => navigate('/discover?filter=invited')} className="text-xs text-primary font-semibold">View All →</button>
+            </div>
+            {invitedLoading ? (
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                {[1, 2].map(i => (
+                  <Skeleton key={i} className="min-w-[260px] h-[200px] rounded-xl" />
+                ))}
+              </div>
+            ) : invitedTasks && invitedTasks.length > 0 ? (
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                {invitedTasks.map((task: any) => (
+                  <button
+                    key={task.id}
+                    onClick={() => navigate(`/task/${task.id}`)}
+                    className="min-w-[260px] border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden"
+                  >
+                    <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
+                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                      <div className="absolute top-2 left-1/2 -translate-x-1/2 text-[10px] font-bold px-2 py-1 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white flex items-center gap-1">
+                        <Mail className="w-3 h-3" />
+                        You're Invited
+                      </div>
+                    </div>
+                    <div className="p-2 flex flex-col gap-2">
+                      <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <MapPin className="w-3 h-3" />
+                        <span>{task.location || 'Remote'}</span>
+                      </div>
+                      <div className="flex gap-1.5 flex-wrap">
+                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                          R{task.budget}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {new Date(task.created_at).toLocaleDateString()}
+                        </div>
+                        <div className="text-xs font-semibold text-violet-600">Apply →</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        )}
+
         {/* Top Earners This Week */}
         {(earnersLoading || (topEarners && topEarners.length > 0)) && (
           <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
@@ -299,7 +446,7 @@ const TaskerHome = () => {
           </div>
         )}
 
-        {/* Available Tasks */}
+        {/* Available Tasks Near You */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] md:text-base font-semibold text-foreground">Available Tasks Near You</h2>
@@ -354,29 +501,54 @@ const TaskerHome = () => {
           )}
         </div>
 
-        {/* Earnings Summary */}
-        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
-          <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
-            <div className="flex flex-col gap-1">
-              <div className="text-xs text-muted-foreground">Total Earned</div>
-              {analyticsLoading ? (
-                <Skeleton className="h-8 w-24" />
-              ) : (
-                <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>
-              )}
-              {earningsTrend !== 0 && !analyticsLoading && (
-                <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
-                  <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
-                  {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
+        {/* Low Competition - tasks with zero bids */}
+        {!openTasksLoading && (() => {
+          const lowCompTasks = openTasks
+            .filter(task => (task.bid_count || 0) === 0)
+            .slice(0, 5);
+          if (lowCompTasks.length === 0) return null;
+          return (
+            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-success" />
+                  <h2 className="text-[15px] font-semibold text-foreground">Low Competition</h2>
                 </div>
-              )}
+              </div>
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                {lowCompTasks.map((task) => (
+                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                    <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
+                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                      <div className="absolute top-2 left-2 text-[10px] font-bold border border-success/50 px-2 py-1 rounded-full bg-success/90 text-success-foreground">
+                        🎯 No bids yet
+                      </div>
+                    </div>
+                    <div className="p-2 flex flex-col gap-2">
+                      <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <MapPin className="w-3 h-3" />
+                        <span>{task.location || 'Remote'}</span>
+                      </div>
+                      <div className="flex gap-1.5 flex-wrap">
+                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                          R{task.budget}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Zap className="w-3 h-3" />
+                          Easy opportunity
+                        </div>
+                        <div className="text-xs font-semibold text-primary">Apply →</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
-            <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
-              Withdraw
-            </button>
-          </div>
-        </div>
+          );
+        })()}
 
         {/* Recommended For You - only show if tasks with score >= 70 exist */}
         {(() => {
@@ -434,6 +606,67 @@ const TaskerHome = () => {
           );
         })()}
 
+        {/* Earnings Summary */}
+        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+          <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
+          <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
+            <div className="flex flex-col gap-1">
+              <div className="text-xs text-muted-foreground">Total Earned</div>
+              {analyticsLoading ? (
+                <Skeleton className="h-8 w-24" />
+              ) : (
+                <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>
+              )}
+              {earningsTrend !== 0 && !analyticsLoading && (
+                <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                  <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
+                  {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
+                </div>
+              )}
+            </div>
+            <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+              Withdraw
+            </button>
+          </div>
+        </div>
+
+        {/* Your Month at a Glance */}
+        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Calendar className="w-4 h-4 text-primary" />
+            <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
+          </div>
+          {monthlyStatsLoading ? (
+            <div className="grid grid-cols-2 gap-2">
+              {[1, 2, 3, 4].map(i => (
+                <Skeleton key={i} className="h-20 rounded-xl" />
+              ))}
+            </div>
+          ) : monthlyStats ? (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Tasks Completed</div>
+                <div className="text-2xl font-bold text-foreground">{monthlyStats.tasksCompleted}</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Total Earnings</div>
+                <div className="text-2xl font-bold text-success">R{monthlyStats.earningsThisMonth.toLocaleString()}</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Avg. Rating</div>
+                <div className="text-2xl font-bold text-foreground flex items-center gap-1">
+                  {monthlyStats.avgRatingReceived || '—'}
+                  {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+                </div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Reviews Received</div>
+                <div className="text-2xl font-bold text-foreground">{monthlyStats.reviewsCount}</div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
         {/* Tier Progress */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <div className="border border-border rounded-xl bg-gradient-to-br from-warning/10 to-card p-3">
@@ -458,179 +691,101 @@ const TaskerHome = () => {
           </div>
         </div>
 
-        {/* Task Sections Loading Skeleton */}
-        {openTasksLoading && (
+        {/* Recent Reviews Received */}
+        {(reviewsLoading || (recentReviews && recentReviews.length > 0)) && (
           <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Skeleton className="w-4 h-4 rounded" />
-              <Skeleton className="h-5 w-32" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <Star className="w-4 h-4 text-amber-500" />
+                <h2 className="text-[15px] font-semibold text-foreground">Recent Reviews</h2>
+              </div>
+              <button onClick={() => navigate('/reviews')} className="text-xs text-primary font-semibold">View All →</button>
             </div>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col overflow-hidden">
-                  <Skeleton className="w-full h-[100px]" />
-                  <div className="p-2 flex flex-col gap-2">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-3 w-24" />
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <div className="flex justify-between">
-                      <Skeleton className="h-3 w-16" />
-                      <Skeleton className="h-3 w-12" />
+            {reviewsLoading ? (
+              <div className="flex flex-col gap-2">
+                {[1, 2, 3].map(i => (
+                  <Skeleton key={i} className="h-20 rounded-xl" />
+                ))}
+              </div>
+            ) : recentReviews && recentReviews.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                {recentReviews.map((review) => (
+                  <div key={review.id} className="border border-border rounded-xl bg-card p-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full overflow-hidden bg-muted flex-shrink-0">
+                        {review.rater_avatar_url ? (
+                          <img src={review.rater_avatar_url} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <User className="w-5 h-5 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="text-sm font-semibold text-foreground">
+                            {review.rater_first_name || 'Client'} {review.rater_last_name?.charAt(0) || ''}.
+                          </div>
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-3 h-3 ${i < review.rating ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground'}`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        {review.task_title && (
+                          <div className="text-xs text-muted-foreground mb-1 line-clamp-1">
+                            For: {review.task_title}
+                          </div>
+                        )}
+                        {review.comment && (
+                          <div className="text-xs text-foreground line-clamp-2">
+                            "{review.comment}"
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         )}
 
-        {/* Recently Posted - tasks from last hour */}
-        {!openTasksLoading && (() => {
-          const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-          const recentTasks = openTasks.filter(task => new Date(task.created_at) >= oneHourAgo);
-          if (recentTasks.length === 0) return null;
-          return (
-            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-primary" />
-                  <h2 className="text-[15px] font-semibold text-foreground">Recently Posted</h2>
-                </div>
+        {/* Complete Your Profile */}
+        {showCompleteProfile && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck className="w-5 h-5 text-blue-600" />
+                <h2 className="text-[15px] font-bold text-foreground">Complete Your Profile</h2>
+                <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
+                  {profileCompletionPercent}%
+                </span>
               </div>
-              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                {recentTasks.map((task) => (
-                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                    <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
-                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                      <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary/50 px-2 py-1 rounded-full bg-primary/90 text-primary-foreground">
-                        ⏱️ Just Posted
-                      </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Complete your profile to get more visibility and earn clients' trust.
+              </p>
+              <div className="flex flex-col gap-2">
+                {incompleteItems.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => navigate('/profile-page')}
+                    className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4 text-blue-600" />
                     </div>
-                    <div className="p-2 flex flex-col gap-2">
-                      <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        <span>{task.location || 'Remote'}</span>
-                      </div>
-                      <div className="flex gap-1.5 flex-wrap">
-                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                          R{task.budget}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between mt-1">
-                        <div className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          Just now
-                        </div>
-                        <div className="text-xs font-semibold text-primary">Apply →</div>
-                      </div>
-                    </div>
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
                   </button>
                 ))}
               </div>
             </div>
-          );
-        })()}
-
-        {/* Hot Right Now - tasks with most bids in last 24 hours */}
-        {!openTasksLoading && (() => {
-          const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-          const hotTasks = openTasks
-            .filter(task => new Date(task.created_at) >= oneDayAgo && (task.bid_count || 0) > 0)
-            .sort((a, b) => (b.bid_count || 0) - (a.bid_count || 0))
-            .slice(0, 5);
-          if (hotTasks.length === 0) return null;
-          return (
-            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-destructive" />
-                  <h2 className="text-[15px] font-semibold text-foreground">Hot Right Now</h2>
-                </div>
-              </div>
-              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                {hotTasks.map((task) => (
-                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                    <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
-                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                      <div className="absolute top-2 left-2 text-[10px] font-bold border border-destructive/50 px-2 py-1 rounded-full bg-destructive/90 text-destructive-foreground">
-                        🔥 {task.bid_count} bids
-                      </div>
-                    </div>
-                    <div className="p-2 flex flex-col gap-2">
-                      <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        <span>{task.location || 'Remote'}</span>
-                      </div>
-                      <div className="flex gap-1.5 flex-wrap">
-                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                          R{task.budget}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between mt-1">
-                        <div className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Users className="w-3 h-3" />
-                          High competition
-                        </div>
-                        <div className="text-xs font-semibold text-primary">Apply →</div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* Low Competition - tasks with zero bids */}
-        {!openTasksLoading && (() => {
-          const lowCompTasks = openTasks
-            .filter(task => (task.bid_count || 0) === 0)
-            .slice(0, 5);
-          if (lowCompTasks.length === 0) return null;
-          return (
-            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Target className="w-4 h-4 text-success" />
-                  <h2 className="text-[15px] font-semibold text-foreground">Low Competition</h2>
-                </div>
-              </div>
-              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                {lowCompTasks.map((task) => (
-                  <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                    <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
-                      <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                      <div className="absolute top-2 left-2 text-[10px] font-bold border border-success/50 px-2 py-1 rounded-full bg-success/90 text-success-foreground">
-                        🎯 No bids yet
-                      </div>
-                    </div>
-                    <div className="p-2 flex flex-col gap-2">
-                      <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        <span>{task.location || 'Remote'}</span>
-                      </div>
-                      <div className="flex gap-1.5 flex-wrap">
-                        <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                          R{task.budget}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between mt-1">
-                        <div className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Zap className="w-3 h-3" />
-                          Easy opportunity
-                        </div>
-                        <div className="text-xs font-semibold text-primary">Apply →</div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          );
-        })()}
+          </div>
+        )}
 
         {/* Quick Actions */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
