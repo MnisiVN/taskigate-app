@@ -1,0 +1,30 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+interface TopEarner {
+  user_id: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+  total_earned: number;
+  completed_tasks: number;
+}
+
+export const useTopEarners = (limit: number = 5) => {
+  return useQuery({
+    queryKey: ["top-earners", limit],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_top_earners_this_week", {
+        limit_count: limit,
+      });
+
+      if (error) {
+        console.error("Error fetching top earners:", error);
+        throw error;
+      }
+
+      return (data as TopEarner[]) || [];
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+};
