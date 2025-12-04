@@ -704,15 +704,15 @@ const PostTask = () => {
 
               {selectedCategory && (() => {
             const IconComponent = getCategoryIcon(selectedCategory.icon, selectedCategory.name);
-            return <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl border border-primary/20">
-                      <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shadow-sm">
-                        <IconComponent className="h-5 w-5 text-primary" />
+            return <div className="flex items-center gap-3 p-4 bg-primary rounded-2xl border border-primary shadow-lg">
+                      <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                        <IconComponent className="h-5 w-5 text-primary-foreground" />
                       </div>
                       <div className="flex-1">
-                        <span className="text-xs text-muted-foreground">Selected category</span>
-                        <h3 className="text-sm font-semibold text-foreground">{selectedCategory.name}</h3>
+                        <span className="text-xs text-primary-foreground/70">Selected category</span>
+                        <h3 className="text-sm font-semibold text-primary-foreground">{selectedCategory.name}</h3>
                       </div>
-                      <CheckCircle2 className="h-5 w-5 text-primary" />
+                      <CheckCircle2 className="h-5 w-5 text-primary-foreground" />
                     </div>;
           })()}
 
