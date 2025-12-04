@@ -371,7 +371,7 @@ const ClientHome = () => {
                     <div className="flex items-center justify-between mt-1">
                       <div className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {new Date(task.created_at).toLocaleDateString()}
+                        {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
                       </div>
                       <div className="text-xs font-semibold text-primary">View Task →</div>
                     </div>
