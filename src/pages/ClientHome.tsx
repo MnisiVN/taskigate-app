@@ -532,7 +532,7 @@ const ClientHome = () => {
                 favoriteTaskers?.map((tasker) => (
                   <button
                     key={tasker.id}
-                    onClick={() => navigate(`/tasker/${tasker.id}`)}
+                    onClick={() => navigate(`/taskers/${tasker.id}`)}
                     className="min-w-[130px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2 hover:shadow-md active:scale-[0.98] transition-all"
                   >
                     <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-rose-200 bg-muted">
@@ -717,7 +717,7 @@ const ClientHome = () => {
                   return (
                     <button
                       key={tasker.user_id}
-                      onClick={() => navigate(`/tasker/${tasker.user_id}`)}
+                      onClick={() => navigate(`/taskers/${tasker.user_id}`)}
                       className="min-w-[160px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2 hover:shadow-md active:scale-[0.98] transition-all"
                     >
                       <div className={`relative w-14 h-14 rounded-full ring-2 ${avatarColors[idx % avatarColors.length]} overflow-hidden`}>
