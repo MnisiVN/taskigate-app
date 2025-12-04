@@ -194,18 +194,18 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
         }
       }
 
-      // Get unique clients count (for repeat clients)
+      // Get unique clients count (for repeat clients) and all bids for response rate
       const { data: allBids } = await supabase
         .from('bids')
-        .select('task_id')
-        .eq('tasker_id', taskerId)
-        .eq('status', 'accepted');
+        .select('task_id, status')
+        .eq('tasker_id', taskerId);
 
+      const acceptedBids = allBids?.filter(b => b.status === 'accepted') || [];
       const uniqueClients = new Set<string>();
       const clientCounts: Record<string, number> = {};
       
-      if (allBids) {
-        for (const bid of allBids) {
+      if (acceptedBids.length > 0) {
+        for (const bid of acceptedBids) {
           const { data: task } = await supabase
             .from('tasks')
             .select('client_id')
@@ -220,12 +220,17 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
 
       const repeatClients = Object.values(clientCounts).filter(count => count > 1).length;
 
+      // Calculate response rate: percentage of bids made that weren't withdrawn
+      const totalBids = allBids?.length || 0;
+      const activeBids = allBids?.filter(b => b.status !== 'withdrawn').length || 0;
+      const responseRate = totalBids > 0 ? Math.round((activeBids / totalBids) * 100) : 100;
+
       const stats: TaskerStats = {
         completedTasks: taskerCompletedCount,
-        totalEarnings: 0, // Would need wallet access
+        totalEarnings: 0,
         averageRating: profile.rating || 0,
         totalReviews: profile.total_reviews || 0,
-        responseRate: 95, // Placeholder
+        responseRate,
         repeatClients,
       };
 
