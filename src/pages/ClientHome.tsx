@@ -148,7 +148,7 @@ const ClientHome = () => {
         </div>
 
         {/* Complete Your Profile */}
-        {user && !profileComplete && (
+        {user && profile && !profileComplete && (
           <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
             <div className="border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
