@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles, DollarSign, Eye, Users, HelpCircle, Lightbulb, Zap } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles, DollarSign, Eye, Users, HelpCircle, Lightbulb, Zap, BarChart3, Phone, FileText, CreditCard, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -16,7 +16,9 @@ import { useSeasonalSuggestions } from "@/hooks/useSeasonalSuggestions";
 import { useFeaturedServices } from "@/hooks/useFeaturedServices";
 import { usePriceEstimates } from "@/hooks/usePriceEstimates";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
-import { formatDistanceToNow } from "date-fns";
+import { useMonthlyStats } from "@/hooks/useMonthlyStats";
+import { useDraftTasks } from "@/hooks/useDraftTasks";
+import { formatDistanceToNow, format } from "date-fns";
 
 const ClientHome = () => {
   const navigate = useNavigate();
@@ -34,6 +36,17 @@ const ClientHome = () => {
   const { data: featuredServices, isLoading: featuredLoading } = useFeaturedServices(4);
   const { data: priceEstimates, isLoading: pricesLoading } = usePriceEstimates(5);
   const { tasks: recentlyViewed, isLoading: recentlyViewedLoading, hasViewed } = useRecentlyViewed();
+  const { data: monthlyStats, isLoading: statsLoading } = useMonthlyStats(user?.id);
+  const { drafts, deleteDraft, hasDrafts } = useDraftTasks();
+  
+  // Check profile completeness
+  const profileChecks = [
+    { key: 'phone', label: 'Add phone number', icon: Phone, complete: !!profile?.phone },
+    { key: 'kyc', label: 'Verify your identity', icon: IdCard, complete: profile?.kyc_status === 'verified' },
+    { key: 'avatar', label: 'Add profile photo', icon: Users, complete: !!profile?.avatar_url },
+  ];
+  const incompleteItems = profileChecks.filter(c => !c.complete);
+  const profileComplete = incompleteItems.length === 0;
   
   const seasonLabels: Record<string, string> = {
     summer: "☀️ Summer",
@@ -133,6 +146,116 @@ const ClientHome = () => {
             ))}
           </div>
         </div>
+
+        {/* Your Month at a Glance */}
+        {user && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="flex items-center gap-2 mb-2.5">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <h2 className="text-[15px] font-semibold text-foreground">Your {format(new Date(), 'MMMM')} at a Glance</h2>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {statsLoading ? (
+                Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-[70px] rounded-xl" />
+                ))
+              ) : (
+                <>
+                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
+                    <div className="text-[11px] text-muted-foreground">Total Spent</div>
+                    <div className="text-lg font-bold text-foreground">R{monthlyStats?.totalSpent || 0}</div>
+                  </div>
+                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
+                    <div className="text-[11px] text-muted-foreground">Tasks Done</div>
+                    <div className="text-lg font-bold text-foreground">{monthlyStats?.tasksCompleted || 0}</div>
+                  </div>
+                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
+                    <div className="text-[11px] text-muted-foreground">Avg Rating</div>
+                    <div className="text-lg font-bold text-foreground flex items-center gap-1">
+                      {monthlyStats?.avgRatingGiven || '—'}
+                      {monthlyStats?.avgRatingGiven && <Star className="w-3 h-3 text-warning fill-warning" />}
+                    </div>
+                  </div>
+                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
+                    <div className="text-[11px] text-muted-foreground">Reviews Given</div>
+                    <div className="text-lg font-bold text-foreground">{monthlyStats?.reviewsCount || 0}</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Complete Your Profile */}
+        {user && !profileComplete && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 rounded-xl p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <IdCard className="w-4 h-4 text-amber-600" />
+                <h2 className="text-[15px] font-semibold text-foreground">Complete Your Profile</h2>
+              </div>
+              <p className="text-[11px] text-muted-foreground mb-3">Get better responses from taskers by completing your profile</p>
+              <div className="flex flex-col gap-2">
+                {incompleteItems.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => navigate('/profile')}
+                    className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                      <item.icon className="w-4 h-4 text-amber-600" />
+                    </div>
+                    <span className="text-[13px] font-medium text-foreground flex-1 text-left">{item.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Draft Tasks */}
+        {hasDrafts && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="flex items-center justify-between mb-2.5">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-violet-500" />
+                <h2 className="text-[15px] font-semibold text-foreground">Draft Tasks</h2>
+              </div>
+              <span className="text-[11px] text-muted-foreground">{drafts.length} draft{drafts.length !== 1 ? 's' : ''}</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {drafts.slice(0, 5).map((draft) => (
+                <div
+                  key={draft.id}
+                  className="min-w-[200px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2 relative"
+                >
+                  <button
+                    onClick={() => deleteDraft(draft.id)}
+                    className="absolute top-2 right-2 w-5 h-5 rounded-full bg-muted hover:bg-destructive/10 flex items-center justify-center"
+                  >
+                    <X className="w-3 h-3 text-muted-foreground hover:text-destructive" />
+                  </button>
+                  <div className="text-[13px] font-semibold text-foreground line-clamp-2 pr-6">{draft.title || 'Untitled Task'}</div>
+                  {draft.budget && (
+                    <div className="text-xs text-success font-semibold">R{draft.budget}</div>
+                  )}
+                  <div className="flex items-center justify-between mt-auto">
+                    <span className="text-[10px] text-muted-foreground">
+                      {formatDistanceToNow(new Date(draft.updated_at), { addSuffix: true })}
+                    </span>
+                    <button
+                      onClick={() => navigate('/post-task', { state: { draft } })}
+                      className="text-[11px] text-primary font-semibold"
+                    >
+                      Continue →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 2. Your Active Tasks */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
