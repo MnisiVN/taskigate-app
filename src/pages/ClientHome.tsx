@@ -71,7 +71,6 @@ const ClientHome = () => {
 
   const promos = [
     { icon: Shield, text: "TradeSafe Escrow", subtitle: "Safe. Simple. Secure payments.", iconBg: "bg-primary/10", iconColor: "text-primary" },
-    { icon: IdCard, text: "Get KYC Verified", subtitle: "Faster payments & priority taskers.", iconBg: "bg-success/10", iconColor: "text-success" },
     { icon: Gift, text: "Refer Friends", subtitle: "Earn R50 credits instantly!", iconBg: "bg-warning/10", iconColor: "text-warning" },
   ];
 
