@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -12,6 +12,7 @@ import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { useWhatOthersCompleted, useMyCompletedTasks } from "@/hooks/useRecentlyCompletedTasks";
 import { useFavoriteTaskers } from "@/hooks/useFavoriteTaskers";
+import { useSeasonalSuggestions } from "@/hooks/useSeasonalSuggestions";
 import { formatDistanceToNow } from "date-fns";
 
 const ClientHome = () => {
@@ -26,6 +27,14 @@ const ClientHome = () => {
   const { data: othersCompleted, isLoading: othersLoading } = useWhatOthersCompleted(5);
   const { data: myCompleted, isLoading: myCompletedLoading } = useMyCompletedTasks(user?.id, 5);
   const { data: favoriteTaskers, isLoading: favoritesLoading } = useFavoriteTaskers(user?.id, 5);
+  const { season, suggestions: seasonalSuggestions } = useSeasonalSuggestions();
+  
+  const seasonLabels: Record<string, string> = {
+    summer: "☀️ Summer",
+    autumn: "🍂 Autumn", 
+    winter: "❄️ Winter",
+    spring: "🌸 Spring",
+  };
   
   // Filter active tasks (in progress or awaiting review)
   const activeTasks = tasks.filter(t => 
@@ -270,7 +279,37 @@ const ClientHome = () => {
           </div>
         )}
 
-        {/* 5. What Others Are Getting Done */}
+        {/* 5. Seasonal Suggestions */}
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-500" />
+              <h2 className="text-[15px] md:text-base font-bold text-foreground">{seasonLabels[season]} Suggestions</h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {seasonalSuggestions.map((suggestion) => {
+              const Icon = getCategoryIcon(suggestion.icon);
+              return (
+                <button
+                  key={suggestion.category_slug}
+                  onClick={() => navigate(`/post-task-options`)}
+                  className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-md active:scale-[0.98] transition-all"
+                >
+                  <div className={`w-10 h-10 rounded-full ${suggestion.color.split(" ")[0]} flex items-center justify-center flex-shrink-0`}>
+                    <Icon className={`w-5 h-5 ${suggestion.color.split(" ")[1]}`} />
+                  </div>
+                  <div className="flex flex-col text-left">
+                    <div className="text-[13px] font-semibold text-foreground">{suggestion.title}</div>
+                    <div className="text-[11px] text-muted-foreground">{suggestion.description}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 6. What Others Are Getting Done */}
         {(othersLoading || (othersCompleted && othersCompleted.length > 0)) && (
           <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex items-center justify-between">
@@ -314,7 +353,7 @@ const ClientHome = () => {
           </div>
         )}
 
-        {/* 6. Your Go-To Taskers */}
+        {/* 7. Your Go-To Taskers */}
         {user && (favoritesLoading || (favoriteTaskers && favoriteTaskers.length > 0)) && (
           <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex items-center justify-between">
