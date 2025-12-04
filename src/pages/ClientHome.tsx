@@ -348,8 +348,9 @@ const ClientHome = () => {
                 <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                   <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                     <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground capitalize">
-                      🔄 {task.status.replace(/_/g, ' ')}
+                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground capitalize flex items-center gap-1">
+                      <Repeat className="w-3 h-3" />
+                      {task.status.replace(/_/g, ' ')}
                     </div>
                   </div>
                   <div className="p-2 flex flex-col gap-2">
