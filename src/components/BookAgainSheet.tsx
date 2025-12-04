@@ -1,5 +1,4 @@
 import { User, Users, ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
-
 interface CompletedTaskForRebook {
   id: string;
   title: string;
@@ -13,7 +12,6 @@ interface CompletedTaskForRebook {
     avatar_url: string | null;
   } | null;
 }
-
 interface BookAgainSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,26 +19,19 @@ interface BookAgainSheetProps {
   onRebookSameTasker: () => void;
   onPostSimilarTask: () => void;
 }
-
 export function BookAgainSheet({
   open,
   onOpenChange,
   task,
   onRebookSameTasker,
-  onPostSimilarTask,
+  onPostSimilarTask
 }: BookAgainSheetProps) {
   if (!open || !task) return null;
-
   const taskerName = task.tasker?.first_name || "the same tasker";
-
-  return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+  return <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-border">
-        <button
-          onClick={() => onOpenChange(false)}
-          className="p-2 rounded-full hover:bg-muted transition-colors"
-        >
+        <button onClick={() => onOpenChange(false)} className="p-2 rounded-full hover:bg-muted transition-colors">
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
         <div className="flex items-center gap-2">
@@ -59,26 +50,16 @@ export function BookAgainSheet({
             {task.title}
           </h2>
           <div className="flex items-center justify-between">
-            {task.tasker && (
-              <div className="flex items-center gap-2">
+            {task.tasker && <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/30 bg-muted flex-shrink-0">
-                  {task.tasker.avatar_url ? (
-                    <img
-                      src={task.tasker.avatar_url}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                  {task.tasker.avatar_url ? <img src={task.tasker.avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
                       {task.tasker.first_name?.charAt(0) || "?"}
-                    </div>
-                  )}
+                    </div>}
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  with <span className="text-foreground font-medium">{task.tasker.first_name}</span>
+                  completed by <span className="text-foreground font-medium">{task.tasker.first_name}</span>
                 </span>
-              </div>
-            )}
+              </div>}
             <div className="text-base font-semibold text-primary">
               R{task.budget.toLocaleString()}
             </div>
@@ -91,11 +72,7 @@ export function BookAgainSheet({
             How would you like to proceed?
           </p>
 
-          {task.tasker && (
-            <button
-              onClick={onRebookSameTasker}
-              className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-lg transition-all group"
-            >
+          {task.tasker && <button onClick={onRebookSameTasker} className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-primary/50 hover:shadow-lg transition-all group">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                   <User className="w-6 h-6 text-white" />
@@ -110,13 +87,9 @@ export function BookAgainSheet({
                 </div>
                 <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all flex-shrink-0 mt-1" />
               </div>
-            </button>
-          )}
+            </button>}
 
-          <button
-            onClick={onPostSimilarTask}
-            className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-cyan-500/50 hover:shadow-lg transition-all group"
-          >
+          <button onClick={onPostSimilarTask} className="w-full bg-card border border-border rounded-xl p-5 text-left hover:border-cyan-500/50 hover:shadow-lg transition-all group">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                 <Users className="w-6 h-6 text-white" />
@@ -134,6 +107,5 @@ export function BookAgainSheet({
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 }
