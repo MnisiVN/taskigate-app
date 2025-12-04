@@ -1000,7 +1000,7 @@ const PostTask = () => {
                     variant="outline"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading || uploadedPhotos.length >= 5}
-                    className="w-full h-11 border-2 border-dashed text-sm"
+                    className="w-full h-11 border-2 border-dashed text-sm rounded-xl"
                   >
                     {isUploading ? (
                       <>
@@ -1058,7 +1058,7 @@ const PostTask = () => {
                   <Button
                     type="button"
                     variant={form.watch("budgetType") === "fixed" ? "default" : "outline"}
-                    className="h-11 text-sm font-medium"
+                    className="h-11 text-sm font-medium rounded-xl"
                     onClick={() => form.setValue("budgetType", "fixed")}
                   >
                     <DollarSign className="h-4 w-4 mr-2" />
@@ -1067,7 +1067,7 @@ const PostTask = () => {
                   <Button
                     type="button"
                     variant={form.watch("budgetType") === "hourly" ? "default" : "outline"}
-                    className="h-11 text-sm font-medium"
+                    className="h-11 text-sm font-medium rounded-xl"
                     onClick={() => form.setValue("budgetType", "hourly")}
                   >
                     <Clock className="h-4 w-4 mr-2" />
@@ -1194,7 +1194,7 @@ const PostTask = () => {
                     <Button
                       type="button"
                       variant={form.watch("locationType") === "in-person" ? "default" : "outline"}
-                      className="h-11 text-sm font-medium"
+                      className="h-11 text-sm font-medium rounded-xl"
                       onClick={() => form.setValue("locationType", "in-person")}
                     >
                       <MapPin className="h-4 w-4 mr-2" />
@@ -1203,7 +1203,7 @@ const PostTask = () => {
                     <Button
                       type="button"
                       variant={form.watch("locationType") === "remote" ? "default" : "outline"}
-                      className="h-11 text-sm font-medium"
+                      className="h-11 text-sm font-medium rounded-xl"
                       onClick={() => form.setValue("locationType", "remote")}
                     >
                       Remote
@@ -1238,7 +1238,7 @@ const PostTask = () => {
                     <Button
                       type="button"
                       variant={form.watch("dateOption") === "flexible" ? "default" : "outline"}
-                      className="justify-start h-11 text-sm"
+                      className="justify-start h-11 text-sm rounded-xl"
                       onClick={() => form.setValue("dateOption", "flexible")}
                     >
                       <Clock className="h-4 w-4 mr-3" />
@@ -1247,7 +1247,7 @@ const PostTask = () => {
                     <Button
                       type="button"
                       variant={form.watch("dateOption") === "on-date" ? "default" : "outline"}
-                      className="justify-start h-11 text-sm"
+                      className="justify-start h-11 text-sm rounded-xl"
                       onClick={() => form.setValue("dateOption", "on-date")}
                     >
                       <CalendarIcon className="h-4 w-4 mr-3" />
@@ -1256,7 +1256,7 @@ const PostTask = () => {
                     <Button
                       type="button"
                       variant={form.watch("dateOption") === "before-date" ? "default" : "outline"}
-                      className="justify-start h-11 text-sm"
+                      className="justify-start h-11 text-sm rounded-xl"
                       onClick={() => form.setValue("dateOption", "before-date")}
                     >
                       <CalendarIcon className="h-4 w-4 mr-3" />
@@ -1273,7 +1273,7 @@ const PostTask = () => {
                         <Button
                           variant="outline"
                           className={cn(
-                            "w-full h-11 justify-start text-left font-normal border-2 text-sm",
+                            "w-full h-11 justify-start text-left font-normal border-2 text-sm rounded-xl",
                             !form.watch("specificDate") && "text-muted-foreground",
                           )}
                         >
@@ -1353,7 +1353,7 @@ const PostTask = () => {
               variant="outline"
               onClick={handleBack}
               disabled={isSubmitting}
-              className="flex-1 h-12 font-semibold"
+              className="flex-1 h-12 font-semibold rounded-xl"
             >
               Back
             </Button>
@@ -1361,7 +1361,7 @@ const PostTask = () => {
           <Button
             onClick={handleNext}
             disabled={isSubmitting}
-            className={cn("h-12 font-semibold shadow-glow", currentStep === 1 ? "flex-1" : "flex-[2]")}
+            className={cn("h-12 font-semibold shadow-glow rounded-xl", currentStep === 1 ? "flex-1" : "flex-[2]")}
           >
             {isSubmitting ? (
               <>
@@ -1384,11 +1384,11 @@ const PostTask = () => {
       <div className="hidden md:block max-w-4xl mx-auto px-6 py-6">
         <div className="flex justify-end gap-3">
           {currentStep > 1 && (
-            <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="h-11 px-6">
+            <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="h-11 px-6 rounded-xl">
               Back
             </Button>
           )}
-          <Button onClick={handleNext} disabled={isSubmitting} className="h-11 px-8 shadow-soft">
+          <Button onClick={handleNext} disabled={isSubmitting} className="h-11 px-8 shadow-soft rounded-xl">
             {isSubmitting ? (
               <>
                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
