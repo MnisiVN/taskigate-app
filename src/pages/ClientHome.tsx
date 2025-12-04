@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles, DollarSign, Eye, Users, HelpCircle, Lightbulb, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -13,6 +13,9 @@ import { getCategoryImage } from "@/lib/categoryImages";
 import { useWhatOthersCompleted, useMyCompletedTasks } from "@/hooks/useRecentlyCompletedTasks";
 import { useFavoriteTaskers } from "@/hooks/useFavoriteTaskers";
 import { useSeasonalSuggestions } from "@/hooks/useSeasonalSuggestions";
+import { useFeaturedServices } from "@/hooks/useFeaturedServices";
+import { usePriceEstimates } from "@/hooks/usePriceEstimates";
+import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { formatDistanceToNow } from "date-fns";
 
 const ClientHome = () => {
@@ -28,6 +31,9 @@ const ClientHome = () => {
   const { data: myCompleted, isLoading: myCompletedLoading } = useMyCompletedTasks(user?.id, 5);
   const { data: favoriteTaskers, isLoading: favoritesLoading } = useFavoriteTaskers(user?.id, 5);
   const { season, suggestions: seasonalSuggestions } = useSeasonalSuggestions();
+  const { data: featuredServices, isLoading: featuredLoading } = useFeaturedServices(4);
+  const { data: priceEstimates, isLoading: pricesLoading } = usePriceEstimates(5);
+  const { tasks: recentlyViewed, isLoading: recentlyViewedLoading, hasViewed } = useRecentlyViewed();
   
   const seasonLabels: Record<string, string> = {
     summer: "☀️ Summer",
@@ -398,6 +404,177 @@ const ClientHome = () => {
             </div>
           </div>
         )}
+
+        {/* 8. Service Spotlight */}
+        {(featuredLoading || (featuredServices && featuredServices.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-amber-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Service Spotlight</h2>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {featuredLoading ? (
+                Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-[80px] rounded-xl" />
+                ))
+              ) : (
+                featuredServices?.map((service, idx) => {
+                  const Icon = getCategoryIcon(service.category_icon || 'wrench');
+                  const colors = [
+                    "bg-primary/10 text-primary",
+                    "bg-amber-500/10 text-amber-600",
+                    "bg-emerald-500/10 text-emerald-600",
+                    "bg-blue-500/10 text-blue-600",
+                  ];
+                  return (
+                    <button
+                      key={service.id}
+                      onClick={() => navigate(`/post-task-options`)}
+                      className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-md active:scale-[0.98] transition-all"
+                    >
+                      <div className={`w-10 h-10 rounded-full ${colors[idx % colors.length].split(" ")[0]} flex items-center justify-center flex-shrink-0`}>
+                        <Icon className={`w-5 h-5 ${colors[idx % colors.length].split(" ")[1]}`} />
+                      </div>
+                      <div className="flex flex-col text-left overflow-hidden">
+                        <div className="text-[13px] font-semibold text-foreground truncate">{service.name}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{service.category_name}</div>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 9. Recently Viewed */}
+        {hasViewed && (recentlyViewedLoading || recentlyViewed.length > 0) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Eye className="w-4 h-4 text-violet-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Recently Viewed</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {recentlyViewedLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="min-w-[200px] h-[90px] rounded-xl" />
+                ))
+              ) : (
+                recentlyViewed.map((task) => (
+                  <button
+                    key={task.id}
+                    onClick={() => navigate(`/task/${task.id}`)}
+                    className="min-w-[200px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2 text-left hover:shadow-md active:scale-[0.98] transition-all"
+                  >
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-success">R{task.budget}</span>
+                      <span className="text-[11px] text-muted-foreground capitalize">{task.status.replace(/_/g, ' ')}</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 10. What Others Paid */}
+        {(pricesLoading || (priceEstimates && priceEstimates.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-emerald-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">What Others Paid</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {pricesLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="min-w-[180px] h-[70px] rounded-xl" />
+                ))
+              ) : (
+                priceEstimates?.map((estimate) => (
+                  <div
+                    key={estimate.id}
+                    className="min-w-[180px] border border-border rounded-xl bg-card p-3 flex flex-col gap-1"
+                  >
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-1">{estimate.title}</div>
+                    <div className="text-[11px] text-muted-foreground">{estimate.subcategory_name || estimate.category_name}</div>
+                    <div className="text-sm font-bold text-success">R{estimate.price}</div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 11. Trusted by Your Network */}
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-blue-500" />
+              <h2 className="text-[15px] md:text-base font-bold text-foreground">Trusted by 10,000+ Clients</h2>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 border border-border rounded-xl bg-card p-3">
+            <div className="flex -space-x-2">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="w-8 h-8 rounded-full border-2 border-card bg-muted overflow-hidden">
+                  <img 
+                    src={`https://images.unsplash.com/photo-${1500000000000 + i * 100}?w=100&h=100&fit=crop`} 
+                    alt="" 
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="w-3 h-3 text-warning fill-warning" />
+                ))}
+                <span className="text-xs font-semibold text-foreground ml-1">4.9</span>
+              </div>
+              <span className="text-[11px] text-muted-foreground">Based on 5,000+ reviews</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 12. Quick Tips */}
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-amber-500" />
+              <h2 className="text-[15px] md:text-base font-bold text-foreground">Quick Tips</h2>
+            </div>
+            <button className="text-xs text-primary font-semibold">Help Center</button>
+          </div>
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+            {[
+              { title: "Get Better Bids", tip: "Add photos and clear descriptions to attract quality taskers" },
+              { title: "Safe Payments", tip: "Funds are held in escrow until you approve the work" },
+              { title: "Choose Wisely", tip: "Check tasker ratings and reviews before accepting" },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="min-w-[200px] border border-border rounded-xl bg-card p-3 flex flex-col gap-1"
+              >
+                <div className="flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-primary" />
+                  <div className="text-[13px] font-semibold text-foreground">{item.title}</div>
+                </div>
+                <div className="text-[11px] text-muted-foreground">{item.tip}</div>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* Categories */}
         <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
