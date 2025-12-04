@@ -1,4 +1,4 @@
-import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles } from "lucide-react";
+import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -18,6 +18,7 @@ interface TaskCardProps {
   status?: string;
   postedAt?: Date;
   isNew?: boolean;
+  isInvited?: boolean;
 }
 const getStatusColor = (status: string): string => {
   const statusLower = status.toLowerCase().replace(/\s+/g, "_");
@@ -55,6 +56,7 @@ export const TaskCard = ({
   status = "Open",
   postedAt,
   isNew = false,
+  isInvited = false,
 }: TaskCardProps) => {
   // Get category placeholder image if no task image
   const displayImage = image || getCategoryImage(categorySlug);
@@ -62,10 +64,21 @@ export const TaskCard = ({
     <div
       className={cn(
         "bg-card rounded-xl border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
-        urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
+        isInvited ? "border-violet-500/50 ring-1 ring-violet-500/20" : urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
         className,
       )}
     >
+      {/* Invited badge - top center */}
+      {isInvited && (
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 animate-fade-in">
+          <Badge
+            className="shrink-0 rounded-full text-[10px] px-2 py-0.5 shadow-md gap-1 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-500 hover:to-purple-600 text-white border-0"
+          >
+            <Mail className="h-2.5 w-2.5" />
+            You're Invited
+          </Badge>
+        </div>
+      )}
 
       {/* New badge - top left corner */}
       {isNew && (
