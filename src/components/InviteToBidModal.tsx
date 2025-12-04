@@ -109,7 +109,7 @@ export const InviteToBidModal = ({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl p-0 flex flex-col">
+      <SheetContent side="bottom" className="h-full rounded-t-none p-0 flex flex-col">
         {/* Header with back button and X */}
         <div className="sticky top-0 z-10 bg-background border-b border-border">
           <div className="flex items-center justify-between p-4">
