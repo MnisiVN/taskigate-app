@@ -784,7 +784,7 @@ const PostTask = () => {
                   <Label htmlFor="title" className="text-sm font-medium">
                     Task Title <span className="text-destructive">*</span>
                   </Label>
-                  <Input id="title" placeholder={selectedSubcategory ? `e.g., ${selectedSubcategory.name} needed` : "Brief title for your task"} {...form.register("title")} className="h-11 text-sm border-2 focus-visible:ring-offset-0 rounded-lg" autoComplete="off" />
+                  <Input id="title" placeholder={selectedSubcategory ? `e.g., ${selectedSubcategory.name} needed` : "Brief title for your task"} {...form.register("title")} className="h-11 text-sm border-2 focus-visible:ring-offset-0" autoComplete="off" />
                   {form.formState.errors.title && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertCircle className="h-3 w-3" />
                       {form.formState.errors.title.message}
@@ -795,7 +795,7 @@ const PostTask = () => {
                   <Label htmlFor="description" className="text-sm font-medium">
                     Task Description <span className="text-destructive">*</span>
                   </Label>
-                  <Textarea id="description" placeholder="What needs to be done? What materials are needed? Any specific requirements?" rows={6} {...form.register("description")} className="text-sm border-2 focus-visible:ring-offset-0 resize-none rounded-lg" autoComplete="off" />
+                  <Textarea id="description" placeholder="What needs to be done? What materials are needed? Any specific requirements?" rows={6} {...form.register("description")} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" autoComplete="off" />
                   {form.formState.errors.description && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertCircle className="h-3 w-3" />
                       {form.formState.errors.description.message}
