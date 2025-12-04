@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles, DollarSign, Eye, Users, HelpCircle, Lightbulb, Zap, BarChart3, Phone, FileText, CreditCard, X } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, Timer, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, CheckCircle, Heart, Repeat, Sparkles, DollarSign, Eye, Users, HelpCircle, Lightbulb, Zap, BarChart3, Phone, FileText, CreditCard, X, Award, Quote } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -18,6 +18,8 @@ import { usePriceEstimates } from "@/hooks/usePriceEstimates";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { useMonthlyStats } from "@/hooks/useMonthlyStats";
 import { useDraftTasks } from "@/hooks/useDraftTasks";
+import { useTopRatedInArea } from "@/hooks/useTopRatedInArea";
+import { useSuccessStories } from "@/hooks/useSuccessStories";
 import { formatDistanceToNow, format } from "date-fns";
 
 const ClientHome = () => {
@@ -38,6 +40,8 @@ const ClientHome = () => {
   const { tasks: recentlyViewed, isLoading: recentlyViewedLoading, hasViewed } = useRecentlyViewed();
   const { data: monthlyStats, isLoading: statsLoading } = useMonthlyStats(user?.id);
   const { drafts, deleteDraft, hasDrafts } = useDraftTasks();
+  const { data: topRatedTaskers, isLoading: topRatedLoading } = useTopRatedInArea(profile?.location, 5);
+  const { data: successStories, isLoading: storiesLoading } = useSuccessStories(4);
   
   // Check profile completeness
   const profileChecks = [
@@ -698,6 +702,133 @@ const ClientHome = () => {
             ))}
           </div>
         </div>
+
+        {/* 🌟 Top Rated in Your Area */}
+        {(topRatedLoading || (topRatedTaskers && topRatedTaskers.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-amber-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Top Rated in Your Area</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {topRatedLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="min-w-[160px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2">
+                    <Skeleton className="w-14 h-14 rounded-full mx-auto" />
+                    <Skeleton className="h-4 w-20 mx-auto" />
+                    <Skeleton className="h-3 w-24 mx-auto" />
+                  </div>
+                ))
+              ) : (
+                topRatedTaskers?.map((tasker, idx) => {
+                  const avatarColors = [
+                    "ring-amber-400",
+                    "ring-primary",
+                    "ring-emerald-400",
+                    "ring-blue-400",
+                    "ring-rose-400",
+                  ];
+                  return (
+                    <button
+                      key={tasker.user_id}
+                      onClick={() => navigate(`/tasker/${tasker.user_id}`)}
+                      className="min-w-[160px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2 hover:shadow-md active:scale-[0.98] transition-all"
+                    >
+                      <div className={`relative w-14 h-14 rounded-full ring-2 ${avatarColors[idx % avatarColors.length]} overflow-hidden`}>
+                        <img
+                          src={tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"}
+                          alt={tasker.first_name || 'Tasker'}
+                          className="w-full h-full object-cover"
+                        />
+                        {idx === 0 && (
+                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center">
+                            <span className="text-[10px]">👑</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-[13px] font-semibold text-foreground text-center">
+                        {tasker.first_name} {tasker.last_name?.charAt(0)}.
+                      </div>
+                      <div className="flex items-center gap-1 text-xs">
+                        <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                        <span className="font-semibold text-foreground">{tasker.rating?.toFixed(1)}</span>
+                        <span className="text-muted-foreground">({tasker.total_reviews})</span>
+                      </div>
+                      {tasker.location && (
+                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                          <MapPin className="w-3 h-3" />
+                          <span className="truncate max-w-[100px]">{tasker.location.split(',')[0]}</span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 🌟 Success Stories */}
+        {(storiesLoading || (successStories && successStories.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Quote className="w-4 h-4 text-violet-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Success Stories</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {storiesLoading ? (
+                Array.from({ length: 2 }).map((_, i) => (
+                  <div key={i} className="min-w-[280px] border border-border rounded-xl bg-card p-3">
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-3 w-3/4 mb-3" />
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="w-8 h-8 rounded-full" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                successStories?.map((story) => (
+                  <div
+                    key={story.id}
+                    className="min-w-[280px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2"
+                  >
+                    <div className="flex items-center gap-1 mb-1">
+                      {Array.from({ length: story.rating }).map((_, i) => (
+                        <Star key={i} className="w-3 h-3 text-amber-500 fill-amber-500" />
+                      ))}
+                    </div>
+                    <p className="text-[12px] text-foreground line-clamp-3 italic">
+                      "{story.comment}"
+                    </p>
+                    <div className="flex items-center justify-between mt-auto pt-2 border-t border-border">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-full overflow-hidden border border-border">
+                          <img
+                            src={story.client_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"}
+                            alt={story.client_first_name || 'Client'}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[11px] font-semibold text-foreground">{story.client_first_name || 'Client'}</span>
+                          <span className="text-[10px] text-muted-foreground">{story.task_title}</span>
+                        </div>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {formatDistanceToNow(new Date(story.created_at), { addSuffix: true })}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Categories */}
         <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
