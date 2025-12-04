@@ -5,18 +5,18 @@ import { useClientOpenTasks } from "@/hooks/useClientOpenTasks";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Send, MapPin, Calendar, Loader2, 
-  CheckCircle, AlertCircle, Plus 
+  CheckCircle, AlertCircle, Plus, ArrowLeft, X 
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -108,16 +108,38 @@ export const InviteToBidModal = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[80vh] overflow-hidden flex flex-col">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Send className="h-5 w-5 text-primary" />
-            Invite {taskerName} to Bid
-          </DialogTitle>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl p-0 flex flex-col">
+        {/* Header with back button and X */}
+        <div className="sticky top-0 z-10 bg-background border-b border-border">
+          <div className="flex items-center justify-between p-4">
+            <div className="flex items-center gap-3">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={() => onOpenChange(false)}
+                className="rounded-full"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <div>
+                <h1 className="font-semibold">Invite to Bid</h1>
+                <p className="text-sm text-muted-foreground">{taskerName}</p>
+              </div>
+            </div>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => onOpenChange(false)}
+              className="rounded-full"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
 
-        <div className="flex-1 overflow-y-auto space-y-4 py-2">
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map(i => (
@@ -137,7 +159,7 @@ export const InviteToBidModal = ({
                   return (
                     <Card
                       key={task.id}
-                      className={`p-4 transition-all ${
+                      className={`p-4 rounded-xl transition-all ${
                         isInvited 
                           ? 'border-green-500/50 bg-green-500/5' 
                           : 'hover:border-primary/50'
@@ -204,7 +226,7 @@ export const InviteToBidModal = ({
           )}
 
           {/* Post New Task CTA */}
-          <Card className="p-4 border-dashed border-2 hover:border-primary/50 transition-colors">
+          <Card className="p-4 rounded-xl border-dashed border-2 hover:border-primary/50 transition-colors">
             <Button
               variant="ghost"
               className="w-full h-auto py-2 flex items-center gap-2 text-primary"
@@ -215,7 +237,7 @@ export const InviteToBidModal = ({
             </Button>
           </Card>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 };
