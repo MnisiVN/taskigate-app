@@ -112,7 +112,7 @@ export default function TaskerProfile() {
             <h1 className="text-lg font-semibold">Tasker Profile</h1>
           </div>
           {isClient && (
-            <Button size="sm" onClick={() => setShowInviteModal(true)}>
+            <Button size="sm" className="rounded-xl" onClick={() => setShowInviteModal(true)}>
               <Send className="h-4 w-4 mr-2" />
               Invite to Bid
             </Button>
@@ -120,7 +120,7 @@ export default function TaskerProfile() {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto p-4 space-y-4">
+      <div className="max-w-3xl mx-auto p-4 space-y-3">
         {/* Profile Header */}
         <Card className="rounded-xl overflow-hidden">
           <CardContent className="pt-6">
@@ -167,12 +167,12 @@ export default function TaskerProfile() {
 
             {/* Quick Actions */}
             <div className="flex gap-2 mt-4 pt-4 border-t border-border">
-              <Button className="flex-1" variant="outline">
+              <Button className="flex-1 rounded-xl" variant="outline">
                 <MessageCircle className="h-4 w-4 mr-2" />
                 Message
               </Button>
               {isClient && (
-                <Button className="flex-1" onClick={() => setShowInviteModal(true)}>
+                <Button className="flex-1 rounded-xl" onClick={() => setShowInviteModal(true)}>
                   <Send className="h-4 w-4 mr-2" />
                   Invite to Bid
                 </Button>
@@ -182,7 +182,7 @@ export default function TaskerProfile() {
         </Card>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Card className="rounded-xl">
             <CardContent className="p-4 text-center">
               <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />
