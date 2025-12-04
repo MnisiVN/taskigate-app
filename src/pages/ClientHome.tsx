@@ -303,7 +303,7 @@ const ClientHome = () => {
                 {incompleteItems.map((item) => (
                   <button
                     key={item.key}
-                    onClick={() => navigate('/profile')}
+                    onClick={() => navigate('/profile-page')}
                     className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
                   >
                     <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
