@@ -45,26 +45,7 @@ export function BookAgainSheet({
       {/* Content */}
       <div className="flex-1 flex flex-col p-6 max-w-lg mx-auto w-full">
         {/* Task Summary Card */}
-        <div className="bg-gradient-to-br from-primary/5 to-emerald-500/5 border border-primary/20 rounded-xl p-4 mb-6">
-          <h2 className="font-semibold text-foreground text-base line-clamp-2 mb-2">
-            {task.title}
-          </h2>
-          <div className="flex items-center justify-between">
-            {task.tasker && <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/30 bg-muted flex-shrink-0">
-                  {task.tasker.avatar_url ? <img src={task.tasker.avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
-                      {task.tasker.first_name?.charAt(0) || "?"}
-                    </div>}
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  completed by <span className="text-foreground font-medium">{task.tasker.first_name}</span>
-                </span>
-              </div>}
-            <div className="text-base font-semibold text-primary">
-              R{task.budget.toLocaleString()}
-            </div>
-          </div>
-        </div>
+        
 
         {/* Options */}
         <div className="space-y-4">
