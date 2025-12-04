@@ -52,7 +52,7 @@ const Categories = () => {
             return (
               <button
                 key={cat.id}
-                onClick={() => navigate(`/discover?category=${cat.slug}`)}
+                onClick={() => navigate('/post-task', { state: { preSelectedCategoryId: cat.id, preSelectedCategoryName: cat.name } })}
                 className="h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2 hover:border-primary/50 transition-colors"
               >
                 <div className={`w-8 h-8 rounded-full ${colorSet.bg} flex items-center justify-center`}>
