@@ -782,8 +782,8 @@ const ClientHome = () => {
                       <Clock className="w-2.5 h-2.5 text-white" />
                     </div>
                   )}
-                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-5 h-5 ${colorStyle.color}`} />
+                  <div className={`w-8 h-8 rounded-full ${colorStyle.bg} flex items-center justify-center flex-shrink-0`}>
+                    <Icon className={`w-4 h-4 ${colorStyle.color}`} />
                   </div>
                   <div className="text-[9px] font-medium text-foreground text-center leading-tight line-clamp-2 px-0.5">{cat.name}</div>
                 </button>
