@@ -11,7 +11,7 @@ import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { useMyCompletedTasks, useWhatOthersCompleted } from "@/hooks/useRecentlyCompletedTasks";
 import { useFavoriteTaskers } from "@/hooks/useFavoriteTaskers";
-import { useSeasonalSuggestions } from "@/hooks/useSeasonalSuggestions";
+import { useSeasonalSuggestions, type SeasonalSuggestion } from "@/hooks/useSeasonalSuggestions";
 import { useMonthlyStats } from "@/hooks/useMonthlyStats";
 import { useDraftTasks } from "@/hooks/useDraftTasks";
 import { useTopRatedInArea } from "@/hooks/useTopRatedInArea";
@@ -19,6 +19,7 @@ import { useSuccessStories } from "@/hooks/useSuccessStories";
 import { usePendingReviews } from "@/hooks/usePendingReviews";
 import { useTasksAwaitingPayment } from "@/hooks/useTasksAwaitingPayment";
 import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
+import { useTaskTemplates } from "@/hooks/useTaskTemplates";
 import { formatDistanceToNow, format } from "date-fns";
 
 const ClientHome = () => {
@@ -40,6 +41,40 @@ const ClientHome = () => {
   const { data: pendingReviews, isLoading: pendingReviewsLoading } = usePendingReviews(user?.id, 3);
   const { data: tasksAwaitingPayment, isLoading: awaitingPaymentLoading } = useTasksAwaitingPayment(user?.id, 3);
   const { data: personalizedCategories, isLoading: personalizedLoading } = usePersonalizedCategories(user?.id, 6);
+  const { data: templates } = useTaskTemplates();
+  
+  // Handler for seasonal suggestion clicks - routes to template flow
+  const handleSeasonalSuggestionClick = (suggestion: SeasonalSuggestion) => {
+    // Find matching template by subcategory_slug
+    const matchingTemplate = templates?.find(t => t.subcategory_slug === suggestion.subcategory_slug);
+    
+    if (matchingTemplate) {
+      // Route to 3-step template flow
+      const categoryName = matchingTemplate.service_subcategories?.service_categories?.name || '';
+      navigate('/post-task', {
+        state: {
+          templateTitle: matchingTemplate.title,
+          templateCategory: categoryName,
+          templateSubcategorySlug: matchingTemplate.subcategory_slug,
+          templateDescription: matchingTemplate.description,
+          templateMinBudget: matchingTemplate.min_budget.toString(),
+          templateMaxBudget: matchingTemplate.max_budget.toString()
+        }
+      });
+    } else {
+      // Fallback: use suggestion data to create template-like navigation
+      navigate('/post-task', {
+        state: {
+          templateTitle: suggestion.title,
+          templateCategory: '',
+          templateSubcategorySlug: suggestion.subcategory_slug,
+          templateDescription: suggestion.description,
+          templateMinBudget: '',
+          templateMaxBudget: ''
+        }
+      });
+    }
+  };
   
   // Check profile completeness
   const profileChecks = [
@@ -492,8 +527,8 @@ const ClientHome = () => {
               const Icon = getCategoryIcon(suggestion.icon);
               return (
                 <button
-                  key={suggestion.category_slug}
-                  onClick={() => navigate(`/post-task-options`)}
+                  key={suggestion.subcategory_slug}
+                  onClick={() => handleSeasonalSuggestionClick(suggestion)}
                   className="min-w-[180px] max-w-[180px] md:min-w-[200px] md:max-w-[200px] border border-border rounded-2xl bg-card overflow-hidden hover:shadow-lg active:scale-[0.98] transition-all snap-start group"
                 >
                   {/* Image Section */}
