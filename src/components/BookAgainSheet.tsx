@@ -1,4 +1,4 @@
-import { User, Users, ArrowLeft, ArrowRight, Sparkles, RotateCcw } from "lucide-react";
+import { User, Users, ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 
 interface CompletedTaskForRebook {
   id: string;
@@ -54,40 +54,34 @@ export function BookAgainSheet({
       {/* Content */}
       <div className="flex-1 flex flex-col p-6 max-w-lg mx-auto w-full">
         {/* Task Summary Card */}
-        <div className="bg-gradient-to-br from-primary/5 to-emerald-500/5 border border-primary/20 rounded-xl p-5 mb-8">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center flex-shrink-0">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <h2 className="font-semibold text-foreground text-lg line-clamp-2 pt-2">
-              {task.title}
-            </h2>
-          </div>
-          {task.tasker && (
-            <div className="flex items-center gap-3 mb-3 ml-13">
-              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/30 bg-muted flex-shrink-0">
-                {task.tasker.avatar_url ? (
-                  <img
-                    src={task.tasker.avatar_url}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-sm font-semibold text-muted-foreground">
-                    {task.tasker.first_name?.charAt(0) || "?"}
-                  </div>
-                )}
-              </div>
-              <span className="text-sm text-muted-foreground">
-                Previously completed by{" "}
-                <span className="text-foreground font-medium">
-                  {task.tasker.first_name}
+        <div className="bg-gradient-to-br from-primary/5 to-emerald-500/5 border border-primary/20 rounded-xl p-4 mb-6">
+          <h2 className="font-semibold text-foreground text-base line-clamp-2 mb-2">
+            {task.title}
+          </h2>
+          <div className="flex items-center justify-between">
+            {task.tasker && (
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/30 bg-muted flex-shrink-0">
+                  {task.tasker.avatar_url ? (
+                    <img
+                      src={task.tasker.avatar_url}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                      {task.tasker.first_name?.charAt(0) || "?"}
+                    </div>
+                  )}
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  with <span className="text-foreground font-medium">{task.tasker.first_name}</span>
                 </span>
-              </span>
+              </div>
+            )}
+            <div className="text-base font-semibold text-primary">
+              R{task.budget.toLocaleString()}
             </div>
-          )}
-          <div className="text-lg font-semibold text-primary ml-13">
-            R{task.budget.toLocaleString()}
           </div>
         </div>
 
