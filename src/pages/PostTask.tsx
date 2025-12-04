@@ -1353,15 +1353,16 @@ const PostTask = () => {
               variant="outline"
               onClick={handleBack}
               disabled={isSubmitting}
-              className="flex-1 h-12 font-semibold rounded-xl"
+              className="flex-1 h-12 font-semibold rounded-full"
             >
+              <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
           )}
           <Button
             onClick={handleNext}
             disabled={isSubmitting}
-            className={cn("h-12 font-semibold shadow-glow rounded-xl", currentStep === 1 ? "flex-1" : "flex-[2]")}
+            className={cn("h-12 font-semibold shadow-glow rounded-full", currentStep === 1 ? "flex-1" : "flex-[2]")}
           >
             {isSubmitting ? (
               <>
@@ -1374,7 +1375,10 @@ const PostTask = () => {
                 Post Task
               </>
             ) : (
-              "Continue"
+              <>
+                Continue
+                <ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
+              </>
             )}
           </Button>
         </div>
@@ -1384,11 +1388,12 @@ const PostTask = () => {
       <div className="hidden md:block max-w-4xl mx-auto px-6 py-6">
         <div className="flex justify-end gap-3">
           {currentStep > 1 && (
-            <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="h-11 px-6 rounded-xl">
+            <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="h-11 px-6 rounded-full">
+              <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
           )}
-          <Button onClick={handleNext} disabled={isSubmitting} className="h-11 px-8 shadow-soft rounded-xl">
+          <Button onClick={handleNext} disabled={isSubmitting} className="h-11 px-8 shadow-soft rounded-full">
             {isSubmitting ? (
               <>
                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
@@ -1400,7 +1405,10 @@ const PostTask = () => {
                 Post Task
               </>
             ) : (
-              "Continue"
+              <>
+                Continue
+                <ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
+              </>
             )}
           </Button>
         </div>
