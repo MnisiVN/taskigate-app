@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,7 +20,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 
-type TabKey = "review_bids" | "awaiting_review" | "disputed" | "completed";
+type TabKey = "active" | "review_bids" | "awaiting_review" | "disputed" | "completed";
 
 interface TabConfig {
   key: TabKey;
@@ -29,6 +29,7 @@ interface TabConfig {
 }
 
 const tabs: TabConfig[] = [
+  { key: "active", label: "Active", icon: Play },
   { key: "review_bids", label: "Review Bids", icon: ClipboardList },
   { key: "awaiting_review", label: "Awaiting Review", icon: Clock },
   { key: "disputed", label: "Disputed", icon: AlertTriangle },
@@ -37,9 +38,13 @@ const tabs: TabConfig[] = [
 
 export default function MyTasks() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, profile } = useAuth();
   const { data: tasksData, isLoading, error, refetch } = useMyTasks(user?.id);
-  const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
+  
+  // Get initial tab from navigation state
+  const initialTab = (location.state as { activeTab?: TabKey | "all" })?.activeTab || "all";
+  const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
   
   // Infinite scroll state
@@ -59,6 +64,8 @@ export default function MyTasks() {
     switch (activeTab) {
       case "all":
         return tasksData.all || [];
+      case "active":
+        return tasksData.clientInProgress || [];
       case "review_bids":
         return tasksData.clientReviewBids || [];
       case "awaiting_review":

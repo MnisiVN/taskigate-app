@@ -370,7 +370,7 @@ const ClientHome = () => {
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
-            <button onClick={() => navigate('/my-tasks')} className="text-xs text-primary font-semibold">View All →</button>
+            <button onClick={() => navigate('/my-tasks', { state: { activeTab: 'active' } })} className="text-xs text-primary font-semibold">View All →</button>
           </div>
           {tasksLoading ? (
             <div className="flex gap-2">
