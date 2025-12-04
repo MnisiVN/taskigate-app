@@ -762,16 +762,16 @@ const PostTask = () => {
           {/* Step 3/1: Task Details (Normal Step 3 or Template Step 1) */}
           {(isTemplateMode && currentStep === 1 || !isTemplateMode && currentStep === 3) && <div className="space-y-4 pb-6 md:pb-0">
               {/* Scoping Questions as Guidelines */}
-              {selectedSubcategory?.scoping_questions && selectedSubcategory.scoping_questions.length > 0 && <div className="p-3 bg-card border border-border rounded-xl">
+              {selectedSubcategory?.scoping_questions && selectedSubcategory.scoping_questions.length > 0 && <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl">
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
-                      <AlertCircle className="h-3.5 w-3.5 text-accent" />
+                    <div className="w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-800/30 flex items-center justify-center shrink-0">
+                      <Lightbulb className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="text-xs font-semibold mb-1.5">Include these details</h3>
                       <ul className="space-y-1 text-xs text-muted-foreground">
                         {selectedSubcategory.scoping_questions.map((question, index) => <li key={index} className="flex items-start gap-1.5">
-                            <span className="text-accent mt-0.5 shrink-0">•</span>
+                            <span className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">•</span>
                             <span className="flex-1">{question}</span>
                           </li>)}
                       </ul>
