@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
-import { useMyCompletedTasks } from "@/hooks/useRecentlyCompletedTasks";
+import { useMyCompletedTasks, useWhatOthersCompleted } from "@/hooks/useRecentlyCompletedTasks";
 import { useFavoriteTaskers } from "@/hooks/useFavoriteTaskers";
 import { useSeasonalSuggestions } from "@/hooks/useSeasonalSuggestions";
 import { useMonthlyStats } from "@/hooks/useMonthlyStats";
@@ -29,6 +29,7 @@ const ClientHome = () => {
   
   // Hooks for sections
   const { data: myCompleted, isLoading: myCompletedLoading } = useMyCompletedTasks(user?.id, 5);
+  const { data: othersCompleted, isLoading: othersLoading } = useWhatOthersCompleted(5);
   const { data: favoriteTaskers, isLoading: favoritesLoading } = useFavoriteTaskers(user?.id, 5);
   const { season, suggestions: seasonalSuggestions } = useSeasonalSuggestions();
   const { data: monthlyStats, isLoading: statsLoading } = useMonthlyStats(user?.id);
@@ -540,6 +541,50 @@ const ClientHome = () => {
                     <div className="text-lg font-bold text-foreground">{monthlyStats?.reviewsCount || 0}</div>
                   </div>
                 </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* What Others Are Getting Done */}
+        {(othersLoading || (othersCompleted && othersCompleted.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-success" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">What Others Are Getting Done</h2>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {othersLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="min-w-[200px] border border-border rounded-xl bg-card p-3">
+                    <Skeleton className="h-4 w-32 mb-2" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                ))
+              ) : (
+                othersCompleted?.map((task) => (
+                  <div key={task.id} className="min-w-[200px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full overflow-hidden border border-border bg-muted">
+                        {task.client.avatar_url ? (
+                          <img src={task.client.avatar_url} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                            {task.client.first_name?.charAt(0) || "?"}
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground">{task.client.first_name} got</span>
+                    </div>
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>R{task.budget}</span>
+                      <span>{formatDistanceToNow(new Date(task.completed_at), { addSuffix: true })}</span>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </div>
