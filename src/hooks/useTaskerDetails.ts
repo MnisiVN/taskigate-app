@@ -234,11 +234,17 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
       const activeBids = allBids?.filter(b => b.status !== 'withdrawn').length || 0;
       const responseRate = totalBids > 0 ? Math.round((activeBids / totalBids) * 100) : 100;
 
+      // Calculate actual average rating from reviews
+      const actualTotalReviews = reviews?.length || 0;
+      const actualAverageRating = actualTotalReviews > 0 
+        ? (reviews || []).reduce((sum: number, r: any) => sum + r.rating, 0) / actualTotalReviews 
+        : 0;
+
       const stats: TaskerStats = {
         completedTasks: taskerCompletedCount,
         totalEarnings: 0,
-        averageRating: profile.rating || 0,
-        totalReviews: profile.total_reviews || 0,
+        averageRating: actualAverageRating,
+        totalReviews: actualTotalReviews,
         responseRate,
         repeatClients,
       };
