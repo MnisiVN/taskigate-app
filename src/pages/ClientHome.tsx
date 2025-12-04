@@ -770,7 +770,7 @@ const ClientHome = () => {
                 <button
                   key={cat.id}
                   onClick={() => navigate('/post-task-options')}
-                  className="h-[100px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-1.5 p-2 relative"
+                  className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2 relative"
                 >
                   {cat.reason === 'frequent' && (
                     <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
@@ -782,13 +782,10 @@ const ClientHome = () => {
                       <Clock className="w-2.5 h-2.5 text-white" />
                     </div>
                   )}
-                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
+                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center flex-shrink-0`}>
                     <Icon className={`w-5 h-5 ${colorStyle.color}`} />
                   </div>
-                  <div className="text-xs font-semibold text-foreground text-center leading-tight line-clamp-2">{cat.name}</div>
-                  {cat.taskCount && cat.taskCount > 0 && (
-                    <div className="text-[10px] text-muted-foreground">{cat.taskCount} task{cat.taskCount > 1 ? 's' : ''}</div>
-                  )}
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight line-clamp-2 px-0.5">{cat.name}</div>
                 </button>
               );
             })
