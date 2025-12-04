@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LocationAutocomplete } from "@/components/LocationAutocomplete";
-import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Wrench, Home, Brush, Scissors, Truck, Users, Hammer, Zap, Droplet, Settings, LucideIcon, Clock, X, Upload, ArrowLeft, Lightbulb } from "lucide-react";
+import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Wrench, Home, Brush, Scissors, Truck, Users, Hammer, Zap, Droplet, Settings, LucideIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
@@ -716,27 +716,34 @@ const PostTask = () => {
                     </div>;
           })()}
 
-              {loadingSubcategories ? <div className="space-y-2">
-                  {[1, 2, 3, 4].map(i => <div key={i} className="p-4 animate-pulse rounded-lg bg-muted/30">
-                      <div className="h-4 bg-muted rounded w-2/3 mb-2" />
-                      <div className="h-3 bg-muted rounded w-full" />
+              {loadingSubcategories ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {[1, 2, 3, 4].map(i => <div key={i} className="p-4 animate-pulse rounded-xl bg-card border border-border">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 bg-muted rounded-full" />
+                        <div className="flex-1">
+                          <div className="h-4 bg-muted rounded w-2/3 mb-1.5" />
+                          <div className="h-3 bg-muted rounded w-full" />
+                        </div>
+                      </div>
                     </div>)}
-                </div> : <div className="space-y-2">
+                </div> : <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(searchTerm ? searchResults : subcategories)?.map(subcategory => {
               const isSelected = form.watch("subcategoryId") === subcategory.id;
-              return <div key={subcategory.id} className={cn("p-3 rounded-xl bg-card cursor-pointer transition-colors", isSelected ? "border border-primary bg-primary/5" : "border border-border hover:border-primary/50")} onClick={() => handleSubcategorySelect(subcategory.id, subcategory.slug)}>
-                        <div className="flex items-start gap-3">
+              return <div key={subcategory.id} className={cn("p-3 rounded-xl bg-card cursor-pointer transition-all", isSelected ? "border border-primary shadow-sm" : "border border-border hover:border-primary/50 hover:shadow-sm")} onClick={() => handleSubcategorySelect(subcategory.id, subcategory.slug)}>
+                        <div className="flex items-center gap-3">
+                          <div className={cn("w-9 h-9 rounded-full flex items-center justify-center shrink-0", isSelected ? "bg-primary/20" : "bg-muted/50")}>
+                            <Layers className={cn("h-4 w-4", isSelected ? "text-primary" : "text-muted-foreground")} />
+                          </div>
                           <div className="flex-1 min-w-0">
                             <h3 className={cn("font-medium text-sm", isSelected && "text-primary")}>
                               {subcategory.name}
                             </h3>
-                            {subcategory.description && <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{subcategory.description}</p>}
-                            {subcategory.regulated && <Badge variant="secondary" className="mt-2 text-[10px]">
-                                <AlertCircle className="h-3 w-3 mr-1" />
-                                Regulated
-                              </Badge>}
+                            {subcategory.description && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{subcategory.description}</p>}
                           </div>
                           {isSelected && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
+                          {subcategory.regulated && !isSelected && <Badge variant="secondary" className="text-[10px] shrink-0">
+                              Regulated
+                            </Badge>}
                         </div>
                       </div>;
             })}
