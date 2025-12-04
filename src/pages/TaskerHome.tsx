@@ -81,9 +81,9 @@ const TaskerHome = () => {
   ];
 
   const promos = [
-    { icon: Timer, text: "Complete 3 tasks today", subtitle: "Earn a R50 bonus", iconBg: "bg-primary/10 text-primary" },
-    { icon: Award, text: "Get KYC verified", subtitle: "Instant payouts & priority matching", iconBg: "bg-amber-500/10 text-amber-600" },
-    { icon: Target, text: "Refer fellow taskers", subtitle: "Earn R100 per signup", iconBg: "bg-emerald-500/10 text-emerald-600" },
+    { icon: Timer, text: "Complete 3 tasks today", subtitle: "Earn a R50 bonus", iconBg: "bg-primary/10", iconColor: "text-primary" },
+    { icon: Award, text: "Get KYC verified", subtitle: "Instant payouts & priority matching", iconBg: "bg-amber-500/10", iconColor: "text-amber-600" },
+    { icon: Target, text: "Refer fellow taskers", subtitle: "Earn R100 per signup", iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600" },
   ];
 
   return (
@@ -571,8 +571,8 @@ const TaskerHome = () => {
               key={idx}
               className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-sm active:scale-[0.98] transition-all"
             >
-              <div className={`w-10 h-10 rounded-lg ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
-                <promo.icon className="w-5 h-5" />
+              <div className={`w-10 h-10 rounded-full ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
+                <promo.icon className={`w-5 h-5 ${promo.iconColor}`} />
               </div>
               <div className="flex-1 text-left">
                 <div className="text-sm font-semibold text-foreground">{promo.text}</div>
