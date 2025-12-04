@@ -147,28 +147,37 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
           created_at,
           context_id,
           context_type,
-          rater:profiles!reviews_rater_id_fkey (
-            first_name,
-            last_name,
-            avatar_url
-          )
+          rater_id
         `)
         .eq('ratee_id', taskerId)
         .order('created_at', { ascending: false })
         .limit(10);
 
+      // Fetch rater profiles separately
+      const raterIds = [...new Set((reviews || []).map((r: any) => r.rater_id))];
+      const { data: raterProfiles } = raterIds.length > 0 
+        ? await supabase
+            .from('profiles')
+            .select('user_id, first_name, last_name, avatar_url')
+            .in('user_id', raterIds)
+        : { data: [] };
+      
+      const raterMap = new Map((raterProfiles || []).map((p: any) => [p.user_id, p]));
+
       // Fetch task titles for reviews
       const reviewsWithTasks = await Promise.all(
         (reviews || []).map(async (review: any) => {
+          const rater = raterMap.get(review.rater_id) || { first_name: null, last_name: null, avatar_url: null };
+          let task_title = undefined;
           if (review.context_type === 'task') {
             const { data: task } = await supabase
               .from('tasks')
               .select('title')
               .eq('id', review.context_id)
-              .single();
-            return { ...review, task_title: task?.title };
+              .maybeSingle();
+            task_title = task?.title;
           }
-          return review;
+          return { ...review, rater, task_title };
         })
       );
 
