@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LocationAutocomplete } from "@/components/LocationAutocomplete";
-import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Wrench, Home, Brush, Scissors, Truck, Users, Hammer, Zap, Droplet, Settings, LucideIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers } from "lucide-react";
+import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Wrench, Home, Brush, Scissors, Truck, Users, Hammer, Zap, Droplet, Settings, LucideIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
@@ -779,64 +779,79 @@ const PostTask = () => {
                   </div>
                 </div>}
 
-              <div className="space-y-4">
-                <div className="space-y-2">
+              {/* Title Field */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
+                    <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  </div>
                   <Label htmlFor="title" className="text-sm font-medium">
                     Task Title <span className="text-destructive">*</span>
                   </Label>
-                  <Input id="title" placeholder={selectedSubcategory ? `e.g., ${selectedSubcategory.name} needed` : "Brief title for your task"} {...form.register("title")} className="h-11 text-sm border-2 focus-visible:ring-offset-0" autoComplete="off" />
-                  {form.formState.errors.title && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {form.formState.errors.title.message}
-                    </p>}
                 </div>
+                <Input id="title" placeholder={selectedSubcategory ? `e.g., ${selectedSubcategory.name} needed` : "Brief title for your task"} {...form.register("title")} className="h-11 text-sm bg-background border-border focus-visible:ring-primary/20" autoComplete="off" />
+                {form.formState.errors.title && <p className="text-xs text-destructive flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {form.formState.errors.title.message}
+                  </p>}
+              </div>
 
-                <div className="space-y-2">
+              {/* Description Field */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
+                    <FileText className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  </div>
                   <Label htmlFor="description" className="text-sm font-medium">
                     Task Description <span className="text-destructive">*</span>
                   </Label>
-                  <Textarea id="description" placeholder="What needs to be done? What materials are needed? Any specific requirements?" rows={6} {...form.register("description")} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" autoComplete="off" />
-                  {form.formState.errors.description && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {form.formState.errors.description.message}
-                    </p>}
-                  <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">{form.watch("description").length} / 2000 characters</span>
-                    <span className={cn("font-medium", form.watch("description").length >= 30 ? "text-success" : "text-muted-foreground")}>
-                      {form.watch("description").length >= 30 ? "✓ Good" : "Add more details"}
-                    </span>
+                </div>
+                <Textarea id="description" placeholder="What needs to be done? What materials are needed? Any specific requirements?" rows={5} {...form.register("description")} className="text-sm bg-background border-border focus-visible:ring-primary/20 resize-none" autoComplete="off" />
+                {form.formState.errors.description && <p className="text-xs text-destructive flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {form.formState.errors.description.message}
+                  </p>}
+                <div className="flex justify-between text-xs">
+                  <span className="text-muted-foreground">{form.watch("description").length} / 2000 characters</span>
+                  <span className={cn("font-medium", form.watch("description").length >= 30 ? "text-emerald-600" : "text-muted-foreground")}>
+                    {form.watch("description").length >= 30 ? "✓ Good" : "Add more details"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Photos Field */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center shrink-0">
+                    <ImageIcon className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                   </div>
-                </div>
-
-                <div className="space-y-3">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <ImageIcon className="h-4 w-4" />
-                    Add photos (Optional)
+                  <Label className="text-sm font-medium">
+                    Add photos <span className="text-muted-foreground font-normal">(Optional)</span>
                   </Label>
-                  <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-
-                  {uploadedPhotos.length > 0 && <div className="grid grid-cols-3 gap-2">
-                      {uploadedPhotos.map((photo, index) => <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
-                          <img src={photo} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
-                          <Button variant="destructive" size="icon" className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemovePhoto(photo)} type="button">
-                            <X className="h-3 w-3" />
-                          </Button>
-                        </div>)}
-                    </div>}
-
-                  <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading || uploadedPhotos.length >= 5} className="w-full h-11 border-2 border-dashed text-sm rounded-xl">
-                    {isUploading ? <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
-                        Uploading...
-                      </> : <>
-                        <Upload className="h-4 w-4 mr-2" />
-                        {uploadedPhotos.length > 0 ? `Add more (${uploadedPhotos.length}/5)` : "Upload photos"}
-                      </>}
-                  </Button>
-                  <p className="text-xs text-muted-foreground text-center">
-                    Photos help taskers understand your task better
-                  </p>
                 </div>
+                <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+
+                {uploadedPhotos.length > 0 && <div className="grid grid-cols-3 gap-2">
+                    {uploadedPhotos.map((photo, index) => <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                        <img src={photo} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
+                        <Button variant="destructive" size="icon" className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemovePhoto(photo)} type="button">
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>)}
+                  </div>}
+
+                <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading || uploadedPhotos.length >= 5} className="w-full h-11 border-dashed text-sm rounded-xl bg-background">
+                  {isUploading ? <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
+                      Uploading...
+                    </> : <>
+                      <Upload className="h-4 w-4 mr-2" />
+                      {uploadedPhotos.length > 0 ? `Add more (${uploadedPhotos.length}/5)` : "Upload photos"}
+                    </>}
+                </Button>
+                <p className="text-xs text-muted-foreground text-center">
+                  Photos help taskers understand your task better
+                </p>
               </div>
             </div>}
 
@@ -864,7 +879,14 @@ const PostTask = () => {
                   </div>
                 </div>}
 
-              <div className="space-y-4">
+              {/* Budget Type Selection */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
+                    <DollarSign className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  </div>
+                  <Label className="text-sm font-medium">Payment Type</Label>
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Button type="button" variant={form.watch("budgetType") === "fixed" ? "default" : "outline"} className="h-11 text-sm font-medium rounded-xl" onClick={() => form.setValue("budgetType", "fixed")}>
                     <DollarSign className="h-4 w-4 mr-2" />
@@ -875,128 +897,131 @@ const PostTask = () => {
                     Hourly Rate
                   </Button>
                 </div>
+              </div>
 
-                {form.watch("budgetType") === "fixed" ? <div className="space-y-3">
+              {/* Budget Amount Fields */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
+                    <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  </div>
+                  <Label className="text-sm font-medium">
+                    {form.watch("budgetType") === "fixed" ? "Budget Range" : "Rate Details"} <span className="text-destructive">*</span>
+                  </Label>
+                </div>
+
+                {form.watch("budgetType") === "fixed" ? <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label htmlFor="min-budget" className="text-sm font-medium">
-                        Minimum Budget (R) <span className="text-destructive">*</span>
-                      </Label>
+                      <Label htmlFor="min-budget" className="text-xs text-muted-foreground">Minimum (R)</Label>
                       <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                          R
-                        </span>
-                        <Input id="min-budget" type="number" placeholder="2000" {...form.register("minBudget")} className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0" autoComplete="off" />
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">R</span>
+                        <Input id="min-budget" type="number" placeholder="2000" {...form.register("minBudget")} className="h-11 pl-8 text-sm bg-background border-border" autoComplete="off" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="max-budget" className="text-sm font-medium">
-                        Maximum Budget (R) <span className="text-destructive">*</span>
-                      </Label>
+                      <Label htmlFor="max-budget" className="text-xs text-muted-foreground">Maximum (R)</Label>
                       <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                          R
-                        </span>
-                        <Input id="max-budget" type="number" placeholder="3500" {...form.register("maxBudget")} className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0" autoComplete="off" />
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">R</span>
+                        <Input id="max-budget" type="number" placeholder="3500" {...form.register("maxBudget")} className="h-11 pl-8 text-sm bg-background border-border" autoComplete="off" />
                       </div>
                     </div>
-                  </div> : <div className="space-y-3">
+                  </div> : <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label htmlFor="hourly-rate" className="text-sm font-medium">
-                        Hourly Rate (R) <span className="text-destructive">*</span>
-                      </Label>
+                      <Label htmlFor="hourly-rate" className="text-xs text-muted-foreground">Hourly Rate (R)</Label>
                       <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                          R
-                        </span>
-                        <Input id="hourly-rate" type="number" placeholder="350" {...form.register("hourlyRate")} className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0" autoComplete="off" />
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">R</span>
+                        <Input id="hourly-rate" type="number" placeholder="350" {...form.register("hourlyRate")} className="h-11 pl-8 text-sm bg-background border-border" autoComplete="off" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="estimated-hours" className="text-sm font-medium">
-                        Estimated Hours <span className="text-destructive">*</span>
-                      </Label>
-                      <Input id="estimated-hours" type="number" placeholder="8" {...form.register("estimatedHours")} className="h-11 text-sm border-2 focus-visible:ring-offset-0" autoComplete="off" />
+                      <Label htmlFor="estimated-hours" className="text-xs text-muted-foreground">Estimated Hours</Label>
+                      <Input id="estimated-hours" type="number" placeholder="8" {...form.register("estimatedHours")} className="h-11 text-sm bg-background border-border" autoComplete="off" />
                     </div>
-                    {form.watch("hourlyRate") && form.watch("estimatedHours") && <div className="p-3 bg-success/5 border-2 border-success/20 rounded-lg">
-                        <p className="text-sm font-medium">
-                          Estimated Total:{" "}
-                          <span className="text-base font-bold">
-                            R
-                            {(parseFloat(form.watch("hourlyRate") || "0") * parseFloat(form.watch("estimatedHours") || "0")).toLocaleString()}
-                          </span>
-                        </p>
-                      </div>}
                   </div>}
+
+                {form.watch("budgetType") === "hourly" && form.watch("hourlyRate") && form.watch("estimatedHours") && <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg">
+                    <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                      Estimated Total: <span className="text-base font-bold">R{(parseFloat(form.watch("hourlyRate") || "0") * parseFloat(form.watch("estimatedHours") || "0")).toLocaleString()}</span>
+                    </p>
+                  </div>}
+
                 {form.formState.errors.minBudget && <p className="text-xs text-destructive flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
                     {form.formState.errors.minBudget.message}
                   </p>}
+              </div>
 
-                <div className="p-3 bg-card border border-border rounded-xl">
-                  <p className="text-xs flex items-center gap-2">
-                    <Lightbulb className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span>
-                      <strong>No platform fees!</strong> Your budget goes directly to the tasker.
-                    </span>
-                  </p>
-                </div>
+              {/* No Fees Info */}
+              <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl">
+                <p className="text-xs flex items-center gap-2">
+                  <Lightbulb className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span><strong>No platform fees!</strong> Your budget goes directly to the tasker.</span>
+                </p>
               </div>
             </div>}
 
           {/* Step 5/3: Location & Date (Normal Step 5 or Template Step 3) */}
           {(isTemplateMode && currentStep === 3 || !isTemplateMode && currentStep === 5) && <div className="space-y-4 pb-6 md:pb-0">
-              <div className="space-y-4">
-                <div className="space-y-2">
+              {/* Location Type */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
+                    <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  </div>
                   <Label className="text-sm font-medium">
                     Where do you need this done? <span className="text-destructive">*</span>
                   </Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button type="button" variant={form.watch("locationType") === "in-person" ? "default" : "outline"} className="h-11 text-sm font-medium rounded-xl" onClick={() => form.setValue("locationType", "in-person")}>
-                      <MapPin className="h-4 w-4 mr-2" />
-                      In-Person
-                    </Button>
-                    <Button type="button" variant={form.watch("locationType") === "remote" ? "default" : "outline"} className="h-11 text-sm font-medium rounded-xl" onClick={() => form.setValue("locationType", "remote")}>
-                      Remote
-                    </Button>
-                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button type="button" variant={form.watch("locationType") === "in-person" ? "default" : "outline"} className="h-11 text-sm font-medium rounded-xl" onClick={() => form.setValue("locationType", "in-person")}>
+                    <MapPin className="h-4 w-4 mr-2" />
+                    In-Person
+                  </Button>
+                  <Button type="button" variant={form.watch("locationType") === "remote" ? "default" : "outline"} className="h-11 text-sm font-medium rounded-xl" onClick={() => form.setValue("locationType", "remote")}>
+                    Remote
+                  </Button>
                 </div>
 
-                {form.watch("locationType") === "in-person" && <div className="space-y-2">
-                    <Label htmlFor="location" className="text-sm font-medium">
-                      Task Location <span className="text-destructive">*</span>
-                    </Label>
+                {form.watch("locationType") === "in-person" && <div className="space-y-2 pt-2">
+                    <Label htmlFor="location" className="text-xs text-muted-foreground">Task Location</Label>
                     <LocationAutocomplete value={form.watch("location") || ""} onChange={value => form.setValue("location", value)} placeholder="Enter suburb or address" />
                     {form.formState.errors.location && <p className="text-xs text-destructive flex items-center gap-1">
                         <AlertCircle className="h-3 w-3" />
                         {form.formState.errors.location.message}
                       </p>}
                   </div>}
+              </div>
 
-                <div className="space-y-2">
+              {/* Date Selection */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center shrink-0">
+                    <CalendarIcon className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                  </div>
                   <Label className="text-sm font-medium">
                     When do you need this done? <span className="text-destructive">*</span>
                   </Label>
-                  <div className="flex flex-col gap-2">
-                    <Button type="button" variant={form.watch("dateOption") === "flexible" ? "default" : "outline"} className="justify-start h-11 text-sm rounded-xl" onClick={() => form.setValue("dateOption", "flexible")}>
-                      <Clock className="h-4 w-4 mr-3" />
-                      I'm flexible
-                    </Button>
-                    <Button type="button" variant={form.watch("dateOption") === "on-date" ? "default" : "outline"} className="justify-start h-11 text-sm rounded-xl" onClick={() => form.setValue("dateOption", "on-date")}>
-                      <CalendarIcon className="h-4 w-4 mr-3" />
-                      On a specific date
-                    </Button>
-                    <Button type="button" variant={form.watch("dateOption") === "before-date" ? "default" : "outline"} className="justify-start h-11 text-sm rounded-xl" onClick={() => form.setValue("dateOption", "before-date")}>
-                      <CalendarIcon className="h-4 w-4 mr-3" />
-                      Before a specific date
-                    </Button>
-                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Button type="button" variant={form.watch("dateOption") === "flexible" ? "default" : "outline"} className="justify-start h-11 text-sm rounded-xl" onClick={() => form.setValue("dateOption", "flexible")}>
+                    <Clock className="h-4 w-4 mr-3" />
+                    I'm flexible
+                  </Button>
+                  <Button type="button" variant={form.watch("dateOption") === "on-date" ? "default" : "outline"} className="justify-start h-11 text-sm rounded-xl" onClick={() => form.setValue("dateOption", "on-date")}>
+                    <CalendarIcon className="h-4 w-4 mr-3" />
+                    On a specific date
+                  </Button>
+                  <Button type="button" variant={form.watch("dateOption") === "before-date" ? "default" : "outline"} className="justify-start h-11 text-sm rounded-xl" onClick={() => form.setValue("dateOption", "before-date")}>
+                    <CalendarIcon className="h-4 w-4 mr-3" />
+                    Before a specific date
+                  </Button>
                 </div>
 
-                {(form.watch("dateOption") === "on-date" || form.watch("dateOption") === "before-date") && <div className="space-y-2">
-                    <Label className="text-sm font-medium">Select Date</Label>
+                {(form.watch("dateOption") === "on-date" || form.watch("dateOption") === "before-date") && <div className="space-y-2 pt-2">
+                    <Label className="text-xs text-muted-foreground">Select Date</Label>
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button variant="outline" className={cn("w-full h-11 justify-start text-left font-normal border-2 text-sm rounded-xl", !form.watch("specificDate") && "text-muted-foreground")}>
+                        <Button variant="outline" className={cn("w-full h-11 justify-start text-left font-normal text-sm rounded-xl bg-background", !form.watch("specificDate") && "text-muted-foreground")}>
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {form.watch("specificDate") ? format(new Date(form.watch("specificDate")), "PPP") : "Pick a date"}
                         </Button>
@@ -1006,29 +1031,36 @@ const PostTask = () => {
                       </PopoverContent>
                     </Popover>
                   </div>}
+              </div>
 
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border">
+              {/* Time Preference */}
+              <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
                   <Checkbox id="has-preferred-time" checked={form.watch("hasPreferredTime")} onCheckedChange={checked => form.setValue("hasPreferredTime", checked as boolean)} className="h-4 w-4" />
-                  <Label htmlFor="has-preferred-time" className="cursor-pointer text-xs font-medium flex-1">
+                  <div className="w-9 h-9 rounded-full bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center shrink-0">
+                    <Clock className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                  </div>
+                  <Label htmlFor="has-preferred-time" className="cursor-pointer text-sm font-medium flex-1">
                     I have a preferred time
                   </Label>
                 </div>
 
-                {form.watch("hasPreferredTime") && <div className="space-y-2">
-                    <Label htmlFor="preferred-time" className="text-sm font-medium">
-                      Preferred Time
-                    </Label>
-                    <Input id="preferred-time" type="time" {...form.register("preferredTime")} className="h-11 text-sm border-2 focus-visible:ring-offset-0" />
+                {form.watch("hasPreferredTime") && <div className="space-y-2 pt-2">
+                    <Label htmlFor="preferred-time" className="text-xs text-muted-foreground">Preferred Time</Label>
+                    <Input id="preferred-time" type="time" {...form.register("preferredTime")} className="h-11 text-sm bg-background border-border" />
                   </div>}
+              </div>
 
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-warning/30">
+              {/* Urgent Toggle */}
+              <div className="p-4 bg-warning/5 border border-warning/30 rounded-xl">
+                <div className="flex items-center gap-3">
                   <Checkbox id="is-urgent" checked={form.watch("isUrgent")} onCheckedChange={checked => form.setValue("isUrgent", checked as boolean)} className="h-4 w-4" />
+                  <div className="w-9 h-9 rounded-full bg-warning/20 flex items-center justify-center shrink-0">
+                    <AlertCircle className="h-4 w-4 text-warning" />
+                  </div>
                   <Label htmlFor="is-urgent" className="cursor-pointer flex-1">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="h-3.5 w-3.5 text-warning shrink-0" />
-                      <span className="text-xs font-medium">Mark as urgent</span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">Get faster responses from taskers</p>
+                    <span className="text-sm font-medium">Mark as urgent</span>
+                    <p className="text-xs text-muted-foreground mt-0.5">Get faster responses from taskers</p>
                   </Label>
                 </div>
               </div>
