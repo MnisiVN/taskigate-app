@@ -1,20 +1,27 @@
 import { useMemo } from "react";
 
-interface SeasonalSuggestion {
+// Import seasonal images
+import poolCleaning from "@/assets/seasonal-pool-cleaning.jpg";
+import airconService from "@/assets/seasonal-aircon-service.jpg";
+import gardenMakeover from "@/assets/seasonal-garden-makeover.jpg";
+import outdoorPainting from "@/assets/seasonal-outdoor-painting.jpg";
+
+export interface SeasonalSuggestion {
   title: string;
   description: string;
   icon: string;
   category_slug: string;
   color: string;
+  image?: string;
 }
 
 // South African seasons and relevant services
 const seasonalData: Record<string, SeasonalSuggestion[]> = {
   summer: [ // Dec, Jan, Feb
-    { title: "Pool Cleaning", description: "Get your pool summer-ready", icon: "Waves", category_slug: "pool-maintenance", color: "bg-blue-500/10 text-blue-600" },
-    { title: "Air-Con Service", description: "Beat the heat", icon: "Wind", category_slug: "aircon-service", color: "bg-cyan-500/10 text-cyan-600" },
-    { title: "Garden Makeover", description: "Perfect weather for landscaping", icon: "Flower2", category_slug: "landscaping", color: "bg-green-500/10 text-green-600" },
-    { title: "Outdoor Painting", description: "Ideal dry conditions", icon: "Paintbrush", category_slug: "painting", color: "bg-amber-500/10 text-amber-600" },
+    { title: "Pool Cleaning", description: "Get your pool summer-ready", icon: "Waves", category_slug: "pool-maintenance", color: "bg-blue-500/10 text-blue-600", image: poolCleaning },
+    { title: "Air-Con Service", description: "Beat the heat", icon: "Wind", category_slug: "aircon-service", color: "bg-cyan-500/10 text-cyan-600", image: airconService },
+    { title: "Garden Makeover", description: "Perfect weather for landscaping", icon: "Flower2", category_slug: "landscaping", color: "bg-green-500/10 text-green-600", image: gardenMakeover },
+    { title: "Outdoor Painting", description: "Ideal dry conditions", icon: "Paintbrush", category_slug: "painting", color: "bg-amber-500/10 text-amber-600", image: outdoorPainting },
   ],
   autumn: [ // Mar, Apr, May
     { title: "Gutter Cleaning", description: "Prepare for winter rains", icon: "CloudRain", category_slug: "gutter-cleaning", color: "bg-orange-500/10 text-orange-600" },

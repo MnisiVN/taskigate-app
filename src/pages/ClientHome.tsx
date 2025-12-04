@@ -477,29 +477,52 @@ const ClientHome = () => {
           </div>
         )}
 
-        {/* 10. Seasonal Suggestions */}
-        <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+        {/* 10. Seasonal Suggestions Carousel */}
+        <div className="px-3 md:px-6 pb-3 flex flex-col gap-3 border-t border-border pt-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
               <h2 className="text-[15px] md:text-base font-bold text-foreground">{seasonLabels[season]} Suggestions</h2>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-1">
             {seasonalSuggestions.map((suggestion) => {
               const Icon = getCategoryIcon(suggestion.icon);
               return (
                 <button
                   key={suggestion.category_slug}
                   onClick={() => navigate(`/post-task-options`)}
-                  className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-md active:scale-[0.98] transition-all"
+                  className="min-w-[180px] max-w-[180px] md:min-w-[200px] md:max-w-[200px] border border-border rounded-2xl bg-card overflow-hidden hover:shadow-lg active:scale-[0.98] transition-all snap-start group"
                 >
-                  <div className={`w-10 h-10 rounded-full ${suggestion.color.split(" ")[0]} flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-5 h-5 ${suggestion.color.split(" ")[1]}`} />
+                  {/* Image Section */}
+                  <div className="relative h-24 w-full overflow-hidden">
+                    {suggestion.image ? (
+                      <img 
+                        src={suggestion.image} 
+                        alt={suggestion.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className={`w-full h-full ${suggestion.color.split(" ")[0]} flex items-center justify-center`}>
+                        <Icon className={`w-10 h-10 ${suggestion.color.split(" ")[1]} opacity-50`} />
+                      </div>
+                    )}
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                   </div>
-                  <div className="flex flex-col text-left">
-                    <div className="text-[13px] font-semibold text-foreground">{suggestion.title}</div>
-                    <div className="text-[11px] text-muted-foreground">{suggestion.description}</div>
+                  {/* Content Section */}
+                  <div className="p-3 flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-7 h-7 rounded-full ${suggestion.color.split(" ")[0]} flex items-center justify-center flex-shrink-0`}>
+                        <Icon className={`w-3.5 h-3.5 ${suggestion.color.split(" ")[1]}`} />
+                      </div>
+                      <div className="text-[13px] font-semibold text-foreground text-left line-clamp-1">{suggestion.title}</div>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground text-left line-clamp-2">{suggestion.description}</div>
+                    <div className="flex items-center gap-1 text-[10px] text-primary font-medium mt-0.5">
+                      <span>Book now</span>
+                      <ChevronRight className="w-3 h-3" />
+                    </div>
                   </div>
                 </button>
               );
