@@ -772,6 +772,11 @@ const ClientHome = () => {
                   onClick={() => navigate('/post-task-options')}
                   className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2 relative"
                 >
+                  {cat.taskCount && cat.taskCount > 0 && (
+                    <div className="absolute -top-1.5 -left-1.5 min-w-5 h-5 px-1 rounded-full bg-muted border border-border flex items-center justify-center">
+                      <span className="text-[9px] font-semibold text-muted-foreground">{cat.taskCount}</span>
+                    </div>
+                  )}
                   {cat.reason === 'frequent' && (
                     <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                       <Heart className="w-2.5 h-2.5 text-primary-foreground fill-primary-foreground" />
