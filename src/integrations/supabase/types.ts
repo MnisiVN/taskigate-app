@@ -1180,6 +1180,7 @@ export type Database = {
           location_type: string | null
           max_budget: number | null
           min_budget: number | null
+          preferred_tasker_id: string | null
           preferred_time: string | null
           requirements: string[] | null
           review_deadline: string | null
@@ -1210,6 +1211,7 @@ export type Database = {
           location_type?: string | null
           max_budget?: number | null
           min_budget?: number | null
+          preferred_tasker_id?: string | null
           preferred_time?: string | null
           requirements?: string[] | null
           review_deadline?: string | null
@@ -1240,6 +1242,7 @@ export type Database = {
           location_type?: string | null
           max_budget?: number | null
           min_budget?: number | null
+          preferred_tasker_id?: string | null
           preferred_time?: string | null
           requirements?: string[] | null
           review_deadline?: string | null

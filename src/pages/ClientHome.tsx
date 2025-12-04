@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
@@ -20,6 +21,7 @@ import { usePendingReviews } from "@/hooks/usePendingReviews";
 import { useTasksAwaitingPayment } from "@/hooks/useTasksAwaitingPayment";
 import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
 import { useTaskTemplates } from "@/hooks/useTaskTemplates";
+import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
 
 const ClientHome = () => {
@@ -42,6 +44,47 @@ const ClientHome = () => {
   const { data: tasksAwaitingPayment, isLoading: awaitingPaymentLoading } = useTasksAwaitingPayment(user?.id, 3);
   const { data: personalizedCategories, isLoading: personalizedLoading } = usePersonalizedCategories(user?.id, 6);
   const { data: templates } = useTaskTemplates();
+  
+  // Book Again sheet state
+  const [bookAgainTask, setBookAgainTask] = useState<any>(null);
+  const [bookAgainOpen, setBookAgainOpen] = useState(false);
+
+  const handleBookAgainClick = (task: any) => {
+    setBookAgainTask(task);
+    setBookAgainOpen(true);
+  };
+
+  const handleRebookSameTasker = () => {
+    if (!bookAgainTask) return;
+    setBookAgainOpen(false);
+    navigate('/post-task', {
+      state: {
+        rebookFromTaskId: bookAgainTask.id,
+        rebookTitle: bookAgainTask.title,
+        rebookDescription: bookAgainTask.description,
+        rebookCategorySlug: bookAgainTask.category_slug,
+        rebookLocation: bookAgainTask.location,
+        rebookBudget: bookAgainTask.budget,
+        preferredTaskerId: bookAgainTask.tasker?.id,
+        preferredTaskerName: bookAgainTask.tasker?.first_name,
+      }
+    });
+  };
+
+  const handlePostSimilarTask = () => {
+    if (!bookAgainTask) return;
+    setBookAgainOpen(false);
+    navigate('/post-task', {
+      state: {
+        rebookFromTaskId: bookAgainTask.id,
+        rebookTitle: bookAgainTask.title,
+        rebookDescription: bookAgainTask.description,
+        rebookCategorySlug: bookAgainTask.category_slug,
+        rebookLocation: bookAgainTask.location,
+        rebookBudget: bookAgainTask.budget,
+      }
+    });
+  };
   
   // Handler for seasonal suggestion clicks - routes to template flow
   const handleSeasonalSuggestionClick = (suggestion: SeasonalSuggestion) => {
@@ -439,7 +482,7 @@ const ClientHome = () => {
                 myCompleted?.map((task: any) => (
                   <button
                     key={task.id}
-                    onClick={() => navigate('/post-task-options')}
+                    onClick={() => handleBookAgainClick(task)}
                     className="min-w-[220px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2 text-left hover:shadow-md active:scale-[0.98] transition-all"
                   >
                     <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
@@ -852,6 +895,15 @@ const ClientHome = () => {
       </div>
 
       <BottomNav />
+
+      {/* Book Again Sheet */}
+      <BookAgainSheet
+        open={bookAgainOpen}
+        onOpenChange={setBookAgainOpen}
+        task={bookAgainTask}
+        onRebookSameTasker={handleRebookSameTasker}
+        onPostSimilarTask={handlePostSimilarTask}
+      />
 
       {/* Floating Action Button */}
       <button 
