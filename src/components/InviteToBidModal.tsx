@@ -1,0 +1,221 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useClientOpenTasks } from "@/hooks/useClientOpenTasks";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  Send, MapPin, Calendar, Loader2, 
+  CheckCircle, AlertCircle, Plus 
+} from "lucide-react";
+import { format } from "date-fns";
+
+interface InviteToBidModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  taskerId: string;
+  taskerName: string;
+}
+
+export const InviteToBidModal = ({
+  open,
+  onOpenChange,
+  taskerId,
+  taskerName,
+}: InviteToBidModalProps) => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const { data: openTasks, isLoading } = useClientOpenTasks();
+  const [invitingTaskId, setInvitingTaskId] = useState<string | null>(null);
+  const [invitedTasks, setInvitedTasks] = useState<Set<string>>(new Set());
+
+  const handleInvite = async (taskId: string, taskTitle: string) => {
+    if (!user?.id) return;
+
+    setInvitingTaskId(taskId);
+
+    try {
+      // Update task with preferred_tasker_id
+      const { error: updateError } = await supabase
+        .from('tasks')
+        .update({ preferred_tasker_id: taskerId })
+        .eq('id', taskId)
+        .eq('client_id', user.id);
+
+      if (updateError) throw updateError;
+
+      // Send notification to tasker
+      const { error: notifError } = await supabase.rpc('create_notification', {
+        p_user_id: taskerId,
+        p_type: 'new_bid',
+        p_title: "You're Invited to Bid!",
+        p_message: `You've been invited to bid on "${taskTitle}"`,
+        p_task_id: taskId,
+        p_metadata: { preferred_tasker: true },
+      });
+
+      if (notifError) console.error('Notification error:', notifError);
+
+      // Send a message to the task thread
+      const { error: msgError } = await supabase
+        .from('messages')
+        .insert({
+          thread_id: taskId,
+          thread_type: 'task',
+          sender_id: user.id,
+          body: `Hi ${taskerName}! I'd love for you to take a look at this task and submit a bid. Looking forward to hearing from you!`,
+        });
+
+      if (msgError) console.error('Message error:', msgError);
+
+      setInvitedTasks(prev => new Set(prev).add(taskId));
+      
+      toast({
+        title: 'Invitation Sent!',
+        description: `${taskerName} has been invited to bid on your task.`,
+      });
+    } catch (error) {
+      console.error('Error inviting tasker:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to send invitation. Please try again.',
+      });
+    } finally {
+      setInvitingTaskId(null);
+    }
+  };
+
+  const handlePostNewTask = () => {
+    onOpenChange(false);
+    navigate('/post-task', { 
+      state: { 
+        preferredTaskerId: taskerId,
+        preferredTaskerName: taskerName,
+      } 
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md max-h-[80vh] overflow-hidden flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Send className="h-5 w-5 text-primary" />
+            Invite {taskerName} to Bid
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex-1 overflow-y-auto space-y-4 py-2">
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map(i => (
+                <Skeleton key={i} className="h-20 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : openTasks && openTasks.length > 0 ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Select a task to invite {taskerName} to bid on:
+              </p>
+              <div className="space-y-3">
+                {openTasks.map(task => {
+                  const isInvited = invitedTasks.has(task.id);
+                  const isInviting = invitingTaskId === task.id;
+
+                  return (
+                    <Card
+                      key={task.id}
+                      className={`p-4 transition-all ${
+                        isInvited 
+                          ? 'border-green-500/50 bg-green-500/5' 
+                          : 'hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-sm line-clamp-1">
+                            {task.title}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-muted-foreground">
+                            <span className="font-medium text-foreground">
+                              R{task.budget.toLocaleString()}
+                            </span>
+                            {task.location && (
+                              <span className="flex items-center gap-0.5">
+                                <MapPin className="h-3 w-3" />
+                                {task.location.split(',')[0]}
+                              </span>
+                            )}
+                            <span className="flex items-center gap-0.5">
+                              <Calendar className="h-3 w-3" />
+                              {format(new Date(task.created_at), 'MMM d')}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        {isInvited ? (
+                          <Badge variant="secondary" className="bg-green-500/10 text-green-600 shrink-0">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            Invited
+                          </Badge>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => handleInvite(task.id, task.title)}
+                            disabled={isInviting}
+                            className="shrink-0"
+                          >
+                            {isInviting ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <>
+                                <Send className="h-3 w-3 mr-1" />
+                                Invite
+                              </>
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-8">
+              <AlertCircle className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
+              <h4 className="font-medium mb-1">No Open Tasks</h4>
+              <p className="text-sm text-muted-foreground mb-4">
+                You don't have any open tasks to invite {taskerName} to.
+              </p>
+            </div>
+          )}
+
+          {/* Post New Task CTA */}
+          <Card className="p-4 border-dashed border-2 hover:border-primary/50 transition-colors">
+            <Button
+              variant="ghost"
+              className="w-full h-auto py-2 flex items-center gap-2 text-primary"
+              onClick={handlePostNewTask}
+            >
+              <Plus className="h-5 w-5" />
+              <span>Post a New Task for {taskerName}</span>
+            </Button>
+          </Card>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
