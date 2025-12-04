@@ -18,6 +18,7 @@ import { useTopRatedInArea } from "@/hooks/useTopRatedInArea";
 import { useSuccessStories } from "@/hooks/useSuccessStories";
 import { usePendingReviews } from "@/hooks/usePendingReviews";
 import { useTasksAwaitingPayment } from "@/hooks/useTasksAwaitingPayment";
+import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
 import { formatDistanceToNow, format } from "date-fns";
 
 const ClientHome = () => {
@@ -38,6 +39,7 @@ const ClientHome = () => {
   const { data: successStories, isLoading: storiesLoading } = useSuccessStories(4);
   const { data: pendingReviews, isLoading: pendingReviewsLoading } = usePendingReviews(user?.id, 3);
   const { data: tasksAwaitingPayment, isLoading: awaitingPaymentLoading } = useTasksAwaitingPayment(user?.id, 3);
+  const { data: personalizedCategories, isLoading: personalizedLoading } = usePersonalizedCategories(user?.id, 6);
   
   // Check profile completeness
   const profileChecks = [
@@ -734,23 +736,26 @@ const ClientHome = () => {
           </div>
         )}
 
-        {/* 14. Suggested Categories */}
+        {/* 14. Suggested Categories - Personalized */}
         <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[15px] md:text-base font-bold text-foreground">Suggested Categories</h2>
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <h2 className="text-[15px] md:text-base font-bold text-foreground">Suggested For You</h2>
+            </div>
             <button className="text-xs text-primary font-semibold">View all</button>
           </div>
         </div>
         <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
-          {categoriesLoading ? (
+          {personalizedLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-[92px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+              <div key={i} className="h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
                 <Skeleton className="w-10 h-10 rounded-full" />
                 <Skeleton className="h-3 w-16" />
               </div>
             ))
-          ) : dbCategories.length > 0 ? (
-            dbCategories.slice(0, 6).map((cat, idx) => {
+          ) : personalizedCategories && personalizedCategories.length > 0 ? (
+            personalizedCategories.map((cat, idx) => {
               const Icon = getCategoryIcon(cat.icon);
               const categoryColors = [
                 { bg: "bg-primary/10", color: "text-primary" },
@@ -764,12 +769,26 @@ const ClientHome = () => {
               return (
                 <button
                   key={cat.id}
-                  className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2"
+                  onClick={() => navigate('/post-task-options')}
+                  className="h-[100px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-1.5 p-2 relative"
                 >
+                  {cat.reason === 'frequent' && (
+                    <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <Heart className="w-2.5 h-2.5 text-primary-foreground fill-primary-foreground" />
+                    </div>
+                  )}
+                  {cat.reason === 'recent' && (
+                    <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center">
+                      <Clock className="w-2.5 h-2.5 text-white" />
+                    </div>
+                  )}
                   <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
                     <Icon className={`w-5 h-5 ${colorStyle.color}`} />
                   </div>
-                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight line-clamp-2">{cat.name}</div>
+                  {cat.taskCount && cat.taskCount > 0 && (
+                    <div className="text-[10px] text-muted-foreground">{cat.taskCount} task{cat.taskCount > 1 ? 's' : ''}</div>
+                  )}
                 </button>
               );
             })
