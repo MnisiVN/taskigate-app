@@ -1,0 +1,57 @@
+import { useMemo } from "react";
+
+interface SeasonalSuggestion {
+  title: string;
+  description: string;
+  icon: string;
+  category_slug: string;
+  color: string;
+}
+
+// South African seasons and relevant services
+const seasonalData: Record<string, SeasonalSuggestion[]> = {
+  summer: [ // Dec, Jan, Feb
+    { title: "Pool Cleaning", description: "Get your pool summer-ready", icon: "Waves", category_slug: "pool-maintenance", color: "bg-blue-500/10 text-blue-600" },
+    { title: "Air-Con Service", description: "Beat the heat", icon: "Wind", category_slug: "aircon-service", color: "bg-cyan-500/10 text-cyan-600" },
+    { title: "Garden Makeover", description: "Perfect weather for landscaping", icon: "Flower2", category_slug: "landscaping", color: "bg-green-500/10 text-green-600" },
+    { title: "Outdoor Painting", description: "Ideal dry conditions", icon: "Paintbrush", category_slug: "painting", color: "bg-amber-500/10 text-amber-600" },
+  ],
+  autumn: [ // Mar, Apr, May
+    { title: "Gutter Cleaning", description: "Prepare for winter rains", icon: "CloudRain", category_slug: "gutter-cleaning", color: "bg-orange-500/10 text-orange-600" },
+    { title: "Roof Inspection", description: "Check before the storms", icon: "Home", category_slug: "roofing", color: "bg-slate-500/10 text-slate-600" },
+    { title: "Window Sealing", description: "Keep the cold out", icon: "Square", category_slug: "window-repair", color: "bg-gray-500/10 text-gray-600" },
+    { title: "Garden Cleanup", description: "Clear fallen leaves", icon: "Leaf", category_slug: "garden-maintenance", color: "bg-amber-500/10 text-amber-600" },
+  ],
+  winter: [ // Jun, Jul, Aug
+    { title: "Heater Service", description: "Stay warm this winter", icon: "Flame", category_slug: "heater-repair", color: "bg-red-500/10 text-red-600" },
+    { title: "Chimney Sweep", description: "Safe fireplace use", icon: "Wind", category_slug: "chimney-cleaning", color: "bg-gray-500/10 text-gray-600" },
+    { title: "Plumbing Check", description: "Prevent frozen pipes", icon: "Wrench", category_slug: "plumbing", color: "bg-blue-500/10 text-blue-600" },
+    { title: "Insulation Install", description: "Reduce heating costs", icon: "Thermometer", category_slug: "insulation", color: "bg-purple-500/10 text-purple-600" },
+  ],
+  spring: [ // Sep, Oct, Nov
+    { title: "Deep Cleaning", description: "Spring clean your home", icon: "Sparkles", category_slug: "deep-cleaning", color: "bg-pink-500/10 text-pink-600" },
+    { title: "Pest Control", description: "Stop bugs before they start", icon: "Bug", category_slug: "pest-control", color: "bg-green-500/10 text-green-600" },
+    { title: "Solar Panel Clean", description: "Maximize efficiency", icon: "Sun", category_slug: "solar-maintenance", color: "bg-yellow-500/10 text-yellow-600" },
+    { title: "Deck Restoration", description: "Refresh outdoor spaces", icon: "TreePine", category_slug: "deck-maintenance", color: "bg-amber-500/10 text-amber-600" },
+  ],
+};
+
+const getSeason = (): string => {
+  const month = new Date().getMonth();
+  if (month >= 11 || month <= 1) return "summer";
+  if (month >= 2 && month <= 4) return "autumn";
+  if (month >= 5 && month <= 7) return "winter";
+  return "spring";
+};
+
+export const useSeasonalSuggestions = () => {
+  const suggestions = useMemo(() => {
+    const season = getSeason();
+    return {
+      season,
+      suggestions: seasonalData[season] || seasonalData.summer,
+    };
+  }, []);
+
+  return suggestions;
+};
