@@ -537,7 +537,7 @@ const ClientHome = () => {
                 <h2 className="text-[15px] md:text-base font-bold text-foreground">Service Spotlight</h2>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-col gap-2">
               {featuredLoading ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <Skeleton key={i} className="h-[80px] rounded-xl" />
