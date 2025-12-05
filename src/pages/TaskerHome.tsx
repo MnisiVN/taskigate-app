@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon, Circle } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useTasks";
@@ -12,6 +12,7 @@ import { useInvitedTasks } from "@/hooks/useInvitedTasks";
 import { useTaskerMonthlyStats } from "@/hooks/useTaskerMonthlyStats";
 import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
 import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
+import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
@@ -30,6 +31,7 @@ const TaskerHome = () => {
   const { data: monthlyStats, isLoading: monthlyStatsLoading } = useTaskerMonthlyStats(user?.id);
   const { data: recentReviews, isLoading: reviewsLoading } = useRecentReviewsReceived(user?.id, 5);
   const { data: pendingActions, isLoading: pendingActionsLoading } = usePendingTaskerActions(user?.id);
+  const { completion: profileCompletion, loading: profileCompletionLoading } = useProfileCompletion(user?.id);
   const navigate = useNavigate();
 
   // Calculate stats from real data
@@ -98,17 +100,9 @@ const TaskerHome = () => {
     { icon: Target, text: "Refer fellow taskers", subtitle: "Earn R100 per signup", iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600" },
   ];
 
-  // Profile completeness check
-  const profileChecks = [
-    { key: 'avatar', label: 'Profile photo', complete: !!profile?.avatar_url },
-    { key: 'bio', label: 'Bio', complete: !!profile?.bio && profile.bio.length > 10 },
-    { key: 'kyc', label: 'KYC verification', complete: profile?.kyc_status === 'verified' },
-    { key: 'location', label: 'Location', complete: !!profile?.location },
-  ];
-  const completedChecks = profileChecks.filter(c => c.complete).length;
-  const incompleteItems = profileChecks.filter(c => !c.complete);
-  const profileCompletionPercent = Math.round((completedChecks / profileChecks.length) * 100);
-  const showCompleteProfile = incompleteItems.length > 0;
+  // Profile completeness check - using full profile completion hook
+  const incompleteItems = profileCompletion?.items.filter(item => !item.completed) || [];
+  const showCompleteProfile = profileCompletion && profileCompletion.percentage < 100;
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
@@ -215,31 +209,36 @@ const TaskerHome = () => {
         </div>
 
         {/* Complete Your Profile */}
-        {showCompleteProfile && (
+        {showCompleteProfile && profileCompletion && (
           <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
             <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
               <div className="flex items-center gap-2 mb-3">
                 <ShieldCheck className="w-5 h-5 text-blue-600" />
                 <h2 className="text-[15px] font-bold text-foreground">Complete Your Profile</h2>
                 <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
-                  {profileCompletionPercent}%
+                  {profileCompletion.percentage}%
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mb-3">
-                Complete your profile to get more visibility and earn clients' trust.
+                Complete your profile to get more visibility and higher recommendation scores.
               </p>
               <div className="flex flex-col gap-2">
-                {incompleteItems.map((item) => (
+                {profileCompletion.items.map((item) => (
                   <button
-                    key={item.key}
+                    key={item.label}
                     onClick={() => navigate('/profile-page')}
                     className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                      <CheckCircle className="w-4 h-4 text-blue-600" />
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${item.completed ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}`}>
+                      {item.completed ? (
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-blue-600" />
+                      )}
                     </div>
-                    <span className="text-sm font-medium text-foreground">{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+                    <span className={`text-sm font-medium ${item.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{item.label}</span>
+                    <span className="text-xs text-muted-foreground ml-auto mr-2">{item.weight}%</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
                 ))}
               </div>
