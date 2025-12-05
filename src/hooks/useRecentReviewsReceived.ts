@@ -22,19 +22,7 @@ export const useRecentReviewsReceived = (userId: string | undefined, limit: numb
       // Get reviews where user is the ratee (received reviews)
       const { data: reviews, error: reviewsError } = await supabase
         .from("reviews")
-        .select(`
-          id,
-          rating,
-          comment,
-          created_at,
-          context_id,
-          rater_id,
-          profiles:rater_id (
-            first_name,
-            last_name,
-            avatar_url
-          )
-        `)
+        .select("id, rating, comment, created_at, context_id, rater_id")
         .eq("ratee_id", userId)
         .eq("context_type", "task")
         .order("created_at", { ascending: false })
@@ -42,6 +30,17 @@ export const useRecentReviewsReceived = (userId: string | undefined, limit: numb
 
       if (reviewsError) throw reviewsError;
       if (!reviews || reviews.length === 0) return [];
+
+      // Get unique rater IDs and fetch their profiles separately
+      const raterIds = [...new Set(reviews.map(r => r.rater_id))];
+      const { data: raterProfiles } = await supabase
+        .from("profiles")
+        .select("user_id, first_name, last_name, avatar_url")
+        .in("user_id", raterIds);
+
+      const profileMap = new Map(
+        raterProfiles?.map(p => [p.user_id, p]) || []
+      );
 
       // Get task titles for context
       const taskIds = reviews.map(r => r.context_id);
@@ -53,7 +52,7 @@ export const useRecentReviewsReceived = (userId: string | undefined, limit: numb
       const taskMap = new Map(tasks?.map(t => [t.id, t.title]) || []);
 
       return reviews.map(review => {
-        const raterProfile = review.profiles as any;
+        const raterProfile = profileMap.get(review.rater_id);
         return {
           id: review.id,
           rating: review.rating,
