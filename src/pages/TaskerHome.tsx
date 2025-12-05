@@ -214,6 +214,39 @@ const TaskerHome = () => {
           </div>
         </div>
 
+        {/* Complete Your Profile */}
+        {showCompleteProfile && (
+          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck className="w-5 h-5 text-blue-600" />
+                <h2 className="text-[15px] font-bold text-foreground">Complete Your Profile</h2>
+                <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
+                  {profileCompletionPercent}%
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Complete your profile to get more visibility and earn clients' trust.
+              </p>
+              <div className="flex flex-col gap-2">
+                {incompleteItems.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => navigate('/profile-page')}
+                    className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4 text-blue-600" />
+                    </div>
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Attention Required */}
         {(pendingActionsLoading || (pendingActions && pendingActions.total > 0)) && (
           <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
@@ -665,39 +698,6 @@ const TaskerHome = () => {
                 ))}
               </div>
             ) : null}
-          </div>
-        )}
-
-        {/* Complete Your Profile */}
-        {showCompleteProfile && (
-          <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-            <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <ShieldCheck className="w-5 h-5 text-blue-600" />
-                <h2 className="text-[15px] font-bold text-foreground">Complete Your Profile</h2>
-                <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
-                  {profileCompletionPercent}%
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground mb-3">
-                Complete your profile to get more visibility and earn clients' trust.
-              </p>
-              <div className="flex flex-col gap-2">
-                {incompleteItems.map((item) => (
-                  <button
-                    key={item.key}
-                    onClick={() => navigate('/profile-page')}
-                    className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                      <CheckCircle className="w-4 h-4 text-blue-600" />
-                    </div>
-                    <span className="text-sm font-medium text-foreground">{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         )}
 
