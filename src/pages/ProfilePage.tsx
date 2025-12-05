@@ -2,15 +2,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Loader2, User, Phone, MapPin, Briefcase, Upload, ArrowLeft, CheckCircle2, Circle, Wrench, MapPinned, Images, Clock } from "lucide-react";
-import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { Loader2, User, Phone, MapPin, Briefcase, Upload, ArrowLeft, Wrench, MapPinned, Images, Clock } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
@@ -45,10 +43,6 @@ const ProfilePage = () => {
     bio: "",
     avatar_url: ""
   });
-  const {
-    completion,
-    loading: completionLoading
-  } = useProfileCompletion(userId);
   const isTasker = profile.role === 'tasker';
   useEffect(() => {
     loadProfile();
@@ -195,33 +189,6 @@ const ProfilePage = () => {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 pt-3 pb-6 space-y-4">
-        {/* Profile Completion Card (Taskers Only) */}
-        {isTasker && completion && (
-          <div className="bg-card border border-border rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">Profile Completion</h3>
-              <span className="text-sm font-medium text-primary">{completion.percentage}%</span>
-            </div>
-            <Progress value={completion.percentage} className="h-2" />
-            <div className="grid grid-cols-1 gap-2 pt-2">
-              {completion.items.map((item) => (
-                <div key={item.label} className="flex items-center gap-2 text-sm">
-                  {item.completed ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                  ) : (
-                    <Circle className="h-4 w-4 text-muted-foreground" />
-                  )}
-                  <span className={item.completed ? 'text-foreground' : 'text-muted-foreground'}>
-                    {item.label}
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-auto">
-                    {item.weight}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* Tabs for Taskers, Simple Form for Clients */}
         {isTasker && userId ? <Tabs defaultValue="profile" className="space-y-4">
