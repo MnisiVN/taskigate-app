@@ -223,21 +223,16 @@ const TaskerHome = () => {
                 Complete your profile to get more visibility and higher recommendation scores.
               </p>
               <div className="flex flex-col gap-2">
-                {profileCompletion.items.map((item) => (
+                {incompleteItems.map((item) => (
                   <button
                     key={item.label}
                     onClick={() => navigate('/profile-page')}
-                    className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors"
+                    className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors"
                   >
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${item.completed ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}`}>
-                      {item.completed ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <Circle className="w-4 h-4 text-blue-600" />
-                      )}
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                      <Circle className="w-4 h-4 text-blue-600" />
                     </div>
-                    <span className={`text-sm font-medium ${item.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{item.label}</span>
-                    <span className="text-xs text-muted-foreground ml-auto mr-2">{item.weight}%</span>
+                    <span className="text-sm font-medium text-foreground flex-1 text-left">{item.label}</span>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
                 ))}
