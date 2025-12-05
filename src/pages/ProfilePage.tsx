@@ -31,6 +31,7 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -55,6 +56,7 @@ const ProfilePage = () => {
   const loadProfile = async () => {
     try {
       setLoading(true);
+      setError(null);
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         navigate("/auth");
@@ -63,13 +65,13 @@ const ProfilePage = () => {
 
       setUserId(session.user.id);
 
-      const { data: profileData, error } = await supabase
+      const { data: profileData, error: fetchError } = await supabase
         .from("profiles")
         .select("first_name, last_name, phone, location, user_type, role, bio, avatar_url")
         .eq("user_id", session.user.id)
         .single();
 
-      if (error) throw error;
+      if (fetchError) throw fetchError;
 
       if (profileData) {
         setProfile({
@@ -83,8 +85,9 @@ const ProfilePage = () => {
           avatar_url: profileData.avatar_url,
         });
       }
-    } catch (error) {
-      console.error("Error loading profile:", error);
+    } catch (err) {
+      console.error("Error loading profile:", err);
+      setError("Failed to load profile. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -173,6 +176,16 @@ const ProfilePage = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
+        <p className="text-muted-foreground text-center">{error}</p>
+        <Button onClick={loadProfile}>Try Again</Button>
+        <Button variant="ghost" onClick={() => navigate('/profile')}>Go Back</Button>
       </div>
     );
   }
