@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LocationAutocomplete } from "@/components/LocationAutocomplete";
-import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Wrench, Home, Brush, Scissors, Truck, Users, Hammer, Zap, Droplet, Settings, LucideIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers } from "lucide-react";
+import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers } from "lucide-react";
+import { getCategoryIcon } from "@/lib/iconMapping";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
@@ -149,45 +150,6 @@ const taskSchema = z.object({
 });
 type TaskFormData = z.infer<typeof taskSchema>;
 
-// Icon mapping for categories
-const getCategoryIcon = (iconText: string, name: string): LucideIcon => {
-  const iconMap: Record<string, LucideIcon> = {
-    home: Home,
-    house: Home,
-    wrench: Wrench,
-    tools: Wrench,
-    brush: Brush,
-    paint: Brush,
-    scissors: Scissors,
-    beauty: Scissors,
-    truck: Truck,
-    delivery: Truck,
-    moving: Truck,
-    users: Users,
-    events: Users,
-    hammer: Hammer,
-    construction: Hammer,
-    zap: Zap,
-    electrical: Zap,
-    droplet: Droplet,
-    plumbing: Droplet,
-    settings: Settings,
-    maintenance: Settings
-  };
-
-  // Try to match by icon text
-  const lowerIcon = iconText.toLowerCase();
-  if (iconMap[lowerIcon]) return iconMap[lowerIcon];
-
-  // Try to match by category name
-  const lowerName = name.toLowerCase();
-  for (const [key, icon] of Object.entries(iconMap)) {
-    if (lowerName.includes(key)) return icon;
-  }
-
-  // Default fallback
-  return Settings;
-};
 const PostTask = () => {
   const {
     toast
@@ -792,7 +754,7 @@ const PostTask = () => {
                     </Card>)}
                 </div> : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {categories?.map((category, idx) => {
-              const IconComponent = getCategoryIcon(category.icon, category.name);
+              const IconComponent = getCategoryIcon(category.icon);
               const isSelected = selectedCategoryId === category.id;
               const colorSet = categoryColors[idx % categoryColors.length];
               return <div key={category.id} className={cn("p-3 border rounded-xl bg-card cursor-pointer transition-colors", isSelected ? "border-primary" : "border-border hover:border-primary/50")} onClick={() => handleCategorySelect(category.id)}>
@@ -815,7 +777,7 @@ const PostTask = () => {
               
 
               {selectedCategory && (() => {
-            const IconComponent = getCategoryIcon(selectedCategory.icon, selectedCategory.name);
+            const IconComponent = getCategoryIcon(selectedCategory.icon);
             return <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl border border-primary/20">
                       <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shadow-sm">
                         <IconComponent className="h-5 w-5 text-primary" />
