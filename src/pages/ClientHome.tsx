@@ -463,6 +463,54 @@ const ClientHome = () => {
           )}
         </div>
 
+        {/* 8. Book Again */}
+        {user && (myCompletedLoading || (myCompleted && myCompleted.length > 0)) && (
+          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Repeat className="w-4 h-4 text-blue-500" />
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Book Again</h2>
+              </div>
+              <button onClick={() => navigate('/my-tasks?status=completed')} className="text-xs text-primary font-semibold">View All</button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {myCompletedLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="min-w-[220px] h-[100px] rounded-xl" />
+                ))
+              ) : (
+                myCompleted?.map((task: any) => (
+                  <button
+                    key={task.id}
+                    onClick={() => handleBookAgainClick(task)}
+                    className="min-w-[220px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2 text-left hover:shadow-md active:scale-[0.98] transition-all"
+                  >
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    {task.tasker && (
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-full overflow-hidden border border-border bg-muted">
+                          {task.tasker.avatar_url ? (
+                            <img src={task.tasker.avatar_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[10px] font-semibold text-muted-foreground">
+                              {task.tasker.first_name?.charAt(0) || "?"}
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-xs text-muted-foreground">by {task.tasker.first_name}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-success">R{task.budget}</span>
+                      <span className="text-[11px] text-primary font-semibold">Book again →</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Suggested Categories - Personalized */}
         <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
           <div className="flex items-center justify-between mb-2">
@@ -522,54 +570,6 @@ const ClientHome = () => {
             </div>
           )}
         </div>
-
-        {/* 8. Book Again */}
-        {user && (myCompletedLoading || (myCompleted && myCompleted.length > 0)) && (
-          <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Repeat className="w-4 h-4 text-blue-500" />
-                <h2 className="text-[15px] md:text-base font-bold text-foreground">Book Again</h2>
-              </div>
-              <button onClick={() => navigate('/my-tasks?status=completed')} className="text-xs text-primary font-semibold">View All</button>
-            </div>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-              {myCompletedLoading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="min-w-[220px] h-[100px] rounded-xl" />
-                ))
-              ) : (
-                myCompleted?.map((task: any) => (
-                  <button
-                    key={task.id}
-                    onClick={() => handleBookAgainClick(task)}
-                    className="min-w-[220px] border border-border rounded-xl bg-card p-3 flex flex-col gap-2 text-left hover:shadow-md active:scale-[0.98] transition-all"
-                  >
-                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                    {task.tasker && (
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full overflow-hidden border border-border bg-muted">
-                          {task.tasker.avatar_url ? (
-                            <img src={task.tasker.avatar_url} alt="" className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[10px] font-semibold text-muted-foreground">
-                              {task.tasker.first_name?.charAt(0) || "?"}
-                            </div>
-                          )}
-                        </div>
-                        <span className="text-xs text-muted-foreground">by {task.tasker.first_name}</span>
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-success">R{task.budget}</span>
-                      <span className="text-[11px] text-primary font-semibold">Book again →</span>
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
-        )}
 
         {/* 9. Your Go-To Taskers */}
         {user && (favoritesLoading || (favoriteTaskers && favoriteTaskers.length > 0)) && (
