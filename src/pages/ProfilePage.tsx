@@ -2,17 +2,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { Card } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Loader2, User, Phone, MapPin, Briefcase, Upload, ArrowLeft, Wrench, MapPinned, Images, Clock } from "lucide-react";
+import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
 import AvailabilitySection from "@/components/profile/AvailabilitySection";
+
 interface ProfileData {
   first_name: string | null;
   last_name: string | null;
@@ -23,16 +25,18 @@ interface ProfileData {
   bio: string | null;
   avatar_url: string | null;
 }
+
+type TabValue = 'profile' | 'skills' | 'areas' | 'portfolio' | 'availability';
+
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabValue>('profile');
   const [profile, setProfile] = useState<ProfileData>({
     first_name: "",
     last_name: "",
@@ -43,28 +47,28 @@ const ProfilePage = () => {
     bio: "",
     avatar_url: ""
   });
+
   const isTasker = profile.role === 'tasker';
+
   useEffect(() => {
     loadProfile();
   }, []);
+
   const loadProfile = async () => {
     try {
       setLoading(true);
       setError(null);
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         navigate("/auth");
         return;
       }
       setUserId(session.user.id);
-      const {
-        data: profileData,
-        error: fetchError
-      } = await supabase.from("profiles").select("first_name, last_name, phone, location, user_type, role, bio, avatar_url").eq("user_id", session.user.id).single();
+      const { data: profileData, error: fetchError } = await supabase
+        .from("profiles")
+        .select("first_name, last_name, phone, location, user_type, role, bio, avatar_url")
+        .eq("user_id", session.user.id)
+        .single();
       if (fetchError) throw fetchError;
       if (profileData) {
         setProfile({
@@ -85,103 +89,97 @@ const ProfilePage = () => {
       setLoading(false);
     }
   };
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
     try {
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("No session");
       const fileExt = file.name.split(".").pop();
       const filePath = `${session.user.id}/avatar.${fileExt}`;
-      const {
-        error: uploadError
-      } = await supabase.storage.from("avatars").upload(filePath, file, {
-        upsert: true
-      });
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const {
-        data: {
-          publicUrl
-        }
-      } = supabase.storage.from("avatars").getPublicUrl(filePath);
-      setProfile({
-        ...profile,
-        avatar_url: publicUrl
-      });
-      toast({
-        title: "Success",
-        description: "Profile picture uploaded successfully"
-      });
+      const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      setProfile({ ...profile, avatar_url: publicUrl });
+      toast({ title: "Success", description: "Profile picture uploaded successfully" });
     } catch (error) {
       console.error("Error uploading avatar:", error);
-      toast({
-        title: "Error",
-        description: "Failed to upload profile picture",
-        variant: "destructive"
-      });
+      toast({ title: "Error", description: "Failed to upload profile picture", variant: "destructive" });
     } finally {
       setUploading(false);
     }
   };
+
   const handleSave = async () => {
     setSaving(true);
     try {
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("No session");
-      const {
-        error
-      } = await supabase.from("profiles").update({
-        first_name: profile.first_name,
-        last_name: profile.last_name,
-        phone: profile.phone,
-        location: profile.location,
-        bio: profile.bio,
-        avatar_url: profile.avatar_url
-      }).eq("user_id", session.user.id);
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          first_name: profile.first_name,
+          last_name: profile.last_name,
+          phone: profile.phone,
+          location: profile.location,
+          bio: profile.bio,
+          avatar_url: profile.avatar_url
+        })
+        .eq("user_id", session.user.id);
       if (error) throw error;
-      toast({
-        title: "Success",
-        description: "Profile updated successfully"
-      });
+      toast({ title: "Success", description: "Profile updated successfully" });
     } catch (error) {
       console.error("Error updating profile:", error);
-      toast({
-        title: "Error",
-        description: "Failed to update profile",
-        variant: "destructive"
-      });
+      toast({ title: "Error", description: "Failed to update profile", variant: "destructive" });
     } finally {
       setSaving(false);
     }
   };
+
   const bioLength = profile.bio?.length || 0;
   const maxBioLength = 500;
+
+  const tabs: { value: TabValue; icon: typeof User; label: string }[] = [
+    { value: 'profile', icon: User, label: 'Profile' },
+    { value: 'skills', icon: Wrench, label: 'Skills' },
+    { value: 'areas', icon: MapPinned, label: 'Areas' },
+    { value: 'portfolio', icon: Images, label: 'Portfolio' },
+    { value: 'availability', icon: Clock, label: 'Hours' },
+  ];
+
   if (loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center">
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>;
+      </div>
+    );
   }
+
   if (error) {
-    return <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
         <p className="text-muted-foreground text-center">{error}</p>
         <Button onClick={loadProfile}>Try Again</Button>
         <Button variant="ghost" onClick={() => navigate('/profile')}>Go Back</Button>
-      </div>;
+      </div>
+    );
   }
-  return <div className="min-h-screen bg-background pb-20">
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
       {/* Back Navigation */}
       <div className="bg-background border-b sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/profile')} className="gap-2 hover:bg-transparent p-0">
+        <div className="max-w-2xl mx-auto px-4 py-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/profile')}
+            className="gap-2 hover:bg-transparent p-0"
+          >
             <ArrowLeft className="h-5 w-5" />
             <span className="text-base">Profile</span>
           </Button>
@@ -189,180 +187,228 @@ const ProfilePage = () => {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 pt-3 pb-6 space-y-4">
+        {/* Compact Profile Header Card */}
+        <Card className="p-4">
+          <div className="flex items-center gap-4">
+            {/* Clickable Avatar for Upload */}
+            <div className="relative">
+              <label htmlFor="avatar-upload" className="cursor-pointer group">
+                <Avatar className="h-16 w-16 border-2 border-border group-hover:border-primary transition-colors">
+                  <AvatarImage src={profile.avatar_url || undefined} />
+                  <AvatarFallback className="text-lg">
+                    {profile.first_name?.[0] || ''}
+                    {profile.last_name?.[0] || ''}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                  {uploading ? (
+                    <Loader2 className="h-5 w-5 text-white animate-spin" />
+                  ) : (
+                    <Camera className="h-5 w-5 text-white" />
+                  )}
+                </div>
+              </label>
+              <input
+                id="avatar-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                className="hidden"
+                disabled={uploading}
+              />
+            </div>
 
-        {/* Tabs for Taskers, Simple Form for Clients */}
-        {isTasker && userId ? <Tabs defaultValue="profile" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="profile" className="text-xs px-1">
-                <User className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Profile</span>
-              </TabsTrigger>
-              <TabsTrigger value="skills" className="text-xs px-1">
-                <Wrench className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Skills</span>
-              </TabsTrigger>
-              <TabsTrigger value="areas" className="text-xs px-1">
-                <MapPinned className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Areas</span>
-              </TabsTrigger>
-              <TabsTrigger value="portfolio" className="text-xs px-1">
-                <Images className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Portfolio</span>
-              </TabsTrigger>
-              <TabsTrigger value="availability" className="text-xs px-1">
-                <Clock className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Hours</span>
-              </TabsTrigger>
-            </TabsList>
+            {/* Name & Role Info */}
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-bold truncate">
+                {profile.first_name || profile.last_name
+                  ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim()
+                  : 'Your Name'}
+              </h2>
+              <div className="flex items-center gap-2 mt-0.5">
+                <Award className="h-4 w-4 text-primary" />
+                <span className="text-xs font-medium capitalize text-muted-foreground">
+                  {profile.role || 'User'} Account
+                </span>
+              </div>
+            </div>
+          </div>
 
-            <TabsContent value="profile" className="space-y-4">
-              <ProfileForm profile={profile} setProfile={setProfile} uploading={uploading} saving={saving} bioLength={bioLength} maxBioLength={maxBioLength} handleAvatarUpload={handleAvatarUpload} handleSave={handleSave} />
-            </TabsContent>
+          {/* Tabs Row (for Taskers) */}
+          {isTasker && (
+            <>
+              <Separator className="my-3" />
+              <div className="flex items-center justify-around">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.value}
+                    onClick={() => setActiveTab(tab.value)}
+                    className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg transition-colors ${
+                      activeTab === tab.value
+                        ? 'text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <tab.icon className="h-5 w-5" />
+                    <span className="text-[10px] font-medium">{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </Card>
 
-            <TabsContent value="skills">
-              <SkillsSection userId={userId} />
-            </TabsContent>
-
-            <TabsContent value="areas">
-              <ServiceAreasSection userId={userId} />
-            </TabsContent>
-
-            <TabsContent value="portfolio">
-              <PortfolioSection userId={userId} />
-            </TabsContent>
-
-            <TabsContent value="availability">
-              <AvailabilitySection userId={userId} />
-            </TabsContent>
-          </Tabs> : <ProfileForm profile={profile} setProfile={setProfile} uploading={uploading} saving={saving} bioLength={bioLength} maxBioLength={maxBioLength} handleAvatarUpload={handleAvatarUpload} handleSave={handleSave} />}
+        {/* Tab Content */}
+        {isTasker && userId ? (
+          <>
+            {activeTab === 'profile' && (
+              <ProfileFormFields
+                profile={profile}
+                setProfile={setProfile}
+                saving={saving}
+                bioLength={bioLength}
+                maxBioLength={maxBioLength}
+                handleSave={handleSave}
+              />
+            )}
+            {activeTab === 'skills' && <SkillsSection userId={userId} />}
+            {activeTab === 'areas' && <ServiceAreasSection userId={userId} />}
+            {activeTab === 'portfolio' && <PortfolioSection userId={userId} />}
+            {activeTab === 'availability' && <AvailabilitySection userId={userId} />}
+          </>
+        ) : (
+          <ProfileFormFields
+            profile={profile}
+            setProfile={setProfile}
+            saving={saving}
+            bioLength={bioLength}
+            maxBioLength={maxBioLength}
+            handleSave={handleSave}
+          />
+        )}
       </div>
       <BottomNav />
-    </div>;
+    </div>
+  );
 };
 
-// Extracted Profile Form component
-interface ProfileFormProps {
+// Profile Form Fields (without avatar section)
+interface ProfileFormFieldsProps {
   profile: ProfileData;
   setProfile: (profile: ProfileData) => void;
-  uploading: boolean;
   saving: boolean;
   bioLength: number;
   maxBioLength: number;
-  handleAvatarUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleSave: () => void;
 }
-const ProfileForm = ({
+
+const ProfileFormFields = ({
   profile,
   setProfile,
-  uploading,
   saving,
   bioLength,
   maxBioLength,
-  handleAvatarUpload,
   handleSave
-}: ProfileFormProps) => <div className="space-y-4">
-    {/* Profile Picture Section */}
-    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
-      <div className="flex justify-center">
-        <Avatar className="h-32 w-32 border-2 border-border">
-          <AvatarImage src={profile.avatar_url || undefined} />
-          <AvatarFallback className="text-2xl">
-            {profile.first_name?.[0] || ''}
-            {profile.last_name?.[0] || ''}
-          </AvatarFallback>
-        </Avatar>
-      </div>
-
-      <div className="text-center space-y-2">
-        <h2 className="text-xl font-semibold">Profile Picture</h2>
-        <p className="text-sm text-muted-foreground">
-          Upload a professional photo to help clients recognize you
-        </p>
-      </div>
-
-      <Button variant="default" className="w-full gap-2" onClick={() => document.getElementById('avatar-upload')?.click()} disabled={uploading}>
-        <Upload className="h-4 w-4" />
-        {uploading ? "Uploading..." : "Upload Photo"}
-      </Button>
-      <input id="avatar-upload" type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
-    </div>
-
+}: ProfileFormFieldsProps) => (
+  <div className="space-y-4">
     {/* Profile Form Fields */}
-    <div className="bg-card border border-border rounded-xl p-6 space-y-6">
+    <div className="bg-card border border-border rounded-xl p-4 space-y-4">
       {/* First Name */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           <User className="h-4 w-4" />
           <span>First Name</span>
         </div>
-        <Input value={profile.first_name || ""} onChange={e => setProfile({
-        ...profile,
-        first_name: e.target.value
-      })} placeholder="Enter your first name" className="text-base border-2 border-border" />
+        <Input
+          value={profile.first_name || ""}
+          onChange={(e) => setProfile({ ...profile, first_name: e.target.value })}
+          placeholder="Enter your first name"
+          className="text-base"
+        />
       </div>
 
       {/* Last Name */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           <User className="h-4 w-4" />
           <span>Last Name</span>
         </div>
-        <Input value={profile.last_name || ""} onChange={e => setProfile({
-        ...profile,
-        last_name: e.target.value
-      })} placeholder="Enter your last name" className="text-base border-2 border-border" />
+        <Input
+          value={profile.last_name || ""}
+          onChange={(e) => setProfile({ ...profile, last_name: e.target.value })}
+          placeholder="Enter your last name"
+          className="text-base"
+        />
       </div>
 
       {/* Phone Number */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           <Phone className="h-4 w-4" />
           <span>Phone Number</span>
         </div>
-        <Input value={profile.phone || ""} onChange={e => setProfile({
-        ...profile,
-        phone: e.target.value
-      })} placeholder="Enter your phone number" className="text-base border-2 border-border" />
+        <Input
+          value={profile.phone || ""}
+          onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+          placeholder="Enter your phone number"
+          className="text-base"
+        />
       </div>
 
       {/* Location */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           <MapPin className="h-4 w-4" />
           <span>Location</span>
         </div>
-        <Input value={profile.location || ""} onChange={e => setProfile({
-        ...profile,
-        location: e.target.value
-      })} placeholder="Enter your location" className="text-base border-2 border-border" />
+        <Input
+          value={profile.location || ""}
+          onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+          placeholder="Enter your location"
+          className="text-base"
+        />
       </div>
 
       {/* User Type */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           <Briefcase className="h-4 w-4" />
           <span>User Type</span>
         </div>
-        <Input value={profile.role ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1) : ""} disabled className="bg-muted text-base border-2 border-border capitalize" />
+        <Input
+          value={profile.role ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1) : ""}
+          disabled
+          className="bg-muted text-base capitalize"
+        />
       </div>
     </div>
 
     {/* Bio Section */}
-    <div className="bg-card border border-border rounded-xl p-6 space-y-3">
+    <div className="bg-card border border-border rounded-xl p-4 space-y-2">
       <div className="text-sm font-medium">Bio</div>
-      <Textarea value={profile.bio || ""} onChange={e => setProfile({
-      ...profile,
-      bio: e.target.value.slice(0, maxBioLength)
-    })} placeholder="Tell us about yourself" rows={5} className="text-base resize-none border-2 border-border" maxLength={maxBioLength} />
-      <div className="text-right text-sm text-muted-foreground">
-        {bioLength}/{maxBioLength} characters
+      <Textarea
+        value={profile.bio || ""}
+        onChange={(e) => setProfile({ ...profile, bio: e.target.value.slice(0, maxBioLength) })}
+        placeholder="Tell us about yourself"
+        rows={4}
+        className="text-base resize-none"
+        maxLength={maxBioLength}
+      />
+      <div className="text-right text-xs text-muted-foreground">
+        {bioLength}/{maxBioLength}
       </div>
     </div>
 
     {/* Save Button */}
-    <Button onClick={handleSave} disabled={saving} className="w-full h-12 text-base bg-primary hover:bg-primary/90">
+    <Button
+      onClick={handleSave}
+      disabled={saving}
+      className="w-full h-11 text-base"
+    >
       {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Save Changes
     </Button>
-  </div>;
+  </div>
+);
+
 export default ProfilePage;
