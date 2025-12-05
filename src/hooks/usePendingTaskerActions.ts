@@ -60,11 +60,12 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
         unreadCount = count || 0;
       }
 
+      // Only count actionable items (things tasker can do something about)
       return {
-        awaitingClientReview: awaitingReviewCount,
+        awaitingClientReview: awaitingReviewCount, // Keep for reference but not in total
         amendmentsToRespond: amendmentsCount,
         unreadMessages: unreadCount,
-        total: awaitingReviewCount + amendmentsCount + unreadCount,
+        total: amendmentsCount + unreadCount, // Only actionable items
       };
     },
     enabled: !!userId,
