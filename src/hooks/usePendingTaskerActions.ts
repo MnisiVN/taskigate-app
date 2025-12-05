@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 interface PendingActions {
-  awaitingClientReview: number;
+  readyToStart: number;
+  inProgress: number;
+  disputed: number;
   amendmentsToRespond: number;
   unreadMessages: number;
   total: number;
@@ -12,7 +14,7 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
   return useQuery({
     queryKey: ["pending-tasker-actions", userId],
     queryFn: async (): Promise<PendingActions> => {
-      if (!userId) return { awaitingClientReview: 0, amendmentsToRespond: 0, unreadMessages: 0, total: 0 };
+      if (!userId) return { readyToStart: 0, inProgress: 0, disputed: 0, amendmentsToRespond: 0, unreadMessages: 0, total: 0 };
 
       // Get tasks where user is the assigned tasker
       const { data: taskerBids } = await supabase
@@ -24,15 +26,37 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
       const acceptedBidIds = taskerBids?.map(b => b.id) || [];
       const taskIds = taskerBids?.map(b => b.task_id) || [];
 
-      // Count tasks awaiting client review (tasker submitted completion)
-      let awaitingReviewCount = 0;
+      // Count tasks ready to start (assigned or funded)
+      let readyToStartCount = 0;
       if (acceptedBidIds.length > 0) {
         const { count } = await supabase
           .from("tasks")
           .select("id", { count: "exact", head: true })
-          .eq("status", "awaiting_review")
+          .in("status", ["assigned", "funded"])
           .in("accepted_bid_id", acceptedBidIds);
-        awaitingReviewCount = count || 0;
+        readyToStartCount = count || 0;
+      }
+
+      // Count tasks in progress (need to complete)
+      let inProgressCount = 0;
+      if (acceptedBidIds.length > 0) {
+        const { count } = await supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "in_progress")
+          .in("accepted_bid_id", acceptedBidIds);
+        inProgressCount = count || 0;
+      }
+
+      // Count disputed tasks
+      let disputedCount = 0;
+      if (acceptedBidIds.length > 0) {
+        const { count } = await supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "disputed")
+          .in("accepted_bid_id", acceptedBidIds);
+        disputedCount = count || 0;
       }
 
       // Count amendments awaiting tasker response (where tasker needs to respond)
@@ -60,12 +84,13 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
         unreadCount = count || 0;
       }
 
-      // Only count actionable items (things tasker can do something about)
       return {
-        awaitingClientReview: awaitingReviewCount, // Keep for reference but not in total
+        readyToStart: readyToStartCount,
+        inProgress: inProgressCount,
+        disputed: disputedCount,
         amendmentsToRespond: amendmentsCount,
         unreadMessages: unreadCount,
-        total: amendmentsCount + unreadCount, // Only actionable items
+        total: readyToStartCount + inProgressCount + disputedCount + amendmentsCount + unreadCount,
       };
     },
     enabled: !!userId,

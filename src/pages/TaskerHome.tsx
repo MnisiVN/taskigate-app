@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useTasks";
@@ -265,9 +265,54 @@ const TaskerHome = () => {
               <Skeleton className="h-20 rounded-xl" />
             ) : pendingActions && pendingActions.total > 0 ? (
               <div className="flex flex-col gap-2">
+                {pendingActions.readyToStart > 0 && (
+                  <button
+                    onClick={() => navigate('/tasker-my-tasks?filter=assigned')}
+                    className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                      <Play className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Ready to Start</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.readyToStart} task{pendingActions.readyToStart !== 1 ? 's' : ''} waiting for you to begin</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+                {pendingActions.inProgress > 0 && (
+                  <button
+                    onClick={() => navigate('/tasker-my-tasks?filter=in_progress')}
+                    className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
+                      <Clock className="w-5 h-5 text-amber-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">In Progress</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.inProgress} task{pendingActions.inProgress !== 1 ? 's' : ''} need to be completed</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+                {pendingActions.disputed > 0 && (
+                  <button
+                    onClick={() => navigate('/tasker-my-tasks?filter=disputed')}
+                    className="border border-red-500/30 rounded-xl bg-red-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+                      <AlertOctagon className="w-5 h-5 text-red-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Disputed Tasks</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.disputed} task{pendingActions.disputed !== 1 ? 's' : ''} under dispute</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
                 {pendingActions.amendmentsToRespond > 0 && (
                   <button
-                    onClick={() => navigate('/my-tasks?filter=amendment_requested')}
+                    onClick={() => navigate('/tasker-my-tasks?filter=amendment_requested')}
                     className="border border-rose-500/30 rounded-xl bg-rose-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform"
                   >
                     <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center">
