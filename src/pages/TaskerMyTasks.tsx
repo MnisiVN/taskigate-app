@@ -400,21 +400,22 @@ export default function TaskerMyTasks() {
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
-                  {/* New Badge */}
-                  {isNew && (
-                    <div className="absolute -top-2.5 -left-1 z-10">
-                      <Badge className="bg-accent text-accent-foreground shadow-sm gap-0.5 animate-fade-in text-[6px] px-1 py-0">
-                        <span>New</span>
+                  {/* New Badge - top right when no urgent */}
+                  {isNew && !task.is_urgent && (
+                    <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+                      <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        New
                       </Badge>
                     </div>
                   )}
 
-                  {/* Urgent Indicator */}
+                  {/* Urgent Indicator - top right */}
                   {task.is_urgent && (
                     <div className="absolute -top-3 -right-1 z-10">
                       <Badge
                         variant="destructive"
-                        className="rounded shadow-sm gap-0.5 animate-pulse text-[6px] px-1 py-0"
+                        className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
                       >
                         <AlertCircle className="h-2.5 w-2.5" />
                         Urgent
