@@ -7,6 +7,7 @@ import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useMyTasks } from "@/hooks/useTasks";
 import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
@@ -30,6 +31,7 @@ const ClientHome = () => {
   const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useMyTasks();
   const { wallet, loading: walletLoading } = useWallet();
+  const { unreadCount } = useNotifications();
   
   // Hooks for sections
   const { data: myCompleted, isLoading: myCompletedLoading } = useMyCompletedTasks(user?.id, 5);
@@ -174,9 +176,13 @@ const ClientHome = () => {
               <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
             </div>
           </div>
-          <button className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
+          <button onClick={() => navigate('/notifications')} className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
             <Bell className="w-[22px] h-[22px] text-primary-foreground" />
-            <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">3</span>
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </button>
         </div>
         
