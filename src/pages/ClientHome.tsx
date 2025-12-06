@@ -5,7 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useMyTasks } from "@/hooks/useTasks";
-import { useWallet } from "@/hooks/useWallet";
+import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,7 +30,7 @@ const ClientHome = () => {
   const { user, profile } = useAuth();
   const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const { tasks, loading: tasksLoading } = useMyTasks();
-  const { wallet, loading: walletLoading } = useWallet();
+  const { balance: tradeSafeBalance, loading: balanceLoading } = useTradeSafeBalance();
   const { unreadCount } = useNotifications();
   
   // Hooks for sections
@@ -214,10 +214,10 @@ const ClientHome = () => {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[11px] text-muted-foreground">Available Balance</span>
-                  {walletLoading ? (
+                  {balanceLoading ? (
                     <Skeleton className="h-6 w-24" />
                   ) : (
-                    <span className="text-xl font-bold text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
+                    <span className="text-xl font-bold text-foreground">{formatCurrency(tradeSafeBalance || 0)}</span>
                   )}
                 </div>
               </div>
