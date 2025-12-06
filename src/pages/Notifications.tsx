@@ -1,0 +1,219 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Bell, BellOff, Check, CheckCheck, Settings, Trash2, MessageSquare, Briefcase, DollarSign, AlertCircle, Star, Shield } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useNotifications, Notification } from '@/hooks/useNotifications';
+import { formatDistanceToNow } from 'date-fns';
+import { cn } from '@/lib/utils';
+
+const getNotificationIcon = (type: string) => {
+  switch (type) {
+    case 'new_bid':
+      return <DollarSign className="w-5 h-5" />;
+    case 'bid_accepted':
+    case 'bid_rejected':
+      return <Briefcase className="w-5 h-5" />;
+    case 'new_message':
+      return <MessageSquare className="w-5 h-5" />;
+    case 'task_assigned':
+    case 'task_status_changed':
+    case 'task_completed':
+      return <Check className="w-5 h-5" />;
+    case 'completion_requested':
+    case 'completion_approved':
+    case 'completion_rejected':
+      return <CheckCheck className="w-5 h-5" />;
+    case 'dispute_created':
+    case 'dispute_resolved':
+      return <Shield className="w-5 h-5" />;
+    default:
+      return <Bell className="w-5 h-5" />;
+  }
+};
+
+const getNotificationColor = (type: string) => {
+  switch (type) {
+    case 'new_bid':
+      return 'bg-emerald-500/10 text-emerald-600';
+    case 'bid_accepted':
+      return 'bg-green-500/10 text-green-600';
+    case 'bid_rejected':
+      return 'bg-red-500/10 text-red-600';
+    case 'new_message':
+      return 'bg-blue-500/10 text-blue-600';
+    case 'task_assigned':
+    case 'task_status_changed':
+      return 'bg-violet-500/10 text-violet-600';
+    case 'task_completed':
+      return 'bg-green-500/10 text-green-600';
+    case 'completion_requested':
+      return 'bg-amber-500/10 text-amber-600';
+    case 'completion_approved':
+      return 'bg-green-500/10 text-green-600';
+    case 'completion_rejected':
+      return 'bg-red-500/10 text-red-600';
+    case 'dispute_created':
+    case 'dispute_resolved':
+      return 'bg-orange-500/10 text-orange-600';
+    default:
+      return 'bg-muted text-muted-foreground';
+  }
+};
+
+const NotificationItem = ({ 
+  notification, 
+  onMarkRead,
+  onClick 
+}: { 
+  notification: Notification; 
+  onMarkRead: (id: string) => void;
+  onClick: (notification: Notification) => void;
+}) => {
+  const handleClick = () => {
+    if (!notification.read) {
+      onMarkRead(notification.id);
+    }
+    onClick(notification);
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      className={cn(
+        "w-full flex items-start gap-3 p-4 text-left border-b border-border transition-colors hover:bg-muted/50 active:bg-muted",
+        !notification.read && "bg-primary/5"
+      )}
+    >
+      <div className={cn(
+        "flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center",
+        getNotificationColor(notification.type)
+      )}>
+        {getNotificationIcon(notification.type)}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className={cn(
+            "text-sm line-clamp-1",
+            !notification.read ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+          )}>
+            {notification.title}
+          </h3>
+          {!notification.read && (
+            <span className="flex-shrink-0 w-2 h-2 rounded-full bg-primary mt-1.5" />
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">
+          {notification.message}
+        </p>
+        <p className="text-xs text-muted-foreground/70 mt-1">
+          {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
+        </p>
+      </div>
+    </button>
+  );
+};
+
+const NotificationSkeleton = () => (
+  <div className="flex items-start gap-3 p-4 border-b border-border">
+    <Skeleton className="w-10 h-10 rounded-full" />
+    <div className="flex-1 space-y-2">
+      <Skeleton className="h-4 w-3/4" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-1/4" />
+    </div>
+  </div>
+);
+
+const Notifications = () => {
+  const navigate = useNavigate();
+  const { notifications, unreadCount, loading, markAsRead, markAllAsRead } = useNotifications();
+
+  const handleNotificationClick = (notification: Notification) => {
+    // Navigate based on notification type
+    if (notification.task_id) {
+      navigate(`/task/${notification.task_id}`);
+    } else if (notification.bid_id) {
+      navigate(`/bid/${notification.bid_id}`);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <div className="sticky top-0 z-10 bg-background border-b border-border">
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate(-1)}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 active:bg-muted rounded-full transition-colors"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <div>
+              <h1 className="text-lg font-semibold">Notifications</h1>
+              {unreadCount > 0 && (
+                <p className="text-xs text-muted-foreground">{unreadCount} unread</p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-1">
+            {unreadCount > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={markAllAsRead}
+                className="text-xs h-9"
+              >
+                <CheckCheck className="w-4 h-4 mr-1" />
+                Mark all read
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate('/notifications-settings')}
+              className="h-9 w-9"
+            >
+              <Settings className="w-5 h-5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1">
+        {loading ? (
+          <div>
+            {[...Array(5)].map((_, i) => (
+              <NotificationSkeleton key={i} />
+            ))}
+          </div>
+        ) : notifications.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+              <BellOff className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-lg font-medium mb-1">No notifications yet</h3>
+            <p className="text-sm text-muted-foreground max-w-[250px]">
+              When you receive notifications about tasks, bids, or messages, they'll appear here.
+            </p>
+          </div>
+        ) : (
+          <div>
+            {notifications.map((notification) => (
+              <NotificationItem
+                key={notification.id}
+                notification={notification}
+                onMarkRead={markAsRead}
+                onClick={handleNotificationClick}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Notifications;
