@@ -408,13 +408,18 @@ const TaskerHome = () => {
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
           <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
-            <div className="flex flex-col gap-1">
-              <div className="text-xs text-muted-foreground">Total Earned</div>
-              {analyticsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
-              {earningsTrend !== 0 && !analyticsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
-                  <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
-                  {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
-                </div>}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-success/10">
+                <DollarSign className="w-5 h-5 text-success" />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <div className="text-xs text-muted-foreground">Total Earned</div>
+                {analyticsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
+                {earningsTrend !== 0 && !analyticsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                    <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
+                    {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
+                  </div>}
+              </div>
             </div>
             <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
               Withdraw
