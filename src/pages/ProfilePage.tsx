@@ -237,21 +237,24 @@ const ProfilePage = () => {
           {/* Tabs Row (for Taskers) */}
           {isTasker && (
             <>
-              <Separator className="my-3" />
+          <Separator className="my-3" />
               <div className="flex items-center justify-around">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.value}
-                    onClick={() => setActiveTab(tab.value)}
-                    className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg transition-colors ${
-                      activeTab === tab.value
-                        ? 'text-primary'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <tab.icon className="h-5 w-5" />
-                    <span className="text-[10px] font-medium">{tab.label}</span>
-                  </button>
+                {tabs.map((tab, index) => (
+                  <div key={tab.value} className="flex items-center">
+                    <button
+                      onClick={() => setActiveTab(tab.value)}
+                      className={`px-3 py-1 text-xs font-medium transition-colors ${
+                        activeTab === tab.value
+                          ? 'text-primary'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                    {index < tabs.length - 1 && (
+                      <Separator orientation="vertical" className="h-4 mx-1" />
+                    )}
+                  </div>
                 ))}
               </div>
             </>
