@@ -559,44 +559,6 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
             </div>;
       })()}
 
-        {/* Tasks In Progress */}
-        {activeTasks.length > 0 && <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[15px] md:text-base font-semibold text-foreground">Tasks In Progress</h2>
-              <button onClick={() => navigate('/my-tasks')} className="text-xs text-primary font-semibold">View All →</button>
-            </div>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-              {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                  <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
-                    <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground flex items-center gap-1">
-                      <RefreshCw className="w-3 h-3" />
-                      In Progress
-                    </div>
-                  </div>
-                  <div className="p-2 flex flex-col gap-2">
-                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <MapPin className="w-3 h-3" />
-                      <span>{task.location || 'Remote'}</span>
-                    </div>
-                    <div className="flex gap-1.5 flex-wrap">
-                      <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                        R{task.budget}
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between mt-1">
-                      <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
-                      </div>
-                      <div className="text-xs font-semibold text-primary">Details →</div>
-                    </div>
-                  </div>
-                </button>)}
-            </div>
-          </div>}
-
         {/* Your Month at a Glance */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
           <div className="flex items-center gap-2 mb-2">
@@ -647,6 +609,44 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
               </div>
             </div> : null}
         </div>
+
+        {/* Tasks In Progress */}
+        {activeTasks.length > 0 && <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] md:text-base font-semibold text-foreground">Tasks In Progress</h2>
+              <button onClick={() => navigate('/my-tasks')} className="text-xs text-primary font-semibold">View All →</button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                  <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
+                    <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground flex items-center gap-1">
+                      <RefreshCw className="w-3 h-3" />
+                      In Progress
+                    </div>
+                  </div>
+                  <div className="p-2 flex flex-col gap-2">
+                    <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MapPin className="w-3 h-3" />
+                      <span>{task.location || 'Remote'}</span>
+                    </div>
+                    <div className="flex gap-1.5 flex-wrap">
+                      <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
+                        R{task.budget}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-1">
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                      </div>
+                      <div className="text-xs font-semibold text-primary">Details →</div>
+                    </div>
+                  </div>
+                </button>)}
+            </div>
+          </div>}
 
         {/* Browse Categories */}
         <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
