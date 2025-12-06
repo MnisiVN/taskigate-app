@@ -20,7 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2 } from "lucide-react";
+import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
@@ -54,7 +54,7 @@ export default function Discover() {
     updateFilter,
     clearFilters,
     activeFiltersCount
-  } = useTaskSearch(tasks, profile?.location);
+  } = useTaskSearch(tasks, profile?.location, user?.id);
 
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -154,6 +154,10 @@ export default function Discover() {
       case 'remote':
         updateFilter('sortBy', 'recommended');
         updateFilter('locationType', 'remote');
+        break;
+      case 'invited':
+        updateFilter('sortBy', 'recommended');
+        updateFilter('invitedOnly', true);
         break;
     }
   };
@@ -342,6 +346,10 @@ export default function Discover() {
             <Badge variant={isQuickFilterActive('remote') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('remote')}>
               <Wifi className="w-3.5 h-3.5 mr-1.5" />
               Remote
+            </Badge>
+            <Badge variant={isQuickFilterActive('invited') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('invited')}>
+              <Mail className="w-3.5 h-3.5 mr-1.5" />
+              Invited
             </Badge>
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
