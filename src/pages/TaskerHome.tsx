@@ -588,7 +588,7 @@ const TaskerHome = () => {
               const isUrgent = task.is_urgent;
               const matchScore = task.matchScore || 0;
 return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
-                      <div className="w-20 overflow-hidden flex-shrink-0 relative">
+                      <div className="w-24 overflow-hidden flex-shrink-0 relative">
                         <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 min-w-0 flex flex-col justify-between py-3">
