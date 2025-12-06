@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -168,9 +168,9 @@ const ClientHome = () => {
       <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full overflow-hidden border border-border">
-              <img src={profile?.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} alt="Profile" className="w-full h-full object-cover" />
-            </div>
+            <button onClick={() => navigate('/profile')} className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center">
+              {profile?.avatar_url ? <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-muted-foreground" />}
+            </button>
             <div className="flex flex-col leading-tight">
               <div className="text-[15px] font-semibold text-primary-foreground">Hi {profile?.first_name || 'there'} 👋</div>
               <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
