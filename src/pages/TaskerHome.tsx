@@ -655,43 +655,48 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
             <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
           </div>
         </div>
-        <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
-          {categoriesLoading ? Array.from({
-          length: 6
-        }).map((_, i) => <div key={i} className="h-[92px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
-                <Skeleton className="w-10 h-10 rounded-full" />
-                <Skeleton className="h-3 w-16" />
-              </div>) : dbCategories && dbCategories.length > 0 ? dbCategories.slice(0, 6).map((cat, idx) => {
-          const Icon = getCategoryIcon(cat.icon);
-          const categoryColors = [{
-            bg: "bg-primary/10",
-            color: "text-primary"
-          }, {
-            bg: "bg-amber-500/10",
-            color: "text-amber-600"
-          }, {
-            bg: "bg-emerald-500/10",
-            color: "text-emerald-600"
-          }, {
-            bg: "bg-blue-500/10",
-            color: "text-blue-600"
-          }, {
-            bg: "bg-rose-500/10",
-            color: "text-rose-600"
-          }, {
-            bg: "bg-violet-500/10",
-            color: "text-violet-600"
-          }];
-          const colorStyle = categoryColors[idx % categoryColors.length];
-          return <button key={cat.id} onClick={() => navigate(`/discover?category=${cat.slug}`)} className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2">
-                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
-                    <Icon className={`w-5 h-5 ${colorStyle.color}`} />
+        <div className="overflow-x-auto scrollbar-hide">
+          <div className="flex gap-2 px-3 md:px-6 pb-3">
+            {categoriesLoading ? Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex-shrink-0 w-[80px] h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+                <Skeleton className="w-8 h-8 rounded-full" />
+                <Skeleton className="h-3 w-14" />
+              </div>
+            )) : dbCategories && dbCategories.length > 0 ? dbCategories.map((cat, idx) => {
+              const Icon = getCategoryIcon(cat.icon);
+              const categoryColors = [
+                { bg: "bg-blue-100 dark:bg-blue-900/30", color: "text-blue-600 dark:text-blue-400" },
+                { bg: "bg-green-100 dark:bg-green-900/30", color: "text-green-600 dark:text-green-400" },
+                { bg: "bg-purple-100 dark:bg-purple-900/30", color: "text-purple-600 dark:text-purple-400" },
+                { bg: "bg-orange-100 dark:bg-orange-900/30", color: "text-orange-600 dark:text-orange-400" },
+                { bg: "bg-pink-100 dark:bg-pink-900/30", color: "text-pink-600 dark:text-pink-400" },
+                { bg: "bg-cyan-100 dark:bg-cyan-900/30", color: "text-cyan-600 dark:text-cyan-400" },
+                { bg: "bg-amber-100 dark:bg-amber-900/30", color: "text-amber-600 dark:text-amber-400" },
+                { bg: "bg-indigo-100 dark:bg-indigo-900/30", color: "text-indigo-600 dark:text-indigo-400" },
+                { bg: "bg-rose-100 dark:bg-rose-900/30", color: "text-rose-600 dark:text-rose-400" },
+                { bg: "bg-teal-100 dark:bg-teal-900/30", color: "text-teal-600 dark:text-teal-400" },
+                { bg: "bg-lime-100 dark:bg-lime-900/30", color: "text-lime-600 dark:text-lime-400" },
+                { bg: "bg-violet-100 dark:bg-violet-900/30", color: "text-violet-600 dark:text-violet-400" },
+              ];
+              const colorStyle = categoryColors[idx % categoryColors.length];
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => navigate(`/discover?category=${cat.slug}`)}
+                  className="flex-shrink-0 w-[80px] h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2"
+                >
+                  <div className={`w-8 h-8 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
+                    <Icon className={`w-4 h-4 ${colorStyle.color}`} />
                   </div>
                   <div className="text-[9px] font-medium text-foreground text-center line-clamp-2 leading-tight">{cat.name}</div>
-                </button>;
-        }) : <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
-              No categories available
-            </div>}
+                </button>
+              );
+            }) : (
+              <div className="text-center py-4 text-muted-foreground text-sm">
+                No categories available
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Tier Progress */}
