@@ -527,23 +527,43 @@ const TaskerHome = () => {
               {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
             </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
               <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Tasks Completed</div>
-                <div className="text-2xl font-bold text-foreground text-center">{monthlyStats.tasksCompleted}</div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/10">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">Tasks Completed</div>
+                </div>
+                <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.tasksCompleted}</div>
               </div>
               <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Total Earnings</div>
-                <div className="text-2xl font-bold text-success text-center">R{monthlyStats.earningsThisMonth.toLocaleString()}</div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-success/10">
+                    <DollarSign className="w-4 h-4 text-success" />
+                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
+                </div>
+                <div className="text-2xl font-bold text-success text-center mt-1.5">R{monthlyStats.earningsThisMonth.toLocaleString()}</div>
               </div>
               <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Avg. Rating</div>
-                <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/10">
+                    <Star className="w-4 h-4 text-amber-500" />
+                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">Avg. Rating</div>
+                </div>
+                <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1 mt-1.5">
                   {monthlyStats.avgRatingReceived || '—'}
                   {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
                 </div>
               </div>
               <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Reviews Received</div>
-                <div className="text-2xl font-bold text-foreground text-center">{monthlyStats.reviewsCount}</div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-violet-500/10">
+                    <MessageSquare className="w-4 h-4 text-violet-500" />
+                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">Reviews Received</div>
+                </div>
+                <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.reviewsCount}</div>
               </div>
             </div> : null}
         </div>
