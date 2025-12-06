@@ -517,6 +517,37 @@ const TaskerHome = () => {
             </div>
           </div>}
 
+        {/* Your Month at a Glance */}
+        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Calendar className="w-4 h-4 text-primary" />
+            <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
+          </div>
+          {monthlyStatsLoading ? <div className="grid grid-cols-2 gap-2">
+              {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
+            </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Tasks Completed</div>
+                <div className="text-2xl font-bold text-foreground">{monthlyStats.tasksCompleted}</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Total Earnings</div>
+                <div className="text-2xl font-bold text-success">R{monthlyStats.earningsThisMonth.toLocaleString()}</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Avg. Rating</div>
+                <div className="text-2xl font-bold text-foreground flex items-center gap-1">
+                  {monthlyStats.avgRatingReceived || '—'}
+                  {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+                </div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-3">
+                <div className="text-xs text-muted-foreground mb-1">Reviews Received</div>
+                <div className="text-2xl font-bold text-foreground">{monthlyStats.reviewsCount}</div>
+              </div>
+            </div> : null}
+        </div>
+
         {/* Recommended For You - comprehensive scoring with location, skills, urgency, competition */}
         {(() => {
         const recommendedList = (recommendedTasks as any[] || []).slice(0, 10);
@@ -636,37 +667,6 @@ const TaskerHome = () => {
         }) : <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
               No categories available
             </div>}
-        </div>
-
-        {/* Your Month at a Glance */}
-        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-          <div className="flex items-center gap-2 mb-2">
-            <Calendar className="w-4 h-4 text-primary" />
-            <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
-          </div>
-          {monthlyStatsLoading ? <div className="grid grid-cols-2 gap-2">
-              {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
-            </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
-              <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Tasks Completed</div>
-                <div className="text-2xl font-bold text-foreground">{monthlyStats.tasksCompleted}</div>
-              </div>
-              <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Total Earnings</div>
-                <div className="text-2xl font-bold text-success">R{monthlyStats.earningsThisMonth.toLocaleString()}</div>
-              </div>
-              <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Avg. Rating</div>
-                <div className="text-2xl font-bold text-foreground flex items-center gap-1">
-                  {monthlyStats.avgRatingReceived || '—'}
-                  {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
-                </div>
-              </div>
-              <div className="border border-border rounded-xl bg-card p-3">
-                <div className="text-xs text-muted-foreground mb-1">Reviews Received</div>
-                <div className="text-2xl font-bold text-foreground">{monthlyStats.reviewsCount}</div>
-              </div>
-            </div> : null}
         </div>
 
         {/* Tier Progress */}
