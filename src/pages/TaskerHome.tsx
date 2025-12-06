@@ -404,6 +404,24 @@ const TaskerHome = () => {
               </div> : null}
           </div>}
 
+        {/* Earnings Summary */}
+        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+          <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
+          <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
+            <div className="flex flex-col gap-1">
+              <div className="text-xs text-muted-foreground">Total Earned</div>
+              {analyticsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
+              {earningsTrend !== 0 && !analyticsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                  <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
+                  {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
+                </div>}
+            </div>
+            <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+              Withdraw
+            </button>
+          </div>
+        </div>
+
         {/* Top Earners This Week */}
         {(earnersLoading || topEarners && topEarners.length > 0) && <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex items-center justify-between">
@@ -574,22 +592,50 @@ const TaskerHome = () => {
             </div>;
       })()}
 
-        {/* Earnings Summary */}
-        <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-          <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
-          <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
-            <div className="flex flex-col gap-1">
-              <div className="text-xs text-muted-foreground">Total Earned</div>
-              {analyticsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
-              {earningsTrend !== 0 && !analyticsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
-                  <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
-                  {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
-                </div>}
-            </div>
-            <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
-              Withdraw
-            </button>
+        {/* Browse Categories */}
+        <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-[15px] md:text-base font-bold text-foreground">Browse by Category</h2>
+            <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
           </div>
+        </div>
+        <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
+          {categoriesLoading ? Array.from({
+          length: 6
+        }).map((_, i) => <div key={i} className="h-[92px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+                <Skeleton className="w-10 h-10 rounded-full" />
+                <Skeleton className="h-3 w-16" />
+              </div>) : dbCategories && dbCategories.length > 0 ? dbCategories.slice(0, 6).map((cat, idx) => {
+          const Icon = getCategoryIcon(cat.icon);
+          const categoryColors = [{
+            bg: "bg-primary/10",
+            color: "text-primary"
+          }, {
+            bg: "bg-amber-500/10",
+            color: "text-amber-600"
+          }, {
+            bg: "bg-emerald-500/10",
+            color: "text-emerald-600"
+          }, {
+            bg: "bg-blue-500/10",
+            color: "text-blue-600"
+          }, {
+            bg: "bg-rose-500/10",
+            color: "text-rose-600"
+          }, {
+            bg: "bg-violet-500/10",
+            color: "text-violet-600"
+          }];
+          const colorStyle = categoryColors[idx % categoryColors.length];
+          return <button key={cat.id} onClick={() => navigate(`/discover?category=${cat.slug}`)} className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2">
+                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
+                    <Icon className={`w-5 h-5 ${colorStyle.color}`} />
+                  </div>
+                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
+                </button>;
+        }) : <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
+              No categories available
+            </div>}
         </div>
 
         {/* Your Month at a Glance */}
@@ -703,52 +749,6 @@ const TaskerHome = () => {
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </button>)}
-        </div>
-
-        {/* Browse Categories */}
-        <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[15px] md:text-base font-bold text-foreground">Browse by Category</h2>
-            <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
-          </div>
-        </div>
-        <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
-          {categoriesLoading ? Array.from({
-          length: 6
-        }).map((_, i) => <div key={i} className="h-[92px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
-                <Skeleton className="w-10 h-10 rounded-full" />
-                <Skeleton className="h-3 w-16" />
-              </div>) : dbCategories && dbCategories.length > 0 ? dbCategories.slice(0, 6).map((cat, idx) => {
-          const Icon = getCategoryIcon(cat.icon);
-          const categoryColors = [{
-            bg: "bg-primary/10",
-            color: "text-primary"
-          }, {
-            bg: "bg-amber-500/10",
-            color: "text-amber-600"
-          }, {
-            bg: "bg-emerald-500/10",
-            color: "text-emerald-600"
-          }, {
-            bg: "bg-blue-500/10",
-            color: "text-blue-600"
-          }, {
-            bg: "bg-rose-500/10",
-            color: "text-rose-600"
-          }, {
-            bg: "bg-violet-500/10",
-            color: "text-violet-600"
-          }];
-          const colorStyle = categoryColors[idx % categoryColors.length];
-          return <button key={cat.id} onClick={() => navigate(`/discover?category=${cat.slug}`)} className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2">
-                  <div className={`w-10 h-10 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
-                    <Icon className={`w-5 h-5 ${colorStyle.color}`} />
-                  </div>
-                  <div className="text-xs font-semibold text-foreground text-center leading-tight">{cat.name}</div>
-                </button>;
-        }) : <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
-              No categories available
-            </div>}
         </div>
       </div>
 
