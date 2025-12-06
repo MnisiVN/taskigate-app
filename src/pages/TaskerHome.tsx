@@ -587,11 +587,11 @@ const TaskerHome = () => {
               const isLowCompetition = bidCount === 0;
               const isUrgent = task.is_urgent;
               const matchScore = task.matchScore || 0;
-              return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card p-3 flex gap-3 active:scale-[0.98] transition-transform text-left">
-                      <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 relative">
-                        <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card pl-0 pr-3 py-0 flex gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
+                      <div className="w-20 h-full overflow-hidden flex-shrink-0 relative self-stretch">
+                        <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover rounded-l-xl" />
                       </div>
-                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div className="flex-1 min-w-0 flex flex-col justify-between py-3">
                         <div>
                           <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
