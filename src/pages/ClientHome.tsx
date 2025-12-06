@@ -690,24 +690,44 @@ const ClientHome = () => {
                 ))
               ) : (
                 <>
-                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
-                    <div className="text-[11px] text-muted-foreground">Total Spent</div>
-                    <div className="text-lg font-bold text-foreground">R{monthlyStats?.totalSpent || 0}</div>
+                  <div className="border border-border rounded-xl bg-card p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-success/10">
+                        <Wallet className="w-4 h-4 text-success" />
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">Total Spent</div>
+                    </div>
+                    <div className="text-2xl font-bold text-foreground text-center mt-1.5">R{monthlyStats?.totalSpent || 0}</div>
                   </div>
-                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
-                    <div className="text-[11px] text-muted-foreground">Tasks Done</div>
-                    <div className="text-lg font-bold text-foreground">{monthlyStats?.tasksCompleted || 0}</div>
+                  <div className="border border-border rounded-xl bg-card p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/10">
+                        <CheckCircle className="w-4 h-4 text-primary" />
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">Tasks Done</div>
+                    </div>
+                    <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats?.tasksCompleted || 0}</div>
                   </div>
-                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
-                    <div className="text-[11px] text-muted-foreground">Avg Rating</div>
-                    <div className="text-lg font-bold text-foreground flex items-center gap-1">
+                  <div className="border border-border rounded-xl bg-card p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/10">
+                        <Star className="w-4 h-4 text-amber-500" />
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">Avg Rating</div>
+                    </div>
+                    <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1 mt-1.5">
                       {monthlyStats?.avgRatingGiven || '—'}
-                      {monthlyStats?.avgRatingGiven && <Star className="w-3 h-3 text-warning fill-warning" />}
+                      {monthlyStats?.avgRatingGiven && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
                     </div>
                   </div>
-                  <div className="border border-border rounded-xl bg-card p-3 flex flex-col">
-                    <div className="text-[11px] text-muted-foreground">Reviews Given</div>
-                    <div className="text-lg font-bold text-foreground">{monthlyStats?.reviewsCount || 0}</div>
+                  <div className="border border-border rounded-xl bg-card p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-violet-500/10">
+                        <Quote className="w-4 h-4 text-violet-500" />
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">Reviews Given</div>
+                    </div>
+                    <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats?.reviewsCount || 0}</div>
                   </div>
                 </>
               )}
