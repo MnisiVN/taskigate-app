@@ -249,7 +249,7 @@ export default function MyTasks() {
           }) : "";
           const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
           const acceptedBidAmount = task.accepted_bid_id && task.bids ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
-          return <div key={task.id} className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
+          return <div key={task.id} className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
                   {/* New Badge */}
                   {isNew && <div className="absolute -top-3 -left-1 z-10 animate-fade-in">
                       <Badge className="bg-green-500 hover:bg-green-500 text-white border-green-600 border shadow-sm gap-0.5 text-[6px] px-1 py-0">
