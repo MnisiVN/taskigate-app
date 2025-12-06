@@ -106,7 +106,7 @@ export default function Messages() {
           >
             {filterUnread ? `Unread (${unreadCount})` : 'All'}
           </button>
-          <button onClick={() => setSearchQuery(searchQuery ? "" : " ")} className="p-2 rounded-lg bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform">
+          <button onClick={() => setSearchQuery(searchQuery ? "" : " ")} className="p-2 rounded-xl bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform">
             <Search className="w-5 h-5 text-primary-foreground" />
           </button>
         </div>
