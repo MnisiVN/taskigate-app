@@ -120,25 +120,29 @@ const TaskerHome = () => {
     value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
     icon: DollarSign,
     iconBg: "bg-emerald-500/10",
-    iconColor: "text-emerald-600"
+    iconColor: "text-emerald-600",
+    onClick: () => navigate('/wallet')
   }, {
     label: "Active Jobs",
     value: activeTasks.length.toString(),
     icon: Briefcase,
     iconBg: "bg-primary/10",
-    iconColor: "text-primary"
+    iconColor: "text-primary",
+    onClick: () => navigate('/tasker-my-tasks?filter=in_progress')
   }, {
     label: "Completed",
     value: completedCount.toString(),
     icon: CheckCircle,
     iconBg: "bg-blue-500/10",
-    iconColor: "text-blue-600"
+    iconColor: "text-blue-600",
+    onClick: () => navigate('/tasker-my-tasks?filter=completed')
   }, {
     label: "Rating",
     value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★",
     icon: Star,
     iconBg: "bg-amber-500/10",
-    iconColor: "text-amber-600"
+    iconColor: "text-amber-600",
+    onClick: () => navigate('/profile-page')
   }];
   const heroSlides = [{
     title: "Level up to Meerkat Tier",
@@ -258,7 +262,7 @@ const TaskerHome = () => {
         <div className="px-3 md:px-6 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Your Stats</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-            {stats.map(stat => <button key={stat.label} className="border border-border rounded-xl bg-card p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md">
+            {stats.map(stat => <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md">
                 <div className="flex items-center gap-2">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>
                     <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
