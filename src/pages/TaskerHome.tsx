@@ -28,7 +28,8 @@ const TaskerHome = () => {
     loading: myTasksLoading
   } = useMyTasks();
   const {
-    wallet
+    wallet,
+    loading: walletLoading
   } = useWallet();
   const {
     data: recommendedTasks,
@@ -116,7 +117,7 @@ const TaskerHome = () => {
   const earningsTrend = lastWeekEarnings > 0 ? (weeklyEarnings - lastWeekEarnings) / lastWeekEarnings * 100 : 0;
   const stats = [{
     label: "Wallet Balance",
-    value: wallet ? `R${wallet.balance.toFixed(0)}` : "R0",
+    value: walletLoading ? "..." : wallet ? `R${wallet.balance.toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : "R0",
     icon: DollarSign,
     iconBg: "bg-emerald-500/10",
     iconColor: "text-emerald-600"
