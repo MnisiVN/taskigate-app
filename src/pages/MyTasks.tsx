@@ -250,21 +250,28 @@ export default function MyTasks() {
           const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
           const acceptedBidAmount = task.accepted_bid_id && task.bids ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
           return <div key={task.id} className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
-                  {/* New Badge */}
-                  {isNew && <div className="absolute -top-3 -left-1 z-10 animate-fade-in">
-                      <Badge className="bg-green-500 hover:bg-green-500 text-white border-green-600 border shadow-sm gap-0.5 text-[6px] px-1 py-0">
-                        <Sparkles className="h-2 w-2" />
-                        <span>New</span>
+                  {/* New Badge - top right when no urgent */}
+                  {isNew && !task.is_urgent && (
+                    <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+                      <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        New
                       </Badge>
-                    </div>}
+                    </div>
+                  )}
 
-                  {/* Urgent Indicator */}
-                  {task.is_urgent && <div className="absolute -top-3 -right-1 z-10">
-                      <Badge variant="destructive" className="rounded shadow-sm gap-0.5 animate-pulse text-[6px] px-1 py-0">
+                  {/* Urgent Indicator - top right */}
+                  {task.is_urgent && (
+                    <div className="absolute -top-3 -right-1 z-10">
+                      <Badge
+                        variant="destructive"
+                        className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
+                      >
                         <AlertCircle className="h-2.5 w-2.5" />
                         Urgent
                       </Badge>
-                    </div>}
+                    </div>
+                  )}
 
                   <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
