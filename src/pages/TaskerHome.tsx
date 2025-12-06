@@ -7,6 +7,7 @@ import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useTradeSafeWeeklyEarnings } from "@/hooks/useTradeSafeWeeklyEarnings";
+import { useTradeSafeMonthlyEarnings } from "@/hooks/useTradeSafeMonthlyEarnings";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useTopEarners } from "@/hooks/useTopEarners";
 import { useInvitedTasks } from "@/hooks/useInvitedTasks";
@@ -43,6 +44,10 @@ const TaskerHome = () => {
     earningsTrend,
     loading: weeklyEarningsLoading
   } = useTradeSafeWeeklyEarnings();
+  const {
+    monthlyEarnings: tradeSafeMonthlyEarnings,
+    loading: monthlyEarningsLoading
+  } = useTradeSafeMonthlyEarnings();
   const {
     data: dbCategories,
     isLoading: categoriesLoading
@@ -586,7 +591,7 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
                   </div>
                   <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
                 </div>
-                <div className="text-2xl font-bold text-success text-center mt-1.5">R{monthlyStats.earningsThisMonth.toLocaleString()}</div>
+                <div className="text-2xl font-bold text-success text-center mt-1.5">{monthlyEarningsLoading ? "..." : `R${tradeSafeMonthlyEarnings.toLocaleString()}`}</div>
               </div>
               <div className="border border-border rounded-xl bg-card p-3">
                 <div className="flex items-center gap-2">
