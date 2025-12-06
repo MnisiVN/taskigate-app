@@ -6,7 +6,7 @@ import { useMyTasks } from "@/hooks/useTasks";
 import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useNotifications } from "@/hooks/useNotifications";
-import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
+import { useTradeSafeWeeklyEarnings } from "@/hooks/useTradeSafeWeeklyEarnings";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useTopEarners } from "@/hooks/useTopEarners";
 import { useInvitedTasks } from "@/hooks/useInvitedTasks";
@@ -39,9 +39,10 @@ const TaskerHome = () => {
     unreadCount
   } = useNotifications();
   const {
-    data: analytics,
-    isLoading: analyticsLoading
-  } = useWalletAnalytics(user?.id, 'tasker');
+    weeklyEarnings,
+    earningsTrend,
+    loading: weeklyEarningsLoading
+  } = useTradeSafeWeeklyEarnings();
   const {
     data: dbCategories,
     isLoading: categoriesLoading
@@ -111,10 +112,6 @@ const TaskerHome = () => {
   };
   const tierInfo = getTierInfo(completedCount);
 
-  // Calculate weekly earnings trend
-  const weeklyEarnings = analytics?.earnings?.week || 0;
-  const lastWeekEarnings = analytics?.earnings?.month ? (analytics.earnings.month - weeklyEarnings) / 3 : 0;
-  const earningsTrend = lastWeekEarnings > 0 ? (weeklyEarnings - lastWeekEarnings) / lastWeekEarnings * 100 : 0;
   const stats = [{
     label: "Wallet Balance",
     value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
@@ -419,8 +416,8 @@ const TaskerHome = () => {
               </div>
               <div className="flex flex-col gap-0.5">
                 <div className="text-xs text-muted-foreground">Total Earned</div>
-                {analyticsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
-                {earningsTrend !== 0 && !analyticsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                {weeklyEarningsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
+                {earningsTrend !== 0 && !weeklyEarningsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
                     <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
                     {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
                   </div>}
