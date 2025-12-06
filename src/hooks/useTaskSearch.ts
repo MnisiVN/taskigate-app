@@ -16,9 +16,10 @@ interface SearchFilters {
   availableTasksOnly: boolean;
   tasksWithNoBids: boolean;
   location: string;
+  invitedOnly: boolean;
 }
 
-export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
+export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userId?: string | null) => {
   const [filters, setFilters] = useState<SearchFilters>({
     searchQuery: '',
     categorySlug: '',
@@ -30,6 +31,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
     availableTasksOnly: false,
     tasksWithNoBids: false,
     location: '',
+    invitedOnly: false,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -95,6 +97,11 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
       );
     }
 
+    // Invited only filter - show tasks where user is preferred tasker
+    if (filters.invitedOnly && userId) {
+      result = result.filter(task => task.preferred_tasker_id === userId);
+    }
+
     // Sort and filter based on sortBy
     switch (filters.sortBy) {
       case 'recommended':
@@ -155,7 +162,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
     }
 
     return result;
-  }, [tasks, debouncedSearch, filters, userLocation]);
+  }, [tasks, debouncedSearch, filters, userLocation, userId]);
 
   const updateFilter = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -173,6 +180,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null) => {
       availableTasksOnly: false,
       tasksWithNoBids: false,
       location: '',
+      invitedOnly: false,
     });
   };
 
