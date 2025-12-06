@@ -15,6 +15,7 @@ import { useMyCompletedTasks, useWhatOthersCompleted } from "@/hooks/useRecently
 import { useFavoriteTaskers } from "@/hooks/useFavoriteTaskers";
 import { useSeasonalSuggestions, type SeasonalSuggestion } from "@/hooks/useSeasonalSuggestions";
 import { useMonthlyStats } from "@/hooks/useMonthlyStats";
+import { useTradeSafeMonthlySpending } from "@/hooks/useTradeSafeMonthlySpending";
 import { useDraftTasks } from "@/hooks/useDraftTasks";
 import { useTopRatedInArea } from "@/hooks/useTopRatedInArea";
 import { useSuccessStories } from "@/hooks/useSuccessStories";
@@ -39,6 +40,7 @@ const ClientHome = () => {
   const { data: favoriteTaskers, isLoading: favoritesLoading } = useFavoriteTaskers(user?.id, 5);
   const { season, suggestions: seasonalSuggestions } = useSeasonalSuggestions();
   const { data: monthlyStats, isLoading: statsLoading } = useMonthlyStats(user?.id);
+  const { data: monthlySpending, isLoading: spendingLoading } = useTradeSafeMonthlySpending(user?.id);
   const { drafts, deleteDraft, hasDrafts } = useDraftTasks();
   const { data: topRatedTaskers, isLoading: topRatedLoading } = useTopRatedInArea(profile?.location, 5);
   const { data: successStories, isLoading: storiesLoading } = useSuccessStories(4);
@@ -695,7 +697,9 @@ const ClientHome = () => {
                       </div>
                       <div className="text-xs font-medium text-muted-foreground">Total Spent</div>
                     </div>
-                    <div className="text-2xl font-bold text-foreground text-center mt-1.5">R{monthlyStats?.totalSpent || 0}</div>
+                    <div className="text-2xl font-bold text-foreground text-center mt-1.5">
+                      {spendingLoading ? '...' : `R${monthlySpending?.thisMonth || 0}`}
+                    </div>
                   </div>
                   <div className="border border-border rounded-xl bg-card p-3">
                     <div className="flex items-center gap-2">
