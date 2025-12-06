@@ -130,8 +130,10 @@ const Notifications = () => {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead } = useNotifications();
 
   const handleNotificationClick = (notification: Notification) => {
-    // Navigate based on notification type
-    if (notification.task_id) {
+    // Navigate to messages thread for message notifications
+    if (notification.type === 'new_message' && notification.task_id) {
+      navigate('/messages', { state: { selectedTaskId: notification.task_id } });
+    } else if (notification.task_id) {
       navigate(`/task/${notification.task_id}`);
     } else if (notification.bid_id) {
       navigate(`/bid/${notification.bid_id}`);

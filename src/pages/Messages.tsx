@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,9 @@ import { formatDistanceToNow } from "date-fns";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { ConversationSkeleton } from "@/components/messages/ConversationSkeleton";
 import { usePresence } from "@/hooks/usePresence";
+
 export default function Messages() {
+  const location = useLocation();
   const {
     data: conversations,
     isLoading
@@ -22,6 +25,19 @@ export default function Messages() {
     title: string;
   } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Handle navigation from notifications with selectedTaskId
+  useEffect(() => {
+    const state = location.state as { selectedTaskId?: string } | null;
+    if (state?.selectedTaskId && conversations) {
+      const conv = conversations.find(c => c.task_id === state.selectedTaskId);
+      if (conv) {
+        setSelectedTask({ id: conv.task_id, title: conv.task_title });
+        // Clear the state to prevent re-selecting on refresh
+        window.history.replaceState({}, document.title);
+      }
+    }
+  }, [location.state, conversations]);
 
   // Real-time subscription
   useRealtimeSubscription({
