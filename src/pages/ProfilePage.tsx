@@ -100,10 +100,10 @@ const ProfilePage = () => {
       const fileExt = file.name.split(".").pop();
       const filePath = `${session.user.id}/avatar.${fileExt}`;
       const { error: uploadError } = await supabase.storage
-        .from("avatars")
+        .from("task-attachments")
         .upload(filePath, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      const { data: { publicUrl } } = supabase.storage.from("task-attachments").getPublicUrl(filePath);
       setProfile({ ...profile, avatar_url: publicUrl });
       toast({ title: "Success", description: "Profile picture uploaded successfully" });
     } catch (error) {
