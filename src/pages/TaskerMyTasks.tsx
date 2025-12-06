@@ -252,7 +252,7 @@ export default function TaskerMyTasks() {
       />
       
       {/* Header with Search */}
-      <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
+      <div className="bg-primary-solid py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
             <Input type="search" placeholder="Search tasks..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 pr-10 bg-card border-border rounded-2xl" />
