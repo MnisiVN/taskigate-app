@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, AlertCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
@@ -587,34 +587,31 @@ const TaskerHome = () => {
               const isLowCompetition = bidCount === 0;
               const isUrgent = task.is_urgent;
               const matchScore = task.matchScore || 0;
-              return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card p-3 flex gap-3 active:scale-[0.98] transition-transform text-left">
-                      <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 relative">
+                return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card overflow-hidden active:scale-[0.98] transition-transform text-left">
+                      <div className="w-full h-32 overflow-hidden relative">
                         <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="flex-1 min-w-0 flex flex-col justify-between">
-                        <div>
-                          <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                            <MapPin className="w-3 h-3" />
-                            <span className="line-clamp-1">{task.location || 'Remote'}</span>
-                          </div>
+                        {isUrgent && <div className="absolute top-2 left-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/90 text-destructive-foreground border border-destructive/30 flex items-center gap-0.5">
+                            <AlertCircle className="w-2.5 h-2.5" />
+                            Urgent
+                          </div>}
+                        <div className="absolute top-2 right-2 flex items-center gap-1 text-[11px] font-bold text-primary-foreground bg-primary/90 px-2 py-0.5 rounded-full">
+                          <Target className="w-3 h-3" />
+                          {matchScore}%
                         </div>
-                        <div className="flex items-center justify-between mt-1.5">
-                          <div className="flex items-center gap-1.5">
-                            <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
-                              R{task.budget}
-                            </div>
-                            {isLowCompetition && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
-                                No bids
-                              </div>}
-                            {isUrgent && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
-                                Urgent
-                              </div>}
+                      </div>
+                      <div className="p-3">
+                        <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                          <MapPin className="w-3 h-3" />
+                          <span className="line-clamp-1">{task.location || 'Remote'}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-2">
+                          <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
+                            R{task.budget}
                           </div>
-                          <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                            <Target className="w-3 h-3" />
-                            {matchScore}%
-                          </div>
+                          {isLowCompetition && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
+                              No bids
+                            </div>}
                         </div>
                       </div>
                     </button>;
