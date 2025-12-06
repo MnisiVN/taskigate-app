@@ -37,8 +37,8 @@ export const useTradeSafeMonthlyEarnings = () => {
           return;
         }
 
-        // Fetch statement entries (last 200 to cover 2 months)
-        const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 200);
+        // Fetch statement entries (max 100 per API limit)
+        const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 100);
         
         const now = new Date();
         
