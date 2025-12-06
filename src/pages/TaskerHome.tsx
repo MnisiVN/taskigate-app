@@ -658,7 +658,7 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
         <div className="overflow-x-auto scrollbar-hide">
           <div className="flex gap-2 px-3 md:px-6 pb-3">
             {categoriesLoading ? Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="flex-shrink-0 w-[80px] h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+              <div key={i} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
                 <Skeleton className="w-8 h-8 rounded-full" />
                 <Skeleton className="h-3 w-14" />
               </div>
@@ -683,7 +683,7 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
                 <button
                   key={cat.id}
                   onClick={() => navigate(`/discover?category=${cat.slug}`)}
-                  className="flex-shrink-0 w-[80px] h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2"
+                  className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2"
                 >
                   <div className={`w-8 h-8 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
                     <Icon className={`w-4 h-4 ${colorStyle.color}`} />
