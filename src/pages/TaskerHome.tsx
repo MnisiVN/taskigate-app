@@ -1,4 +1,5 @@
 import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useTasks";
@@ -394,7 +395,7 @@ const TaskerHome = () => {
                       <div className="flex items-center justify-between mt-1">
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {new Date(task.created_at).toLocaleDateString()}
+                          {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
                         </div>
                         <div className="text-xs font-semibold text-violet-600">  Bid →</div>
                       </div>
@@ -489,7 +490,7 @@ const TaskerHome = () => {
                     <div className="flex items-center justify-between mt-1">
                       <div className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {new Date(task.created_at).toLocaleDateString()}
+                        {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
                       </div>
                       <div className="text-xs font-semibold text-primary">Details →</div>
                     </div>
