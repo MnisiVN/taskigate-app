@@ -346,7 +346,7 @@ const TaskerHome = () => {
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>}
-                {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                     <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
                       <MessageSquare className="w-5 h-5 text-blue-600" />
                     </div>

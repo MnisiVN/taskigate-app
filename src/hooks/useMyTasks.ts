@@ -350,7 +350,8 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const taskerReadyToStart = assignedTasksNamed.filter((task: any) => 
-        task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded'
+        (task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded') ||
+        task.status === 'funded'
       );
 
       const taskerActiveWork = assignedTasksNamed.filter((task: any) => 
