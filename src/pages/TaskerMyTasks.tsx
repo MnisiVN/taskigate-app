@@ -395,7 +395,7 @@ export default function TaskerMyTasks() {
                 <div
                   key={task.id}
                   className={cn(
-                    "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-lg border border-border",
+                    "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border",
                     task.is_urgent && "border-warning/50",
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
@@ -436,9 +436,9 @@ export default function TaskerMyTasks() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 text-muted-foreground text-xs">
-                      <CategoryIcon className="h-3 w-3" />
-                      <span>{categoryName}</span>
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <CategoryIcon className="h-3.5 w-3.5 text-primary" />
+                      <span className="text-primary/80 font-medium">{categoryName}</span>
                     </div>
 
                     <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>
