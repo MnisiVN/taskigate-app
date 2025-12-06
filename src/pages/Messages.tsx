@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import { usePresence } from "@/hooks/usePresence";
 
 export default function Messages() {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     data: conversations,
     isLoading
@@ -25,6 +26,17 @@ export default function Messages() {
     title: string;
   } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterUnread, setFilterUnread] = useState(false);
+
+  // Handle filter from URL params
+  useEffect(() => {
+    const filter = searchParams.get('filter');
+    if (filter === 'unread') {
+      setFilterUnread(true);
+      // Clear the filter param after applying
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // Handle navigation from notifications with selectedTaskId
   useEffect(() => {
@@ -53,8 +65,20 @@ export default function Messages() {
       </div>;
   }
 
-  // Filter conversations by search
-  const filteredConversations = conversations?.filter(conv => searchQuery ? conv.other_user_name.toLowerCase().includes(searchQuery.toLowerCase()) || conv.task_title.toLowerCase().includes(searchQuery.toLowerCase()) : true);
+  // Filter conversations by search and unread filter
+  const filteredConversations = conversations?.filter(conv => {
+    // Apply unread filter
+    if (filterUnread && conv.unread_count === 0) return false;
+    // Apply search filter
+    if (searchQuery) {
+      return conv.other_user_name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+             conv.task_title.toLowerCase().includes(searchQuery.toLowerCase());
+    }
+    return true;
+  });
+
+  const unreadCount = conversations?.filter(c => c.unread_count > 0).length || 0;
+
   return <div className="min-h-screen pb-20 relative bg-background">
       {/* Top Navigation Bar */}
       <div className="gradient-primary px-4 py-3 flex items-center justify-between border-b border-border/50">
@@ -63,13 +87,29 @@ export default function Messages() {
           <div>
             <div className="text-lg font-bold text-primary-foreground">Messages</div>
             <div className="text-xs text-primary-foreground/80">
-              {conversations?.length || 0} conversation{conversations?.length !== 1 ? 's' : ''}
+              {filterUnread 
+                ? `${filteredConversations?.length || 0} unread conversation${filteredConversations?.length !== 1 ? 's' : ''}`
+                : `${conversations?.length || 0} conversation${conversations?.length !== 1 ? 's' : ''}`
+              }
             </div>
           </div>
         </div>
-        <button onClick={() => setSearchQuery(searchQuery ? "" : " ")} className="p-2 rounded-lg bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform">
-          <Search className="w-5 h-5 text-primary-foreground" />
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Unread filter toggle */}
+          <button 
+            onClick={() => setFilterUnread(!filterUnread)} 
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              filterUnread 
+                ? 'bg-primary-foreground text-primary' 
+                : 'bg-background/10 backdrop-blur-sm border border-background/20 text-primary-foreground'
+            }`}
+          >
+            {filterUnread ? `Unread (${unreadCount})` : 'All'}
+          </button>
+          <button onClick={() => setSearchQuery(searchQuery ? "" : " ")} className="p-2 rounded-lg bg-background/10 backdrop-blur-sm border border-background/20 active:scale-95 transition-transform">
+            <Search className="w-5 h-5 text-primary-foreground" />
+          </button>
+        </div>
       </div>
 
       <main className="max-w-2xl mx-auto flex flex-col">
