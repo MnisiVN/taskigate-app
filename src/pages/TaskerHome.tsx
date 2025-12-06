@@ -486,7 +486,7 @@ const TaskerHome = () => {
 
         {/* Recommended For You - comprehensive scoring with location, skills, urgency, competition */}
         {(() => {
-        const recommendedList = (recommendedTasks as any[] || []).slice(0, 10);
+        const recommendedList = (recommendedTasks as any[] || []).slice(0, 5);
         if (recommendedLoading) {
           return <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
                 <div className="flex items-center gap-2 mb-2">
@@ -515,7 +515,7 @@ const TaskerHome = () => {
                   <Sparkles className="w-4 h-4 text-primary" />
                   <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
                 </div>
-                <button onClick={() => navigate('/discover')} className="text-xs text-primary font-semibold">View All →</button>
+                <button onClick={() => navigate('/discover?filter=recommended')} className="text-xs text-primary font-semibold">View All →</button>
               </div>
               <div className="flex flex-col gap-2">
                 {recommendedList.map(task => {
