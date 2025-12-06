@@ -226,7 +226,7 @@ const Profile = () => {
         )}
 
         {/* User Profile Card */}
-        <Card className="p-6 mb-3">
+        <Card className="p-6 mb-2">
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
               <AvatarImage src={avatarUrl} alt={userName} />
@@ -283,7 +283,7 @@ const Profile = () => {
         </Card>
 
         {/* Main Menu */}
-        <div className="mb-3">
+        <div className="mb-2">
           <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-1">MAIN MENU</h3>
           <Card className="divide-y">
             {mainMenuItems.map((item) => (
@@ -306,7 +306,7 @@ const Profile = () => {
         </div>
 
         {/* Activity */}
-        <div className="mb-3">
+        <div className="mb-2">
           <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-1">ACTIVITY</h3>
           <Card className="divide-y">
             {activityItems.map((item) => (
@@ -329,7 +329,7 @@ const Profile = () => {
         </div>
 
         {/* Settings */}
-        <div className="mb-3">
+        <div className="mb-2">
           <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-1">SETTINGS</h3>
           <Card className="divide-y">
             {settingsItems.map((item) => (
@@ -352,7 +352,7 @@ const Profile = () => {
         </div>
 
         {/* Support */}
-        <div className="mb-3">
+        <div className="mb-2">
           <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-1">SUPPORT</h3>
           <Card className="divide-y">
             {supportItems.map((item) => (
