@@ -81,7 +81,7 @@ export default function Messages() {
 
   return <div className="min-h-screen pb-20 relative bg-background">
       {/* Top Navigation Bar */}
-      <div className="gradient-primary px-4 py-3 flex items-center justify-between border-b border-border/50">
+      <div className="px-4 py-3 flex items-center justify-between border-b border-border/50" style={{ backgroundColor: '#008585' }}>
         <div className="flex items-center gap-3">
           
           <div>
