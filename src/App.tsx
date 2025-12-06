@@ -9,6 +9,7 @@ import TaskerHome from "./pages/TaskerHome";
 import Discover from "./pages/Discover";
 import MyTasks from "./pages/MyTasks";
 import MyTasksRouter from "./pages/MyTasksRouter";
+import TaskerMyTasks from "./pages/TaskerMyTasks";
 import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import ProfilePage from "./pages/ProfilePage";
@@ -62,6 +63,7 @@ const App = () => (
             <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
             <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
             <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
+            <Route path="/tasker-my-tasks" element={<ProtectedRoute><TaskerMyTasks /></ProtectedRoute>} />
             <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
