@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase } from "lucide-react";
+import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase, AlertOctagon, AlertTriangle } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,7 +18,9 @@ import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
-type TabKey = "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed";
+
+type TabKey = "recommended" | "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed" | "disputed" | "amendment_requested";
+
 interface TabConfig {
   key: TabKey;
   label: string;
@@ -26,6 +28,7 @@ interface TabConfig {
     className?: string;
   }>;
 }
+
 const tabs: TabConfig[] = [{
   key: "recommended",
   label: "Recommended",
@@ -51,12 +54,31 @@ const tabs: TabConfig[] = [{
   label: "Awaiting Approval",
   icon: CheckCircle2
 }, {
+  key: "disputed",
+  label: "Disputed",
+  icon: AlertOctagon
+}, {
+  key: "amendment_requested",
+  label: "Amendments",
+  icon: AlertTriangle
+}, {
   key: "completed",
   label: "Completed",
   icon: CheckCheck
 }];
+
+// Map URL filter params to tab keys
+const filterToTabMap: Record<string, TabKey | "all"> = {
+  "assigned": "ready_to_start",
+  "funded": "ready_to_start",
+  "in_progress": "active_work",
+  "disputed": "disputed",
+  "amendment_requested": "amendment_requested",
+};
+
 export default function TaskerMyTasks() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     user
   } = useAuth();
@@ -66,8 +88,26 @@ export default function TaskerMyTasks() {
     error,
     refetch
   } = useMyTasks(user?.id);
-  const [activeTab, setActiveTab] = useState<TabKey | "all">("all");
+  
+  // Get initial tab from URL filter param
+  const filterParam = searchParams.get('filter');
+  const initialTab = filterParam ? (filterToTabMap[filterParam] || "all") : "all";
+  
+  const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
+  
+  // Update tab when URL filter changes
+  useEffect(() => {
+    const filterParam = searchParams.get('filter');
+    if (filterParam) {
+      const mappedTab = filterToTabMap[filterParam];
+      if (mappedTab) {
+        setActiveTab(mappedTab);
+      }
+      // Clear the filter param after applying
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
@@ -96,6 +136,10 @@ export default function TaskerMyTasks() {
         return tasksData.taskerActiveWork || [];
       case "awaiting_approval":
         return tasksData.taskerAwaitingApproval || [];
+      case "disputed":
+        return tasksData.taskerDisputed || [];
+      case "amendment_requested":
+        return tasksData.taskerAmendmentRequested || [];
       case "completed":
         return tasksData.taskerCompleted || [];
       default:
@@ -162,6 +206,10 @@ export default function TaskerMyTasks() {
         return tasksData.taskerActiveWork?.length || 0;
       case "awaiting_approval":
         return tasksData.taskerAwaitingApproval?.length || 0;
+      case "disputed":
+        return tasksData.taskerDisputed?.length || 0;
+      case "amendment_requested":
+        return tasksData.taskerAmendmentRequested?.length || 0;
       case "completed":
         return tasksData.taskerCompleted?.length || 0;
       default:
