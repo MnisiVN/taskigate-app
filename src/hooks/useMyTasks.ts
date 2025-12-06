@@ -346,12 +346,13 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const taskerAwaitingPayment = assignedTasksNamed.filter((task: any) => 
-        task.status === 'assigned' && escrowDataMap.get(task.id) !== 'escrow_funded'
+        task.status === 'assigned' && 
+        (!escrowDataMap.has(task.id) || escrowDataMap.get(task.id) === 'pending_deposit')
       );
 
       const taskerReadyToStart = assignedTasksNamed.filter((task: any) => 
-        (task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded') ||
-        task.status === 'funded'
+        task.status === 'funded' || 
+        (task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded')
       );
 
       const taskerActiveWork = assignedTasksNamed.filter((task: any) => 
