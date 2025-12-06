@@ -709,7 +709,7 @@ const TaskerHome = () => {
         <div className="px-3 md:px-6 pb-2 border-t border-border pt-3">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-[15px] md:text-base font-bold text-foreground">Browse by Category</h2>
-            <button onClick={() => navigate('/discover')} className="text-xs text-primary font-semibold">View all</button>
+            <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
           </div>
         </div>
         <div className="px-3 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">

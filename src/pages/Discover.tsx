@@ -21,11 +21,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
+
+interface LocationState {
+  filterCategoryId?: number;
+  filterCategoryName?: string;
+}
+
 export default function Discover() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as LocationState | null;
+  
   const {
     user,
     profile
@@ -50,6 +59,17 @@ export default function Discover() {
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
+
+  // Apply category filter from navigation state
+  useEffect(() => {
+    if (locationState?.filterCategoryName) {
+      setSelectedCategories([locationState.filterCategoryName]);
+      // Filter by category name since tasks store category name in the 'category' field
+      updateFilter('searchQuery', locationState.filterCategoryName);
+      // Clear the state so refreshing doesn't re-apply filter
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [locationState?.filterCategoryName]);
 
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
