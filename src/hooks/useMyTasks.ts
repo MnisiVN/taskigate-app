@@ -361,6 +361,14 @@ export const useMyTasks = (userId?: string | null) => {
         task.status === 'awaiting_review'
       );
 
+      const taskerDisputed = assignedTasksNamed.filter((task: any) => 
+        task.status === 'disputed'
+      );
+
+      const taskerAmendmentRequested = assignedTasksNamed.filter((task: any) => 
+        task.status === 'amendment_requested'
+      );
+
       const taskerCompleted = assignedTasksNamed.filter((task: any) => 
         task.status === 'completed'
       );
@@ -387,6 +395,8 @@ export const useMyTasks = (userId?: string | null) => {
         taskerReadyToStart,
         taskerActiveWork,
         taskerAwaitingApproval,
+        taskerDisputed,
+        taskerAmendmentRequested,
         taskerCompleted,
       };
     },
