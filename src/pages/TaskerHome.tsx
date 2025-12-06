@@ -416,7 +416,7 @@ const TaskerHome = () => {
               </div>
               <div className="flex flex-col gap-0.5">
                 <div className="text-xs text-muted-foreground">Total Earned</div>
-                {weeklyEarningsLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-foreground">R{weeklyEarnings.toLocaleString()}</div>}
+                <div className="text-2xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : `R${weeklyEarnings.toLocaleString()}`}</div>
                 {earningsTrend !== 0 && !weeklyEarningsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
                     <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
                     {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week

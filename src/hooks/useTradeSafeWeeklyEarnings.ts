@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { useAuth } from '@/contexts/AuthContext';
-import { subDays, parseISO, isAfter } from 'date-fns';
+import { parseISO, isWithinInterval, startOfWeek, endOfWeek, subWeeks } from 'date-fns';
 
 export const useTradeSafeWeeklyEarnings = () => {
   const [weeklyEarnings, setWeeklyEarnings] = useState<number>(0);
@@ -41,8 +41,14 @@ export const useTradeSafeWeeklyEarnings = () => {
         const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 100);
         
         const now = new Date();
-        const oneWeekAgo = subDays(now, 7);
-        const twoWeeksAgo = subDays(now, 14);
+        
+        // This week: Monday 00:00 to now
+        const thisWeekStart = startOfWeek(now, { weekStartsOn: 1 });
+        const thisWeekEnd = now;
+        
+        // Previous week: Last Monday 00:00 to last Sunday 23:59:59
+        const prevWeekStart = startOfWeek(subWeeks(now, 1), { weekStartsOn: 1 });
+        const prevWeekEnd = endOfWeek(subWeeks(now, 1), { weekStartsOn: 1 });
         
         let thisWeekTotal = 0;
         let lastWeekTotal = 0;
@@ -52,11 +58,11 @@ export const useTradeSafeWeeklyEarnings = () => {
           if (entry.type === 'CREDIT' || entry.type === 'RELEASE' || entry.type === 'PAYOUT') {
             const entryDate = parseISO(entry.createdAt || entry.date);
             
-            if (isAfter(entryDate, oneWeekAgo)) {
-              // This week
+            if (isWithinInterval(entryDate, { start: thisWeekStart, end: thisWeekEnd })) {
+              // This week (Monday to now)
               thisWeekTotal += Math.abs(entry.amount);
-            } else if (isAfter(entryDate, twoWeeksAgo)) {
-              // Last week
+            } else if (isWithinInterval(entryDate, { start: prevWeekStart, end: prevWeekEnd })) {
+              // Previous week (last Monday to last Sunday)
               lastWeekTotal += Math.abs(entry.amount);
             }
           }
