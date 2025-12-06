@@ -3,7 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useTasks";
-import { useWallet } from "@/hooks/useWallet";
+import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
@@ -28,9 +28,9 @@ const TaskerHome = () => {
     loading: myTasksLoading
   } = useMyTasks();
   const {
-    wallet,
-    loading: walletLoading
-  } = useWallet();
+    balance: tradeSafeBalance,
+    loading: balanceLoading
+  } = useTradeSafeBalance();
   const {
     data: recommendedTasks,
     isLoading: recommendedLoading
@@ -117,7 +117,7 @@ const TaskerHome = () => {
   const earningsTrend = lastWeekEarnings > 0 ? (weeklyEarnings - lastWeekEarnings) / lastWeekEarnings * 100 : 0;
   const stats = [{
     label: "Wallet Balance",
-    value: walletLoading ? "..." : wallet ? `R${wallet.balance.toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : "R0",
+    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
     icon: DollarSign,
     iconBg: "bg-emerald-500/10",
     iconColor: "text-emerald-600"
