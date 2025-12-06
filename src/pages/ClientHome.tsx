@@ -214,11 +214,9 @@ const ClientHome = () => {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[11px] text-muted-foreground">Available Balance</span>
-                  {balanceLoading ? (
-                    <Skeleton className="h-6 w-24" />
-                  ) : (
-                    <span className="text-xl font-bold text-foreground">{formatCurrency(tradeSafeBalance || 0)}</span>
-                  )}
+                  <span className="text-xl font-bold text-foreground">
+                    {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+                  </span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
