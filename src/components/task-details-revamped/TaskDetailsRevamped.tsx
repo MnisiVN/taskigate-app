@@ -17,6 +17,7 @@ import { TaskPricingSection } from "./TaskPricingSection";
 import { TaskSection } from "./TaskSection";
 import { TaskStickyBottomBar } from "./TaskStickyBottomBar";
 import { TaskClientCard } from "./TaskClientCard";
+import { TaskStatusBanner } from "./TaskStatusBanner";
 import { TaskBidsPreview } from "./TaskBidsPreview";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { AssignedTaskerCard } from "@/components/task-details/AssignedTaskerCard";
@@ -719,6 +720,20 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             }}
           />
 
+          {/* Status Banner */}
+          <div className="px-4 pt-4">
+            <TaskStatusBanner
+              status={task.status}
+              escrowStatus={escrowDetails?.status}
+              timeAgo={task.timeAgo}
+              bidCount={totalBidCount}
+              isTaskOwner={isTaskOwner}
+              isAssignedTasker={isAssignedTasker}
+              autoApprovalTimer={autoApprovalTimer}
+              hasPendingAmendment={!!pendingAmendment}
+            />
+          </div>
+
           {/* Title Section - White Card */}
           <TaskTitleSection
             title={task.title}
@@ -737,8 +752,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             isRemote={task.isRemote}
             location={task.location}
             timeAgo={task.timeAgo}
-            status={task.status}
-            escrowStatus={escrowDetails?.status}
           />
 
           {/* Auto-approval timer for awaiting_review */}
