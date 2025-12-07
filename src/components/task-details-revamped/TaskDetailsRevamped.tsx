@@ -88,6 +88,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const [isEvidenceModalOpen, setIsEvidenceModalOpen] = useState(false);
   const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
+  const [locationDistance, setLocationDistance] = useState<number | null>(null);
   
   // Hooks
   const { data: bids, isLoading: bidsLoading } = useBids(task.id, true);
@@ -459,8 +460,19 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               <div className="h-2 bg-muted" />
               <TaskSection
                 title="Location"
+                badge={
+                  locationDistance !== null && (
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {locationDistance < 1 ? `${(locationDistance * 1000).toFixed(0)}m` : `${locationDistance.toFixed(1)}km`} away
+                    </span>
+                  )
+                }
               >
-                <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
+                <TaskLocationCard 
+                  location={task.location} 
+                  mapUrl={task.mapUrl} 
+                  onDistanceChange={setLocationDistance}
+                />
               </TaskSection>
             </>
           )}

@@ -1,18 +1,18 @@
 import { Button } from "@/components/ui/button";
-import { Navigation, MapPin } from "lucide-react";
+import { Navigation } from "lucide-react";
 import { MapComponent } from "./MapComponent";
 import { useState, useEffect } from "react";
 
 interface TaskLocationCardProps {
   location: string;
   mapUrl?: string;
+  onDistanceChange?: (distance: number | null) => void;
 }
 
-export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) => {
+export const TaskLocationCard = ({ location, mapUrl, onDistanceChange }: TaskLocationCardProps) => {
   const [geocodedAddress, setGeocodedAddress] = useState<string>("");
   const [taskCoordinates, setTaskCoordinates] = useState<[number, number] | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-  const [distance, setDistance] = useState<number | null>(null);
   
   // Calculate distance using Haversine formula
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -50,9 +50,9 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
         taskCoordinates[0],
         taskCoordinates[1]
       );
-      setDistance(dist);
+      onDistanceChange?.(dist);
     }
-  }, [userLocation, taskCoordinates]);
+  }, [userLocation, taskCoordinates, onDistanceChange]);
   
   if (!location || location === 'Not specified') return null;
 
@@ -68,14 +68,6 @@ export const TaskLocationCard = ({ location, mapUrl }: TaskLocationCardProps) =>
 
   return (
     <div className="space-y-4">
-      {/* Distance badge */}
-      {distance !== null && (
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <MapPin className="w-3 h-3" />
-          <span>{distance < 1 ? `${(distance * 1000).toFixed(0)}m` : `${distance.toFixed(1)}km`} away</span>
-        </div>
-      )}
-      
       {/* Location info and button */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
