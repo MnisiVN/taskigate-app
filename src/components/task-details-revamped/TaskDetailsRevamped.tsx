@@ -720,19 +720,19 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             }}
           />
 
-          {/* Title Section - White Card */}
-          <TaskTitleSection
-            title={task.title}
-            category={task.category}
-            totalBidCount={totalBidCount}
-            onShare={handleShare}
-          />
+          {/* Combined Title, Status & Pricing Section */}
+          <div className="bg-card px-4 py-4 space-y-4">
+            {/* Title Row */}
+            <TaskTitleSection
+              title={task.title}
+              category={task.category}
+              totalBidCount={totalBidCount}
+              onShare={handleShare}
+            />
 
-          {/* Gray Divider */}
-          <div className="h-2 bg-muted" />
+            {/* Separator */}
+            <div className="border-t border-border" />
 
-          {/* Status & Pricing Section - Combined */}
-          <div className="bg-card px-4 py-4 space-y-3">
             {/* Status Banner */}
             <TaskStatusBanner
               status={task.status}

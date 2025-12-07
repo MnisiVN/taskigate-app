@@ -23,7 +23,7 @@ export const TaskTitleSection = ({
   onCategoryClick,
 }: TaskTitleSectionProps) => {
   return (
-    <div className="bg-card px-4 py-4">
+    <div>
       {/* Title Row */}
       <div className="flex items-start justify-between gap-3">
         <h1 className="text-lg font-bold text-foreground leading-tight flex-1">
