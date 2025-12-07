@@ -17,7 +17,7 @@ export const TaskPricingSection = ({
   timeAgo,
 }: TaskPricingSectionProps) => {
   return (
-    <div className="bg-card px-4 py-4 space-y-3">
+    <div className="space-y-3">
       {/* Price Display with Urgency Badge */}
       <div className="flex items-center justify-between">
         <div className="flex items-baseline gap-2">

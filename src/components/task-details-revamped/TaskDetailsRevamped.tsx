@@ -731,8 +731,9 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Gray Divider */}
           <div className="h-2 bg-muted" />
 
-          {/* Status Banner */}
-          <div className="px-4 py-4 bg-card">
+          {/* Status & Pricing Section - Combined */}
+          <div className="bg-card px-4 py-4 space-y-3">
+            {/* Status Banner */}
             <TaskStatusBanner
               status={task.status}
               escrowStatus={escrowDetails?.status}
@@ -743,16 +744,16 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               autoApprovalTimer={autoApprovalTimer}
               hasPendingAmendment={!!pendingAmendment}
             />
-          </div>
 
-          {/* Pricing Section - White Card */}
-          <TaskPricingSection
-            budget={task.budget}
-            isUrgent={task.isUrgent}
-            isRemote={task.isRemote}
-            location={task.location}
-            timeAgo={task.timeAgo}
-          />
+            {/* Pricing Info */}
+            <TaskPricingSection
+              budget={task.budget}
+              isUrgent={task.isUrgent}
+              isRemote={task.isRemote}
+              location={task.location}
+              timeAgo={task.timeAgo}
+            />
+          </div>
 
           {/* Auto-approval timer for awaiting_review */}
           {autoApprovalTimer && (task.status === "awaiting_review" || task.status === "completion_requested") && isTaskOwner && (
