@@ -462,7 +462,8 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 title="Location"
                 badge={
                   locationDistance !== null && (
-                    <span className="ml-auto text-xs text-muted-foreground">
+                    <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+                      <MapPin className="h-3 w-3" />
                       {locationDistance < 1 ? `${(locationDistance * 1000).toFixed(0)}m` : `${locationDistance.toFixed(1)}km`} away
                     </span>
                   )
