@@ -1,5 +1,4 @@
 import { Clock, Eye, Shield, Timer, CheckCircle2, AlertCircle, FileText, Gavel } from "lucide-react";
-
 interface TaskStatusBannerProps {
   status: string;
   escrowStatus?: string;
@@ -11,7 +10,6 @@ interface TaskStatusBannerProps {
   hasPendingAmendment?: boolean;
   completionRequestedAt?: string;
 }
-
 export const TaskStatusBanner = ({
   status,
   escrowStatus,
@@ -20,7 +18,7 @@ export const TaskStatusBanner = ({
   isTaskOwner,
   isAssignedTasker,
   autoApprovalTimer,
-  hasPendingAmendment,
+  hasPendingAmendment
 }: TaskStatusBannerProps) => {
   const getStatusConfig = () => {
     // OPEN STATUS
@@ -30,24 +28,20 @@ export const TaskStatusBanner = ({
           dotColor: "bg-primary",
           textColor: "text-primary",
           title: "Receiving Bids",
-          subtitle: (
-            <span>
+          subtitle: <span>
               <Eye className="inline h-3 w-3 mr-1" />
               {bidCount} {bidCount === 1 ? "bid" : "bids"} received
             </span>
-          ),
         };
       }
       return {
         dotColor: "bg-primary",
         textColor: "text-primary",
         title: "Open for Bids",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <Eye className="inline h-3 w-3 mr-1" />
             {bidCount} {bidCount === 1 ? "bid" : "bids"} received
           </span>
-        ),
       };
     }
 
@@ -58,39 +52,33 @@ export const TaskStatusBanner = ({
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Awaiting Your Payment",
-          subtitle: (
-            <span>
+          subtitle: <span>
               <Clock className="inline h-3 w-3 mr-1" />
               Pay now to secure your tasker
             </span>
-          ),
         };
       }
       return {
         dotColor: "bg-warning",
         textColor: "text-warning",
         title: "Awaiting Payment",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <Clock className="inline h-3 w-3 mr-1" />
             Tasker will begin work once client payment is secured
           </span>
-        ),
       };
     }
 
     // FUNDED / READY TO START
-    if (status === "funded" || (status === "assigned" && escrowStatus === "escrow_funded")) {
+    if (status === "funded" || status === "assigned" && escrowStatus === "escrow_funded") {
       return {
         dotColor: "bg-success",
         textColor: "text-success",
         title: "Ready to Start",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <Shield className="inline h-3 w-3 mr-1 text-success" />
             Client payment is safely held in escrow
           </span>
-        ),
       };
     }
 
@@ -100,12 +88,10 @@ export const TaskStatusBanner = ({
         dotColor: "bg-primary",
         textColor: "text-primary",
         title: "In Progress",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <Shield className="inline h-3 w-3 mr-1 text-success" />
             Client payment is safely held in escrow
           </span>
-        ),
       };
     }
 
@@ -116,12 +102,10 @@ export const TaskStatusBanner = ({
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Amendment Requested",
-          subtitle: (
-            <span>
+          subtitle: <span>
               <FileText className="inline h-3 w-3 mr-1" />
               Waiting for tasker response
             </span>
-          ),
         };
       }
       if (isTaskOwner) {
@@ -129,29 +113,23 @@ export const TaskStatusBanner = ({
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Awaiting Your Review",
-          subtitle: autoApprovalTimer ? (
-            <span>
+          subtitle: autoApprovalTimer ? <span>
               <Timer className="inline h-3 w-3 mr-1" />
               Auto-approves in {autoApprovalTimer}
-            </span>
-          ) : (
-            <span>
+            </span> : <span>
               <CheckCircle2 className="inline h-3 w-3 mr-1" />
               Tasker has marked the job as complete
             </span>
-          ),
         };
       }
       return {
         dotColor: "bg-warning",
         textColor: "text-warning",
         title: "Awaiting Client Review",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <Clock className="inline h-3 w-3 mr-1" />
             Waiting for client to approve your work
           </span>
-        ),
       };
     }
 
@@ -162,24 +140,20 @@ export const TaskStatusBanner = ({
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Amendment Requested",
-          subtitle: (
-            <span>
+          subtitle: <span>
               <AlertCircle className="inline h-3 w-3 mr-1" />
               Client has requested changes to the task
             </span>
-          ),
         };
       }
       return {
         dotColor: "bg-warning",
         textColor: "text-warning",
         title: "Amendment Requested",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <FileText className="inline h-3 w-3 mr-1" />
             Waiting for tasker response
           </span>
-        ),
       };
     }
 
@@ -189,12 +163,10 @@ export const TaskStatusBanner = ({
         dotColor: "bg-success",
         textColor: "text-success",
         title: "Amendment Approved",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <CheckCircle2 className="inline h-3 w-3 mr-1" />
             The task price has been adjusted
           </span>
-        ),
       };
     }
 
@@ -204,12 +176,10 @@ export const TaskStatusBanner = ({
         dotColor: "bg-destructive",
         textColor: "text-destructive",
         title: "Dispute Opened",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <Gavel className="inline h-3 w-3 mr-1" />
             This task is under review by our team
           </span>
-        ),
       };
     }
 
@@ -219,12 +189,10 @@ export const TaskStatusBanner = ({
         dotColor: "bg-muted-foreground",
         textColor: "text-muted-foreground",
         title: "Completed",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <CheckCircle2 className="inline h-3 w-3 mr-1" />
             Task has been completed and payment released
           </span>
-        ),
       };
     }
 
@@ -234,12 +202,10 @@ export const TaskStatusBanner = ({
         dotColor: "bg-muted-foreground",
         textColor: "text-muted-foreground",
         title: status === "cancelled_pending_refund" ? "Cancelled - Refund Pending" : "Cancelled",
-        subtitle: (
-          <span>
+        subtitle: <span>
             <AlertCircle className="inline h-3 w-3 mr-1" />
             This task has been cancelled
           </span>
-        ),
       };
     }
 
@@ -247,27 +213,21 @@ export const TaskStatusBanner = ({
     return {
       dotColor: "bg-muted-foreground",
       textColor: "text-muted-foreground",
-      title: status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
-      subtitle: null,
+      title: status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
+      subtitle: null
     };
   };
-
   const config = getStatusConfig();
-
-  return (
-    <div>
+  return <div>
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <div className={`w-2 h-2 ${config.dotColor} rounded-full animate-pulse`}></div>
           <span className={`text-sm font-medium ${config.textColor}`}>{config.title}</span>
         </div>
-        <span className="text-xs text-muted-foreground">{timeAgo}</span>
+        
       </div>
-      {config.subtitle && (
-        <div className="mt-1 text-xs text-muted-foreground">
+      {config.subtitle && <div className="mt-1 text-xs text-muted-foreground">
           {config.subtitle}
-        </div>
-      )}
-    </div>
-  );
+        </div>}
+    </div>;
 };
