@@ -721,7 +721,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           />
 
           {/* Combined Title, Status & Pricing Section */}
-          <div className="bg-card px-4 py-4 space-y-4">
+          <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
             {/* Title Row */}
             <TaskTitleSection
               title={task.title}
