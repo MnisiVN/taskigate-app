@@ -1,6 +1,5 @@
 import { Share2, Tag, Star, Gavel } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 
 interface TaskTitleSectionProps {
   title: string;
@@ -27,13 +26,13 @@ export const TaskTitleSection = ({
     <div className="bg-card px-4 py-4">
       {/* Title Row */}
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-xl font-bold text-foreground leading-tight flex-1">
+        <h1 className="text-lg font-bold text-foreground leading-tight flex-1">
           {title}
         </h1>
         <Button
           variant="ghost"
           size="icon"
-          className="shrink-0 h-10 w-10 text-muted-foreground hover:text-foreground"
+          className="shrink-0 h-9 w-9 text-muted-foreground hover:text-foreground"
           onClick={onShare}
         >
           <Share2 className="h-5 w-5" />
@@ -51,10 +50,8 @@ export const TaskTitleSection = ({
         </button>
       )}
 
-      <Separator className="my-3" />
-
       {/* Stats Row */}
-      <div className="flex items-center gap-4 text-sm">
+      <div className="flex items-center gap-4 text-sm mt-3">
         {/* Bid Count */}
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <Gavel className="h-4 w-4" />

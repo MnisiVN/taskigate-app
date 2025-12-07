@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageSquare, Heart, CreditCard, CheckCircle, Clock, Shield, AlertCircle } from "lucide-react";
+import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageSquare, CreditCard, CheckCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -11,7 +10,7 @@ import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { TaskPhotoCarousel } from "./TaskPhotoCarousel";
 import { TaskTitleSection } from "./TaskTitleSection";
 import { TaskPricingSection } from "./TaskPricingSection";
-import { TaskExpandableSection } from "./TaskExpandableSection";
+import { TaskSection } from "./TaskSection";
 import { TaskStickyBottomBar } from "./TaskStickyBottomBar";
 import { TaskClientCard } from "./TaskClientCard";
 import { TaskBidsPreview } from "./TaskBidsPreview";
@@ -35,7 +34,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
 interface TaskDetailsRevampedProps {
@@ -396,7 +394,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             }}
           />
 
-          {/* Title Section */}
+          {/* Title Section - White Card */}
           <TaskTitleSection
             title={task.title}
             category={task.category}
@@ -404,9 +402,10 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             onShare={handleShare}
           />
 
-          <Separator />
+          {/* Gray Divider */}
+          <div className="h-2 bg-muted" />
 
-          {/* Pricing Section */}
+          {/* Pricing Section - White Card */}
           <TaskPricingSection
             budget={task.budget}
             isUrgent={task.isUrgent}
@@ -417,25 +416,24 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             escrowStatus={escrowDetails?.status}
           />
 
-          <Separator className="h-2 bg-muted" />
+          {/* Gray Divider */}
+          <div className="h-2 bg-muted" />
 
-          {/* Description Section */}
-          <TaskExpandableSection
+          {/* Description Section - Static White Card */}
+          <TaskSection
             title="Description"
             icon={<FileText className="h-5 w-5" />}
-            defaultExpanded={true}
           >
             <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {task.description}
             </p>
-          </TaskExpandableSection>
+          </TaskSection>
 
-          <Separator />
-
-          {/* Requirements Section */}
+          {/* Requirements Section - Static White Card */}
           {task.requirements && task.requirements.length > 0 && (
             <>
-              <TaskExpandableSection
+              <div className="h-2 bg-muted" />
+              <TaskSection
                 title="Requirements"
                 icon={<CheckSquare className="h-5 w-5" />}
                 badge={
@@ -452,29 +450,30 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     </li>
                   ))}
                 </ul>
-              </TaskExpandableSection>
-              <Separator />
+              </TaskSection>
             </>
           )}
 
-          {/* Location Section */}
+          {/* Location Section - Static White Card */}
           {!task.isRemote && (
             <>
-              <TaskExpandableSection
+              <div className="h-2 bg-muted" />
+              <TaskSection
                 title="Location"
                 icon={<MapPin className="h-5 w-5" />}
               >
                 <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
-              </TaskExpandableSection>
-              <Separator />
+              </TaskSection>
             </>
           )}
 
-          {/* Posted By Section */}
-          <TaskExpandableSection
+          {/* Gray Divider */}
+          <div className="h-2 bg-muted" />
+
+          {/* Posted By Section - Static White Card */}
+          <TaskSection
             title="Posted By"
             icon={<User className="h-5 w-5" />}
-            defaultExpanded={true}
           >
             <TaskClientCard
               name={task.postedBy.name}
@@ -482,14 +481,13 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               onMessageClick={() => setIsMessageSheetOpen(true)}
               showMessageButton={!isTaskOwner && task.status !== "open"}
             />
-          </TaskExpandableSection>
-
-          <Separator className="h-2 bg-muted" />
+          </TaskSection>
 
           {/* Bids Section - Only for task owner on open tasks */}
           {isTaskOwner && task.status === "open" && (
             <>
-              <TaskExpandableSection
+              <div className="h-2 bg-muted" />
+              <TaskSection
                 title="Bids Received"
                 icon={<Gavel className="h-5 w-5" />}
                 badge={
@@ -497,7 +495,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     {totalBidCount}
                   </Badge>
                 }
-                defaultExpanded={totalBidCount > 0}
               >
                 <TaskBidsPreview
                   bids={bids || []}
@@ -505,18 +502,17 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                   onBidClick={(bidId) => navigate(`/bid/${bidId}?taskId=${task.id}`)}
                   onViewAllClick={() => setBidsExpanded(true)}
                 />
-              </TaskExpandableSection>
-              <Separator className="h-2 bg-muted" />
+              </TaskSection>
             </>
           )}
 
           {/* Accepted Bid Info - For assigned tasks */}
           {isTaskAssigned && acceptedBid && (
             <>
-              <TaskExpandableSection
+              <div className="h-2 bg-muted" />
+              <TaskSection
                 title="Accepted Bid"
                 icon={<CheckCircle className="h-5 w-5 text-success" />}
-                defaultExpanded={true}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between p-4 bg-success/5 border border-success/20 rounded-lg">
@@ -550,14 +546,16 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     </div>
                   )}
                 </div>
-              </TaskExpandableSection>
-              <Separator className="h-2 bg-muted" />
+              </TaskSection>
             </>
           )}
 
+          {/* Gray Divider at end */}
+          <div className="h-2 bg-muted" />
+
           {/* Become Tasker Invite */}
           {shouldShowBecomeTaskerInvite && (
-            <div className="px-4 py-6">
+            <div className="bg-card px-4 py-6">
               <BecomeTaskerInvite />
             </div>
           )}
