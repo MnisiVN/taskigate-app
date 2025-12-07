@@ -8,6 +8,7 @@ interface TaskTitleSectionProps {
   totalBidCount?: number;
   clientRating?: number;
   clientReviewCount?: number;
+  budget?: string;
   onShare?: () => void;
   onCategoryClick?: () => void;
 }
@@ -19,6 +20,7 @@ export const TaskTitleSection = ({
   totalBidCount = 0,
   clientRating,
   clientReviewCount,
+  budget,
   onShare,
   onCategoryClick,
 }: TaskTitleSectionProps) => {
@@ -51,26 +53,33 @@ export const TaskTitleSection = ({
       )}
 
       {/* Stats Row */}
-      <div className="flex items-center gap-4 text-sm mt-3">
-        {/* Bid Count */}
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <Gavel className="h-4 w-4" />
-          <span className="font-medium text-primary">
-            {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
-          </span>
+      <div className="flex items-center justify-between text-sm mt-3">
+        <div className="flex items-center gap-4">
+          {/* Bid Count */}
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Gavel className="h-4 w-4" />
+            <span className="font-medium text-primary">
+              {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+            </span>
+          </div>
+
+          {/* Client Rating */}
+          {clientRating && (
+            <div className="flex items-center gap-1">
+              <Star className="h-4 w-4 text-warning fill-warning" />
+              <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
+              {clientReviewCount !== undefined && (
+                <span className="text-muted-foreground">
+                  ({clientReviewCount} {clientReviewCount === 1 ? "review" : "reviews"})
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Client Rating */}
-        {clientRating && (
-          <div className="flex items-center gap-1">
-            <Star className="h-4 w-4 text-warning fill-warning" />
-            <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
-            {clientReviewCount !== undefined && (
-              <span className="text-muted-foreground">
-                ({clientReviewCount} {clientReviewCount === 1 ? "review" : "reviews"})
-              </span>
-            )}
-          </div>
+        {/* Budget */}
+        {budget && (
+          <span className="text-xl font-bold text-foreground">{budget}</span>
         )}
       </div>
     </div>
