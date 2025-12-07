@@ -727,6 +727,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               title={task.title}
               category={task.category}
               totalBidCount={totalBidCount}
+              budget={task.budget}
               onShare={handleShare}
             />
 
@@ -747,7 +748,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
 
             {/* Pricing Info */}
             <TaskPricingSection
-              budget={task.budget}
               isUrgent={task.isUrgent}
               isRemote={task.isRemote}
               location={task.location}

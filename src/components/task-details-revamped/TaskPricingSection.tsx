@@ -2,7 +2,6 @@ import { Clock, MapPin, AlertCircle, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface TaskPricingSectionProps {
-  budget: string;
   isUrgent?: boolean;
   isRemote?: boolean;
   location?: string;
@@ -10,7 +9,6 @@ interface TaskPricingSectionProps {
 }
 
 export const TaskPricingSection = ({
-  budget,
   isUrgent,
   isRemote,
   location,
@@ -18,19 +16,13 @@ export const TaskPricingSection = ({
 }: TaskPricingSectionProps) => {
   return (
     <div className="space-y-3">
-      {/* Price Display with Urgency Badge */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-foreground">{budget}</span>
-          <span className="text-sm text-muted-foreground">Budget</span>
-        </div>
-        {isUrgent && (
-          <Badge className="bg-destructive text-destructive-foreground px-3 py-1">
-            <AlertCircle className="h-3 w-3 mr-1" />
-            URGENT
-          </Badge>
-        )}
-      </div>
+      {/* Urgency Badge */}
+      {isUrgent && (
+        <Badge className="bg-destructive text-destructive-foreground px-3 py-1">
+          <AlertCircle className="h-3 w-3 mr-1" />
+          URGENT
+        </Badge>
+      )}
 
       {/* Location & Time */}
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
