@@ -752,6 +752,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               isRemote={task.isRemote}
               location={task.location}
               timeAgo={task.timeAgo}
+              bidCount={totalBidCount}
             />
           </div>
 
