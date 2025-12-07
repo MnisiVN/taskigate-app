@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { TaskDetails } from "@/components/TaskDetails";
+import { TaskDetailsRevamped } from "@/components/task-details-revamped";
 import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
 import { Header } from "@/components/Header";
 import { formatDistanceToNow } from "date-fns";
@@ -74,9 +74,11 @@ export default function TaskDetailsPage() {
         budget: budgetDisplay,
         location: data.location || 'Not specified',
         category: data.service_subcategories?.name || data.category || 'General',
+        categorySlug: data.category_slug || undefined,
         timeAgo: formatDistanceToNow(new Date(data.created_at), { addSuffix: true }),
         bids: bidCount,
         isRemote: data.location_type === 'remote',
+        isUrgent: data.is_urgent || false,
         status: data.status,
         client_id: data.client_id,
         postedBy: {
@@ -124,5 +126,5 @@ export default function TaskDetailsPage() {
     );
   }
 
-  return <TaskDetails task={task} onBack={() => navigate(-1)} />;
+  return <TaskDetailsRevamped task={task} onBack={() => navigate(-1)} />;
 }
