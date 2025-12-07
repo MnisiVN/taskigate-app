@@ -1,5 +1,4 @@
-import { Clock, Eye, Shield, CreditCard, Timer, CheckCircle2, AlertCircle, FileText, Gavel } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Clock, Eye, Shield, Timer, CheckCircle2, AlertCircle, FileText, Gavel } from "lucide-react";
 
 interface TaskStatusBannerProps {
   status: string;
@@ -28,8 +27,6 @@ export const TaskStatusBanner = ({
     if (status === "open") {
       if (isTaskOwner) {
         return {
-          bgColor: "bg-primary/10",
-          borderColor: "border-primary/20",
           dotColor: "bg-primary",
           textColor: "text-primary",
           title: "Receiving Bids",
@@ -42,8 +39,6 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        bgColor: "bg-primary/5",
-        borderColor: "border-primary/20",
         dotColor: "bg-primary",
         textColor: "text-primary",
         title: "Open for Bids",
@@ -60,8 +55,6 @@ export const TaskStatusBanner = ({
     if (status === "assigned" && escrowStatus === "pending_deposit") {
       if (isTaskOwner) {
         return {
-          bgColor: "bg-warning/10",
-          borderColor: "border-warning/20",
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Awaiting Your Payment",
@@ -74,8 +67,6 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        bgColor: "bg-warning/10",
-        borderColor: "border-warning/20",
         dotColor: "bg-warning",
         textColor: "text-warning",
         title: "Awaiting Payment",
@@ -91,8 +82,6 @@ export const TaskStatusBanner = ({
     // FUNDED / READY TO START
     if (status === "funded" || (status === "assigned" && escrowStatus === "escrow_funded")) {
       return {
-        bgColor: "bg-success/5",
-        borderColor: "border-success/20",
         dotColor: "bg-success",
         textColor: "text-success",
         title: "Ready to Start",
@@ -108,8 +97,6 @@ export const TaskStatusBanner = ({
     // IN PROGRESS
     if (status === "in_progress") {
       return {
-        bgColor: "bg-primary/5",
-        borderColor: "border-primary/20",
         dotColor: "bg-primary",
         textColor: "text-primary",
         title: "In Progress",
@@ -126,8 +113,6 @@ export const TaskStatusBanner = ({
     if (status === "awaiting_review" || status === "completion_requested") {
       if (hasPendingAmendment) {
         return {
-          bgColor: "bg-warning/10",
-          borderColor: "border-warning/20",
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Amendment Requested",
@@ -141,8 +126,6 @@ export const TaskStatusBanner = ({
       }
       if (isTaskOwner) {
         return {
-          bgColor: "bg-warning/10",
-          borderColor: "border-warning/20",
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Awaiting Your Review",
@@ -160,8 +143,6 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        bgColor: "bg-warning/10",
-        borderColor: "border-warning/20",
         dotColor: "bg-warning",
         textColor: "text-warning",
         title: "Awaiting Client Review",
@@ -178,8 +159,6 @@ export const TaskStatusBanner = ({
     if (status === "amendment_requested") {
       if (isAssignedTasker) {
         return {
-          bgColor: "bg-warning/10",
-          borderColor: "border-warning/20",
           dotColor: "bg-warning",
           textColor: "text-warning",
           title: "Amendment Requested",
@@ -192,8 +171,6 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        bgColor: "bg-warning/10",
-        borderColor: "border-warning/20",
         dotColor: "bg-warning",
         textColor: "text-warning",
         title: "Amendment Requested",
@@ -209,8 +186,6 @@ export const TaskStatusBanner = ({
     // AMENDMENT APPROVED
     if (status === "amendment_approved") {
       return {
-        bgColor: "bg-success/5",
-        borderColor: "border-success/20",
         dotColor: "bg-success",
         textColor: "text-success",
         title: "Amendment Approved",
@@ -226,8 +201,6 @@ export const TaskStatusBanner = ({
     // DISPUTED
     if (status === "disputed") {
       return {
-        bgColor: "bg-destructive/10",
-        borderColor: "border-destructive/20",
         dotColor: "bg-destructive",
         textColor: "text-destructive",
         title: "Dispute Opened",
@@ -243,8 +216,6 @@ export const TaskStatusBanner = ({
     // COMPLETED
     if (status === "completed") {
       return {
-        bgColor: "bg-muted",
-        borderColor: "border-border",
         dotColor: "bg-muted-foreground",
         textColor: "text-muted-foreground",
         title: "Completed",
@@ -260,8 +231,6 @@ export const TaskStatusBanner = ({
     // CANCELLED
     if (status === "cancelled" || status === "cancelled_pending_refund") {
       return {
-        bgColor: "bg-muted",
-        borderColor: "border-border",
         dotColor: "bg-muted-foreground",
         textColor: "text-muted-foreground",
         title: status === "cancelled_pending_refund" ? "Cancelled - Refund Pending" : "Cancelled",
@@ -276,8 +245,6 @@ export const TaskStatusBanner = ({
 
     // DEFAULT
     return {
-      bgColor: "bg-muted",
-      borderColor: "border-border",
       dotColor: "bg-muted-foreground",
       textColor: "text-muted-foreground",
       title: status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
@@ -288,21 +255,19 @@ export const TaskStatusBanner = ({
   const config = getStatusConfig();
 
   return (
-    <Card className={`${config.bgColor} ${config.borderColor} border`}>
-      <div className="p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className={`w-2 h-2 ${config.dotColor} rounded-full animate-pulse`}></div>
-            <span className={`text-sm font-medium ${config.textColor}`}>{config.title}</span>
-          </div>
-          <span className="text-xs text-muted-foreground">{timeAgo}</span>
+    <div>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <div className={`w-2 h-2 ${config.dotColor} rounded-full animate-pulse`}></div>
+          <span className={`text-sm font-medium ${config.textColor}`}>{config.title}</span>
         </div>
-        {config.subtitle && (
-          <div className="mt-2 text-xs text-foreground">
-            {config.subtitle}
-          </div>
-        )}
+        <span className="text-xs text-muted-foreground">{timeAgo}</span>
       </div>
-    </Card>
+      {config.subtitle && (
+        <div className="mt-1 text-xs text-muted-foreground">
+          {config.subtitle}
+        </div>
+      )}
+    </div>
   );
 };
