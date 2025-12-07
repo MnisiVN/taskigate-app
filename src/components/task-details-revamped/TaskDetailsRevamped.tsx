@@ -720,8 +720,19 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             }}
           />
 
+          {/* Title Section - White Card */}
+          <TaskTitleSection
+            title={task.title}
+            category={task.category}
+            totalBidCount={totalBidCount}
+            onShare={handleShare}
+          />
+
+          {/* Gray Divider */}
+          <div className="h-2 bg-muted" />
+
           {/* Status Banner */}
-          <div className="px-4 pt-4">
+          <div className="px-4 py-4 bg-card">
             <TaskStatusBanner
               status={task.status}
               escrowStatus={escrowDetails?.status}
@@ -733,17 +744,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               hasPendingAmendment={!!pendingAmendment}
             />
           </div>
-
-          {/* Title Section - White Card */}
-          <TaskTitleSection
-            title={task.title}
-            category={task.category}
-            totalBidCount={totalBidCount}
-            onShare={handleShare}
-          />
-
-          {/* Gray Divider */}
-          <div className="h-2 bg-muted" />
 
           {/* Pricing Section - White Card */}
           <TaskPricingSection
