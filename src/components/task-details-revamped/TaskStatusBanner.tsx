@@ -219,11 +219,14 @@ export const TaskStatusBanner = ({
   };
   const config = getStatusConfig();
   return <div>
-      <div className="flex items-center space-x-2">
-        <div className={`w-3 h-3 ${config.dotColor} rounded-full animate-pulse`}></div>
-        <span className={`text-lg font-semibold ${config.textColor}`}>{config.title}</span>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <div className={`w-2 h-2 ${config.dotColor} rounded-full animate-pulse`}></div>
+          <span className={`text-sm font-medium ${config.textColor}`}>{config.title}</span>
+        </div>
+        
       </div>
-      {config.subtitle && <div className="mt-1 text-sm text-muted-foreground">
+      {config.subtitle && <div className="mt-1 text-xs text-muted-foreground">
           {config.subtitle}
         </div>}
     </div>;

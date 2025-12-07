@@ -7,7 +7,6 @@ interface TaskPricingSectionProps {
   isRemote?: boolean;
   location?: string;
   timeAgo: string;
-  bidCount?: number;
 }
 
 export const TaskPricingSection = ({
@@ -16,27 +15,21 @@ export const TaskPricingSection = ({
   isRemote,
   location,
   timeAgo,
-  bidCount = 0,
 }: TaskPricingSectionProps) => {
   return (
     <div className="space-y-3">
-      {/* Bid Count & Budget Row */}
+      {/* Price Display with Urgency Badge */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">
-            {bidCount} {bidCount === 1 ? "bid" : "bids"}
-          </span>
-          {isUrgent && (
-            <Badge className="bg-destructive text-destructive-foreground px-2 py-0.5">
-              <AlertCircle className="h-3 w-3 mr-1" />
-              URGENT
-            </Badge>
-          )}
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold text-foreground">{budget}</span>
+          <span className="text-sm text-muted-foreground">Budget</span>
         </div>
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-xl font-bold text-foreground">{budget}</span>
-          <span className="text-xs text-muted-foreground">Budget</span>
-        </div>
+        {isUrgent && (
+          <Badge className="bg-destructive text-destructive-foreground px-3 py-1">
+            <AlertCircle className="h-3 w-3 mr-1" />
+            URGENT
+          </Badge>
+        )}
       </div>
 
       {/* Location & Time */}
