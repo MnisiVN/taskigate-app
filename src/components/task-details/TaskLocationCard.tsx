@@ -100,7 +100,7 @@ export const TaskLocationCard = ({ location, mapUrl, onDistanceChange }: TaskLoc
         </div>
         
         {geocodedAddress && (
-          <div className="text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
+          <div className="text-xs text-muted-foreground bg-muted/30 rounded-xl px-3 py-2">
             <span className="font-medium">Geocoded location: </span>
             {geocodedAddress}
           </div>

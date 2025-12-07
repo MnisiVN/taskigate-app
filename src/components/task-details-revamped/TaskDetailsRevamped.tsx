@@ -878,7 +878,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 icon={<CheckCircle className="h-5 w-5 text-success" />}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-success/5 border border-success/20 rounded-lg">
+                  <div className="flex items-center justify-between p-4 bg-success/5 border border-success/20 rounded-xl">
                     <div>
                       <p className="text-sm text-muted-foreground">Agreed Amount</p>
                       <p className="text-2xl font-bold text-foreground">R{acceptedBid.amount}</p>
@@ -897,7 +897,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                   )}
 
                   {isAssignedTasker && (
-                    <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                    <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
                         <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
