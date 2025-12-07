@@ -422,7 +422,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Description Section - Static White Card */}
           <TaskSection
             title="Description"
-            icon={<FileText className="h-5 w-5" />}
           >
             <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {task.description}
@@ -460,7 +459,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               <div className="h-2 bg-muted" />
               <TaskSection
                 title="Location"
-                icon={<MapPin className="h-5 w-5" />}
               >
                 <TaskLocationCard location={task.location} mapUrl={task.mapUrl} />
               </TaskSection>
@@ -473,7 +471,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Posted By Section - Static White Card */}
           <TaskSection
             title="Posted By"
-            icon={<User className="h-5 w-5" />}
           >
             <TaskClientCard
               name={task.postedBy.name}
