@@ -71,23 +71,21 @@ export const TaskPricingSection = ({
   };
 
   return (
-    <div className="bg-muted/30 px-4 py-4 space-y-3">
-      {/* Urgency Badge */}
-      {isUrgent && (
-        <Badge className="bg-destructive text-destructive-foreground px-3 py-1">
-          <AlertCircle className="h-3 w-3 mr-1" />
-          URGENT
-        </Badge>
-      )}
-
-      {/* Status Badge */}
-      <div className="flex items-center gap-2">
+    <div className="bg-card px-4 py-4 space-y-3">
+      {/* Top Row - Urgency & Status */}
+      <div className="flex items-center gap-2 flex-wrap">
+        {isUrgent && (
+          <Badge className="bg-destructive text-destructive-foreground px-3 py-1">
+            <AlertCircle className="h-3 w-3 mr-1" />
+            URGENT
+          </Badge>
+        )}
         {getStatusBadge()}
       </div>
 
       {/* Price Display */}
       <div className="flex items-baseline gap-2">
-        <span className="text-3xl font-bold text-foreground">{budget}</span>
+        <span className="text-2xl font-bold text-foreground">{budget}</span>
         <span className="text-sm text-muted-foreground">Budget</span>
       </div>
 
