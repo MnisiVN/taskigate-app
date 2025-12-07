@@ -112,7 +112,7 @@ export const MapComponent = ({ location, center, onGeocodedAddress, onCoordinate
 
   return (
     <div className="relative h-full w-full">
-      <div ref={containerRef} className="h-full w-full rounded-lg border border-border" />
+      <div ref={containerRef} className="h-full w-full rounded-xl border border-border" />
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
