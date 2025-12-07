@@ -758,7 +758,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Auto-approval timer for awaiting_review */}
           {autoApprovalTimer && (task.status === "awaiting_review" || task.status === "completion_requested") && isTaskOwner && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <div className="bg-warning/5 border-y border-warning/20 px-4 py-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-warning">
@@ -775,7 +775,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           )}
 
           {/* Gray Divider */}
-          <div className="h-2 bg-muted" />
+          <div className="h-2 bg-muted/50" />
 
           {/* Description Section - Static White Card */}
           <TaskSection title="Description">
@@ -787,7 +787,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Requirements Section - Static White Card */}
           {task.requirements && task.requirements.length > 0 && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection
                 title="Requirements"
                 icon={<CheckSquare className="h-5 w-5" />}
@@ -812,7 +812,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Location Section - Static White Card */}
           {!task.isRemote && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection
                 title="Location"
                 badge={
@@ -834,7 +834,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           )}
 
           {/* Gray Divider */}
-          <div className="h-2 bg-muted" />
+          <div className="h-2 bg-muted/50" />
 
           {/* Posted By Section - Static White Card */}
           <TaskSection title="Posted By">
@@ -849,7 +849,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Bids Section - Only for task owner on open tasks */}
           {isTaskOwner && task.status === "open" && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection
                 title="Bids Received"
                 icon={<Gavel className="h-5 w-5" />}
@@ -872,7 +872,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Accepted Bid Info - For assigned tasks */}
           {isTaskAssigned && acceptedBid && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection
                 title="Accepted Bid"
                 icon={<CheckCircle className="h-5 w-5 text-success" />}
@@ -916,7 +916,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Assigned Tasker Card - For clients viewing assigned tasks */}
           {isTaskOwner && isTaskAssigned && acceptedBid?.profiles && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection title="Assigned Tasker">
                 <AssignedTaskerCard
                   tasker={acceptedBid.profiles}
@@ -933,7 +933,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Completion Evidence - For awaiting review status */}
           {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection title="Work Submitted" icon={<FileText className="h-5 w-5" />}>
                 <div className="space-y-3">
                   {/* Completion Notes */}
@@ -985,7 +985,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Pending Amendment - For tasker */}
           {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />}>
                 <div className="space-y-3">
                   <div className="p-3 bg-muted rounded-lg">
@@ -1032,7 +1032,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Dispute Info */}
           {task.status === "disputed" && taskDispute && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection title="Dispute Details" icon={<AlertCircle className="h-5 w-5 text-destructive" />}>
                 <div className="space-y-3">
                   <div className="p-3 bg-muted rounded-lg">
@@ -1066,7 +1066,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Escrow Status - For disputed or cancelled tasks */}
           {(task.status === "disputed" || task.status === "cancelled_pending_refund") && escrowDetails && (
             <>
-              <div className="h-2 bg-muted" />
+              <div className="h-2 bg-muted/50" />
               <TaskSection title="Escrow Status" icon={<Shield className="h-5 w-5 text-primary" />}>
                 <div className="p-3 bg-muted rounded-lg">
                   <div className="flex items-center justify-between mb-2">
@@ -1083,7 +1083,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           )}
 
           {/* Gray Divider at end */}
-          <div className="h-2 bg-muted" />
+          <div className="h-2 bg-muted/50" />
 
           {/* Become Tasker Invite */}
           {shouldShowBecomeTaskerInvite && (
