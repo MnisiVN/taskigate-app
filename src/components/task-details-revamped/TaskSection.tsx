@@ -16,7 +16,7 @@ export const TaskSection = ({
   className,
 }: TaskSectionProps) => {
   return (
-    <div className={cn("bg-card", className)}>
+    <div className={cn("bg-white dark:bg-card", className)}>
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3">
         {icon && <span className="text-primary">{icon}</span>}
