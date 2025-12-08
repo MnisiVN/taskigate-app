@@ -1216,44 +1216,35 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           </DialogContent>
         </Dialog>
 
-        {/* Bid Dialog */}
-        {isMobile ? (
-          <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
-            <DrawerContent className="h-[95vh]">
-              <DrawerHeader className="px-6">
-                <DrawerTitle>Submit Your Bid</DrawerTitle>
-                <DrawerDescription>Provide your best offer for this task</DrawerDescription>
-              </DrawerHeader>
-              <BidSubmissionForm
-                taskId={task.id}
-                taskBudget={task.budget}
-                taskTitle={task.title}
-                taskLocation={task.location}
-                onSuccess={() => setIsBidDialogOpen(false)}
-                onClose={() => setIsBidDialogOpen(false)}
-                isMobile={true}
-              />
-            </DrawerContent>
-          </Drawer>
-        ) : (
-          <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
-            <DialogContent className="max-w-2xl max-h-[90vh]">
-              <DialogHeader>
-                <DialogTitle>Submit Your Bid</DialogTitle>
-                <DialogDescription>Provide your best offer for this task</DialogDescription>
-              </DialogHeader>
-              <BidSubmissionForm
-                taskId={task.id}
-                taskBudget={task.budget}
-                taskTitle={task.title}
-                taskLocation={task.location}
-                onSuccess={() => setIsBidDialogOpen(false)}
-                onClose={() => setIsBidDialogOpen(false)}
-                isMobile={false}
-              />
-            </DialogContent>
-          </Dialog>
-        )}
+        {/* Bid Sheet - Full Page */}
+        <Sheet open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
+          <SheetContent side="bottom" className="h-full p-0 flex flex-col">
+            <div className="flex items-center justify-between px-4 py-3 border-b">
+              <button
+                onClick={() => setIsBidDialogOpen(false)}
+                className="p-2 -ml-2 hover:bg-muted rounded-full transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <h2 className="font-semibold text-lg">Submit Your Bid</h2>
+              <button
+                onClick={() => setIsBidDialogOpen(false)}
+                className="p-2 -mr-2 hover:bg-muted rounded-full transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <BidSubmissionForm
+              taskId={task.id}
+              taskBudget={`R${task.budget}`}
+              taskTitle={task.title}
+              taskLocation={task.location}
+              onSuccess={() => setIsBidDialogOpen(false)}
+              onClose={() => setIsBidDialogOpen(false)}
+              isMobile={isMobile}
+            />
+          </SheetContent>
+        </Sheet>
 
         {/* Bids Review Drawer/Dialog */}
         {isTaskOwner && (
