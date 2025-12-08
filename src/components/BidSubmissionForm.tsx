@@ -339,9 +339,9 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
             
             {/* Task Summary Card */}
             {taskTitle && (
-              <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-lg p-4 border border-primary/10">
+              <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
                 <div className="flex items-start space-x-3">
-                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
                     <Wrench className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -393,7 +393,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
 
               {/* Budget Guide */}
               {totalBids > 0 && (
-                <div className="bg-muted/50 rounded-lg p-3 space-y-2 text-xs">
+                <div className="bg-muted/50 rounded-xl p-3 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Budget Range</span>
                     <span className="font-medium text-foreground">{taskBudget}</span>
@@ -420,7 +420,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   type="button"
                   onClick={() => handleEtaSelect("0")}
                   className={cn(
-                    "p-3 border-2 rounded-lg text-left transition-all duration-200",
+                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
                     selectedEta === "0" 
                       ? "bg-primary text-primary-foreground border-primary" 
                       : "border-border hover:border-primary/50"
@@ -439,7 +439,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   type="button"
                   onClick={() => handleEtaSelect("1")}
                   className={cn(
-                    "p-3 border-2 rounded-lg text-left transition-all duration-200",
+                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
                     selectedEta === "1" 
                       ? "bg-primary text-primary-foreground border-primary" 
                       : "border-border hover:border-primary/50"
@@ -458,7 +458,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   type="button"
                   onClick={() => handleEtaSelect("7")}
                   className={cn(
-                    "p-3 border-2 rounded-lg text-left transition-all duration-200",
+                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
                     selectedEta === "7" 
                       ? "bg-primary text-primary-foreground border-primary" 
                       : "border-border hover:border-primary/50"
@@ -477,7 +477,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   type="button"
                   onClick={() => handleEtaSelect("custom")}
                   className={cn(
-                    "p-3 border-2 rounded-lg text-left transition-all duration-200",
+                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
                     selectedEta === "custom" 
                       ? "bg-primary text-primary-foreground border-primary" 
                       : "border-border hover:border-primary/50"
@@ -594,7 +594,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
 
             {/* Your Profile Preview */}
             {profile && (
-              <div className="bg-muted/50 rounded-lg p-4">
+              <div className="bg-muted/50 rounded-xl p-4">
                 <h4 className="text-sm font-medium text-foreground mb-3 flex items-center space-x-2">
                   <Shield className="h-4 w-4 text-primary" />
                   <span>How clients will see you</span>
@@ -639,7 +639,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
             )}
 
             {/* Fee Breakdown */}
-            <div className="bg-muted/30 border-2 border-border rounded-lg p-4">
+            <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
               <h4 className="text-sm font-medium text-foreground mb-3">Earnings Breakdown</h4>
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
