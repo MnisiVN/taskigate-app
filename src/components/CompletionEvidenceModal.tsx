@@ -226,7 +226,7 @@ export const CompletionEvidenceModal = ({
       <>
         <LoadingOverlay isOpen={uploading || isSubmitting} message={uploading ? "Uploading files..." : "Submitting completion..."} />
         <Drawer open={open} onOpenChange={onOpenChange}>
-          <DrawerContent className="h-screen flex flex-col">
+          <DrawerContent className="h-screen h-[100dvh] flex flex-col">
             {content}
           </DrawerContent>
         </Drawer>
