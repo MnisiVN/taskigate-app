@@ -1216,24 +1216,13 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           </DialogContent>
         </Dialog>
 
-        {/* Bid Sheet - Full Page */}
-        <Sheet open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
-          <SheetContent side="bottom" className="h-full p-0 flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
-              <button
-                onClick={() => setIsBidDialogOpen(false)}
-                className="p-2 -ml-2 hover:bg-muted rounded-full transition-colors"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <h2 className="font-semibold text-lg">Submit Your Bid</h2>
-              <button
-                onClick={() => setIsBidDialogOpen(false)}
-                className="p-2 -mr-2 hover:bg-muted rounded-full transition-colors"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        {/* Bid Drawer - Full Page */}
+        <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
+          <DrawerContent className="h-[100vh] max-h-[100vh]">
+            <DrawerHeader className="px-6">
+              <DrawerTitle>Submit Your Bid</DrawerTitle>
+              <DrawerDescription>Provide your best offer for this task</DrawerDescription>
+            </DrawerHeader>
             <BidSubmissionForm
               taskId={task.id}
               taskBudget={`R${task.budget}`}
@@ -1243,8 +1232,8 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               onClose={() => setIsBidDialogOpen(false)}
               isMobile={isMobile}
             />
-          </SheetContent>
-        </Sheet>
+          </DrawerContent>
+        </Drawer>
 
         {/* Bids Review Drawer/Dialog */}
         {isTaskOwner && (
