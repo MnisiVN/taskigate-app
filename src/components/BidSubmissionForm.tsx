@@ -481,46 +481,7 @@ export const BidSubmissionForm = ({
             </div>
 
             {/* Your Profile Preview */}
-            {profile && <div className="bg-muted/50 rounded-xl p-4">
-                <h4 className="text-sm font-medium text-foreground mb-3 flex items-center space-x-2">
-                  <Shield className="h-4 w-4 text-primary" />
-                  <span>How clients will see you</span>
-                </h4>
-                <div className="flex items-center space-x-3">
-                  <div className="relative">
-                    <Avatar className="h-12 w-12 rounded-lg">
-                      <AvatarImage src={profile.avatar_url} />
-                      <AvatarFallback className="rounded-lg">
-                        {profile.first_name?.[0]}{profile.last_name?.[0]}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-success rounded-full border-2 border-background flex items-center justify-center">
-                      <CheckCircle2 className="h-2.5 w-2.5 text-white" />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-foreground text-sm">
-                      {profile.first_name} {profile.last_name}
-                    </div>
-                    <div className="flex items-center space-x-2 text-xs text-muted-foreground mb-1.5">
-                      <div className="flex items-center space-x-1">
-                        <Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />
-                        <span className="font-medium">{profile.average_rating || "New"}</span>
-                      </div>
-                      {profile.completed_tasks && <>
-                          <span>•</span>
-                          <span>{profile.completed_tasks} tasks</span>
-                        </>}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <Badge variant="secondary" className="bg-success/10 text-success hover:bg-success/20 text-xs">
-                        <Shield className="h-2.5 w-2.5 mr-1" />
-                        Verified
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </div>}
+            {profile}
 
             {/* Fee Breakdown */}
             <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
