@@ -481,7 +481,29 @@ export const BidSubmissionForm = ({
             </div>
 
             {/* Your Profile Preview */}
-            {profile}
+            {profile && (
+              <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={profile.avatar_url || ""} />
+                    <AvatarFallback>
+                      {profile.first_name?.[0]}{profile.last_name?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-medium text-sm text-foreground">
+                      {profile.first_name} {profile.last_name}
+                    </p>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Star className="h-3 w-3 text-warning fill-warning" />
+                      <span>{profile.rating ? Number(profile.rating).toFixed(1) : "New"}</span>
+                      <span>•</span>
+                      <span>{profile.total_reviews || 0} reviews</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Fee Breakdown */}
             <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
