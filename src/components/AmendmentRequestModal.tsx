@@ -146,7 +146,7 @@ export const AmendmentRequestModal = ({
       <>
         <LoadingOverlay isOpen={isSubmitting} message="Submitting amendment request..." />
         <Drawer open={open} onOpenChange={onOpenChange}>
-          <DrawerContent className="h-[95vh] flex flex-col">
+          <DrawerContent className="h-[95vh] h-[95dvh] flex flex-col">
             {content}
           </DrawerContent>
         </Drawer>

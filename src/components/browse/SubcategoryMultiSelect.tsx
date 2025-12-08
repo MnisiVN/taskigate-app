@@ -122,7 +122,7 @@ export const SubcategoryMultiSelect = ({
             <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" className="h-screen max-h-screen z-[100] flex flex-col p-0">
+        <SheetContent side="bottom" className="h-screen h-[100dvh] max-h-screen max-h-[100dvh] z-[100] flex flex-col p-0">
           <SheetHeader className="flex-shrink-0 p-6 pb-4">
             <SheetTitle className="text-xl">Categories</SheetTitle>
           </SheetHeader>
