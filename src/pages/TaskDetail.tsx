@@ -3,8 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { TaskDetailsRevamped } from "@/components/task-details-revamped";
 import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
-import { Header } from "@/components/Header";
 import { formatDistanceToNow } from "date-fns";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function TaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
@@ -103,7 +104,18 @@ export default function TaskDetailsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <div className="sticky top-0 z-40 bg-card border-b border-border">
+          <div className="flex items-center h-14 px-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(-1)}
+              className="h-9 w-9"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
         <div className="container mx-auto px-[9px] py-8">
           <TaskDetailsSkeleton />
         </div>
@@ -113,16 +125,30 @@ export default function TaskDetailsPage() {
 
   if (error || !task) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-semibold mb-2">Task not found</h2>
-          <p className="text-muted-foreground mb-4">The task you're looking for doesn't exist or has been removed.</p>
-          <button 
-            onClick={() => navigate(-1)}
-            className="text-primary hover:underline"
-          >
-            Go back
-          </button>
+      <div className="min-h-screen bg-background">
+        <div className="sticky top-0 z-40 bg-card border-b border-border">
+          <div className="flex items-center h-14 px-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(-1)}
+              className="h-9 w-9"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <h2 className="text-2xl font-semibold mb-2">Task not found</h2>
+            <p className="text-muted-foreground mb-4">The task you're looking for doesn't exist or has been removed.</p>
+            <button 
+              onClick={() => navigate(-1)}
+              className="text-primary hover:underline"
+            >
+              Go back
+            </button>
+          </div>
         </div>
       </div>
     );
