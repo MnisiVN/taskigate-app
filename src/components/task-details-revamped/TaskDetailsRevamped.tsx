@@ -709,7 +709,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           </div>
         )}
 
-        <main className={cn("md:max-w-4xl md:mx-auto", onBack && "mt-[43px] md:mt-0")}>
+        <main className={cn("md:max-w-4xl md:mx-auto", onBack && "mt-[36px] md:mt-0")}>
           {/* Photo Carousel - Full Width, attached to header */}
           <TaskPhotoCarousel
             photos={task.photos || []}
