@@ -27,9 +27,21 @@ interface BidSubmissionFormProps {
   onClose?: () => void;
   isMobile?: boolean;
 }
-
-export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation, taskDeadline, onSuccess, onClose, isMobile = false }: BidSubmissionFormProps) => {
-  const { user, profile: userProfile, loading: authLoading } = useAuth();
+export const BidSubmissionForm = ({
+  taskId,
+  taskBudget,
+  taskTitle,
+  taskLocation,
+  taskDeadline,
+  onSuccess,
+  onClose,
+  isMobile = false
+}: BidSubmissionFormProps) => {
+  const {
+    user,
+    profile: userProfile,
+    loading: authLoading
+  } = useAuth();
   const navigate = useNavigate();
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
@@ -45,7 +57,9 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { data: platformSettings } = usePlatformSettings();
+  const {
+    data: platformSettings
+  } = usePlatformSettings();
   const platformFeePercent = platformSettings?.platformFeePercent || 8;
 
   // Check if user has tasker or admin role from cached roles
@@ -57,41 +71,33 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
       if (!user) return;
 
       // Fetch profile
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-      
+      const {
+        data: profileData
+      } = await supabase.from('profiles').select('*').eq('user_id', user.id).single();
       if (profileData) setProfile(profileData);
 
       // Fetch bid stats for this task
-      const { data: bidsData } = await supabase
-        .from('bids')
-        .select('amount')
-        .eq('task_id', taskId);
-
+      const {
+        data: bidsData
+      } = await supabase.from('bids').select('amount').eq('task_id', taskId);
       if (bidsData && bidsData.length > 0) {
         setTotalBids(bidsData.length);
         const avg = bidsData.reduce((sum, bid) => sum + bid.amount, 0) / bidsData.length;
         setAverageBid(Math.round(avg));
       }
     };
-
     fetchData();
   }, [user, taskId]);
-
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-
     console.log('📸 Files selected:', files.length);
-    
+
     // Convert FileList to Array immediately
     const fileArray = Array.from(files);
 
     // Convert files to base64 for immediate preview
-    const filePromises = fileArray.map(async (file) => {
+    const filePromises = fileArray.map(async file => {
       return new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result as string);
@@ -99,44 +105,38 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
         reader.readAsDataURL(file);
       });
     });
-
     try {
       const base64Files = await Promise.all(filePromises);
       console.log('📸 Base64 URLs generated:', base64Files.length);
       console.log('📸 File array length:', fileArray.length);
-      
+
       // Update both states - IMPORTANT: Update files first
       setUploadedFiles(prev => {
         const newFiles = [...prev, ...fileArray];
         console.log('📸 Updated uploadedFiles count:', newFiles.length);
         return newFiles;
       });
-      
       setPreviewUrls(prev => {
         const newUrls = [...prev, ...base64Files];
         console.log('📸 Updated preview URLs count:', newUrls.length);
-        
+
         // Auto-scroll to bottom after state update
         requestAnimationFrame(() => {
           const el = scrollRef.current;
           if (el) {
             console.log('📸 Auto-scrolling to bottom');
-            el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+            el.scrollTo({
+              top: el.scrollHeight,
+              behavior: 'smooth'
+            });
           }
         });
-        
         return newUrls;
       });
-
     } catch (error: any) {
       console.error('Upload error:', error);
       const errorMsg = error?.message?.toLowerCase() || '';
-      const friendlyMsg = errorMsg.includes('size') || errorMsg.includes('large')
-        ? "One or more photos are too large. Please use smaller files (max 10MB each)."
-        : errorMsg.includes('type') || errorMsg.includes('format')
-        ? "Unsupported file type. Please use JPG, PNG, or other common image formats."
-        : "We couldn't add your photos. Please check your files and try again.";
-      
+      const friendlyMsg = errorMsg.includes('size') || errorMsg.includes('large') ? "One or more photos are too large. Please use smaller files (max 10MB each)." : errorMsg.includes('type') || errorMsg.includes('format') ? "Unsupported file type. Please use JPG, PNG, or other common image formats." : "We couldn't add your photos. Please check your files and try again.";
       toast.error(friendlyMsg);
     } finally {
       // Clear file input so selecting same file again triggers change
@@ -145,120 +145,113 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
       }
     }
   };
-
   const removeFile = (index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
     setPreviewUrls(prev => prev.filter((_, i) => i !== index));
   };
-
   const uploadFilesToStorage = async (userId: string): Promise<string[]> => {
     console.log('🔄 uploadFilesToStorage called with', uploadedFiles.length, 'files');
-    
     if (uploadedFiles.length === 0) {
       console.warn('⚠️ No files to upload');
       return [];
     }
-
     setUploading(true);
     const uploadedUrls: string[] = [];
-
     try {
       for (const file of uploadedFiles) {
         console.log('📁 Uploading file:', file.name, 'Size:', file.size);
         const fileExt = file.name.split('.').pop();
         const fileName = `${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        
-        const { error: uploadError, data } = await supabase.storage
-          .from('bid-attachments')
-          .upload(fileName, file, {
-            cacheControl: '3600',
-            upsert: false,
-          });
-
+        const {
+          error: uploadError,
+          data
+        } = await supabase.storage.from('bid-attachments').upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
         if (uploadError) {
           console.error('❌ Upload error for', file.name, ':', uploadError);
           throw uploadError;
         }
-
         console.log('✅ File uploaded:', fileName);
 
         // Store just the path, not the full URL
         uploadedUrls.push(fileName);
       }
-      
       console.log('✅ All files uploaded successfully:', uploadedUrls);
     } catch (error: any) {
       console.error('❌ Upload failed:', error);
       const errorMsg = error?.message?.toLowerCase() || '';
-      const friendlyMsg = errorMsg.includes('size') || errorMsg.includes('large')
-        ? "One or more files are too large. Maximum size is 10MB per file."
-        : errorMsg.includes('type') || errorMsg.includes('format')
-        ? "Unsupported file type. Please use images, PDFs, or videos."
-        : "We couldn't upload your files. Please try again.";
-      
+      const friendlyMsg = errorMsg.includes('size') || errorMsg.includes('large') ? "One or more files are too large. Maximum size is 10MB per file." : errorMsg.includes('type') || errorMsg.includes('format') ? "Unsupported file type. Please use images, PDFs, or videos." : "We couldn't upload your files. Please try again.";
       toast.error(friendlyMsg);
       throw error;
     } finally {
       setUploading(false);
     }
-
     return uploadedUrls;
   };
 
   // Handle ETA selection
   const handleEtaSelect = (eta: "0" | "1" | "7" | "custom") => {
     setSelectedEta(eta);
-    if (eta === "0") setEtaDays("0");
-    else if (eta === "1") setEtaDays("1");
-    else if (eta === "7") setEtaDays("7");
+    if (eta === "0") setEtaDays("0");else if (eta === "1") setEtaDays("1");else if (eta === "7") setEtaDays("7");
     // For custom, keep current value or default to empty
   };
 
   // Calculate position indicator
   const getPositionIndicator = () => {
-    if (!amount || averageBid === 0) return { text: "-", color: "text-muted-foreground" };
+    if (!amount || averageBid === 0) return {
+      text: "-",
+      color: "text-muted-foreground"
+    };
     const bidAmount = parseFloat(amount);
-    const diff = ((bidAmount - averageBid) / averageBid) * 100;
-    
-    if (Math.abs(diff) < 10) return { text: "Competitive", color: "text-success" };
-    if (diff < -10) return { text: "Below Average", color: "text-warning" };
-    return { text: "Above Average", color: "text-destructive" };
+    const diff = (bidAmount - averageBid) / averageBid * 100;
+    if (Math.abs(diff) < 10) return {
+      text: "Competitive",
+      color: "text-success"
+    };
+    if (diff < -10) return {
+      text: "Below Average",
+      color: "text-warning"
+    };
+    return {
+      text: "Above Average",
+      color: "text-destructive"
+    };
   };
 
   // Calculate earnings
   const platformFee = amount ? parseFloat(amount) * (platformFeePercent / 100) : 0;
   const youReceive = amount ? parseFloat(amount) - platformFee : 0;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!amount || !etaDays) {
       toast.error("Please fill in all required fields");
       return;
     }
-
     const bidAmount = parseFloat(amount);
     if (isNaN(bidAmount) || bidAmount <= 0) {
       toast.error("Please enter a valid bid amount");
       return;
     }
-
     const days = selectedEta === "custom" ? parseInt(etaDays) : parseInt(etaDays);
     if (isNaN(days) || days < 0) {
       toast.error("Please enter a valid timeline");
       return;
     }
-
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: {
+          user
+        }
+      } = await supabase.auth.getUser();
       if (!user) {
         toast.error("You must be logged in to submit a bid");
         return;
       }
-
       console.log('📤 Submitting bid with', uploadedFiles.length, 'files to upload');
       console.log('📤 Preview URLs count:', previewUrls.length);
-      
+
       // Upload files first
       const attachmentUrls = await uploadFilesToStorage(user.id);
       console.log('📤 Uploaded URLs:', attachmentUrls);
@@ -269,12 +262,14 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
         amount: bidAmount,
         message: message || "",
         eta_days: days,
-        attachments: attachmentUrls,
+        attachments: attachmentUrls
       });
 
       // Ensure Recommended list is fresh before navigating
-      await queryClient.refetchQueries({ queryKey: ['recommended-tasks', user.id] });
-      
+      await queryClient.refetchQueries({
+        queryKey: ['recommended-tasks', user.id]
+      });
+
       // Close modal and redirect to "for you" tab after data is refreshed
       onSuccess?.();
       navigate('/my-tasks?tab=tasker-recommended');
@@ -282,7 +277,6 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
       console.error('❌ Bid submission error:', error);
       const errorMsg = error?.message?.toLowerCase() || '';
       let friendlyMsg = "We couldn't submit your bid. Please try again.";
-      
       if (errorMsg.includes('duplicate') || errorMsg.includes('already')) {
         friendlyMsg = "You've already submitted a bid for this task.";
       } else if (errorMsg.includes('permission') || errorMsg.includes('auth')) {
@@ -292,44 +286,42 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
       } else if (errorMsg.includes('upload') || errorMsg.includes('storage')) {
         friendlyMsg = "Failed to upload attachments. Please try again.";
       }
-      
       toast.error(friendlyMsg);
     }
   };
 
   // Don't render anything until roles are loaded from context
   if (authLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
+    return <div className="flex items-center justify-center py-12">
         <LoadingSpinner size="md" />
-      </div>
-    );
+      </div>;
   }
-
   if (!isTasker) {
-    return (
-      <div className="px-6 py-6">
+    return <div className="px-6 py-6">
         <Alert>
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
             You need to have tasker access to submit bids. Your account doesn't currently have tasker permissions.
           </AlertDescription>
         </Alert>
-      </div>
-    );
+      </div>;
   }
-
   const charCount = message.length;
-  const charIndicator = charCount < 50 
-    ? { icon: AlertCircle, text: "Too short", color: "text-destructive" }
-    : charCount > 400
-    ? { icon: AlertCircle, text: "Getting long", color: "text-warning" }
-    : { icon: CheckCircle2, text: "Good length", color: "text-success" };
-
+  const charIndicator = charCount < 50 ? {
+    icon: AlertCircle,
+    text: "Too short",
+    color: "text-destructive"
+  } : charCount > 400 ? {
+    icon: AlertCircle,
+    text: "Getting long",
+    color: "text-warning"
+  } : {
+    icon: CheckCircle2,
+    text: "Good length",
+    color: "text-success"
+  };
   const CharIcon = charIndicator.icon;
-
-  return (
-    <>
+  return <>
       <LoadingOverlay isOpen={uploading || createBid.isPending} message={uploading ? "Uploading files..." : "Submitting bid..."} />
       
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
@@ -338,27 +330,20 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
           <div className="px-6 py-6 space-y-4">
             
             {/* Task Summary Card */}
-            {taskTitle && (
-              <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
+            {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
                 <div className="flex items-start space-x-3">
-                  <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Wrench className="h-5 w-5 text-primary" />
-                  </div>
+                  
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-foreground mb-1 line-clamp-2">{taskTitle}</h3>
                     <div className="flex items-center flex-wrap gap-3 text-sm text-muted-foreground">
-                      {taskLocation && (
-                        <span className="flex items-center space-x-1">
+                      {taskLocation && <span className="flex items-center space-x-1">
                           <MapPin className="h-3 w-3" />
                           <span>{taskLocation}</span>
-                        </span>
-                      )}
-                      {taskDeadline && (
-                        <span className="flex items-center space-x-1">
+                        </span>}
+                      {taskDeadline && <span className="flex items-center space-x-1">
                           <Calendar className="h-3 w-3" />
                           <span>{taskDeadline}</span>
-                        </span>
-                      )}
+                        </span>}
                     </div>
                     <div className="mt-2 text-sm">
                       <span className="text-muted-foreground">Budget:</span>
@@ -366,8 +351,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              </div>}
 
             {/* Bid Amount Section */}
             <div className="space-y-2">
@@ -378,22 +362,11 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
               {/* Amount Input */}
               <div className="relative">
                 <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground font-medium text-sm">R</div>
-                <Input
-                  id="amount"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0"
-                  placeholder="0.00"
-                  required
-                />
+                <Input id="amount" type="number" step="0.01" min="0" value={amount} onChange={e => setAmount(e.target.value)} className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0" placeholder="0.00" required />
               </div>
 
               {/* Budget Guide */}
-              {totalBids > 0 && (
-                <div className="bg-muted/50 rounded-xl p-3 space-y-2 text-xs">
+              {totalBids > 0 && <div className="bg-muted/50 rounded-xl p-3 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Budget Range</span>
                     <span className="font-medium text-foreground">{taskBudget}</span>
@@ -408,24 +381,14 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                       {getPositionIndicator().text}
                     </span>
                   </div>
-                </div>
-              )}
+                </div>}
             </div>
 
             {/* Completion Time */}
             <div className="space-y-2">
               <Label className="text-sm font-medium">When can you complete this?</Label>
               <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleEtaSelect("0")}
-                  className={cn(
-                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
-                    selectedEta === "0" 
-                      ? "bg-primary text-primary-foreground border-primary" 
-                      : "border-border hover:border-primary/50"
-                  )}
-                >
+                <button type="button" onClick={() => handleEtaSelect("0")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "0" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
                   <div className="flex items-center space-x-2 mb-1">
                     <Zap className="h-4 w-4" />
                     <span className="font-medium text-sm">Today</span>
@@ -435,16 +398,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   </div>
                 </button>
                 
-                <button
-                  type="button"
-                  onClick={() => handleEtaSelect("1")}
-                  className={cn(
-                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
-                    selectedEta === "1" 
-                      ? "bg-primary text-primary-foreground border-primary" 
-                      : "border-border hover:border-primary/50"
-                  )}
-                >
+                <button type="button" onClick={() => handleEtaSelect("1")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "1" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
                   <div className="flex items-center space-x-2 mb-1">
                     <Clock className="h-4 w-4" />
                     <span className="font-medium text-sm">Tomorrow</span>
@@ -454,16 +408,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   </div>
                 </button>
                 
-                <button
-                  type="button"
-                  onClick={() => handleEtaSelect("7")}
-                  className={cn(
-                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
-                    selectedEta === "7" 
-                      ? "bg-primary text-primary-foreground border-primary" 
-                      : "border-border hover:border-primary/50"
-                  )}
-                >
+                <button type="button" onClick={() => handleEtaSelect("7")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "7" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
                   <div className="flex items-center space-x-2 mb-1">
                     <Calendar className="h-4 w-4" />
                     <span className="font-medium text-sm">This Week</span>
@@ -473,16 +418,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                   </div>
                 </button>
                 
-                <button
-                  type="button"
-                  onClick={() => handleEtaSelect("custom")}
-                  className={cn(
-                    "p-3 border-2 rounded-xl text-left transition-all duration-200",
-                    selectedEta === "custom" 
-                      ? "bg-primary text-primary-foreground border-primary" 
-                      : "border-border hover:border-primary/50"
-                  )}
-                >
+                <button type="button" onClick={() => handleEtaSelect("custom")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "custom" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
                   <div className="flex items-center space-x-2 mb-1">
                     <CalendarPlus className="h-4 w-4" />
                     <span className="font-medium text-sm">Custom</span>
@@ -493,32 +429,15 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                 </button>
               </div>
               
-              {selectedEta === "custom" && (
-                <div className="mt-2">
-                  <Input
-                    type="number"
-                    min="0"
-                    value={etaDays}
-                    onChange={(e) => setEtaDays(e.target.value)}
-                    placeholder="Enter number of days"
-                    className="h-11 text-sm border-2 focus-visible:ring-offset-0"
-                  />
-                </div>
-              )}
+              {selectedEta === "custom" && <div className="mt-2">
+                  <Input type="number" min="0" value={etaDays} onChange={e => setEtaDays(e.target.value)} placeholder="Enter number of days" className="h-11 text-sm border-2 focus-visible:ring-offset-0" />
+                </div>}
             </div>
 
             {/* Message to Client */}
             <div className="space-y-2">
               <Label htmlFor="message" className="text-sm font-medium">Your Proposal</Label>
-              <Textarea
-                id="message"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="text-sm border-2 focus-visible:ring-offset-0 resize-none"
-                rows={5}
-                placeholder="Explain your approach, experience, or ask any questions..."
-                maxLength={500}
-              />
+              <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" rows={5} placeholder="Explain your approach, experience, or ask any questions..." maxLength={500} />
               <div className="flex justify-between items-center">
                 <div className="text-xs text-muted-foreground">
                   <span>{charCount}</span> / 500 characters
@@ -536,56 +455,25 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                 <ImageIcon className="h-4 w-4" />
                 Add photos (Optional)
               </Label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
+              <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={handleFileChange} className="hidden" />
               
-              {previewUrls.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {previewUrls.map((url, index) => (
-                    <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
-                      <img 
-                        src={url} 
-                        alt={`Upload ${index + 1}`} 
-                        className="w-full h-full object-cover"
-                      />
-                      <Button
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => removeFile(index)}
-                        type="button"
-                      >
+              {previewUrls.length > 0 && <div className="grid grid-cols-3 gap-2">
+                  {previewUrls.map((url, index) => <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                      <img src={url} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
+                      <Button variant="destructive" size="icon" className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeFile(index)} type="button">
                         <X className="h-3 w-3" />
                       </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    </div>)}
+                </div>}
               
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading || previewUrls.length >= 5}
-                className="w-full h-11 border-2 border-dashed text-sm"
-              >
-                {uploading ? (
-                  <>
+              <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading || previewUrls.length >= 5} className="w-full h-11 border-2 border-dashed text-sm">
+                {uploading ? <>
                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
                     Uploading...
-                  </>
-                ) : (
-                  <>
+                  </> : <>
                     <Upload className="h-4 w-4 mr-2" />
                     {previewUrls.length > 0 ? `Add more (${previewUrls.length}/5)` : "Upload photos"}
-                  </>
-                )}
+                  </>}
               </Button>
               <p className="text-xs text-muted-foreground text-center">
                 Show your past work, tools, or certifications to increase your bid acceptance rate
@@ -593,8 +481,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
             </div>
 
             {/* Your Profile Preview */}
-            {profile && (
-              <div className="bg-muted/50 rounded-xl p-4">
+            {profile && <div className="bg-muted/50 rounded-xl p-4">
                 <h4 className="text-sm font-medium text-foreground mb-3 flex items-center space-x-2">
                   <Shield className="h-4 w-4 text-primary" />
                   <span>How clients will see you</span>
@@ -620,12 +507,10 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                         <Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />
                         <span className="font-medium">{profile.average_rating || "New"}</span>
                       </div>
-                      {profile.completed_tasks && (
-                        <>
+                      {profile.completed_tasks && <>
                           <span>•</span>
                           <span>{profile.completed_tasks} tasks</span>
-                        </>
-                      )}
+                        </>}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       <Badge variant="secondary" className="bg-success/10 text-success hover:bg-success/20 text-xs">
@@ -635,8 +520,7 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              </div>}
 
             {/* Fee Breakdown */}
             <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
@@ -663,16 +547,11 @@ export const BidSubmissionForm = ({ taskId, taskBudget, taskTitle, taskLocation,
 
         {/* Sheet Footer */}
         <div className="px-6 py-4 border-t border-border bg-background">
-          <Button
-            type="submit"
-            disabled={createBid.isPending || uploading}
-            className="w-full h-11 font-medium flex items-center justify-center space-x-2"
-          >
+          <Button type="submit" disabled={createBid.isPending || uploading} className="w-full h-11 font-medium flex items-center justify-center space-x-2">
             <Send className="h-4 w-4" />
             <span>{uploading ? "Uploading..." : createBid.isPending ? "Submitting..." : "Submit Bid"}</span>
           </Button>
         </div>
       </form>
-    </>
-  );
+    </>;
 };
