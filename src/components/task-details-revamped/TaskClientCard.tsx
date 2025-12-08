@@ -49,6 +49,10 @@ export const TaskClientCard = ({
         </div>
       </div>
       
-      {showMessageButton && onMessageClick}
+      {showMessageButton && (
+        <Button variant="outline" size="sm" onClick={onMessageClick}>
+          Message
+        </Button>
+      )}
     </div>;
 };

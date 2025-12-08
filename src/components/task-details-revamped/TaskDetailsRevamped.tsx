@@ -476,6 +476,25 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       };
     }
 
+    // Tasker - Assigned, awaiting client payment
+    if (isAssignedTasker && task.status === "assigned" && escrowDetails?.status === "pending_deposit") {
+      return {
+        budget: `R${taskerEarnings.toFixed(0)}`,
+        budgetLabel: "You'll earn",
+        primaryAction: {
+          label: "Awaiting Client Payment",
+          icon: <Timer className="h-5 w-5" />,
+          onClick: () => {},
+          disabled: true,
+          variant: "warning" as const,
+        },
+        secondaryAction: {
+          icon: <MessageSquare className="h-5 w-5" />,
+          onClick: () => setIsMessageSheetOpen(true),
+        },
+      };
+    }
+
     // ----- FUNDED / READY TO START -----
     // Tasker - Ready to start (funded or assigned with escrow_funded)
     if (isAssignedTasker && (task.status === "funded" || (task.status === "assigned" && escrowDetails?.status === "escrow_funded"))) {
