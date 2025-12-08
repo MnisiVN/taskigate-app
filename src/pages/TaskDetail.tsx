@@ -82,10 +82,12 @@ export default function TaskDetailsPage() {
         status: data.status,
         client_id: data.client_id,
         postedBy: {
-          name: data.profiles 
-            ? `${data.profiles.first_name || ''} ${data.profiles.last_name || ''}`.trim() || 'Anonymous'
+          name: data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
+            ? `${(data.profiles as any).first_name || ''} ${(data.profiles as any).last_name || ''}`.trim() || 'Anonymous'
             : 'Anonymous',
-          avatar: data.profiles?.avatar_url || '',
+          avatar: data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
+            ? (data.profiles as any).avatar_url || ''
+            : '',
         },
         photos: data.attachments || [],
         requirements: requirements.length > 0 ? requirements : undefined,
