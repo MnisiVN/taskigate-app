@@ -682,17 +682,17 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       <div className="min-h-screen bg-background pb-32">
         {/* Mobile Header */}
         {onBack && (
-          <div className="md:hidden bg-primary fixed top-0 left-0 right-0 z-50">
+          <div className="md:hidden bg-card border-b border-border fixed top-0 left-0 right-0 z-50">
             <div className="flex items-center gap-3 px-2 py-2">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={onBack}
-                className="h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+                className="h-9 w-9 text-foreground hover:bg-muted"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <h1 className="text-base font-semibold text-primary-foreground truncate">
+              <h1 className="text-base font-semibold text-foreground truncate">
                 Task Details
               </h1>
             </div>
