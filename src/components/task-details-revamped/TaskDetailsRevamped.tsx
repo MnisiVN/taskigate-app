@@ -942,7 +942,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                   </div>
                   
                   {acceptedBid.message && (
-                    <div className="p-3 bg-muted rounded-xl">
+                    <div className="p-3 bg-muted/30 rounded-xl">
                       <p className="text-xs text-muted-foreground mb-1">Tasker's Message</p>
                       <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
                     </div>
@@ -973,7 +973,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 <div className="space-y-3">
                   {/* Completion Notes */}
                   {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && (
-                    <div className="p-3 bg-muted rounded-xl">
+                    <div className="p-3 bg-muted/30 rounded-xl">
                       <p className="text-xs font-medium text-muted-foreground mb-1">Completion Notes</p>
                       {task.completion_evidence
                         .filter((e: any) => e.type === "notes" && e.content)
@@ -1023,18 +1023,18 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               <div className="h-2 bg-background" />
               <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />}>
                 <div className="space-y-3">
-                  <div className="p-3 bg-muted rounded-xl">
+                  <div className="p-3 bg-muted/30 rounded-xl">
                     <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category</p>
                     <p className="text-sm text-foreground">
                       {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
                     </p>
                   </div>
-                  <div className="p-3 bg-muted rounded-xl">
+                  <div className="p-3 bg-muted/30 rounded-xl">
                     <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details</p>
                     <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
                   </div>
                   {pendingAmendment.proposed_changes && (
-                    <div className="p-3 bg-muted rounded-xl">
+                    <div className="p-3 bg-muted/30 rounded-xl">
                       <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
                       <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
                     </div>
@@ -1070,7 +1070,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               <div className="h-2 bg-background" />
               <TaskSection title="Dispute Details" icon={<AlertCircle className="h-5 w-5 text-destructive" />}>
                 <div className="space-y-3">
-                  <div className="p-3 bg-muted rounded-xl">
+                  <div className="p-3 bg-muted/30 rounded-xl">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium">Status</span>
                       <Badge className={taskDispute.status === 'open' ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}>
@@ -1078,7 +1078,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                       </Badge>
                     </div>
                   </div>
-                  <div className="p-3 bg-muted rounded-xl">
+                  <div className="p-3 bg-muted/30 rounded-xl">
                     <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
                     <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                   </div>
@@ -1103,7 +1103,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             <>
               <div className="h-2 bg-background" />
               <TaskSection title="Escrow Status" icon={<Shield className="h-5 w-5 text-primary" />}>
-                <div className="p-3 bg-muted rounded-xl">
+                <div className="p-3 bg-muted/30 rounded-xl">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium">Amount in Escrow</span>
                     <span className="text-lg font-bold">R{escrowDetails.amount}</span>
@@ -1323,7 +1323,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                         </div>
 
                         {bid.message && (
-                          <div className="mb-3 p-3 bg-muted rounded-xl">
+                          <div className="mb-3 p-3 bg-muted/30 rounded-xl">
                             <p className="text-sm text-muted-foreground italic">"{bid.message}"</p>
                           </div>
                         )}
@@ -1421,7 +1421,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                         </div>
 
                         {bid.message && (
-                          <div className="mb-3 p-3 bg-muted rounded-xl">
+                          <div className="mb-3 p-3 bg-muted/30 rounded-xl">
                             <p className="text-sm text-muted-foreground italic">"{bid.message}"</p>
                           </div>
                         )}
