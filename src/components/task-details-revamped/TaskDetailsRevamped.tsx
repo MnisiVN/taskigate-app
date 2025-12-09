@@ -777,24 +777,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             />
           </div>
 
-          {/* Auto-approval timer for awaiting_review */}
-          {autoApprovalTimer && (task.status === "awaiting_review" || task.status === "completion_requested") && isTaskOwner && (
-            <>
-              <div className="h-2 bg-background" />
-              <div className="bg-warning/5 border-y border-warning/20 px-4 py-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-warning">
-                    <Timer className="h-4 w-4" />
-                    <span className="text-sm font-medium">Auto-approval in</span>
-                  </div>
-                  <span className="text-lg font-bold text-warning">{autoApprovalTimer}</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Review the work before auto-approval releases payment
-                </p>
-              </div>
-            </>
-          )}
 
           {/* Gray Divider */}
           <div className="h-2 bg-background" />
