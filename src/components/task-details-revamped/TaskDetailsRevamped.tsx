@@ -929,13 +929,13 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
 
                   {/* Amount and ETA */}
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 bg-muted/50 rounded-xl">
+                    <div className="p-3 bg-success/5 border border-success/20 rounded-xl">
                       <p className="text-xs text-muted-foreground mb-1">Agreed Amount</p>
-                      <p className="text-xl font-bold text-foreground">R{acceptedBid.amount}</p>
+                      <p className="text-xl font-bold text-success">R{acceptedBid.amount}</p>
                     </div>
-                    <div className="p-3 bg-muted/50 rounded-xl">
+                    <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl">
                       <p className="text-xs text-muted-foreground mb-1">Estimated Completion</p>
-                      <p className="text-xl font-bold text-foreground">
+                      <p className="text-xl font-bold text-primary">
                         {acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : 'Flexible'}
                       </p>
                     </div>
