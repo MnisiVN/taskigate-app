@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { tradeSafeClient } from "@/lib/tradeSafeClient";
-import { startOfMonth, subMonths, endOfMonth, parseISO, isWithinInterval } from "date-fns";
+import { startOfMonth, subMonths, endOfMonth, isWithinInterval, parseISO } from "date-fns";
 
 export interface MonthlySpendingData {
   thisMonth: number;
@@ -16,30 +15,6 @@ export const useTradeSafeMonthlySpending = (userId: string | undefined) => {
     queryFn: async (): Promise<MonthlySpendingData | null> => {
       if (!userId) return null;
 
-      // Get user's TradeSafe token
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("tradesafe_token_id")
-        .eq("user_id", userId)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Error fetching profile:", profileError);
-        return null;
-      }
-
-      if (!profile?.tradesafe_token_id) {
-        return {
-          thisMonth: 0,
-          previousMonth: 0,
-          trend: 'same',
-          trendPercent: 0,
-        };
-      }
-
-      // Fetch statement entries (max 100 per API limit)
-      const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 100);
-      
       const now = new Date();
       
       // This month: 1st of current month to now (calendar-based)
@@ -49,26 +24,36 @@ export const useTradeSafeMonthlySpending = (userId: string | undefined) => {
       // Previous month: 1st to end of previous month (full calendar month)
       const prevMonthStart = startOfMonth(subMonths(now, 1));
       const prevMonthEnd = endOfMonth(subMonths(now, 1));
-      
+
+      // Fetch escrows where the user is the payer (client)
+      // This tracks actual task payments, not just wallet transactions
+      const { data: escrows, error } = await supabase
+        .from("escrows")
+        .select("amount, created_at, status")
+        .eq("payer_id", userId)
+        .in("status", ["escrow_funded", "started", "releasable", "released"]) // Funded/completed escrows
+        .gte("created_at", prevMonthStart.toISOString());
+
+      if (error) {
+        console.error("Error fetching escrows for spending:", error);
+        return null;
+      }
+
       let thisMonthSpending = 0;
       let previousMonthSpending = 0;
 
-      // Process statement entries - for clients, track debits (money going out)
-      statement?.forEach((entry) => {
-        const entryDate = parseISO(entry.createdAt || entry.date);
-        const amount = Math.abs(Number(entry.amount || 0));
+      escrows?.forEach((escrow) => {
+        const escrowDate = parseISO(escrow.created_at);
+        const amount = Number(escrow.amount || 0);
+
+        // Check if in current month
+        if (isWithinInterval(escrowDate, { start: thisMonthStart, end: thisMonthEnd })) {
+          thisMonthSpending += amount;
+        }
         
-        // For client spending, track 'DEBIT' type (money going out to escrow/payments)
-        if (entry.type === 'DEBIT') {
-          // Check if in current month
-          if (isWithinInterval(entryDate, { start: thisMonthStart, end: thisMonthEnd })) {
-            thisMonthSpending += amount;
-          }
-          
-          // Check if in previous month
-          if (isWithinInterval(entryDate, { start: prevMonthStart, end: prevMonthEnd })) {
-            previousMonthSpending += amount;
-          }
+        // Check if in previous month
+        if (isWithinInterval(escrowDate, { start: prevMonthStart, end: prevMonthEnd })) {
+          previousMonthSpending += amount;
         }
       });
 
