@@ -283,19 +283,16 @@ const ClientHome = () => {
         {/* 1. Wallet Balance Card */}
         {user && <div className="px-3 md:px-6 pb-3">
             <button onClick={() => navigate('/payments')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
+              <div className="flex flex-col text-left">
+                <span className="text-[11px] text-muted-foreground">Available Balance</span>
+                <span className="text-xl font-bold text-foreground">
+                  {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+                </span>
+              </div>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <Wallet className="w-6 h-6 text-primary" />
                 </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-[11px] text-muted-foreground">Available Balance</span>
-                  <span className="text-xl font-bold text-foreground">
-                    {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                
                 <ChevronRight className="w-4 h-4 text-primary" />
               </div>
             </button>
