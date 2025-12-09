@@ -445,7 +445,7 @@ const TaskerHome = () => {
               </div>
               <button onClick={() => navigate('/leaderboard')} className="text-xs text-primary font-semibold">View All →</button>
             </div>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide pt-3 pl-3 -ml-3 -mt-1">
               {earnersLoading ? Array.from({
             length: 5
           }).map((_, i) => <div key={i} className="min-w-[120px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2">
