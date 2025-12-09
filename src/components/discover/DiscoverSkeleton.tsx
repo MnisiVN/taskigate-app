@@ -14,24 +14,24 @@ export const CategorySkeleton = () => (
 export const TaskCardSkeleton = () => (
   <div className="bg-card rounded-xl border border-border overflow-hidden">
     <div className="flex h-24">
-      {/* Image skeleton - matches TaskCard w-20 */}
-      <Skeleton className="w-20 h-full rounded-l-xl flex-shrink-0" />
+      {/* Image skeleton - matches TaskCard w-24 */}
+      <Skeleton className="w-24 h-full rounded-l-xl flex-shrink-0" />
       
       {/* Content skeleton */}
       <div className="flex-1 flex flex-col justify-between p-2.5">
         {/* Title */}
         <Skeleton className="h-4 w-3/4" />
         
-        {/* Middle - time & status */}
-        <div className="flex items-center justify-between">
+        {/* Middle - category & time */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-3 w-16" />
           <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-5 w-14 rounded-full" />
         </div>
         
-        {/* Bottom - distance & budget */}
+        {/* Bottom - location & budget */}
         <div className="flex items-center justify-between">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-4 w-14" />
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@ export const TaskCardSkeleton = () => (
 
 export const TaskListSkeleton = () => (
   <div className="space-y-2 px-[9px]">
-    {Array.from({ length: 3 }).map((_, i) => (
+    {Array.from({ length: 4 }).map((_, i) => (
       <TaskCardSkeleton key={i} />
     ))}
   </div>

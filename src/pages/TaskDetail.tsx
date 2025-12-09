@@ -102,25 +102,7 @@ export default function TaskDetailsPage() {
   });
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="sticky top-0 z-40 bg-card border-b border-border">
-          <div className="flex items-center h-14 px-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(-1)}
-              className="h-9 w-9"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </div>
-        </div>
-        <div className="container mx-auto px-[9px] py-8">
-          <TaskDetailsSkeleton />
-        </div>
-      </div>
-    );
+    return <TaskDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
   if (error || !task) {
