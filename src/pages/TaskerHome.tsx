@@ -116,10 +116,12 @@ const TaskerHome = () => {
     };
   };
   const tierInfo = getTierInfo(completedCount);
-
   const stats = [{
     label: "Wallet Balance",
-    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
+    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    })}`,
     icon: DollarSign,
     iconBg: "bg-emerald-500/10",
     iconColor: "text-emerald-600",
@@ -402,7 +404,9 @@ const TaskerHome = () => {
                       <div className="flex items-center justify-between mt-1">
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(task.created_at), {
+                    addSuffix: true
+                  })}
                         </div>
                         <div className="text-xs font-semibold text-violet-600">  Bid →</div>
                       </div>
@@ -416,9 +420,7 @@ const TaskerHome = () => {
           <h2 className="text-[15px] font-semibold text-foreground mb-2">This Week's Earnings</h2>
           <div className="border border-border rounded-xl bg-card p-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-success/10">
-                <DollarSign className="w-5 h-5 text-success" />
-              </div>
+              
               <div className="flex flex-col gap-0.5">
                 <div className="text-xs text-muted-foreground">Total Earned</div>
                 <div className="text-2xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : `R${weeklyEarnings.toLocaleString()}`}</div>
@@ -473,7 +475,7 @@ const TaskerHome = () => {
               const isLowCompetition = bidCount === 0;
               const isUrgent = task.is_urgent;
               const matchScore = task.matchScore || 0;
-return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
+              return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-border rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
                       <div className="w-24 overflow-hidden flex-shrink-0 relative">
                         <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                       </div>
@@ -646,7 +648,9 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
                     <div className="flex items-center justify-between mt-1">
                       <div className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                        {formatDistanceToNow(new Date(task.created_at), {
+                    addSuffix: true
+                  })}
                       </div>
                       <div className="text-xs font-semibold text-primary">Details →</div>
                     </div>
@@ -664,45 +668,60 @@ return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} classN
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <div className="flex gap-2 px-3 md:px-6 pb-3">
-            {categoriesLoading ? Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+            {categoriesLoading ? Array.from({
+            length: 8
+          }).map((_, i) => <div key={i} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
                 <Skeleton className="w-8 h-8 rounded-full" />
                 <Skeleton className="h-3 w-14" />
-              </div>
-            )) : dbCategories && dbCategories.length > 0 ? dbCategories.map((cat, idx) => {
-              const Icon = getCategoryIcon(cat.icon);
-              const categoryColors = [
-                { bg: "bg-blue-100 dark:bg-blue-900/30", color: "text-blue-600 dark:text-blue-400" },
-                { bg: "bg-green-100 dark:bg-green-900/30", color: "text-green-600 dark:text-green-400" },
-                { bg: "bg-purple-100 dark:bg-purple-900/30", color: "text-purple-600 dark:text-purple-400" },
-                { bg: "bg-orange-100 dark:bg-orange-900/30", color: "text-orange-600 dark:text-orange-400" },
-                { bg: "bg-pink-100 dark:bg-pink-900/30", color: "text-pink-600 dark:text-pink-400" },
-                { bg: "bg-cyan-100 dark:bg-cyan-900/30", color: "text-cyan-600 dark:text-cyan-400" },
-                { bg: "bg-amber-100 dark:bg-amber-900/30", color: "text-amber-600 dark:text-amber-400" },
-                { bg: "bg-indigo-100 dark:bg-indigo-900/30", color: "text-indigo-600 dark:text-indigo-400" },
-                { bg: "bg-rose-100 dark:bg-rose-900/30", color: "text-rose-600 dark:text-rose-400" },
-                { bg: "bg-teal-100 dark:bg-teal-900/30", color: "text-teal-600 dark:text-teal-400" },
-                { bg: "bg-lime-100 dark:bg-lime-900/30", color: "text-lime-600 dark:text-lime-400" },
-                { bg: "bg-violet-100 dark:bg-violet-900/30", color: "text-violet-600 dark:text-violet-400" },
-              ];
-              const colorStyle = categoryColors[idx % categoryColors.length];
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => navigate(`/discover?category=${cat.slug}`)}
-                  className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2"
-                >
+              </div>) : dbCategories && dbCategories.length > 0 ? dbCategories.map((cat, idx) => {
+            const Icon = getCategoryIcon(cat.icon);
+            const categoryColors = [{
+              bg: "bg-blue-100 dark:bg-blue-900/30",
+              color: "text-blue-600 dark:text-blue-400"
+            }, {
+              bg: "bg-green-100 dark:bg-green-900/30",
+              color: "text-green-600 dark:text-green-400"
+            }, {
+              bg: "bg-purple-100 dark:bg-purple-900/30",
+              color: "text-purple-600 dark:text-purple-400"
+            }, {
+              bg: "bg-orange-100 dark:bg-orange-900/30",
+              color: "text-orange-600 dark:text-orange-400"
+            }, {
+              bg: "bg-pink-100 dark:bg-pink-900/30",
+              color: "text-pink-600 dark:text-pink-400"
+            }, {
+              bg: "bg-cyan-100 dark:bg-cyan-900/30",
+              color: "text-cyan-600 dark:text-cyan-400"
+            }, {
+              bg: "bg-amber-100 dark:bg-amber-900/30",
+              color: "text-amber-600 dark:text-amber-400"
+            }, {
+              bg: "bg-indigo-100 dark:bg-indigo-900/30",
+              color: "text-indigo-600 dark:text-indigo-400"
+            }, {
+              bg: "bg-rose-100 dark:bg-rose-900/30",
+              color: "text-rose-600 dark:text-rose-400"
+            }, {
+              bg: "bg-teal-100 dark:bg-teal-900/30",
+              color: "text-teal-600 dark:text-teal-400"
+            }, {
+              bg: "bg-lime-100 dark:bg-lime-900/30",
+              color: "text-lime-600 dark:text-lime-400"
+            }, {
+              bg: "bg-violet-100 dark:bg-violet-900/30",
+              color: "text-violet-600 dark:text-violet-400"
+            }];
+            const colorStyle = categoryColors[idx % categoryColors.length];
+            return <button key={cat.id} onClick={() => navigate(`/discover?category=${cat.slug}`)} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2">
                   <div className={`w-8 h-8 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
                     <Icon className={`w-4 h-4 ${colorStyle.color}`} />
                   </div>
                   <div className="text-[9px] font-medium text-foreground text-center line-clamp-2 leading-tight">{cat.name}</div>
-                </button>
-              );
-            }) : (
-              <div className="text-center py-4 text-muted-foreground text-sm">
+                </button>;
+          }) : <div className="text-center py-4 text-muted-foreground text-sm">
                 No categories available
-              </div>
-            )}
+              </div>}
           </div>
         </div>
 
