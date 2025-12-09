@@ -53,13 +53,13 @@ export const useTradeSafeMonthlySpending = (userId: string | undefined) => {
       let thisMonthSpending = 0;
       let previousMonthSpending = 0;
 
-      // Process statement entries - for clients, track deposits/payments out
+      // Process statement entries - for clients, track debits (money going out)
       statement?.forEach((entry) => {
-        const entryDate = parseISO(entry.createdAt);
+        const entryDate = parseISO(entry.createdAt || entry.date);
         const amount = Math.abs(Number(entry.amount || 0));
         
-        // For client spending, track 'DEPOSIT' type (money going into escrow)
-        if (entry.type === 'DEPOSIT' && entry.status === 'PROCESSED') {
+        // For client spending, track 'DEBIT' type (money going out to escrow/payments)
+        if (entry.type === 'DEBIT') {
           // Check if in current month
           if (isWithinInterval(entryDate, { start: thisMonthStart, end: thisMonthEnd })) {
             thisMonthSpending += amount;
