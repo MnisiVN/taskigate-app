@@ -751,7 +751,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             />
 
             {/* Separator */}
-            <div className="w-full border-t border-border" />
+            <div className="-mx-4 border-t border-border" />
 
             {/* Status Banner */}
             <TaskStatusBanner
