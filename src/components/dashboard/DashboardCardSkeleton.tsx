@@ -3,9 +3,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const DashboardCardSkeleton = () => {
   return (
-    <Card className="p-6">
-      <Skeleton className="h-6 w-48 mb-4" />
-      <div className="space-y-3">
+    <Card className="p-4">
+      <Skeleton className="h-5 w-32 mb-3" />
+      <div className="space-y-2">
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-3/4" />
@@ -16,19 +16,27 @@ export const DashboardCardSkeleton = () => {
 
 export const QuickActionSkeleton = () => {
   return (
-    <div className="grid grid-cols-2 gap-4">
-      {[1, 2, 3, 4].map((i) => (
-        <Skeleton key={i} className="h-24 w-full" />
-      ))}
-    </div>
+    <Skeleton className="h-20 w-full rounded-xl" />
   );
 };
 
 export const TaskListSkeleton = () => {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {[1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-32 w-full" />
+        <Card key={i} className="p-3">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-16 w-16 rounded-xl flex-shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+            </div>
+          </div>
+        </Card>
       ))}
     </div>
   );

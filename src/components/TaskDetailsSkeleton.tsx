@@ -1,136 +1,167 @@
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-export const TaskDetailsSkeleton = () => {
+interface TaskDetailsSkeletonProps {
+  onBack?: () => void;
+}
+
+export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
   return (
-    <div className="space-y-2 md:space-y-4 px-[5px] md:px-0 animate-fade-in">
-      {/* Back button - Desktop Only */}
-      <div className="hidden md:block">
-        <Skeleton className="h-10 w-24 rounded-md" />
+    <div className="min-h-screen bg-background animate-fade-in">
+      {/* Header */}
+      <div className="sticky top-0 z-40 bg-card border-b border-border">
+        <div className="flex items-center h-14 px-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onBack}
+            className="h-9 w-9"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        </div>
       </div>
-      
-      {/* Task Title Card */}
-      <Card className="p-4 md:p-6 hover:shadow-card transition-shadow duration-200">
-        <div className="space-y-3 md:space-y-4">
-          {/* Title and badges */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex-1 space-y-2 md:space-y-3">
-              <Skeleton className="h-6 md:h-8 w-[90%] max-w-2xl rounded-md" />
-              <div className="flex flex-wrap items-center gap-2">
-                <Skeleton className="h-6 w-20 rounded-full" />
-                <Skeleton className="h-6 w-24 rounded-full" />
-                <Skeleton className="h-6 w-16 rounded-full" />
-              </div>
-            </div>
-            <Skeleton className="h-8 w-8 md:h-10 md:w-10 rounded-full shrink-0" />
-          </div>
 
-          {/* Budget, Location, Time - 3 columns */}
-          <div className="grid grid-cols-3 gap-3 md:gap-4 pt-2">
-            <div className="space-y-1 md:space-y-2">
-              <Skeleton className="h-3 w-12 rounded-sm" />
-              <Skeleton className="h-5 md:h-6 w-20 rounded-sm" />
-            </div>
-            <div className="space-y-1 md:space-y-2">
-              <Skeleton className="h-3 w-14 rounded-sm" />
-              <Skeleton className="h-5 md:h-6 w-24 rounded-sm" />
-            </div>
-            <div className="space-y-1 md:space-y-2">
-              <Skeleton className="h-3 w-16 rounded-sm" />
-              <Skeleton className="h-5 md:h-6 w-20 rounded-sm" />
-            </div>
+      {/* Photo Carousel Skeleton */}
+      <div className="mt-0">
+        <Skeleton className="w-full aspect-[16/9]" />
+      </div>
+
+      {/* Gray Divider */}
+      <div className="h-2 bg-background" />
+
+      {/* Title Section Skeleton */}
+      <div className="bg-white px-4 py-4 space-y-3">
+        {/* Title */}
+        <Skeleton className="h-6 w-[85%]" />
+        
+        {/* Category and Time */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-5 w-24 rounded-full" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+
+        {/* Separator */}
+        <div className="border-t border-border pt-3" />
+
+        {/* Status Banner */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-5 w-5 rounded-full" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+
+        {/* Stats Row */}
+        <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center gap-1">
+            <Skeleton className="h-4 w-4" />
+            <Skeleton className="h-5 w-20" />
+          </div>
+          <div className="flex items-center gap-1">
+            <Skeleton className="h-4 w-4" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+          <div className="flex items-center gap-1">
+            <Skeleton className="h-4 w-4" />
+            <Skeleton className="h-4 w-16" />
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* Description Card */}
-      <Card className="p-4 md:p-6">
-        <div className="space-y-2 md:space-y-3">
-          <Skeleton className="h-5 md:h-6 w-28 rounded-md" />
-          <div className="space-y-1.5 md:space-y-2">
-            <Skeleton className="h-4 w-full rounded-sm" />
-            <Skeleton className="h-4 w-full rounded-sm" />
-            <Skeleton className="h-4 w-[85%] rounded-sm" />
-            <Skeleton className="h-4 w-[70%] rounded-sm" />
+      {/* Gray Divider */}
+      <div className="h-2 bg-background" />
+
+      {/* Description Section */}
+      <div className="bg-white px-4 py-4 space-y-3">
+        <Skeleton className="h-5 w-24" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-[70%]" />
+        </div>
+      </div>
+
+      {/* Gray Divider */}
+      <div className="h-2 bg-background" />
+
+      {/* Requirements Section */}
+      <div className="bg-white px-4 py-4 space-y-3">
+        <Skeleton className="h-5 w-28" />
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-4 w-4 rounded-full" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-4 w-4 rounded-full" />
+            <Skeleton className="h-4 w-40" />
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* Photos Card */}
-      <Card className="p-4 md:p-6">
-        <div className="space-y-2 md:space-y-3">
-          <Skeleton className="h-5 md:h-6 w-20 rounded-md" />
-          <div className="grid grid-cols-3 gap-2 md:gap-3">
-            <Skeleton className="aspect-square rounded-lg" />
-            <Skeleton className="aspect-square rounded-lg" />
-            <Skeleton className="aspect-square rounded-lg" />
-          </div>
-        </div>
-      </Card>
+      {/* Gray Divider */}
+      <div className="h-2 bg-background" />
 
-      {/* Posted By Card */}
-      <Card className="p-4 md:p-6">
-        <div className="space-y-3 md:space-y-4">
-          <Skeleton className="h-5 md:h-6 w-24 rounded-md" />
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-12 w-12 md:h-14 md:w-14 rounded-full shrink-0" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-5 w-32 md:w-40 rounded-sm" />
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-4 w-4 rounded" />
-                <Skeleton className="h-4 w-16 rounded-sm" />
-                <Skeleton className="h-1 w-1 rounded-full" />
-                <Skeleton className="h-4 w-20 rounded-sm" />
-              </div>
+      {/* Client Section */}
+      <div className="bg-white px-4 py-4 space-y-3">
+        <Skeleton className="h-5 w-20" />
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-12 w-12 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-5 w-32" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-4 w-4" />
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-4 w-20" />
             </div>
-            <Skeleton className="h-9 md:h-10 w-20 md:w-24 rounded-md" />
           </div>
+          <Skeleton className="h-9 w-24 rounded-xl" />
         </div>
-      </Card>
+      </div>
 
-      {/* Bids/Applications Card */}
-      <Card className="p-4 md:p-6">
-        <div className="space-y-3 md:space-y-4">
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-6 md:h-7 w-36 rounded-md" />
-            <Skeleton className="h-5 w-12 rounded-full" />
-          </div>
-          
-          <Separator />
-          
-          {/* Bid Items */}
-          <div className="space-y-3 md:space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="border border-border rounded-lg p-3 md:p-4 hover:border-primary/20 transition-colors">
-                <div className="flex items-start gap-3">
-                  <Skeleton className="h-10 w-10 md:h-12 md:w-12 rounded-full shrink-0" />
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <Skeleton className="h-5 w-28 md:w-36 rounded-sm" />
-                      <Skeleton className="h-6 w-16 rounded-full" />
-                    </div>
-                    <div className="space-y-1">
-                      <Skeleton className="h-4 w-full rounded-sm" />
-                      <Skeleton className="h-4 w-[85%] rounded-sm" />
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap pt-1">
-                      <Skeleton className="h-4 w-4 rounded" />
-                      <Skeleton className="h-4 w-16 rounded-sm" />
-                      <Skeleton className="h-1 w-1 rounded-full" />
-                      <Skeleton className="h-4 w-20 rounded-sm" />
-                    </div>
-                    <div className="flex items-center gap-2 pt-2">
-                      <Skeleton className="h-9 md:h-10 w-20 md:w-24 rounded-md" />
-                      <Skeleton className="h-9 md:h-10 w-24 md:w-28 rounded-md" />
-                    </div>
+      {/* Gray Divider */}
+      <div className="h-2 bg-background" />
+
+      {/* Bids Section */}
+      <div className="bg-white px-4 py-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-5 w-16" />
+        </div>
+        
+        {/* Bid Items */}
+        <div className="space-y-3">
+          {[1, 2].map((i) => (
+            <div key={i} className="border border-border rounded-xl p-3">
+              <div className="flex items-start gap-3">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-5 w-16" />
+                  </div>
+                  <Skeleton className="h-3 w-full" />
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-3 w-12" />
+                    <Skeleton className="h-3 w-16" />
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
-      </Card>
+      </div>
+
+      {/* Bottom padding for sticky bar */}
+      <div className="h-20" />
+
+      {/* Sticky Bottom Bar Skeleton */}
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-3 z-50">
+        <div className="flex gap-2">
+          <Skeleton className="h-10 w-10 rounded-xl" />
+          <Skeleton className="h-10 flex-1 rounded-xl" />
+        </div>
+      </div>
     </div>
   );
 };
