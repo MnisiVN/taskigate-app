@@ -293,7 +293,7 @@ const ClientHome = () => {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <Wallet className="w-6 h-6 text-primary" />
                 </div>
-                <ChevronRight className="w-4 h-4 text-primary" />
+                
               </div>
             </button>
           </div>}
