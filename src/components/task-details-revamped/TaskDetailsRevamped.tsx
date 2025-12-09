@@ -20,7 +20,7 @@ import { TaskClientCard } from "./TaskClientCard";
 import { TaskStatusBanner } from "./TaskStatusBanner";
 import { TaskBidsPreview } from "./TaskBidsPreview";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
-import { AssignedTaskerCard } from "@/components/task-details/AssignedTaskerCard";
+
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
 import { BecomeTaskerInvite } from "@/components/BecomeTaskerInvite";
@@ -900,15 +900,45 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 icon={<CheckCircle className="h-5 w-5 text-success" />}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-success/5 border border-success/20 rounded-xl">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Agreed Amount</p>
-                      <p className="text-2xl font-bold text-foreground">R{acceptedBid.amount}</p>
+                  {/* Tasker Profile - For clients */}
+                  {isTaskOwner && acceptedBid?.profiles && (
+                    <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
+                      <Avatar className="w-12 h-12">
+                        <AvatarImage src={acceptedBid.profiles.avatar_url || ''} />
+                        <AvatarFallback>
+                          {acceptedBid.profiles.first_name?.[0]}{acceptedBid.profiles.last_name?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-base font-medium text-foreground">
+                          {acceptedBid.profiles.first_name} {acceptedBid.profiles.last_name}
+                        </p>
+                        <div className="flex items-center text-xs text-muted-foreground">
+                          <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
+                          <span>
+                            {acceptedBid.profiles.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)} (${acceptedBid.profiles.total_reviews || 0} reviews)` : 'New Tasker'}
+                          </span>
+                        </div>
+                      </div>
+                      <Badge className="bg-success/10 text-success border-success/20">
+                        <CheckCircle className="h-3 w-3 mr-1" />
+                        Accepted
+                      </Badge>
                     </div>
-                    <Badge className="bg-success/10 text-success border-success/20">
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                      Accepted
-                    </Badge>
+                  )}
+
+                  {/* Amount and ETA */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3 bg-muted rounded-xl">
+                      <p className="text-xs text-muted-foreground mb-1">Agreed Amount</p>
+                      <p className="text-xl font-bold text-foreground">R{acceptedBid.amount}</p>
+                    </div>
+                    <div className="p-3 bg-muted rounded-xl">
+                      <p className="text-xs text-muted-foreground mb-1">Estimated Completion</p>
+                      <p className="text-xl font-bold text-foreground">
+                        {acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : 'Flexible'}
+                      </p>
+                    </div>
                   </div>
                   
                   {acceptedBid.message && (
@@ -931,23 +961,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     </div>
                   )}
                 </div>
-              </TaskSection>
-            </>
-          )}
-
-          {/* Assigned Tasker Card - For clients viewing assigned tasks */}
-          {isTaskOwner && isTaskAssigned && acceptedBid?.profiles && (
-            <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Assigned Tasker">
-                <AssignedTaskerCard
-                  tasker={acceptedBid.profiles}
-                  bidAmount={acceptedBid.amount}
-                  bidMessage={acceptedBid.message}
-                  etaDays={acceptedBid.eta_days}
-                  onMessageClick={() => setIsMessageSheetOpen(true)}
-                  showMessageButton={true}
-                />
               </TaskSection>
             </>
           )}
