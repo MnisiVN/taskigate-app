@@ -739,6 +739,9 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             }}
           />
 
+          {/* Separator between carousel and card */}
+          <div className="border-t border-border" />
+
           {/* Combined Title, Status & Pricing Section */}
           <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
             {/* Title Row */}
