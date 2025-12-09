@@ -190,7 +190,7 @@ const Transactions = () => {
                           ? 'text-green-600'
                           : 'text-red-600'
                       }`}>
-                        {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount / 100).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                        {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                       </p>
                     </div>
                   </div>
