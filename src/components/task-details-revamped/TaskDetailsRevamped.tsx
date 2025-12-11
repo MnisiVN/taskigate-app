@@ -912,33 +912,33 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                   )}
 
                   {/* Amount and ETA */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 bg-success/5 border border-success/20 rounded-xl">
-                      <p className="text-xs text-muted-foreground mb-1">Agreed Amount</p>
-                      <p className="text-xl font-bold text-success">R{acceptedBid.amount}</p>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">Agreed Amount</p>
+                      <p className="text-sm font-semibold text-success">R{acceptedBid.amount}</p>
                     </div>
-                    <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl">
-                      <p className="text-xs text-muted-foreground mb-1">Estimated Completion</p>
-                      <p className="text-xl font-bold text-primary">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">Estimated Completion</p>
+                      <p className="text-sm font-semibold text-foreground">
                         {acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : 'Flexible'}
                       </p>
                     </div>
                   </div>
                   
                   {acceptedBid.message && (
-                    <div className="p-3 bg-muted/30 rounded-xl">
+                    <div className="pt-2 border-t border-border">
                       <p className="text-xs text-muted-foreground mb-1">Tasker's Message</p>
                       <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
                     </div>
                   )}
 
                   {isAssignedTasker && (
-                    <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl">
+                    <div className="pt-2 border-t border-border space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
                         <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
                       </div>
-                      <div className="flex items-center justify-between text-sm font-semibold mt-2 pt-2 border-t border-primary/20">
+                      <div className="flex items-center justify-between text-sm font-semibold">
                         <span className="text-foreground">You'll earn</span>
                         <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
                       </div>
@@ -957,7 +957,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 <div className="space-y-3">
                   {/* Completion Notes */}
                   {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && (
-                    <div className="p-3 bg-muted/30 rounded-xl">
+                    <div>
                       <p className="text-xs font-medium text-muted-foreground mb-1">Completion Notes</p>
                       {task.completion_evidence
                         .filter((e: any) => e.type === "notes" && e.content)
