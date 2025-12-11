@@ -123,7 +123,7 @@ const Transactions = () => {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate('/profile')}
+              onClick={() => navigate(-1)}
               className="shrink-0 h-9 w-9"
             >
               <ArrowLeft className="h-5 w-5" />
