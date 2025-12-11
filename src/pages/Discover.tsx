@@ -20,7 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail } from "lucide-react";
+import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail, Target } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
@@ -30,6 +30,7 @@ interface LocationState {
   filterCategoryId?: number;
   filterCategoryName?: string;
   focusSearch?: boolean;
+  filterRecommended?: boolean;
 }
 
 export default function Discover() {
@@ -108,6 +109,17 @@ export default function Discover() {
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [locationState?.filterCategoryName]);
+
+  // Handle URL query params (e.g., ?filter=recommended)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const filterParam = params.get('filter');
+    if (filterParam === 'recommended') {
+      handleQuickFilter('recommended');
+      // Clear the query param
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.search]);
 
   // Save search to history
   const saveSearchToHistory = (query: string) => {
@@ -223,6 +235,9 @@ export default function Discover() {
       case 'invited':
         updateFilter('sortBy', 'recommended');
         updateFilter('invitedOnly', true);
+        break;
+      case 'recommended':
+        updateFilter('sortBy', 'recommended');
         break;
     }
   };
@@ -431,6 +446,10 @@ export default function Discover() {
           <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
             <ScrollArea className="w-full whitespace-nowrap">
             <div className="flex gap-2">
+              <Badge variant={isQuickFilterActive('recommended') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('recommended')}>
+                <Target className="w-3.5 h-3.5 mr-1.5" />
+                Recommended
+              </Badge>
               <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
                 <MapPin className="w-3.5 h-3.5 mr-1.5" />
                 Near You
