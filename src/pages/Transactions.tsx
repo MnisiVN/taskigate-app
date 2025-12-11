@@ -57,10 +57,10 @@ const Transactions = () => {
     },
     getNextPageParam: (lastPage, allPages) => {
       // If we got a full page (10 items), there might be more
-      if (lastPage.length === 10) {
-        return allPages.length + 1;
+      if (!lastPage || lastPage.length < 10) {
+        return undefined;
       }
-      return undefined;
+      return allPages.length + 1;
     },
     enabled: !!tokenId,
     initialPageParam: 1,
