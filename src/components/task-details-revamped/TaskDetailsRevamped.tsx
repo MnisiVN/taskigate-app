@@ -882,32 +882,45 @@ export const TaskDetailsRevamped = ({
           {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Work Submitted" icon={<FileText className="h-5 w-5" />}>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Completion Notes */}
-                  {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && <div>
-                      <p className="text-xs font-medium text-muted-foreground mb-1">Completion Notes:
-
-                </p>
-                      {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => <p key={idx} className="text-sm text-foreground">{evidence.content}</p>)}
-                    </div>}
+                  {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && (
+                    <div className="flex items-start justify-between">
+                      <p className="text-sm text-muted-foreground">Completion Notes</p>
+                      <div className="text-right max-w-[60%]">
+                        {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => (
+                          <p key={idx} className="text-sm font-semibold text-foreground">{evidence.content}</p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Evidence Photos */}
                   {(() => {
-                const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
-                if (photos.length === 0) return null;
-                return <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-2">Attached Evidence:</p>
+                    const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
+                    if (photos.length === 0) return null;
+                    const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && e.content);
+                    return (
+                      <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
+                        <p className="text-xs text-muted-foreground mb-2">Attached Evidence</p>
                         <div className="grid grid-cols-2 gap-2">
-                          {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
-                      setSelectedPhotoUrl(photo);
-                      setIsPhotoGalleryOpen(true);
-                    }}>
+                          {photos.slice(0, 4).map((photo: string, idx: number) => (
+                            <div 
+                              key={idx} 
+                              className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" 
+                              onClick={() => {
+                                setSelectedPhotoUrl(photo);
+                                setIsPhotoGalleryOpen(true);
+                              }}
+                            >
                               <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
-                            </div>)}
+                            </div>
+                          ))}
                         </div>
                         {photos.length > 4 && <p className="text-xs text-muted-foreground mt-2">+{photos.length - 4} more</p>}
-                      </div>;
-              })()}
+                      </div>
+                    );
+                  })()}
                 </div>
               </TaskSection>
             </>}
