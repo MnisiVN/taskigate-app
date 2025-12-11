@@ -323,21 +323,12 @@ const ClientHome = () => {
 
         {/* Complete Your Profile */}
         {user && profileCompletion && profileCompletion.percentage < 100 && (() => {
-          // For clients, show simplified version (just basic info items)
-          const clientItems = profileCompletion.items.filter(item => 
-            item.label.includes('Basic info') || 
-            item.label.includes('Profile picture') || 
-            item.label.includes('Bio')
-          );
-          const clientIncompleteItems = clientItems.filter(item => !item.completed);
-          const clientPercentage = clientItems.length > 0 
-            ? Math.round((clientItems.filter(i => i.completed).length / clientItems.length) * 100)
-            : 100;
-          
-          if (clientPercentage === 100) return null;
-          
-          return (
-            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+        // For clients, show simplified version (just basic info items)
+        const clientItems = profileCompletion.items.filter(item => item.label.includes('Basic info') || item.label.includes('Profile picture') || item.label.includes('Bio'));
+        const clientIncompleteItems = clientItems.filter(item => !item.completed);
+        const clientPercentage = clientItems.length > 0 ? Math.round(clientItems.filter(i => i.completed).length / clientItems.length * 100) : 100;
+        if (clientPercentage === 100) return null;
+        return <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
               <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <ShieldCheck className="w-5 h-5 text-blue-600" />
@@ -350,24 +341,17 @@ const ClientHome = () => {
                   Complete your profile to build trust with taskers.
                 </p>
                 <div className="flex flex-col gap-2">
-                  {clientIncompleteItems.map(item => (
-                    <button
-                      key={item.label}
-                      onClick={() => navigate('/profile-page')}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors"
-                    >
+                  {clientIncompleteItems.map(item => <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors">
                       <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
                         <Circle className="w-4 h-4 text-blue-600" />
                       </div>
                       <span className="text-sm font-medium text-foreground flex-1 text-left">{item.label}</span>
                       <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    </button>
-                  ))}
+                    </button>)}
                 </div>
               </div>
-            </div>
-          );
-        })()}
+            </div>;
+      })()}
 
         {/* 3. Attention Required */}
         {user && (pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
@@ -521,7 +505,7 @@ const ClientHome = () => {
                     addSuffix: true
                   })}
                       </div>
-                      <div className="text-xs font-semibold text-primary">View Task →</div>
+                      <div className="text-xs font-semibold text-secondary-foreground">View Task →</div>
                     </div>
                   </div>
                 </button>)}
