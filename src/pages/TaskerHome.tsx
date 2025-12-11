@@ -83,39 +83,52 @@ const TaskerHome = () => {
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
 
   // Tier calculation based on completed tasks
-  const getTierInfo = (completed: number) => {
-    if (completed >= 100) return {
+  // Big 5 tier calculation based on total earnings (using monthly earnings * 6 as proxy)
+  const totalEarnings = (tradeSafeMonthlyEarnings || 0) * 6;
+  
+  const getTierInfo = (earnings: number) => {
+    if (earnings >= 50000) return {
       name: 'Lion',
       emoji: '🦁',
       next: null,
-      progress: 100
+      progress: 100,
+      currentThreshold: 50000,
+      nextThreshold: 50000
     };
-    if (completed >= 50) return {
-      name: 'Meerkat',
-      emoji: '🦡',
+    if (earnings >= 30000) return {
+      name: 'Elephant',
+      emoji: '🐘',
       next: 'Lion',
-      progress: (completed - 50) / 50 * 100
+      progress: ((earnings - 30000) / (50000 - 30000)) * 100,
+      currentThreshold: 30000,
+      nextThreshold: 50000
     };
-    if (completed >= 20) return {
-      name: 'Warthog',
-      emoji: '🐗',
-      next: 'Meerkat',
-      progress: (completed - 20) / 30 * 100
+    if (earnings >= 15000) return {
+      name: 'Leopard',
+      emoji: '🐆',
+      next: 'Elephant',
+      progress: ((earnings - 15000) / (30000 - 15000)) * 100,
+      currentThreshold: 15000,
+      nextThreshold: 30000
     };
-    if (completed >= 5) return {
-      name: 'Springbok',
-      emoji: '🦌',
-      next: 'Warthog',
-      progress: (completed - 5) / 15 * 100
+    if (earnings >= 5000) return {
+      name: 'Rhino',
+      emoji: '🦏',
+      next: 'Leopard',
+      progress: ((earnings - 5000) / (15000 - 5000)) * 100,
+      currentThreshold: 5000,
+      nextThreshold: 15000
     };
     return {
-      name: 'Starter',
-      emoji: '🌱',
-      next: 'Springbok',
-      progress: completed / 5 * 100
+      name: 'Buffalo',
+      emoji: '🦬',
+      next: 'Rhino',
+      progress: (earnings / 5000) * 100,
+      currentThreshold: 0,
+      nextThreshold: 5000
     };
   };
-  const tierInfo = getTierInfo(completedCount);
+  const tierInfo = getTierInfo(totalEarnings);
   const stats = [{
     label: "Wallet Balance",
     value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', {
