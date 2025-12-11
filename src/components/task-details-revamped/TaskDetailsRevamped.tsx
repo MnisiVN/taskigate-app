@@ -37,7 +37,8 @@ import { useDisputes } from "@/hooks/useDisputes";
 import { useCancelTask } from "@/hooks/useCancelTask";
 import { useCreateAmendment, useAmendments, useRespondToAmendment } from "@/hooks/useAmendment";
 import { useStartTask } from "@/hooks/useStartTask";
-import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
+import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
@@ -128,8 +129,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const respondToAmendment = useRespondToAmendment();
   const cancelTask = useCancelTask();
   const { loadingStage, mutation: startTask } = useStartTask();
-  const { data: platformSettings } = usePlatformSettings();
-  const platformFeePercent = platformSettings?.platformFeePercent || 8;
+  // Note: platformFeePercent will be calculated dynamically based on tasker's tier after acceptedBid is known
 
   // Timer display for awaiting_review (24-hour auto-approval window)
   useEffect(() => {
@@ -223,6 +223,10 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
   const pendingAmendment = amendments?.find(a => a.status === "pending");
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
+
+  // Fetch tasker's total earnings for tier-based fee calculation
+  const { data: taskerTotalEarnings = 0 } = useTaskerTotalEarnings(acceptedBid?.tasker_id);
+  const platformFeePercent = getPlatformFeePercent(taskerTotalEarnings);
 
   // Calculate earnings for tasker
   const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;

@@ -137,6 +137,25 @@ const tradeSafeCircuitBreaker = new CircuitBreaker({
   monitoringPeriod: 120000 // Count failures over 2 minutes
 });
 
+// ============= Tier-Based Fee Calculation =============
+// Big 5 Tier System - Platform Fee based on total lifetime earnings
+const tierThresholds = [
+  { minEarnings: 75000, fee: 6 },   // Lion
+  { minEarnings: 35000, fee: 8 },   // Elephant
+  { minEarnings: 15000, fee: 10 },  // Leopard
+  { minEarnings: 5000, fee: 12 },   // Rhino
+  { minEarnings: 0, fee: 14 },      // Buffalo (default)
+];
+
+function getTierFeePercent(totalEarnings: number): number {
+  for (const tier of tierThresholds) {
+    if (totalEarnings >= tier.minEarnings) {
+      return tier.fee;
+    }
+  }
+  return 14; // Buffalo default
+}
+
 // Per-request user client (RLS-protected)
 function userClient(req: Request) {
   return createClient(
@@ -259,13 +278,31 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 5. Fetch both profiles in ONE query + get tokens from cache (use user client for RLS)
+    // 5. Fetch both profiles + tasker's total earnings in parallel + get tokens from cache
     const parallelStart = Date.now();
-    const [profilesResult, platformToken, accessToken] = await Promise.all([
+    const [profilesResult, taskerEarningsResult, platformToken, accessToken] = await Promise.all([
       supabase
         .from("profiles")
         .select("user_id, tradesafe_token_id")
         .in("user_id", [task.client_id, bid.tasker_id]),
+      // Fetch tasker's total earnings for tier calculation
+      (async () => {
+        const { data: wallet } = await supabaseAdmin
+          .from("wallets")
+          .select("id")
+          .eq("user_id", bid.tasker_id)
+          .single();
+        
+        if (!wallet) return 0;
+        
+        const { data: ledgerEntries } = await supabaseAdmin
+          .from("wallet_ledger")
+          .select("amount")
+          .eq("wallet_id", wallet.id)
+          .eq("type", "release");
+        
+        return ledgerEntries?.reduce((sum: number, entry: any) => sum + Math.abs(Number(entry.amount || 0)), 0) || 0;
+      })(),
       getCachedPlatformToken(),
       getCachedAccessToken(),
     ]);
@@ -281,6 +318,11 @@ Deno.serve(async (req) => {
     if (!clientProfile || !taskerProfile) {
       throw new Error("Missing profile data for client or tasker");
     }
+    
+    // Calculate tier-based platform fee
+    const taskerTotalEarnings = taskerEarningsResult as number;
+    const tierFeePercent = getTierFeePercent(taskerTotalEarnings);
+    console.log(`[${correlationId}] Tasker total earnings: R${taskerTotalEarnings}, Tier fee: ${tierFeePercent}%`);
     
     timings.parallel = Date.now() - parallelStart;
 
@@ -312,7 +354,8 @@ Deno.serve(async (req) => {
       ? "https://api.tradesafe.co.za/graphql"
       : "https://api-developer.tradesafe.dev/graphql";
 
-    const commissionValue = Number(Deno.env.get("TRADESAFE_AGENT_FEE") || "10");
+    // Use tier-based fee instead of hardcoded value
+    const commissionValue = tierFeePercent;
     const commissionType = (Deno.env.get("TRADESAFE_AGENT_FEE_TYPE") || "PERCENT").toUpperCase();
     const commissionAllocation = (Deno.env.get("TRADESAFE_AGENT_FEE_ALLOCATION") || "SELLER").toUpperCase();
 

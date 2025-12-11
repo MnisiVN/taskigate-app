@@ -16,7 +16,8 @@ import { useUpdateBidStatus } from "@/hooks/useBids";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserFriendlyError } from "@/lib/error-messages";
-import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
+import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
 import { AcceptedBidBanner } from "@/components/bid-details/AcceptedBidBanner";
 
 const getBidStatusColor = (status: string) => {
@@ -42,8 +43,6 @@ export default function BidDetails() {
   const updateBidStatus = useUpdateBidStatus();
   const [searchParams] = useSearchParams();
   const taskId = searchParams.get('taskId');
-  const { data: platformSettings } = usePlatformSettings();
-  const platformFeePercent = platformSettings?.platformFeePercent || 8;
 
   const { data: bid, isLoading, error } = useQuery({
     queryKey: ['bid', bidId, taskId],
@@ -238,6 +237,11 @@ export default function BidDetails() {
   const isTaskOwner = bid?.tasks?.client_id === user?.id;
   const canAcceptBid = isTaskOwner && bid?.status === 'pending' && bid?.tasks?.status === 'open';
   const isTasker = bid?.tasker_id === user?.id;
+  
+  // Fetch tasker's total earnings for tier-based fee calculation
+  const { data: taskerTotalEarnings = 0 } = useTaskerTotalEarnings(bid?.tasker_id);
+  const platformFeePercent = getPlatformFeePercent(taskerTotalEarnings);
+  const tierInfo = getTierInfo(taskerTotalEarnings);
   
   // Calculate tasker earnings
   const platformFee = bid?.amount ? bid.amount * (platformFeePercent / 100) : 0;
