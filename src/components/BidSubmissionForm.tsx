@@ -12,7 +12,8 @@ import { useNavigate } from "react-router-dom";
 import { Alert, AlertDescription } from "./ui/alert";
 import { LoadingOverlay } from "./ui/loading-overlay";
 import { useAuth } from "@/contexts/AuthContext";
-import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
+import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { cn } from "@/lib/utils";
@@ -57,10 +58,11 @@ export const BidSubmissionForm = ({
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const {
-    data: platformSettings
-  } = usePlatformSettings();
-  const platformFeePercent = platformSettings?.platformFeePercent || 8;
+  
+  // Fetch tasker's total earnings for tier-based fee calculation
+  const { data: totalEarnings = 0 } = useTaskerTotalEarnings(user?.id);
+  const platformFeePercent = getPlatformFeePercent(totalEarnings);
+  const tierInfo = getTierInfo(totalEarnings);
 
   // Check if user has tasker or admin role from cached roles
   const isTasker = userProfile?.role === 'tasker' || userProfile?.role === 'admin';
