@@ -185,7 +185,7 @@ export const BidsReviewSheet = ({
                 >
                   <div className="flex items-start gap-3">
                     {/* Avatar */}
-                    <div className="relative">
+                    <div className="relative shrink-0">
                       <Avatar className="h-11 w-11 border-2 border-background shadow-sm">
                         <AvatarImage src={bid.profiles?.avatar_url || ""} />
                         <AvatarFallback className="text-sm">
@@ -239,38 +239,38 @@ export const BidsReviewSheet = ({
                           </p>
                         </div>
                       </div>
-
-                      {/* Badges */}
-                      {bid.badges.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          {bid.badges.slice(0, 3).map(badge => {
-                            const info = getBadgeInfo(badge);
-                            if (!info) return null;
-                            const Icon = info.icon;
-                            return (
-                              <Badge 
-                                key={badge} 
-                                variant="outline" 
-                                className={cn("text-[9px] px-1.5 py-0 h-5 rounded-full", info.className)}
-                              >
-                                <Icon className="h-2.5 w-2.5 mr-0.5" />
-                                {info.label}
-                              </Badge>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Message Preview */}
-                      {bid.message && (
-                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2 italic">
-                          "{bid.message}"
-                        </p>
-                      )}
                     </div>
 
                     <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />
                   </div>
+
+                  {/* Badges - Full width aligned to start */}
+                  {bid.badges.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {bid.badges.slice(0, 3).map(badge => {
+                        const info = getBadgeInfo(badge);
+                        if (!info) return null;
+                        const Icon = info.icon;
+                        return (
+                          <Badge 
+                            key={badge} 
+                            variant="outline" 
+                            className={cn("text-[9px] px-1.5 py-0 h-5 rounded-full", info.className)}
+                          >
+                            <Icon className="h-2.5 w-2.5 mr-0.5" />
+                            {info.label}
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Message Preview - Full width aligned to start */}
+                  {bid.message && (
+                    <p className="text-xs text-muted-foreground mt-2 line-clamp-2 italic">
+                      "{bid.message}"
+                    </p>
+                  )}
                 </div>
 
                 {/* Action Buttons */}
