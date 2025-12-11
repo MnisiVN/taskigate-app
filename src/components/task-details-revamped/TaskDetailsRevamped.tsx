@@ -895,7 +895,7 @@ export const TaskDetailsRevamped = ({
                 if (photos.length === 0) return null;
                 const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && e.content);
                 return <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
-                        <p className="text-xs text-muted-foreground mb-2">Attached Evidence</p>
+                        <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
                         <div className="grid grid-cols-2 gap-2">
                           {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
                       setSelectedPhotoUrl(photo);
