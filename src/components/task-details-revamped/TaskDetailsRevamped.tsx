@@ -896,7 +896,7 @@ export const TaskDetailsRevamped = ({
                 const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
                 if (photos.length === 0) return null;
                 return <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-2">Attached Evidence</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-2">Attached Evidence:</p>
                         <div className="grid grid-cols-2 gap-2">
                           {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
                       setSelectedPhotoUrl(photo);
