@@ -1,6 +1,7 @@
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useOpenTasks } from "@/hooks/useTasks";
 import { useTaskSearch } from "@/hooks/useTaskSearch";
+import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useAuth } from "@/contexts/AuthContext";
 import { TaskCard } from "@/components/TaskCard";
 import { getCategoryIcon } from "@/lib/iconMapping";
@@ -58,6 +59,12 @@ export default function Discover() {
     clearFilters,
     activeFiltersCount
   } = useTaskSearch(tasks, profile?.location, user?.id);
+
+  // Get recommended tasks with proper scoring (only when user is tasker)
+  const {
+    data: recommendedTasks,
+    isLoading: recommendedLoading
+  } = useRecommendedTasks(profile?.role === 'tasker' ? user?.id : null);
 
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -178,19 +185,27 @@ export default function Discover() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Track active quick filter
+  const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
+
+  // Determine which tasks to display - use recommended tasks when that filter is active
+  const displayedTasks = useMemo(() => {
+    if (activeQuickFilter === 'recommended' && profile?.role === 'tasker' && recommendedTasks) {
+      return recommendedTasks as any[];
+    }
+    return filteredTasks;
+  }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks]);
+
   // Get visible tasks
   const visibleTasks = useMemo(() => {
-    return filteredTasks.slice(0, displayCount);
-  }, [filteredTasks, displayCount]);
-  const hasMore = displayCount < filteredTasks.length;
+    return displayedTasks.slice(0, displayCount);
+  }, [displayedTasks, displayCount]);
+  const hasMore = displayCount < displayedTasks.length;
 
   // Reset display count when filters change
   useMemo(() => {
     setDisplayCount(20);
-  }, [filteredTasks.length]);
-
-  // Track active quick filter
-  const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
+  }, [displayedTasks.length]);
 
   // Intersection observer for infinite scroll
   useEffect(() => {
@@ -205,6 +220,7 @@ export default function Discover() {
     observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
   }, [hasMore]);
+
   const handleQuickFilter = (filterType: string) => {
     // If clicking the same filter, deactivate it
     if (activeQuickFilter === filterType) {
