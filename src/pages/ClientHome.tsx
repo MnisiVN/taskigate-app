@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageSquare, ClipboardCheck, AlertOctagon, Play } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -20,9 +20,9 @@ import { useDraftTasks } from "@/hooks/useDraftTasks";
 import { useTopRatedInArea } from "@/hooks/useTopRatedInArea";
 import { useSuccessStories } from "@/hooks/useSuccessStories";
 import { usePendingReviews } from "@/hooks/usePendingReviews";
-import { useTasksAwaitingPayment } from "@/hooks/useTasksAwaitingPayment";
 import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
 import { useTaskTemplates } from "@/hooks/useTaskTemplates";
+import { usePendingClientActions } from "@/hooks/usePendingClientActions";
 import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
 const ClientHome = () => {
@@ -90,9 +90,9 @@ const ClientHome = () => {
     isLoading: pendingReviewsLoading
   } = usePendingReviews(user?.id, 3);
   const {
-    data: tasksAwaitingPayment,
-    isLoading: awaitingPaymentLoading
-  } = useTasksAwaitingPayment(user?.id, 3);
+    data: pendingActions,
+    isLoading: pendingActionsLoading
+  } = usePendingClientActions(user?.id);
   const {
     data: personalizedCategories,
     isLoading: personalizedLoading
@@ -316,84 +316,79 @@ const ClientHome = () => {
           </div>
         </div>
 
-        {/* 3. Tasks Awaiting Payment */}
-        {user && (awaitingPaymentLoading || tasksAwaitingPayment && tasksAwaitingPayment.length > 0) && <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-            <div className="border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 rounded-xl p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="w-4 h-4 text-amber-600" />
-                <h2 className="text-[15px] font-semibold text-foreground">Tasks Awaiting Payment</h2>
+        {/* 3. Attention Required */}
+        {user && (pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
+                <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
               </div>
-              <p className="text-[11px] text-muted-foreground mb-3">Complete payment to start work on these tasks</p>
-              <div className="flex flex-col gap-2">
-                {awaitingPaymentLoading ? <Skeleton className="h-16 w-full rounded-lg" /> : tasksAwaitingPayment?.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors">
-                      <div className="w-10 h-10 rounded-lg overflow-hidden border border-border">
-                        <img src={getCategoryImage(task.category_slug)} alt="" className="w-full h-full object-cover" />
-                      </div>
-                      <div className="flex-1 text-left">
-                        <div className="text-[13px] font-medium text-foreground line-clamp-1">{task.title}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {task.tasker_first_name ? `with ${task.tasker_first_name}` : 'Awaiting deposit'}
-                        </div>
-                      </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-sm font-bold text-success">R{task.budget}</span>
-                        <span className="text-[10px] text-amber-600 font-semibold">Pay now →</span>
-                      </div>
-                    </button>)}
-              </div>
+              <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
+              {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+                  {pendingActions.total}
+                </span>}
             </div>
-          </div>}
-
-        {/* 4. Complete Your Profile */}
-        {user && profile && !profileComplete && <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-            <div className="border border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800 rounded-xl p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <IdCard className="w-4 h-4 text-blue-600" />
-                <h2 className="text-[15px] font-semibold text-foreground">Complete Your Profile</h2>
-              </div>
-              <p className="text-[11px] text-muted-foreground mb-3">Get better responses from taskers</p>
-              <div className="flex flex-col gap-2">
-                {incompleteItems.map(item => <button key={item.key} onClick={() => navigate('/profile-page')} className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                      <item.icon className="w-4 h-4 text-blue-600" />
+            {pendingActionsLoading ? <Skeleton className="h-20 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-2">
+                {pendingActions.awaitingPayment > 0 && <button onClick={() => navigate('/my-tasks?filter=assigned')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
+                      <CreditCard className="w-5 h-5 text-amber-600" />
                     </div>
-                    <span className="text-[13px] font-medium text-foreground flex-1 text-left">{item.label}</span>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Awaiting Payment</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.awaitingPayment} task{pendingActions.awaitingPayment !== 1 ? 's' : ''} need escrow deposit</div>
+                    </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>)}
-              </div>
-            </div>
-          </div>}
-
-        {/* 5. Pending Reviews */}
-        {user && (pendingReviewsLoading || pendingReviews && pendingReviews.length > 0) && <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
-            <div className="border border-violet-200 bg-violet-50 dark:bg-violet-950/20 dark:border-violet-800 rounded-xl p-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 text-violet-600" />
-                  <h2 className="text-[15px] font-semibold text-foreground">Leave a Review</h2>
-                </div>
-                <button onClick={() => navigate('/reviews')} className="text-xs text-primary font-semibold">View All</button>
-              </div>
-              <p className="text-[11px] text-muted-foreground mb-3">Help other clients by rating your taskers</p>
-              <div className="flex flex-col gap-2">
-                {pendingReviewsLoading ? <Skeleton className="h-14 w-full rounded-lg" /> : pendingReviews?.map(review => <button key={review.task_id} onClick={() => navigate(`/task/${review.task_id}`)} className="flex items-center gap-3 p-2 rounded-lg bg-background hover:bg-muted transition-colors">
-                      <div className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted">
-                        {review.tasker_avatar_url ? <img src={review.tasker_avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
-                            {review.tasker_first_name?.charAt(0) || "?"}
-                          </div>}
-                      </div>
-                      <div className="flex-1 text-left">
-                        <div className="text-[13px] font-medium text-foreground line-clamp-1">{review.task_title}</div>
-                        <div className="text-xs text-muted-foreground">
-                          Rate {review.tasker_first_name || 'Tasker'}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map(i => <Star key={i} className="w-3 h-3 text-muted-foreground/30" />)}
-                      </div>
-                    </button>)}
-              </div>
-            </div>
+                  </button>}
+                {pendingActions.pendingBids > 0 && <button onClick={() => navigate('/my-tasks?filter=open')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                      <ClipboardCheck className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Review Bids</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.pendingBids} bid{pendingActions.pendingBids !== 1 ? 's' : ''} waiting for your decision</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>}
+                {pendingActions.awaitingReview > 0 && <button onClick={() => navigate('/my-tasks?filter=awaiting_review')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Approve Completion</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.awaitingReview} task{pendingActions.awaitingReview !== 1 ? 's' : ''} ready for approval</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>}
+                {pendingActions.pendingReviews > 0 && <button onClick={() => navigate('/reviews')} className="border border-violet-500/30 rounded-xl bg-violet-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-violet-500/20 flex items-center justify-center">
+                      <Star className="w-5 h-5 text-violet-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Leave Reviews</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.pendingReviews} tasker{pendingActions.pendingReviews !== 1 ? 's' : ''} to rate</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>}
+                {pendingActions.disputed > 0 && <button onClick={() => navigate('/my-tasks?filter=disputed')} className="border border-red-500/30 rounded-xl bg-red-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+                      <AlertOctagon className="w-5 h-5 text-red-600" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Disputed Tasks</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.disputed} task{pendingActions.disputed !== 1 ? 's' : ''} under dispute</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>}
+                {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-primary/30 rounded-xl bg-primary/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                      <MessageSquare className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-sm font-semibold text-foreground">Unread Messages</div>
+                      <div className="text-xs text-muted-foreground">{pendingActions.unreadMessages} message{pendingActions.unreadMessages !== 1 ? 's' : ''} to read</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>}
+              </div> : null}
           </div>}
 
         {/* 6. Draft Tasks */}
