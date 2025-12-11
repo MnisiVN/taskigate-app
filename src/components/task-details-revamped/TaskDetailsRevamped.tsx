@@ -885,13 +885,11 @@ export const TaskDetailsRevamped = ({
                 <div className="space-y-2">
                   {/* Completion Notes */}
                   {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && (
-                    <div className="flex items-start justify-between">
-                      <p className="text-sm text-muted-foreground">Completion Notes</p>
-                      <div className="text-right max-w-[60%]">
-                        {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => (
-                          <p key={idx} className="text-sm font-semibold text-foreground">{evidence.content}</p>
-                        ))}
-                      </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Completion Notes</p>
+                      {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => (
+                        <p key={idx} className="text-sm text-foreground italic">"{evidence.content}"</p>
+                      ))}
                     </div>
                   )}
 
