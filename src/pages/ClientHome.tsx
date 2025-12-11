@@ -476,7 +476,7 @@ const ClientHome = () => {
               <Skeleton className="min-w-[260px] h-[220px] rounded-xl" />
               <Skeleton className="min-w-[260px] h-[220px] rounded-xl" />
             </div> : activeTasks.length > 0 ? <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-              {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+              {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                   <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                     <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                     <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
