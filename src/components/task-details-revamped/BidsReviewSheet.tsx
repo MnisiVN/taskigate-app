@@ -278,17 +278,6 @@ export const BidsReviewSheet = ({
                   <div className="px-4 pb-4 flex gap-2">
                     <Button
                       size="sm"
-                      className="flex-1 h-9"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAccept(bid.id);
-                      }}
-                      disabled={processingBid}
-                    >
-                      Accept
-                    </Button>
-                    <Button
-                      size="sm"
                       variant="outline"
                       className="h-9 px-4"
                       onClick={(e) => {
@@ -298,6 +287,17 @@ export const BidsReviewSheet = ({
                       disabled={processingBid}
                     >
                       Decline
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 h-9"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAccept(bid.id);
+                      }}
+                      disabled={processingBid}
+                    >
+                      Accept
                     </Button>
                   </div>
                 )}
