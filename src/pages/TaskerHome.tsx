@@ -79,7 +79,7 @@ const TaskerHome = () => {
   const navigate = useNavigate();
 
   // Calculate stats from real data
-  const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded'].includes(t.status));
+  const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded', 'completion_requested', 'awaiting_review', 'amendment_requested', 'disputed'].includes(t.status));
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
 
   // Tier calculation based on completed tasks
@@ -619,19 +619,19 @@ const TaskerHome = () => {
             </div> : null}
         </div>
 
-        {/* Tasks In Progress */}
+        {/* Your Active Tasks */}
         {activeTasks.length > 0 && <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] md:text-base font-semibold text-foreground">Tasks In Progress</h2>
-              <button onClick={() => navigate('/my-tasks')} className="text-xs text-primary font-semibold">View All →</button>
+              <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
+              <button onClick={() => navigate('/tasker-my-tasks')} className="text-xs text-foreground font-semibold">View All →</button>
             </div>
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-              {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-border rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+              {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                   <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                     <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
-                    <div className="absolute top-2 left-2 text-[10px] font-bold border border-primary px-2 py-1 rounded-full bg-primary text-primary-foreground flex items-center gap-1">
+                    <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
                       <RefreshCw className="w-3 h-3" />
-                      In Progress
+                      {task.status.replace(/_/g, ' ')}
                     </div>
                   </div>
                   <div className="p-2 flex flex-col gap-2">
@@ -652,7 +652,7 @@ const TaskerHome = () => {
                     addSuffix: true
                   })}
                       </div>
-                      <div className="text-xs font-semibold text-primary">Details →</div>
+                      <div className="text-xs font-semibold text-foreground">Details →</div>
                     </div>
                   </div>
                 </button>)}
