@@ -170,7 +170,7 @@ const Payments = () => {
               </p>
             </Card> : <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
               {transactions.map((transaction: any) => <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
-                  <div className="p-2.5 bg-muted/50 rounded-xl">
+                  <div className="p-2.5 bg-muted/30 rounded-xl">
                     {getTransactionIcon(transaction.type)}
                   </div>
                   <div className="flex-1 min-w-0">
