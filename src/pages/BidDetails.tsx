@@ -350,7 +350,8 @@ export default function BidDetails() {
                 </div>
               )}
               
-              <p className="text-xs text-muted-foreground mt-1.5">
+              <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
+                <Calendar className="h-3 w-3" />
                 Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
               </p>
               
