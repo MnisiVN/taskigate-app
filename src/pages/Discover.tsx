@@ -463,7 +463,7 @@ export default function Discover() {
             <ScrollArea className="w-full whitespace-nowrap">
             <div className="flex gap-2">
               <Badge variant={isQuickFilterActive('recommended') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('recommended')}>
-                <Target className="w-3.5 h-3.5 mr-1.5" />
+                <Sparkles className="w-3.5 h-3.5 mr-1.5" />
                 Recommended
               </Badge>
               <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
