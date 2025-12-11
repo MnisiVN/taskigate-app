@@ -63,15 +63,17 @@ const Payments = () => {
       if (!tokenId) return [];
       const txns = await tradeSafeClient.getStatement(tokenId, 100, 1);
       // Filter to show only wallet-based transactions:
-      // - Exclude task payment flows (deposits/allocations for specific transactions)
-      // - Include: direct wallet deposits (EFT), withdrawals, released earnings
+      // - Direct wallet deposits (EFT, manual deposits)
+      // - Withdrawals from wallet to bank
+      // - Released earnings credited to wallet
+      // - Exclude: task-specific deposits/allocations that bypass wallet
       return txns.filter((t: any) => {
-        const desc = t.description?.toLowerCase() || '';
-        // Exclude ACSP status transactions
-        if (desc.includes('acsp')) return false;
-        // Exclude direct task payment flows
-        if (desc.includes('for transaction:') || desc.includes('to transaction:')) return false;
-        // Keep everything else (wallet deposits, withdrawals, released funds)
+        const ref = (t.reference || '').toLowerCase();
+        // Exclude task-specific payment flows (these bypass wallet)
+        if (ref.includes('for transaction:') || ref.includes('to transaction:')) return false;
+        if (ref.includes('allocated funds to transaction')) return false;
+        if (ref.includes('deposited funds for transaction')) return false;
+        // Keep wallet-related transactions
         return true;
       });
     },
