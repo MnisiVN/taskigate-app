@@ -839,10 +839,7 @@ export const TaskDetailsRevamped = ({
                           </span>
                         </div>
                       </div>
-                      <Badge className="bg-success/10 text-success border-success/20">
-                        <CheckCircle className="h-3 w-3 mr-1" />
-                        Accepted
-                      </Badge>
+                      
                     </div>}
 
                   {/* Amount and ETA */}
