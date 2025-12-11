@@ -193,19 +193,7 @@ const Payments = () => {
         </div>
 
         {/* Security Info */}
-        <Card className="p-4 bg-card rounded-xl">
-          <div className="flex items-start gap-3">
-            <div className="p-2 bg-primary/10 rounded-xl">
-              <Shield className="w-4 h-4 text-primary" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-semibold mb-1">Secure Payments</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                All transactions are protected by TradeSafe escrow. Your funds are held securely until task completion.
-              </p>
-            </div>
-          </div>
-        </Card>
+        
       </div>
 
       {/* Add Funds Bottom Sheet */}
