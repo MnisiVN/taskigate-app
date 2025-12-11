@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, Shield, Clock, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Drawer,
@@ -18,8 +17,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { AddFundsTab } from "@/components/profile/AddFundsTab";
 import { WithdrawTab } from "@/components/profile/WithdrawTab";
-import { formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
+import { useQuery } from "@tanstack/react-query";
 
 const Payments = () => {
   const navigate = useNavigate();
@@ -27,78 +27,56 @@ const Payments = () => {
   const { wallet, loading: walletLoading } = useWallet();
   const [tokenId, setTokenId] = useState<string>("");
   const [tokenData, setTokenData] = useState<any>(null);
-  const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [addFundsOpen, setAddFundsOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
 
+  // Fetch token ID from profile
   useEffect(() => {
-    fetchPaymentData();
-  }, []);
-
-  const fetchPaymentData = async () => {
-    try {
-      if (!user) return;
-
-      // Fetch TradeSafe token
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('tradesafe_token_id')
-        .eq('user_id', user.id)
-        .single();
-
-      if (profileData?.tradesafe_token_id) {
-        setTokenId(profileData.tradesafe_token_id);
-        const tokenInfo = await tradeSafeClient.getToken(profileData.tradesafe_token_id);
-        setTokenData(tokenInfo);
+    const fetchTokenData = async () => {
+      if (!user?.id) return;
+      
+      try {
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('tradesafe_token_id')
+          .eq('user_id', user.id)
+          .single();
+        
+        if (profileData?.tradesafe_token_id) {
+          setTokenId(profileData.tradesafe_token_id);
+          const tokenInfo = await tradeSafeClient.getToken(profileData.tradesafe_token_id);
+          setTokenData(tokenInfo);
+        }
+      } catch (error) {
+        console.error('Error fetching token data:', error);
+      } finally {
+        setLoading(false);
       }
+    };
+    
+    fetchTokenData();
+  }, [user?.id]);
 
-      // Fetch recent transactions
-      if (wallet) {
-        const { data: ledgerData } = await supabase
-          .from('wallet_ledger')
-          .select('*')
-          .eq('wallet_id', wallet.id)
-          .order('created_at', { ascending: false })
-          .limit(10);
-
-        setTransactions(ledgerData || []);
-      }
-    } catch (error) {
-      console.error('Error fetching payment data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Fetch transactions from TradeSafe API
+  const { data: transactions = [], isLoading: transactionsLoading, refetch: refetchTransactions } = useQuery({
+    queryKey: ['tradesafe-transactions', tokenId],
+    queryFn: async () => {
+      if (!tokenId) return [];
+      const txns = await tradeSafeClient.getStatement(tokenId, 10, 1);
+      // Filter out ACSP transactions
+      return txns.filter((t: any) => !t.description?.toLowerCase().includes('acsp'));
+    },
+    enabled: !!tokenId,
+  });
 
   const balance = tokenData?.balance || wallet?.balance || 0;
 
   const getTransactionIcon = (type: string) => {
-    switch (type) {
-      case 'top_up':
-      case 'deposit':
-        return <Plus className="w-4 h-4 text-green-500" />;
-      case 'withdrawal':
-      case 'fee':
-        return <ArrowUpRight className="w-4 h-4 text-red-500" />;
-      default:
-        return <CheckCircle2 className="w-4 h-4 text-primary" />;
+    if (type === 'CREDIT') {
+      return <ArrowDownLeft className="w-4 h-4 text-green-500" />;
     }
-  };
-
-  const getTransactionColor = (type: string) => {
-    switch (type) {
-      case 'top_up':
-      case 'deposit':
-      case 'release':
-      case 'refund':
-        return 'text-green-600';
-      case 'withdrawal':
-      case 'fee':
-        return 'text-red-600';
-      default:
-        return 'text-foreground';
-    }
+    return <ArrowUpRight className="w-4 h-4 text-red-500" />;
   };
 
   return (
@@ -181,9 +159,19 @@ const Payments = () => {
 
         {/* Transactions Section */}
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-foreground px-1">Recent Transactions</h2>
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-sm font-semibold text-foreground">Recent Transactions</h2>
+            <Button 
+              variant="link" 
+              size="sm" 
+              className="text-xs p-0 h-auto"
+              onClick={() => navigate('/transactions')}
+            >
+              View All
+            </Button>
+          </div>
           
-          {loading ? (
+          {transactionsLoading ? (
             <Card className="p-4 bg-card rounded-xl space-y-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex items-center gap-3">
@@ -206,27 +194,23 @@ const Payments = () => {
             </Card>
           ) : (
             <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
-              {transactions.map((transaction) => (
+              {transactions.map((transaction: any) => (
                 <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
                   <div className="p-2.5 bg-muted rounded-xl">
                     {getTransactionIcon(transaction.type)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium capitalize">
-                      {transaction.type.replace('_', ' ')}
+                    <p className="text-sm font-medium truncate">
+                      {transaction.description || (transaction.type === 'CREDIT' ? 'Payment Received' : 'Payment Sent')}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(transaction.created_at), { addSuffix: true })}
+                      {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-sm font-semibold ${getTransactionColor(transaction.type)}`}>
-                      {['withdrawal', 'fee'].includes(transaction.type) ? '-' : '+'}
-                      R {Math.abs(transaction.amount).toFixed(2)}
+                    <p className={`text-sm font-semibold ${transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
+                      {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                     </p>
-                    <Badge variant="outline" className="text-[10px] mt-1 rounded-lg">
-                      {transaction.currency}
-                    </Badge>
                   </div>
                 </div>
               ))}
@@ -313,7 +297,7 @@ const Payments = () => {
               <WithdrawTab 
                 tokenId={tokenId} 
                 tokenData={tokenData}
-                onWithdrawSuccess={() => { setWithdrawOpen(false); fetchPaymentData(); }}
+                onWithdrawSuccess={() => { setWithdrawOpen(false); refetchTransactions(); }}
               />
             ) : (
               <div className="text-center space-y-3 py-6">
