@@ -746,7 +746,7 @@ const TaskerHome = () => {
               <div className="text-xs text-muted-foreground">
                 {tierInfo.next ? `${tierInfo.progress.toFixed(0)}% toward ${tierInfo.next} Tier` : 'Maximum tier reached!'}
               </div>
-              <button className="text-xs font-semibold text-primary">Details →</button>
+              <button onClick={() => navigate('/leaderboard')} className="text-xs font-semibold text-primary">Details →</button>
             </div>
           </div>
         </div>
