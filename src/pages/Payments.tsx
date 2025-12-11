@@ -147,7 +147,7 @@ const Payments = () => {
                     <Skeleton className="h-4 w-3/4" />
                     <Skeleton className="h-3 w-1/2" />
                   </div>
-                  <Skeleton className="h-5 w-16" />
+                  
                 </div>)}
             </Card> : transactions.length === 0 ? <Card className="p-8 bg-card rounded-xl text-center">
               <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
