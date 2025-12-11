@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, Shield } from "lucide-react";
+import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { useAuth } from "@/contexts/AuthContext";
 import { BottomNav } from "@/components/BottomNav";
+import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -28,6 +30,32 @@ const Wallet = () => {
   useEffect(() => {
     fetchWalletData();
   }, []);
+
+  // Fetch transactions from TradeSafe API
+  const {
+    data: transactions = [],
+    isLoading: transactionsLoading,
+    refetch: refetchTransactions
+  } = useQuery({
+    queryKey: ['tradesafe-transactions', tokenId],
+    queryFn: async () => {
+      if (!tokenId) return [];
+      const txns = await tradeSafeClient.getStatement(tokenId, 100, 1);
+      return txns.filter((t: any) => {
+        const ref = (t.reference || '').toLowerCase();
+        if (ref.includes('deposited funds for transaction')) return false;
+        return true;
+      }).sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    },
+    enabled: !!tokenId
+  });
+
+  const getTransactionIcon = (type: string) => {
+    if (type === 'CREDIT') {
+      return <ArrowDownLeft className="w-4 h-4 text-green-500" />;
+    }
+    return <ArrowUpRight className="w-4 h-4 text-red-500" />;
+  };
 
   const fetchWalletData = async () => {
     try {
@@ -134,6 +162,63 @@ const Wallet = () => {
             </div>
           </Card>
         </div>
+
+        {/* Transactions Section */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-sm font-semibold text-foreground">Recent Transactions</h2>
+            <Button variant="link" size="sm" className="text-xs p-0 h-auto" onClick={() => navigate('/transactions')}>
+              View All
+            </Button>
+          </div>
+          
+          {transactionsLoading ? (
+            <Card className="p-4 bg-card rounded-xl space-y-3">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="h-10 w-10 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </Card>
+          ) : transactions.length === 0 ? (
+            <Card className="p-8 bg-card rounded-xl text-center">
+              <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm font-medium text-foreground">No transactions yet</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Your payment history will appear here
+              </p>
+            </Card>
+          ) : (
+            <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
+              {transactions.slice(0, 5).map((transaction: any) => (
+                <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
+                  <div className="p-2.5 bg-muted/30 rounded-xl">
+                    {getTransactionIcon(transaction.type)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {transaction.description || (transaction.type === 'CREDIT' ? 'Payment Received' : 'Payment Sent')}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className={`text-sm font-semibold ${transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
+                      {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', {
+                        minimumFractionDigits: 2
+                      })}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </Card>
+          )}
+        </div>
       </div>
 
       {/* Add Funds Bottom Sheet */}
@@ -209,6 +294,7 @@ const Wallet = () => {
                 onWithdrawSuccess={() => {
                   setWithdrawOpen(false);
                   fetchWalletData();
+                  refetchTransactions();
                 }}
               />
             ) : (
