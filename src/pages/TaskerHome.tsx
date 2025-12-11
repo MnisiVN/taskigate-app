@@ -85,7 +85,6 @@ const TaskerHome = () => {
   // Tier calculation based on completed tasks
   // Big 5 tier calculation based on total earnings (using monthly earnings * 6 as proxy)
   const totalEarnings = (tradeSafeMonthlyEarnings || 0) * 6;
-  
   const getTierInfo = (earnings: number) => {
     if (earnings >= 50000) return {
       name: 'Lion',
@@ -99,7 +98,7 @@ const TaskerHome = () => {
       name: 'Elephant',
       emoji: '🐘',
       next: 'Lion',
-      progress: ((earnings - 30000) / (50000 - 30000)) * 100,
+      progress: (earnings - 30000) / (50000 - 30000) * 100,
       currentThreshold: 30000,
       nextThreshold: 50000
     };
@@ -107,7 +106,7 @@ const TaskerHome = () => {
       name: 'Leopard',
       emoji: '🐆',
       next: 'Elephant',
-      progress: ((earnings - 15000) / (30000 - 15000)) * 100,
+      progress: (earnings - 15000) / (30000 - 15000) * 100,
       currentThreshold: 15000,
       nextThreshold: 30000
     };
@@ -115,7 +114,7 @@ const TaskerHome = () => {
       name: 'Rhino',
       emoji: '🦏',
       next: 'Leopard',
-      progress: ((earnings - 5000) / (15000 - 5000)) * 100,
+      progress: (earnings - 5000) / (15000 - 5000) * 100,
       currentThreshold: 5000,
       nextThreshold: 15000
     };
@@ -123,7 +122,7 @@ const TaskerHome = () => {
       name: 'Buffalo',
       emoji: '🦬',
       next: 'Rhino',
-      progress: (earnings / 5000) * 100,
+      progress: earnings / 5000 * 100,
       currentThreshold: 0,
       nextThreshold: 5000
     };
@@ -228,7 +227,11 @@ const TaskerHome = () => {
         </div>
         
         {/* Search Bar - Pill shaped */}
-        <button onClick={() => navigate('/discover', { state: { focusSearch: true } })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
+        <button onClick={() => navigate('/discover', {
+        state: {
+          focusSearch: true
+        }
+      })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
           <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
           <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for tasks near you…</span>
           <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
@@ -802,16 +805,7 @@ const TaskerHome = () => {
 
         {/* Quick Actions */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          {promos.map((promo, idx) => <button key={idx} className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 hover:shadow-sm active:scale-[0.98] transition-all">
-              <div className={`w-10 h-10 rounded-full ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
-                <promo.icon className={`w-5 h-5 ${promo.iconColor}`} />
-              </div>
-              <div className="flex-1 text-left">
-                <div className="text-sm font-semibold text-foreground">{promo.text}</div>
-                <div className="text-xs text-muted-foreground">{promo.subtitle}</div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            </button>)}
+          {promos.map((promo, idx) => {})}
         </div>
       </div>
 
