@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Star, Clock, MessageCircle, CheckCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { formatName } from "@/lib/utils";
 
 interface BidCardProps {
   bid: {
@@ -28,7 +29,7 @@ interface BidCardProps {
 }
 
 export function BidCard({ bid, onAccept, onViewProfile, showActions = true, isOwn = false }: BidCardProps) {
-  const taskerName = `${bid.first_name || ''} ${bid.last_name || ''}`.trim() || 'Anonymous';
+  const taskerName = formatName(bid.first_name, bid.last_name);
   const taskerInitials = `${bid.first_name?.[0] || ''}${bid.last_name?.[0] || ''}`.toUpperCase();
 
   return (

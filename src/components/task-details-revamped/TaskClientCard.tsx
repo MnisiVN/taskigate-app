@@ -1,6 +1,8 @@
 import { Star, MapPin, Clock, MessageSquare } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { formatFullName } from "@/lib/utils";
+
 interface TaskClientCardProps {
   name: string;
   avatarUrl?: string;
@@ -21,17 +23,18 @@ export const TaskClientCard = ({
   onMessageClick,
   showMessageButton = true
 }: TaskClientCardProps) => {
+  const formattedName = formatFullName(name);
   const initials = name.split(" ").map(n => n.charAt(0)).join("").slice(0, 2).toUpperCase();
   return <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         <Avatar className="h-12 w-12">
-          <AvatarImage src={avatarUrl} alt={name} />
+          <AvatarImage src={avatarUrl} alt={formattedName} />
           <AvatarFallback className="bg-primary/10 text-primary font-semibold">
             {initials}
           </AvatarFallback>
         </Avatar>
         <div>
-          <p className="font-semibold text-foreground">{name}</p>
+          <p className="font-semibold text-foreground">{formattedName}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {rating && <div className="flex items-center gap-1">
                 <Star className="h-3 w-3 text-warning fill-warning" />

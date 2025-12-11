@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { useLeaderboard, TimePeriod } from "@/hooks/useLeaderboard";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatName } from "@/lib/utils";
 
 const timePeriods: { value: TimePeriod; label: string }[] = [
   { value: "day", label: "Today" },
@@ -98,7 +99,7 @@ const Leaderboard = () => {
                 2
               </div>
               <div className="text-xs font-semibold text-foreground text-center truncate w-20">
-                {leaderboard[1]?.first_name || "Tasker"}
+                {formatName(leaderboard[1]?.first_name, leaderboard[1]?.last_name)}
               </div>
               <div className="text-[10px] text-muted-foreground">R{leaderboard[1]?.total_earned.toLocaleString()}</div>
               <div className="w-16 h-20 bg-slate-400/20 rounded-t-lg mt-2" />
@@ -118,7 +119,7 @@ const Leaderboard = () => {
                 1
               </div>
               <div className="text-sm font-bold text-foreground text-center truncate w-24">
-                {leaderboard[0]?.first_name || "Tasker"}
+                {formatName(leaderboard[0]?.first_name, leaderboard[0]?.last_name)}
               </div>
               <div className="text-xs text-success font-semibold">R{leaderboard[0]?.total_earned.toLocaleString()}</div>
               <div className="w-20 h-28 bg-amber-500/20 rounded-t-lg mt-2" />
@@ -137,7 +138,7 @@ const Leaderboard = () => {
                 3
               </div>
               <div className="text-xs font-semibold text-foreground text-center truncate w-20">
-                {leaderboard[2]?.first_name || "Tasker"}
+                {formatName(leaderboard[2]?.first_name, leaderboard[2]?.last_name)}
               </div>
               <div className="text-[10px] text-muted-foreground">R{leaderboard[2]?.total_earned.toLocaleString()}</div>
               <div className="w-16 h-16 bg-amber-700/20 rounded-t-lg mt-2" />
@@ -193,7 +194,7 @@ const Leaderboard = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm font-semibold text-foreground truncate">
-                        {entry.first_name || "Tasker"} {entry.last_name?.charAt(0) || ""}.
+                        {formatName(entry.first_name, entry.last_name)}
                       </span>
                       {isCurrentUser && (
                         <span className="text-[10px] bg-primary text-primary-foreground px-1.5 py-0.5 rounded font-semibold">YOU</span>
