@@ -329,7 +329,7 @@ export const BidSubmissionForm = ({
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
         {/* Scrollable Content */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
-          <div className="px-6 py-6 space-y-4">
+          <div className="px-4 py-6 space-y-4">
             
             {/* Task Summary Card */}
             {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
