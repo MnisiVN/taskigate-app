@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Star, MapPin, BadgeCheck } from "lucide-react";
+import { formatFullName } from "@/lib/utils";
 
 interface TaskerCardProps {
   name: string;
@@ -23,14 +24,7 @@ export const TaskerCard = ({
   distance,
   verified = false,
 }: TaskerCardProps) => {
-  // Format name: "FirstName S."
-  const formatName = (fullName: string) => {
-    const parts = fullName.trim().split(' ');
-    if (parts.length === 1) return fullName;
-    const firstName = parts[0];
-    const surnameInitial = parts[parts.length - 1][0];
-    return `${firstName} ${surnameInitial}.`;
-  };
+  const formattedName = formatFullName(name);
 
   return (
     <div className="bg-card rounded-lg shadow-card border border-border p-4 transition-smooth hover:shadow-elevated active:scale-[0.98] w-full">
@@ -53,7 +47,7 @@ export const TaskerCard = ({
         {/* Name and Skills */}
         <div className="w-full">
           <h3 className="font-bold text-sm text-foreground mb-0.5">
-            {formatName(name)}
+            {formattedName}
           </h3>
           <p className="text-xs text-muted-foreground line-clamp-1">
             {skills.slice(0, 2).join(" • ")}

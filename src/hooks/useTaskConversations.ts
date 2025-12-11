@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { formatName } from "@/lib/utils";
 
 interface TaskConversation {
   task_id: string;
@@ -127,7 +128,7 @@ export const useTaskConversations = () => {
           
           const otherUserProfile = otherUserId ? profileMap.get(otherUserId) : null;
           const otherUserName = otherUserProfile
-            ? `${otherUserProfile.first_name || ""} ${otherUserProfile.last_name || ""}`.trim() || "Unknown User"
+            ? formatName(otherUserProfile.first_name, otherUserProfile.last_name)
             : "Unknown User";
 
           return {

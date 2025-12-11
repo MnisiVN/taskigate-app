@@ -16,7 +16,7 @@ import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
 import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
-import { cn } from "@/lib/utils";
+import { cn, formatName } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 interface BidSubmissionFormProps {
   taskId: string;
@@ -494,7 +494,7 @@ export const BidSubmissionForm = ({
                   </Avatar>
                   <div>
                     <p className="font-medium text-sm text-foreground">
-                      {profile.first_name} {profile.last_name}
+                      {formatName(profile.first_name, profile.last_name)}
                     </p>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Star className="h-3 w-3 text-warning fill-warning" />

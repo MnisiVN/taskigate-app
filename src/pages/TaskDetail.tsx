@@ -6,6 +6,7 @@ import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatName } from "@/lib/utils";
 
 export default function TaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
@@ -84,7 +85,7 @@ export default function TaskDetailsPage() {
         client_id: data.client_id,
         postedBy: {
           name: data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
-            ? `${(data.profiles as any).first_name || ''} ${(data.profiles as any).last_name || ''}`.trim() || 'Anonymous'
+            ? formatName((data.profiles as any).first_name, (data.profiles as any).last_name)
             : 'Anonymous',
           avatar: data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
             ? (data.profiles as any).avatar_url || ''

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Calendar, Clock, MapPin, User } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatName } from "@/lib/utils";
 
 interface ScheduledTask {
   id: string;
@@ -75,7 +76,7 @@ export const CalendarTab = () => {
         .in("user_id", [...clientIds, ...taskerIds]);
 
       const profileMap = new Map(
-        profiles?.map((p) => [p.user_id, `${p.first_name} ${p.last_name}`]) || []
+        profiles?.map((p) => [p.user_id, formatName(p.first_name, p.last_name)]) || []
       );
 
       const enrichedTasks = tasksData.map((task) => {

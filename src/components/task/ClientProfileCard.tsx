@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Star, MessageCircle, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Tables } from "@/integrations/supabase/types";
+import { formatName } from "@/lib/utils";
 
 type Profile = Tables<'profiles'>;
 
@@ -14,7 +15,7 @@ interface ClientProfileCardProps {
 }
 
 export function ClientProfileCard({ client, compact = false, onMessage }: ClientProfileCardProps) {
-  const clientName = `${client.first_name || ''} ${client.last_name || ''}`.trim() || 'Client';
+  const clientName = formatName(client.first_name, client.last_name);
   const clientInitials = `${client.first_name?.[0] || ''}${client.last_name?.[0] || ''}`.toUpperCase() || 'C';
 
   return (
