@@ -164,20 +164,18 @@ export const BidsReviewSheet = ({
               <div
                 key={bid.id}
                 className={cn(
-                  "rounded-xl border transition-all",
+                  "relative rounded-xl border transition-all",
                   isTopPick 
                     ? "bg-success/5 border-success/30 shadow-sm" 
                     : "bg-card border-border hover:border-muted-foreground/30"
                 )}
               >
-                {/* Top Pick Label */}
+                {/* Top Pick Badge - positioned like task card badges */}
                 {isTopPick && (
-                  <div className="px-4 pt-2">
-                    <Badge className="bg-success text-white border-0 text-[10px] rounded-full">
-                      <Award className="h-3 w-3 mr-1" />
-                      Recommended
-                    </Badge>
-                  </div>
+                  <Badge className="absolute -top-2 right-3 bg-success text-white border-0 text-[9px] px-2 py-0.5 h-5 rounded-full shadow-sm z-10">
+                    <Award className="h-2.5 w-2.5 mr-1" />
+                    Recommended
+                  </Badge>
                 )}
 
                 {/* Main Content */}
