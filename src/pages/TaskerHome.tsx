@@ -16,6 +16,7 @@ import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
 import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { useNavigate } from "react-router-dom";
@@ -805,7 +806,18 @@ const TaskerHome = () => {
 
         {/* Promo Cards */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          {promos.map((promo, idx) => {})}
+          {promos.map((promo, idx) => (
+            <Card key={idx} className="p-4 flex items-center gap-4 bg-card">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${promo.iconBg}`}>
+                <promo.icon className="h-5 w-5 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground">{promo.text}</p>
+                <p className="text-xs text-muted-foreground">{promo.subtitle}</p>
+              </div>
+              <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+            </Card>
+          ))}
         </div>
       </div>
 
