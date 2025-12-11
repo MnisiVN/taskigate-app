@@ -20,7 +20,6 @@ import { TaskClientCard } from "./TaskClientCard";
 import { TaskStatusBanner } from "./TaskStatusBanner";
 import { TaskBidsPreview } from "./TaskBidsPreview";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
-
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
 import { BecomeTaskerInvite } from "@/components/BecomeTaskerInvite";
@@ -46,7 +45,6 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow, differenceInMilliseconds } from "date-fns";
-
 interface TaskDetailsRevampedProps {
   task: {
     id: string;
@@ -82,12 +80,16 @@ interface TaskDetailsRevampedProps {
   };
   onBack?: () => void;
 }
-
-export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) => {
-  const { user } = useAuth();
+export const TaskDetailsRevamped = ({
+  task,
+  onBack
+}: TaskDetailsRevampedProps) => {
+  const {
+    user
+  } = useAuth();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  
+
   // State
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isTaskOwner, setIsTaskOwner] = useState(false);
@@ -105,7 +107,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const [amendmentResponse, setAmendmentResponse] = useState("");
   const [selectedAmendmentId, setSelectedAmendmentId] = useState<string | null>(null);
   const [isAmendmentSheetOpen, setIsAmendmentSheetOpen] = useState(false);
-  
+
   // Modals
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
   const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
@@ -115,12 +117,21 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const [isEvidenceModalOpen, setIsEvidenceModalOpen] = useState(false);
   const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
   const [locationDistance, setLocationDistance] = useState<number | null>(null);
-  
+
   // Hooks
-  const { data: bids, isLoading: bidsLoading } = useBids(task.id, true);
-  const { escrow: escrowDetails } = useEscrow(task.id);
-  const { data: amendments } = useAmendments(task.id);
-  const { data: disputes } = useDisputes();
+  const {
+    data: bids,
+    isLoading: bidsLoading
+  } = useBids(task.id, true);
+  const {
+    escrow: escrowDetails
+  } = useEscrow(task.id);
+  const {
+    data: amendments
+  } = useAmendments(task.id);
+  const {
+    data: disputes
+  } = useDisputes();
   const updateBidStatus = useUpdateBidStatus();
   const completeTask = useCompleteTask();
   const requestCompletion = useRequestCompletion();
@@ -128,12 +139,15 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const createAmendment = useCreateAmendment();
   const respondToAmendment = useRespondToAmendment();
   const cancelTask = useCancelTask();
-  const { loadingStage, mutation: startTask } = useStartTask();
+  const {
+    loadingStage,
+    mutation: startTask
+  } = useStartTask();
   // Note: platformFeePercent will be calculated dynamically based on tasker's tier after acceptedBid is known
 
   // Timer display for awaiting_review (24-hour auto-approval window)
   useEffect(() => {
-    if ((task.status !== "awaiting_review" && task.status !== "completion_requested") || !isTaskOwner) {
+    if (task.status !== "awaiting_review" && task.status !== "completion_requested" || !isTaskOwner) {
       setAutoApprovalTimer("");
       return;
     }
@@ -144,27 +158,22 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       setAutoApprovalTimer("");
       return;
     }
-
     const completionRequestedAt = task.completion_requested_at;
     if (!completionRequestedAt) return;
-
     const updateTimer = () => {
       const requestedTime = new Date(completionRequestedAt);
       const deadline = new Date(requestedTime.getTime() + 24 * 60 * 60 * 1000); // 24 hours
       const now = new Date();
       const diff = differenceInMilliseconds(deadline, now);
-
       if (diff <= 0) {
         setAutoApprovalTimer("Processing...");
         return;
       }
-
       const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      const minutes = Math.floor(diff % (1000 * 60 * 60) / (1000 * 60));
+      const seconds = Math.floor(diff % (1000 * 60) / 1000);
       setAutoApprovalTimer(`${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`);
     };
-
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
@@ -191,31 +200,27 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       if (!user) return;
       setCurrentUserId(user.id);
       setIsTaskOwner(user.id === task.client_id);
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single();
+      const {
+        data: profile
+      } = await supabase.from("profiles").select("role").eq("user_id", user.id).single();
       setIsTasker(profile?.role === "tasker" || profile?.role === "admin");
-
       const acceptedBid = bids?.find(bid => bid.status === "accepted");
       setIsAssignedTasker(!!acceptedBid && acceptedBid.tasker_id === user.id);
     };
-
     const fetchBidCount = async () => {
-      const { data, error } = await supabase.rpc("get_task_bid_count", {
+      const {
+        data,
+        error
+      } = await supabase.rpc("get_task_bid_count", {
         task_uuid: task.id
       });
       if (!error && data !== null) {
         setTotalBidCount(data);
       }
     };
-
     initializeUser();
     fetchBidCount();
   }, [task.client_id, task.id, task.status, bids, user]);
-
   const userBid = bids?.find(bid => bid.tasker_id === currentUserId);
   const acceptedBid = bids?.find(bid => bid.status === "accepted");
   const isTaskAssigned = !!acceptedBid;
@@ -225,7 +230,9 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
 
   // Fetch tasker's total earnings for tier-based fee calculation
-  const { data: taskerTotalEarnings = 0 } = useTaskerTotalEarnings(acceptedBid?.tasker_id);
+  const {
+    data: taskerTotalEarnings = 0
+  } = useTaskerTotalEarnings(acceptedBid?.tasker_id);
   const platformFeePercent = getPlatformFeePercent(taskerTotalEarnings);
 
   // Calculate earnings for tasker
@@ -237,11 +244,19 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
     setLoadingMessage("Accepting bid...");
     setProcessingBid(true);
     try {
-      const result = await updateBidStatus.mutateAsync({ bidId, status: "accepted" });
+      const result = await updateBidStatus.mutateAsync({
+        bidId,
+        status: "accepted"
+      });
       if ((result as any)?.data?.tradeSafeId) {
         setLoadingMessage("Preparing checkout...");
-        const { data, error } = await supabase.functions.invoke("get-checkout-link", {
-          body: { tradeSafeId: (result as any).data.tradeSafeId }
+        const {
+          data,
+          error
+        } = await supabase.functions.invoke("get-checkout-link", {
+          body: {
+            tradeSafeId: (result as any).data.tradeSafeId
+          }
         });
         if (error) throw error;
         if (data?.checkoutUrl) {
@@ -255,18 +270,19 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       setProcessingBid(false);
     }
   };
-
   const handleRejectBid = async (bidId: string) => {
     setProcessingBid(true);
     try {
-      await updateBidStatus.mutateAsync({ bidId, status: "rejected" });
+      await updateBidStatus.mutateAsync({
+        bidId,
+        status: "rejected"
+      });
     } catch (error: any) {
       toast.error("We couldn't reject this bid. Please try again.");
     } finally {
       setProcessingBid(false);
     }
   };
-
   const handleStartTask = async () => {
     try {
       await startTask.mutateAsync(task.id);
@@ -274,16 +290,17 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
   const handleRequestCompletion = async (evidence: any[]) => {
     try {
-      await requestCompletion.mutateAsync({ taskId: task.id, evidence });
+      await requestCompletion.mutateAsync({
+        taskId: task.id,
+        evidence
+      });
       setIsEvidenceModalOpen(false);
     } catch (error) {
       // Error handled in hook
     }
   };
-
   const handleCompleteTask = async () => {
     try {
       await completeTask.mutateAsync(task.id);
@@ -291,7 +308,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
   const handleDeclineAmendment = async (data: any) => {
     try {
       await createAmendment.mutateAsync({
@@ -303,8 +319,9 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
-  const handleDeclineDispute = async (data: { reason: string }) => {
+  const handleDeclineDispute = async (data: {
+    reason: string;
+  }) => {
     try {
       await createDispute.mutateAsync({
         taskId: task.id,
@@ -315,7 +332,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
   const handleCancelTask = async () => {
     if (!cancelReason.trim()) {
       toast.error("Please provide a cancellation reason");
@@ -332,7 +348,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
   const handleDispute = async () => {
     if (!disputeReason.trim()) {
       toast.error("Please describe the issue");
@@ -349,7 +364,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
   const handleRespondToAmendment = async (amendmentId: string, accepted: boolean) => {
     if (!amendmentResponse.trim()) {
       toast.error("Please provide a response");
@@ -368,7 +382,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       // Error handled in hook
     }
   };
-
   const handlePayNow = async () => {
     if (!escrowDetails?.provider_ref) {
       toast.error("Payment details not found. Please refresh the page.");
@@ -378,8 +391,13 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
     setProcessingBid(true);
     setLoadingMessage("Loading payment...");
     try {
-      const { data, error } = await supabase.functions.invoke("get-checkout-link", {
-        body: { tradeSafeId: escrowDetails.provider_ref }
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke("get-checkout-link", {
+        body: {
+          tradeSafeId: escrowDetails.provider_ref
+        }
       });
       if (error) throw error;
       if (data?.checkoutUrl) {
@@ -391,13 +409,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
       setProcessingBid(false);
     }
   };
-
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
         title: task.title,
         text: `Check out this task: ${task.title}`,
-        url: window.location.href,
+        url: window.location.href
       });
     } else {
       navigator.clipboard.writeText(window.location.href);
@@ -418,12 +435,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
         primaryAction: {
           label: "Submit Bid",
           icon: <Gavel className="h-5 w-5" />,
-          onClick: () => setIsBidDialogOpen(true),
+          onClick: () => setIsBidDialogOpen(true)
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -437,12 +454,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <CheckCircle className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
-          variant: "success" as const,
+          variant: "success" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -455,8 +472,8 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           label: `Review Bids (${totalBidCount})`,
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setBidsExpanded(true),
-          disabled: totalBidCount === 0,
-        },
+          disabled: totalBidCount === 0
+        }
       };
     }
 
@@ -471,12 +488,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <CreditCard className="h-5 w-5" />,
           onClick: handlePayNow,
           loading: processingBid,
-          variant: "success" as const,
+          variant: "success" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -490,18 +507,18 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <Timer className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
-          variant: "warning" as const,
+          variant: "warning" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
     // ----- FUNDED / READY TO START -----
     // Tasker - Ready to start (funded or assigned with escrow_funded)
-    if (isAssignedTasker && (task.status === "funded" || (task.status === "assigned" && escrowDetails?.status === "escrow_funded"))) {
+    if (isAssignedTasker && (task.status === "funded" || task.status === "assigned" && escrowDetails?.status === "escrow_funded")) {
       return {
         budget: `R${taskerEarnings.toFixed(0)}`,
         budgetLabel: "You'll earn",
@@ -510,29 +527,29 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <CheckCircle className="h-5 w-5" />,
           onClick: handleStartTask,
           loading: loadingStage !== "idle",
-          variant: "success" as const,
+          variant: "success" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
     // Client - Funded/Ready to Start (payment secured, waiting for tasker to start)
-    if (isTaskOwner && (task.status === "funded" || (task.status === "assigned" && escrowDetails?.status === "escrow_funded"))) {
+    if (isTaskOwner && (task.status === "funded" || task.status === "assigned" && escrowDetails?.status === "escrow_funded")) {
       return {
         budget: task.budget,
         budgetLabel: "In Escrow",
         primaryAction: {
           label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
+          onClick: () => setIsMessageSheetOpen(true)
         },
         tertiaryAction: {
           icon: <X className="h-5 w-5" />,
-          onClick: () => setIsCancelDialogOpen(true),
-        },
+          onClick: () => setIsCancelDialogOpen(true)
+        }
       };
     }
 
@@ -546,12 +563,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           label: "Submit Completion",
           icon: <CheckCircle className="h-5 w-5" />,
           onClick: () => setIsEvidenceModalOpen(true),
-          variant: "success" as const,
+          variant: "success" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -563,8 +580,8 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
         primaryAction: {
           label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -579,16 +596,16 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <CheckCircle className="h-5 w-5" />,
           onClick: handleCompleteTask,
           loading: completeTask.isPending,
-          variant: "success" as const,
+          variant: "success" as const
         },
         secondaryAction: {
           icon: <AlertCircle className="h-5 w-5" />,
-          onClick: () => setIsDeclineModalOpen(true),
+          onClick: () => setIsDeclineModalOpen(true)
         },
         tertiaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -602,12 +619,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <Timer className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
-          variant: "warning" as const,
+          variant: "warning" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -623,12 +640,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           onClick: () => {
             setSelectedAmendmentId(pendingAmendment.id);
             setIsAmendmentSheetOpen(true);
-          },
+          }
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -642,12 +659,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           icon: <Timer className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
-          variant: "warning" as const,
+          variant: "warning" as const
         },
         secondaryAction: {
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true),
-        },
+          onClick: () => setIsMessageSheetOpen(true)
+        }
       };
     }
 
@@ -666,8 +683,8 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
         primaryAction: {
           label: "Contact Support",
           icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => navigate('/profile?tab=support'),
-        },
+          onClick: () => navigate('/profile?tab=support')
+        }
       };
     }
 
@@ -676,10 +693,8 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
     if (task.status === "cancelled" || task.status === "cancelled_pending_refund") {
       return null;
     }
-
     return null;
   };
-
   const bottomBarConfig = getBottomBarConfig();
 
   // Get loading overlay message
@@ -695,53 +710,37 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
     if (updateBidStatus.isPending) return "Processing bid...";
     return "Processing...";
   };
-
   const isLoading = processingBid || loadingStage !== "idle" || completeTask.isPending || requestCompletion.isPending || cancelTask.isPending || respondToAmendment.isPending || createAmendment.isPending || createDispute.isPending || updateBidStatus.isPending;
-
-  return (
-    <>
+  return <>
       <LoadingOverlay isOpen={isLoading} message={getLoadingMessage()} />
       
       <div className="min-h-screen bg-background pb-32">
         {/* Mobile Header */}
-        {onBack && (
-          <div className="md:hidden bg-card border-b border-border fixed top-0 left-0 right-0 z-50">
+        {onBack && <div className="md:hidden bg-card border-b border-border fixed top-0 left-0 right-0 z-50">
             <div className="flex items-center gap-3 px-2 py-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onBack}
-                className="h-9 w-9 text-foreground hover:bg-muted"
-              >
+              <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9 text-foreground hover:bg-muted">
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <h1 className="text-base font-semibold text-foreground truncate">
                 Task Details
               </h1>
             </div>
-          </div>
-        )}
+          </div>}
 
         {/* Desktop Back Button */}
-        {onBack && (
-          <div className="hidden md:block max-w-4xl mx-auto px-6 pt-6">
+        {onBack && <div className="hidden md:block max-w-4xl mx-auto px-6 pt-6">
             <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to tasks
             </Button>
-          </div>
-        )}
+          </div>}
 
         <main className={cn("md:max-w-4xl md:mx-auto", onBack && "mt-[36px] md:mt-0")}>
           {/* Photo Carousel - Full Width, attached to header */}
-          <TaskPhotoCarousel
-            photos={task.photos || []}
-            categorySlug={task.categorySlug}
-            onPhotoClick={(url) => {
-              setSelectedPhotoUrl(url);
-              setIsPhotoGalleryOpen(true);
-            }}
-          />
+          <TaskPhotoCarousel photos={task.photos || []} categorySlug={task.categorySlug} onPhotoClick={url => {
+          setSelectedPhotoUrl(url);
+          setIsPhotoGalleryOpen(true);
+        }} />
 
           {/* Separator between carousel and card */}
           <div className="border-t border-border" />
@@ -749,36 +748,16 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           {/* Combined Title, Status & Pricing Section */}
           <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
             {/* Title Row */}
-            <TaskTitleSection
-              title={task.title}
-              category={task.category}
-              totalBidCount={totalBidCount}
-              budget={task.budget}
-              onShare={handleShare}
-            />
+            <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} onShare={handleShare} />
 
             {/* Separator */}
             <div className="-mx-4 border-t border-border" />
 
             {/* Status Banner */}
-            <TaskStatusBanner
-              status={task.status}
-              escrowStatus={escrowDetails?.status}
-              timeAgo={task.timeAgo}
-              bidCount={totalBidCount}
-              isTaskOwner={isTaskOwner}
-              isAssignedTasker={isAssignedTasker}
-              autoApprovalTimer={autoApprovalTimer}
-              hasPendingAmendment={!!pendingAmendment}
-            />
+            <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} />
 
             {/* Pricing Info */}
-            <TaskPricingSection
-              isUrgent={task.isUrgent}
-              isRemote={task.isRemote}
-              location={task.location}
-              timeAgo={task.timeAgo}
-            />
+            <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
           </div>
 
 
@@ -793,100 +772,56 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
           </TaskSection>
 
           {/* Requirements Section - Static White Card */}
-          {task.requirements && task.requirements.length > 0 && (
-            <>
+          {task.requirements && task.requirements.length > 0 && <>
               <div className="h-2 bg-background" />
-              <TaskSection
-                title="Requirements"
-                icon={<CheckSquare className="h-5 w-5" />}
-                badge={
-                  <Badge variant="secondary" className="ml-2 text-xs">
+              <TaskSection title="Requirements" icon={<CheckSquare className="h-5 w-5" />} badge={<Badge variant="secondary" className="ml-2 text-xs">
                     {task.requirements.length}
-                  </Badge>
-                }
-              >
+                  </Badge>}>
                 <ul className="space-y-2">
-                  {task.requirements.map((req, index) => (
-                    <li key={index} className="flex items-start gap-2 text-sm text-foreground">
+                  {task.requirements.map((req, index) => <li key={index} className="flex items-start gap-2 text-sm text-foreground">
                       <CheckSquare className="h-4 w-4 text-success mt-0.5 shrink-0" />
                       {req}
-                    </li>
-                  ))}
+                    </li>)}
                 </ul>
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Location Section - Static White Card */}
-          {!task.isRemote && (
-            <>
+          {!task.isRemote && <>
               <div className="h-2 bg-background" />
-              <TaskSection
-                title="Location"
-                badge={
-                  locationDistance !== null && (
-                    <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+              <TaskSection title="Location" badge={locationDistance !== null && <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin className="h-3 w-3" />
                       {locationDistance < 1 ? `${(locationDistance * 1000).toFixed(0)}m` : `${locationDistance.toFixed(1)}km`} away
-                    </span>
-                  )
-                }
-              >
-                <TaskLocationCard 
-                  location={task.location} 
-                  mapUrl={task.mapUrl} 
-                  onDistanceChange={setLocationDistance}
-                />
+                    </span>}>
+                <TaskLocationCard location={task.location} mapUrl={task.mapUrl} onDistanceChange={setLocationDistance} />
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Gray Divider */}
           <div className="h-2 bg-background" />
 
           {/* Posted By Section - Static White Card */}
           <TaskSection title="Posted By">
-            <TaskClientCard
-              name={task.postedBy.name}
-              avatarUrl={task.postedBy.avatar}
-            />
+            <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} />
           </TaskSection>
 
           {/* Bids Section - Only for task owner on open tasks */}
-          {isTaskOwner && task.status === "open" && (
-            <>
+          {isTaskOwner && task.status === "open" && <>
               <div className="h-2 bg-background" />
-              <TaskSection
-                title="Bids Received"
-                icon={<Gavel className="h-5 w-5" />}
-                badge={
-                  <Badge className="ml-2 bg-primary/10 text-primary border-primary/20">
+              <TaskSection title="Bids Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-2 bg-primary/10 text-primary border-primary/20">
                     {totalBidCount}
-                  </Badge>
-                }
-              >
-                <TaskBidsPreview
-                  bids={bids || []}
-                  totalBidCount={totalBidCount}
-                  onBidClick={(bidId) => navigate(`/bid/${bidId}?taskId=${task.id}`)}
-                  onViewAllClick={() => setBidsExpanded(true)}
-                />
+                  </Badge>}>
+                <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} />
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Accepted Bid Info - For assigned tasks */}
-          {isTaskAssigned && acceptedBid && (
-            <>
+          {isTaskAssigned && acceptedBid && <>
               <div className="h-2 bg-background" />
-              <TaskSection
-                title="Accepted Bid"
-                icon={<CheckCircle className="h-5 w-5 text-success" />}
-              >
+              <TaskSection title="Accepted Bid" icon={<CheckCircle className="h-5 w-5 text-success" />}>
                 <div className="space-y-4">
                   {/* Tasker Profile - For clients */}
-                  {isTaskOwner && acceptedBid?.profiles && (
-                    <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
+                  {isTaskOwner && acceptedBid?.profiles && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
                       <Avatar className="w-12 h-12">
                         <AvatarImage src={acceptedBid.profiles.avatar_url || ''} />
                         <AvatarFallback>
@@ -908,8 +843,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                         <CheckCircle className="h-3 w-3 mr-1" />
                         Accepted
                       </Badge>
-                    </div>
-                  )}
+                    </div>}
 
                   {/* Amount and ETA */}
                   <div className="space-y-2">
@@ -925,15 +859,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     </div>
                   </div>
                   
-                  {acceptedBid.message && (
-                    <div className="pt-2 border-t border-border">
+                  {acceptedBid.message && <div className="pt-2 border-t border-border">
                       <p className="text-xs text-muted-foreground mb-1">Tasker's Message</p>
                       <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
-                    </div>
-                  )}
+                    </div>}
 
-                  {isAssignedTasker && (
-                    <div className="pt-2 border-t border-border space-y-1">
+                  {isAssignedTasker && <div className="pt-2 border-t border-border space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
                         <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
@@ -942,68 +873,47 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                         <span className="text-foreground">You'll earn</span>
                         <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
                       </div>
-                    </div>
-                  )}
+                    </div>}
                 </div>
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Completion Evidence - For awaiting review status */}
-          {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && (
-            <>
+          {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Work Submitted" icon={<FileText className="h-5 w-5" />}>
                 <div className="space-y-3">
                   {/* Completion Notes */}
-                  {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && (
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground mb-1">Completion Notes</p>
-                      {task.completion_evidence
-                        .filter((e: any) => e.type === "notes" && e.content)
-                        .map((evidence: any, idx: number) => (
-                          <p key={idx} className="text-sm text-foreground">{evidence.content}</p>
-                        ))}
-                    </div>
-                  )}
+                  {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && <div>
+                      <p className="text-xs font-medium text-muted-foreground mb-1">Completion Notes:
+
+                </p>
+                      {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => <p key={idx} className="text-sm text-foreground">{evidence.content}</p>)}
+                    </div>}
 
                   {/* Evidence Photos */}
                   {(() => {
-                    const photos = task.completion_evidence!
-                      .filter((e: any) => e.type === "file" && e.url)
-                      .map((e: any) => e.url);
-                    if (photos.length === 0) return null;
-                    return (
-                      <div>
+                const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
+                if (photos.length === 0) return null;
+                return <div>
                         <p className="text-xs font-medium text-muted-foreground mb-2">Attached Evidence</p>
                         <div className="grid grid-cols-2 gap-2">
-                          {photos.slice(0, 4).map((photo: string, idx: number) => (
-                            <div
-                              key={idx}
-                              className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                              onClick={() => {
-                                setSelectedPhotoUrl(photo);
-                                setIsPhotoGalleryOpen(true);
-                              }}
-                            >
+                          {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
+                      setSelectedPhotoUrl(photo);
+                      setIsPhotoGalleryOpen(true);
+                    }}>
                               <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
-                            </div>
-                          ))}
+                            </div>)}
                         </div>
-                        {photos.length > 4 && (
-                          <p className="text-xs text-muted-foreground mt-2">+{photos.length - 4} more</p>
-                        )}
-                      </div>
-                    );
-                  })()}
+                        {photos.length > 4 && <p className="text-xs text-muted-foreground mt-2">+{photos.length - 4} more</p>}
+                      </div>;
+              })()}
                 </div>
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Pending Amendment - For tasker */}
-          {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && (
-            <>
+          {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />}>
                 <div className="space-y-3">
@@ -1017,14 +927,11 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details</p>
                     <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
                   </div>
-                  {pendingAmendment.proposed_changes && (
-                    <div className="p-3 bg-muted/30 rounded-xl">
+                  {pendingAmendment.proposed_changes && <div className="p-3 bg-muted/30 rounded-xl">
                       <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
                       <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
-                    </div>
-                  )}
-                  {pendingAmendment.proposed_refund && acceptedBid && (
-                    <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                    </div>}
+                  {pendingAmendment.proposed_refund && acceptedBid && <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
                       <p className="text-xs font-medium text-muted-foreground mb-2">Payment Adjustment</p>
                       <div className="space-y-1 text-sm">
                         <div className="flex justify-between">
@@ -1041,16 +948,13 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                           <span>R{(acceptedBid.amount - pendingAmendment.proposed_refund).toFixed(2)}</span>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    </div>}
                 </div>
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Dispute Info */}
-          {task.status === "disputed" && taskDispute && (
-            <>
+          {task.status === "disputed" && taskDispute && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Dispute Details" icon={<AlertCircle className="h-5 w-5 text-destructive" />}>
                 <div className="space-y-3">
@@ -1066,8 +970,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                     <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
                     <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                   </div>
-                  {taskDispute.status === 'open' && (
-                    <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
+                  {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
                       <div className="flex items-center gap-2 text-warning mb-1">
                         <Clock className="h-4 w-4" />
                         <span className="text-sm font-medium">Under Review</span>
@@ -1075,16 +978,13 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                       <p className="text-xs text-muted-foreground">
                         Our team is reviewing this dispute. Resolution typically takes 2-5 business days.
                       </p>
-                    </div>
-                  )}
+                    </div>}
                 </div>
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Escrow Status - For disputed or cancelled tasks */}
-          {(task.status === "disputed" || task.status === "cancelled_pending_refund") && escrowDetails && (
-            <>
+          {(task.status === "disputed" || task.status === "cancelled_pending_refund") && escrowDetails && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Escrow Status" icon={<Shield className="h-5 w-5 text-primary" />}>
                 <div className="p-3 bg-muted/30 rounded-xl">
@@ -1098,64 +998,32 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                   </div>
                 </div>
               </TaskSection>
-            </>
-          )}
+            </>}
 
           {/* Gray Divider at end */}
           <div className="h-2 bg-background" />
 
           {/* Become Tasker Invite */}
-          {shouldShowBecomeTaskerInvite && (
-            <div className="bg-card px-4 py-6">
+          {shouldShowBecomeTaskerInvite && <div className="bg-card px-4 py-6">
               <BecomeTaskerInvite />
-            </div>
-          )}
+            </div>}
         </main>
 
         {/* Sticky Bottom Bar - Height h-12 for primary buttons */}
-        {bottomBarConfig && (
-          <TaskStickyBottomBar {...bottomBarConfig} />
-        )}
+        {bottomBarConfig && <TaskStickyBottomBar {...bottomBarConfig} />}
 
         {/* Modals */}
-        <PhotoGalleryModal
-          open={isPhotoGalleryOpen}
-          onOpenChange={setIsPhotoGalleryOpen}
-          photos={task.photos || []}
-          taskTitle={task.title}
-        />
+        <PhotoGalleryModal open={isPhotoGalleryOpen} onOpenChange={setIsPhotoGalleryOpen} photos={task.photos || []} taskTitle={task.title} />
 
-        <CompletionEvidenceModal
-          open={isEvidenceModalOpen}
-          onOpenChange={setIsEvidenceModalOpen}
-          taskId={task.id}
-          onSubmit={handleRequestCompletion}
-          isSubmitting={requestCompletion.isPending}
-        />
+        <CompletionEvidenceModal open={isEvidenceModalOpen} onOpenChange={setIsEvidenceModalOpen} taskId={task.id} onSubmit={handleRequestCompletion} isSubmitting={requestCompletion.isPending} />
 
-        <DeclineCompletionModal
-          open={isDeclineModalOpen}
-          onOpenChange={setIsDeclineModalOpen}
-          onAmendment={handleDeclineAmendment}
-          onDispute={handleDeclineDispute}
-          isSubmitting={createAmendment.isPending || createDispute.isPending}
-        />
+        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} />
 
         {/* Amendment Response Sheet */}
-        {pendingAmendment && (
-          <AmendmentResponseSheet
-            open={isAmendmentSheetOpen}
-            onOpenChange={setIsAmendmentSheetOpen}
-            response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""}
-            onResponseChange={(value) => {
-              setSelectedAmendmentId(pendingAmendment.id);
-              setAmendmentResponse(value);
-            }}
-            onAccept={() => handleRespondToAmendment(pendingAmendment.id, true)}
-            onDecline={() => handleRespondToAmendment(pendingAmendment.id, false)}
-            isSubmitting={respondToAmendment.isPending}
-          />
-        )}
+        {pendingAmendment && <AmendmentResponseSheet open={isAmendmentSheetOpen} onOpenChange={setIsAmendmentSheetOpen} response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""} onResponseChange={value => {
+        setSelectedAmendmentId(pendingAmendment.id);
+        setAmendmentResponse(value);
+      }} onAccept={() => handleRespondToAmendment(pendingAmendment.id, true)} onDecline={() => handleRespondToAmendment(pendingAmendment.id, false)} isSubmitting={respondToAmendment.isPending} />}
 
         {/* Cancel Task Dialog */}
         <Dialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
@@ -1167,29 +1035,16 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
-              <Textarea
-                placeholder="Please provide a reason for cancellation..."
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                className="min-h-[100px]"
-              />
+              <Textarea placeholder="Please provide a reason for cancellation..." value={cancelReason} onChange={e => setCancelReason(e.target.value)} className="min-h-[100px]" />
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setIsCancelDialogOpen(false)} className="flex-1">
                   Keep Task
                 </Button>
-                <Button
-                  onClick={handleCancelTask}
-                  className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  disabled={cancelTask.isPending}
-                >
-                  {cancelTask.isPending ? (
-                    <>
+                <Button onClick={handleCancelTask} className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={cancelTask.isPending}>
+                  {cancelTask.isPending ? <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Cancelling...
-                    </>
-                  ) : (
-                    "Confirm Cancellation"
-                  )}
+                    </> : "Confirm Cancellation"}
                 </Button>
               </div>
             </div>
@@ -1206,29 +1061,16 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
-              <Textarea
-                placeholder="Describe the issue..."
-                value={disputeReason}
-                onChange={(e) => setDisputeReason(e.target.value)}
-                className="min-h-[100px]"
-              />
+              <Textarea placeholder="Describe the issue..." value={disputeReason} onChange={e => setDisputeReason(e.target.value)} className="min-h-[100px]" />
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setIsDisputeDialogOpen(false)} className="flex-1">
                   Cancel
                 </Button>
-                <Button
-                  onClick={handleDispute}
-                  className="flex-1"
-                  disabled={createDispute.isPending}
-                >
-                  {createDispute.isPending ? (
-                    <>
+                <Button onClick={handleDispute} className="flex-1" disabled={createDispute.isPending}>
+                  {createDispute.isPending ? <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Submitting...
-                    </>
-                  ) : (
-                    "Submit Dispute"
-                  )}
+                    </> : "Submit Dispute"}
                 </Button>
               </div>
             </div>
@@ -1242,22 +1084,12 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
               <DrawerTitle>Submit Your Bid</DrawerTitle>
               <DrawerDescription>Provide your best offer for this task</DrawerDescription>
             </DrawerHeader>
-            <BidSubmissionForm
-              taskId={task.id}
-              taskBudget={`R${task.budget}`}
-              taskTitle={task.title}
-              taskLocation={task.location}
-              onSuccess={() => setIsBidDialogOpen(false)}
-              onClose={() => setIsBidDialogOpen(false)}
-              isMobile={isMobile}
-            />
+            <BidSubmissionForm taskId={task.id} taskBudget={`R${task.budget}`} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
           </DrawerContent>
         </Drawer>
 
         {/* Bids Review Drawer/Dialog */}
-        {isTaskOwner && (
-          isMobile ? (
-            <Drawer open={bidsExpanded} onOpenChange={setBidsExpanded}>
+        {isTaskOwner && (isMobile ? <Drawer open={bidsExpanded} onOpenChange={setBidsExpanded}>
               <DrawerContent className="max-h-[90vh]">
                 <DrawerHeader>
                   <DrawerTitle>Review Bids ({totalBidCount})</DrawerTitle>
@@ -1265,17 +1097,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 </DrawerHeader>
                 <ScrollArea className="h-[70vh] px-4">
                   <div className="space-y-3 pb-6">
-                    {bids?.map((bid, index) => (
-                      <div
-                        key={bid.id}
-                        onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
-                        className={cn(
-                          "rounded-lg p-4 border cursor-pointer transition-colors",
-                          index === 0 && bid.status === "pending"
-                            ? "bg-success/5 border-success/20 hover:bg-success/10"
-                            : "bg-card border-border hover:bg-muted/50"
-                        )}
-                      >
+                    {bids?.map((bid, index) => <div key={bid.id} onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)} className={cn("rounded-lg p-4 border cursor-pointer transition-colors", index === 0 && bid.status === "pending" ? "bg-success/5 border-success/20 hover:bg-success/10" : "bg-card border-border hover:bg-muted/50")}>
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="h-12 w-12">
@@ -1300,62 +1122,40 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                             <p className={cn("text-xl font-bold", index === 0 && bid.status === "pending" ? "text-success" : "text-foreground")}>
                               R{bid.amount}
                             </p>
-                            {index === 0 && bid.status === "pending" && (
-                              <p className="text-xs text-success font-medium">Best Value</p>
-                            )}
+                            {index === 0 && bid.status === "pending" && <p className="text-xs text-success font-medium">Best Value</p>}
                           </div>
                         </div>
 
-                        {bid.message && (
-                          <div className="mb-3 p-3 bg-muted/30 rounded-xl">
+                        {bid.message && <div className="mb-3 p-3 bg-muted/30 rounded-xl">
                             <p className="text-sm text-muted-foreground italic">"{bid.message}"</p>
-                          </div>
-                        )}
+                          </div>}
 
-                        {bid.status === "pending" && (
-                          <div className="flex gap-2">
-                            <Button
-                              className="flex-1 h-12"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAcceptBid(bid.id);
-                              }}
-                              disabled={processingBid}
-                            >
+                        {bid.status === "pending" && <div className="flex gap-2">
+                            <Button className="flex-1 h-12" onClick={e => {
+                    e.stopPropagation();
+                    handleAcceptBid(bid.id);
+                  }} disabled={processingBid}>
                               Accept
                             </Button>
-                            <Button
-                              variant="outline"
-                              className="h-12"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRejectBid(bid.id);
-                              }}
-                              disabled={processingBid}
-                            >
+                            <Button variant="outline" className="h-12" onClick={e => {
+                    e.stopPropagation();
+                    handleRejectBid(bid.id);
+                  }} disabled={processingBid}>
                               Decline
                             </Button>
-                          </div>
-                        )}
+                          </div>}
 
-                        {bid.status === "accepted" && (
-                          <Badge className="bg-success/10 text-success border-success/20">
+                        {bid.status === "accepted" && <Badge className="bg-success/10 text-success border-success/20">
                             <CheckCircle className="h-3 w-3 mr-1" />
                             Accepted
-                          </Badge>
-                        )}
+                          </Badge>}
 
-                        {bid.status === "rejected" && (
-                          <Badge variant="secondary">Declined</Badge>
-                        )}
-                      </div>
-                    ))}
+                        {bid.status === "rejected" && <Badge variant="secondary">Declined</Badge>}
+                      </div>)}
                   </div>
                 </ScrollArea>
               </DrawerContent>
-            </Drawer>
-          ) : (
-            <Dialog open={bidsExpanded} onOpenChange={setBidsExpanded}>
+            </Drawer> : <Dialog open={bidsExpanded} onOpenChange={setBidsExpanded}>
               <DialogContent className="max-w-2xl max-h-[80vh]">
                 <DialogHeader>
                   <DialogTitle>Review Bids ({totalBidCount})</DialogTitle>
@@ -1363,17 +1163,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                 </DialogHeader>
                 <ScrollArea className="max-h-[60vh]">
                   <div className="space-y-3 pr-4">
-                    {bids?.map((bid, index) => (
-                      <div
-                        key={bid.id}
-                        onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)}
-                        className={cn(
-                          "rounded-lg p-4 border cursor-pointer transition-colors",
-                          index === 0 && bid.status === "pending"
-                            ? "bg-success/5 border-success/20"
-                            : "bg-card border-border"
-                        )}
-                      >
+                    {bids?.map((bid, index) => <div key={bid.id} onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)} className={cn("rounded-lg p-4 border cursor-pointer transition-colors", index === 0 && bid.status === "pending" ? "bg-success/5 border-success/20" : "bg-card border-border")}>
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="h-12 w-12">
@@ -1398,74 +1188,47 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
                             <p className={cn("text-xl font-bold", index === 0 && bid.status === "pending" ? "text-success" : "text-foreground")}>
                               R{bid.amount}
                             </p>
-                            {index === 0 && bid.status === "pending" && (
-                              <p className="text-xs text-success font-medium">Best Value</p>
-                            )}
+                            {index === 0 && bid.status === "pending" && <p className="text-xs text-success font-medium">Best Value</p>}
                           </div>
                         </div>
 
-                        {bid.message && (
-                          <div className="mb-3 p-3 bg-muted/30 rounded-xl">
+                        {bid.message && <div className="mb-3 p-3 bg-muted/30 rounded-xl">
                             <p className="text-sm text-muted-foreground italic">"{bid.message}"</p>
-                          </div>
-                        )}
+                          </div>}
 
-                        {bid.status === "pending" && (
-                          <div className="flex gap-2">
-                            <Button
-                              className="flex-1 h-12"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAcceptBid(bid.id);
-                              }}
-                              disabled={processingBid}
-                            >
+                        {bid.status === "pending" && <div className="flex gap-2">
+                            <Button className="flex-1 h-12" onClick={e => {
+                    e.stopPropagation();
+                    handleAcceptBid(bid.id);
+                  }} disabled={processingBid}>
                               Accept Bid
                             </Button>
-                            <Button
-                              variant="outline"
-                              className="h-12"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRejectBid(bid.id);
-                              }}
-                              disabled={processingBid}
-                            >
+                            <Button variant="outline" className="h-12" onClick={e => {
+                    e.stopPropagation();
+                    handleRejectBid(bid.id);
+                  }} disabled={processingBid}>
                               Decline
                             </Button>
-                          </div>
-                        )}
+                          </div>}
 
-                        {bid.status === "accepted" && (
-                          <Badge className="bg-success/10 text-success border-success/20">
+                        {bid.status === "accepted" && <Badge className="bg-success/10 text-success border-success/20">
                             <CheckCircle className="h-3 w-3 mr-1" />
                             Accepted
-                          </Badge>
-                        )}
+                          </Badge>}
 
-                        {bid.status === "rejected" && (
-                          <Badge variant="secondary">Declined</Badge>
-                        )}
-                      </div>
-                    ))}
+                        {bid.status === "rejected" && <Badge variant="secondary">Declined</Badge>}
+                      </div>)}
                   </div>
                 </ScrollArea>
               </DialogContent>
-            </Dialog>
-          )
-        )}
+            </Dialog>)}
 
         {/* Message Sheet */}
         <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
           <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
-            <TaskMessageThread
-              taskId={task.id}
-              taskTitle={task.title}
-              onBack={() => setIsMessageSheetOpen(false)}
-            />
+            <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
           </SheetContent>
         </Sheet>
       </div>
-    </>
-  );
+    </>;
 };
