@@ -2,7 +2,8 @@ import { Star, ChevronRight, Users, Gavel } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, differenceInHours } from "date-fns";
+import { useMemo } from "react";
 
 interface Bid {
   id: string;
@@ -25,12 +26,52 @@ interface TaskBidsPreviewProps {
   onViewAllClick?: () => void;
 }
 
+// Calculate bid score based on multiple factors
+const calculateBidScore = (bid: Bid, allBids: Bid[]): number => {
+  let score = 0;
+  
+  // Rating score (max 40 points) - Higher rating = higher score
+  const rating = bid.profiles?.rating || 0;
+  score += (rating / 5) * 40;
+  
+  // Reviews score (max 25 points) - More reviews = more trustworthy
+  const reviews = bid.profiles?.total_reviews || 0;
+  const maxReviews = Math.max(...allBids.map(b => b.profiles?.total_reviews || 0), 1);
+  score += (Math.min(reviews, maxReviews) / maxReviews) * 25;
+  
+  // Price competitiveness (max 20 points) - Lower price = higher score
+  const prices = allBids.map(b => b.amount);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+  const priceRange = maxPrice - minPrice || 1;
+  score += ((maxPrice - bid.amount) / priceRange) * 20;
+  
+  // Recency score (max 15 points) - Faster response = higher score
+  const hoursAgo = differenceInHours(new Date(), new Date(bid.created_at));
+  const recencyScore = Math.max(0, 15 - (hoursAgo * 0.5)); // Lose 0.5 points per hour
+  score += recencyScore;
+  
+  return score;
+};
+
 export const TaskBidsPreview = ({
   bids,
   totalBidCount,
   onBidClick,
   onViewAllClick,
 }: TaskBidsPreviewProps) => {
+  // Sort bids by calculated score (highest first)
+  const rankedBids = useMemo(() => {
+    if (bids.length === 0) return [];
+    
+    return [...bids]
+      .map(bid => ({
+        ...bid,
+        score: calculateBidScore(bid, bids)
+      }))
+      .sort((a, b) => b.score - a.score);
+  }, [bids]);
+
   if (totalBidCount === 0) {
     return (
       <div className="text-center py-8">
@@ -41,7 +82,7 @@ export const TaskBidsPreview = ({
     );
   }
 
-  const previewBids = bids.slice(0, 3);
+  const previewBids = rankedBids.slice(0, 3);
 
   return (
     <div className="space-y-3">
@@ -49,7 +90,7 @@ export const TaskBidsPreview = ({
         <div
           key={bid.id}
           onClick={() => onBidClick?.(bid.id)}
-          className="flex items-center justify-between p-3 bg-muted/50 rounded-lg cursor-pointer hover:bg-muted transition-colors"
+          className="flex items-center justify-between p-3 bg-muted/50 rounded-xl cursor-pointer hover:bg-muted transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="relative">
@@ -61,7 +102,7 @@ export const TaskBidsPreview = ({
                 </AvatarFallback>
               </Avatar>
               {index === 0 && (
-                <Badge className="absolute -top-1 -right-1 h-4 px-1 text-[10px] bg-success text-white border-0">
+                <Badge className="absolute -top-1 -right-1 h-4 px-1.5 text-[10px] bg-success text-white border-0 rounded-full">
                   #1
                 </Badge>
               )}
