@@ -4,16 +4,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award } from "lucide-react";
+import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
 import AvailabilitySection from "@/components/profile/AvailabilitySection";
+import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 
 interface ProfileData {
   first_name: string | null;
@@ -261,6 +263,9 @@ const ProfilePage = () => {
           )}
         </Card>
 
+        {/* Profile Completion Tracking */}
+        <ProfileCompletionCard userId={userId} isTasker={isTasker} />
+
         {/* Tab Content */}
         {isTasker && userId ? (
           <>
@@ -413,5 +418,85 @@ const ProfileFormFields = ({
     </Button>
   </div>
 );
+
+// Profile Completion Card
+interface ProfileCompletionCardProps {
+  userId: string | null;
+  isTasker: boolean;
+}
+
+const ProfileCompletionCard = ({ userId, isTasker }: ProfileCompletionCardProps) => {
+  const { completion, loading } = useProfileCompletion(userId || undefined);
+
+  if (loading || !completion) return null;
+
+  const isComplete = completion.percentage === 100;
+  const incompleteItems = completion.items.filter(item => !item.completed);
+
+  // For clients, show simplified version (just basic info items)
+  const clientItems = completion.items.filter(item => 
+    item.label.includes('Basic info') || 
+    item.label.includes('Profile picture') || 
+    item.label.includes('Bio')
+  );
+  const clientIncompleteItems = clientItems.filter(item => !item.completed);
+  const clientPercentage = clientItems.length > 0 
+    ? Math.round((clientItems.filter(i => i.completed).length / clientItems.length) * 100)
+    : 100;
+
+  const displayItems = isTasker ? incompleteItems : clientIncompleteItems;
+  const displayPercentage = isTasker ? completion.percentage : clientPercentage;
+  const displayComplete = displayPercentage === 100;
+
+  if (displayComplete) {
+    return (
+      <Card className="p-4 border-success/30 bg-success/5">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-full bg-success/10 flex items-center justify-center">
+            <CheckCircle2 className="h-5 w-5 text-success" />
+          </div>
+          <div>
+            <p className="font-semibold text-success">Profile Complete!</p>
+            <p className="text-xs text-muted-foreground">
+              {isTasker ? "You're all set to receive task recommendations" : "Your profile is up to date"}
+            </p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-4 border-warning/30 bg-warning/5">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 text-warning" />
+            <span className="font-semibold text-sm">Complete Your Profile</span>
+          </div>
+          <span className="text-sm font-bold text-primary">{displayPercentage}%</span>
+        </div>
+        
+        <Progress value={displayPercentage} className="h-2" />
+        
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">
+            {isTasker 
+              ? "Complete these to improve your task recommendations:" 
+              : "Complete these to finish your profile:"}
+          </p>
+          <div className="space-y-1.5">
+            {displayItems.map((item, index) => (
+              <div key={index} className="flex items-center gap-2 text-xs">
+                <Circle className="h-3 w-3 text-muted-foreground" />
+                <span className="text-muted-foreground">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+};
 
 export default ProfilePage;
