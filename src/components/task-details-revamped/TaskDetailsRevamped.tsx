@@ -849,8 +849,6 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
             <TaskClientCard
               name={task.postedBy.name}
               avatarUrl={task.postedBy.avatar}
-              onMessageClick={() => setIsMessageSheetOpen(true)}
-              showMessageButton={!isTaskOwner && task.status !== "open"}
             />
           </TaskSection>
 
