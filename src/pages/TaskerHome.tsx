@@ -446,6 +446,63 @@ const TaskerHome = () => {
           </div>
         </div>
 
+        {/* Top Earners This Week */}
+        {(earnersLoading || topEarners && topEarners.length > 0) && <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-amber-500/10 flex items-center justify-center">
+                  <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                </div>
+                <h2 className="text-[15px] md:text-base font-bold text-foreground">Top Earners This Week</h2>
+              </div>
+              <button onClick={() => navigate('/leaderboard')} className="text-xs text-primary font-semibold">View All →</button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide pt-3 pl-3 -ml-3 -mt-1">
+              {earnersLoading ? Array.from({
+            length: 5
+          }).map((_, i) => <div key={i} className="min-w-[120px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2">
+                    <Skeleton className="w-12 h-12 rounded-full" />
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-4 w-12" />
+                  </div>) : topEarners && topEarners.length > 0 ? topEarners.map((earner, idx) => {
+            const rankColors = [{
+              bg: "bg-amber-500/20 border-amber-500/30",
+              badge: "bg-amber-500 text-white"
+            }, {
+              bg: "bg-slate-300/20 border-slate-400/30",
+              badge: "bg-slate-400 text-white"
+            }, {
+              bg: "bg-amber-700/20 border-amber-700/30",
+              badge: "bg-amber-700 text-white"
+            }, {
+              bg: "bg-primary/10 border-primary/20",
+              badge: "bg-primary text-primary-foreground"
+            }, {
+              bg: "bg-primary/10 border-primary/20",
+              badge: "bg-primary text-primary-foreground"
+            }];
+            const colorStyle = rankColors[idx];
+            return <div key={earner.user_id} className={`min-w-[120px] border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
+                      <div className={`absolute -top-2 -left-2 w-6 h-6 rounded-full ${colorStyle.badge} flex items-center justify-center text-xs font-bold shadow-sm`}>
+                        {idx + 1}
+                      </div>
+                      <div className={`w-12 h-12 rounded-full overflow-hidden border-2 ${idx === 0 ? 'border-amber-500' : idx === 1 ? 'border-slate-400' : idx === 2 ? 'border-amber-700' : 'border-border'}`}>
+                        <img src={earner.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={earner.first_name || "Tasker"} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="text-xs font-semibold text-foreground text-center truncate w-full">
+                        {earner.first_name || "Tasker"} {earner.last_name?.charAt(0) || ""}.
+                      </div>
+                      <div className="text-sm font-bold text-success">
+                        R{earner.total_earned.toLocaleString()}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {earner.completed_tasks} task{earner.completed_tasks !== 1 ? 's' : ''}
+                      </div>
+                    </div>;
+          }) : null}
+            </div>
+          </div>}
+
         {/* Recommended For You - comprehensive scoring with location, skills, urgency, competition */}
         {(() => {
         const recommendedList = (recommendedTasks as any[] || []).slice(0, 5);
@@ -520,63 +577,6 @@ const TaskerHome = () => {
               </div>
             </div>;
       })()}
-
-        {/* Top Earners This Week */}
-        {(earnersLoading || topEarners && topEarners.length > 0) && <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-amber-500/10 flex items-center justify-center">
-                  <Trophy className="w-3.5 h-3.5 text-amber-600" />
-                </div>
-                <h2 className="text-[15px] md:text-base font-bold text-foreground">Top Earners This Week</h2>
-              </div>
-              <button onClick={() => navigate('/leaderboard')} className="text-xs text-primary font-semibold">View All →</button>
-            </div>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide pt-3 pl-3 -ml-3 -mt-1">
-              {earnersLoading ? Array.from({
-            length: 5
-          }).map((_, i) => <div key={i} className="min-w-[120px] border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2">
-                    <Skeleton className="w-12 h-12 rounded-full" />
-                    <Skeleton className="h-3 w-16" />
-                    <Skeleton className="h-4 w-12" />
-                  </div>) : topEarners && topEarners.length > 0 ? topEarners.map((earner, idx) => {
-            const rankColors = [{
-              bg: "bg-amber-500/20 border-amber-500/30",
-              badge: "bg-amber-500 text-white"
-            }, {
-              bg: "bg-slate-300/20 border-slate-400/30",
-              badge: "bg-slate-400 text-white"
-            }, {
-              bg: "bg-amber-700/20 border-amber-700/30",
-              badge: "bg-amber-700 text-white"
-            }, {
-              bg: "bg-primary/10 border-primary/20",
-              badge: "bg-primary text-primary-foreground"
-            }, {
-              bg: "bg-primary/10 border-primary/20",
-              badge: "bg-primary text-primary-foreground"
-            }];
-            const colorStyle = rankColors[idx];
-            return <div key={earner.user_id} className={`min-w-[120px] border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
-                      <div className={`absolute -top-2 -left-2 w-6 h-6 rounded-full ${colorStyle.badge} flex items-center justify-center text-xs font-bold shadow-sm`}>
-                        {idx + 1}
-                      </div>
-                      <div className={`w-12 h-12 rounded-full overflow-hidden border-2 ${idx === 0 ? 'border-amber-500' : idx === 1 ? 'border-slate-400' : idx === 2 ? 'border-amber-700' : 'border-border'}`}>
-                        <img src={earner.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={earner.first_name || "Tasker"} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="text-xs font-semibold text-foreground text-center truncate w-full">
-                        {earner.first_name || "Tasker"} {earner.last_name?.charAt(0) || ""}.
-                      </div>
-                      <div className="text-sm font-bold text-success">
-                        R{earner.total_earned.toLocaleString()}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground">
-                        {earner.completed_tasks} task{earner.completed_tasks !== 1 ? 's' : ''}
-                      </div>
-                    </div>;
-          }) : null}
-            </div>
-          </div>}
 
         {/* Your Month at a Glance */}
         <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
@@ -803,9 +803,20 @@ const TaskerHome = () => {
               </div> : null}
           </div>}
 
-        {/* Quick Actions */}
+        {/* Promo Cards */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          {promos.map((promo, idx) => {})}
+          {promos.map((promo, idx) => (
+            <div key={idx} className="border border-border rounded-xl bg-card p-3 flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-full ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
+                <promo.icon className={`w-5 h-5 ${promo.iconColor}`} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-foreground">{promo.text}</div>
+                <div className="text-xs text-muted-foreground">{promo.subtitle}</div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            </div>
+          ))}
         </div>
       </div>
 
