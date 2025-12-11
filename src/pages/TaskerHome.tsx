@@ -190,12 +190,6 @@ const TaskerHome = () => {
     image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400"
   }];
   const promos = [{
-    icon: Timer,
-    text: "Complete 3 tasks today",
-    subtitle: "Earn a R50 bonus",
-    iconBg: "bg-primary/10",
-    iconColor: "text-primary"
-  }, {
     icon: Award,
     text: "Get KYC verified",
     subtitle: "Instant payouts & priority matching",
