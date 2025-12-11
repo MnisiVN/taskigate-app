@@ -1240,7 +1240,7 @@ export const TaskDetailsRevamped = ({ task, onBack }: TaskDetailsRevampedProps) 
         {/* Bid Drawer - Full Page */}
         <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
           <DrawerContent className="h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh]">
-            <DrawerHeader className="px-6">
+            <DrawerHeader className="px-6 py-2">
               <DrawerTitle>Submit Your Bid</DrawerTitle>
               <DrawerDescription>Provide your best offer for this task</DrawerDescription>
             </DrawerHeader>
