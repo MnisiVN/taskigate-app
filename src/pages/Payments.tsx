@@ -72,10 +72,9 @@ const Payments = () => {
       // - "Deposited funds for transaction" - direct payment to task escrow (bypasses wallet)
       return txns.filter((t: any) => {
         const ref = (t.reference || '').toLowerCase();
-        // Exclude transactions that can't be accounted for in wallet
+        // Exclude direct task payments that bypass wallet entirely
         if (ref.includes('deposited funds for transaction')) return false;
-        if (ref.includes('funds received via')) return false;
-        // Keep: direct deposits, allocations, withdrawals, releases, refunds
+        // Keep all other transactions (EFT deposits, allocations, withdrawals, releases, refunds)
         return true;
       });
     },
