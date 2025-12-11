@@ -76,7 +76,7 @@ const Payments = () => {
         if (ref.includes('deposited funds for transaction')) return false;
         // Keep all other transactions (EFT deposits, allocations, withdrawals, releases, refunds)
         return true;
-      });
+      }).sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
     },
     enabled: !!tokenId
   });
