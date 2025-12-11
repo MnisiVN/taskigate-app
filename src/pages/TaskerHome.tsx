@@ -610,7 +610,7 @@ const TaskerHome = () => {
               <div className="border border-border rounded-xl bg-card p-3">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-violet-500/10">
-                    <MessageSquare className="w-4 h-4 text-violet-500" />
+                    <Star className="w-4 h-4 text-violet-500" />
                   </div>
                   <div className="text-xs font-medium text-muted-foreground">Reviews Received</div>
                 </div>
