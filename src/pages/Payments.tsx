@@ -89,14 +89,14 @@ const Payments = () => {
         {/* Balance Card */}
         <Card className="p-5 bg-card rounded-xl">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-primary/10 rounded-xl">
-              <WalletIcon className="h-6 w-6 text-primary" />
-            </div>
             <div className="flex-1">
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Available Balance</p>
               {loading || walletLoading ? <p className="text-3xl font-bold text-foreground mt-1">...</p> : <p className="text-3xl font-bold text-foreground mt-1">
                   R {balance.toFixed(2)}
                 </p>}
+            </div>
+            <div className="p-3 bg-primary/10 rounded-xl">
+              <WalletIcon className="h-6 w-6 text-primary" />
             </div>
           </div>
           
