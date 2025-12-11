@@ -1,26 +1,28 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { AddFundsTab } from "@/components/profile/AddFundsTab";
 import { WithdrawTab } from "@/components/profile/WithdrawTab";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
-import { Wallet as WalletIcon, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Skeleton } from "@/components/ui/skeleton";
+import { BottomNav } from "@/components/BottomNav";
 
 const Wallet = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const [tokenId, setTokenId] = useState<string>("");
   const [tokenData, setTokenData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [addFundsOpen, setAddFundsOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   
-  // Get balance from TradeSafe token
   const balance = tokenData?.balance || 0;
 
   useEffect(() => {
@@ -64,98 +66,174 @@ const Wallet = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Simple Header with Back Button */}
-      <div className="bg-background border-b border-border sticky top-0 z-10">
-        <div className="flex items-center gap-2 p-4">
+    <div className="min-h-screen bg-background flex flex-col pb-20">
+      {/* Header */}
+      <div className="bg-card border-b border-border sticky top-0 z-10">
+        <div className="flex items-center gap-2 px-4 py-3">
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate('/profile')}
+            onClick={() => navigate(-1)}
             className="shrink-0 h-9 w-9"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <span className="text-base font-normal text-foreground">Wallet</span>
+          <h1 className="text-lg font-semibold text-foreground">Wallet</h1>
         </div>
       </div>
       
-      <main className="max-w-2xl mx-auto px-4 py-6 pb-6">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {/* Balance Card */}
-        <Card className="p-6 mb-6 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <WalletIcon className="h-5 w-5 text-primary" />
+        <Card className="p-5 bg-card rounded-xl">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex-1">
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Available Balance</p>
+              {loading ? (
+                <p className="text-3xl font-bold text-foreground mt-1">...</p>
+              ) : (
+                <p className="text-3xl font-bold text-foreground mt-1">
+                  R {balance.toFixed(2)}
+                </p>
+              )}
             </div>
-            <span className="text-sm text-muted-foreground font-medium">Available Balance</span>
+            <div className="p-3 bg-primary/10 rounded-xl">
+              <WalletIcon className="h-6 w-6 text-primary" />
+            </div>
           </div>
-          {loading ? (
-            <Skeleton className="h-12 w-48" />
-          ) : (
-            <p className="text-4xl font-bold text-foreground">
-              R {balance.toFixed(2)}
-            </p>
-          )}
         </Card>
 
-        {/* Tabs for Add Funds and Withdraw */}
-        <Tabs defaultValue="add" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="add">Add Funds</TabsTrigger>
-            <TabsTrigger value="withdraw">Withdraw</TabsTrigger>
-          </TabsList>
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-3">
+          <Card 
+            className="p-3 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
+            onClick={() => setAddFundsOpen(true)}
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-green-500/10 rounded-xl">
+                <Plus className="w-4 h-4 text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Add Funds</p>
+                <p className="text-xs text-muted-foreground">Deposit money</p>
+              </div>
+            </div>
+          </Card>
           
-          <TabsContent value="add">
+          <Card 
+            className="p-3 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
+            onClick={() => setWithdrawOpen(true)}
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-xl">
+                <ArrowUpRight className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Withdraw</p>
+                <p className="text-xs text-muted-foreground">Cash out funds</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Add Funds Bottom Sheet */}
+      <Drawer open={addFundsOpen} onOpenChange={setAddFundsOpen}>
+        <DrawerContent className="max-h-[85vh]">
+          <DrawerHeader className="text-left">
+            <DrawerTitle className="flex items-center gap-2">
+              <div className="p-2 bg-green-500/10 rounded-xl">
+                <Plus className="w-4 h-4 text-green-600" />
+              </div>
+              Add Funds
+            </DrawerTitle>
+            <DrawerDescription>
+              Deposit money into your wallet
+            </DrawerDescription>
+          </DrawerHeader>
+          <div className="px-4 pb-6 overflow-y-auto">
             {loading ? (
-              <Card className="p-6 space-y-4">
+              <div className="space-y-4">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
-              </Card>
+              </div>
             ) : tokenId ? (
               <AddFundsTab tokenId={tokenId} />
             ) : (
-              <Card className="p-6">
-                <div className="text-center space-y-3">
-                  <p className="text-muted-foreground">
-                    Your wallet needs to be set up before you can add funds.
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Please complete your profile setup in Settings.
-                  </p>
-                </div>
-              </Card>
+              <div className="text-center space-y-3 py-6">
+                <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
+                <p className="text-sm text-muted-foreground">
+                  Complete your profile setup to add funds
+                </p>
+                <Button 
+                  onClick={() => {
+                    setAddFundsOpen(false);
+                    navigate('/settings');
+                  }} 
+                  variant="outline" 
+                  size="sm"
+                >
+                  Go to Settings
+                </Button>
+              </div>
             )}
-          </TabsContent>
-          
-          <TabsContent value="withdraw">
+          </div>
+        </DrawerContent>
+      </Drawer>
+
+      {/* Withdraw Bottom Sheet */}
+      <Drawer open={withdrawOpen} onOpenChange={setWithdrawOpen}>
+        <DrawerContent className="max-h-[85vh]">
+          <DrawerHeader className="text-left">
+            <DrawerTitle className="flex items-center gap-2">
+              <div className="p-2 bg-primary/10 rounded-xl">
+                <ArrowUpRight className="w-4 h-4 text-primary" />
+              </div>
+              Withdraw
+            </DrawerTitle>
+            <DrawerDescription>
+              Cash out funds to your bank account
+            </DrawerDescription>
+          </DrawerHeader>
+          <div className="px-4 pb-6 overflow-y-auto">
             {loading ? (
-              <Card className="p-6 space-y-4">
+              <div className="space-y-4">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
-              </Card>
+              </div>
             ) : tokenId && tokenData ? (
               <WithdrawTab 
                 tokenId={tokenId} 
                 tokenData={tokenData}
-                onWithdrawSuccess={fetchWalletData}
+                onWithdrawSuccess={() => {
+                  setWithdrawOpen(false);
+                  fetchWalletData();
+                }}
               />
             ) : (
-              <Card className="p-6">
-                <div className="text-center space-y-3">
-                  <p className="text-muted-foreground">
-                    Your wallet needs to be set up before you can withdraw funds.
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Please complete your profile setup in Settings.
-                  </p>
-                </div>
-              </Card>
+              <div className="text-center space-y-3 py-6">
+                <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
+                <p className="text-sm text-muted-foreground">
+                  Complete your profile setup to withdraw funds
+                </p>
+                <Button 
+                  onClick={() => {
+                    setWithdrawOpen(false);
+                    navigate('/settings');
+                  }} 
+                  variant="outline" 
+                  size="sm"
+                >
+                  Go to Settings
+                </Button>
+              </div>
             )}
-          </TabsContent>
-        </Tabs>
-      </main>
+          </div>
+        </DrawerContent>
+      </Drawer>
+
+      <BottomNav />
     </div>
   );
 };
