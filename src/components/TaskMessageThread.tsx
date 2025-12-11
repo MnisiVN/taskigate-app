@@ -269,39 +269,15 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
         {/* Action Buttons */}
         {taskDetails && (
           <div className="mb-3 md:mb-4">
-            <div className="flex items-center gap-2">
-              {taskDetails.status === 'awaiting_review' && isTaskOwner && (
-                <Button 
-                  variant="outline"
-                  size="sm" 
-                  className="text-xs h-9 rounded-full"
-                  onClick={() => navigate(`/task/${taskId}`)}
-                >
-                  <CheckCheck className="h-3 w-3 mr-1.5" />
-                  Release payment
-                </Button>
-              )}
-              {taskDetails.status === 'in_progress' && !isTaskOwner && (
-                <Button 
-                  variant="outline"
-                  size="sm" 
-                  className="text-xs h-9 rounded-full"
-                  onClick={() => navigate(`/task/${taskId}`)}
-                >
-                  <CheckCheck className="h-3 w-3 mr-1.5" />
-                  Request completion
-                </Button>
-              )}
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="text-xs h-9 rounded-full"
-                onClick={() => navigate(`/task/${taskId}`)}
-              >
-                <ExternalLink className="h-3 w-3 mr-1.5" />
-                View task
-              </Button>
-            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="text-xs h-9 rounded-full"
+              onClick={() => navigate(`/task/${taskId}`)}
+            >
+              <ExternalLink className="h-3 w-3 mr-1.5" />
+              View task
+            </Button>
           </div>
         )}
 
