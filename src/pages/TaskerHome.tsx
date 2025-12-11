@@ -805,18 +805,7 @@ const TaskerHome = () => {
 
         {/* Promo Cards */}
         <div className="px-3 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-          {promos.map((promo, idx) => (
-            <div key={idx} className="border border-border rounded-xl bg-card p-3 flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
-                <promo.icon className={`w-5 h-5 ${promo.iconColor}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-foreground">{promo.text}</div>
-                <div className="text-xs text-muted-foreground">{promo.subtitle}</div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            </div>
-          ))}
+          {promos.map((promo, idx) => {})}
         </div>
       </div>
 
