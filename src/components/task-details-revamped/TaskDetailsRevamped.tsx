@@ -860,7 +860,7 @@ export const TaskDetailsRevamped = ({
                   </div>
                   
                   {acceptedBid.message && <div className="pt-2 border-t border-border">
-                      <p className="text-xs text-muted-foreground mb-1">Tasker's Message</p>
+                      <p className="text-xs text-muted-foreground mb-1">Tasker's Message:</p>
                       <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
                     </div>}
 
