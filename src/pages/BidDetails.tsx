@@ -381,28 +381,28 @@ export default function BidDetails() {
                       <span className="text-xs text-muted-foreground">New tasker</span>
                     )}
                   </div>
-                  
-                  {/* Badges */}
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {bid.profiles?.kyc_status === 'verified' && (
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-primary/10 text-primary border-primary/20">
-                        <CheckCircle className="h-2.5 w-2.5 mr-0.5" />
-                        Verified
-                      </Badge>
-                    )}
-                    {bid.profiles?.total_reviews && bid.profiles.total_reviews > 50 && (
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-warning/10 text-warning border-warning/20">
-                        <Award className="h-2.5 w-2.5 mr-0.5" />
-                        Top Rated
-                      </Badge>
-                    )}
-                    {bid.profiles?.total_reviews && bid.profiles.total_reviews > 0 && (
-                      <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-5 rounded-full">
-                        {bid.profiles.total_reviews} tasks
-                      </Badge>
-                    )}
-                  </div>
                 </div>
+              </div>
+              
+              {/* Badges - aligned under avatar */}
+              <div className="flex flex-wrap gap-1.5 mt-3">
+                {bid.profiles?.kyc_status === 'verified' && (
+                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-primary/10 text-primary border-primary/20">
+                    <CheckCircle className="h-2.5 w-2.5 mr-0.5" />
+                    Verified
+                  </Badge>
+                )}
+                {bid.profiles?.total_reviews && bid.profiles.total_reviews > 50 && (
+                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-warning/10 text-warning border-warning/20">
+                    <Award className="h-2.5 w-2.5 mr-0.5" />
+                    Top Rated
+                  </Badge>
+                )}
+                {bid.profiles?.total_reviews && bid.profiles.total_reviews > 0 && (
+                  <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-5 rounded-full">
+                    {bid.profiles.total_reviews} tasks
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
