@@ -61,9 +61,19 @@ const Payments = () => {
     queryKey: ['tradesafe-transactions', tokenId],
     queryFn: async () => {
       if (!tokenId) return [];
-      const txns = await tradeSafeClient.getStatement(tokenId, 10, 1);
-      // Filter out ACSP transactions
-      return txns.filter((t: any) => !t.description?.toLowerCase().includes('acsp'));
+      const txns = await tradeSafeClient.getStatement(tokenId, 100, 1);
+      // Filter to show only wallet-based transactions:
+      // - Exclude task payment flows (deposits/allocations for specific transactions)
+      // - Include: direct wallet deposits (EFT), withdrawals, released earnings
+      return txns.filter((t: any) => {
+        const desc = t.description?.toLowerCase() || '';
+        // Exclude ACSP status transactions
+        if (desc.includes('acsp')) return false;
+        // Exclude direct task payment flows
+        if (desc.includes('for transaction:') || desc.includes('to transaction:')) return false;
+        // Keep everything else (wallet deposits, withdrawals, released funds)
+        return true;
+      });
     },
     enabled: !!tokenId
   });
