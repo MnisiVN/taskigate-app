@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageSquare, ClipboardCheck, AlertOctagon, Play } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageSquare, ClipboardCheck, AlertOctagon, Play, Circle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -23,6 +23,7 @@ import { usePendingReviews } from "@/hooks/usePendingReviews";
 import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
 import { useTaskTemplates } from "@/hooks/useTaskTemplates";
 import { usePendingClientActions } from "@/hooks/usePendingClientActions";
+import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
 const ClientHome = () => {
@@ -100,6 +101,10 @@ const ClientHome = () => {
   const {
     data: templates
   } = useTaskTemplates();
+  const {
+    completion: profileCompletion,
+    loading: profileCompletionLoading
+  } = useProfileCompletion(user?.id);
 
   // Book Again sheet state
   const [bookAgainTask, setBookAgainTask] = useState<any>(null);
@@ -390,6 +395,54 @@ const ClientHome = () => {
                   </button>}
               </div> : null}
           </div>}
+
+        {/* Complete Your Profile */}
+        {user && profileCompletion && profileCompletion.percentage < 100 && (() => {
+          // For clients, show simplified version (just basic info items)
+          const clientItems = profileCompletion.items.filter(item => 
+            item.label.includes('Basic info') || 
+            item.label.includes('Profile picture') || 
+            item.label.includes('Bio')
+          );
+          const clientIncompleteItems = clientItems.filter(item => !item.completed);
+          const clientPercentage = clientItems.length > 0 
+            ? Math.round((clientItems.filter(i => i.completed).length / clientItems.length) * 100)
+            : 100;
+          
+          if (clientPercentage === 100) return null;
+          
+          return (
+            <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
+              <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <ShieldCheck className="w-5 h-5 text-blue-600" />
+                  <h2 className="text-[15px] font-bold text-foreground">Complete Your Profile</h2>
+                  <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
+                    {clientPercentage}%
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Complete your profile to build trust with taskers.
+                </p>
+                <div className="flex flex-col gap-2">
+                  {clientIncompleteItems.map(item => (
+                    <button
+                      key={item.label}
+                      onClick={() => navigate('/profile-page')}
+                      className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                        <Circle className="w-4 h-4 text-blue-600" />
+                      </div>
+                      <span className="text-sm font-medium text-foreground flex-1 text-left">{item.label}</span>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 6. Draft Tasks */}
         {hasDrafts && <div className="px-3 md:px-6 pb-3 border-t border-border pt-3">
