@@ -12,7 +12,6 @@ import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { AddFundsTab } from "@/components/profile/AddFundsTab";
 import { WithdrawTab } from "@/components/profile/WithdrawTab";
 import { format } from "date-fns";
-import { BottomNav } from "@/components/BottomNav";
 import { useQuery } from "@tanstack/react-query";
 const Payments = () => {
   const navigate = useNavigate();
@@ -87,7 +86,7 @@ const Payments = () => {
     }
     return <ArrowUpRight className="w-4 h-4 text-red-500" />;
   };
-  return <div className="min-h-screen bg-background flex flex-col pb-20">
+  return <div className="min-h-screen bg-background flex flex-col pb-6">
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10">
         <div className="flex items-center gap-2 px-4 py-3">
@@ -269,7 +268,6 @@ const Payments = () => {
         </DrawerContent>
       </Drawer>
 
-      <BottomNav />
     </div>;
 };
 export default Payments;
