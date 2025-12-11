@@ -808,7 +808,7 @@ export const TaskDetailsRevamped = ({
           {/* Bids Section - Only for task owner on open tasks */}
           {isTaskOwner && task.status === "open" && <>
               <div className="h-2 bg-background" />
-              <TaskSection title="Bids Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-2 bg-primary/10 text-primary border-primary/20">
+              <TaskSection title="Bids Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-auto text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
                     {totalBidCount}
                   </Badge>}>
                 <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} />
