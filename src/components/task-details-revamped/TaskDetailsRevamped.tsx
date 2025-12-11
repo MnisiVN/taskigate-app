@@ -19,6 +19,7 @@ import { TaskStickyBottomBar } from "./TaskStickyBottomBar";
 import { TaskClientCard } from "./TaskClientCard";
 import { TaskStatusBanner } from "./TaskStatusBanner";
 import { TaskBidsPreview } from "./TaskBidsPreview";
+import { BidsReviewSheet } from "./BidsReviewSheet";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
@@ -1084,140 +1085,20 @@ export const TaskDetailsRevamped = ({
           </DrawerContent>
         </Drawer>
 
-        {/* Bids Review Drawer/Dialog */}
-        {isTaskOwner && (isMobile ? <Drawer open={bidsExpanded} onOpenChange={setBidsExpanded}>
-              <DrawerContent className="max-h-[90vh]">
-                <DrawerHeader>
-                  <DrawerTitle>Review Bids ({totalBidCount})</DrawerTitle>
-                  <DrawerDescription>Select the best tasker for your job</DrawerDescription>
-                </DrawerHeader>
-                <ScrollArea className="h-[70vh] px-4">
-                  <div className="space-y-3 pb-6">
-                    {bids?.map((bid, index) => <div key={bid.id} onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)} className={cn("rounded-lg p-4 border cursor-pointer transition-colors", index === 0 && bid.status === "pending" ? "bg-success/5 border-success/20 hover:bg-success/10" : "bg-card border-border hover:bg-muted/50")}>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-12 w-12">
-                              <AvatarImage src={bid.profiles?.avatar_url || ""} />
-                              <AvatarFallback>
-                                {bid.profiles?.first_name?.[0]}{bid.profiles?.last_name?.[0]}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="font-semibold text-foreground">
-                                {bid.profiles?.first_name} {bid.profiles?.last_name}
-                              </p>
-                              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                                <Star className="h-3 w-3 text-warning fill-warning" />
-                                <span>{bid.profiles?.rating ? Number(bid.profiles.rating).toFixed(1) : "New"}</span>
-                                <span>•</span>
-                                <span>{bid.profiles?.total_reviews || 0} reviews</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className={cn("text-xl font-bold", index === 0 && bid.status === "pending" ? "text-success" : "text-foreground")}>
-                              R{bid.amount}
-                            </p>
-                            {index === 0 && bid.status === "pending" && <p className="text-xs text-success font-medium">Best Value</p>}
-                          </div>
-                        </div>
-
-                        {bid.message && <div className="mb-3 p-3 bg-muted/30 rounded-xl">
-                            <p className="text-sm text-muted-foreground italic">"{bid.message}"</p>
-                          </div>}
-
-                        {bid.status === "pending" && <div className="flex gap-2">
-                            <Button className="flex-1 h-12" onClick={e => {
-                    e.stopPropagation();
-                    handleAcceptBid(bid.id);
-                  }} disabled={processingBid}>
-                              Accept
-                            </Button>
-                            <Button variant="outline" className="h-12" onClick={e => {
-                    e.stopPropagation();
-                    handleRejectBid(bid.id);
-                  }} disabled={processingBid}>
-                              Decline
-                            </Button>
-                          </div>}
-
-                        {bid.status === "accepted" && <Badge className="bg-success/10 text-success border-success/20">
-                            <CheckCircle className="h-3 w-3 mr-1" />
-                            Accepted
-                          </Badge>}
-
-                        {bid.status === "rejected" && <Badge variant="secondary">Declined</Badge>}
-                      </div>)}
-                  </div>
-                </ScrollArea>
-              </DrawerContent>
-            </Drawer> : <Dialog open={bidsExpanded} onOpenChange={setBidsExpanded}>
-              <DialogContent className="max-w-2xl max-h-[80vh]">
-                <DialogHeader>
-                  <DialogTitle>Review Bids ({totalBidCount})</DialogTitle>
-                  <DialogDescription>Select the best tasker for your job</DialogDescription>
-                </DialogHeader>
-                <ScrollArea className="max-h-[60vh]">
-                  <div className="space-y-3 pr-4">
-                    {bids?.map((bid, index) => <div key={bid.id} onClick={() => navigate(`/bid/${bid.id}?taskId=${task.id}`)} className={cn("rounded-lg p-4 border cursor-pointer transition-colors", index === 0 && bid.status === "pending" ? "bg-success/5 border-success/20" : "bg-card border-border")}>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-12 w-12">
-                              <AvatarImage src={bid.profiles?.avatar_url || ""} />
-                              <AvatarFallback>
-                                {bid.profiles?.first_name?.[0]}{bid.profiles?.last_name?.[0]}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="font-semibold text-foreground">
-                                {bid.profiles?.first_name} {bid.profiles?.last_name}
-                              </p>
-                              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                                <Star className="h-3 w-3 text-warning fill-warning" />
-                                <span>{bid.profiles?.rating ? Number(bid.profiles.rating).toFixed(1) : "New"}</span>
-                                <span>•</span>
-                                <span>{bid.profiles?.total_reviews || 0} reviews</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className={cn("text-xl font-bold", index === 0 && bid.status === "pending" ? "text-success" : "text-foreground")}>
-                              R{bid.amount}
-                            </p>
-                            {index === 0 && bid.status === "pending" && <p className="text-xs text-success font-medium">Best Value</p>}
-                          </div>
-                        </div>
-
-                        {bid.message && <div className="mb-3 p-3 bg-muted/30 rounded-xl">
-                            <p className="text-sm text-muted-foreground italic">"{bid.message}"</p>
-                          </div>}
-
-                        {bid.status === "pending" && <div className="flex gap-2">
-                            <Button className="flex-1 h-12" onClick={e => {
-                    e.stopPropagation();
-                    handleAcceptBid(bid.id);
-                  }} disabled={processingBid}>
-                              Accept Bid
-                            </Button>
-                            <Button variant="outline" className="h-12" onClick={e => {
-                    e.stopPropagation();
-                    handleRejectBid(bid.id);
-                  }} disabled={processingBid}>
-                              Decline
-                            </Button>
-                          </div>}
-
-                        {bid.status === "accepted" && <Badge className="bg-success/10 text-success border-success/20">
-                            <CheckCircle className="h-3 w-3 mr-1" />
-                            Accepted
-                          </Badge>}
-
-                        {bid.status === "rejected" && <Badge variant="secondary">Declined</Badge>}
-                      </div>)}
-                  </div>
-                </ScrollArea>
-              </DialogContent>
-            </Dialog>)}
+        {/* Bids Review Sheet */}
+        {isTaskOwner && (
+          <BidsReviewSheet
+            open={bidsExpanded}
+            onOpenChange={setBidsExpanded}
+            bids={bids || []}
+            totalBidCount={totalBidCount}
+            isMobile={isMobile}
+            processingBid={processingBid}
+            onAccept={handleAcceptBid}
+            onReject={handleRejectBid}
+            onViewBid={(bidId) => navigate(`/bid/${bidId}?taskId=${task.id}`)}
+          />
+        )}
 
         {/* Message Sheet */}
         <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
