@@ -4,13 +4,7 @@ import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shi
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,11 +14,16 @@ import { WithdrawTab } from "@/components/profile/WithdrawTab";
 import { format } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useQuery } from "@tanstack/react-query";
-
 const Payments = () => {
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
-  const { wallet, loading: walletLoading } = useWallet();
+  const {
+    user,
+    profile
+  } = useAuth();
+  const {
+    wallet,
+    loading: walletLoading
+  } = useWallet();
   const [tokenId, setTokenId] = useState<string>("");
   const [tokenData, setTokenData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -35,14 +34,10 @@ const Payments = () => {
   useEffect(() => {
     const fetchTokenData = async () => {
       if (!user?.id) return;
-      
       try {
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('tradesafe_token_id')
-          .eq('user_id', user.id)
-          .single();
-        
+        const {
+          data: profileData
+        } = await supabase.from('profiles').select('tradesafe_token_id').eq('user_id', user.id).single();
         if (profileData?.tradesafe_token_id) {
           setTokenId(profileData.tradesafe_token_id);
           const tokenInfo = await tradeSafeClient.getToken(profileData.tradesafe_token_id);
@@ -54,12 +49,15 @@ const Payments = () => {
         setLoading(false);
       }
     };
-    
     fetchTokenData();
   }, [user?.id]);
 
   // Fetch transactions from TradeSafe API
-  const { data: transactions = [], isLoading: transactionsLoading, refetch: refetchTransactions } = useQuery({
+  const {
+    data: transactions = [],
+    isLoading: transactionsLoading,
+    refetch: refetchTransactions
+  } = useQuery({
     queryKey: ['tradesafe-transactions', tokenId],
     queryFn: async () => {
       if (!tokenId) return [];
@@ -67,29 +65,20 @@ const Payments = () => {
       // Filter out ACSP transactions
       return txns.filter((t: any) => !t.description?.toLowerCase().includes('acsp'));
     },
-    enabled: !!tokenId,
+    enabled: !!tokenId
   });
-
   const balance = tokenData?.balance || wallet?.balance || 0;
-
   const getTransactionIcon = (type: string) => {
     if (type === 'CREDIT') {
       return <ArrowDownLeft className="w-4 h-4 text-green-500" />;
     }
     return <ArrowUpRight className="w-4 h-4 text-red-500" />;
   };
-
-  return (
-    <div className="min-h-screen bg-background flex flex-col pb-20">
+  return <div className="min-h-screen bg-background flex flex-col pb-20">
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10">
         <div className="flex items-center gap-2 px-4 py-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="shrink-0 h-9 w-9"
-          >
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="shrink-0 h-9 w-9">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-lg font-semibold text-foreground">Payments</h1>
@@ -105,31 +94,19 @@ const Payments = () => {
             </div>
             <div className="flex-1">
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Available Balance</p>
-              {loading || walletLoading ? (
-                <p className="text-3xl font-bold text-foreground mt-1">...</p>
-              ) : (
-                <p className="text-3xl font-bold text-foreground mt-1">
+              {loading || walletLoading ? <p className="text-3xl font-bold text-foreground mt-1">...</p> : <p className="text-3xl font-bold text-foreground mt-1">
                   R {balance.toFixed(2)}
-                </p>
-              )}
+                </p>}
             </div>
           </div>
           
           {/* Security Badge */}
-          <div className="flex items-center gap-2 p-3 bg-success/10 rounded-xl">
-            <Shield className="w-4 h-4 text-success" />
-            <span className="text-xs text-success font-medium">
-              Protected by TradeSafe Escrow
-            </span>
-          </div>
+          
         </Card>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 gap-3">
-          <Card 
-            className="p-4 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
-            onClick={() => setAddFundsOpen(true)}
-          >
+          <Card className="p-4 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" onClick={() => setAddFundsOpen(true)}>
             <div className="flex flex-col items-center text-center gap-2">
               <div className="p-3 bg-green-500/10 rounded-xl">
                 <Plus className="w-5 h-5 text-green-600" />
@@ -141,10 +118,7 @@ const Payments = () => {
             </div>
           </Card>
           
-          <Card 
-            className="p-4 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
-            onClick={() => setWithdrawOpen(true)}
-          >
+          <Card className="p-4 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" onClick={() => setWithdrawOpen(true)}>
             <div className="flex flex-col items-center text-center gap-2">
               <div className="p-3 bg-primary/10 rounded-xl">
                 <ArrowUpRight className="w-5 h-5 text-primary" />
@@ -161,41 +135,28 @@ const Payments = () => {
         <div className="space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-semibold text-foreground">Recent Transactions</h2>
-            <Button 
-              variant="link" 
-              size="sm" 
-              className="text-xs p-0 h-auto"
-              onClick={() => navigate('/transactions')}
-            >
+            <Button variant="link" size="sm" className="text-xs p-0 h-auto" onClick={() => navigate('/transactions')}>
               View All
             </Button>
           </div>
           
-          {transactionsLoading ? (
-            <Card className="p-4 bg-card rounded-xl space-y-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-3">
+          {transactionsLoading ? <Card className="p-4 bg-card rounded-xl space-y-3">
+              {[1, 2, 3].map(i => <div key={i} className="flex items-center gap-3">
                   <Skeleton className="h-10 w-10 rounded-xl" />
                   <div className="flex-1 space-y-2">
                     <Skeleton className="h-4 w-3/4" />
                     <Skeleton className="h-3 w-1/2" />
                   </div>
                   <Skeleton className="h-5 w-16" />
-                </div>
-              ))}
-            </Card>
-          ) : transactions.length === 0 ? (
-            <Card className="p-8 bg-card rounded-xl text-center">
+                </div>)}
+            </Card> : transactions.length === 0 ? <Card className="p-8 bg-card rounded-xl text-center">
               <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
               <p className="text-sm font-medium text-foreground">No transactions yet</p>
               <p className="text-xs text-muted-foreground mt-1">
                 Your payment history will appear here
               </p>
-            </Card>
-          ) : (
-            <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
-              {transactions.map((transaction: any) => (
-                <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
+            </Card> : <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
+              {transactions.map((transaction: any) => <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
                   <div className="p-2.5 bg-muted rounded-xl">
                     {getTransactionIcon(transaction.type)}
                   </div>
@@ -209,13 +170,13 @@ const Payments = () => {
                   </div>
                   <div className="text-right">
                     <p className={`text-sm font-semibold ${transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
-                      {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                      {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', {
+                  minimumFractionDigits: 2
+                })}
                     </p>
                   </div>
-                </div>
-              ))}
-            </Card>
-          )}
+                </div>)}
+            </Card>}
         </div>
 
         {/* Security Info */}
@@ -249,25 +210,22 @@ const Payments = () => {
             </DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-6 overflow-y-auto">
-            {loading ? (
-              <div className="space-y-4">
+            {loading ? <div className="space-y-4">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
-              </div>
-            ) : tokenId ? (
-              <AddFundsTab tokenId={tokenId} />
-            ) : (
-              <div className="text-center space-y-3 py-6">
+              </div> : tokenId ? <AddFundsTab tokenId={tokenId} /> : <div className="text-center space-y-3 py-6">
                 <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
                 <p className="text-sm text-muted-foreground">
                   Complete your profile setup to add funds
                 </p>
-                <Button onClick={() => { setAddFundsOpen(false); navigate('/settings'); }} variant="outline" size="sm">
+                <Button onClick={() => {
+              setAddFundsOpen(false);
+              navigate('/settings');
+            }} variant="outline" size="sm">
                   Go to Settings
                 </Button>
-              </div>
-            )}
+              </div>}
           </div>
         </DrawerContent>
       </Drawer>
@@ -287,36 +245,30 @@ const Payments = () => {
             </DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-6 overflow-y-auto">
-            {loading ? (
-              <div className="space-y-4">
+            {loading ? <div className="space-y-4">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
-              </div>
-            ) : tokenId && tokenData ? (
-              <WithdrawTab 
-                tokenId={tokenId} 
-                tokenData={tokenData}
-                onWithdrawSuccess={() => { setWithdrawOpen(false); refetchTransactions(); }}
-              />
-            ) : (
-              <div className="text-center space-y-3 py-6">
+              </div> : tokenId && tokenData ? <WithdrawTab tokenId={tokenId} tokenData={tokenData} onWithdrawSuccess={() => {
+            setWithdrawOpen(false);
+            refetchTransactions();
+          }} /> : <div className="text-center space-y-3 py-6">
                 <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
                 <p className="text-sm text-muted-foreground">
                   Complete your profile setup to withdraw funds
                 </p>
-                <Button onClick={() => { setWithdrawOpen(false); navigate('/settings'); }} variant="outline" size="sm">
+                <Button onClick={() => {
+              setWithdrawOpen(false);
+              navigate('/settings');
+            }} variant="outline" size="sm">
                   Go to Settings
                 </Button>
-              </div>
-            )}
+              </div>}
           </div>
         </DrawerContent>
       </Drawer>
 
       <BottomNav />
-    </div>
-  );
+    </div>;
 };
-
 export default Payments;
