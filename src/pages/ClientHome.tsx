@@ -271,7 +271,7 @@ const ClientHome = () => {
         </div>
         
         {/* Search Bar */}
-        <button className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
+        <button onClick={() => navigate('/discover', { state: { focusSearch: true } })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
           <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
           <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for electricians, cleaners, or more…</span>
           <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
