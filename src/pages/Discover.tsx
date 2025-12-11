@@ -24,10 +24,12 @@ import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus
 import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect } from "react";
+import { Clock as HistoryIcon, TrendingUp as TrendingIcon, X } from "lucide-react";
 
 interface LocationState {
   filterCategoryId?: number;
   filterCategoryName?: string;
+  focusSearch?: boolean;
 }
 
 export default function Discover() {
@@ -60,16 +62,79 @@ export default function Discover() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
 
+  // Search mode state
+  const [isSearchMode, setIsSearchMode] = useState(locationState?.focusSearch || false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  
+  // Search history (stored in localStorage)
+  const [searchHistory, setSearchHistory] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('taskSearchHistory');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Suggested searches
+  const suggestedSearches = [
+    'Plumber', 'Electrician', 'Cleaner', 'Painter', 'Carpenter',
+    'Gardener', 'Handyman', 'Moving', 'Appliance repair', 'Pool cleaning'
+  ];
+
+  // Focus search input when entering search mode
+  useEffect(() => {
+    if (isSearchMode && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isSearchMode]);
+
+  // Clear focusSearch state after using it
+  useEffect(() => {
+    if (locationState?.focusSearch) {
+      setIsSearchMode(true);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [locationState?.focusSearch]);
+
   // Apply category filter from navigation state
   useEffect(() => {
     if (locationState?.filterCategoryName) {
       setSelectedCategories([locationState.filterCategoryName]);
       // Filter by category name since tasks store category name in the 'category' field
       updateFilter('searchQuery', locationState.filterCategoryName);
+      setIsSearchMode(false);
       // Clear the state so refreshing doesn't re-apply filter
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [locationState?.filterCategoryName]);
+
+  // Save search to history
+  const saveSearchToHistory = (query: string) => {
+    if (!query.trim()) return;
+    const newHistory = [query, ...searchHistory.filter(h => h !== query)].slice(0, 10);
+    setSearchHistory(newHistory);
+    localStorage.setItem('taskSearchHistory', JSON.stringify(newHistory));
+  };
+
+  // Handle search submission
+  const handleSearchSubmit = (query: string) => {
+    saveSearchToHistory(query);
+    setIsSearchMode(false);
+  };
+
+  // Clear a single history item
+  const removeFromHistory = (item: string) => {
+    const newHistory = searchHistory.filter(h => h !== item);
+    setSearchHistory(newHistory);
+    localStorage.setItem('taskSearchHistory', JSON.stringify(newHistory));
+  };
+
+  // Clear all history
+  const clearHistory = () => {
+    setSearchHistory([]);
+    localStorage.removeItem('taskSearchHistory');
+  };
 
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
@@ -171,9 +236,47 @@ export default function Discover() {
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="max-w-[375px] md:max-w-3xl mx-auto w-full flex items-center gap-2">
           <div className="flex-1 relative">
-            <Input type="search" placeholder="Search tasks, services, locations..." value={filters.searchQuery} onChange={e => updateFilter('searchQuery', e.target.value)} className="pl-10 pr-10 bg-card border-border rounded-2xl" />
+            <Input 
+              ref={searchInputRef}
+              type="search" 
+              placeholder="Search tasks, services, locations..." 
+              value={filters.searchQuery} 
+              onChange={e => updateFilter('searchQuery', e.target.value)} 
+              onFocus={() => setIsSearchMode(true)}
+              onBlur={() => {
+                // Delay to allow clicking on suggestions
+                setTimeout(() => {
+                  if (!filters.searchQuery) {
+                    setIsSearchMode(false);
+                  }
+                }, 200);
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && filters.searchQuery) {
+                  handleSearchSubmit(filters.searchQuery);
+                  searchInputRef.current?.blur();
+                }
+                if (e.key === 'Escape') {
+                  setIsSearchMode(false);
+                  searchInputRef.current?.blur();
+                }
+              }}
+              className="pl-10 pr-10 bg-card border-border rounded-2xl" 
+            />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
-            <Mic className="absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
+            {filters.searchQuery ? (
+              <button 
+                onClick={() => {
+                  updateFilter('searchQuery', '');
+                  searchInputRef.current?.focus();
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2"
+              >
+                <X className="w-[18px] h-[18px] text-muted-foreground" />
+              </button>
+            ) : (
+              <Mic className="absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
+            )}
           </div>
           
           <Sheet>
@@ -322,60 +425,132 @@ export default function Discover() {
         </div>
       </div>
 
-      {/* Quick Filter Badges */}
-      <div className="border-b border-border">
-        <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
-          <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-2">
-            <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
-              <MapPin className="w-3.5 h-3.5 mr-1.5" />
-              Near You
-            </Badge>
-            <Badge variant={isQuickFilterActive('trending') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('trending')}>
-              <TrendingUp className="w-3.5 h-3.5 mr-1.5" />
-              Trending
-            </Badge>
-            <Badge variant={isQuickFilterActive('new') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('new')}>
-              <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-              New
-            </Badge>
-            <Badge variant={isQuickFilterActive('urgent') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('urgent')}>
-              <Clock className="w-3.5 h-3.5 mr-1.5" />
-              Urgent
-            </Badge>
-            <Badge variant={isQuickFilterActive('remote') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('remote')}>
-              <Wifi className="w-3.5 h-3.5 mr-1.5" />
-              Remote
-            </Badge>
-            <Badge variant={isQuickFilterActive('invited') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('invited')}>
-              <Mail className="w-3.5 h-3.5 mr-1.5" />
-              Invited
-            </Badge>
-          </div>
-          <ScrollBar orientation="horizontal" className="hidden" />
-        </ScrollArea>
-        </div>
-      </div>
-
-
-      {/* Tasks Content */}
-      <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 space-y-6">
-        {tasksLoading ? <TaskListSkeleton /> : filteredTasks.length === 0 ? <div className="flex flex-col items-center justify-center py-12 px-[9px]">
-            <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
-              <Search className="w-10 h-10 text-muted-foreground" />
+      {/* Quick Filter Badges - Hide when in search mode with no query */}
+      {!(isSearchMode && !filters.searchQuery) && (
+        <div className="border-b border-border">
+          <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
+            <ScrollArea className="w-full whitespace-nowrap">
+            <div className="flex gap-2">
+              <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
+                <MapPin className="w-3.5 h-3.5 mr-1.5" />
+                Near You
+              </Badge>
+              <Badge variant={isQuickFilterActive('trending') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('trending')}>
+                <TrendingUp className="w-3.5 h-3.5 mr-1.5" />
+                Trending
+              </Badge>
+              <Badge variant={isQuickFilterActive('new') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('new')}>
+                <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                New
+              </Badge>
+              <Badge variant={isQuickFilterActive('urgent') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('urgent')}>
+                <Clock className="w-3.5 h-3.5 mr-1.5" />
+                Urgent
+              </Badge>
+              <Badge variant={isQuickFilterActive('remote') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('remote')}>
+                <Wifi className="w-3.5 h-3.5 mr-1.5" />
+                Remote
+              </Badge>
+              <Badge variant={isQuickFilterActive('invited') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('invited')}>
+                <Mail className="w-3.5 h-3.5 mr-1.5" />
+                Invited
+              </Badge>
             </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">No tasks found</h3>
-            <p className="text-sm text-muted-foreground text-center mb-6">
-              Try adjusting your filters or search query
-            </p>
-            {activeFiltersCount > 0 && <Button variant="outline" onClick={clearFilters}>
-                Clear All Filters
-              </Button>}
-            {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4">
-                <Plus className="w-4 h-4 mr-2" />
-                Post a Task
-              </Button>}
-          </div> : <>
+            <ScrollBar orientation="horizontal" className="hidden" />
+          </ScrollArea>
+          </div>
+        </div>
+      )}
+
+
+      {/* Search Suggestions - Show when in search mode with no query */}
+      {isSearchMode && !filters.searchQuery ? (
+        <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 px-3 space-y-6">
+          {/* Search History */}
+          {searchHistory.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <HistoryIcon className="w-4 h-4" />
+                  Recent Searches
+                </h3>
+                <button 
+                  onClick={clearHistory}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="space-y-1">
+                {searchHistory.map((item, idx) => (
+                  <div 
+                    key={idx}
+                    className="flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-muted/50 cursor-pointer group"
+                    onClick={() => {
+                      updateFilter('searchQuery', item);
+                      handleSearchSubmit(item);
+                    }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <HistoryIcon className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm">{item}</span>
+                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeFromHistory(item);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Suggested Searches */}
+          <div>
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
+              <TrendingIcon className="w-4 h-4" />
+              Popular Searches
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {suggestedSearches.map((suggestion, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    updateFilter('searchQuery', suggestion);
+                    handleSearchSubmit(suggestion);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-muted hover:bg-muted/80 text-sm transition-colors"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Tasks Content */
+        <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 space-y-6">
+          {tasksLoading ? <TaskListSkeleton /> : filteredTasks.length === 0 ? <div className="flex flex-col items-center justify-center py-12 px-[9px]">
+              <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+                <Search className="w-10 h-10 text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">No tasks found</h3>
+              <p className="text-sm text-muted-foreground text-center mb-6">
+                Try adjusting your filters or search query
+              </p>
+              {activeFiltersCount > 0 && <Button variant="outline" onClick={clearFilters}>
+                  Clear All Filters
+                </Button>}
+              {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Post a Task
+                </Button>}
+            </div> : <>
             {/* When filters are active, only show filtered results */}
             {activeFiltersCount > 0 ? <>
                  <div className="space-y-2 px-[9px]">
@@ -427,7 +602,8 @@ export default function Discover() {
                 </Button>
               </div>}
           </>}
-      </div>
+        </div>
+      )}
 
       <BottomNav />
     </div>;
