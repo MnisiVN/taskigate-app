@@ -11,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { useAuth } from "@/contexts/AuthContext";
-import { BottomNav } from "@/components/BottomNav";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 
@@ -94,7 +93,7 @@ const Wallet = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col pb-20">
+    <div className="min-h-screen bg-background flex flex-col pb-6">
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10">
         <div className="flex items-center gap-2 px-4 py-3">
@@ -319,7 +318,6 @@ const Wallet = () => {
         </DrawerContent>
       </Drawer>
 
-      <BottomNav />
     </div>
   );
 };
