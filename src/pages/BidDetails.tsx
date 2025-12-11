@@ -17,6 +17,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getUserFriendlyError } from "@/lib/error-messages";
 import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
 import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
+import { getCategoryIcon } from "@/lib/iconMapping";
 
 export default function BidDetails() {
   const { bidId } = useParams();
@@ -54,10 +55,19 @@ export default function BidDetails() {
           profile = prof || null;
         }
 
-        // Fetch task title (may be public if open)
+        // Fetch task with category info
         const { data: taskData } = await supabase
           .from('tasks')
-          .select('id, title, client_id, status, budget')
+          .select(`
+            id, title, client_id, status, budget, category_slug,
+            service_subcategories:category_slug (
+              name,
+              service_categories:category_id (
+                name,
+                icon
+              )
+            )
+          `)
           .eq('id', match.task_id)
           .maybeSingle();
 
@@ -95,7 +105,16 @@ export default function BidDetails() {
 
       const { data: taskData } = await supabase
         .from('tasks')
-        .select('id, title, client_id, status, budget')
+        .select(`
+          id, title, client_id, status, budget, category_slug,
+          service_subcategories:category_slug (
+            name,
+            service_categories:category_id (
+              name,
+              icon
+            )
+          )
+        `)
         .eq('id', bidData.task_id)
         .maybeSingle();
 
@@ -309,7 +328,29 @@ export default function BidDetails() {
           <div className="bg-white dark:bg-card">
             <div className="px-4 py-4">
               <h1 className="text-lg font-bold text-foreground">{bid.tasks?.title}</h1>
-              <p className="text-xs text-muted-foreground mt-1">
+              
+              {/* Subcategory with icon */}
+              {bid.tasks?.service_subcategories && (
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  {(() => {
+                    const subcategory = bid.tasks.service_subcategories as any;
+                    const category = subcategory?.service_categories;
+                    const CategoryIcon = getCategoryIcon(category?.icon || 'Hammer');
+                    return (
+                      <>
+                        <div className="w-4 h-4 rounded bg-violet-500/10 flex items-center justify-center">
+                          <CategoryIcon className="h-2.5 w-2.5 text-violet-600" />
+                        </div>
+                        <span className="text-xs text-violet-600 font-medium">
+                          {subcategory?.name || 'Service'}
+                        </span>
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
+              
+              <p className="text-xs text-muted-foreground mt-1.5">
                 Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
               </p>
               
