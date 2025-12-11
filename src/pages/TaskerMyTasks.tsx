@@ -36,7 +36,6 @@ import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 
 type TabKey =
-  | "recommended"
   | "pending_bids"
   | "awaiting_payment"
   | "ready_to_start"
@@ -55,11 +54,6 @@ interface TabConfig {
 }
 
 const tabs: TabConfig[] = [
-  {
-    key: "recommended",
-    label: "Recommended",
-    icon: Sparkles,
-  },
   {
     key: "pending_bids",
     label: "Bids Submitted",
@@ -152,8 +146,6 @@ export default function TaskerMyTasks() {
     switch (activeTab) {
       case "all":
         return tasksData.all || [];
-      case "recommended":
-        return tasksData.taskerRecommended || [];
       case "pending_bids":
         return tasksData.taskerPendingBids || [];
       case "awaiting_payment":
@@ -230,8 +222,6 @@ export default function TaskerMyTasks() {
     switch (tabKey) {
       case "all":
         return tasksData.all?.length || 0;
-      case "recommended":
-        return tasksData.taskerRecommended?.length || 0;
       case "pending_bids":
         return tasksData.taskerPendingBids?.length || 0;
       case "awaiting_payment":
@@ -361,11 +351,9 @@ export default function TaskerMyTasks() {
                 ? "Try adjusting your search terms"
                 : activeTab === "all"
                   ? "No tasks available. Browse tasks to place bids."
-                  : activeTab === "recommended"
-                    ? "No recommended tasks at the moment. Check back soon!"
-                    : `No tasks in "${tabs.find((t) => t.key === activeTab)?.label}" status`}
+                  : `No tasks in "${tabs.find((t) => t.key === activeTab)?.label}" status`}
             </p>
-            {!searchQuery && (activeTab === "all" || activeTab === "recommended") && (
+              {!searchQuery && activeTab === "all" && (
               <Button onClick={() => navigate("/discover")}>
                 <Compass className="w-4 h-4 mr-2" />
                 Browse Tasks
@@ -381,7 +369,7 @@ export default function TaskerMyTasks() {
               const CategoryIcon = getCategoryIcon(categoryIconName);
               const myBid = getMyBidForTask(task);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-              const isRecommended = activeTab === "recommended";
+              const isRecommended = false;
               const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
               const progressValue = task.status === "awaiting_review" ? 85 : 50;
               const timeAgo = task.created_at
