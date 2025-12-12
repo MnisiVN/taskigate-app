@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
     const transactionId = url.searchParams.get("transactionId"); // TradeSafe id (e.g. 31EeiDRv...)
     const reference = url.searchParams.get("reference"); // May be short code like TSDZS6CJ OR your own string
     const returnTab = url.searchParams.get("returnTab") || "client-pending-payment";
-    const appOrigin = Deno.env.get("APP_ORIGIN") || "https://preview--taskigate.lovable.app";
+    const appOrigin = Deno.env.get("APP_ORIGIN") || "https://preview--taskigate-v1.lovable.app";
 
     // Use SERVICE ROLE because TradeSafe won't pass Authorization headers
     const supabase = createClient(
