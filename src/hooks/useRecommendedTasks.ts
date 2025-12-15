@@ -21,7 +21,7 @@ interface TaskerSkill {
 }
 
 export const useRecommendedTasks = (userId?: string | null) => {
-  const { loading, profile } = useAuth();
+  const { loading, profile, user } = useAuth();
   
   return useQuery({
     queryKey: ['recommended-tasks', userId],
@@ -29,7 +29,8 @@ export const useRecommendedTasks = (userId?: string | null) => {
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
-      if (!userId) return [];
+      // Ensure user is authenticated before calling edge function
+      if (!userId || !user) return [];
 
       // Fetch tasker's service areas with subcategory info
       const { data: serviceAreas } = await supabase
@@ -187,6 +188,6 @@ export const useRecommendedTasks = (userId?: string | null) => {
         return tasksWithNames as unknown as Task[];
       }
     },
-    enabled: !!userId && !loading,
+    enabled: !!userId && !!user && !loading,
   });
 };
