@@ -83,7 +83,7 @@ const TaskerHome = () => {
         <h3 className="text-sm font-semibold text-foreground mb-2">Your Stats</h3>
         <div className="grid grid-cols-2 gap-2">
           {stats.map(stat => (
-            <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-lg bg-card p-2 flex flex-col gap-1 hover:scale-[0.98] active:scale-95 transition-all">
+            <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-2 flex flex-col gap-1 hover:scale-[0.98] active:scale-95 transition-all">
               <div className="flex items-center gap-1.5">
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>
                   <stat.icon className={`w-3 h-3 ${stat.iconColor}`} />
@@ -123,7 +123,7 @@ const TaskerHome = () => {
           </div>
           <div className="flex flex-col gap-1.5">
             {incompleteItems.slice(0, 3).map(item => (
-              <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-2 p-2 rounded-lg bg-background hover:bg-muted transition-colors text-left">
+              <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left">
                 <Circle className="w-3 h-3 text-blue-600" />
                 <span className="text-xs text-foreground flex-1">{item.label}</span>
                 <ChevronRight className="w-3 h-3 text-muted-foreground" />
@@ -152,19 +152,19 @@ const TaskerHome = () => {
           ) : pendingActions && pendingActions.total > 0 ? (
             <div className="flex flex-col gap-1.5">
               {pendingActions.readyToStart > 0 && (
-                <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-lg bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
                   <Play className="w-4 h-4 text-emerald-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.readyToStart} ready to start</span>
                 </button>
               )}
               {pendingActions.inProgress > 0 && (
-                <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-lg bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
                   <Clock className="w-4 h-4 text-amber-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.inProgress} in progress</span>
                 </button>
               )}
               {pendingActions.unreadMessages > 0 && (
-                <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-lg bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
                   <MessageSquare className="w-4 h-4 text-blue-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
                 </button>
@@ -203,11 +203,11 @@ const TaskerHome = () => {
           <h3 className="text-sm font-semibold text-foreground">This Month</h3>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="border border-border rounded-lg bg-card p-2 text-center">
+          <div className="border border-border rounded-xl bg-card p-2 text-center">
             <div className="text-lg font-bold text-foreground">{monthlyStats?.tasksCompleted || 0}</div>
             <div className="text-[10px] text-muted-foreground">Completed</div>
           </div>
-          <div className="border border-border rounded-lg bg-card p-2 text-center">
+          <div className="border border-border rounded-xl bg-card p-2 text-center">
             <div className="text-lg font-bold text-success">{monthlyEarningsLoading ? "..." : `R${tradeSafeMonthlyEarnings.toLocaleString()}`}</div>
             <div className="text-[10px] text-muted-foreground">Earned</div>
           </div>
