@@ -268,7 +268,7 @@ export default function Discover() {
       
       {/* Header with Search & Filters - Full Width */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
-        <div className="max-w-[375px] md:max-w-3xl lg:max-w-5xl mx-auto w-full flex items-center gap-2">
+        <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto w-full flex items-center gap-2">
           <div className="flex-1 relative">
             <Input 
               ref={searchInputRef}
@@ -462,7 +462,7 @@ export default function Discover() {
       {/* Quick Filter Badges - Hide when in search mode with no query */}
       {!(isSearchMode && !filters.searchQuery) && (
         <div className="border-b border-border">
-          <div className="max-w-[375px] md:max-w-3xl mx-auto px-[9px] py-3">
+          <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto px-[9px] py-3">
             <ScrollArea className="w-full whitespace-nowrap">
             <div className="flex gap-2">
               <Badge variant={isQuickFilterActive('recommended') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('recommended')}>
@@ -503,7 +503,7 @@ export default function Discover() {
 
       {/* Search Suggestions - Show when in search mode with no query */}
       {isSearchMode && !filters.searchQuery ? (
-        <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 px-3 space-y-6">
+        <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto py-4 px-3 space-y-6">
           {/* Search History */}
           {searchHistory.length > 0 && (
             <div>
@@ -572,7 +572,7 @@ export default function Discover() {
         </div>
       ) : (
         /* Tasks Content */
-        <div className="max-w-[375px] md:max-w-3xl mx-auto py-4 space-y-6">
+        <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto py-4 space-y-6">
           {tasksLoading ? <TaskListSkeleton /> : filteredTasks.length === 0 ? <div className="flex flex-col items-center justify-center py-12 px-[9px]">
               <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
                 <Search className="w-10 h-10 text-muted-foreground" />
