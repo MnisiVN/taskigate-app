@@ -426,11 +426,11 @@ const TaskerHome = () => {
                     <button onClick={() => navigate('/discover?filter=invited')} className="text-xs text-primary font-semibold">View All →</button>
                   </div>
                   {invitedLoading ? (
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-2 lg:overflow-visible">
+                    <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                       {[1, 2].map(i => <Skeleton key={i} className="min-w-[260px] lg:min-w-0 h-[200px] rounded-xl" />)}
                     </div>
                   ) : invitedTasks && invitedTasks.length > 0 ? (
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-2 lg:overflow-visible">
+                    <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                       {invitedTasks.map((task: any) => (
                         <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                           <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
@@ -693,7 +693,7 @@ const TaskerHome = () => {
                     <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
                     <button onClick={() => navigate('/tasker-my-tasks')} className="text-xs text-foreground font-semibold">View All →</button>
                   </div>
-                  <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-2 lg:overflow-visible">
+                  <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                     {activeTasks.map(task => (
                       <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                         <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
