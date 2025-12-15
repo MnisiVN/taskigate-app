@@ -537,7 +537,7 @@ const ClientHome = () => {
               <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
-                  <button onClick={() => navigate('/my-tasks', { state: { activeTab: 'active' } })} className="text-xs text-primary font-semibold">View All →</button>
+                  <button onClick={() => navigate('/my-tasks', { state: { activeTab: 'active' } })} className="text-xs text-primary font-semibold lg:hidden">View All →</button>
                 </div>
                 {tasksLoading ? (
                   <div className="flex gap-2 lg:grid lg:grid-cols-2">
@@ -595,7 +595,7 @@ const ClientHome = () => {
                       <Repeat className="w-4 h-4 text-blue-500" />
                       <h2 className="text-[15px] md:text-base font-bold text-foreground">Book Again</h2>
                     </div>
-                    <button onClick={() => navigate('/my-tasks?status=completed')} className="text-xs text-primary font-semibold">View All</button>
+                    <button onClick={() => navigate('/my-tasks?status=completed')} className="text-xs text-primary font-semibold lg:hidden">View All</button>
                   </div>
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-2 lg:overflow-visible">
                     {myCompletedLoading ? (
