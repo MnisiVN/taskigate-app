@@ -1268,7 +1268,7 @@ export const TaskDetailsRevamped = ({
           </Drawer>
         ) : (
           <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
-            <DialogContent className="max-w-xl max-h-[90vh] p-0 overflow-hidden">
+            <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
               <DialogHeader className="px-6 py-4 border-b border-border">
                 <DialogTitle>Submit Your Bid</DialogTitle>
                 <DialogDescription>Provide your best offer for this task</DialogDescription>
