@@ -206,7 +206,7 @@ const TaskerHome = () => {
   // Profile completeness check - using full profile completion hook
   const incompleteItems = profileCompletion?.items.filter(item => !item.completed) || [];
   const showCompleteProfile = profileCompletion && profileCompletion.percentage < 100;
-  return <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
+  return <div className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto pb-20 lg:pb-6 lg:pl-64">
       {/* Header with gradient */}
       <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
@@ -276,7 +276,7 @@ const TaskerHome = () => {
         {/* Stats Cards with color accents */}
         <div className="px-3 md:px-6 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Your Stats</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-3">
             {stats.map(stat => <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md">
                 <div className="flex items-center gap-2">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>

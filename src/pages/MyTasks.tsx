@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
+import { SidebarNav } from "@/components/layout/SidebarNav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -181,7 +182,9 @@ export default function MyTasks() {
         <BottomNav />
       </div>;
   }
-  return <div ref={scrollableRef} className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
+  return <>
+      <SidebarNav />
+      <div ref={scrollableRef} className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto pb-20 lg:pb-6 lg:pl-64">
       <PullToRefreshIndicator isPulling={isPulling} isRefreshing={isRefreshing} pullDistance={pullDistance} threshold={threshold} />
 
       {/* Header with Search */}
@@ -340,5 +343,6 @@ export default function MyTasks() {
       </button>
 
       <BottomNav />
-    </div>;
+    </div>
+  </>;
 }

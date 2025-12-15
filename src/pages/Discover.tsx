@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TaskCard } from "@/components/TaskCard";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { BottomNav } from "@/components/BottomNav";
+import { SidebarNav } from "@/components/layout/SidebarNav";
 import { CategoryMultiSelect } from "@/components/browse/CategoryMultiSelect";
 import { SubcategoryMultiSelect } from "@/components/browse/SubcategoryMultiSelect";
 import { CategorySkeleton, TaskListSkeleton } from "@/components/discover/DiscoverSkeleton";
@@ -260,12 +261,14 @@ export default function Discover() {
   const isQuickFilterActive = (filterType: string) => {
     return activeQuickFilter === filterType;
   };
-  return <div className="min-h-screen pb-20 bg-background">
+  return <>
+      <SidebarNav />
+      <div className="min-h-screen pb-20 lg:pb-6 bg-background lg:pl-64">
       <NewTasksNotification count={newTasksCount} onRefresh={handleRefreshForNewTasks} isRefreshing={isRefreshing} />
       
       {/* Header with Search & Filters - Full Width */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
-        <div className="max-w-[375px] md:max-w-3xl mx-auto w-full flex items-center gap-2">
+        <div className="max-w-[375px] md:max-w-3xl lg:max-w-5xl mx-auto w-full flex items-center gap-2">
           <div className="flex-1 relative">
             <Input 
               ref={searchInputRef}
@@ -641,5 +644,6 @@ export default function Discover() {
       )}
 
       <BottomNav />
-    </div>;
+    </div>
+  </>;
 }

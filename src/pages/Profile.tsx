@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BottomNav } from "@/components/BottomNav";
+import { SidebarNav } from "@/components/layout/SidebarNav";
 import { User, Wallet, Settings, Bell, FileText, HelpCircle, Shield, Star, LogOut, ChevronRight, Award, DollarSign, Heart, Calendar, AlertCircle, Loader2, TrendingUp } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -217,8 +218,10 @@ const Profile = () => {
     path: "/help",
     description: "Get answers"
   }];
-  return <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <div className="max-w-2xl mx-auto px-4 py-6">
+  return <>
+      <SidebarNav />
+      <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64">
+      <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 py-6">
         {/* Token Setup Alert */}
         {!hasToken && <Alert className="mb-6 border-amber-500 bg-amber-50 dark:bg-amber-950/20">
             <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-500" />
@@ -372,6 +375,7 @@ const Profile = () => {
         </Card>
       </div>
       <BottomNav />
-    </div>;
+    </div>
+  </>;
 };
 export default Profile;

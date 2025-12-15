@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
+import { SidebarNav } from '@/components/layout/SidebarNav';
 import ClientHome from './ClientHome';
 import TaskerHome from './TaskerHome';
 
@@ -29,12 +30,13 @@ const Index = () => {
     return null;
   }
 
-  // Redirect based on user role
-  if (profile?.role === 'tasker') {
-    return <TaskerHome />;
-  }
-
-  return <ClientHome />;
+  // Render with sidebar on desktop
+  return (
+    <>
+      <SidebarNav />
+      {profile?.role === 'tasker' ? <TaskerHome /> : <ClientHome />}
+    </>
+  );
 };
 
 export default Index;
