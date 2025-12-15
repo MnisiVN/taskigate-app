@@ -7,7 +7,8 @@ export const useInvitedTasks = (userId: string | undefined) => {
     queryFn: async () => {
       if (!userId) return [];
 
-      const { data, error } = await supabase
+      // Fetch tasks where user is preferred tasker
+      const { data: tasks, error: tasksError } = await supabase
         .from("tasks")
         .select(`
           id,
@@ -27,11 +28,25 @@ export const useInvitedTasks = (userId: string | undefined) => {
         `)
         .eq("preferred_tasker_id", userId)
         .eq("status", "open")
-        .order("created_at", { ascending: false })
-        .limit(5);
+        .order("created_at", { ascending: false });
 
-      if (error) throw error;
-      return data || [];
+      if (tasksError) throw tasksError;
+      if (!tasks || tasks.length === 0) return [];
+
+      // Fetch user's existing bids to filter out tasks they've already bid on
+      const { data: userBids, error: bidsError } = await supabase
+        .from("bids")
+        .select("task_id")
+        .eq("tasker_id", userId);
+
+      if (bidsError) throw bidsError;
+
+      const biddedTaskIds = new Set(userBids?.map(b => b.task_id) || []);
+
+      // Filter out tasks where user has already submitted a bid
+      const uninvitedTasks = tasks.filter(task => !biddedTaskIds.has(task.id));
+
+      return uninvitedTasks.slice(0, 5);
     },
     enabled: !!userId,
     staleTime: 1000 * 60 * 2,
