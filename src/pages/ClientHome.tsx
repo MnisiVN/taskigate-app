@@ -249,37 +249,39 @@ const ClientHome = () => {
       minimumFractionDigits: 2
     }).format(amount);
   };
-  return <div className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto pb-20 lg:pb-6 lg:pl-64">
-      {/* Header */}
-      <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
-        <div className="flex items-center justify-between mb-2.5 pt-3">
-          <div className="flex items-center gap-2.5">
-            <button onClick={() => navigate('/profile')} className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center">
-              {profile?.avatar_url ? <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-muted-foreground" />}
-            </button>
-            <div className="flex flex-col leading-tight">
-              <div className="text-[15px] font-semibold text-primary-foreground">Hi {profile?.first_name || 'there'} 👋</div>
-              <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
+  return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+      {/* Header - Full Width */}
+      <div className="bg-primary-solid px-3 md:px-6 pb-2.5 lg:rounded-none rounded-b-xl border-b border-border">
+        <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto">
+          <div className="flex items-center justify-between mb-2.5 pt-3">
+            <div className="flex items-center gap-2.5">
+              <button onClick={() => navigate('/profile')} className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center">
+                {profile?.avatar_url ? <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-muted-foreground" />}
+              </button>
+              <div className="flex flex-col leading-tight">
+                <div className="text-[15px] font-semibold text-primary-foreground">Hi {profile?.first_name || 'there'} 👋</div>
+                <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
+              </div>
             </div>
+            <button onClick={() => navigate('/notifications')} className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
+              <Bell className="w-[22px] h-[22px] text-primary-foreground" />
+              {unreadCount > 0 && <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>}
+            </button>
           </div>
-          <button onClick={() => navigate('/notifications')} className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
-            <Bell className="w-[22px] h-[22px] text-primary-foreground" />
-            {unreadCount > 0 && <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </span>}
+          
+          {/* Search Bar */}
+          <button onClick={() => navigate('/discover', { state: { focusSearch: true } })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
+            <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
+            <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for electricians, cleaners, or more…</span>
+            <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
           </button>
         </div>
-        
-        {/* Search Bar */}
-        <button onClick={() => navigate('/discover', { state: { focusSearch: true } })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
-          <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-          <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for electricians, cleaners, or more…</span>
-          <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-        </button>
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
+      <div className="flex-1 overflow-y-auto overscroll-contain pb-28 max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto w-full">
         {/* Banner Carousel */}
         <div className="px-3 pt-2.5 pb-3">
           <BannerCarousel />
