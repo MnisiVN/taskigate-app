@@ -255,9 +255,9 @@ const TaskerHome = () => {
         <div className="w-full">
           {/* Hero Carousel - Full Width Spanning Both Columns */}
           <div className="px-3 lg:px-8 pt-2.5 pb-3">
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible lg:snap-none">
               {heroSlides.map((slide, idx) => (
-                <div key={idx} className={`snap-start shrink-0 w-[85%] sm:w-[45%] lg:w-[320px] xl:w-[360px] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
+                <div key={idx} className={`snap-start shrink-0 w-[85%] sm:w-[45%] lg:w-full rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
                   <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
                     <div>
                       {slide.badge && (
