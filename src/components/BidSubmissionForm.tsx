@@ -329,10 +329,10 @@ export const BidSubmissionForm = ({
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
         {/* Scrollable Content */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
-          <div className="px-4 py-6 space-y-4">
+          <div className="px-4 py-6">
             
-            {/* Task Summary Card */}
-            {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
+            {/* Task Summary Card - Full width */}
+            {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10 mb-4">
                 <div className="flex items-start space-x-3">
                   
                   <div className="flex-1 min-w-0">
@@ -355,175 +355,196 @@ export const BidSubmissionForm = ({
                 </div>
               </div>}
 
-            {/* Bid Amount Section */}
-            <div className="space-y-2">
-              <Label htmlFor="amount" className="text-sm font-medium">
-                Your Bid Amount <span className="text-destructive">*</span>
-              </Label>
+            {/* Two Column Layout for Desktop */}
+            <div className="lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0">
               
-              {/* Amount Input */}
-              <div className="relative">
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground font-medium text-sm">R</div>
-                <Input id="amount" type="number" step="0.01" min="0" value={amount} onChange={e => setAmount(e.target.value)} className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0" placeholder="0.00" required />
-              </div>
+              {/* Left Column - Form Fields */}
+              <div className="space-y-4">
+                {/* Bid Amount Section */}
+                <div className="space-y-2">
+                  <Label htmlFor="amount" className="text-sm font-medium">
+                    Your Bid Amount <span className="text-destructive">*</span>
+                  </Label>
+                  
+                  {/* Amount Input */}
+                  <div className="relative">
+                    <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground font-medium text-sm">R</div>
+                    <Input id="amount" type="number" step="0.01" min="0" value={amount} onChange={e => setAmount(e.target.value)} className="h-11 pl-8 text-sm border-2 focus-visible:ring-offset-0" placeholder="0.00" required />
+                  </div>
 
-              {/* Budget Guide */}
-              {totalBids > 0 && <div className="bg-muted/50 rounded-xl p-3 space-y-2 text-xs">
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Budget Range</span>
-                    <span className="font-medium text-foreground">{taskBudget}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Average Bid</span>
-                    <span className="font-medium text-accent">R{averageBid}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Your Position</span>
-                    <span className={cn("font-medium", getPositionIndicator().color)}>
-                      {getPositionIndicator().text}
-                    </span>
-                  </div>
-                </div>}
-            </div>
-
-            {/* Completion Time */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">When can you complete this?</Label>
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => handleEtaSelect("0")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "0" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <Zap className="h-4 w-4" />
-                    <span className="font-medium text-sm">Today</span>
-                  </div>
-                  <div className={cn("text-xs", selectedEta === "0" ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                    Within 8 hours
-                  </div>
-                </button>
-                
-                <button type="button" onClick={() => handleEtaSelect("1")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "1" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <Clock className="h-4 w-4" />
-                    <span className="font-medium text-sm">Tomorrow</span>
-                  </div>
-                  <div className={cn("text-xs", selectedEta === "1" ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                    Within 24 hours
-                  </div>
-                </button>
-                
-                <button type="button" onClick={() => handleEtaSelect("7")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "7" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <Calendar className="h-4 w-4" />
-                    <span className="font-medium text-sm">This Week</span>
-                  </div>
-                  <div className={cn("text-xs", selectedEta === "7" ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                    Within 7 days
-                  </div>
-                </button>
-                
-                <button type="button" onClick={() => handleEtaSelect("custom")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "custom" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <CalendarPlus className="h-4 w-4" />
-                    <span className="font-medium text-sm">Custom</span>
-                  </div>
-                  <div className={cn("text-xs", selectedEta === "custom" ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                    Pick a date
-                  </div>
-                </button>
-              </div>
-              
-              {selectedEta === "custom" && <div className="mt-2">
-                  <Input type="number" min="0" value={etaDays} onChange={e => setEtaDays(e.target.value)} placeholder="Enter number of days" className="h-11 text-sm border-2 focus-visible:ring-offset-0" />
-                </div>}
-            </div>
-
-            {/* Message to Client */}
-            <div className="space-y-2">
-              <Label htmlFor="message" className="text-sm font-medium">Your Proposal</Label>
-              <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" rows={5} placeholder="Explain your approach, experience, or ask any questions..." maxLength={500} />
-              <div className="flex justify-between items-center">
-                <div className="text-xs text-muted-foreground">
-                  <span>{charCount}</span> / 500 characters
+                  {/* Budget Guide */}
+                  {totalBids > 0 && <div className="bg-muted/50 rounded-xl p-3 space-y-2 text-xs">
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Budget Range</span>
+                        <span className="font-medium text-foreground">{taskBudget}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Average Bid</span>
+                        <span className="font-medium text-accent">R{averageBid}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Your Position</span>
+                        <span className={cn("font-medium", getPositionIndicator().color)}>
+                          {getPositionIndicator().text}
+                        </span>
+                      </div>
+                    </div>}
                 </div>
-                <div className={cn("text-xs flex items-center space-x-1", charIndicator.color)}>
-                  <CharIcon className="h-3 w-3" />
-                  <span>{charIndicator.text}</span>
+
+                {/* Completion Time */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">When can you complete this?</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button type="button" onClick={() => handleEtaSelect("0")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "0" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
+                      <div className="flex items-center space-x-2 mb-1">
+                        <Zap className="h-4 w-4" />
+                        <span className="font-medium text-sm">Today</span>
+                      </div>
+                      <div className={cn("text-xs", selectedEta === "0" ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                        Within 8 hours
+                      </div>
+                    </button>
+                    
+                    <button type="button" onClick={() => handleEtaSelect("1")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "1" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
+                      <div className="flex items-center space-x-2 mb-1">
+                        <Clock className="h-4 w-4" />
+                        <span className="font-medium text-sm">Tomorrow</span>
+                      </div>
+                      <div className={cn("text-xs", selectedEta === "1" ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                        Within 24 hours
+                      </div>
+                    </button>
+                    
+                    <button type="button" onClick={() => handleEtaSelect("7")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "7" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
+                      <div className="flex items-center space-x-2 mb-1">
+                        <Calendar className="h-4 w-4" />
+                        <span className="font-medium text-sm">This Week</span>
+                      </div>
+                      <div className={cn("text-xs", selectedEta === "7" ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                        Within 7 days
+                      </div>
+                    </button>
+                    
+                    <button type="button" onClick={() => handleEtaSelect("custom")} className={cn("p-3 border-2 rounded-xl text-left transition-all duration-200", selectedEta === "custom" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50")}>
+                      <div className="flex items-center space-x-2 mb-1">
+                        <CalendarPlus className="h-4 w-4" />
+                        <span className="font-medium text-sm">Custom</span>
+                      </div>
+                      <div className={cn("text-xs", selectedEta === "custom" ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                        Pick a date
+                      </div>
+                    </button>
+                  </div>
+                  
+                  {selectedEta === "custom" && <div className="mt-2">
+                      <Input type="number" min="0" value={etaDays} onChange={e => setEtaDays(e.target.value)} placeholder="Enter number of days" className="h-11 text-sm border-2 focus-visible:ring-offset-0" />
+                    </div>}
                 </div>
-              </div>
-            </div>
 
-            {/* Add Photos */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium flex items-center gap-2">
-                <ImageIcon className="h-4 w-4" />
-                Add photos (Optional)
-              </Label>
-              <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={handleFileChange} className="hidden" />
-              
-              {previewUrls.length > 0 && <div className="grid grid-cols-3 gap-2">
-                  {previewUrls.map((url, index) => <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
-                      <img src={url} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
-                      <Button variant="destructive" size="icon" className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeFile(index)} type="button">
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </div>)}
-                </div>}
-              
-              <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading || previewUrls.length >= 5} className="w-full h-11 border-2 border-dashed text-sm">
-                {uploading ? <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
-                    Uploading...
-                  </> : <>
-                    <Upload className="h-4 w-4 mr-2" />
-                    {previewUrls.length > 0 ? `Add more (${previewUrls.length}/5)` : "Upload photos"}
-                  </>}
-              </Button>
-              <p className="text-xs text-muted-foreground text-center">
-                Show your past work, tools, or certifications to increase your bid acceptance rate
-              </p>
-            </div>
-
-            {/* Your Profile Preview */}
-            {profile && (
-              <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={profile.avatar_url || ""} />
-                    <AvatarFallback>
-                      {profile.first_name?.[0]}{profile.last_name?.[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-medium text-sm text-foreground">
-                      {formatName(profile.first_name, profile.last_name)}
-                    </p>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Star className="h-3 w-3 text-warning fill-warning" />
-                      <span>{profile.rating ? Number(profile.rating).toFixed(1) : "New"}</span>
-                      <span>•</span>
-                      <span>{profile.total_reviews || 0} reviews</span>
+                {/* Message to Client */}
+                <div className="space-y-2">
+                  <Label htmlFor="message" className="text-sm font-medium">Your Proposal</Label>
+                  <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" rows={5} placeholder="Explain your approach, experience, or ask any questions..." maxLength={500} />
+                  <div className="flex justify-between items-center">
+                    <div className="text-xs text-muted-foreground">
+                      <span>{charCount}</span> / 500 characters
+                    </div>
+                    <div className={cn("text-xs flex items-center space-x-1", charIndicator.color)}>
+                      <CharIcon className="h-3 w-3" />
+                      <span>{charIndicator.text}</span>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* Fee Breakdown */}
-            <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
-              <h4 className="text-sm font-medium text-foreground mb-3">Earnings Breakdown</h4>
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Your bid amount</span>
-                  <span className="font-medium text-foreground">R{amount || 0}</span>
+                {/* Add Photos */}
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium flex items-center gap-2">
+                    <ImageIcon className="h-4 w-4" />
+                    Add photos (Optional)
+                  </Label>
+                  <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={handleFileChange} className="hidden" />
+                  
+                  {previewUrls.length > 0 && <div className="grid grid-cols-3 gap-2">
+                      {previewUrls.map((url, index) => <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                          <img src={url} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
+                          <Button variant="destructive" size="icon" className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeFile(index)} type="button">
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>)}
+                    </div>}
+                  
+                  <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading || previewUrls.length >= 5} className="w-full h-11 border-2 border-dashed text-sm">
+                    {uploading ? <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
+                        Uploading...
+                      </> : <>
+                        <Upload className="h-4 w-4 mr-2" />
+                        {previewUrls.length > 0 ? `Add more (${previewUrls.length}/5)` : "Upload photos"}
+                      </>}
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">
+                    Show your past work, tools, or certifications to increase your bid acceptance rate
+                  </p>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
-                  <span className="font-medium text-foreground">-R{platformFee.toFixed(2)}</span>
-                </div>
-                <div className="border-t border-border pt-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-foreground">You'll receive</span>
-                    <span className="font-bold text-lg text-primary">R{youReceive.toFixed(0)}</span>
+              </div>
+
+              {/* Right Column - Profile & Breakdown (Desktop) */}
+              <div className="space-y-4">
+                {/* Your Profile Preview */}
+                {profile && (
+                  <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-12 w-12 lg:h-14 lg:w-14">
+                        <AvatarImage src={profile.avatar_url || ""} />
+                        <AvatarFallback className="text-base lg:text-lg">
+                          {profile.first_name?.[0]}{profile.last_name?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium text-sm lg:text-base text-foreground">
+                          {formatName(profile.first_name, profile.last_name)}
+                        </p>
+                        <div className="flex items-center gap-1.5 text-xs lg:text-sm text-muted-foreground">
+                          <Star className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-warning fill-warning" />
+                          <span className="font-medium">{profile.rating ? Number(profile.rating).toFixed(1) : "New"}</span>
+                          <span>•</span>
+                          <span>{profile.total_reviews || 0} reviews</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
+                )}
+
+                {/* Fee Breakdown */}
+                <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
+                  <h4 className="text-sm font-medium text-foreground mb-3">Earnings Breakdown</h4>
+                  <div className="space-y-2 text-xs lg:text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Your bid amount</span>
+                      <span className="font-medium text-foreground">R{amount || 0}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
+                      <span className="font-medium text-foreground">-R{platformFee.toFixed(2)}</span>
+                    </div>
+                    <div className="border-t border-border pt-2 mt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-foreground">You'll receive</span>
+                        <span className="font-bold text-lg lg:text-xl text-primary">R{youReceive.toFixed(0)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tier Info Card (Desktop Only) */}
+                <div className="hidden lg:block bg-gradient-to-br from-primary/5 to-accent/5 border-2 border-primary/20 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Crown className="h-4 w-4 text-primary" />
+                    <span className="font-medium text-sm text-foreground">{tierInfo.label} Tier</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    You're paying {platformFeePercent}% platform fee. Complete more tasks to unlock lower fees!
+                  </p>
                 </div>
               </div>
             </div>
