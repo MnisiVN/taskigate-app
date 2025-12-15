@@ -60,7 +60,7 @@ export const TaskStickyBottomBar = ({
         return "";
     }
   };
-  return <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom">
+  return <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden">
       <div className="px-4 py-2">
         {/* Action Buttons */}
         <div className="flex items-center gap-2">

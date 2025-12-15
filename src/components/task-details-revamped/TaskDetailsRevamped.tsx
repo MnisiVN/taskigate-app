@@ -729,7 +729,7 @@ export const TaskDetailsRevamped = ({
           </div>}
 
         {/* Desktop Header */}
-        {onBack && <div className="hidden lg:block max-w-7xl mx-auto px-8 pt-6">
+        {onBack && <div className="hidden lg:block px-6 xl:px-12 pt-6">
             <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to tasks
@@ -737,7 +737,7 @@ export const TaskDetailsRevamped = ({
           </div>}
 
         {/* Desktop Layout: Two Columns */}
-        <div className="lg:max-w-7xl lg:mx-auto lg:px-8 lg:pt-4">
+        <div className="lg:px-6 xl:px-12 lg:pt-4">
           <div className="lg:flex lg:gap-8">
             {/* Main Content Column */}
             <main className={cn("lg:flex-1 lg:min-w-0", onBack && "mt-[36px] lg:mt-0")}>
