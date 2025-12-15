@@ -56,8 +56,8 @@ export const TaskPhotoCarousel = ({
     }
 
     return (
-      <div className="w-full bg-muted">
-        <div className="grid grid-cols-3 gap-2 p-2">
+      <div className="w-full bg-card">
+        <div className="grid grid-cols-3 gap-2 p-3">
           {slots.map((photo, index) => (
             <div 
               key={index} 
