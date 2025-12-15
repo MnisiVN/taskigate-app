@@ -715,9 +715,9 @@ export const TaskDetailsRevamped = ({
   return <>
       <LoadingOverlay isOpen={isLoading} message={getLoadingMessage()} />
       
-      <div className="min-h-screen bg-background pb-32">
+      <div className="min-h-screen bg-background pb-32 lg:pb-8">
         {/* Mobile Header */}
-        {onBack && <div className="md:hidden bg-card border-b border-border fixed top-0 left-0 right-0 z-50">
+        {onBack && <div className="lg:hidden bg-card border-b border-border fixed top-0 left-0 right-0 z-50">
             <div className="flex items-center gap-3 px-2 py-2">
               <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9 text-foreground hover:bg-muted">
                 <ArrowLeft className="h-5 w-5" />
@@ -728,85 +728,396 @@ export const TaskDetailsRevamped = ({
             </div>
           </div>}
 
-        {/* Desktop Back Button */}
-        {onBack && <div className="hidden md:block max-w-4xl mx-auto px-6 pt-6">
+        {/* Desktop Header */}
+        {onBack && <div className="hidden lg:block max-w-7xl mx-auto px-8 pt-6">
             <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to tasks
             </Button>
           </div>}
 
-        <main className={cn("md:max-w-4xl md:mx-auto", onBack && "mt-[36px] md:mt-0")}>
-          {/* Photo Carousel - Full Width, attached to header */}
-          <TaskPhotoCarousel photos={task.photos || []} categorySlug={task.categorySlug} onPhotoClick={url => {
-          setSelectedPhotoUrl(url);
-          setIsPhotoGalleryOpen(true);
-        }} />
+        {/* Desktop Layout: Two Columns */}
+        <div className="lg:max-w-7xl lg:mx-auto lg:px-8 lg:pt-4">
+          <div className="lg:flex lg:gap-8">
+            {/* Main Content Column */}
+            <main className={cn("lg:flex-1 lg:min-w-0", onBack && "mt-[36px] lg:mt-0")}>
+              {/* Photo Carousel - Full Width, attached to header */}
+              <div className="lg:rounded-2xl lg:overflow-hidden lg:border lg:border-border">
+                <TaskPhotoCarousel photos={task.photos || []} categorySlug={task.categorySlug} onPhotoClick={url => {
+                  setSelectedPhotoUrl(url);
+                  setIsPhotoGalleryOpen(true);
+                }} />
+              </div>
 
-          {/* Separator between carousel and card */}
-          <div className="border-t border-border" />
+              {/* Mobile: Title, Status & Pricing Section */}
+              <div className="lg:hidden">
+                {/* Separator between carousel and card */}
+                <div className="border-t border-border" />
 
-          {/* Combined Title, Status & Pricing Section */}
-          <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
-            {/* Title Row */}
-            <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} onShare={handleShare} />
+                {/* Combined Title, Status & Pricing Section */}
+                <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
+                  {/* Title Row */}
+                  <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} onShare={handleShare} />
 
-            {/* Separator */}
-            <div className="-mx-4 border-t border-border" />
+                  {/* Separator */}
+                  <div className="-mx-4 border-t border-border" />
 
-            {/* Status Banner */}
-            <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} />
+                  {/* Status Banner */}
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} />
 
-            {/* Pricing Info */}
-            <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
+                  {/* Pricing Info */}
+                  <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
+                </div>
+              </div>
+
+              {/* Desktop: Title Section Only (Status moved to sidebar) */}
+              <div className="hidden lg:block mt-6">
+                <div className="bg-card rounded-2xl border border-border px-6 py-5">
+                  <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} onShare={handleShare} />
+                </div>
+              </div>
+
+              {/* Gray Divider - Mobile Only */}
+              <div className="h-2 bg-background lg:hidden" />
+
+              {/* Description Section */}
+              <div className="lg:mt-4">
+                <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                  <TaskSection title="Description">
+                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+                      {task.description}
+                    </p>
+                  </TaskSection>
+                </div>
+              </div>
+
+              {/* Requirements Section */}
+              {task.requirements && task.requirements.length > 0 && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Requirements" icon={<CheckSquare className="h-5 w-5" />} badge={<Badge variant="secondary" className="ml-2 text-xs">
+                            {task.requirements.length}
+                          </Badge>}>
+                        <ul className="space-y-2">
+                          {task.requirements.map((req, index) => <li key={index} className="flex items-start gap-2 text-sm text-foreground">
+                              <CheckSquare className="h-4 w-4 text-success mt-0.5 shrink-0" />
+                              {req}
+                            </li>)}
+                        </ul>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Location Section */}
+              {!task.isRemote && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Location" badge={locationDistance !== null && <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+                              <MapPin className="h-3 w-3" />
+                              {locationDistance < 1 ? `${(locationDistance * 1000).toFixed(0)}m` : `${locationDistance.toFixed(1)}km`} away
+                            </span>}>
+                        <TaskLocationCard location={task.location} mapUrl={task.mapUrl} onDistanceChange={setLocationDistance} />
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Gray Divider - Mobile Only */}
+              <div className="h-2 bg-background lg:hidden" />
+
+              {/* Posted By Section - Mobile Only (on desktop it's in sidebar) */}
+              <div className="lg:hidden">
+                <TaskSection title="Posted By">
+                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} />
+                </TaskSection>
+              </div>
+
+              {/* Completion Evidence - For awaiting review status */}
+              {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Work Submitted" icon={<FileText className="h-5 w-5" />}>
+                        <div className="space-y-2">
+                          {/* Completion Notes */}
+                          {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && <div>
+                              <p className="text-xs text-muted-foreground mb-1">Completion Notes:</p>
+                              {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => <p key={idx} className="text-sm text-foreground italic">"{evidence.content}"</p>)}
+                            </div>}
+
+                          {/* Evidence Photos */}
+                          {(() => {
+                        const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
+                        if (photos.length === 0) return null;
+                        const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && e.content);
+                        return <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
+                                <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                                  {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-xl overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
+                              setSelectedPhotoUrl(photo);
+                              setIsPhotoGalleryOpen(true);
+                            }}>
+                                      <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
+                                    </div>)}
+                                </div>
+                                {photos.length > 4 && <p className="text-xs text-muted-foreground mt-2">+{photos.length - 4} more</p>}
+                              </div>;
+                          })()}
+                        </div>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Pending Amendment - For tasker */}
+              {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />}>
+                        <div className="space-y-3">
+                          <div className="p-3 bg-muted/30 rounded-xl">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category</p>
+                            <p className="text-sm text-foreground">
+                              {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                            </p>
+                          </div>
+                          <div className="p-3 bg-muted/30 rounded-xl">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
+                          </div>
+                          {pendingAmendment.proposed_changes && <div className="p-3 bg-muted/30 rounded-xl">
+                              <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
+                            </div>}
+                          {pendingAmendment.proposed_refund && acceptedBid && <div className="p-3 bg-warning/5 rounded-xl border border-warning/20">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Payment Adjustment</p>
+                              <div className="space-y-1 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-muted-foreground">Original Amount</span>
+                                  <span className="font-medium">R{acceptedBid.amount}</span>
+                                </div>
+                                <div className="flex justify-between text-warning">
+                                  <span>Proposed Refund</span>
+                                  <span>-R{pendingAmendment.proposed_refund}</span>
+                                </div>
+                                <Separator className="my-2" />
+                                <div className="flex justify-between font-semibold">
+                                  <span>New Amount</span>
+                                  <span>R{(acceptedBid.amount - pendingAmendment.proposed_refund).toFixed(2)}</span>
+                                </div>
+                              </div>
+                            </div>}
+                        </div>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Dispute Info */}
+              {task.status === "disputed" && taskDispute && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Dispute Details" icon={<AlertCircle className="h-5 w-5 text-destructive" />}>
+                        <div className="space-y-3">
+                          <div className="p-3 bg-muted/30 rounded-xl">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium">Status</span>
+                              <Badge className={taskDispute.status === 'open' ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}>
+                                {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="p-3 bg-muted/30 rounded-xl">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
+                          </div>
+                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-xl border border-warning/20">
+                              <div className="flex items-center gap-2 text-warning mb-1">
+                                <Clock className="h-4 w-4" />
+                                <span className="text-sm font-medium">Under Review</span>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                Our team is reviewing this dispute. Resolution typically takes 2-5 business days.
+                              </p>
+                            </div>}
+                        </div>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Escrow Status - For disputed or cancelled tasks */}
+              {(task.status === "disputed" || task.status === "cancelled_pending_refund") && escrowDetails && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Escrow Status" icon={<Shield className="h-5 w-5 text-primary" />}>
+                        <div className="p-3 bg-muted/30 rounded-xl">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium">Amount in Escrow</span>
+                            <span className="text-lg font-bold">R{escrowDetails.amount}</span>
+                          </div>
+                          <div className="flex items-center text-xs text-muted-foreground">
+                            <Shield className="h-3 w-3 mr-2 text-primary" />
+                            <span>Funds will be allocated based on resolution</span>
+                          </div>
+                        </div>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Gray Divider at end - Mobile Only */}
+              <div className="h-2 bg-background lg:hidden" />
+
+              {/* Become Tasker Invite */}
+              {shouldShowBecomeTaskerInvite && <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
+                  <BecomeTaskerInvite />
+                </div>}
+            </main>
+
+            {/* Desktop Sidebar - Right Column */}
+            <aside className="hidden lg:block lg:w-80 xl:w-96 lg:flex-shrink-0">
+              <div className="lg:sticky lg:top-6 space-y-4">
+                {/* Status & Pricing Card */}
+                <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} />
+                  
+                  <div className="border-t border-border pt-4">
+                    <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
+                  </div>
+
+                  {/* Desktop CTA Buttons */}
+                  {bottomBarConfig && (
+                    <div className="border-t border-border pt-4 space-y-3">
+                      {bottomBarConfig.primaryAction && (
+                        <Button 
+                          onClick={bottomBarConfig.primaryAction.onClick}
+                          disabled={bottomBarConfig.primaryAction.disabled || bottomBarConfig.primaryAction.loading}
+                          className={cn(
+                            "w-full h-12 text-base font-semibold rounded-xl",
+                            (bottomBarConfig.primaryAction.variant as string) === "success" && "bg-success hover:bg-success/90 text-success-foreground",
+                            (bottomBarConfig.primaryAction.variant as string) === "warning" && "bg-warning hover:bg-warning/90 text-warning-foreground",
+                            (bottomBarConfig.primaryAction.variant as string) === "destructive" && "bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                          )}
+                        >
+                          {bottomBarConfig.primaryAction.loading ? (
+                            <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                          ) : (
+                            bottomBarConfig.primaryAction.icon && <span className="mr-2">{bottomBarConfig.primaryAction.icon}</span>
+                          )}
+                          {bottomBarConfig.primaryAction.label}
+                        </Button>
+                      )}
+                      {bottomBarConfig.secondaryAction && (
+                        <Button 
+                          variant="outline"
+                          onClick={bottomBarConfig.secondaryAction.onClick}
+                          className="w-full h-10 rounded-xl"
+                        >
+                          {bottomBarConfig.secondaryAction.icon}
+                          <span className="ml-2">Message</span>
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Posted By Card */}
+                <div className="bg-card rounded-2xl border border-border p-5">
+                  <h3 className="text-sm font-semibold text-foreground mb-3">Posted By</h3>
+                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} />
+                </div>
+
+                {/* Bids Section - Only for task owner on open tasks */}
+                {isTaskOwner && task.status === "open" && (
+                  <div className="bg-card rounded-2xl border border-border p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                        <Gavel className="h-4 w-4" />
+                        Bids Received
+                      </h3>
+                      <Badge className="text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
+                        {totalBidCount}
+                      </Badge>
+                    </div>
+                    <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} />
+                  </div>
+                )}
+
+                {/* Accepted Bid Info - For assigned tasks */}
+                {isTaskAssigned && acceptedBid && (
+                  <div className="bg-card rounded-2xl border border-border p-5">
+                    <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
+                      <CheckCircle className="h-4 w-4 text-success" />
+                      Accepted Bid
+                    </h3>
+                    <div className="space-y-4">
+                      {/* Tasker Profile - For clients */}
+                      {isTaskOwner && acceptedBid?.profiles && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
+                          <Avatar className="w-12 h-12">
+                            <AvatarImage src={acceptedBid.profiles.avatar_url || ''} />
+                            <AvatarFallback>
+                              {acceptedBid.profiles.first_name?.[0]}{acceptedBid.profiles.last_name?.[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-base font-medium text-foreground">
+                              {acceptedBid.profiles.first_name} {acceptedBid.profiles.last_name}
+                            </p>
+                            <div className="flex items-center text-xs text-muted-foreground">
+                              <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
+                              <span>
+                                {acceptedBid.profiles.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)} (${acceptedBid.profiles.total_reviews || 0} reviews)` : 'New Tasker'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>}
+
+                      {/* Amount and ETA */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm text-muted-foreground">Agreed Amount</p>
+                          <p className="text-sm font-semibold text-success">R{acceptedBid.amount}</p>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm text-muted-foreground">Estimated Completion</p>
+                          <p className="text-sm font-semibold text-foreground">
+                            {acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : 'Flexible'}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {acceptedBid.message && <div className="pt-2 border-t border-border">
+                          <p className="text-xs text-muted-foreground mb-1">Tasker's Message:</p>
+                          <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
+                        </div>}
+
+                      {isAssignedTasker && <div className="pt-2 border-t border-border space-y-1">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
+                            <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm font-semibold">
+                            <span className="text-foreground">You'll earn</span>
+                            <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
+                          </div>
+                        </div>}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </aside>
           </div>
+        </div>
 
-
-          {/* Gray Divider */}
-          <div className="h-2 bg-background" />
-
-          {/* Description Section - Static White Card */}
-          <TaskSection title="Description">
-            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-              {task.description}
-            </p>
-          </TaskSection>
-
-          {/* Requirements Section - Static White Card */}
-          {task.requirements && task.requirements.length > 0 && <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Requirements" icon={<CheckSquare className="h-5 w-5" />} badge={<Badge variant="secondary" className="ml-2 text-xs">
-                    {task.requirements.length}
-                  </Badge>}>
-                <ul className="space-y-2">
-                  {task.requirements.map((req, index) => <li key={index} className="flex items-start gap-2 text-sm text-foreground">
-                      <CheckSquare className="h-4 w-4 text-success mt-0.5 shrink-0" />
-                      {req}
-                    </li>)}
-                </ul>
-              </TaskSection>
-            </>}
-
-          {/* Location Section - Static White Card */}
-          {!task.isRemote && <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Location" badge={locationDistance !== null && <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
-                      {locationDistance < 1 ? `${(locationDistance * 1000).toFixed(0)}m` : `${locationDistance.toFixed(1)}km`} away
-                    </span>}>
-                <TaskLocationCard location={task.location} mapUrl={task.mapUrl} onDistanceChange={setLocationDistance} />
-              </TaskSection>
-            </>}
-
-          {/* Gray Divider */}
-          <div className="h-2 bg-background" />
-
-          {/* Posted By Section - Static White Card */}
-          <TaskSection title="Posted By">
-            <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} />
-          </TaskSection>
-
-          {/* Bids Section - Only for task owner on open tasks */}
+        {/* Mobile: Bids Section - Only for task owner on open tasks */}
+        <div className="lg:hidden">
           {isTaskOwner && task.status === "open" && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Bids Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-auto text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
@@ -816,7 +1127,7 @@ export const TaskDetailsRevamped = ({
               </TaskSection>
             </>}
 
-          {/* Accepted Bid Info - For assigned tasks */}
+          {/* Accepted Bid Info - For assigned tasks (Mobile) */}
           {isTaskAssigned && acceptedBid && <>
               <div className="h-2 bg-background" />
               <TaskSection title="Accepted Bid" icon={<CheckCircle className="h-5 w-5 text-success" />}>
@@ -840,7 +1151,6 @@ export const TaskDetailsRevamped = ({
                           </span>
                         </div>
                       </div>
-                      
                     </div>}
 
                   {/* Amount and ETA */}
@@ -875,136 +1185,7 @@ export const TaskDetailsRevamped = ({
                 </div>
               </TaskSection>
             </>}
-
-          {/* Completion Evidence - For awaiting review status */}
-          {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Work Submitted" icon={<FileText className="h-5 w-5" />}>
-                <div className="space-y-2">
-                  {/* Completion Notes */}
-                  {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && <div>
-                      <p className="text-xs text-muted-foreground mb-1">Completion Notes:</p>
-                      {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => <p key={idx} className="text-sm text-foreground italic">"{evidence.content}"</p>)}
-                    </div>}
-
-                  {/* Evidence Photos */}
-                  {(() => {
-                const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
-                if (photos.length === 0) return null;
-                const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && e.content);
-                return <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
-                        <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
-                        <div className="grid grid-cols-2 gap-2">
-                          {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
-                      setSelectedPhotoUrl(photo);
-                      setIsPhotoGalleryOpen(true);
-                    }}>
-                              <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
-                            </div>)}
-                        </div>
-                        {photos.length > 4 && <p className="text-xs text-muted-foreground mt-2">+{photos.length - 4} more</p>}
-                      </div>;
-              })()}
-                </div>
-              </TaskSection>
-            </>}
-
-          {/* Pending Amendment - For tasker */}
-          {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />}>
-                <div className="space-y-3">
-                  <div className="p-3 bg-muted/30 rounded-xl">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category</p>
-                    <p className="text-sm text-foreground">
-                      {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-muted/30 rounded-xl">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details</p>
-                    <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
-                  </div>
-                  {pendingAmendment.proposed_changes && <div className="p-3 bg-muted/30 rounded-xl">
-                      <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
-                      <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
-                    </div>}
-                  {pendingAmendment.proposed_refund && acceptedBid && <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
-                      <p className="text-xs font-medium text-muted-foreground mb-2">Payment Adjustment</p>
-                      <div className="space-y-1 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Original Amount</span>
-                          <span className="font-medium">R{acceptedBid.amount}</span>
-                        </div>
-                        <div className="flex justify-between text-warning">
-                          <span>Proposed Refund</span>
-                          <span>-R{pendingAmendment.proposed_refund}</span>
-                        </div>
-                        <Separator className="my-2" />
-                        <div className="flex justify-between font-semibold">
-                          <span>New Amount</span>
-                          <span>R{(acceptedBid.amount - pendingAmendment.proposed_refund).toFixed(2)}</span>
-                        </div>
-                      </div>
-                    </div>}
-                </div>
-              </TaskSection>
-            </>}
-
-          {/* Dispute Info */}
-          {task.status === "disputed" && taskDispute && <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Dispute Details" icon={<AlertCircle className="h-5 w-5 text-destructive" />}>
-                <div className="space-y-3">
-                  <div className="p-3 bg-muted/30 rounded-xl">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium">Status</span>
-                      <Badge className={taskDispute.status === 'open' ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}>
-                        {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted/30 rounded-xl">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
-                    <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
-                  </div>
-                  {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-lg border border-warning/20">
-                      <div className="flex items-center gap-2 text-warning mb-1">
-                        <Clock className="h-4 w-4" />
-                        <span className="text-sm font-medium">Under Review</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Our team is reviewing this dispute. Resolution typically takes 2-5 business days.
-                      </p>
-                    </div>}
-                </div>
-              </TaskSection>
-            </>}
-
-          {/* Escrow Status - For disputed or cancelled tasks */}
-          {(task.status === "disputed" || task.status === "cancelled_pending_refund") && escrowDetails && <>
-              <div className="h-2 bg-background" />
-              <TaskSection title="Escrow Status" icon={<Shield className="h-5 w-5 text-primary" />}>
-                <div className="p-3 bg-muted/30 rounded-xl">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">Amount in Escrow</span>
-                    <span className="text-lg font-bold">R{escrowDetails.amount}</span>
-                  </div>
-                  <div className="flex items-center text-xs text-muted-foreground">
-                    <Shield className="h-3 w-3 mr-2 text-primary" />
-                    <span>Funds will be allocated based on resolution</span>
-                  </div>
-                </div>
-              </TaskSection>
-            </>}
-
-          {/* Gray Divider at end */}
-          <div className="h-2 bg-background" />
-
-          {/* Become Tasker Invite */}
-          {shouldShowBecomeTaskerInvite && <div className="bg-card px-4 py-6">
-              <BecomeTaskerInvite />
-            </div>}
-        </main>
+        </div>
 
         {/* Sticky Bottom Bar - Height h-12 for primary buttons */}
         {bottomBarConfig && <TaskStickyBottomBar {...bottomBarConfig} />}
