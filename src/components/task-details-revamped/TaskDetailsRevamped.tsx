@@ -730,7 +730,7 @@ export const TaskDetailsRevamped = ({
 
         {/* Desktop Header */}
         {onBack && <div className="hidden lg:block px-6 xl:px-12 pt-6">
-            <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
+            <Button variant="outline" size="sm" onClick={onBack} className="-ml-2 bg-background/50 border-border/30 hover:bg-background">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to tasks
             </Button>
