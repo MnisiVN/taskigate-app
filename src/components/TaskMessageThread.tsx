@@ -24,9 +24,10 @@ interface TaskMessageThreadProps {
   taskId: string;
   taskTitle: string;
   onBack?: () => void;
+  hideHeader?: boolean;
 }
 
-export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThreadProps) => {
+export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = false }: TaskMessageThreadProps) => {
   const [messageText, setMessageText] = useState("");
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
@@ -232,37 +233,39 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack }: TaskMessageThre
 
   return (
     <div className="flex flex-col h-full w-full">
-      {/* Header */}
-      <div className="flex-shrink-0 bg-background border-b border-border">
-        <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
-          {onBack && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onBack}
-              className="shrink-0 h-8 w-8 md:h-9 md:w-9"
-            >
-              <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
-            </Button>
-          )}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
-              {taskDetails && (
-                <div className="font-bold text-sm md:text-base shrink-0">R{acceptedBid?.amount || taskDetails.budget}</div>
-              )}
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground">Task Conversation</p>
-              {taskDetails && (
-                <p className={`text-xs font-medium shrink-0 ${getStatusDisplay(taskDetails.status).color}`}>
-                  {getStatusDisplay(taskDetails.status).label}
-                </p>
-              )}
+      {/* Header - conditionally rendered */}
+      {!hideHeader && (
+        <div className="flex-shrink-0 bg-background border-b border-border">
+          <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
+            {onBack && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onBack}
+                className="shrink-0 h-8 w-8 md:h-9 md:w-9"
+              >
+                <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
+              </Button>
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
+                {taskDetails && (
+                  <div className="font-bold text-sm md:text-base shrink-0">R{acceptedBid?.amount || taskDetails.budget}</div>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">Task Conversation</p>
+                {taskDetails && (
+                  <p className={`text-xs font-medium shrink-0 ${getStatusDisplay(taskDetails.status).color}`}>
+                    {getStatusDisplay(taskDetails.status).label}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-3 md:px-4 py-3 md:py-4 bg-muted/30">
