@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useOpenTasks } from "@/hooks/useTasks";
 import { useTaskSearch } from "@/hooks/useTaskSearch";
@@ -66,6 +68,25 @@ export default function Discover() {
     data: recommendedTasks,
     isLoading: recommendedLoading
   } = useRecommendedTasks(profile?.role === 'tasker' ? user?.id : null);
+
+  // Fetch user's bids to check which tasks they've already bid on
+  const { data: userBidTaskIds = [] } = useQuery({
+    queryKey: ["user-bid-task-ids", user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const { data, error } = await supabase
+        .from("bids")
+        .select("task_id")
+        .eq("tasker_id", user.id);
+      if (error) throw error;
+      return data?.map(b => b.task_id) || [];
+    },
+    enabled: !!user?.id,
+    staleTime: 1000 * 60 * 2,
+  });
+
+  // Create a Set for O(1) lookup
+  const userBidTaskIdSet = useMemo(() => new Set(userBidTaskIds), [userBidTaskIds]);
 
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -598,8 +619,9 @@ export default function Discover() {
                   const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
                   const bidCount = (task as any).bid_count ?? (Array.isArray((task as any).bids) ? (task as any).bids.length : 0);
                   const isInvited = task.preferred_tasker_id === user?.id;
+                  const hasUserBid = userBidTaskIdSet.has(task.id);
                   return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                        <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categorySlug={task.category_slug} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} isInvited={isInvited} />
+                        <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categorySlug={task.category_slug} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} isInvited={isInvited} hasUserBid={hasUserBid} />
                       </div>;
             })}
                 </div>
@@ -619,8 +641,9 @@ export default function Discover() {
                 const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
                 const bidCount = (task as any).bid_count ?? (Array.isArray((task as any).bids) ? (task as any).bids.length : 0);
                 const isInvited = task.preferred_tasker_id === user?.id;
+                const hasUserBid = userBidTaskIdSet.has(task.id);
                 return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                          <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categorySlug={task.category_slug} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} isInvited={isInvited} />
+                          <TaskCard title={task.title} description={task.description} budget={`R${task.budget}`} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categorySlug={task.category_slug} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} isInvited={isInvited} hasUserBid={hasUserBid} />
                         </div>;
               })}
                   </div>
