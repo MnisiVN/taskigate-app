@@ -449,7 +449,7 @@ export default function BidDetails() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate(`/tasks/${bid.tasks?.id || taskId}`)}
+                onClick={() => navigate(-1)}
                 className="shrink-0 h-9 w-9"
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -476,7 +476,7 @@ export default function BidDetails() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate(`/tasks/${bid.tasks?.id || taskId}`)}
+                onClick={() => navigate(-1)}
                 className="shrink-0 h-9 w-9"
               >
                 <ArrowLeft className="h-5 w-5" />
