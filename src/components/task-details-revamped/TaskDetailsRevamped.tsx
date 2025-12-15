@@ -1255,16 +1255,30 @@ export const TaskDetailsRevamped = ({
           </DialogContent>
         </Dialog>
 
-        {/* Bid Drawer - Full Page */}
-        <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
-          <DrawerContent className="h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh]">
-            <DrawerHeader className="px-6 py-2">
-              <DrawerTitle>Submit Your Bid</DrawerTitle>
-              <DrawerDescription>Provide your best offer for this task</DrawerDescription>
-            </DrawerHeader>
-            <BidSubmissionForm taskId={task.id} taskBudget={`R${task.budget}`} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
-          </DrawerContent>
-        </Drawer>
+        {/* Bid Form - Drawer on mobile, Dialog on desktop */}
+        {isMobile ? (
+          <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
+            <DrawerContent className="h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh]">
+              <DrawerHeader className="px-6 py-2">
+                <DrawerTitle>Submit Your Bid</DrawerTitle>
+                <DrawerDescription>Provide your best offer for this task</DrawerDescription>
+              </DrawerHeader>
+              <BidSubmissionForm taskId={task.id} taskBudget={`R${task.budget}`} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
+            </DrawerContent>
+          </Drawer>
+        ) : (
+          <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
+            <DialogContent className="max-w-xl max-h-[90vh] p-0 overflow-hidden">
+              <DialogHeader className="px-6 py-4 border-b border-border">
+                <DialogTitle>Submit Your Bid</DialogTitle>
+                <DialogDescription>Provide your best offer for this task</DialogDescription>
+              </DialogHeader>
+              <ScrollArea className="max-h-[calc(90vh-80px)]">
+                <BidSubmissionForm taskId={task.id} taskBudget={`R${task.budget}`} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
+              </ScrollArea>
+            </DialogContent>
+          </Dialog>
+        )}
 
         {/* Bids Review Sheet */}
         {isTaskOwner && (
@@ -1281,12 +1295,20 @@ export const TaskDetailsRevamped = ({
           />
         )}
 
-        {/* Message Sheet */}
-        <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
-          <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
-            <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
-          </SheetContent>
-        </Sheet>
+        {/* Message - Sheet on mobile, Dialog on desktop */}
+        {isMobile ? (
+          <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+            <SheetContent side="right" className="w-full p-0 flex flex-col">
+              <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+            <DialogContent className="max-w-2xl h-[80vh] p-0 overflow-hidden flex flex-col">
+              <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     </>;
 };
