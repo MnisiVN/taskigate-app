@@ -326,8 +326,8 @@ const ClientHome = () => {
 
       {/* Content Area - 2 Column Layout on Desktop */}
       <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
-        <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-7xl mx-auto w-full">
-          <div className="lg:flex lg:gap-6 lg:px-6">
+        <div className="w-full">
+          <div className="lg:flex lg:gap-6 lg:px-8">
             {/* Main Content Column */}
             <div className="flex-1 lg:min-w-0">
               {/* Banner Carousel */}
