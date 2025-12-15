@@ -322,31 +322,27 @@ export default function BidDetails() {
 
         {/* Action Buttons */}
         {canAcceptBid && !(updateBidStatus.isPending || isProcessing) && (
-          <div className="mt-4 pt-4 border-t border-border space-y-2">
-            <div className="flex gap-2">
-              {taskId && (
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => navigate(`/messages?task=${taskId}`)}
-                  className="h-11 w-11 flex-shrink-0"
-                  aria-label="Contact tasker"
-                >
-                  <MessageSquare className="h-5 w-5" />
-                </Button>
-              )}
+          <div className="border-t border-border pt-4 space-y-3">
+            <Button
+              onClick={handleAcceptBid}
+              className="w-full h-12 text-base font-semibold rounded-xl"
+            >
+              <CheckCircle className="h-5 w-5 mr-2 flex-shrink-0" />
+              Accept & Pay R{bid.amount}
+            </Button>
+            {taskId && (
               <Button
-                size="lg"
-                onClick={handleAcceptBid}
-                className="flex-1 min-w-0 h-11"
+                variant="outline"
+                onClick={() => navigate(`/messages?task=${taskId}`)}
+                className="w-full h-10 rounded-xl"
               >
-                <CheckCircle className="h-4 w-4 mr-2 flex-shrink-0" />
-                <span className="truncate">Accept & Pay R{bid.amount}</span>
+                <MessageSquare className="h-5 w-5 mr-2" />
+                Message
               </Button>
-            </div>
+            )}
             <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
               <Shield className="h-3 w-3 flex-shrink-0" />
-              <span className="truncate">Secure escrow • Funds released after approval</span>
+              <span>Secure escrow • Funds released after approval</span>
             </p>
           </div>
         )}
@@ -494,12 +490,10 @@ export default function BidDetails() {
         </div>
 
         {/* Desktop 2-column layout */}
-        <div className="hidden lg:block flex-1">
-          <div className="max-w-7xl mx-auto px-6 py-6">
-            <div className="grid grid-cols-[1fr,380px] gap-6">
-              {/* Main Content */}
-              <div className="space-y-4">
-                {/* Task Info Card */}
+        <div className="hidden lg:flex flex-1 gap-6 px-6 py-6">
+          {/* Main Content */}
+          <main className="flex-1 min-w-0 space-y-4">
+            {/* Task Info Card */}
                 <div className="bg-white dark:bg-card rounded-2xl border border-border p-6">
                   <h2 className="text-lg font-bold text-foreground">{bid.tasks?.title}</h2>
                   
@@ -642,14 +636,14 @@ export default function BidDetails() {
                     </div>
                   </div>
                 )}
-              </div>
+          </main>
 
-              {/* Sidebar */}
-              <div className="sticky top-24 h-fit">
-                <SidebarContent />
-              </div>
+          {/* Sidebar */}
+          <aside className="lg:w-80 xl:w-96 lg:flex-shrink-0">
+            <div className="lg:sticky lg:top-6">
+              <SidebarContent />
             </div>
-          </div>
+          </aside>
         </div>
 
         {/* Mobile Layout */}
