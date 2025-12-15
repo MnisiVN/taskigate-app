@@ -182,7 +182,7 @@ const Auth = () => {
         <MobileBackground />
         
         {/* Desktop Hero Section */}
-        <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+        <div className="hidden lg:flex lg:w-1/2">
           <AuthHeroSection variant="signup" />
         </div>
 
@@ -314,7 +314,7 @@ const Auth = () => {
         <MobileBackground />
         
         {/* Desktop Hero Section */}
-        <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+        <div className="hidden lg:flex lg:w-1/2">
           <AuthHeroSection variant="signup" />
         </div>
 
@@ -503,7 +503,7 @@ const Auth = () => {
       <MobileBackground />
       
       {/* Desktop Hero Section */}
-      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+      <div className="hidden lg:flex lg:w-1/2">
         <AuthHeroSection variant="login" />
       </div>
 
