@@ -330,36 +330,35 @@ export const BidSubmissionForm = ({
         {/* Scrollable Content */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="px-4 py-6">
-            
-            {/* Task Summary Card - Full width */}
-            {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10 mb-4">
-                <div className="flex items-start space-x-3">
-                  
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground mb-1 line-clamp-2">{taskTitle}</h3>
-                    <div className="flex items-center flex-wrap gap-3 text-sm text-muted-foreground">
-                      {taskLocation && <span className="flex items-center space-x-1">
-                          <MapPin className="h-3 w-3" />
-                          <span>{taskLocation}</span>
-                        </span>}
-                      {taskDeadline && <span className="flex items-center space-x-1">
-                          <Calendar className="h-3 w-3" />
-                          <span>{taskDeadline}</span>
-                        </span>}
-                    </div>
-                    <div className="mt-2 text-sm">
-                      <span className="text-muted-foreground">Budget:</span>
-                      <span className="font-bold text-primary ml-1">{taskBudget}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>}
 
             {/* Two Column Layout for Desktop */}
             <div className="lg:grid lg:grid-cols-2 lg:gap-0 space-y-4 lg:space-y-0">
               
               {/* Left Column - Form Fields */}
               <div className="space-y-4 lg:pr-6 lg:border-r lg:border-border">
+                {/* Task Summary Card */}
+                {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
+                    <div className="flex items-start space-x-3">
+                      
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-foreground mb-1 line-clamp-2">{taskTitle}</h3>
+                        <div className="flex items-center flex-wrap gap-3 text-sm text-muted-foreground">
+                          {taskLocation && <span className="flex items-center space-x-1">
+                              <MapPin className="h-3 w-3" />
+                              <span>{taskLocation}</span>
+                            </span>}
+                          {taskDeadline && <span className="flex items-center space-x-1">
+                              <Calendar className="h-3 w-3" />
+                              <span>{taskDeadline}</span>
+                            </span>}
+                        </div>
+                        <div className="mt-2 text-sm">
+                          <span className="text-muted-foreground">Budget:</span>
+                          <span className="font-bold text-primary ml-1">{taskBudget}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>}
                 {/* Bid Amount Section */}
                 <div className="space-y-2">
                   <Label htmlFor="amount" className="text-sm font-medium">
