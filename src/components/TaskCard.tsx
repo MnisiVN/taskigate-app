@@ -19,6 +19,7 @@ interface TaskCardProps {
   postedAt?: Date;
   isNew?: boolean;
   isInvited?: boolean;
+  hasUserBid?: boolean;
 }
 const getStatusColor = (status: string): string => {
   const statusLower = status.toLowerCase().replace(/\s+/g, "_");
@@ -57,19 +58,24 @@ export const TaskCard = ({
   postedAt,
   isNew = false,
   isInvited = false,
+  hasUserBid = false,
 }: TaskCardProps) => {
   // Get category placeholder image if no task image
   const displayImage = image || getCategoryImage(categorySlug);
+  
+  // Don't show invited styling if user has already bid on this task
+  const showInvited = isInvited && !hasUserBid;
+  
   return (
     <div
       className={cn(
         "bg-card rounded-xl border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
-        isInvited ? "border-violet-500/50 ring-1 ring-violet-500/20" : urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
+        showInvited ? "border-violet-500/50 ring-1 ring-violet-500/20" : urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
         className,
       )}
     >
       {/* Priority badge - top right corner: Invited > Urgent > (New is top left) */}
-      {isInvited ? (
+      {showInvited ? (
         <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
           <Badge
             className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-500 hover:to-purple-600 text-white border-0"

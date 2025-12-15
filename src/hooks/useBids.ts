@@ -121,6 +121,9 @@ export const useCreateBid = () => {
         queryClient.refetchQueries({ queryKey: ['badge', 'pending-actions'] }),
         // Ensure Recommended list updates immediately after bidding
         queryClient.refetchQueries({ queryKey: ['recommended-tasks'] }),
+        // Update invited tasks section and user bid tracking
+        queryClient.refetchQueries({ queryKey: ['invited-tasks'] }),
+        queryClient.refetchQueries({ queryKey: ['user-bid-task-ids'] }),
       ]);
     },
     onError: (error, variables, context: any) => {
