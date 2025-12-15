@@ -423,7 +423,7 @@ const TaskerHome = () => {
                       </div>
                       <h2 className="text-[15px] font-bold text-foreground">You're Invited!</h2>
                     </div>
-                    <button onClick={() => navigate('/discover?filter=invited')} className="text-xs text-primary font-semibold">View All →</button>
+                    <button onClick={() => navigate('/discover?filter=invited')} className="text-xs text-primary font-semibold lg:hidden">View All →</button>
                   </div>
                   {invitedLoading ? (
                     <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
@@ -691,7 +691,7 @@ const TaskerHome = () => {
                 <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
-                    <button onClick={() => navigate('/tasker-my-tasks')} className="text-xs text-foreground font-semibold">View All →</button>
+                    <button onClick={() => navigate('/tasker-my-tasks')} className="text-xs text-foreground font-semibold lg:hidden">View All →</button>
                   </div>
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                     {activeTasks.map(task => (
