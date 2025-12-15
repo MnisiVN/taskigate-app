@@ -591,7 +591,7 @@ export default function Discover() {
             </div> : <>
             {/* When filters are active, only show filtered results */}
             {activeFiltersCount > 0 ? <>
-                 <div className="space-y-2 px-[9px]">
+                 <div className="space-y-2 px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
                   {visibleTasks.map(task => {
                   const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                   const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
@@ -612,7 +612,7 @@ export default function Discover() {
                 {/* All Tasks - No sections */}
                 <div className="space-y-2">
                   
-                  <div className="space-y-2 px-[9px]">
+                  <div className="space-y-2 px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
                     {visibleTasks.map(task => {
                 const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                 const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
