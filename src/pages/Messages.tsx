@@ -59,13 +59,6 @@ export default function Messages() {
     enabled: true
   });
 
-  // Show message thread if task selected
-  if (selectedTask) {
-    return <div className="fixed inset-0 z-50 bg-background">
-        <TaskMessageThread taskId={selectedTask.id} taskTitle={selectedTask.title} onBack={() => setSelectedTask(null)} />
-      </div>;
-  }
-
   // Filter conversations by search and unread filter
   const filteredConversations = conversations?.filter(conv => {
     // Apply unread filter
@@ -80,13 +73,12 @@ export default function Messages() {
 
   const unreadCount = conversations?.filter(c => c.unread_count > 0).length || 0;
 
-  return <>
-      <SidebarNav />
-      <div className="min-h-screen pb-20 lg:pb-6 relative bg-background lg:pl-64">
-      {/* Top Navigation Bar */}
-      <div className="bg-primary-solid px-4 py-3 flex items-center justify-between border-b border-border/50">
+  // Conversation List Component
+  const ConversationList = ({ isDesktopSidebar = false }: { isDesktopSidebar?: boolean }) => (
+    <div className={`flex flex-col ${isDesktopSidebar ? 'h-full' : ''}`}>
+      {/* Header */}
+      <div className={`bg-primary-solid px-4 py-3 flex items-center justify-between border-b border-border/50 ${isDesktopSidebar ? 'shrink-0' : ''}`}>
         <div className="flex items-center gap-3">
-          
           <div>
             <div className="text-lg font-bold text-primary-foreground">Messages</div>
             <div className="text-xs text-primary-foreground/80">
@@ -115,25 +107,51 @@ export default function Messages() {
         </div>
       </div>
 
-      <main className="max-w-2xl mx-auto flex flex-col">
-        {/* Search Bar (conditional) */}
-        {searchQuery !== "" && <div className="px-4 pt-3 pb-2">
-            <input type="text" placeholder="Search conversations..." value={searchQuery === " " ? "" : searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full px-4 py-2.5 rounded-xl bg-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" autoFocus />
-          </div>}
+      {/* Search Bar (conditional) */}
+      {searchQuery !== "" && (
+        <div className="px-4 pt-3 pb-2 shrink-0">
+          <input 
+            type="text" 
+            placeholder="Search conversations..." 
+            value={searchQuery === " " ? "" : searchQuery} 
+            onChange={e => setSearchQuery(e.target.value)} 
+            className="w-full px-4 py-2.5 rounded-xl bg-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" 
+            autoFocus 
+          />
+        </div>
+      )}
 
+      {/* Scrollable conversations area */}
+      <div className={`flex-1 overflow-y-auto ${isDesktopSidebar ? '' : ''}`}>
         {/* Loading State */}
-        {isLoading && <div className="px-4 pt-4 space-y-3">
+        {isLoading && (
+          <div className="px-4 pt-4 space-y-3">
             {[1, 2, 3, 4].map(i => <ConversationSkeleton key={i} />)}
-          </div>}
+          </div>
+        )}
 
         {/* Conversations List */}
-        {!isLoading && filteredConversations && filteredConversations.length > 0 && <div className="px-4 pt-4 space-y-2">
+        {!isLoading && filteredConversations && filteredConversations.length > 0 && (
+          <div className="px-4 pt-4 space-y-2 pb-4">
             {filteredConversations.map(conv => {
-          const isOnline = conv.other_user_id ? onlineUsers.has(conv.other_user_id) : false;
-          return <button key={conv.task_id} onClick={() => setSelectedTask({
-            id: conv.task_id,
-            title: conv.task_title
-          })} className={`w-full flex gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] ${conv.unread_count > 0 ? "bg-primary/5 border-primary/20 hover:border-primary/30" : "bg-card border-border hover:bg-accent/50"}`}>
+              const isOnline = conv.other_user_id ? onlineUsers.has(conv.other_user_id) : false;
+              const isSelected = selectedTask?.id === conv.task_id;
+              
+              return (
+                <button 
+                  key={conv.task_id} 
+                  onClick={() => setSelectedTask({
+                    id: conv.task_id,
+                    title: conv.task_title
+                  })} 
+                  className={`w-full flex gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] ${
+                    isSelected 
+                      ? "bg-primary/10 border-primary/30 ring-2 ring-primary/20" 
+                      : conv.unread_count > 0 
+                        ? "bg-primary/5 border-primary/20 hover:border-primary/30" 
+                        : "bg-card border-border hover:bg-accent/50"
+                  }`}
+                >
                   {/* Avatar with online indicator */}
                   <div className="relative shrink-0">
                     <Avatar className="h-12 w-12 border-2 border-background">
@@ -154,8 +172,8 @@ export default function Messages() {
                       <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {formatDistanceToNow(new Date(conv.last_message_time), {
-                    addSuffix: true
-                  }).replace('about ', '')}
+                          addSuffix: true
+                        }).replace('about ', '')}
                       </span>
                     </div>
                     
@@ -167,19 +185,24 @@ export default function Messages() {
                       <p className="text-sm text-foreground/70 truncate flex-1">
                         {conv.last_message}
                       </p>
-                      {conv.unread_count > 0 && <Badge className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                      {conv.unread_count > 0 && (
+                        <Badge className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-xs font-bold">
                           {conv.unread_count > 9 ? '9+' : conv.unread_count}
-                        </Badge>}
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
-                  <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 self-center" />
-                </button>;
-        })}
-          </div>}
+                  <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 self-center lg:hidden" />
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Empty State */}
-        {!isLoading && (!filteredConversations || filteredConversations.length === 0) && <div className="px-4 pt-12 pb-8 flex flex-col items-center justify-center text-center">
+        {!isLoading && (!filteredConversations || filteredConversations.length === 0) && (
+          <div className="px-4 pt-12 pb-8 flex flex-col items-center justify-center text-center">
             <div className="w-24 h-24 rounded-full gradient-primary/10 border border-primary/20 flex items-center justify-center mb-4">
               <MessageSquare className="w-12 h-12 text-primary" />
             </div>
@@ -189,10 +212,83 @@ export default function Messages() {
             <p className="text-sm text-muted-foreground max-w-xs">
               {searchQuery ? "Try adjusting your search" : "Messages will appear here once a task is assigned"}
             </p>
-          </div>}
-      </main>
-
-      <BottomNav />
+          </div>
+        )}
+      </div>
     </div>
-  </>;
+  );
+
+  // Mobile view - show full screen thread when selected
+  if (selectedTask) {
+    return (
+      <>
+        {/* Mobile: Full screen thread */}
+        <div className="lg:hidden fixed inset-0 z-50 bg-background">
+          <TaskMessageThread 
+            taskId={selectedTask.id} 
+            taskTitle={selectedTask.title} 
+            onBack={() => setSelectedTask(null)} 
+          />
+        </div>
+
+        {/* Desktop: Split view */}
+        <div className="hidden lg:block">
+          <SidebarNav />
+          <div className="min-h-screen bg-background lg:pl-64">
+            <div className="flex h-screen">
+              {/* Left: Conversation List */}
+              <div className="w-[380px] xl:w-[420px] border-r border-border flex-shrink-0 bg-background">
+                <ConversationList isDesktopSidebar />
+              </div>
+              
+              {/* Right: Message Thread */}
+              <div className="flex-1 flex flex-col">
+                <TaskMessageThread 
+                  taskId={selectedTask.id} 
+                  taskTitle={selectedTask.title} 
+                  onBack={() => setSelectedTask(null)} 
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Default view - conversation list
+  return (
+    <>
+      <SidebarNav />
+      <div className="min-h-screen pb-20 lg:pb-0 relative bg-background lg:pl-64">
+        {/* Mobile/Tablet: Single column */}
+        <div className="lg:hidden">
+          <ConversationList />
+        </div>
+
+        {/* Desktop: Split view with placeholder */}
+        <div className="hidden lg:flex h-screen">
+          {/* Left: Conversation List */}
+          <div className="w-[380px] xl:w-[420px] border-r border-border flex-shrink-0 bg-background">
+            <ConversationList isDesktopSidebar />
+          </div>
+          
+          {/* Right: Empty state placeholder */}
+          <div className="flex-1 flex flex-col items-center justify-center bg-muted/20">
+            <div className="text-center">
+              <div className="w-24 h-24 rounded-full bg-muted/50 border border-border flex items-center justify-center mx-auto mb-4">
+                <MessageSquare className="w-12 h-12 text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Select a conversation</h3>
+              <p className="text-sm text-muted-foreground max-w-xs">
+                Choose a conversation from the list to start messaging
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <BottomNav />
+      </div>
+    </>
+  );
 }
