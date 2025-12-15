@@ -71,8 +71,8 @@ export const TaskPhotoCarousel = ({
                   className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
                 />
               ) : (
-                <div className="w-full h-full bg-muted flex items-center justify-center border border-dashed border-border rounded-lg">
-                  <ImageIcon className="h-8 w-8 text-muted-foreground/40" />
+                <div className="w-full h-full bg-muted/30 flex items-center justify-center border border-dashed border-border/40 rounded-lg">
+                  <ImageIcon className="h-8 w-8 text-muted-foreground/30" />
                 </div>
               )}
             </div>
