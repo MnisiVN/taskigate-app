@@ -327,13 +327,15 @@ const ClientHome = () => {
       {/* Content Area - 2 Column Layout on Desktop */}
       <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
         <div className="w-full">
+          {/* Banner Carousel - Full Width Spanning Both Columns */}
+          <div className="px-3 lg:px-8 pt-2.5 pb-3">
+            <BannerCarousel />
+          </div>
+
+          {/* Two Column Layout */}
           <div className="lg:flex lg:gap-6 lg:px-8">
             {/* Main Content Column */}
             <div className="flex-1 lg:min-w-0">
-              {/* Banner Carousel */}
-              <div className="px-3 lg:px-0 pt-2.5 pb-3">
-                <BannerCarousel />
-              </div>
 
               {/* Mobile-only: Wallet Balance */}
               <div className="lg:hidden px-3 md:px-6 pb-3">

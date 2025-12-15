@@ -253,37 +253,39 @@ const TaskerHome = () => {
       {/* Content Area - 2 Column Layout on Desktop */}
       <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
         <div className="w-full">
+          {/* Hero Carousel - Full Width Spanning Both Columns */}
+          <div className="px-3 lg:px-8 pt-2.5 pb-3">
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
+              {heroSlides.map((slide, idx) => (
+                <div key={idx} className={`snap-start shrink-0 w-[85%] sm:w-[45%] lg:w-[320px] xl:w-[360px] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
+                  <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
+                    <div>
+                      {slide.badge && (
+                        <span className={`inline-block mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border rounded ${slide.badgeColor}`}>
+                          {slide.badge}
+                        </span>
+                      )}
+                      <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">{slide.title}</h3>
+                      {slide.subtitle && <p className="text-[10px] opacity-95 leading-snug">{slide.subtitle}</p>}
+                    </div>
+                    <button className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto flex items-center gap-1">
+                      {slide.buttonText}
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="relative w-[45%] flex items-center justify-center overflow-hidden">
+                    <img src={slide.image} alt={slide.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Two Column Layout */}
           <div className="lg:flex lg:gap-6 lg:px-8">
             {/* Main Content Column */}
             <div className="flex-1 lg:min-w-0">
-              {/* Hero Carousel */}
-              <div className="px-3 lg:px-0 pt-2.5 pb-3">
-                <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
-                  {heroSlides.map((slide, idx) => (
-                    <div key={idx} className={`snap-start shrink-0 w-[90%] lg:w-[30%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
-                      <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
-                        <div>
-                          {slide.badge && (
-                            <span className={`inline-block mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border rounded ${slide.badgeColor}`}>
-                              {slide.badge}
-                            </span>
-                          )}
-                          <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">{slide.title}</h3>
-                          {slide.subtitle && <p className="text-[10px] opacity-95 leading-snug">{slide.subtitle}</p>}
-                        </div>
-                        <button className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto flex items-center gap-1">
-                          {slide.buttonText}
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <div className="relative w-[45%] flex items-center justify-center overflow-hidden">
-                        <img src={slide.image} alt={slide.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                        <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
 
               {/* Mobile-only: Stats Cards */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
