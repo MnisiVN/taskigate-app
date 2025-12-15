@@ -356,10 +356,10 @@ export const BidSubmissionForm = ({
               </div>}
 
             {/* Two Column Layout for Desktop */}
-            <div className="lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0">
+            <div className="lg:grid lg:grid-cols-2 lg:gap-0 space-y-4 lg:space-y-0">
               
               {/* Left Column - Form Fields */}
-              <div className="space-y-4">
+              <div className="space-y-4 lg:pr-6 lg:border-r lg:border-border">
                 {/* Bid Amount Section */}
                 <div className="space-y-2">
                   <Label htmlFor="amount" className="text-sm font-medium">
@@ -489,7 +489,7 @@ export const BidSubmissionForm = ({
               </div>
 
               {/* Right Column - Profile & Breakdown (Desktop) */}
-              <div className="space-y-4">
+              <div className="space-y-4 lg:pl-6">
                 {/* Your Profile Preview */}
                 {profile && (
                   <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
