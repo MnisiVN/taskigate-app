@@ -268,7 +268,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-3 md:px-4 py-3 md:py-4 bg-muted/30">
+      <div className="flex-1 overflow-y-auto px-3 md:px-4 lg:px-6 py-3 md:py-4 bg-muted/30">
         {/* Action Buttons */}
         {taskDetails && (
           <div className="mb-3 md:mb-4">
@@ -308,7 +308,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
         )}
         
         {!isLoading && messages && messages.length > 0 && (
-          <div className="space-y-3 md:space-y-4 w-full max-w-2xl mx-auto pb-2">
+          <div className="space-y-3 md:space-y-4 w-full pb-2">
             {messages.map((message) => {
               const isOwn = message.sender_id === currentUserId;
               const senderName = message.sender
