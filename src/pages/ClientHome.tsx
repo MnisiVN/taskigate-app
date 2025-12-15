@@ -249,7 +249,7 @@ const ClientHome = () => {
       minimumFractionDigits: 2
     }).format(amount);
   };
-  return <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
+  return <div className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto pb-20 lg:pb-6 lg:pl-64">
       {/* Header */}
       <div className="bg-primary-solid px-3 md:px-6 pb-2.5 rounded-b-xl border-b border-border">
         <div className="flex items-center justify-between mb-2.5 pt-3">
@@ -306,7 +306,7 @@ const ClientHome = () => {
         {/* 2. Quick Actions */}
         <div className="px-3 md:px-6 pb-3">
           <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-3">
             {quickActions.map(action => <button key={action.label} onClick={() => {
             if (action.label === "Post a Task") navigate("/post-task-options");else if (action.label === "My Tasks") navigate("/my-tasks");else if (action.label === "Payments") navigate("/payments");else if (action.label === "My Reviews") navigate("/reviews");
           }} className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 min-h-[76px] hover:shadow-md active:scale-95 transition-all">

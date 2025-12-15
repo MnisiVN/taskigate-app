@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
+import { SidebarNav } from "@/components/layout/SidebarNav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Search, MessageSquare, ChevronRight, Clock, Loader2 } from "lucide-react";
@@ -79,7 +80,9 @@ export default function Messages() {
 
   const unreadCount = conversations?.filter(c => c.unread_count > 0).length || 0;
 
-  return <div className="min-h-screen pb-20 relative bg-background">
+  return <>
+      <SidebarNav />
+      <div className="min-h-screen pb-20 lg:pb-6 relative bg-background lg:pl-64">
       {/* Top Navigation Bar */}
       <div className="bg-primary-solid px-4 py-3 flex items-center justify-between border-b border-border/50">
         <div className="flex items-center gap-3">
@@ -190,5 +193,6 @@ export default function Messages() {
       </main>
 
       <BottomNav />
-    </div>;
+    </div>
+  </>;
 }
