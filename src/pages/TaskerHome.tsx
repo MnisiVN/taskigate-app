@@ -258,8 +258,8 @@ const TaskerHome = () => {
             <div className="flex-1 lg:min-w-0">
               {/* Hero Carousel */}
               <div className="px-3 lg:px-0 pt-2.5 pb-3">
-                <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 lg:grid lg:grid-cols-2 lg:overflow-visible">
-                  {heroSlides.slice(0, 2).map((slide, idx) => (
+                <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:overflow-visible">
+                  {heroSlides.map((slide, idx) => (
                     <div key={idx} className={`snap-start shrink-0 w-[90%] lg:w-full rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
                       <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
                         <div>
