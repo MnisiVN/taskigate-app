@@ -90,12 +90,12 @@ const banners: Banner[] = [
 export const BannerCarousel = () => {
   return (
     <div className="relative">
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 lg:grid lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 lg:overflow-visible">
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
         {banners.map((banner, index) => (
           <div
             key={banner.id}
             className={cn(
-              "snap-start shrink-0 w-[90%] lg:w-full rounded-2xl flex items-stretch relative overflow-hidden group shadow-card hover:shadow-elevated transition-smooth active:scale-[0.98] min-h-[107px]",
+              "snap-start shrink-0 w-[90%] lg:w-[30%] rounded-2xl flex items-stretch relative overflow-hidden group shadow-card hover:shadow-elevated transition-smooth active:scale-[0.98] min-h-[107px]",
               banner.bgColor,
               banner.textColor,
               "animate-fade-in"
