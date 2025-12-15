@@ -275,7 +275,7 @@ export default function TaskerMyTasks() {
       <SidebarNav />
       <div
         ref={scrollableRef}
-        className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto pb-20 lg:pb-6 lg:pl-64"
+        className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto pb-20 lg:pb-6 lg:pl-64 lg:px-8"
       >
       <PullToRefreshIndicator
         isPulling={isPulling}
@@ -332,7 +332,7 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-3 py-4 md:py-6 space-y-3">
+      <div className="px-3 py-4 md:py-6 space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
         {isLoading ? (
           Array.from({
             length: 6,
