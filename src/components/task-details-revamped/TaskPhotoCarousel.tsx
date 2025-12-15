@@ -2,6 +2,8 @@ import { useState, useCallback, useEffect } from "react";
 import { getCategoryImage } from "@/lib/categoryImages";
 import useEmblaCarousel from "embla-carousel-react";
 import { cn } from "@/lib/utils";
+import { ImageIcon } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface TaskPhotoCarouselProps {
   photos: string[];
@@ -15,6 +17,7 @@ export const TaskPhotoCarousel = ({
   onPhotoClick,
 }: TaskPhotoCarouselProps) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const isMobile = useIsMobile();
   
   // Use category placeholder if no photos
   const displayPhotos = photos.length > 0 
@@ -44,6 +47,42 @@ export const TaskPhotoCarousel = ({
     if (emblaApi) emblaApi.scrollTo(index);
   }, [emblaApi]);
 
+  // Desktop: Show 3-image grid row
+  if (!isMobile) {
+    // Pad to 3 slots
+    const slots = [...displayPhotos.slice(0, 3)];
+    while (slots.length < 3) {
+      slots.push(null);
+    }
+
+    return (
+      <div className="w-full bg-muted">
+        <div className="grid grid-cols-3 gap-2 p-2">
+          {slots.map((photo, index) => (
+            <div 
+              key={index} 
+              className="aspect-[4/3] w-full rounded-lg overflow-hidden"
+              onClick={() => photo && onPhotoClick?.(photo)}
+            >
+              {photo ? (
+                <img
+                  src={photo}
+                  alt={`Task photo ${index + 1}`}
+                  className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
+                />
+              ) : (
+                <div className="w-full h-full bg-muted flex items-center justify-center border border-dashed border-border rounded-lg">
+                  <ImageIcon className="h-8 w-8 text-muted-foreground/40" />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Mobile: Keep carousel
   return (
     <div className="relative w-full bg-muted">
       {/* Carousel */}
