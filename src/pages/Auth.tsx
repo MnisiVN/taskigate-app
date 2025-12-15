@@ -8,11 +8,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import logo from "@/assets/logo-taskigate.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
+import AuthHeroSection from "@/components/auth/AuthHeroSection";
+
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   rememberMe: z.boolean().optional()
 });
+
 const signupStep1Schema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
@@ -20,6 +23,7 @@ const signupStep1Schema = z.object({
   phone: z.string().min(10, "Valid phone number is required"),
   idNumber: z.string().min(1, "RSA ID / Passport Number is required")
 });
+
 const signupStep2Schema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -27,9 +31,11 @@ const signupStep2Schema = z.object({
   userType: z.enum(["individual", "business"]),
   agreeToTerms: z.boolean().refine(val => val === true, "You must agree to terms")
 });
+
 type LoginFormData = z.infer<typeof loginSchema>;
 type SignupStep1Data = z.infer<typeof signupStep1Schema>;
 type SignupStep2Data = z.infer<typeof signupStep2Schema>;
+
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -37,16 +43,16 @@ const Auth = () => {
   const [signupStep, setSignupStep] = useState(1);
   const [step1Data, setStep1Data] = useState<SignupStep1Data | null>(null);
   const navigate = useNavigate();
-  const {
-    signIn,
-    signUp
-  } = useAuth();
+  const { signIn, signUp } = useAuth();
+
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema)
   });
+
   const step1Form = useForm<SignupStep1Data>({
     resolver: zodResolver(signupStep1Schema)
   });
+
   const step2Form = useForm<SignupStep2Data>({
     resolver: zodResolver(signupStep2Schema),
     defaultValues: {
@@ -55,12 +61,11 @@ const Auth = () => {
       agreeToTerms: false
     }
   });
+
   const onLoginSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      const {
-        error
-      } = await signIn(data.email, data.password);
+      const { error } = await signIn(data.email, data.password);
       if (error) throw new Error(error);
       navigate("/");
     } catch (error: any) {
@@ -69,17 +74,17 @@ const Auth = () => {
       setIsLoading(false);
     }
   };
+
   const onStep1Submit = (data: SignupStep1Data) => {
     setStep1Data(data);
     setSignupStep(2);
   };
+
   const onStep2Submit = async (data: SignupStep2Data) => {
     if (!step1Data) return;
     setIsLoading(true);
     try {
-      const {
-        error
-      } = await signUp({
+      const { error } = await signUp({
         email: data.email,
         password: data.password,
         firstName: step1Data.firstName,
@@ -98,42 +103,93 @@ const Auth = () => {
       setIsLoading(false);
     }
   };
-  if (!isLogin && signupStep === 1) {
-    return <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0" style={{
-          background: "linear-gradient(160deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--card)) 40%, hsl(var(--secondary)) 100%)"
-        }} />
 
-        {/* Animated floating shapes */}
-        <div className="absolute rounded-full opacity-50 animate-float-slow" style={{
+  // Mobile background component
+  const MobileBackground = () => (
+    <>
+      <div 
+        className="absolute inset-0 lg:hidden" 
+        style={{
+          background: "linear-gradient(160deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--card)) 40%, hsl(var(--secondary)) 100%)"
+        }} 
+      />
+      <div 
+        className="absolute rounded-full opacity-50 animate-float-slow lg:hidden" 
+        style={{
           width: "400px",
           height: "400px",
           top: "-150px",
           left: "-100px",
           background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.05))",
           filter: "blur(60px)"
-        }} />
-        <div className="absolute rounded-full opacity-40 animate-float-medium" style={{
+        }} 
+      />
+      <div 
+        className="absolute rounded-full opacity-40 animate-float-medium lg:hidden" 
+        style={{
           width: "300px",
           height: "300px",
           bottom: "-100px",
           right: "-80px",
           background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
           filter: "blur(50px)"
-        }} />
-        <div className="absolute rounded-full opacity-30 animate-float-fast" style={{
+        }} 
+      />
+      <div 
+        className="absolute rounded-full opacity-30 animate-float-fast lg:hidden" 
+        style={{
           width: "200px",
           height: "200px",
           top: "40%",
           right: "10%",
           background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), transparent)",
           filter: "blur(40px)"
-        }} />
+        }} 
+      />
+    </>
+  );
 
-        <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
-          {/* Header with logo */}
-          <div className="text-center mb-4">
+  // Trust indicators for mobile
+  const TrustIndicators = () => (
+    <div className="flex items-center justify-center gap-6 py-4 lg:hidden">
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        <Shield className="w-4 h-4 text-primary" />
+        <span className="text-xs">Secure</span>
+      </div>
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        <Users className="w-4 h-4 text-primary" />
+        <span className="text-xs">10K+ Users</span>
+      </div>
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        <BadgeCheck className="w-4 h-4 text-primary" />
+        <span className="text-xs">Verified</span>
+      </div>
+    </div>
+  );
+
+  // TradeSafe badge for mobile
+  const TradeSafeBadge = () => (
+    <div className="flex items-center justify-center gap-2 pb-4 lg:hidden">
+      <span className="text-xs text-muted-foreground">Secured by</span>
+      <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
+    </div>
+  );
+
+  // Signup Step 1
+  if (!isLogin && signupStep === 1) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+        <MobileBackground />
+        
+        {/* Desktop Hero Section */}
+        <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+          <AuthHeroSection variant="signup" />
+        </div>
+
+        {/* Form Section */}
+        <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-8 lg:mt-0 lg:justify-center lg:bg-background">
+          {/* Mobile Header */}
+          <div className="text-center mb-4 lg:hidden">
             <div className="inline-flex items-center gap-2 mb-4">
               <img src={logo} alt="Taskigate" className="h-8 w-auto" />
             </div>
@@ -143,8 +199,16 @@ const Auth = () => {
             <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
           </div>
 
+          {/* Desktop Header */}
+          <div className="hidden lg:block text-center lg:text-left mb-4 lg:max-w-md lg:mx-auto lg:w-full">
+            <h1 className="text-3xl font-bold mb-2">
+              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Create your account</span>
+            </h1>
+            <p className="text-sm text-muted-foreground">Start getting things done today.</p>
+          </div>
+
           {/* Step indicator */}
-          <div className="flex items-center justify-center gap-8 mb-4">
+          <div className="flex items-center justify-center gap-8 mb-4 lg:max-w-md lg:mx-auto lg:w-full">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm shadow-lg shadow-primary/30">
                 1
@@ -160,7 +224,10 @@ const Auth = () => {
             </div>
           </div>
 
-          <form onSubmit={step1Form.handleSubmit(onStep1Submit)} className="bg-card/80 backdrop-blur-md border border-border/50 rounded-3xl p-6 flex flex-col gap-4 shadow-xl shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300">
+          <form 
+            onSubmit={step1Form.handleSubmit(onStep1Submit)} 
+            className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full"
+          >
             <div>
               <h2 className="text-xl font-bold mb-1">Personal Information</h2>
               <p className="text-sm text-muted-foreground">Tell us about yourself to get started</p>
@@ -168,7 +235,7 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">First name *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <User className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step1Form.register("firstName")} placeholder="Johanna" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
@@ -177,7 +244,7 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Last name *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <User className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step1Form.register("lastName")} placeholder="Terry" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
@@ -186,7 +253,7 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Enter your home suburb *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <MapPin className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step1Form.register("location")} placeholder="Cape Town, South Africa" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
@@ -195,7 +262,7 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Phone Number *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <Phone className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step1Form.register("phone")} placeholder="+27 12 345 6789 or 012 345 6789" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
@@ -207,16 +274,18 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">RSA ID / Passport Number *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <CreditCard className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step1Form.register("idNumber")} placeholder="ID or Passport Number" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
               {step1Form.formState.errors.idNumber && <p className="text-xs text-destructive">{step1Form.formState.errors.idNumber.message}</p>}
             </div>
 
-            <button type="submit" className="w-full py-3 rounded-full text-primary-foreground text-sm font-medium transition-all mt-2 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" style={{
-              background: "var(--gradient-button)"
-            }}>
+            <button 
+              type="submit" 
+              className="w-full py-3 rounded-full text-primary-foreground text-sm font-medium transition-all mt-2 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" 
+              style={{ background: "var(--gradient-button)" }}
+            >
               Continue to Account Setup
             </button>
 
@@ -228,68 +297,31 @@ const Auth = () => {
             </div>
           </form>
 
-          {/* Trust indicators */}
-          <div className="flex items-center justify-center gap-6 py-4">
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Shield className="w-4 h-4 text-primary" />
-              <span className="text-xs">Secure</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Users className="w-4 h-4 text-primary" />
-              <span className="text-xs">10K+ Users</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <BadgeCheck className="w-4 h-4 text-primary" />
-              <span className="text-xs">Verified</span>
-            </div>
-          </div>
-
-          {/* TradeSafe badge */}
-          <div className="flex items-center justify-center gap-2 pb-4">
-            <span className="text-xs text-muted-foreground">Secured by</span>
-            <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
-          </div>
+          <TrustIndicators />
+          <TradeSafeBadge />
         </div>
-      </div>;
+      </div>
+    );
   }
+
+  // Signup Step 2
   if (!isLogin && signupStep === 2) {
     const goal = step2Form.watch("goal");
     const userType = step2Form.watch("userType");
-    return <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0" style={{
-          background: "linear-gradient(160deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--card)) 40%, hsl(var(--secondary)) 100%)"
-        }} />
 
-        {/* Animated floating shapes */}
-        <div className="absolute rounded-full opacity-50 animate-float-slow" style={{
-          width: "400px",
-          height: "400px",
-          top: "-150px",
-          left: "-100px",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.05))",
-          filter: "blur(60px)"
-        }} />
-        <div className="absolute rounded-full opacity-40 animate-float-medium" style={{
-          width: "300px",
-          height: "300px",
-          bottom: "-100px",
-          right: "-80px",
-          background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
-          filter: "blur(50px)"
-        }} />
-        <div className="absolute rounded-full opacity-30 animate-float-fast" style={{
-          width: "200px",
-          height: "200px",
-          top: "40%",
-          right: "10%",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), transparent)",
-          filter: "blur(40px)"
-        }} />
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+        <MobileBackground />
+        
+        {/* Desktop Hero Section */}
+        <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+          <AuthHeroSection variant="signup" />
+        </div>
 
-        <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-8">
-          {/* Header with logo */}
-          <div className="text-center mb-4">
+        {/* Form Section */}
+        <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-8 lg:mt-0 lg:justify-center lg:bg-background">
+          {/* Mobile Header */}
+          <div className="text-center mb-4 lg:hidden">
             <div className="inline-flex items-center gap-2 mb-4">
               <img src={logo} alt="Taskigate" className="h-8 w-auto" />
             </div>
@@ -299,8 +331,16 @@ const Auth = () => {
             <p className="text-sm text-muted-foreground">Just a few more details to get you started.</p>
           </div>
 
+          {/* Desktop Header */}
+          <div className="hidden lg:block text-center lg:text-left mb-4 lg:max-w-md lg:mx-auto lg:w-full">
+            <h1 className="text-3xl font-bold mb-2">
+              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Almost there!</span>
+            </h1>
+            <p className="text-sm text-muted-foreground">Just a few more details to get you started.</p>
+          </div>
+
           {/* Step indicator */}
-          <div className="flex items-center justify-center gap-8 mb-4">
+          <div className="flex items-center justify-center gap-8 mb-4 lg:max-w-md lg:mx-auto lg:w-full">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-semibold text-sm">
                 <CheckCircle className="w-5 h-5" />
@@ -316,7 +356,10 @@ const Auth = () => {
             </div>
           </div>
 
-          <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="bg-card/80 backdrop-blur-md border border-border/50 rounded-3xl p-6 flex flex-col gap-4 shadow-xl shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300">
+          <form 
+            onSubmit={step2Form.handleSubmit(onStep2Submit)} 
+            className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full"
+          >
             <div>
               <h2 className="text-xl font-bold mb-1">Account Info</h2>
               <p className="text-sm text-muted-foreground">Set up your account details</p>
@@ -324,7 +367,7 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Email *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <Mail className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step2Form.register("email")} type="email" placeholder="your@email.com" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
               </div>
@@ -333,7 +376,7 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Password *</label>
-              <div className="flex items-center gap-2 bg-input/80 border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
+              <div className="flex items-center gap-2 bg-input/80 lg:bg-input border border-border rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50 transition-all">
                 <Lock className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
                 <input {...step2Form.register("password")} type={showPassword ? "text" : "password"} placeholder="••••••••" className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="ml-auto flex-shrink-0 hover:text-primary transition-colors">
@@ -346,11 +389,19 @@ const Auth = () => {
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">What is your main goal on Taskigate? *</label>
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => step2Form.setValue("goal", "client")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "client" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
+                <button 
+                  type="button" 
+                  onClick={() => step2Form.setValue("goal", "client")} 
+                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "client" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
+                >
                   <CheckCircle className={`w-6 h-6 mx-auto mb-2 ${goal === "client" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Get things done</p>
                 </button>
-                <button type="button" onClick={() => step2Form.setValue("goal", "tasker")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "tasker" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
+                <button 
+                  type="button" 
+                  onClick={() => step2Form.setValue("goal", "tasker")} 
+                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "tasker" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
+                >
                   <DollarSign className={`w-6 h-6 mx-auto mb-2 ${goal === "tasker" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Earn money</p>
                 </button>
@@ -360,11 +411,19 @@ const Auth = () => {
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">Tell us about yourself *</label>
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => step2Form.setValue("userType", "individual")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "individual" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
+                <button 
+                  type="button" 
+                  onClick={() => step2Form.setValue("userType", "individual")} 
+                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "individual" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
+                >
                   <User className={`w-6 h-6 mx-auto mb-2 ${userType === "individual" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Individual</p>
                 </button>
-                <button type="button" onClick={() => step2Form.setValue("userType", "business")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "business" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
+                <button 
+                  type="button" 
+                  onClick={() => step2Form.setValue("userType", "business")} 
+                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "business" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
+                >
                   <Building2 className={`w-6 h-6 mx-auto mb-2 ${userType === "business" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Business user</p>
                 </button>
@@ -391,12 +450,19 @@ const Auth = () => {
             </div>
 
             <div className="flex gap-3">
-              <button type="button" onClick={() => setSignupStep(1)} className="flex-1 py-3 rounded-full border border-border text-sm font-medium transition-all hover:bg-secondary/50 hover:scale-[1.02] active:scale-[0.98]">
+              <button 
+                type="button" 
+                onClick={() => setSignupStep(1)} 
+                className="flex-1 py-3 rounded-full border border-border text-sm font-medium transition-all hover:bg-secondary/50 hover:scale-[1.02] active:scale-[0.98]"
+              >
                 Back
               </button>
-              <button type="submit" disabled={isLoading} className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" style={{
-                background: "var(--gradient-button)"
-              }}>
+              <button 
+                type="submit" 
+                disabled={isLoading} 
+                className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" 
+                style={{ background: "var(--gradient-button)" }}
+              >
                 {isLoading ? "Creating..." : "Create account"}
               </button>
             </div>
@@ -409,8 +475,8 @@ const Auth = () => {
             </div>
           </form>
 
-          {/* Feature highlights */}
-          <div className="flex items-center justify-center gap-4 py-3">
+          {/* Feature highlights mobile */}
+          <div className="flex items-center justify-center gap-4 py-3 lg:hidden">
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <CheckCircle className="w-3.5 h-3.5 text-primary" />
               <span>Secure Escrow</span>
@@ -425,59 +491,47 @@ const Auth = () => {
             </div>
           </div>
 
-          {/* TradeSafe badge */}
-          <div className="flex items-center justify-center gap-2 pb-4">
-            <span className="text-xs text-muted-foreground">Secured by</span>
-            <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
-          </div>
+          <TradeSafeBadge />
         </div>
-      </div>;
+      </div>
+    );
   }
-  return <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-      {/* Animated gradient background */}
-      <div className="absolute inset-0" style={{
-      background: "linear-gradient(160deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--card)) 40%, hsl(var(--secondary)) 100%)"
-    }} />
 
-      {/* Animated floating shapes */}
-      <div className="absolute rounded-full opacity-50 animate-float-slow" style={{
-      width: "400px",
-      height: "400px",
-      top: "-150px",
-      left: "-100px",
-      background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.05))",
-      filter: "blur(60px)"
-    }} />
-      <div className="absolute rounded-full opacity-40 animate-float-medium" style={{
-      width: "350px",
-      height: "350px",
-      bottom: "50px",
-      right: "-80px",
-      background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
-      filter: "blur(50px)"
-    }} />
-      <div className="absolute rounded-full opacity-30 animate-float-fast" style={{
-      width: "200px",
-      height: "200px",
-      top: "40%",
-      left: "60%",
-      background: "hsl(var(--primary) / 0.1)",
-      filter: "blur(40px)"
-    }} />
+  // Login View
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+      <MobileBackground />
+      
+      {/* Desktop Hero Section */}
+      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+        <AuthHeroSection variant="login" />
+      </div>
 
-      <div className="relative flex-1 flex flex-col p-4 gap-4 overflow-y-auto scrollbar-hide mt-2">
-        {/* Logo and tagline */}
-        <div className="text-center mb-2">
+      {/* Form Section */}
+      <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
+        {/* Mobile Logo */}
+        <div className="text-center mb-2 lg:hidden">
           <img src={logo} alt="Taskigate" className="w-40 h-auto mx-auto mb-2 drop-shadow-lg" />
           <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
         </div>
 
+        {/* Desktop Header */}
+        <div className="hidden lg:block text-center lg:text-left mb-4 lg:max-w-md lg:mx-auto lg:w-full">
+          <h1 className="text-3xl font-bold mb-2">
+            <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Welcome back</span>
+          </h1>
+          <p className="text-sm text-muted-foreground">Login to manage your tasks or find your next opportunity.</p>
+        </div>
+
         {/* Enhanced form card */}
-        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/95 backdrop-blur-md border border-border/50 rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+        <form 
+          onSubmit={loginForm.handleSubmit(onLoginSubmit)} 
+          className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full"
+        >
           {/* Subtle gradient overlay on card */}
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
           
-          <div className="relative">
+          <div className="relative lg:hidden">
             <h2 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">Welcome back 👋</h2>
             <p className="text-[13px] text-muted-foreground mt-0.5">Login to manage your tasks or find your next opportunity.</p>
           </div>
@@ -513,9 +567,12 @@ const Auth = () => {
             </button>
           </div>
 
-          <button type="submit" disabled={isLoading} className="relative w-full py-3 rounded-full text-primary-foreground text-[14px] font-semibold disabled:opacity-50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] overflow-hidden group" style={{
-          background: "var(--gradient-button)"
-        }}>
+          <button 
+            type="submit" 
+            disabled={isLoading} 
+            className="relative w-full py-3 rounded-full text-primary-foreground text-[14px] font-semibold disabled:opacity-50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] overflow-hidden group" 
+            style={{ background: "var(--gradient-button)" }}
+          >
             <span className="relative z-10">{isLoading ? "Loading..." : "Login Securely →"}</span>
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
           </button>
@@ -550,20 +607,21 @@ const Auth = () => {
 
           <div className="relative flex items-center justify-center gap-2 mt-1">
             <span className="text-[13px] text-muted-foreground">New to Taskigate?</span>
-            <button type="button" onClick={() => {
-            setIsLogin(false);
-            setSignupStep(1);
-          }} className="text-[13px] text-primary font-semibold hover:underline">
+            <button 
+              type="button" 
+              onClick={() => {
+                setIsLogin(false);
+                setSignupStep(1);
+              }} 
+              className="text-[13px] text-primary font-semibold hover:underline"
+            >
               Create an account →
             </button>
           </div>
         </form>
 
-        {/* Trust indicators */}
-        
-
-        {/* Feature highlights */}
-        <div className="flex items-center justify-center gap-3 mt-1 mb-2">
+        {/* Feature highlights mobile */}
+        <div className="flex items-center justify-center gap-3 mt-1 mb-2 lg:hidden">
           <div className="flex items-center gap-1">
             <CheckCircle className="w-3 h-3 text-primary" />
             <span className="text-[10px] text-muted-foreground">Secure Escrow</span>
@@ -578,12 +636,14 @@ const Auth = () => {
           </div>
         </div>
 
-        {/* TradeSafe badge */}
-        <div className="flex items-center justify-center gap-2 opacity-60">
+        {/* TradeSafe badge mobile */}
+        <div className="flex items-center justify-center gap-2 opacity-60 lg:hidden">
           <span className="text-[10px] text-muted-foreground">Powered by</span>
           <img src={tradeSafeLogo} alt="TradeSafe" className="h-4" />
         </div>
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default Auth;
