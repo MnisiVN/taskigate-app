@@ -19,7 +19,6 @@ export const TaskSection = ({
     <div className={cn("bg-white dark:bg-card lg:rounded-2xl", className)}>
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3">
-        {icon && <span className="text-primary">{icon}</span>}
         <span className="font-semibold text-foreground">{title}</span>
         {badge}
       </div>
