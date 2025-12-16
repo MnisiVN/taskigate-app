@@ -24,11 +24,13 @@ interface TaskStickyBottomBarProps {
   primaryAction?: ActionConfig;
   secondaryAction?: {
     icon: React.ReactNode;
+    label?: string;
     onClick: () => void;
     disabled?: boolean;
   };
   tertiaryAction?: {
     icon: React.ReactNode;
+    label?: string;
     onClick: () => void;
     disabled?: boolean;
   };
@@ -146,6 +148,7 @@ export const TaskStickyBottomBar = ({
               disabled={tertiaryAction.disabled}
             >
               {tertiaryAction.icon}
+              {tertiaryAction.label && <span className="ml-2">{tertiaryAction.label}</span>}
             </Button>
           )}
 
@@ -157,6 +160,7 @@ export const TaskStickyBottomBar = ({
               disabled={secondaryAction.disabled}
             >
               {secondaryAction.icon}
+              {secondaryAction.label && <span className="ml-2">{secondaryAction.label}</span>}
             </Button>
           )}
 
