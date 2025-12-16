@@ -8,7 +8,6 @@ import { Progress } from "@/components/ui/progress";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
 import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
@@ -16,6 +15,7 @@ import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
 import AvailabilitySection from "@/components/profile/AvailabilitySection";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
 interface ProfileData {
   first_name: string | null;
@@ -155,148 +155,159 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+      <ResponsiveShell hideBottomNav>
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </ResponsiveShell>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
-        <p className="text-muted-foreground text-center">{error}</p>
-        <Button onClick={loadProfile}>Try Again</Button>
-        <Button variant="ghost" onClick={() => navigate('/profile')}>Go Back</Button>
-      </div>
+      <ResponsiveShell hideBottomNav>
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
+          <p className="text-muted-foreground text-center">{error}</p>
+          <Button onClick={loadProfile}>Try Again</Button>
+          <Button variant="ghost" onClick={() => navigate('/profile')}>Go Back</Button>
+        </div>
+      </ResponsiveShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Back Navigation */}
-      <div className="bg-background border-b sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/profile')}
-            className="gap-2 hover:bg-transparent p-0"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-base">Profile</span>
-          </Button>
-        </div>
-      </div>
-
-      <div className="max-w-2xl mx-auto px-4 pt-3 pb-6 space-y-4">
-        {/* Compact Profile Header Card */}
-        <Card className="p-4">
-          <div className="flex items-center gap-4">
-            {/* Clickable Avatar for Upload */}
-            <div className="relative">
-              <label htmlFor="avatar-upload" className="cursor-pointer group">
-                <Avatar className="h-16 w-16 border-2 border-border group-hover:border-primary transition-colors">
-                  <AvatarImage src={profile.avatar_url || undefined} />
-                  <AvatarFallback className="text-lg">
-                    {profile.first_name?.[0] || ''}
-                    {profile.last_name?.[0] || ''}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                  {uploading ? (
-                    <Loader2 className="h-5 w-5 text-white animate-spin" />
-                  ) : (
-                    <Camera className="h-5 w-5 text-white" />
-                  )}
-                </div>
-              </label>
-              <input
-                id="avatar-upload"
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarUpload}
-                className="hidden"
-                disabled={uploading}
-              />
-            </div>
-
-            {/* Name & Role Info */}
-            <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-bold truncate">
-                {profile.first_name || profile.last_name
-                  ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim()
-                  : 'Your Name'}
-              </h2>
-              <div className="flex items-center gap-2 mt-0.5">
-                <Award className="h-4 w-4 text-primary" />
-                <span className="text-xs font-medium capitalize text-muted-foreground">
-                  {profile.role || 'User'} Account
-                </span>
-              </div>
-            </div>
+    <ResponsiveShell hideBottomNav>
+      <div className="min-h-screen bg-background pb-6">
+        {/* Mobile Header */}
+        <div className="bg-background border-b sticky top-0 z-10 lg:hidden">
+          <div className="max-w-2xl mx-auto px-4 py-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(-1)}
+              className="gap-2 hover:bg-transparent p-0"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span className="text-base">Profile</span>
+            </Button>
           </div>
+        </div>
 
-          {/* Tabs Row (for Taskers) */}
-          {isTasker && (
-            <>
-          <Separator className="my-3" />
-              <div className="flex items-center justify-around">
-                {tabs.map((tab, index) => (
-                  <div key={tab.value} className="flex items-center">
-                    <button
-                      onClick={() => setActiveTab(tab.value)}
-                      className={`px-3 py-1 text-xs font-medium transition-colors ${
-                        activeTab === tab.value
-                          ? 'text-primary'
-                          : 'text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                    {index < tabs.length - 1 && (
-                      <Separator orientation="vertical" className="h-4 mx-1" />
+        {/* Desktop Header */}
+        <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
+          <h1 className="text-2xl font-bold text-foreground">My Profile</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage your personal information and preferences</p>
+        </div>
+
+        <div className="max-w-4xl mx-auto px-4 lg:px-6 pt-3 pb-6 space-y-4">
+          {/* Compact Profile Header Card */}
+          <Card className="p-4">
+            <div className="flex items-center gap-4">
+              {/* Clickable Avatar for Upload */}
+              <div className="relative">
+                <label htmlFor="avatar-upload" className="cursor-pointer group">
+                  <Avatar className="h-16 w-16 border-2 border-border group-hover:border-primary transition-colors">
+                    <AvatarImage src={profile.avatar_url || undefined} />
+                    <AvatarFallback className="text-lg">
+                      {profile.first_name?.[0] || ''}
+                      {profile.last_name?.[0] || ''}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                    {uploading ? (
+                      <Loader2 className="h-5 w-5 text-white animate-spin" />
+                    ) : (
+                      <Camera className="h-5 w-5 text-white" />
                     )}
                   </div>
-                ))}
+                </label>
+                <input
+                  id="avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  className="hidden"
+                  disabled={uploading}
+                />
               </div>
-            </>
-          )}
-        </Card>
 
-        {/* Profile Completion Tracking */}
-        <ProfileCompletionCard userId={userId} isTasker={isTasker} />
+              {/* Name & Role Info */}
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg font-bold truncate">
+                  {profile.first_name || profile.last_name
+                    ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim()
+                    : 'Your Name'}
+                </h2>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <Award className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-medium capitalize text-muted-foreground">
+                    {profile.role || 'User'} Account
+                  </span>
+                </div>
+              </div>
+            </div>
 
-        {/* Tab Content */}
-        {isTasker && userId ? (
-          <>
-            {activeTab === 'profile' && (
-              <ProfileFormFields
-                profile={profile}
-                setProfile={setProfile}
-                saving={saving}
-                bioLength={bioLength}
-                maxBioLength={maxBioLength}
-                handleSave={handleSave}
-              />
+            {/* Tabs Row (for Taskers) */}
+            {isTasker && (
+              <>
+                <Separator className="my-3" />
+                <div className="flex items-center justify-around">
+                  {tabs.map((tab, index) => (
+                    <div key={tab.value} className="flex items-center">
+                      <button
+                        onClick={() => setActiveTab(tab.value)}
+                        className={`px-3 py-1 text-xs font-medium transition-colors ${
+                          activeTab === tab.value
+                            ? 'text-primary'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                      {index < tabs.length - 1 && (
+                        <Separator orientation="vertical" className="h-4 mx-1" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
-            {activeTab === 'skills' && <SkillsSection userId={userId} />}
-            {activeTab === 'areas' && <ServiceAreasSection userId={userId} />}
-            {activeTab === 'portfolio' && <PortfolioSection userId={userId} />}
-            {activeTab === 'availability' && <AvailabilitySection userId={userId} />}
-          </>
-        ) : (
-          <ProfileFormFields
-            profile={profile}
-            setProfile={setProfile}
-            saving={saving}
-            bioLength={bioLength}
-            maxBioLength={maxBioLength}
-            handleSave={handleSave}
-          />
-        )}
+          </Card>
+
+          {/* Profile Completion Tracking */}
+          <ProfileCompletionCard userId={userId} isTasker={isTasker} />
+
+          {/* Tab Content */}
+          {isTasker && userId ? (
+            <>
+              {activeTab === 'profile' && (
+                <ProfileFormFields
+                  profile={profile}
+                  setProfile={setProfile}
+                  saving={saving}
+                  bioLength={bioLength}
+                  maxBioLength={maxBioLength}
+                  handleSave={handleSave}
+                />
+              )}
+              {activeTab === 'skills' && <SkillsSection userId={userId} />}
+              {activeTab === 'areas' && <ServiceAreasSection userId={userId} />}
+              {activeTab === 'portfolio' && <PortfolioSection userId={userId} />}
+              {activeTab === 'availability' && <AvailabilitySection userId={userId} />}
+            </>
+          ) : (
+            <ProfileFormFields
+              profile={profile}
+              setProfile={setProfile}
+              saving={saving}
+              bioLength={bioLength}
+              maxBioLength={maxBioLength}
+              handleSave={handleSave}
+            />
+          )}
+        </div>
       </div>
-      <BottomNav />
-    </div>
+    </ResponsiveShell>
   );
 };
 
