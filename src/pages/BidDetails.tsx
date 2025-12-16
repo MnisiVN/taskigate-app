@@ -325,7 +325,7 @@ export default function BidDetails() {
           <div className="border-t border-border pt-4 space-y-3">
             <Button
               onClick={handleAcceptBid}
-              className="w-full h-12 text-base font-semibold rounded-xl"
+              className="w-full h-12 text-base font-semibold rounded-full"
             >
               <CheckCircle className="h-5 w-5 mr-2 flex-shrink-0" />
               Accept & Pay R{bid.amount}
@@ -334,7 +334,7 @@ export default function BidDetails() {
               <Button
                 variant="outline"
                 onClick={() => navigate(`/messages?task=${taskId}`)}
-                className="w-full h-10 rounded-xl"
+                className="w-full h-10 rounded-full"
               >
                 <MessageCircle className="h-5 w-5 mr-2" />
                 Message
@@ -1040,7 +1040,7 @@ export default function BidDetails() {
                     variant="outline"
                     size="icon"
                     onClick={() => navigate(`/messages?task=${taskId}`)}
-                    className="h-11 w-11 flex-shrink-0"
+                    className="h-11 w-11 flex-shrink-0 rounded-full"
                     aria-label="Contact tasker"
                   >
                     <MessageCircle className="h-5 w-5" />
@@ -1049,7 +1049,7 @@ export default function BidDetails() {
                 <Button
                   size="lg"
                   onClick={handleAcceptBid}
-                  className="flex-1 min-w-0 h-11"
+                  className="flex-1 min-w-0 h-11 rounded-full"
                 >
                   <CheckCircle className="h-4 w-4 mr-2 flex-shrink-0" />
                   <span className="truncate">Accept & Pay R{bid.amount}</span>
