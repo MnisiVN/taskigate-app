@@ -24,6 +24,54 @@ export {
   ClientHomeSkeleton,
 } from './HomePageSkeleton';
 
+// Profile skeletons
+export {
+  ProfileHeaderSkeleton,
+  ProfileStatsSkeleton,
+  ProfileSectionSkeleton,
+  SkillsListSkeleton,
+  PortfolioGridSkeleton,
+  ProfilePageSkeleton,
+  TaskerProfileSkeleton,
+} from './ProfileSkeleton';
+
+// Messages skeletons
+export {
+  MessageBubbleSkeleton,
+  MessageThreadSkeleton,
+  ConversationListSkeleton,
+  MessagesPageSkeleton,
+} from './MessagesSkeleton';
+
+// Task detail skeletons
+export {
+  TaskDetailHeaderSkeleton,
+  PhotoCarouselSkeleton,
+  TaskInfoSkeleton,
+  TaskSectionCardSkeleton,
+  PersonCardSkeleton,
+  BidCardSkeleton,
+  BidsPreviewSkeleton,
+  TaskDetailSkeleton,
+  BidDetailsSkeleton as BidDetailsPageSkeleton,
+} from './TaskDetailSkeleton';
+
+// Common skeletons
+export {
+  ReviewCardSkeleton,
+  ReviewsListSkeleton,
+  NotificationItemSkeleton,
+  NotificationsListSkeleton,
+  TransactionItemSkeleton,
+  TransactionsListSkeleton,
+  WalletPageSkeleton,
+  LeaderboardItemSkeleton,
+  LeaderboardSkeleton,
+  FormSkeleton,
+  CategoryCardSkeleton,
+  CategoriesGridSkeleton,
+} from './CommonSkeletons';
+
 // Re-export existing skeletons for convenience
 export { Skeleton } from '@/components/ui/skeleton';
 export { ConversationSkeleton, ConversationItemSkeleton } from '@/components/messages/ConversationSkeleton';
