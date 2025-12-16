@@ -89,8 +89,10 @@ export const TaskTimingSection = ({
 
       {/* Urgent Text */}
       {isUrgent && (
-        <div className="flex items-center gap-1 text-sm text-destructive font-medium">
-          <AlertCircle className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-sm text-destructive font-medium">
+          <div className="flex items-center justify-center h-8 w-8 rounded-full bg-destructive/10">
+            <AlertCircle className="h-4 w-4 text-destructive" />
+          </div>
           <span>URGENT - Needs immediate attention</span>
         </div>
       )}
