@@ -752,7 +752,6 @@ export default function BidDetails() {
           {/* Tasker Profile Section */}
           <div className="bg-white dark:bg-card">
             <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <User className="h-4 w-4 text-primary" />
               <span className="font-semibold text-foreground">Tasker</span>
             </div>
             
@@ -817,7 +816,6 @@ export default function BidDetails() {
           {/* Proposal Section */}
           <div className="bg-white dark:bg-card">
             <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <FileText className="h-4 w-4 text-primary" />
               <span className="font-semibold text-foreground">Proposal</span>
             </div>
             
@@ -840,7 +838,6 @@ export default function BidDetails() {
           {/* Portfolio Section */}
           <div className="bg-white dark:bg-card">
             <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <Briefcase className="h-4 w-4 text-primary" />
               <span className="font-semibold text-foreground">Portfolio</span>
               {bid.attachments && bid.attachments.length > 0 && (
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full ml-auto">
