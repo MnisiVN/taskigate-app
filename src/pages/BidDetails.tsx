@@ -59,7 +59,7 @@ export default function BidDetails() {
         const { data: taskData } = await supabase
           .from('tasks')
           .select(`
-            id, title, client_id, status, budget, category_slug,
+            id, title, description, client_id, status, budget, category_slug,
             service_subcategories:category_slug (
               name,
               service_categories:category_id (
@@ -106,7 +106,7 @@ export default function BidDetails() {
       const { data: taskData } = await supabase
         .from('tasks')
         .select(`
-          id, title, client_id, status, budget, category_slug,
+          id, title, description, client_id, status, budget, category_slug,
           service_subcategories:category_slug (
             name,
             service_categories:category_id (
@@ -710,6 +710,12 @@ export default function BidDetails() {
                     );
                   })()}
                 </div>
+              )}
+
+              {bid.tasks?.description && (
+                <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 italic">
+                  "{bid.tasks.description}"
+                </p>
               )}
               
               <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
