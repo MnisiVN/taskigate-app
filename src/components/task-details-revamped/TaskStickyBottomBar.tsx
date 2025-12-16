@@ -85,7 +85,7 @@ export const TaskStickyBottomBar = ({
               <Button
                 variant={getButtonVariant(leftAction.variant)}
                 className={cn(
-                  "flex-1 h-11 text-sm font-semibold",
+                  "flex-1 h-11 text-sm font-semibold rounded-full",
                   getButtonClasses(leftAction.variant)
                 )}
                 onClick={leftAction.onClick}
@@ -108,7 +108,7 @@ export const TaskStickyBottomBar = ({
               <Button
                 variant={getButtonVariant(rightAction.variant)}
                 className={cn(
-                  "flex-1 h-11 text-sm font-semibold",
+                  "flex-1 h-11 text-sm font-semibold rounded-full",
                   getButtonClasses(rightAction.variant)
                 )}
                 onClick={rightAction.onClick}
