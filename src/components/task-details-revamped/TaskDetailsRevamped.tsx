@@ -22,6 +22,7 @@ import { TaskBidsPreview } from "./TaskBidsPreview";
 import { BidsReviewSheet } from "./BidsReviewSheet";
 import { TaskTimingSection } from "./TaskTimingSection";
 import { TaskBudgetDisplay } from "./TaskBudgetDisplay";
+import { TaskLifecycleTimeline } from "./TaskLifecycleTimeline";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
@@ -98,6 +99,7 @@ interface TaskDetailsRevampedProps {
     maxBudget?: number | null;
     hourlyRate?: number | null;
     estimatedHours?: number | null;
+    createdAt?: string;
   };
   onBack?: () => void;
 }
@@ -811,6 +813,23 @@ export const TaskDetailsRevamped = ({
                   </TaskSection>
                 </div>
               </div>
+
+              {/* Task Lifecycle Timeline */}
+              {task.createdAt && (
+                <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Progress">
+                        <TaskLifecycleTimeline 
+                          status={task.status as any} 
+                          createdAt={task.createdAt} 
+                        />
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>
+              )}
 
               {/* Timing & Schedule Section */}
               {(task.dateOption || task.hasPreferredTime || task.isUrgent) && (
