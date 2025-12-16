@@ -1,6 +1,7 @@
-import { Check, Circle, Clock, AlertTriangle, XCircle } from "lucide-react";
+import { Check, Megaphone, UserCheck, Wrench, PartyPopper, AlertTriangle, XCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format, formatDistanceToNow } from "date-fns";
+import { cn } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 import type { TaskStatusHistoryEntry } from "@/hooks/useTaskStatusHistory";
 
@@ -17,13 +18,49 @@ interface Stage {
   key: string;
   label: string;
   statuses: TaskStatus[];
+  icon: typeof Megaphone;
+  color: string;
+  bgColor: string;
+  emoji: string;
 }
 
 const stages: Stage[] = [
-  { key: 'posted', label: 'Posted', statuses: ['open'] },
-  { key: 'assigned', label: 'Assigned', statuses: ['assigned', 'funded', 'in_escrow'] },
-  { key: 'in_progress', label: 'In Progress', statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'] },
-  { key: 'completed', label: 'Completed', statuses: ['completed'] },
+  { 
+    key: 'posted', 
+    label: 'Posted', 
+    statuses: ['open'],
+    icon: Megaphone,
+    color: 'text-blue-500',
+    bgColor: 'bg-blue-500',
+    emoji: '📢'
+  },
+  { 
+    key: 'assigned', 
+    label: 'Assigned', 
+    statuses: ['assigned', 'funded', 'in_escrow'],
+    icon: UserCheck,
+    color: 'text-amber-500',
+    bgColor: 'bg-amber-500',
+    emoji: '🤝'
+  },
+  { 
+    key: 'in_progress', 
+    label: 'In Progress', 
+    statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
+    icon: Wrench,
+    color: 'text-violet-500',
+    bgColor: 'bg-violet-500',
+    emoji: '⚡'
+  },
+  { 
+    key: 'completed', 
+    label: 'Completed', 
+    statuses: ['completed'],
+    icon: PartyPopper,
+    color: 'text-emerald-500',
+    bgColor: 'bg-emerald-500',
+    emoji: '🎉'
+  },
 ];
 
 const getStageIndex = (status: TaskStatus): number => {
@@ -32,21 +69,20 @@ const getStageIndex = (status: TaskStatus): number => {
       return i;
     }
   }
-  return -1; // For cancelled/disputed
+  return -1;
 };
 
 const isTerminalStatus = (status: TaskStatus): boolean => {
   return ['cancelled', 'cancelled_pending_refund', 'disputed'].includes(status);
 };
 
-// Find the timestamp when a stage was first reached
 const getStageTimestamp = (
   stageIndex: number, 
   statusHistory: TaskStatusHistoryEntry[] | undefined,
   createdAt: string
 ): string | null => {
   if (stageIndex === 0) {
-    return createdAt; // Posted stage always uses createdAt
+    return createdAt;
   }
   
   if (!statusHistory || statusHistory.length === 0) {
@@ -55,7 +91,6 @@ const getStageTimestamp = (
   
   const stage = stages[stageIndex];
   
-  // Find the first history entry that matches this stage
   for (const entry of statusHistory) {
     if (stage.statuses.includes(entry.status as TaskStatus)) {
       return entry.changed_at;
@@ -69,18 +104,16 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
   const currentStageIndex = getStageIndex(status);
   const isTerminal = isTerminalStatus(status);
 
-  const getTooltipContent = (stageIndex: number, stageKey: string) => {
+  const getTooltipContent = (stageIndex: number, stage: Stage) => {
     const isCompleted = stageIndex < currentStageIndex;
     const isCurrent = stageIndex === currentStageIndex;
-    
-    // Get actual timestamp from history
     const timestamp = getStageTimestamp(stageIndex, statusHistory, createdAt);
     
-    if (stageKey === 'posted' && timestamp) {
+    if (stage.key === 'posted' && timestamp) {
       const date = new Date(timestamp);
       return (
         <div className="text-center">
-          <p className="font-medium">Posted</p>
+          <p className="font-medium">{stage.emoji} Posted</p>
           <p className="text-xs text-muted-foreground">
             {format(date, 'MMM d, yyyy')} at {format(date, 'h:mm a')}
           </p>
@@ -95,12 +128,9 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
       const date = new Date(timestamp);
       return (
         <div className="text-center">
-          <p className="font-medium text-success">✓ Completed</p>
+          <p className="font-medium text-success">✓ Done!</p>
           <p className="text-xs text-muted-foreground">
             {format(date, 'MMM d, yyyy')} at {format(date, 'h:mm a')}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            ({formatDistanceToNow(date, { addSuffix: true })})
           </p>
         </div>
       );
@@ -109,8 +139,7 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
     if (isCompleted) {
       return (
         <div className="text-center">
-          <p className="font-medium text-success">✓ Completed</p>
-          <p className="text-xs text-muted-foreground">Stage passed</p>
+          <p className="font-medium text-success">✓ Done!</p>
         </div>
       );
     }
@@ -119,27 +148,9 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
       const date = new Date(timestamp);
       return (
         <div className="text-center">
-          <p className="font-medium text-primary">● Current Stage</p>
+          <p className="font-medium text-primary">{stage.emoji} Here now!</p>
           <p className="text-xs text-muted-foreground">
-            Since {format(date, 'MMM d, yyyy')} at {format(date, 'h:mm a')}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            ({formatDistanceToNow(date, { addSuffix: true })})
-          </p>
-        </div>
-      );
-    }
-    
-    if (isCurrent && updatedAt) {
-      const date = new Date(updatedAt);
-      return (
-        <div className="text-center">
-          <p className="font-medium text-primary">● Current Stage</p>
-          <p className="text-xs text-muted-foreground">
-            Since {format(date, 'MMM d, yyyy')}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            ({formatDistanceToNow(date, { addSuffix: true })})
+            Since {format(date, 'MMM d')}
           </p>
         </div>
       );
@@ -148,38 +159,42 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
     if (isCurrent) {
       return (
         <div className="text-center">
-          <p className="font-medium text-primary">● Current Stage</p>
+          <p className="font-medium text-primary">{stage.emoji} Here now!</p>
         </div>
       );
     }
     
     return (
       <div className="text-center">
-        <p className="font-medium text-muted-foreground">○ Pending</p>
-        <p className="text-xs text-muted-foreground">Not yet reached</p>
+        <p className="font-medium text-muted-foreground">Coming up...</p>
       </div>
     );
   };
 
-  // For disputed/cancelled, show special state
   if (isTerminal) {
     return (
       <div className="space-y-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="h-4 w-4" />
-          <span>Task Lifecycle</span>
-        </div>
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20">
+        <div className="flex items-center gap-2 p-4 rounded-2xl bg-destructive/10 border-2 border-dashed border-destructive/30">
           {status === 'disputed' ? (
-            <>
-              <AlertTriangle className="h-5 w-5 text-destructive" />
-              <span className="text-sm font-medium text-destructive">Task Under Dispute</span>
-            </>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-destructive/20 flex items-center justify-center animate-pulse">
+                <AlertTriangle className="h-5 w-5 text-destructive" />
+              </div>
+              <div>
+                <span className="text-sm font-bold text-destructive">Under Dispute</span>
+                <p className="text-xs text-muted-foreground">We're working on it! 🔍</p>
+              </div>
+            </div>
           ) : (
-            <>
-              <XCircle className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">Task Cancelled</span>
-            </>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                <XCircle className="h-5 w-5 text-muted-foreground" />
+              </div>
+              <div>
+                <span className="text-sm font-bold text-muted-foreground">Cancelled</span>
+                <p className="text-xs text-muted-foreground">Maybe next time! 👋</p>
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -188,71 +203,89 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="h-4 w-4" />
-          <span>Task Lifecycle</span>
+      <div className="space-y-4">
+        {/* Playful progress steps */}
+        <div className="flex items-center justify-between gap-1">
+          {stages.map((stage, index) => {
+            const isCompleted = index < currentStageIndex;
+            const isCurrent = index === currentStageIndex;
+            const isPending = index > currentStageIndex;
+            const Icon = stage.icon;
+            
+            return (
+              <Tooltip key={stage.key}>
+                <TooltipTrigger asChild>
+                  <div className="flex flex-col items-center gap-2 cursor-pointer group flex-1">
+                    {/* Icon bubble */}
+                    <div 
+                      className={cn(
+                        "relative w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 border-2",
+                        isCompleted && `${stage.bgColor} border-transparent shadow-lg`,
+                        isCurrent && `${stage.bgColor}/20 border-current ${stage.color} animate-pulse`,
+                        isPending && "bg-muted/50 border-dashed border-muted-foreground/30",
+                        "group-hover:scale-110 group-hover:-rotate-3"
+                      )}
+                    >
+                      {isCompleted ? (
+                        <Check className="h-5 w-5 text-white" />
+                      ) : (
+                        <Icon className={cn(
+                          "h-5 w-5 transition-colors",
+                          isCurrent ? stage.color : "text-muted-foreground/50"
+                        )} />
+                      )}
+                      
+                      {/* Sparkle effect for current */}
+                      {isCurrent && (
+                        <span className="absolute -top-1 -right-1 text-sm animate-bounce">
+                          ✨
+                        </span>
+                      )}
+                      
+                      {/* Checkmark badge for completed */}
+                      {isCompleted && (
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md">
+                          <Check className={cn("h-3 w-3", stage.color)} />
+                        </span>
+                      )}
+                    </div>
+                    
+                    {/* Label */}
+                    <span 
+                      className={cn(
+                        "text-[10px] font-semibold text-center leading-tight transition-colors",
+                        isCompleted && stage.color,
+                        isCurrent && "text-foreground",
+                        isPending && "text-muted-foreground/50"
+                      )}
+                    >
+                      {stage.label}
+                    </span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="px-3 py-2 rounded-xl">
+                  {getTooltipContent(index, stage)}
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
         </div>
         
-        <div className="relative">
-          {/* Progress bar background */}
-          <div className="absolute top-4 left-4 right-4 h-0.5 bg-border" />
-          
-          {/* Progress bar fill */}
+        {/* Fun progress bar */}
+        <div className="relative h-2 bg-muted rounded-full overflow-hidden">
           <div 
-            className="absolute top-4 left-4 h-0.5 bg-primary transition-all duration-500"
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-emerald-500 transition-all duration-700 ease-out"
             style={{ 
-              width: `calc(${(currentStageIndex / (stages.length - 1)) * 100}% - 32px)` 
+              width: `${((currentStageIndex + 1) / stages.length) * 100}%` 
             }}
           />
-          
-          {/* Stage indicators */}
-          <div className="relative flex justify-between">
-            {stages.map((stage, index) => {
-              const isCompleted = index < currentStageIndex;
-              const isCurrent = index === currentStageIndex;
-              const isPending = index > currentStageIndex;
-              
-              return (
-                <Tooltip key={stage.key}>
-                  <TooltipTrigger asChild>
-                    <div className="flex flex-col items-center cursor-pointer">
-                      {/* Circle indicator */}
-                      <div 
-                        className={`
-                          relative z-10 flex items-center justify-center w-8 h-8 rounded-full border-2 transition-all
-                          ${isCompleted ? 'bg-primary border-primary' : ''}
-                          ${isCurrent ? 'bg-primary/20 border-primary' : ''}
-                          ${isPending ? 'bg-background border-border' : ''}
-                        `}
-                      >
-                        {isCompleted ? (
-                          <Check className="h-4 w-4 text-primary-foreground" />
-                        ) : isCurrent ? (
-                          <Circle className="h-3 w-3 fill-primary text-primary" />
-                        ) : (
-                          <Circle className="h-3 w-3 text-muted-foreground/50" />
-                        )}
-                      </div>
-                      
-                      {/* Label */}
-                      <span 
-                        className={`
-                          mt-2 text-xs font-medium text-center
-                          ${isCompleted || isCurrent ? 'text-foreground' : 'text-muted-foreground'}
-                        `}
-                      >
-                        {stage.label}
-                      </span>
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="px-3 py-2">
-                    {getTooltipContent(index, stage.key)}
-                  </TooltipContent>
-                </Tooltip>
-              );
-            })}
-          </div>
+          {/* Animated shine effect */}
+          <div 
+            className="absolute inset-y-0 w-8 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-[shimmer_2s_infinite]"
+            style={{ 
+              left: `${((currentStageIndex + 1) / stages.length) * 100 - 10}%` 
+            }}
+          />
         </div>
       </div>
     </TooltipProvider>
