@@ -142,7 +142,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant="outline"
               size="icon"
-              className="h-10 w-10 shrink-0"
+              className="h-10 w-10 shrink-0 rounded-full"
               onClick={tertiaryAction.onClick}
               disabled={tertiaryAction.disabled}
             >
@@ -154,7 +154,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant="outline"
               size="icon"
-              className="h-10 w-10 shrink-0"
+              className="h-10 w-10 shrink-0 rounded-full"
               onClick={secondaryAction.onClick}
               disabled={secondaryAction.disabled}
             >
@@ -166,7 +166,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(primaryAction.variant)}
               className={cn(
-                "flex-1 h-10 text-sm font-semibold",
+                "flex-1 h-10 text-sm font-semibold rounded-full",
                 getButtonClasses(primaryAction.variant)
               )}
               onClick={primaryAction.onClick}
