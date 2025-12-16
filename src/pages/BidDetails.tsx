@@ -832,101 +832,94 @@ export default function BidDetails() {
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="h-2 bg-background" />
+          {/* Portfolio Section - Only render if there are attachments */}
+          {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 && (
+            <>
+              {/* Divider */}
+              <div className="h-2 bg-background" />
 
-          {/* Portfolio Section */}
-          <div className="bg-white dark:bg-card">
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <span className="font-semibold text-foreground">Portfolio</span>
-              {bid.attachments && bid.attachments.length > 0 && (
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full ml-auto">
-                  {bid.attachments.length}
-                </Badge>
-              )}
-            </div>
-            
-            <div className="px-4 py-4">
-              {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 ? (
-                <div className="space-y-3">
-                  {/* Photo Grid */}
-                  {(() => {
-                    const photos = bid.attachments;
+              <div className="bg-white dark:bg-card">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
+                  <span className="font-semibold text-foreground">Portfolio</span>
+                  <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full ml-auto">
+                    {bid.attachments.length}
+                  </Badge>
+                </div>
+                
+                <div className="px-4 py-4">
+                  <div className="space-y-3">
+                    {/* Photo Grid */}
+                    {(() => {
+                      const photos = bid.attachments;
+                      
+                      if (photos.length === 1) {
+                        return (
+                          <div 
+                            className="w-full aspect-[16/9] overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                            onClick={() => setSelectedImageUrl(photos[0])}
+                          >
+                            <img 
+                              className="w-full h-full object-cover" 
+                              src={photos[0]} 
+                              alt="Portfolio photo"
+                              loading="lazy"
+                            />
+                          </div>
+                        );
+                      }
+
+                      if (photos.length === 2) {
+                        return (
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {photos.map((photo, idx) => (
+                              <div 
+                                key={idx} 
+                                className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                                onClick={() => setSelectedImageUrl(photo)}
+                              >
+                                <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+
+                      if (photos.length >= 3) {
+                        return (
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {photos.slice(0, 3).map((photo, idx) => (
+                              <div 
+                                key={idx} 
+                                className={cn(
+                                  "aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl relative",
+                                  idx === 2 && photos.length > 3 && "relative"
+                                )}
+                                onClick={() => setSelectedImageUrl(photo)}
+                              >
+                                <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
+                                {idx === 2 && photos.length > 3 && (
+                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                    <span className="text-white font-bold text-lg">+{photos.length - 3}</span>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+
+                      return null;
+                    })()}
                     
-                    if (photos.length === 1) {
-                      return (
-                        <div 
-                          className="w-full aspect-[16/9] overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                          onClick={() => setSelectedImageUrl(photos[0])}
-                        >
-                          <img 
-                            className="w-full h-full object-cover" 
-                            src={photos[0]} 
-                            alt="Portfolio photo"
-                            loading="lazy"
-                          />
-                        </div>
-                      );
-                    }
-
-                    if (photos.length === 2) {
-                      return (
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {photos.map((photo, idx) => (
-                            <div 
-                              key={idx} 
-                              className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                              onClick={() => setSelectedImageUrl(photo)}
-                            >
-                              <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-
-                    if (photos.length >= 3) {
-                      return (
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {photos.slice(0, 3).map((photo, idx) => (
-                            <div 
-                              key={idx} 
-                              className={cn(
-                                "aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl relative",
-                                idx === 2 && photos.length > 3 && "relative"
-                              )}
-                              onClick={() => setSelectedImageUrl(photo)}
-                            >
-                              <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
-                              {idx === 2 && photos.length > 3 && (
-                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                  <span className="text-white font-bold text-lg">+{photos.length - 3}</span>
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-
-                    return null;
-                  })()}
-                  
-                  <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                    <CheckCircle className="h-3 w-3 text-success" />
-                    Tap images to view full size
-                  </p>
-                </div>
-              ) : (
-                <div className="py-6 text-center">
-                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mx-auto mb-2">
-                    <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                    <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                      <CheckCircle className="h-3 w-3 text-success" />
+                      Tap images to view full size
+                    </p>
                   </div>
-                  <p className="text-sm text-muted-foreground">No portfolio images attached</p>
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
+            </>
+          )}
 
           {/* Payment Info Section - Only for accepted bids */}
           {bid.status === 'accepted' && (
