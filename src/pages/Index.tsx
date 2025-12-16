@@ -1,10 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { SidebarNav } from '@/components/layout/SidebarNav';
-import ClientHome from './ClientHome';
-import TaskerHome from './TaskerHome';
+import { HomePageSkeleton } from '@/components/skeletons/HomePageSkeleton';
+
+// Lazy load home components to reduce initial bundle
+const ClientHome = lazy(() => import('./ClientHome'));
+const TaskerHome = lazy(() => import('./TaskerHome'));
 
 const Index = () => {
   const { user, profile, loading } = useAuth();
@@ -34,7 +37,9 @@ const Index = () => {
   return (
     <>
       <SidebarNav />
-      {profile?.role === 'tasker' ? <TaskerHome /> : <ClientHome />}
+      <Suspense fallback={<HomePageSkeleton />}>
+        {profile?.role === 'tasker' ? <TaskerHome /> : <ClientHome />}
+      </Suspense>
     </>
   );
 };
