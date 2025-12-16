@@ -263,7 +263,7 @@ export default function MyTasks() {
             estimated_hours: task.estimated_hours,
           }, acceptedBidAmount);
           
-          return <div key={task.id} className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
+          return <div key={task.id} className={cn("p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
                   {/* New Badge - top right when no urgent */}
                   {isNew && !task.is_urgent && (
                     <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
@@ -287,51 +287,51 @@ export default function MyTasks() {
                     </div>
                   )}
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 lg:space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                        <h3 className="font-semibold text-sm lg:text-xl leading-tight line-clamp-2 group-hover:text-primary transition-colors">
                           {task.title}
                         </h3>
                       </div>
                       <div className="shrink-0">
-                        <span className="font-bold text-base text-primary">
+                        <span className="font-bold text-base lg:text-xl text-primary">
                           {displayBudget}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <CategoryIcon className="h-3.5 w-3.5 text-primary" />
+                    <div className="flex items-center gap-1.5 text-xs lg:text-sm">
+                      <CategoryIcon className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-primary" />
                       <span className="text-primary/80 font-medium">{categoryName}</span>
                     </div>
 
-                    <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>
+                    <p className="text-xs lg:text-base text-muted-foreground line-clamp-2">{task.description}</p>
 
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        <span className={cn("truncate max-w-[120px]", task.location_type === "remote" && "text-primary font-medium")}>
+                    <div className="flex items-center gap-2 lg:gap-3 text-xs lg:text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1 lg:gap-1.5">
+                        <MapPin className="h-3 w-3 lg:h-4 lg:w-4" />
+                        <span className={cn("truncate max-w-[120px] lg:max-w-[180px]", task.location_type === "remote" && "text-primary font-medium")}>
                           {task.location_type === "remote" ? "Remote" : task.location}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
+                      <div className="flex items-center gap-1 lg:gap-1.5">
+                        <Clock className="h-3 w-3 lg:h-4 lg:w-4" />
                         <span className="whitespace-nowrap">{timeAgo}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between mt-1 lg:mt-2">
+                      <div className="flex items-center gap-1.5 lg:gap-2">
                         <TaskStatusBadge status={task.status} size="sm" />
-                        {bidCount > 0 && <span className="text-xs font-medium text-primary whitespace-nowrap">
+                        {bidCount > 0 && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
                             {bidCount} {bidCount === 1 ? "bid" : "bids"}
                           </span>}
                       </div>
-                      {task.profiles && <Avatar className="h-7 w-7">
+                      {task.profiles && <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
                           <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                          <AvatarFallback className="text-xs">
+                          <AvatarFallback className="text-xs lg:text-sm">
                             {task.profiles.first_name?.[0]}
                             {task.profiles.last_name?.[0]}
                           </AvatarFallback>
