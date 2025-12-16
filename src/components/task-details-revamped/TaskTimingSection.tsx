@@ -1,5 +1,4 @@
 import { Calendar, Clock, AlertCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 
 interface TaskTimingSectionProps {
@@ -88,12 +87,12 @@ export const TaskTimingSection = ({
         )}
       </div>
 
-      {/* Urgent Badge */}
+      {/* Urgent Text */}
       {isUrgent && (
-        <Badge className="bg-destructive text-destructive-foreground px-3 py-1">
-          <AlertCircle className="h-3 w-3 mr-1" />
-          URGENT - Needs immediate attention
-        </Badge>
+        <div className="flex items-center gap-1 text-sm text-destructive font-medium">
+          <AlertCircle className="h-4 w-4" />
+          <span>URGENT - Needs immediate attention</span>
+        </div>
       )}
     </div>
   );
