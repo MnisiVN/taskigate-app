@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useNavLinkPreload } from "@/hooks/useRoutePreload";
 
 interface NavLinkProps {
   to: string;
@@ -11,6 +12,7 @@ interface NavLinkProps {
 export const NavLink = ({ to, children, className, activeClassName }: NavLinkProps) => {
   const location = useLocation();
   const isActive = location.pathname === to;
+  const preloadHandlers = useNavLinkPreload(to);
 
   return (
     <Link
@@ -19,6 +21,7 @@ export const NavLink = ({ to, children, className, activeClassName }: NavLinkPro
         className,
         isActive && activeClassName
       )}
+      {...preloadHandlers}
     >
       {typeof children === "function" ? children({ isActive }) : children}
     </Link>
