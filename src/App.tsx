@@ -9,6 +9,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
 import { useRoutePreload } from "./hooks/useRoutePreload";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OfflineIndicator } from "@/components/OfflineIndicator";
 
 // Eager-loaded pages (critical path)
 import Index from "./pages/Index";
@@ -65,12 +66,20 @@ const queryClient = new QueryClient({
       staleTime: 2 * 60 * 1000, // 2 minutes default
       gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
       refetchOnWindowFocus: false, // Disable automatic refetch on window focus
+      // Keep showing cached data when offline
+      networkMode: 'offlineFirst',
       retry: (failureCount, error) => {
+        // Don't retry when offline
+        if (!navigator.onLine) return false;
         // Don't retry on 4xx errors
         if (error instanceof Error && error.message.includes('4')) return false;
         return failureCount < 3;
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    },
+    mutations: {
+      // Queue mutations when offline
+      networkMode: 'offlineFirst',
     },
   },
 });
@@ -92,6 +101,7 @@ const App = () => (
     <AuthProvider>
       <GlobalRealtimeSync>
         <TooltipProvider>
+          <OfflineIndicator />
           <Toaster />
           <Sonner />
           <BrowserRouter>
