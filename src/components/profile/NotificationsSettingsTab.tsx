@@ -2,10 +2,10 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Bell, Mail, MessageSquare, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Bell, Mail, Smartphone, Loader2 } from "lucide-react";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 interface NotificationSettings {
   email_new_bid: boolean;
@@ -20,6 +20,14 @@ interface NotificationSettings {
 
 export const NotificationsSettingsTab = () => {
   const { toast } = useToast();
+  const { 
+    isSupported, 
+    permission, 
+    isSubscribed, 
+    isLoading: pushLoading, 
+    toggle: togglePush 
+  } = usePushNotifications();
+  
   const [settings, setSettings] = useState<NotificationSettings>({
     email_new_bid: true,
     email_bid_accepted: true,
@@ -63,6 +71,37 @@ export const NotificationsSettingsTab = () => {
           Manage how you receive notifications about your tasks and activity.
         </p>
       </div>
+
+      {/* Push Notification Permission */}
+      {isSupported && (
+        <Card className="p-6 border-primary/20 bg-primary/5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-full bg-primary/10">
+                <Smartphone className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold">Push Notifications</h3>
+                <p className="text-sm text-muted-foreground">
+                  {permission === 'denied' 
+                    ? 'Blocked in browser settings' 
+                    : isSubscribed 
+                      ? 'Enabled - You will receive instant updates'
+                      : 'Enable to get instant updates on your device'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {pushLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              <Switch
+                checked={isSubscribed}
+                onCheckedChange={togglePush}
+                disabled={pushLoading || permission === 'denied'}
+              />
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Email Notifications */}
       <Card className="p-6">
