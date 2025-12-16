@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
+import { formatTaskBudget } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 
 const TaskerHome = () => {
@@ -448,7 +449,7 @@ const TaskerHome = () => {
                             </div>
                             <div className="flex gap-1.5 flex-wrap">
                               <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                                R{task.budget}
+                                {formatTaskBudget({ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours })}
                               </div>
                             </div>
                             <div className="flex items-center justify-between mt-1">
@@ -604,7 +605,7 @@ const TaskerHome = () => {
                               <div className="flex items-center justify-between mt-1.5">
                                 <div className="flex items-center gap-1.5">
                                   <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
-                                    R{task.budget}
+                                    {formatTaskBudget({ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours })}
                                   </div>
                                   {isLowCompetition && (
                                     <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
@@ -711,7 +712,7 @@ const TaskerHome = () => {
                           </div>
                           <div className="flex gap-1.5 flex-wrap">
                             <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                              R{task.budget}
+                              {formatTaskBudget({ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours })}
                             </div>
                           </div>
                           <div className="flex items-center justify-between mt-1">

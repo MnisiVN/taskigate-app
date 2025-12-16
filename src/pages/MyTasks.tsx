@@ -14,7 +14,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
-import { cn } from "@/lib/utils";
+import { cn, formatTaskBudget } from "@/lib/utils";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -252,6 +252,17 @@ export default function MyTasks() {
           }) : "";
           const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
           const acceptedBidAmount = task.accepted_bid_id && task.bids ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
+          
+          // Format budget using the utility function
+          const displayBudget = formatTaskBudget({
+            budget: task.budget,
+            budget_type: task.budget_type,
+            min_budget: task.min_budget,
+            max_budget: task.max_budget,
+            hourly_rate: task.hourly_rate,
+            estimated_hours: task.estimated_hours,
+          }, acceptedBidAmount);
+          
           return <div key={task.id} className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
                   {/* New Badge - top right when no urgent */}
                   {isNew && !task.is_urgent && (
@@ -285,7 +296,7 @@ export default function MyTasks() {
                       </div>
                       <div className="shrink-0">
                         <span className="font-bold text-base text-primary">
-                          {acceptedBidAmount ? `R${acceptedBidAmount}` : `R${task.budget}`}
+                          {displayBudget}
                         </span>
                       </div>
                     </div>

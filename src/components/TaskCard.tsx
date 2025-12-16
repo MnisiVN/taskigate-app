@@ -1,12 +1,15 @@
 import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn, formatTaskBudget, TaskBudgetData } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { getCategoryImage } from "@/lib/categoryImages";
+
 interface TaskCardProps {
   title: string;
   description: string;
-  budget: string;
+  budget?: string; // Legacy support - pre-formatted budget string
+  budgetData?: TaskBudgetData; // New: raw budget data for formatting
+  acceptedBidAmount?: number | null; // New: accepted bid amount to display instead
   distance?: string;
   category: string;
   categorySlug?: string | null;
@@ -46,6 +49,8 @@ export const TaskCard = ({
   title,
   description,
   budget,
+  budgetData,
+  acceptedBidAmount,
   distance,
   category,
   categorySlug,
@@ -65,6 +70,11 @@ export const TaskCard = ({
   
   // Don't show invited styling if user has already bid on this task
   const showInvited = isInvited && !hasUserBid;
+  
+  // Format budget - prefer budgetData if provided, otherwise use legacy budget string
+  const displayBudget = budgetData 
+    ? formatTaskBudget(budgetData, acceptedBidAmount)
+    : budget || 'Budget TBD';
   
   return (
     <div
@@ -165,7 +175,7 @@ export const TaskCard = ({
                 </div>
               )}
             </div>
-            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{budget}</span>
+            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
           </div>
         </div>
       </div>

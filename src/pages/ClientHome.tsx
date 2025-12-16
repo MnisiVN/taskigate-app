@@ -26,6 +26,7 @@ import { usePendingClientActions } from "@/hooks/usePendingClientActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
+import { formatTaskBudget } from "@/lib/utils";
 
 const ClientHome = () => {
   const navigate = useNavigate();
@@ -563,7 +564,7 @@ const ClientHome = () => {
                           </div>
                           <div className="flex gap-1.5 flex-wrap">
                             <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                              R{task.budget}
+                              {formatTaskBudget({ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours })}
                             </div>
                             {task.bid_count > 0 && (
                               <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
@@ -619,7 +620,7 @@ const ClientHome = () => {
                             </div>
                           )}
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-success">R{task.budget}</span>
+                            <span className="text-xs font-semibold text-success">{formatTaskBudget({ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours })}</span>
                             <span className="text-[11px] text-primary font-semibold">Book again →</span>
                           </div>
                         </button>
@@ -866,7 +867,7 @@ const ClientHome = () => {
                           </div>
                           <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
                           <div className="flex items-center justify-between text-xs text-muted-foreground">
-                            <span>R{task.budget}</span>
+                            <span>R{task.budget.toLocaleString()}</span>
                             <span>{formatDistanceToNow(new Date(task.completed_at), { addSuffix: true })}</span>
                           </div>
                         </div>
