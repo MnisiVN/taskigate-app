@@ -9,7 +9,7 @@ import { useTaskConversations } from "@/hooks/useTaskConversations";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { formatDistanceToNow } from "date-fns";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
-import { ConversationSkeleton } from "@/components/messages/ConversationSkeleton";
+import { ConversationItemSkeleton } from "@/components/messages/ConversationSkeleton";
 import { usePresence } from "@/hooks/usePresence";
 
 export default function Messages() {
@@ -120,8 +120,8 @@ export default function Messages() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="px-4 pt-4 space-y-3">
-          {[1, 2, 3, 4].map(i => <ConversationSkeleton key={i} />)}
+        <div className="px-4 pt-4 space-y-1">
+          {[1, 2, 3, 4].map(i => <ConversationItemSkeleton key={i} />)}
         </div>
       )}
 

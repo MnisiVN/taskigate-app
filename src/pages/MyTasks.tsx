@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TaskCardSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play } from "lucide-react";
@@ -221,15 +221,9 @@ export default function MyTasks() {
 
       {/* Task List */}
       <div className="px-3 py-4 md:py-6 space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
-        {isLoading ? Array.from({
-        length: 6
-      }).map((_, i) => <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
-              <Skeleton className="aspect-[4/3] w-full" />
-              <div className="p-3 space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-              </div>
-            </div>) : filteredTasks.length === 0 ? <div className="text-center py-12">
+        {isLoading ? Array.from({ length: 6 }).map((_, i) => (
+          <TaskCardSkeleton key={i} />
+        )) : filteredTasks.length === 0 ? <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">{searchQuery ? "No matching tasks" : "No tasks found"}</h3>
             <p className="text-sm text-muted-foreground mb-4">

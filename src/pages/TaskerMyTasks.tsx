@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TaskCardSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
 import {
   Search,
@@ -334,16 +334,8 @@ export default function TaskerMyTasks() {
       {/* Task List */}
       <div className="px-3 py-4 md:py-6 space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
         {isLoading ? (
-          Array.from({
-            length: 6,
-          }).map((_, i) => (
-            <div key={i} className="bg-card rounded-lg border border-border overflow-hidden">
-              <Skeleton className="aspect-[4/3] w-full" />
-              <div className="p-3 space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-              </div>
-            </div>
+          Array.from({ length: 6 }).map((_, i) => (
+            <TaskCardSkeleton key={i} />
           ))
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-12">
