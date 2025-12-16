@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bell, BellOff, Check, CheckCheck, Settings, Trash2, MessageSquare, Briefcase, DollarSign, AlertCircle, Star, Shield } from 'lucide-react';
+import { ArrowLeft, Bell, BellOff, Check, CheckCheck, Settings, Trash2, MessageCircle, Briefcase, DollarSign, AlertCircle, Star, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useNotifications, Notification } from '@/hooks/useNotifications';
@@ -15,7 +15,7 @@ const getNotificationIcon = (type: string) => {
     case 'bid_rejected':
       return <Briefcase className="w-5 h-5" />;
     case 'new_message':
-      return <MessageSquare className="w-5 h-5" />;
+      return <MessageCircle className="w-5 h-5" />;
     case 'task_assigned':
     case 'task_status_changed':
     case 'task_completed':

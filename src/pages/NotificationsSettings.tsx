@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Mail, MessageSquare, CheckCircle, ArrowLeft } from "lucide-react";
+import { Bell, Mail, MessageCircle, CheckCircle, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
@@ -66,7 +66,7 @@ const NotificationsSettings = () => {
               <div className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <MessageSquare className="h-5 w-5 text-primary" />
+                    <MessageCircle className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="font-medium">Message Notifications</p>

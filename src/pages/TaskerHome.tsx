@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageSquare, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
@@ -169,7 +169,7 @@ const TaskerHome = () => {
               )}
               {pendingActions.unreadMessages > 0 && (
                 <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <MessageSquare className="w-4 h-4 text-blue-600" />
+                  <MessageCircle className="w-4 h-4 text-blue-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
                 </button>
               )}
@@ -403,7 +403,7 @@ const TaskerHome = () => {
                       {pendingActions.unreadMessages > 0 && (
                         <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-                            <MessageSquare className="w-5 h-5 text-blue-600" />
+                            <MessageCircle className="w-5 h-5 text-blue-600" />
                           </div>
                           <div className="flex-1 text-left">
                             <div className="text-sm font-semibold text-foreground">Unread Messages</div>

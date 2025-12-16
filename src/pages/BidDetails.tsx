@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
-import { ArrowLeft, Star, Clock, CheckCircle2, MessageSquare, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList } from "lucide-react";
+import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { cn, formatName } from "@/lib/utils";
@@ -336,7 +336,7 @@ export default function BidDetails() {
                 onClick={() => navigate(`/messages?task=${taskId}`)}
                 className="w-full h-10 rounded-xl"
               >
-                <MessageSquare className="h-5 w-5 mr-2" />
+                <MessageCircle className="h-5 w-5 mr-2" />
                 Message
               </Button>
             )}
@@ -463,7 +463,7 @@ export default function BidDetails() {
                 onClick={() => navigate(`/messages?task=${taskId}`)}
                 className="shrink-0 h-9 w-9"
               >
-                <MessageSquare className="h-5 w-5" />
+                <MessageCircle className="h-5 w-5" />
               </Button>
             )}
           </div>
@@ -1043,7 +1043,7 @@ export default function BidDetails() {
                     className="h-11 w-11 flex-shrink-0"
                     aria-label="Contact tasker"
                   >
-                    <MessageSquare className="h-5 w-5" />
+                    <MessageCircle className="h-5 w-5" />
                   </Button>
                 )}
                 <Button

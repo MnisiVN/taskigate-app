@@ -1,4 +1,4 @@
-import { Menu, LogOut, User, Home, MessageSquare, Bell, PlusCircle, Search, ListTodo, Briefcase, Settings } from "lucide-react";
+import { Menu, LogOut, User, Home, MessageCircle, Bell, PlusCircle, Search, ListTodo, Briefcase, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -164,7 +164,7 @@ export const Header = () => {
                         variant="ghost" 
                         className={`w-full justify-start ${isActive("/messages") ? "bg-accent text-accent-foreground" : ""}`}
                       >
-                        <MessageSquare className="h-4 w-4 mr-3" />
+                        <MessageCircle className="h-4 w-4 mr-3" />
                         Messages
                       </Button>
                     </Link>
