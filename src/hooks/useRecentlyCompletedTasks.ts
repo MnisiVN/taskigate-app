@@ -75,6 +75,7 @@ export const useMyCompletedTasks = (userId: string | undefined, limit: number = 
           updated_at,
           bids!fk_tasks_accepted_bid (
             tasker_id,
+            amount,
             profiles!bids_tasker_id_profiles_fkey (
               first_name,
               last_name,
@@ -96,6 +97,7 @@ export const useMyCompletedTasks = (userId: string | undefined, limit: number = 
         category_slug: task.category_slug,
         location: task.location,
         budget: task.budget,
+        accepted_bid_amount: task.bids?.amount ?? null,
         completed_at: task.updated_at,
         tasker: task.bids ? {
           id: task.bids.tasker_id,

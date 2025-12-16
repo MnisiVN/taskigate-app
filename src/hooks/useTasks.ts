@@ -4,6 +4,16 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
 
+const TASK_SELECT = `
+  *,
+  bids!bids_task_id_tasks_fkey(count),
+  accepted_bid: bids!fk_tasks_accepted_bid(
+    tasker_id,
+    amount
+  ),
+  service_subcategories!tasks_category_slug_fkey(name)
+`;
+
 export type Task = Tables<'tasks'>;
 export type TaskWithBids = Task & {
   bid_count?: number;
@@ -33,11 +43,10 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
       // Filter by user role
       if (filters?.role === 'client' || profile?.role === 'client') {
         // Client: fetch their own tasks
-        let query = supabase.from('tasks').select(`
-          *,
-          bids!bids_task_id_tasks_fkey(count),
-          service_subcategories!tasks_category_slug_fkey(name)
-        `).eq('client_id', user.id);
+        let query = supabase
+          .from('tasks')
+          .select(TASK_SELECT)
+          .eq('client_id', user.id);
 
         // Filter by status if provided
         if (filters?.status) {
@@ -61,11 +70,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
           // Show tasks with specific status
           const { data, error } = await supabase
             .from('tasks')
-            .select(`
-              *,
-              bids!bids_task_id_tasks_fkey(count),
-              service_subcategories!tasks_category_slug_fkey(name)
-            `)
+            .select(TASK_SELECT)
             .eq('status', filters.status)
             .order('created_at', { ascending: false });
 
@@ -81,11 +86,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
           // Show all tasks regardless of status
           const { data, error } = await supabase
             .from('tasks')
-            .select(`
-              *,
-              bids!bids_task_id_tasks_fkey(count),
-              service_subcategories!tasks_category_slug_fkey(name)
-            `)
+            .select(TASK_SELECT)
             .order('created_at', { ascending: false });
 
           if (error) throw error;
@@ -113,14 +114,10 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
             const taskIds = acceptedBids.map(bid => bid.task_id);
             
             // Fetch tasks with those IDs
-            let query = supabase
-              .from('tasks')
-              .select(`
-                *,
-                bids!bids_task_id_tasks_fkey(count),
-                service_subcategories!tasks_category_slug_fkey(name)
-              `)
-              .in('id', taskIds);
+              let query = supabase
+                .from('tasks')
+                .select(TASK_SELECT)
+                .in('id', taskIds);
 
             // Filter by status if provided
             if (filters?.status) {
