@@ -157,7 +157,9 @@ export const TaskDetailsRevamped = ({
   const {
     data: disputes
   } = useDisputes();
-  const { data: statusHistory } = useTaskStatusHistory(task.id);
+  const {
+    data: statusHistory
+  } = useTaskStatusHistory(task.id);
   const updateBidStatus = useUpdateBidStatus();
   const completeTask = useCompleteTask();
   const requestCompletion = useRequestCompletion();
@@ -770,9 +772,9 @@ export const TaskDetailsRevamped = ({
               {/* Photo Carousel - Full Width, attached to header */}
               <div className="lg:rounded-2xl lg:overflow-hidden lg:border lg:border-border">
                 <TaskPhotoCarousel photos={task.photos || []} categorySlug={task.categorySlug} onPhotoClick={url => {
-                  setSelectedPhotoUrl(url);
-                  setIsPhotoGalleryOpen(true);
-                }} />
+                setSelectedPhotoUrl(url);
+                setIsPhotoGalleryOpen(true);
+              }} />
               </div>
 
               {/* Mobile: Title, Status & Pricing Section */}
@@ -818,65 +820,40 @@ export const TaskDetailsRevamped = ({
               </div>
 
               {/* Task Lifecycle Timeline */}
-              {task.createdAt && (
-                <>
+              {task.createdAt && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title="Progress">
-                        <TaskLifecycleTimeline 
-                          status={task.status as any} 
-                          createdAt={task.createdAt} 
-                          updatedAt={task.updated_at}
-                          statusHistory={statusHistory}
-                        />
+                        <TaskLifecycleTimeline status={task.status as any} createdAt={task.createdAt} updatedAt={task.updated_at} statusHistory={statusHistory} />
                       </TaskSection>
                     </div>
                   </div>
-                </>
-              )}
+                </>}
 
               {/* Timing & Schedule Section */}
-              {(task.dateOption || task.hasPreferredTime || task.isUrgent) && (
-                <>
+              {(task.dateOption || task.hasPreferredTime || task.isUrgent) && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title="When Needed" icon={<Calendar className="h-5 w-5" />}>
-                        <TaskTimingSection
-                          dateOption={task.dateOption}
-                          specificDate={task.specificDate}
-                          hasPreferredTime={task.hasPreferredTime}
-                          preferredTime={task.preferredTime}
-                          isUrgent={task.isUrgent}
-                        />
+                        <TaskTimingSection dateOption={task.dateOption} specificDate={task.specificDate} hasPreferredTime={task.hasPreferredTime} preferredTime={task.preferredTime} isUrgent={task.isUrgent} />
                       </TaskSection>
                     </div>
                   </div>
-                </>
-              )}
+                </>}
 
               {/* Budget Details Section - Show type-specific info */}
-              {task.budgetType && (
-                <>
+              {task.budgetType && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title="Budget Details">
-                        <TaskBudgetDisplay
-                          budgetType={task.budgetType}
-                          budget={task.rawBudget}
-                          minBudget={task.minBudget}
-                          maxBudget={task.maxBudget}
-                          hourlyRate={task.hourlyRate}
-                          estimatedHours={task.estimatedHours}
-                          acceptedBidAmount={task.acceptedBidAmount}
-                        />
+                        <TaskBudgetDisplay budgetType={task.budgetType} budget={task.rawBudget} minBudget={task.minBudget} maxBudget={task.maxBudget} hourlyRate={task.hourlyRate} estimatedHours={task.estimatedHours} acceptedBidAmount={task.acceptedBidAmount} />
                       </TaskSection>
                     </div>
                   </div>
-                </>
-              )}
+                </>}
 
               {/* Requirements Section */}
               {task.requirements && task.requirements.length > 0 && <>
@@ -918,14 +895,7 @@ export const TaskDetailsRevamped = ({
               {/* Posted By Section - Mobile Only (on desktop it's in sidebar) */}
               <div className="lg:hidden">
                 <TaskSection title="Posted By">
-                  <TaskClientCard 
-                    name={task.postedBy.name} 
-                    avatarUrl={task.postedBy.avatar}
-                    rating={task.postedBy.rating}
-                    reviewCount={task.postedBy.reviewCount}
-                    location={task.postedBy.location}
-                    memberSince={task.postedBy.memberSince}
-                  />
+                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} rating={task.postedBy.rating} reviewCount={task.postedBy.reviewCount} location={task.postedBy.location} memberSince={task.postedBy.memberSince} />
                 </TaskSection>
               </div>
 
@@ -959,7 +929,7 @@ export const TaskDetailsRevamped = ({
                                 </div>
                                 {photos.length > 4 && <p className="text-xs text-muted-foreground mt-2">+{photos.length - 4} more</p>}
                               </div>;
-                          })()}
+                      })()}
                         </div>
                       </TaskSection>
                     </div>
@@ -1081,7 +1051,7 @@ export const TaskDetailsRevamped = ({
               </div>
               
               {/* Bottom spacing for sticky bar */}
-              <div className="h-20 lg:h-4" />
+              
             </main>
 
             {/* Desktop Sidebar - Right Column */}
@@ -1096,57 +1066,26 @@ export const TaskDetailsRevamped = ({
                   </div>
 
                   {/* Desktop CTA Buttons */}
-                  {bottomBarConfig && (
-                    <div className="border-t border-border pt-4 space-y-3">
-                      {bottomBarConfig.primaryAction && (
-                        <Button 
-                          onClick={bottomBarConfig.primaryAction.onClick}
-                          disabled={bottomBarConfig.primaryAction.disabled || bottomBarConfig.primaryAction.loading}
-                          className={cn(
-                            "w-full h-12 text-base font-semibold rounded-xl",
-                            (bottomBarConfig.primaryAction.variant as string) === "success" && "bg-success hover:bg-success/90 text-success-foreground",
-                            (bottomBarConfig.primaryAction.variant as string) === "warning" && "bg-warning hover:bg-warning/90 text-warning-foreground",
-                            (bottomBarConfig.primaryAction.variant as string) === "destructive" && "bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-                          )}
-                        >
-                          {bottomBarConfig.primaryAction.loading ? (
-                            <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                          ) : (
-                            bottomBarConfig.primaryAction.icon && <span className="mr-2">{bottomBarConfig.primaryAction.icon}</span>
-                          )}
+                  {bottomBarConfig && <div className="border-t border-border pt-4 space-y-3">
+                      {bottomBarConfig.primaryAction && <Button onClick={bottomBarConfig.primaryAction.onClick} disabled={bottomBarConfig.primaryAction.disabled || bottomBarConfig.primaryAction.loading} className={cn("w-full h-12 text-base font-semibold rounded-xl", bottomBarConfig.primaryAction.variant as string === "success" && "bg-success hover:bg-success/90 text-success-foreground", bottomBarConfig.primaryAction.variant as string === "warning" && "bg-warning hover:bg-warning/90 text-warning-foreground", bottomBarConfig.primaryAction.variant as string === "destructive" && "bg-destructive hover:bg-destructive/90 text-destructive-foreground")}>
+                          {bottomBarConfig.primaryAction.loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : bottomBarConfig.primaryAction.icon && <span className="mr-2">{bottomBarConfig.primaryAction.icon}</span>}
                           {bottomBarConfig.primaryAction.label}
-                        </Button>
-                      )}
-                      {bottomBarConfig.secondaryAction && (
-                        <Button 
-                          variant="outline"
-                          onClick={bottomBarConfig.secondaryAction.onClick}
-                          className="w-full h-10 rounded-xl"
-                        >
+                        </Button>}
+                      {bottomBarConfig.secondaryAction && <Button variant="outline" onClick={bottomBarConfig.secondaryAction.onClick} className="w-full h-10 rounded-xl">
                           {bottomBarConfig.secondaryAction.icon}
                           <span className="ml-2">Message</span>
-                        </Button>
-                      )}
-                    </div>
-                  )}
+                        </Button>}
+                    </div>}
                 </div>
 
                 {/* Posted By Card */}
                 <div className="bg-card rounded-2xl border border-border p-5">
                   <h3 className="text-sm font-semibold text-foreground mb-3">Posted By</h3>
-                  <TaskClientCard 
-                    name={task.postedBy.name} 
-                    avatarUrl={task.postedBy.avatar}
-                    rating={task.postedBy.rating}
-                    reviewCount={task.postedBy.reviewCount}
-                    location={task.postedBy.location}
-                    memberSince={task.postedBy.memberSince}
-                  />
+                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} rating={task.postedBy.rating} reviewCount={task.postedBy.reviewCount} location={task.postedBy.location} memberSince={task.postedBy.memberSince} />
                 </div>
 
                 {/* Bids Section - Only for task owner on open tasks */}
-                {isTaskOwner && task.status === "open" && (
-                  <div className="bg-card rounded-2xl border border-border p-5">
+                {isTaskOwner && task.status === "open" && <div className="bg-card rounded-2xl border border-border p-5">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                         <Gavel className="h-4 w-4" />
@@ -1157,12 +1096,10 @@ export const TaskDetailsRevamped = ({
                       </Badge>
                     </div>
                     <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} />
-                  </div>
-                )}
+                  </div>}
 
                 {/* Accepted Bid Info - For assigned tasks */}
-                {isTaskAssigned && acceptedBid && (
-                  <div className="bg-card rounded-2xl border border-border p-5">
+                {isTaskAssigned && acceptedBid && <div className="bg-card rounded-2xl border border-border p-5">
                     <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
                       <CheckCircle className="h-4 w-4 text-success" />
                       Accepted Bid
@@ -1219,8 +1156,7 @@ export const TaskDetailsRevamped = ({
                           </div>
                         </div>}
                     </div>
-                  </div>
-                )}
+                  </div>}
               </div>
             </aside>
           </div>
@@ -1366,8 +1302,7 @@ export const TaskDetailsRevamped = ({
         </Dialog>
 
         {/* Bid Form - Drawer on mobile, Dialog on desktop */}
-        {isMobile ? (
-          <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
+        {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DrawerContent className="h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh]">
               <DrawerHeader className="px-6 py-2">
                 <DrawerTitle>Submit Your Bid</DrawerTitle>
@@ -1375,9 +1310,7 @@ export const TaskDetailsRevamped = ({
               </DrawerHeader>
               <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
             </DrawerContent>
-          </Drawer>
-        ) : (
-          <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
+          </Drawer> : <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
               <DialogHeader className="px-6 py-4 border-b border-border">
                 <DialogTitle>Submit Your Bid</DialogTitle>
@@ -1387,38 +1320,21 @@ export const TaskDetailsRevamped = ({
                 <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
               </ScrollArea>
             </DialogContent>
-          </Dialog>
-        )}
+          </Dialog>}
 
         {/* Bids Review Sheet */}
-        {isTaskOwner && (
-          <BidsReviewSheet
-            open={bidsExpanded}
-            onOpenChange={setBidsExpanded}
-            bids={bids || []}
-            totalBidCount={totalBidCount}
-            isMobile={isMobile}
-            processingBid={processingBid}
-            onAccept={handleAcceptBid}
-            onReject={handleRejectBid}
-            onViewBid={(bidId) => navigate(`/bid/${bidId}?taskId=${task.id}`)}
-          />
-        )}
+        {isTaskOwner && <BidsReviewSheet open={bidsExpanded} onOpenChange={setBidsExpanded} bids={bids || []} totalBidCount={totalBidCount} isMobile={isMobile} processingBid={processingBid} onAccept={handleAcceptBid} onReject={handleRejectBid} onViewBid={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} />}
 
         {/* Message - Sheet on mobile, Dialog on desktop */}
-        {isMobile ? (
-          <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+        {isMobile ? <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
             <SheetContent side="right" className="w-full p-0 flex flex-col">
               <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
             </SheetContent>
-          </Sheet>
-        ) : (
-          <Dialog open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+          </Sheet> : <Dialog open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
             <DialogContent className="max-w-2xl h-[80vh] p-0 overflow-hidden flex flex-col">
               <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
             </DialogContent>
-          </Dialog>
-        )}
+          </Dialog>}
       </div>
     </>;
 };
