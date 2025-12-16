@@ -41,6 +41,7 @@ import { useCancelTask } from "@/hooks/useCancelTask";
 import { useCreateAmendment, useAmendments, useRespondToAmendment } from "@/hooks/useAmendment";
 import { useStartTask } from "@/hooks/useStartTask";
 import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
+import { useTaskStatusHistory } from "@/hooks/useTaskStatusHistory";
 import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -155,6 +156,7 @@ export const TaskDetailsRevamped = ({
   const {
     data: disputes
   } = useDisputes();
+  const { data: statusHistory } = useTaskStatusHistory(task.id);
   const updateBidStatus = useUpdateBidStatus();
   const completeTask = useCompleteTask();
   const requestCompletion = useRequestCompletion();
@@ -825,6 +827,7 @@ export const TaskDetailsRevamped = ({
                           status={task.status as any} 
                           createdAt={task.createdAt} 
                           updatedAt={task.updated_at}
+                          statusHistory={statusHistory}
                         />
                       </TaskSection>
                     </div>

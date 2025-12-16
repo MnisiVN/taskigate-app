@@ -2,6 +2,7 @@ import { Check, Circle, Clock, AlertTriangle, XCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format, formatDistanceToNow } from "date-fns";
 import type { Database } from "@/integrations/supabase/types";
+import type { TaskStatusHistoryEntry } from "@/hooks/useTaskStatusHistory";
 
 type TaskStatus = Database['public']['Enums']['task_status'];
 
@@ -9,6 +10,7 @@ interface TaskLifecycleTimelineProps {
   status: TaskStatus;
   createdAt: string;
   updatedAt?: string;
+  statusHistory?: TaskStatusHistoryEntry[];
 }
 
 interface Stage {
@@ -37,7 +39,33 @@ const isTerminalStatus = (status: TaskStatus): boolean => {
   return ['cancelled', 'cancelled_pending_refund', 'disputed'].includes(status);
 };
 
-export function TaskLifecycleTimeline({ status, createdAt, updatedAt }: TaskLifecycleTimelineProps) {
+// Find the timestamp when a stage was first reached
+const getStageTimestamp = (
+  stageIndex: number, 
+  statusHistory: TaskStatusHistoryEntry[] | undefined,
+  createdAt: string
+): string | null => {
+  if (stageIndex === 0) {
+    return createdAt; // Posted stage always uses createdAt
+  }
+  
+  if (!statusHistory || statusHistory.length === 0) {
+    return null;
+  }
+  
+  const stage = stages[stageIndex];
+  
+  // Find the first history entry that matches this stage
+  for (const entry of statusHistory) {
+    if (stage.statuses.includes(entry.status as TaskStatus)) {
+      return entry.changed_at;
+    }
+  }
+  
+  return null;
+};
+
+export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHistory }: TaskLifecycleTimelineProps) {
   const currentStageIndex = getStageIndex(status);
   const isTerminal = isTerminalStatus(status);
 
@@ -45,11 +73,29 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt }: TaskLife
     const isCompleted = stageIndex < currentStageIndex;
     const isCurrent = stageIndex === currentStageIndex;
     
-    if (stageKey === 'posted') {
-      const date = new Date(createdAt);
+    // Get actual timestamp from history
+    const timestamp = getStageTimestamp(stageIndex, statusHistory, createdAt);
+    
+    if (stageKey === 'posted' && timestamp) {
+      const date = new Date(timestamp);
       return (
         <div className="text-center">
           <p className="font-medium">Posted</p>
+          <p className="text-xs text-muted-foreground">
+            {format(date, 'MMM d, yyyy')} at {format(date, 'h:mm a')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            ({formatDistanceToNow(date, { addSuffix: true })})
+          </p>
+        </div>
+      );
+    }
+    
+    if (isCompleted && timestamp) {
+      const date = new Date(timestamp);
+      return (
+        <div className="text-center">
+          <p className="font-medium text-success">✓ Completed</p>
           <p className="text-xs text-muted-foreground">
             {format(date, 'MMM d, yyyy')} at {format(date, 'h:mm a')}
           </p>
@@ -65,6 +111,21 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt }: TaskLife
         <div className="text-center">
           <p className="font-medium text-success">✓ Completed</p>
           <p className="text-xs text-muted-foreground">Stage passed</p>
+        </div>
+      );
+    }
+    
+    if (isCurrent && timestamp) {
+      const date = new Date(timestamp);
+      return (
+        <div className="text-center">
+          <p className="font-medium text-primary">● Current Stage</p>
+          <p className="text-xs text-muted-foreground">
+            Since {format(date, 'MMM d, yyyy')} at {format(date, 'h:mm a')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            ({formatDistanceToNow(date, { addSuffix: true })})
+          </p>
         </div>
       );
     }
