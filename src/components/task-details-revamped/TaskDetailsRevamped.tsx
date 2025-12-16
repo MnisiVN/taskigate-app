@@ -1279,31 +1279,58 @@ export const TaskDetailsRevamped = ({
         setAmendmentResponse(value);
       }} onAccept={() => handleRespondToAmendment(pendingAmendment.id, true)} onDecline={() => handleRespondToAmendment(pendingAmendment.id, false)} isSubmitting={respondToAmendment.isPending} />}
 
-        {/* Cancel Task Dialog */}
-        <Dialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Cancel Task</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to cancel this task? This action cannot be undone and may result in cancellation fees.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <Textarea placeholder="Please provide a reason for cancellation..." value={cancelReason} onChange={e => setCancelReason(e.target.value)} className="min-h-[100px]" />
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setIsCancelDialogOpen(false)} className="flex-1">
-                  Keep Task
-                </Button>
-                <Button onClick={handleCancelTask} className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={cancelTask.isPending}>
-                  {cancelTask.isPending ? <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Cancelling...
-                    </> : "Confirm Cancellation"}
-                </Button>
+        {/* Cancel Task - Drawer on mobile, Dialog on desktop */}
+        {isMobile ? (
+          <Drawer open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
+            <DrawerContent className="px-4 pb-8">
+              <DrawerHeader className="text-left">
+                <DrawerTitle>Cancel Task</DrawerTitle>
+                <DrawerDescription>
+                  Are you sure you want to cancel this task? This action cannot be undone and may result in cancellation fees.
+                </DrawerDescription>
+              </DrawerHeader>
+              <div className="space-y-4 px-4">
+                <Textarea placeholder="Please provide a reason for cancellation..." value={cancelReason} onChange={e => setCancelReason(e.target.value)} className="min-h-[100px]" />
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setIsCancelDialogOpen(false)} className="flex-1 rounded-full">
+                    Keep Task
+                  </Button>
+                  <Button onClick={handleCancelTask} className="flex-1 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={cancelTask.isPending}>
+                    {cancelTask.isPending ? <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Cancelling...
+                      </> : "Confirm Cancellation"}
+                  </Button>
+                </div>
               </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DrawerContent>
+          </Drawer>
+        ) : (
+          <Dialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Cancel Task</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to cancel this task? This action cannot be undone and may result in cancellation fees.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <Textarea placeholder="Please provide a reason for cancellation..." value={cancelReason} onChange={e => setCancelReason(e.target.value)} className="min-h-[100px]" />
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setIsCancelDialogOpen(false)} className="flex-1">
+                    Keep Task
+                  </Button>
+                  <Button onClick={handleCancelTask} className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={cancelTask.isPending}>
+                    {cancelTask.isPending ? <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Cancelling...
+                      </> : "Confirm Cancellation"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
 
         {/* Dispute Dialog */}
         <Dialog open={isDisputeDialogOpen} onOpenChange={setIsDisputeDialogOpen}>
@@ -1355,16 +1382,20 @@ export const TaskDetailsRevamped = ({
         {/* Bids Review Sheet */}
         {isTaskOwner && <BidsReviewSheet open={bidsExpanded} onOpenChange={setBidsExpanded} bids={bids || []} totalBidCount={totalBidCount} isMobile={isMobile} processingBid={processingBid} onAccept={handleAcceptBid} onReject={handleRejectBid} onViewBid={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} />}
 
-        {/* Message - Sheet on mobile, Dialog on desktop */}
-        {isMobile ? <Sheet open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
-            <SheetContent side="right" className="w-full p-0 flex flex-col">
+        {/* Message - Drawer on mobile, Dialog on desktop */}
+        {isMobile ? (
+          <Drawer open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+            <DrawerContent className="h-[90vh] h-[90dvh] max-h-[90vh] max-h-[90dvh]">
               <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
-            </SheetContent>
-          </Sheet> : <Dialog open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+            </DrawerContent>
+          </Drawer>
+        ) : (
+          <Dialog open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
             <DialogContent className="max-w-2xl h-[80vh] p-0 overflow-hidden flex flex-col">
               <TaskMessageThread taskId={task.id} taskTitle={task.title} onBack={() => setIsMessageSheetOpen(false)} />
             </DialogContent>
-          </Dialog>}
+          </Dialog>
+        )}
       </div>
     </>;
 };
