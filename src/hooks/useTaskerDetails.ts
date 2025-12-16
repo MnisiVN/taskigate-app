@@ -83,161 +83,179 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
     queryFn: async (): Promise<TaskerFullProfile | null> => {
       if (!taskerId) return null;
 
-      // Fetch basic profile
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', taskerId)
-        .single();
-
-      if (profileError) throw profileError;
-      if (!profile) return null;
-
-      // Fetch skills with subcategory and category info
-      const { data: skills } = await supabase
-        .from('tasker_skills')
-        .select(`
-          id,
-          experience_years,
-          subcategory:service_subcategories!inner (
+      // Fetch all data in parallel for efficiency
+      const [
+        profileResult,
+        skillsResult,
+        serviceAreasResult,
+        portfolioResult,
+        reviewsResult,
+        bidsResult,
+      ] = await Promise.all([
+        // Basic profile
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', taskerId)
+          .single(),
+        
+        // Skills with subcategory and category info
+        supabase
+          .from('tasker_skills')
+          .select(`
             id,
-            name,
-            slug,
-            category:service_categories!inner (
+            experience_years,
+            subcategory:service_subcategories!inner (
               id,
               name,
-              icon
+              slug,
+              category:service_categories!inner (
+                id,
+                name,
+                icon
+              )
             )
-          )
-        `)
-        .eq('tasker_id', taskerId);
-
-      // Fetch service areas
-      const { data: serviceAreas } = await supabase
-        .from('tasker_service_areas')
-        .select(`
-          id,
-          location,
-          rate,
-          pricing_type,
-          currency,
-          subcategory:service_subcategories!inner (
+          `)
+          .eq('tasker_id', taskerId),
+        
+        // Service areas
+        supabase
+          .from('tasker_service_areas')
+          .select(`
             id,
-            name,
-            slug
-          )
-        `)
-        .eq('tasker_id', taskerId)
-        .eq('is_active', true);
+            location,
+            rate,
+            pricing_type,
+            currency,
+            subcategory:service_subcategories!inner (
+              id,
+              name,
+              slug
+            )
+          `)
+          .eq('tasker_id', taskerId)
+          .eq('is_active', true),
+        
+        // Portfolio
+        supabase
+          .from('tasker_portfolio')
+          .select('*')
+          .eq('tasker_id', taskerId)
+          .order('created_at', { ascending: false }),
+        
+        // Reviews
+        supabase
+          .from('reviews')
+          .select(`
+            id,
+            rating,
+            comment,
+            created_at,
+            context_id,
+            context_type,
+            rater_id
+          `)
+          .eq('ratee_id', taskerId)
+          .order('created_at', { ascending: false })
+          .limit(10),
+        
+        // All bids by this tasker (for stats calculation)
+        supabase
+          .from('bids')
+          .select('id, task_id, status')
+          .eq('tasker_id', taskerId),
+      ]);
 
-      // Fetch portfolio
-      const { data: portfolio } = await supabase
-        .from('tasker_portfolio')
-        .select('*')
-        .eq('tasker_id', taskerId)
-        .order('created_at', { ascending: false });
+      if (profileResult.error) throw profileResult.error;
+      if (!profileResult.data) return null;
 
-      // Fetch reviews
-      const { data: reviews } = await supabase
-        .from('reviews')
-        .select(`
-          id,
-          rating,
-          comment,
-          created_at,
-          context_id,
-          context_type,
-          rater_id
-        `)
-        .eq('ratee_id', taskerId)
-        .order('created_at', { ascending: false })
-        .limit(10);
+      const profile = profileResult.data;
+      const skills = skillsResult.data || [];
+      const serviceAreas = serviceAreasResult.data || [];
+      const portfolio = portfolioResult.data || [];
+      const reviews = reviewsResult.data || [];
+      const allBids = bidsResult.data || [];
 
-      // Fetch rater profiles separately
-      const raterIds = [...new Set((reviews || []).map((r: any) => r.rater_id))];
-      const { data: raterProfiles } = raterIds.length > 0 
-        ? await supabase
-            .from('profiles')
-            .select('user_id, first_name, last_name, avatar_url')
-            .in('user_id', raterIds)
-        : { data: [] };
+      // Batch fetch rater profiles and task titles
+      const raterIds = [...new Set(reviews.map((r: any) => r.rater_id))];
+      const taskContextIds = reviews
+        .filter((r: any) => r.context_type === 'task')
+        .map((r: any) => r.context_id);
       
-      const raterMap = new Map((raterProfiles || []).map((p: any) => [p.user_id, p]));
+      const acceptedBidIds = allBids
+        .filter(b => b.status === 'accepted')
+        .map(b => b.id);
 
-      // Fetch task titles for reviews
-      const reviewsWithTasks = await Promise.all(
-        (reviews || []).map(async (review: any) => {
-          const rater = raterMap.get(review.rater_id) || { first_name: null, last_name: null, avatar_url: null };
-          let task_title = undefined;
-          if (review.context_type === 'task') {
-            const { data: task } = await supabase
+      // Parallel fetch for raters, task titles, and completed tasks count
+      const [raterProfilesResult, taskTitlesResult, completedTasksResult, acceptedBidTasksResult] = await Promise.all([
+        // Rater profiles
+        raterIds.length > 0 
+          ? supabase
+              .from('profiles')
+              .select('user_id, first_name, last_name, avatar_url')
+              .in('user_id', raterIds)
+          : Promise.resolve({ data: [] }),
+        
+        // Task titles for reviews
+        taskContextIds.length > 0
+          ? supabase
               .from('tasks')
-              .select('title')
-              .eq('id', review.context_id)
-              .maybeSingle();
-            task_title = task?.title;
-          }
-          return { ...review, rater, task_title };
-        })
-      );
+              .select('id, title')
+              .in('id', taskContextIds)
+          : Promise.resolve({ data: [] }),
+        
+        // Count completed tasks where this tasker was the accepted bidder (efficient join)
+        supabase
+          .from('tasks')
+          .select('id')
+          .eq('status', 'completed')
+          .in('accepted_bid_id', allBids.filter(b => b.status === 'accepted').map(b => b.id)),
+        
+        // Get client_ids for accepted bids in one query
+        acceptedBidIds.length > 0
+          ? supabase
+              .from('tasks')
+              .select('id, client_id')
+              .in('id', allBids.filter(b => b.status === 'accepted').map(b => b.task_id))
+          : Promise.resolve({ data: [] }),
+      ]);
+
+      // Build lookup maps
+      const raterMap = new Map((raterProfilesResult.data || []).map((p: any) => [p.user_id, p]));
+      const taskTitleMap = new Map((taskTitlesResult.data || []).map((t: any) => [t.id, t.title]));
+      const acceptedTasksClientMap = new Map((acceptedBidTasksResult.data || []).map((t: any) => [t.id, t.client_id]));
+
+      // Map reviews with rater info and task titles
+      const reviewsWithDetails = reviews.map((review: any) => {
+        const rater = raterMap.get(review.rater_id) || { first_name: null, last_name: null, avatar_url: null };
+        const task_title = review.context_type === 'task' ? taskTitleMap.get(review.context_id) : undefined;
+        return { ...review, rater, task_title };
+      });
 
       // Calculate stats
-      const { data: completedTasks } = await supabase
-        .from('tasks')
-        .select('id, accepted_bid_id')
-        .eq('status', 'completed')
-        .not('accepted_bid_id', 'is', null);
+      const taskerCompletedCount = completedTasksResult.data?.length || 0;
 
-      // Filter for tasks where this tasker was the accepted bidder
-      let taskerCompletedCount = 0;
-      if (completedTasks) {
-        for (const task of completedTasks) {
-          const { data: bid } = await supabase
-            .from('bids')
-            .select('tasker_id')
-            .eq('id', task.accepted_bid_id!)
-            .single();
-          if (bid?.tasker_id === taskerId) {
-            taskerCompletedCount++;
-          }
-        }
-      }
-
-      // Get unique clients count (for repeat clients) and all bids for response rate
-      const { data: allBids } = await supabase
-        .from('bids')
-        .select('task_id, status')
-        .eq('tasker_id', taskerId);
-
-      const acceptedBids = allBids?.filter(b => b.status === 'accepted') || [];
-      const uniqueClients = new Set<string>();
+      // Calculate repeat clients
       const clientCounts: Record<string, number> = {};
+      const acceptedBids = allBids.filter(b => b.status === 'accepted');
       
-      if (acceptedBids.length > 0) {
-        for (const bid of acceptedBids) {
-          const { data: task } = await supabase
-            .from('tasks')
-            .select('client_id')
-            .eq('id', bid.task_id)
-            .single();
-          if (task?.client_id) {
-            uniqueClients.add(task.client_id);
-            clientCounts[task.client_id] = (clientCounts[task.client_id] || 0) + 1;
-          }
+      for (const bid of acceptedBids) {
+        const clientId = acceptedTasksClientMap.get(bid.task_id);
+        if (clientId) {
+          clientCounts[clientId] = (clientCounts[clientId] || 0) + 1;
         }
       }
-
       const repeatClients = Object.values(clientCounts).filter(count => count > 1).length;
 
-      // Calculate response rate: percentage of bids made that weren't withdrawn
-      const totalBids = allBids?.length || 0;
-      const activeBids = allBids?.filter(b => b.status !== 'withdrawn').length || 0;
+      // Calculate response rate
+      const totalBids = allBids.length;
+      const activeBids = allBids.filter(b => b.status !== 'withdrawn').length;
       const responseRate = totalBids > 0 ? Math.round((activeBids / totalBids) * 100) : 100;
 
       // Calculate actual average rating from reviews
-      const actualTotalReviews = reviews?.length || 0;
+      const actualTotalReviews = reviews.length;
       const actualAverageRating = actualTotalReviews > 0 
-        ? (reviews || []).reduce((sum: number, r: any) => sum + r.rating, 0) / actualTotalReviews 
+        ? reviews.reduce((sum: number, r: any) => sum + r.rating, 0) / actualTotalReviews 
         : 0;
 
       const stats: TaskerStats = {
@@ -251,7 +269,7 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
 
       return {
         ...profile,
-        skills: (skills || []).map((s: any) => ({
+        skills: skills.map((s: any) => ({
           id: s.id,
           experience_years: s.experience_years,
           subcategory: {
@@ -261,7 +279,7 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
             category: s.subcategory.category,
           },
         })),
-        serviceAreas: (serviceAreas || []).map((sa: any) => ({
+        serviceAreas: serviceAreas.map((sa: any) => ({
           id: sa.id,
           location: sa.location,
           rate: sa.rate,
@@ -269,8 +287,8 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
           currency: sa.currency,
           subcategory: sa.subcategory,
         })),
-        portfolio: portfolio || [],
-        reviews: reviewsWithTasks.map((r: any) => ({
+        portfolio: portfolio,
+        reviews: reviewsWithDetails.map((r: any) => ({
           id: r.id,
           rating: r.rating,
           comment: r.comment,
