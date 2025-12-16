@@ -1,4 +1,4 @@
-import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Award, Target, Zap, Percent, AlertTriangle, Clock, MessageSquare } from "lucide-react";
+import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Award, Target, Zap, Percent, AlertTriangle, Clock, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTradeSafeMonthlyEarnings } from "@/hooks/useTradeSafeMonthlyEarnings";

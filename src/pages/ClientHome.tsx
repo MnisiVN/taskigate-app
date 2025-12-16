@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageSquare, ClipboardCheck, AlertOctagon, Play, Circle } from "lucide-react";
+import { Bell, Search, Mic, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageCircle, ClipboardCheck, AlertOctagon, Play, Circle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -261,7 +261,7 @@ const ClientHome = () => {
               )}
               {pendingActions.unreadMessages > 0 && (
                 <button onClick={() => navigate('/messages?filter=unread')} className="border border-primary/30 rounded-lg bg-primary/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <MessageSquare className="w-4 h-4 text-primary" />
+                  <MessageCircle className="w-4 h-4 text-primary" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
                 </button>
               )}
@@ -491,7 +491,7 @@ const ClientHome = () => {
                       {pendingActions.unreadMessages > 0 && (
                         <button onClick={() => navigate('/messages?filter=unread')} className="border border-primary/30 rounded-xl bg-primary/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                            <MessageSquare className="w-5 h-5 text-primary" />
+                            <MessageCircle className="w-5 h-5 text-primary" />
                           </div>
                           <div className="flex-1 text-left">
                             <div className="text-sm font-semibold text-foreground">Unread Messages</div>

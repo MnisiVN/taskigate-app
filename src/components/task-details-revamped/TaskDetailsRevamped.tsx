@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageSquare, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar } from "lucide-react";
+import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -467,7 +467,7 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsBidDialogOpen(true)
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -486,7 +486,7 @@ export const TaskDetailsRevamped = ({
           variant: "success" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -520,7 +520,7 @@ export const TaskDetailsRevamped = ({
           variant: "success" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -539,7 +539,7 @@ export const TaskDetailsRevamped = ({
           variant: "warning" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -559,7 +559,7 @@ export const TaskDetailsRevamped = ({
           variant: "success" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -578,7 +578,7 @@ export const TaskDetailsRevamped = ({
         },
         rightAction: {
           label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          icon: <MessageSquare className="h-4 w-4" />,
+          icon: <MessageCircle className="h-4 w-4" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -597,7 +597,7 @@ export const TaskDetailsRevamped = ({
           variant: "success" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -610,7 +610,7 @@ export const TaskDetailsRevamped = ({
         budgetLabel: "In Escrow",
         primaryAction: {
           label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -634,7 +634,7 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsDeclineModalOpen(true)
         },
         tertiaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -653,7 +653,7 @@ export const TaskDetailsRevamped = ({
           variant: "warning" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -674,7 +674,7 @@ export const TaskDetailsRevamped = ({
           }
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -693,7 +693,7 @@ export const TaskDetailsRevamped = ({
           variant: "warning" as const
         },
         secondaryAction: {
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -713,7 +713,7 @@ export const TaskDetailsRevamped = ({
         budgetLabel: "Disputed Amount",
         primaryAction: {
           label: "Contact Support",
-          icon: <MessageSquare className="h-5 w-5" />,
+          icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => navigate('/profile?tab=support')
         }
       };
