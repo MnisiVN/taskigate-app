@@ -635,11 +635,11 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <AlertCircle className="h-5 w-5" />,
+          label: "Decline",
           onClick: () => setIsDeclineModalOpen(true)
         },
         tertiaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
