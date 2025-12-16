@@ -1244,7 +1244,10 @@ export const TaskDetailsRevamped = ({
                                 <CheckCircle className="h-4 w-4 text-success" />
                                 You earned
                               </>
-                            : "You'll earn"}
+                            : <>
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                You'll earn
+                              </>}
                         </span>
                         <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
                       </div>
