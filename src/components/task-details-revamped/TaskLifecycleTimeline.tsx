@@ -1,0 +1,128 @@
+import { Check, Circle, Clock, AlertTriangle, XCircle } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type TaskStatus = Database['public']['Enums']['task_status'];
+
+interface TaskLifecycleTimelineProps {
+  status: TaskStatus;
+  createdAt: string;
+}
+
+interface Stage {
+  key: string;
+  label: string;
+  statuses: TaskStatus[];
+}
+
+const stages: Stage[] = [
+  { key: 'posted', label: 'Posted', statuses: ['open'] },
+  { key: 'assigned', label: 'Assigned', statuses: ['assigned', 'funded', 'in_escrow'] },
+  { key: 'in_progress', label: 'In Progress', statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'] },
+  { key: 'completed', label: 'Completed', statuses: ['completed'] },
+];
+
+const getStageIndex = (status: TaskStatus): number => {
+  for (let i = 0; i < stages.length; i++) {
+    if (stages[i].statuses.includes(status)) {
+      return i;
+    }
+  }
+  return -1; // For cancelled/disputed
+};
+
+const isTerminalStatus = (status: TaskStatus): boolean => {
+  return ['cancelled', 'cancelled_pending_refund', 'disputed'].includes(status);
+};
+
+export function TaskLifecycleTimeline({ status, createdAt }: TaskLifecycleTimelineProps) {
+  const currentStageIndex = getStageIndex(status);
+  const isTerminal = isTerminalStatus(status);
+
+  // For disputed/cancelled, show special state
+  if (isTerminal) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Clock className="h-4 w-4" />
+          <span>Task Lifecycle</span>
+        </div>
+        <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20">
+          {status === 'disputed' ? (
+            <>
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <span className="text-sm font-medium text-destructive">Task Under Dispute</span>
+            </>
+          ) : (
+            <>
+              <XCircle className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm font-medium text-muted-foreground">Task Cancelled</span>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Clock className="h-4 w-4" />
+        <span>Task Lifecycle</span>
+      </div>
+      
+      <div className="relative">
+        {/* Progress bar background */}
+        <div className="absolute top-4 left-4 right-4 h-0.5 bg-border" />
+        
+        {/* Progress bar fill */}
+        <div 
+          className="absolute top-4 left-4 h-0.5 bg-primary transition-all duration-500"
+          style={{ 
+            width: `calc(${(currentStageIndex / (stages.length - 1)) * 100}% - 32px)` 
+          }}
+        />
+        
+        {/* Stage indicators */}
+        <div className="relative flex justify-between">
+          {stages.map((stage, index) => {
+            const isCompleted = index < currentStageIndex;
+            const isCurrent = index === currentStageIndex;
+            const isPending = index > currentStageIndex;
+            
+            return (
+              <div key={stage.key} className="flex flex-col items-center">
+                {/* Circle indicator */}
+                <div 
+                  className={`
+                    relative z-10 flex items-center justify-center w-8 h-8 rounded-full border-2 transition-all
+                    ${isCompleted ? 'bg-primary border-primary' : ''}
+                    ${isCurrent ? 'bg-primary/20 border-primary' : ''}
+                    ${isPending ? 'bg-background border-border' : ''}
+                  `}
+                >
+                  {isCompleted ? (
+                    <Check className="h-4 w-4 text-primary-foreground" />
+                  ) : isCurrent ? (
+                    <Circle className="h-3 w-3 fill-primary text-primary" />
+                  ) : (
+                    <Circle className="h-3 w-3 text-muted-foreground/50" />
+                  )}
+                </div>
+                
+                {/* Label */}
+                <span 
+                  className={`
+                    mt-2 text-xs font-medium text-center
+                    ${isCompleted || isCurrent ? 'text-foreground' : 'text-muted-foreground'}
+                  `}
+                >
+                  {stage.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

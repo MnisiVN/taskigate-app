@@ -9,3 +9,4 @@ export { TaskBidsPreview } from "./TaskBidsPreview";
 export { TaskStatusBanner } from "./TaskStatusBanner";
 export { TaskTimingSection } from "./TaskTimingSection";
 export { TaskBudgetDisplay } from "./TaskBudgetDisplay";
+export { TaskLifecycleTimeline } from "./TaskLifecycleTimeline";

@@ -128,6 +128,7 @@ export default function TaskDetailsPage() {
         maxBudget: data.max_budget || null,
         hourlyRate: data.hourly_rate || null,
         estimatedHours: data.estimated_hours || null,
+        createdAt: data.created_at,
       };
     },
     enabled: !!taskId,
