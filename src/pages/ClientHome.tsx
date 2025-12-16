@@ -9,6 +9,7 @@ import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LazyImage } from "@/components/ui/lazy-image";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { useMyCompletedTasks, useWhatOthersCompleted } from "@/hooks/useRecentlyCompletedTasks";
@@ -551,8 +552,8 @@ const ClientHome = () => {
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-2 lg:overflow-visible">
                     {activeTasks.map(task => (
                       <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
-                        <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
-                          <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
+                        <div className="w-full h-[100px] border-b border-border relative">
+                          <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                           <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
                             <Repeat className="w-3 h-3" />
                             {task.status.replace(/_/g, ' ')}
