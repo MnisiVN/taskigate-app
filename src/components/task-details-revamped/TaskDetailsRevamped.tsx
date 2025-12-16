@@ -521,7 +521,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: acceptedBid?.profiles?.first_name || "Tasker",
+          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -541,7 +541,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: task.postedBy.name.split(" ")[0],
+          label: `Message ${task.postedBy.name.split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -562,7 +562,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: task.postedBy.name.split(" ")[0],
+          label: `Message ${task.postedBy.name.split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -601,7 +601,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: task.postedBy.name.split(" ")[0],
+          label: `Message ${task.postedBy.name.split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -639,7 +639,7 @@ export const TaskDetailsRevamped = ({
         },
         tertiaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: acceptedBid?.profiles?.first_name || "Tasker",
+          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -659,7 +659,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: task.postedBy.name.split(" ")[0],
+          label: `Message ${task.postedBy.name.split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -681,7 +681,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: task.postedBy.name.split(" ")[0],
+          label: `Message ${task.postedBy.name.split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -701,7 +701,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: acceptedBid?.profiles?.first_name || "Tasker",
+          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
