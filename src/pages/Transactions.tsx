@@ -58,7 +58,7 @@ const Transactions = () => {
     },
     getNextPageParam: (lastPage, allPages) => {
       // If we got a full page (10 items), there might be more
-      if (!lastPage || lastPage.length < 10) {
+      if (!lastPage || !Array.isArray(lastPage) || lastPage.length < 10) {
         return undefined;
       }
       return allPages.length + 1;
