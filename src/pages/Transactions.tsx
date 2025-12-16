@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
 const Transactions = () => {
   const navigate = useNavigate();
@@ -116,111 +117,134 @@ const Transactions = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="bg-background border-b border-border sticky top-0 z-10">
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(-1)}
-              className="shrink-0 h-9 w-9"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <span className="text-base font-semibold text-foreground">Transactions</span>
+    <ResponsiveShell hideBottomNav>
+      <div className="min-h-screen bg-background">
+        {/* Mobile Header */}
+        <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
+          <div className="flex items-center justify-between p-4">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate(-1)}
+                className="shrink-0 h-9 w-9"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <span className="text-base font-semibold text-foreground">Transactions</span>
+            </div>
+            
+            {/* Filter Dropdown */}
+            <Select value={filterType} onValueChange={(v) => setFilterType(v as "all" | "credit" | "debit")}>
+              <SelectTrigger className="w-32">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="credit">Credits</SelectItem>
+                <SelectItem value="debit">Debits</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          
-          {/* Filter Dropdown */}
+        </div>
+
+        {/* Desktop Header */}
+        <div className="hidden lg:flex items-center justify-between border-b border-border bg-card px-6 py-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Transactions</h1>
+            <p className="text-sm text-muted-foreground mt-1">View your transaction history</p>
+          </div>
           <Select value={filterType} onValueChange={(v) => setFilterType(v as "all" | "credit" | "debit")}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-40">
               <Filter className="h-4 w-4 mr-2" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="credit">Credits</SelectItem>
-              <SelectItem value="debit">Debits</SelectItem>
+              <SelectItem value="all">All Transactions</SelectItem>
+              <SelectItem value="credit">Credits Only</SelectItem>
+              <SelectItem value="debit">Debits Only</SelectItem>
             </SelectContent>
           </Select>
         </div>
-      </div>
-      
-      <main className="container mx-auto px-4 py-4 max-w-2xl">
-
-        {isLoading ? (
-          <div className="space-y-2">
-            {[...Array(5)].map((_, i) => (
-              <Card key={i} className="p-3">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="h-8 w-8 rounded-full" />
-                  <div className="flex-1 space-y-1.5">
-                    <Skeleton className="h-3.5 w-28" />
-                    <Skeleton className="h-3 w-36" />
-                  </div>
-                  <Skeleton className="h-4 w-20" />
-                </div>
+        
+        <main className="px-4 py-4 lg:px-6 lg:py-6">
+          <div className="max-w-4xl mx-auto">
+            {isLoading ? (
+              <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="p-3">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-8 w-8 rounded-full" />
+                      <div className="flex-1 space-y-1.5">
+                        <Skeleton className="h-3.5 w-28" />
+                        <Skeleton className="h-3 w-36" />
+                      </div>
+                      <Skeleton className="h-4 w-20" />
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : isError ? (
+              <Card className="p-12 text-center">
+                <p className="text-destructive">Failed to load transactions</p>
               </Card>
-            ))}
+            ) : filteredTransactions && filteredTransactions.length > 0 ? (
+              <>
+                <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+                  {filteredTransactions.map((transaction) => (
+                    <Card key={transaction.id} className="p-3 hover:bg-accent/5 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
+                          {getTransactionIcon(transaction.type)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {getTransactionLabel(transaction.type, transaction.description)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className={`text-sm font-semibold ${
+                            transaction.type === 'CREDIT'
+                              ? 'text-green-600'
+                              : 'text-red-600'
+                          }`}>
+                            {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+                
+                {/* Load more trigger */}
+                <div ref={loadMoreRef} className="py-3 text-center">
+                  {isFetchingNextPage ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-primary mx-auto" />
+                  ) : hasNextPage ? (
+                    <p className="text-xs text-muted-foreground">Scroll for more</p>
+                  ) : filteredTransactions.length > 0 && (
+                    <p className="text-xs text-muted-foreground">No more transactions</p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <Card className="p-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {filterType !== "all" 
+                    ? "No transactions found"
+                    : "No transactions yet"
+                  }
+                </p>
+              </Card>
+            )}
           </div>
-        ) : isError ? (
-          <Card className="p-12 text-center">
-            <p className="text-destructive">Failed to load transactions</p>
-          </Card>
-        ) : filteredTransactions && filteredTransactions.length > 0 ? (
-          <>
-            <div className="space-y-2">
-              {filteredTransactions.map((transaction) => (
-                <Card key={transaction.id} className="p-3 hover:bg-accent/5 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
-                      {getTransactionIcon(transaction.type)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">
-                        {getTransactionLabel(transaction.type, transaction.description)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`text-sm font-semibold ${
-                        transaction.type === 'CREDIT'
-                          ? 'text-green-600'
-                          : 'text-red-600'
-                      }`}>
-                        {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-            
-            {/* Load more trigger */}
-            <div ref={loadMoreRef} className="py-3 text-center">
-              {isFetchingNextPage ? (
-                <Loader2 className="h-5 w-5 animate-spin text-primary mx-auto" />
-              ) : hasNextPage ? (
-                <p className="text-xs text-muted-foreground">Scroll for more</p>
-              ) : filteredTransactions.length > 0 && (
-                <p className="text-xs text-muted-foreground">No more transactions</p>
-              )}
-            </div>
-          </>
-        ) : (
-          <Card className="p-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              {filterType !== "all" 
-                ? "No transactions found"
-                : "No transactions yet"
-              }
-            </p>
-          </Card>
-        )}
-      </main>
-    </div>
+        </main>
+      </div>
+    </ResponsiveShell>
   );
 };
 

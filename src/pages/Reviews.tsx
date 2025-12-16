@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
 interface TaskToReview {
   id: string;
@@ -132,116 +133,127 @@ const Reviews = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="bg-background border-b border-border sticky top-0 z-10">
-        <div className="flex items-center gap-2 p-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="shrink-0 h-9 w-9"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <span className="text-base font-normal text-foreground">Rate Your Taskers</span>
+    <ResponsiveShell hideBottomNav>
+      <div className="min-h-screen bg-background">
+        {/* Mobile Header */}
+        <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
+          <div className="flex items-center gap-2 p-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(-1)}
+              className="shrink-0 h-9 w-9"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <span className="text-base font-normal text-foreground">Rate Your Taskers</span>
+          </div>
         </div>
-      </div>
-      
-      <main className="container mx-auto px-4 py-6 max-w-2xl">
-        {isLoading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : tasksToReview && tasksToReview.length > 0 ? (
-          <div className="space-y-4">
-            {tasksToReview.map((task) => (
-              <Card key={task.id} className="p-4">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border border-border flex-shrink-0">
-                    <img 
-                      src={task.tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
-                      alt={task.tasker.first_name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground">{task.title}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Completed by {task.tasker.first_name} {task.tasker.last_name}
-                    </p>
-                    <p className="text-sm text-muted-foreground">R{task.budget}</p>
-                  </div>
-                </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">
-                      Rate this tasker
-                    </label>
-                    <div className="flex gap-2">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          onClick={() => handleRatingClick(task.id, star)}
-                          className="transition-transform hover:scale-110"
-                        >
-                          <Star
-                            className={`h-8 w-8 ${
-                              (ratings[task.id] || 0) >= star
-                                ? 'fill-yellow-400 text-yellow-400'
-                                : 'text-muted-foreground'
-                            }`}
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">
-                      Leave a comment (optional)
-                    </label>
-                    <Textarea
-                      placeholder="Share your experience with this tasker..."
-                      value={comments[task.id] || ''}
-                      onChange={(e) => setComments(prev => ({ ...prev, [task.id]: e.target.value }))}
-                      className="min-h-[100px]"
-                    />
-                  </div>
-
-                  <Button
-                    onClick={() => handleSubmitReview(task.id)}
-                    disabled={!ratings[task.id] || submitReviewMutation.isPending}
-                    className="w-full"
-                  >
-                    {submitReviewMutation.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Submitting...
-                      </>
-                    ) : (
-                      'Submit Review'
-                    )}
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <Card className="p-12 text-center">
-            <div className="flex justify-center mb-4">
-              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                <Star className="h-8 w-8 text-primary" />
+        {/* Desktop Header */}
+        <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
+          <h1 className="text-2xl font-bold text-foreground">Reviews</h1>
+          <p className="text-sm text-muted-foreground mt-1">Rate your completed tasks and taskers</p>
+        </div>
+        
+        <main className="px-4 py-6 lg:px-6 lg:py-6">
+          <div className="max-w-4xl mx-auto">
+            {isLoading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
-            </div>
-            <h3 className="text-lg font-semibold mb-2">No Tasks to Review</h3>
-            <p className="text-muted-foreground">
-              You don't have any completed tasks that need reviews.
-            </p>
-          </Card>
-        )}
-      </main>
-    </div>
+            ) : tasksToReview && tasksToReview.length > 0 ? (
+              <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
+                {tasksToReview.map((task) => (
+                  <Card key={task.id} className="p-4">
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="w-12 h-12 rounded-full overflow-hidden border border-border flex-shrink-0">
+                        <img 
+                          src={task.tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
+                          alt={task.tasker.first_name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-foreground">{task.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Completed by {task.tasker.first_name} {task.tasker.last_name}
+                        </p>
+                        <p className="text-sm text-muted-foreground">R{task.budget}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-2 block">
+                          Rate this tasker
+                        </label>
+                        <div className="flex gap-2">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              onClick={() => handleRatingClick(task.id, star)}
+                              className="transition-transform hover:scale-110"
+                            >
+                              <Star
+                                className={`h-8 w-8 ${
+                                  (ratings[task.id] || 0) >= star
+                                    ? 'fill-yellow-400 text-yellow-400'
+                                    : 'text-muted-foreground'
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-2 block">
+                          Leave a comment (optional)
+                        </label>
+                        <Textarea
+                          placeholder="Share your experience with this tasker..."
+                          value={comments[task.id] || ''}
+                          onChange={(e) => setComments(prev => ({ ...prev, [task.id]: e.target.value }))}
+                          className="min-h-[100px]"
+                        />
+                      </div>
+
+                      <Button
+                        onClick={() => handleSubmitReview(task.id)}
+                        disabled={!ratings[task.id] || submitReviewMutation.isPending}
+                        className="w-full"
+                      >
+                        {submitReviewMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Submitting...
+                          </>
+                        ) : (
+                          'Submit Review'
+                        )}
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="p-12 text-center">
+                <div className="flex justify-center mb-4">
+                  <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Star className="h-8 w-8 text-primary" />
+                  </div>
+                </div>
+                <h3 className="text-lg font-semibold mb-2">No Tasks to Review</h3>
+                <p className="text-muted-foreground">
+                  You don't have any completed tasks that need reviews.
+                </p>
+              </Card>
+            )}
+          </div>
+        </main>
+      </div>
+    </ResponsiveShell>
   );
 };
 

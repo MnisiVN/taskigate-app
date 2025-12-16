@@ -13,6 +13,7 @@ import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
+import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -93,232 +94,244 @@ const Wallet = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col pb-6">
-      {/* Header */}
-      <div className="bg-card border-b border-border sticky top-0 z-10">
-        <div className="flex items-center gap-2 px-4 py-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="shrink-0 h-9 w-9"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-lg font-semibold text-foreground">Wallet</h1>
+    <ResponsiveShell hideBottomNav>
+      <div className="min-h-screen bg-background flex flex-col pb-6">
+        {/* Mobile Header - Hidden on desktop */}
+        <div className="bg-card border-b border-border sticky top-0 z-10 lg:hidden">
+          <div className="flex items-center gap-2 px-4 py-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(-1)}
+              className="shrink-0 h-9 w-9"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-lg font-semibold text-foreground">Wallet</h1>
+          </div>
         </div>
-      </div>
-      
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        {/* Balance Card */}
-        <Card className="p-5 bg-card rounded-xl">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex-1">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Available Balance</p>
-              {loading ? (
-                <p className="text-3xl font-bold text-foreground mt-1">...</p>
+
+        {/* Desktop Header */}
+        <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
+          <h1 className="text-2xl font-bold text-foreground">Wallet</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage your funds and transactions</p>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto px-4 py-4 lg:px-6 lg:py-6">
+          <div className="max-w-4xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0">
+            {/* Left Column */}
+            <div className="space-y-4">
+              {/* Balance Card */}
+              <Card className="p-5 bg-card rounded-xl">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex-1">
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Available Balance</p>
+                    {loading ? (
+                      <p className="text-3xl font-bold text-foreground mt-1">...</p>
+                    ) : (
+                      <p className="text-3xl font-bold text-foreground mt-1">
+                        R {balance.toFixed(2)}
+                      </p>
+                    )}
+                  </div>
+                  <div className="p-3 bg-primary/10 rounded-xl">
+                    <WalletIcon className="h-6 w-6 text-primary" />
+                  </div>
+                </div>
+              </Card>
+
+              {/* Quick Actions */}
+              <div className="grid grid-cols-2 gap-3">
+                <Card 
+                  className="p-3 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
+                  onClick={() => setAddFundsOpen(true)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-green-500/10 rounded-xl">
+                      <Plus className="w-4 h-4 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">Add Funds</p>
+                      <p className="text-xs text-muted-foreground">Deposit money</p>
+                    </div>
+                  </div>
+                </Card>
+                
+                <Card 
+                  className="p-3 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
+                  onClick={() => setWithdrawOpen(true)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-xl">
+                      <ArrowUpRight className="w-4 h-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">Withdraw</p>
+                      <p className="text-xs text-muted-foreground">Cash out funds</p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            </div>
+
+            {/* Right Column - Transactions */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="text-sm font-semibold text-foreground">Recent Transactions</h2>
+                <Button variant="link" size="sm" className="text-xs p-0 h-auto" onClick={() => navigate('/transactions')}>
+                  View All
+                </Button>
+              </div>
+              
+              {transactionsLoading ? (
+                <Card className="p-4 bg-card rounded-xl space-y-3">
+                  {[1, 2, 3].map(i => (
+                    <div key={i} className="flex items-center gap-3">
+                      <Skeleton className="h-10 w-10 rounded-xl" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </Card>
+              ) : transactions.length === 0 ? (
+                <Card className="p-8 bg-card rounded-xl text-center">
+                  <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-sm font-medium text-foreground">No transactions yet</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Your payment history will appear here
+                  </p>
+                </Card>
               ) : (
-                <p className="text-3xl font-bold text-foreground mt-1">
-                  R {balance.toFixed(2)}
-                </p>
+                <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
+                  {transactions.slice(0, 5).map((transaction: any) => (
+                    <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
+                      <div className="p-2.5 bg-muted/30 rounded-xl">
+                        {getTransactionIcon(transaction.type)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">
+                          {transaction.description || (transaction.type === 'CREDIT' ? 'Payment Received' : 'Payment Sent')}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-sm font-semibold ${transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
+                          {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', {
+                            minimumFractionDigits: 2
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </Card>
               )}
             </div>
-            <div className="p-3 bg-primary/10 rounded-xl">
-              <WalletIcon className="h-6 w-6 text-primary" />
-            </div>
           </div>
-        </Card>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-3">
-          <Card 
-            className="p-3 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
-            onClick={() => setAddFundsOpen(true)}
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-500/10 rounded-xl">
-                <Plus className="w-4 h-4 text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">Add Funds</p>
-                <p className="text-xs text-muted-foreground">Deposit money</p>
-              </div>
-            </div>
-          </Card>
-          
-          <Card 
-            className="p-3 bg-card rounded-xl hover:shadow-md transition-all cursor-pointer active:scale-[0.98]" 
-            onClick={() => setWithdrawOpen(true)}
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-xl">
-                <ArrowUpRight className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">Withdraw</p>
-                <p className="text-xs text-muted-foreground">Cash out funds</p>
-              </div>
-            </div>
-          </Card>
         </div>
 
-        {/* Transactions Section */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold text-foreground">Recent Transactions</h2>
-            <Button variant="link" size="sm" className="text-xs p-0 h-auto" onClick={() => navigate('/transactions')}>
-              View All
-            </Button>
-          </div>
-          
-          {transactionsLoading ? (
-            <Card className="p-4 bg-card rounded-xl space-y-3">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="flex items-center gap-3">
-                  <Skeleton className="h-10 w-10 rounded-xl" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                  </div>
+        {/* Add Funds Bottom Sheet */}
+        <Drawer open={addFundsOpen} onOpenChange={setAddFundsOpen}>
+          <DrawerContent className="max-h-[85vh]">
+            <DrawerHeader className="text-left">
+              <DrawerTitle className="flex items-center gap-2">
+                <div className="p-2 bg-green-500/10 rounded-xl">
+                  <Plus className="w-4 h-4 text-green-600" />
                 </div>
-              ))}
-            </Card>
-          ) : transactions.length === 0 ? (
-            <Card className="p-8 bg-card rounded-xl text-center">
-              <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm font-medium text-foreground">No transactions yet</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Your payment history will appear here
-              </p>
-            </Card>
-          ) : (
-            <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
-              {transactions.slice(0, 5).map((transaction: any) => (
-                <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
-                  <div className="p-2.5 bg-muted/30 rounded-xl">
-                    {getTransactionIcon(transaction.type)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {transaction.description || (transaction.type === 'CREDIT' ? 'Payment Received' : 'Payment Sent')}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-sm font-semibold ${transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
-                      {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', {
-                        minimumFractionDigits: 2
-                      })}
-                    </p>
-                  </div>
+                Add Funds
+              </DrawerTitle>
+              <DrawerDescription>
+                Deposit money into your wallet
+              </DrawerDescription>
+            </DrawerHeader>
+            <div className="px-4 pb-6 overflow-y-auto">
+              {loading ? (
+                <div className="space-y-4">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
                 </div>
-              ))}
-            </Card>
-          )}
-        </div>
-      </div>
+              ) : tokenId ? (
+                <AddFundsTab tokenId={tokenId} />
+              ) : (
+                <div className="text-center space-y-3 py-6">
+                  <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
+                  <p className="text-sm text-muted-foreground">
+                    Complete your profile setup to add funds
+                  </p>
+                  <Button 
+                    onClick={() => {
+                      setAddFundsOpen(false);
+                      navigate('/settings');
+                    }} 
+                    variant="outline" 
+                    size="sm"
+                  >
+                    Go to Settings
+                  </Button>
+                </div>
+              )}
+            </div>
+          </DrawerContent>
+        </Drawer>
 
-      {/* Add Funds Bottom Sheet */}
-      <Drawer open={addFundsOpen} onOpenChange={setAddFundsOpen}>
-        <DrawerContent className="max-h-[85vh]">
-          <DrawerHeader className="text-left">
-            <DrawerTitle className="flex items-center gap-2">
-              <div className="p-2 bg-green-500/10 rounded-xl">
-                <Plus className="w-4 h-4 text-green-600" />
-              </div>
-              Add Funds
-            </DrawerTitle>
-            <DrawerDescription>
-              Deposit money into your wallet
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="px-4 pb-6 overflow-y-auto">
-            {loading ? (
-              <div className="space-y-4">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : tokenId ? (
-              <AddFundsTab tokenId={tokenId} />
-            ) : (
-              <div className="text-center space-y-3 py-6">
-                <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
-                <p className="text-sm text-muted-foreground">
-                  Complete your profile setup to add funds
-                </p>
-                <Button 
-                  onClick={() => {
-                    setAddFundsOpen(false);
-                    navigate('/settings');
-                  }} 
-                  variant="outline" 
-                  size="sm"
-                >
-                  Go to Settings
-                </Button>
-              </div>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-      {/* Withdraw Bottom Sheet */}
-      <Drawer open={withdrawOpen} onOpenChange={setWithdrawOpen}>
-        <DrawerContent className="max-h-[85vh]">
-          <DrawerHeader className="text-left">
-            <DrawerTitle className="flex items-center gap-2">
-              <div className="p-2 bg-primary/10 rounded-xl">
-                <ArrowUpRight className="w-4 h-4 text-primary" />
-              </div>
-              Withdraw
-            </DrawerTitle>
-            <DrawerDescription>
-              Cash out funds to your bank account
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="px-4 pb-6 overflow-y-auto">
-            {loading ? (
-              <div className="space-y-4">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : tokenId && tokenData ? (
-              <WithdrawTab 
-                tokenId={tokenId} 
-                tokenData={tokenData}
-                onWithdrawSuccess={() => {
-                  setWithdrawOpen(false);
-                  fetchWalletData();
-                  refetchTransactions();
-                }}
-              />
-            ) : (
-              <div className="text-center space-y-3 py-6">
-                <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
-                <p className="text-sm text-muted-foreground">
-                  Complete your profile setup to withdraw funds
-                </p>
-                <Button 
-                  onClick={() => {
+        {/* Withdraw Bottom Sheet */}
+        <Drawer open={withdrawOpen} onOpenChange={setWithdrawOpen}>
+          <DrawerContent className="max-h-[85vh]">
+            <DrawerHeader className="text-left">
+              <DrawerTitle className="flex items-center gap-2">
+                <div className="p-2 bg-primary/10 rounded-xl">
+                  <ArrowUpRight className="w-4 h-4 text-primary" />
+                </div>
+                Withdraw
+              </DrawerTitle>
+              <DrawerDescription>
+                Cash out funds to your bank account
+              </DrawerDescription>
+            </DrawerHeader>
+            <div className="px-4 pb-6 overflow-y-auto">
+              {loading ? (
+                <div className="space-y-4">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ) : tokenId && tokenData ? (
+                <WithdrawTab 
+                  tokenId={tokenId} 
+                  tokenData={tokenData}
+                  onWithdrawSuccess={() => {
                     setWithdrawOpen(false);
-                    navigate('/settings');
-                  }} 
-                  variant="outline" 
-                  size="sm"
-                >
-                  Go to Settings
-                </Button>
-              </div>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-    </div>
+                    fetchWalletData();
+                    refetchTransactions();
+                  }}
+                />
+              ) : (
+                <div className="text-center space-y-3 py-6">
+                  <Shield className="w-12 h-12 text-muted-foreground mx-auto" />
+                  <p className="text-sm text-muted-foreground">
+                    Complete your profile setup to withdraw funds
+                  </p>
+                  <Button 
+                    onClick={() => {
+                      setWithdrawOpen(false);
+                      navigate('/settings');
+                    }} 
+                    variant="outline" 
+                    size="sm"
+                  >
+                    Go to Settings
+                  </Button>
+                </div>
+              )}
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    </ResponsiveShell>
   );
 };
 
