@@ -131,9 +131,9 @@ export const TaskCard = ({
           </div>
 
           {/* Category - Desktop only */}
-          <div className="hidden lg:flex items-center gap-2 mt-3">
-            {CategoryIcon && <CategoryIcon className="w-5 h-5 text-primary" />}
-            <span className="text-base text-muted-foreground">{category}</span>
+          <div className="hidden lg:flex items-center gap-1.5 mt-3">
+            {CategoryIcon && <CategoryIcon className="w-4 h-4 text-primary" />}
+            <span className="text-sm font-medium text-primary">{category}</span>
           </div>
 
           {/* Middle section - Posted time & Status */}
