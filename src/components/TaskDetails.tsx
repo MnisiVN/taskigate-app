@@ -480,6 +480,7 @@ export const TaskDetails = ({
     try {
       await respondToAmendment.mutateAsync({
         amendmentId,
+        taskId: task.id,
         accepted,
         response: amendmentResponse
       });
