@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
@@ -21,6 +21,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
+import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
 type TabKey = "active" | "review_bids" | "awaiting_review" | "disputed" | "completed";
 interface TabConfig {
   key: TabKey;
@@ -120,11 +121,32 @@ export default function MyTasks() {
     });
   }, [getFilteredTasks, searchQuery]);
 
-  // Get visible tasks for infinite scroll
+  // Virtual scroll setup
+  const {
+    containerRef: virtualContainerRef,
+    getVirtualItems,
+    totalHeight,
+    shouldVirtualize,
+  } = useWindowVirtualScroll({
+    itemCount: filteredTasks.length,
+    estimatedItemHeight: 200,
+    overscan: 5,
+    containerOffset: 140,
+  });
+
+  // Get visible tasks for infinite scroll or virtual scroll
   const visibleTasks = useMemo(() => {
-    return filteredTasks.slice(0, displayCount);
-  }, [filteredTasks, displayCount]);
-  const hasMore = displayCount < filteredTasks.length;
+    if (shouldVirtualize) {
+      return getVirtualItems(filteredTasks);
+    }
+    return filteredTasks.slice(0, displayCount).map((item, index) => ({
+      item,
+      index,
+      style: {},
+    }));
+  }, [filteredTasks, displayCount, shouldVirtualize, getVirtualItems]);
+  
+  const hasMore = !shouldVirtualize && displayCount < filteredTasks.length;
 
   // Reset display count when filters change
   useMemo(() => {
@@ -222,10 +244,15 @@ export default function MyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-3 py-4 md:py-6 space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
-        {isLoading ? Array.from({ length: 6 }).map((_, i) => (
-          <TaskCardSkeleton key={i} />
-        )) : filteredTasks.length === 0 ? <div className="text-center py-12">
+      <div className="px-3 py-4 md:py-6">
+        {isLoading ? (
+          <div className="space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <TaskCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredTasks.length === 0 ? (
+          <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">{searchQuery ? "No matching tasks" : "No tasks found"}</h3>
             <p className="text-sm text-muted-foreground mb-4">
@@ -235,113 +262,146 @@ export default function MyTasks() {
                 <Plus className="w-4 h-4 mr-2" />
                 Post Your First Task
               </Button>}
-          </div> : <>
-            {visibleTasks.map((task: any) => {
-          if (!task) return null;
-          const categoryName = task.service_subcategories?.name || task.category || "Uncategorized";
-          const categoryIconName = task.service_subcategories?.icon || "Briefcase";
-          const CategoryIcon = getCategoryIcon(categoryIconName);
-          const taskerInfo = getTaskerInfo(task);
-          const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-          const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), {
-            addSuffix: true
-          }) : "";
-          const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
-          const acceptedBidAmount = task.accepted_bid_id && task.bids ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
-          
-          // Format budget using the utility function
-          const displayBudget = formatTaskBudget({
-            budget: task.budget,
-            budget_type: task.budget_type,
-            min_budget: task.min_budget,
-            max_budget: task.max_budget,
-            hourly_rate: task.hourly_rate,
-            estimated_hours: task.estimated_hours,
-          }, acceptedBidAmount);
-          
-          return <div key={task.id} className={cn("p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)} {...prefetchOnHover(task.id)}>
-                  {/* New Badge - top right when no urgent */}
-                  {isNew && !task.is_urgent && (
-                    <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
-                      <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
-                        <Sparkles className="h-2.5 w-2.5" />
-                        New
-                      </Badge>
-                    </div>
-                  )}
+          </div>
+        ) : (
+          <>
+            <div 
+              ref={virtualContainerRef}
+              className={cn(
+                "lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
+                shouldVirtualize ? "relative" : "space-y-3 lg:space-y-0"
+              )}
+              style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
+            >
+              {visibleTasks.map(({ item: task, index, style }) => {
+                if (!task) return null;
+                const categoryName = task.service_subcategories?.name || task.category || "Uncategorized";
+                const categoryIconName = task.service_subcategories?.icon || "Briefcase";
+                const CategoryIcon = getCategoryIcon(categoryIconName);
+                const taskerInfo = getTaskerInfo(task);
+                const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+                const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), {
+                  addSuffix: true
+                }) : "";
+                const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
+                const acceptedBidAmount = task.accepted_bid_id && task.bids ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
+                
+                const displayBudget = formatTaskBudget({
+                  budget: task.budget,
+                  budget_type: task.budget_type,
+                  min_budget: task.min_budget,
+                  max_budget: task.max_budget,
+                  hourly_rate: task.hourly_rate,
+                  estimated_hours: task.estimated_hours,
+                }, acceptedBidAmount);
+                
+                return (
+                  <div 
+                    key={task.id} 
+                    style={shouldVirtualize ? style : undefined}
+                    className={shouldVirtualize ? "pb-3" : ""}
+                  >
+                    <div 
+                      className={cn(
+                        "p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", 
+                        task.is_urgent && "border-warning/50", 
+                        isNew && !task.is_urgent && "border-green-500/50"
+                      )} 
+                      onClick={() => navigate(`/tasks/${task.id}`)} 
+                      {...prefetchOnHover(task.id)}
+                    >
+                      {isNew && !task.is_urgent && (
+                        <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+                          <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            New
+                          </Badge>
+                        </div>
+                      )}
 
-                  {/* Urgent Indicator - top right */}
-                  {task.is_urgent && (
-                    <div className="absolute -top-3 -right-1 z-10">
-                      <Badge
-                        variant="destructive"
-                        className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
-                      >
-                        <AlertCircle className="h-2.5 w-2.5" />
-                        Urgent
-                      </Badge>
-                    </div>
-                  )}
+                      {task.is_urgent && (
+                        <div className="absolute -top-3 -right-1 z-10">
+                          <Badge
+                            variant="destructive"
+                            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
+                          >
+                            <AlertCircle className="h-2.5 w-2.5" />
+                            Urgent
+                          </Badge>
+                        </div>
+                      )}
 
-                  <div className="space-y-1.5 lg:space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-sm lg:text-xl leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                          {task.title}
-                        </h3>
+                      <div className="space-y-1.5 lg:space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-sm lg:text-xl leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                              {task.title}
+                            </h3>
+                          </div>
+                          <div className="shrink-0">
+                            <span className="font-bold text-base lg:text-xl text-primary">
+                              {displayBudget}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs lg:text-sm">
+                          <CategoryIcon className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-primary" />
+                          <span className="text-primary/80 font-medium">{categoryName}</span>
+                        </div>
+
+                        <p className="text-xs lg:text-base text-muted-foreground line-clamp-2">{task.description}</p>
+
+                        <div className="flex items-center gap-2 lg:gap-3 text-xs lg:text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1 lg:gap-1.5">
+                            <MapPin className="h-3 w-3 lg:h-4 lg:w-4" />
+                            <span className={cn("truncate max-w-[120px] lg:max-w-[180px]", task.location_type === "remote" && "text-primary font-medium")}>
+                              {task.location_type === "remote" ? "Remote" : task.location}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1 lg:gap-1.5">
+                            <Clock className="h-3 w-3 lg:h-4 lg:w-4" />
+                            <span className="whitespace-nowrap">{timeAgo}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between mt-1 lg:mt-2">
+                          <div className="flex items-center gap-1.5 lg:gap-2">
+                            <TaskStatusBadge status={task.status} size="sm" />
+                            {bidCount > 0 && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
+                                {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                              </span>}
+                          </div>
+                          {task.profiles && <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
+                              <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
+                              <AvatarFallback className="text-xs lg:text-sm">
+                                {task.profiles.first_name?.[0]}
+                                {task.profiles.last_name?.[0]}
+                              </AvatarFallback>
+                            </Avatar>}
+                        </div>
                       </div>
-                      <div className="shrink-0">
-                        <span className="font-bold text-base lg:text-xl text-primary">
-                          {displayBudget}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-xs lg:text-sm">
-                      <CategoryIcon className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-primary" />
-                      <span className="text-primary/80 font-medium">{categoryName}</span>
-                    </div>
-
-                    <p className="text-xs lg:text-base text-muted-foreground line-clamp-2">{task.description}</p>
-
-                    <div className="flex items-center gap-2 lg:gap-3 text-xs lg:text-sm text-muted-foreground">
-                      <div className="flex items-center gap-1 lg:gap-1.5">
-                        <MapPin className="h-3 w-3 lg:h-4 lg:w-4" />
-                        <span className={cn("truncate max-w-[120px] lg:max-w-[180px]", task.location_type === "remote" && "text-primary font-medium")}>
-                          {task.location_type === "remote" ? "Remote" : task.location}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1 lg:gap-1.5">
-                        <Clock className="h-3 w-3 lg:h-4 lg:w-4" />
-                        <span className="whitespace-nowrap">{timeAgo}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between mt-1 lg:mt-2">
-                      <div className="flex items-center gap-1.5 lg:gap-2">
-                        <TaskStatusBadge status={task.status} size="sm" />
-                        {bidCount > 0 && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
-                            {bidCount} {bidCount === 1 ? "bid" : "bids"}
-                          </span>}
-                      </div>
-                      {task.profiles && <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
-                          <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                          <AvatarFallback className="text-xs lg:text-sm">
-                            {task.profiles.first_name?.[0]}
-                            {task.profiles.last_name?.[0]}
-                          </AvatarFallback>
-                        </Avatar>}
                     </div>
                   </div>
-                </div>;
-        })}
+                );
+              })}
+            </div>
 
             {/* Load more trigger */}
-            <div ref={loadMoreRef} className="py-6 text-center">
-              {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
-            </div>
-          </>}
+            {!shouldVirtualize && (
+              <div ref={loadMoreRef} className="py-6 text-center">
+                {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
+              </div>
+            )}
+            
+            {shouldVirtualize && filteredTasks.length > 0 && (
+              <div className="py-6 text-center">
+                <p className="text-sm text-muted-foreground">Showing {filteredTasks.length} tasks</p>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {/* FAB */}

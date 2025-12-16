@@ -27,8 +27,9 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail, Target } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useMemo, useState, useRef, useEffect, useCallback } from "react";
 import { Clock as HistoryIcon, TrendingUp as TrendingIcon, X } from "lucide-react";
+import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
 
 interface LocationState {
   filterCategoryId?: number;
@@ -218,11 +219,32 @@ export default function Discover() {
     return filteredTasks;
   }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks]);
 
-  // Get visible tasks
+  // Virtual scroll setup
+  const {
+    containerRef: virtualContainerRef,
+    getVirtualItems,
+    totalHeight,
+    shouldVirtualize,
+  } = useWindowVirtualScroll({
+    itemCount: displayedTasks.length,
+    estimatedItemHeight: 200,
+    overscan: 5,
+    containerOffset: 120, // Account for header
+  });
+
+  // Get visible tasks (use virtual scroll for large lists)
   const visibleTasks = useMemo(() => {
-    return displayedTasks.slice(0, displayCount);
-  }, [displayedTasks, displayCount]);
-  const hasMore = displayCount < displayedTasks.length;
+    if (shouldVirtualize) {
+      return getVirtualItems(displayedTasks);
+    }
+    return displayedTasks.slice(0, displayCount).map((item, index) => ({
+      item,
+      index,
+      style: {},
+    }));
+  }, [displayedTasks, displayCount, shouldVirtualize, getVirtualItems]);
+  
+  const hasMore = !shouldVirtualize && displayCount < displayedTasks.length;
 
   // Reset display count when filters change
   useMemo(() => {
@@ -610,50 +632,79 @@ export default function Discover() {
                   Post a Task
                 </Button>}
             </div> : <>
-            {/* When filters are active, only show filtered results */}
-            {activeFiltersCount > 0 ? <>
-                 <div className="space-y-2 px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
-                  {visibleTasks.map(task => {
-                  const taskCategory = categories.find(cat => cat.slug === task.category_slug);
-                  const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
-                  const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
-                  const bidCount = (task as any).bid_count ?? (Array.isArray((task as any).bids) ? (task as any).bids.length : 0);
-                  const isInvited = task.preferred_tasker_id === user?.id;
-                  const hasUserBid = userBidTaskIdSet.has(task.id);
-                  return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                        <TaskCard taskId={task.id} title={task.title} description={task.description} budgetData={{ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours }} acceptedBidAmount={(task as any).accepted_bid?.amount ?? null} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categorySlug={task.category_slug} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} isInvited={isInvited} hasUserBid={hasUserBid} />
-                      </div>;
-            })}
-                </div>
-                
-                {/* Load more trigger */}
-                <div ref={loadMoreRef} className="py-6 text-center">
-                  {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
-                </div>
-              </> : <>
-                {/* All Tasks - No sections */}
-                <div className="space-y-2">
-                  
-                  <div className="space-y-2 px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
-                    {visibleTasks.map(task => {
+            {/* Task List with Virtual Scrolling */}
+            <div 
+              ref={virtualContainerRef}
+              className={cn(
+                "px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
+                shouldVirtualize ? "relative" : "space-y-2 lg:space-y-0"
+              )}
+              style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
+            >
+              {visibleTasks.map(({ item: task, index, style }) => {
                 const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                 const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
                 const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
                 const bidCount = (task as any).bid_count ?? (Array.isArray((task as any).bids) ? (task as any).bids.length : 0);
                 const isInvited = task.preferred_tasker_id === user?.id;
                 const hasUserBid = userBidTaskIdSet.has(task.id);
-                return <div key={task.id} onClick={() => navigate(`/tasks/${task.id}`)}>
-                          <TaskCard taskId={task.id} title={task.title} description={task.description} budgetData={{ budget: task.budget, budget_type: task.budget_type, min_budget: task.min_budget, max_budget: task.max_budget, hourly_rate: task.hourly_rate, estimated_hours: task.estimated_hours }} acceptedBidAmount={(task as any).accepted_bid?.amount ?? null} distance={task.location || undefined} category={(task as any).service_subcategories?.name || task.category || 'General'} categorySlug={task.category_slug} categoryIcon={CategoryIcon} urgency={task.is_urgent ? 'urgent' : 'normal'} status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} postedAt={new Date(task.created_at)} image={task.attachments?.[0]} isNew={isNew} bidCount={bidCount} isInvited={isInvited} hasUserBid={hasUserBid} />
-                        </div>;
+                return (
+                  <div 
+                    key={task.id} 
+                    onClick={() => navigate(`/tasks/${task.id}`)}
+                    style={shouldVirtualize ? style : undefined}
+                    className={shouldVirtualize ? "pb-3" : ""}
+                  >
+                    <TaskCard 
+                      taskId={task.id} 
+                      title={task.title} 
+                      description={task.description} 
+                      budgetData={{ 
+                        budget: task.budget, 
+                        budget_type: task.budget_type, 
+                        min_budget: task.min_budget, 
+                        max_budget: task.max_budget, 
+                        hourly_rate: task.hourly_rate, 
+                        estimated_hours: task.estimated_hours 
+                      }} 
+                      acceptedBidAmount={(task as any).accepted_bid?.amount ?? null} 
+                      distance={task.location || undefined} 
+                      category={(task as any).service_subcategories?.name || task.category || 'General'} 
+                      categorySlug={task.category_slug} 
+                      categoryIcon={CategoryIcon} 
+                      urgency={task.is_urgent ? 'urgent' : 'normal'} 
+                      status={task.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} 
+                      postedAt={new Date(task.created_at)} 
+                      image={task.attachments?.[0]} 
+                      isNew={isNew} 
+                      bidCount={bidCount} 
+                      isInvited={isInvited} 
+                      hasUserBid={hasUserBid} 
+                    />
+                  </div>
+                );
               })}
-                  </div>
-                  
-                  {/* Load more trigger */}
-                  <div ref={loadMoreRef} className="py-6 text-center">
-                    {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
-                  </div>
-                </div>
-              </>}
+            </div>
+            
+            {/* Load more trigger (only for non-virtualized lists) */}
+            {!shouldVirtualize && (
+              <div ref={loadMoreRef} className="py-6 text-center">
+                {hasMore ? (
+                  <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+                ) : visibleTasks.length > 0 && (
+                  <p className="text-sm text-muted-foreground">No more tasks</p>
+                )}
+              </div>
+            )}
+            
+            {/* End indicator for virtualized lists */}
+            {shouldVirtualize && displayedTasks.length > 0 && (
+              <div className="py-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Showing {displayedTasks.length} tasks
+                </p>
+              </div>
+            )}
 
             {/* Post Task CTA for Clients */}
             {profile?.role === 'client' && <div className="px-[9px] pt-2">
