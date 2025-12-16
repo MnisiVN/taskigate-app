@@ -521,6 +521,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: acceptedBid?.profiles?.first_name || "Tasker",
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -540,6 +541,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: task.postedBy.name.split(" ")[0],
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -560,6 +562,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: task.postedBy.name.split(" ")[0],
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -598,6 +601,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: task.postedBy.name.split(" ")[0],
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -635,6 +639,7 @@ export const TaskDetailsRevamped = ({
         },
         tertiaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: acceptedBid?.profiles?.first_name || "Tasker",
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -654,6 +659,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: task.postedBy.name.split(" ")[0],
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -675,6 +681,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: task.postedBy.name.split(" ")[0],
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -694,6 +701,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
+          label: acceptedBid?.profiles?.first_name || "Tasker",
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -1075,7 +1083,7 @@ export const TaskDetailsRevamped = ({
                         </Button>}
                       {bottomBarConfig.secondaryAction && <Button variant="outline" onClick={bottomBarConfig.secondaryAction.onClick} className="w-full h-10 rounded-xl">
                           {bottomBarConfig.secondaryAction.icon}
-                          <span className="ml-2">Message</span>
+                          <span className="ml-2">{bottomBarConfig.secondaryAction.label || "Message"}</span>
                         </Button>}
                     </div>}
                 </div>
@@ -1125,6 +1133,28 @@ export const TaskDetailsRevamped = ({
                                 {acceptedBid.profiles.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)} (${acceptedBid.profiles.total_reviews || 0} reviews)` : 'New Tasker'}
                               </span>
                             </div>
+                          </div>
+                        </div>}
+
+                      {/* Client Profile - For taskers */}
+                      {isAssignedTasker && <div className="flex items-center space-x-3 p-3 bg-primary/5 border border-primary/20 rounded-xl">
+                          <Avatar className="w-12 h-12">
+                            <AvatarImage src={task.postedBy.avatar || ''} />
+                            <AvatarFallback>
+                              {task.postedBy.name.split(" ").map(n => n[0]).join("")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs text-muted-foreground mb-0.5">Client</p>
+                            <p className="text-base font-medium text-foreground">
+                              {task.postedBy.name}
+                            </p>
+                            {task.postedBy.rating && <div className="flex items-center text-xs text-muted-foreground">
+                              <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
+                              <span>
+                                {Number(task.postedBy.rating).toFixed(1)} ({task.postedBy.reviewCount || 0} reviews)
+                              </span>
+                            </div>}
                           </div>
                         </div>}
 
