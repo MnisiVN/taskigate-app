@@ -1221,12 +1221,16 @@ export const TaskDetailsRevamped = ({
                   {isTaskOwner && <div className="pt-2 border-t border-border">
                       <div className="flex items-center justify-between text-sm font-semibold">
                         <span className="text-foreground flex items-center gap-1.5">
-                          {["completed", "in_progress", "awaiting_review", "funded", "in_escrow", "completion_requested", "amendment_requested", "amendment_approved"].includes(task.status) 
+                          {["completed", "in_progress", "awaiting_review", "funded", "in_escrow", "completion_requested", "amendment_requested", "amendment_approved"].includes(task.status) ||
+                           ["escrow_funded", "started", "releasable", "released"].includes(escrowDetails?.status || "")
                             ? <>
                                 <CheckCircle className="h-4 w-4 text-success" />
                                 You paid
                               </>
-                            : "You'll pay"}
+                            : <>
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                You'll pay
+                              </>}
                         </span>
                         <span className="text-primary">R{acceptedBid.amount.toFixed(2)}</span>
                       </div>
