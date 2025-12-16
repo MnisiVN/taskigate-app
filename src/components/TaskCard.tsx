@@ -5,6 +5,7 @@ import { formatDistanceToNow } from "date-fns";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useMemo } from "react";
+import { LazyImage } from "@/components/ui/lazy-image";
 
 interface TaskCardProps {
   title: string;
@@ -130,9 +131,12 @@ export const TaskCard = ({
 
       <div className="flex h-24 lg:h-auto lg:flex-col">
         {/* Image - Left Side Full Height attached to edges (top on desktop) */}
-        <div className="w-20 lg:w-full h-full lg:h-48 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl overflow-hidden bg-muted/30 flex-shrink-0">
-          <img src={displayImage} alt={title} className="w-full h-full object-cover" />
-        </div>
+        <LazyImage 
+          src={displayImage} 
+          alt={title} 
+          containerClassName="w-20 lg:w-full h-full lg:h-48 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl flex-shrink-0"
+          className="w-full h-full object-cover"
+        />
 
         {/* Content */}
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5 lg:p-5">
