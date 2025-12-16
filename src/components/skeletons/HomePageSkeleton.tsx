@@ -199,3 +199,13 @@ export const ClientHomeSkeleton = () => (
     </div>
   </div>
 );
+
+// Generic home page skeleton (used as fallback)
+export const HomePageSkeleton = () => (
+  <div className="space-y-4 px-[9px] py-4 animate-pulse">
+    <Skeleton className="h-32 w-full rounded-xl" />
+    <StatsGridSkeleton />
+    <TaskSectionSkeleton />
+    <MonthStatsSkeleton />
+  </div>
+);
