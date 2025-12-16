@@ -9,6 +9,8 @@ interface TaskTitleSectionProps {
   clientRating?: number;
   clientReviewCount?: number;
   budget?: string;
+  originalBudget?: string;
+  acceptedBidAmount?: number | null;
   onShare?: () => void;
   onCategoryClick?: () => void;
 }
@@ -21,9 +23,15 @@ export const TaskTitleSection = ({
   clientRating,
   clientReviewCount,
   budget,
+  originalBudget,
+  acceptedBidAmount,
   onShare,
   onCategoryClick,
 }: TaskTitleSectionProps) => {
+  // Determine if we should show "Budget vs Agreed" format
+  const hasAcceptedBid = acceptedBidAmount != null && acceptedBidAmount > 0;
+  const showBudgetComparison = hasAcceptedBid && originalBudget && originalBudget !== budget;
+
   return (
     <div>
       {/* Title Row */}
@@ -77,9 +85,19 @@ export const TaskTitleSection = ({
           )}
         </div>
 
-        {/* Budget */}
+        {/* Budget Display */}
         {budget && (
-          <span className="text-xl font-bold text-foreground">{budget}</span>
+          <div className="text-right">
+            {showBudgetComparison ? (
+              <div className="flex flex-col items-end gap-0.5">
+                <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
+                <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
+                <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
+              </div>
+            ) : (
+              <span className="text-xl font-bold text-foreground">{budget}</span>
+            )}
+          </div>
         )}
       </div>
     </div>

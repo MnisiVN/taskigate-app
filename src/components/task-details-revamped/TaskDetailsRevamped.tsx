@@ -52,6 +52,8 @@ interface TaskDetailsRevampedProps {
     title: string;
     description: string;
     budget: string;
+    originalBudget?: string;
+    acceptedBidAmount?: number | null;
     location: string;
     category: string;
     categorySlug?: string;
@@ -757,7 +759,7 @@ export const TaskDetailsRevamped = ({
                 {/* Combined Title, Status & Pricing Section */}
                 <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
                   {/* Title Row */}
-                  <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} onShare={handleShare} />
+                  <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} originalBudget={task.originalBudget} acceptedBidAmount={task.acceptedBidAmount} onShare={handleShare} />
 
                   {/* Separator */}
                   <div className="-mx-4 border-t border-border" />
@@ -773,7 +775,7 @@ export const TaskDetailsRevamped = ({
               {/* Desktop: Title Section Only (Status moved to sidebar) */}
               <div className="hidden lg:block mt-6">
                 <div className="bg-card rounded-2xl border border-border px-6 py-5">
-                  <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} onShare={handleShare} />
+                  <TaskTitleSection title={task.title} category={task.category} totalBidCount={totalBidCount} budget={task.budget} originalBudget={task.originalBudget} acceptedBidAmount={task.acceptedBidAmount} onShare={handleShare} />
                 </div>
               </div>
 
