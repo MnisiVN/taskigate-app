@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { TaskCardSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play, CreditCard } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,7 +22,7 @@ import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
-type TabKey = "active" | "review_bids" | "awaiting_review" | "disputed" | "completed";
+type TabKey = "active" | "awaiting_payment" | "review_bids" | "awaiting_review" | "disputed" | "completed";
 interface TabConfig {
   key: TabKey;
   label: string;
@@ -34,6 +34,10 @@ const tabs: TabConfig[] = [{
   key: "active",
   label: "Active",
   icon: Play
+}, {
+  key: "awaiting_payment",
+  label: "Awaiting Payment",
+  icon: CreditCard
 }, {
   key: "review_bids",
   label: "Review Bids",
@@ -54,7 +58,7 @@ const tabs: TabConfig[] = [{
 
 // Map URL filter params to tab keys
 const filterToTabMap: Record<string, TabKey | "all"> = {
-  assigned: "active",
+  assigned: "awaiting_payment",
   open: "review_bids",
   awaiting_review: "awaiting_review",
   disputed: "disputed",
@@ -119,6 +123,8 @@ export default function MyTasks() {
         return tasksData.all || [];
       case "active":
         return tasksData.clientInProgress || [];
+      case "awaiting_payment":
+        return tasksData.clientPendingPayment || [];
       case "review_bids":
         return tasksData.clientReviewBids || [];
       case "awaiting_review":
@@ -180,6 +186,8 @@ export default function MyTasks() {
     switch (tabKey) {
       case "all":
         return tasksData.all?.length || 0;
+      case "awaiting_payment":
+        return tasksData.clientPendingPayment?.length || 0;
       case "review_bids":
         return tasksData.clientReviewBids?.length || 0;
       case "awaiting_review":
