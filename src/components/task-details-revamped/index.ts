@@ -10,3 +10,4 @@ export { TaskStatusBanner } from "./TaskStatusBanner";
 export { TaskTimingSection } from "./TaskTimingSection";
 export { TaskBudgetDisplay } from "./TaskBudgetDisplay";
 export { TaskLifecycleTimeline } from "./TaskLifecycleTimeline";
+export { SimilarTasksSection } from "./SimilarTasksSection";

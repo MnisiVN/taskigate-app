@@ -23,6 +23,7 @@ import { BidsReviewSheet } from "./BidsReviewSheet";
 import { TaskTimingSection } from "./TaskTimingSection";
 import { TaskBudgetDisplay } from "./TaskBudgetDisplay";
 import { TaskLifecycleTimeline } from "./TaskLifecycleTimeline";
+import { SimilarTasksSection } from "./SimilarTasksSection";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
@@ -1072,6 +1073,15 @@ export const TaskDetailsRevamped = ({
               {shouldShowBecomeTaskerInvite && <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
                   <BecomeTaskerInvite />
                 </div>}
+
+              {/* Similar Tasks Section */}
+              <div className="h-2 bg-background lg:hidden" />
+              <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
+                <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
+              </div>
+              
+              {/* Bottom spacing for sticky bar */}
+              <div className="h-20 lg:h-4" />
             </main>
 
             {/* Desktop Sidebar - Right Column */}
