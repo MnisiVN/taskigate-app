@@ -107,31 +107,31 @@ export const TaskCard = ({
 
       <div className="flex h-24 lg:h-auto lg:flex-col">
         {/* Image - Left Side Full Height attached to edges (top on desktop) */}
-        <div className="w-20 lg:w-full h-full lg:h-32 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl overflow-hidden bg-muted/30 flex-shrink-0">
+        <div className="w-20 lg:w-full h-full lg:h-44 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl overflow-hidden bg-muted/30 flex-shrink-0">
           <img src={displayImage} alt={title} className="w-full h-full object-cover" />
         </div>
 
         {/* Content */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5 lg:p-3">
+        <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5 lg:p-4">
           {/* Top section - Title */}
           <div className="pr-7 lg:pr-0">
-            <h3 className="font-bold text-sm lg:text-base text-foreground line-clamp-2 leading-tight">{title}</h3>
+            <h3 className="font-bold text-sm lg:text-lg text-foreground line-clamp-2 leading-tight">{title}</h3>
             {/* Description - Desktop only */}
-            <p className="hidden lg:block text-xs text-muted-foreground mt-1.5 line-clamp-2">{description}</p>
+            <p className="hidden lg:block text-sm text-muted-foreground mt-2 line-clamp-2">{description}</p>
           </div>
 
           {/* Category - Desktop only */}
-          <div className="hidden lg:flex items-center gap-1.5 mt-2">
-            {CategoryIcon && <CategoryIcon className="w-3.5 h-3.5 text-primary" />}
-            <span className="text-xs text-muted-foreground">{category}</span>
+          <div className="hidden lg:flex items-center gap-2 mt-3">
+            {CategoryIcon && <CategoryIcon className="w-4 h-4 text-primary" />}
+            <span className="text-sm text-muted-foreground">{category}</span>
           </div>
 
           {/* Middle section - Posted time & Status */}
-          <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-2">
-            <div className="flex items-center gap-1.5 text-[11px] lg:text-xs text-muted-foreground">
+          <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
+            <div className="flex items-center gap-1.5 text-[11px] lg:text-sm text-muted-foreground">
               {postedAt && (
-                <div className="flex items-center gap-0.5">
-                  <Clock className="w-3 h-3" />
+                <div className="flex items-center gap-0.5 lg:gap-1">
+                  <Clock className="w-3 h-3 lg:w-4 lg:h-4" />
                   <span>
                     {formatDistanceToNow(postedAt, {
                       addSuffix: true,
@@ -141,7 +141,7 @@ export const TaskCard = ({
               )}
 
               {bidCount > 0 && (
-                <span className="text-[11px] lg:text-xs font-medium text-primary">
+                <span className="text-[11px] lg:text-sm font-medium text-primary">
                   {bidCount} {bidCount === 1 ? "bid" : "bids"}
                 </span>
               )}
@@ -149,23 +149,23 @@ export const TaskCard = ({
             
             <Badge
               variant="outline"
-              className={cn("rounded-full text-[10px] lg:text-xs px-2 py-0.5 border font-medium", getStatusColor(status))}
+              className={cn("rounded-full text-[10px] lg:text-sm px-2 lg:px-3 py-0.5 lg:py-1 border font-medium", getStatusColor(status))}
             >
               {status}
             </Badge>
           </div>
 
           {/* Bottom section - Distance & Budget */}
-          <div className="flex items-center justify-between gap-2 lg:mt-1">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2 lg:mt-2">
+            <div className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm text-muted-foreground min-w-0 flex-1">
               {distance && (
-                <div className="flex items-center gap-0.5 min-w-0 overflow-hidden">
-                  <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                <div className="flex items-center gap-0.5 lg:gap-1 min-w-0 overflow-hidden">
+                  <MapPin className="w-3.5 h-3.5 lg:w-4 lg:h-4 flex-shrink-0" />
                   <span className="truncate">{distance}</span>
                 </div>
               )}
             </div>
-            <span className="text-sm lg:text-base font-bold text-primary flex-shrink-0">{budget}</span>
+            <span className="text-sm lg:text-xl font-bold text-primary flex-shrink-0">{budget}</span>
           </div>
         </div>
       </div>
