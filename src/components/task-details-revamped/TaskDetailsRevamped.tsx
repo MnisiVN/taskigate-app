@@ -1220,9 +1220,12 @@ export const TaskDetailsRevamped = ({
 
                   {isTaskOwner && <div className="pt-2 border-t border-border">
                       <div className="flex items-center justify-between text-sm font-semibold">
-                        <span className="text-foreground">
+                        <span className="text-foreground flex items-center gap-1.5">
                           {["completed", "in_progress", "awaiting_review", "funded", "in_escrow", "completion_requested", "amendment_requested", "amendment_approved"].includes(task.status) 
-                            ? "You paid" 
+                            ? <>
+                                <CheckCircle className="h-4 w-4 text-success" />
+                                You paid
+                              </>
                             : "You'll pay"}
                         </span>
                         <span className="text-primary">R{acceptedBid.amount.toFixed(2)}</span>
