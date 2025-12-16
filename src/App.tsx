@@ -8,6 +8,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
 import { useRoutePreload } from "./hooks/useRoutePreload";
+import { useDataPrefetch } from "./hooks/useDataPrefetch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 
@@ -90,9 +91,10 @@ const GlobalRealtimeSync = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-// Component that handles route-based preloading
+// Component that handles route-based preloading (components + data)
 const RoutePreloader = ({ children }: { children: React.ReactNode }) => {
-  useRoutePreload();
+  useRoutePreload(); // Preload route components
+  useDataPrefetch(); // Prefetch data for likely routes
   return <>{children}</>;
 };
 
