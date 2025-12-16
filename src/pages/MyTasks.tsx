@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { Badge } from "@/components/ui/badge";
@@ -51,9 +51,19 @@ const tabs: TabConfig[] = [{
   label: "Completed",
   icon: CheckCheck
 }];
+
+// Map URL filter params to tab keys
+const filterToTabMap: Record<string, TabKey | "all"> = {
+  assigned: "active",
+  open: "review_bids",
+  awaiting_review: "awaiting_review",
+  disputed: "disputed",
+  completed: "completed",
+};
+
 export default function MyTasks() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     user,
     profile
@@ -66,12 +76,25 @@ export default function MyTasks() {
   } = useMyTasks(user?.id);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
-  // Get initial tab from navigation state
-  const initialTab = (location.state as {
-    activeTab?: TabKey | "all";
-  })?.activeTab || "all";
+  // Get initial tab from URL filter param
+  const filterParam = searchParams.get("filter");
+  const initialTab = filterParam ? filterToTabMap[filterParam] || "all" : "all";
+  
   const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Update tab when URL filter changes
+  useEffect(() => {
+    const filterParam = searchParams.get("filter");
+    if (filterParam) {
+      const mappedTab = filterToTabMap[filterParam];
+      if (mappedTab) {
+        setActiveTab(mappedTab);
+      }
+      // Clear the filter param after applying
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
