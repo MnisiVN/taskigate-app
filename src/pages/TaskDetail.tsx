@@ -50,8 +50,19 @@ export default function TaskDetailsPage() {
             .single()
         : null;
 
-      // Format budget display using utility function
-      const acceptedBidAmount = acceptedBid?.data?.amount;
+      const acceptedBidAmount = acceptedBid?.data?.amount ?? null;
+
+      // Format original budget (without accepted amount) for display
+      const originalBudget = formatTaskBudget({
+        budget: data.budget,
+        budget_type: data.budget_type,
+        min_budget: data.min_budget,
+        max_budget: data.max_budget,
+        hourly_rate: data.hourly_rate,
+        estimated_hours: data.estimated_hours,
+      });
+
+      // Format display budget (uses accepted amount if available)
       const budgetDisplay = formatTaskBudget({
         budget: data.budget,
         budget_type: data.budget_type,
@@ -75,6 +86,8 @@ export default function TaskDetailsPage() {
         title: data.title,
         description: data.description,
         budget: budgetDisplay,
+        originalBudget: originalBudget,
+        acceptedBidAmount: acceptedBidAmount,
         location: data.location || 'Not specified',
         category: data.service_subcategories?.name || data.category || 'General',
         categorySlug: data.category_slug || undefined,
