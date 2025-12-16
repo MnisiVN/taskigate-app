@@ -438,7 +438,7 @@ const TaskerHome = () => {
                       {invitedTasks.map((task: any) => (
                         <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                           <div className="w-full h-[100px] border-b border-border relative">
-                            <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                            <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                             <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white flex items-center gap-1 z-10">
                               <Mail className="w-3 h-3" />
                               You're Invited
@@ -604,7 +604,7 @@ const TaskerHome = () => {
                         const matchScore = task.matchScore || 0;
                         return (
                           <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-primary/50 rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
-                            <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-24 flex-shrink-0" className="w-full h-full object-cover" />
+                            <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-24 flex-shrink-0" className="w-full h-full object-cover" />
                             <div className="flex-1 min-w-0 flex flex-col justify-between py-3">
                               <div>
                                 <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
@@ -719,7 +719,7 @@ const TaskerHome = () => {
                     {activeTasks.map(task => (
                       <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                         <div className="w-full h-[100px] border-b border-border relative">
-                          <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                          <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                           <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
                             <RefreshCw className="w-3 h-3" />
                             {task.status.replace(/_/g, ' ')}
