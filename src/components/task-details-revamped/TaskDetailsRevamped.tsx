@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageSquare, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageSquare, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,8 @@ import { TaskClientCard } from "./TaskClientCard";
 import { TaskStatusBanner } from "./TaskStatusBanner";
 import { TaskBidsPreview } from "./TaskBidsPreview";
 import { BidsReviewSheet } from "./BidsReviewSheet";
+import { TaskTimingSection } from "./TaskTimingSection";
+import { TaskBudgetDisplay } from "./TaskBudgetDisplay";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
@@ -66,6 +68,10 @@ interface TaskDetailsRevampedProps {
     postedBy: {
       name: string;
       avatar: string;
+      rating?: number | null;
+      reviewCount?: number;
+      location?: string | null;
+      memberSince?: string | null;
     };
     photos?: string[];
     requirements?: string[];
@@ -80,6 +86,18 @@ interface TaskDetailsRevampedProps {
     completion_requested_at?: string;
     review_deadline?: string;
     updated_at?: string;
+    // Timing fields
+    dateOption?: string | null;
+    specificDate?: string | null;
+    hasPreferredTime?: boolean | null;
+    preferredTime?: string | null;
+    // Budget details
+    budgetType?: string | null;
+    rawBudget?: number;
+    minBudget?: number | null;
+    maxBudget?: number | null;
+    hourlyRate?: number | null;
+    estimatedHours?: number | null;
   };
   onBack?: () => void;
 }
@@ -794,6 +812,48 @@ export const TaskDetailsRevamped = ({
                 </div>
               </div>
 
+              {/* Timing & Schedule Section */}
+              {(task.dateOption || task.hasPreferredTime || task.isUrgent) && (
+                <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="When Needed" icon={<Calendar className="h-5 w-5" />}>
+                        <TaskTimingSection
+                          dateOption={task.dateOption}
+                          specificDate={task.specificDate}
+                          hasPreferredTime={task.hasPreferredTime}
+                          preferredTime={task.preferredTime}
+                          isUrgent={task.isUrgent}
+                        />
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Budget Details Section - Show type-specific info */}
+              {task.budgetType && (
+                <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Budget Details">
+                        <TaskBudgetDisplay
+                          budgetType={task.budgetType}
+                          budget={task.rawBudget}
+                          minBudget={task.minBudget}
+                          maxBudget={task.maxBudget}
+                          hourlyRate={task.hourlyRate}
+                          estimatedHours={task.estimatedHours}
+                          acceptedBidAmount={task.acceptedBidAmount}
+                        />
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {/* Requirements Section */}
               {task.requirements && task.requirements.length > 0 && <>
                   <div className="h-2 bg-background lg:hidden" />
@@ -834,7 +894,14 @@ export const TaskDetailsRevamped = ({
               {/* Posted By Section - Mobile Only (on desktop it's in sidebar) */}
               <div className="lg:hidden">
                 <TaskSection title="Posted By">
-                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} />
+                  <TaskClientCard 
+                    name={task.postedBy.name} 
+                    avatarUrl={task.postedBy.avatar}
+                    rating={task.postedBy.rating}
+                    reviewCount={task.postedBy.reviewCount}
+                    location={task.postedBy.location}
+                    memberSince={task.postedBy.memberSince}
+                  />
                 </TaskSection>
               </div>
 
@@ -1034,7 +1101,14 @@ export const TaskDetailsRevamped = ({
                 {/* Posted By Card */}
                 <div className="bg-card rounded-2xl border border-border p-5">
                   <h3 className="text-sm font-semibold text-foreground mb-3">Posted By</h3>
-                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} />
+                  <TaskClientCard 
+                    name={task.postedBy.name} 
+                    avatarUrl={task.postedBy.avatar}
+                    rating={task.postedBy.rating}
+                    reviewCount={task.postedBy.reviewCount}
+                    location={task.postedBy.location}
+                    memberSince={task.postedBy.memberSince}
+                  />
                 </div>
 
                 {/* Bids Section - Only for task owner on open tasks */}

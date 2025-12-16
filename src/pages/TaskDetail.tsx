@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatName, formatTaskBudget } from "@/lib/utils";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+
 export default function TaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
   const navigate = useNavigate();
@@ -24,7 +25,11 @@ export default function TaskDetailsPage() {
           profiles:client_id (
             first_name,
             last_name,
-            avatar_url
+            avatar_url,
+            rating,
+            total_reviews,
+            location,
+            created_at
           ),
           service_subcategories:category_slug (
             name
@@ -75,11 +80,10 @@ export default function TaskDetailsPage() {
       // Get requirements from database
       const requirements = data.requirements || [];
       
-      // Generate map URL for static map preview
-      // Note: To enable maps, add MAPBOX_ACCESS_TOKEN to Supabase Edge Function Secrets
-      const mapUrl = data.location && data.location !== 'Not specified'
-        ? undefined // Will be replaced with actual Mapbox static map once token is configured
-        : undefined;
+      // Extract client profile data
+      const clientProfile = data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
+        ? data.profiles as any
+        : null;
 
       return {
         id: data.id,
@@ -98,19 +102,32 @@ export default function TaskDetailsPage() {
         status: data.status,
         client_id: data.client_id,
         postedBy: {
-          name: data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
-            ? formatName((data.profiles as any).first_name, (data.profiles as any).last_name)
+          name: clientProfile
+            ? formatName(clientProfile.first_name, clientProfile.last_name)
             : 'Anonymous',
-          avatar: data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
-            ? (data.profiles as any).avatar_url || ''
-            : '',
+          avatar: clientProfile?.avatar_url || '',
+          rating: clientProfile?.rating || null,
+          reviewCount: clientProfile?.total_reviews || 0,
+          location: clientProfile?.location || null,
+          memberSince: clientProfile?.created_at || null,
         },
         photos: data.attachments || [],
         requirements: requirements.length > 0 ? requirements : undefined,
-        mapUrl: mapUrl,
         completion_evidence: data.completion_evidence as any,
         updated_at: data.updated_at,
         completion_requested_at: data.completion_requested_at || undefined,
+        // New timing fields
+        dateOption: data.date_option || null,
+        specificDate: data.specific_date || null,
+        hasPreferredTime: data.has_preferred_time || false,
+        preferredTime: data.preferred_time || null,
+        // Budget details for display
+        budgetType: data.budget_type || null,
+        rawBudget: data.budget,
+        minBudget: data.min_budget || null,
+        maxBudget: data.max_budget || null,
+        hourlyRate: data.hourly_rate || null,
+        estimatedHours: data.estimated_hours || null,
       };
     },
     enabled: !!taskId,
