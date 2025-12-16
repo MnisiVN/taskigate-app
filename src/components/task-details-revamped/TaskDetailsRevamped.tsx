@@ -1218,6 +1218,13 @@ export const TaskDetailsRevamped = ({
                       <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
                     </div>}
 
+                  {isTaskOwner && <div className="pt-2 border-t border-border">
+                      <div className="flex items-center justify-between text-sm font-semibold">
+                        <span className="text-foreground">{task.status === "completed" ? "You paid" : "You'll pay"}</span>
+                        <span className="text-primary">R{acceptedBid.amount.toFixed(2)}</span>
+                      </div>
+                    </div>}
+
                   {isAssignedTasker && <div className="pt-2 border-t border-border space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
