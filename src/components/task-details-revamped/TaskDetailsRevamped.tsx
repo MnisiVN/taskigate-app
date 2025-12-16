@@ -570,14 +570,16 @@ export const TaskDetailsRevamped = ({
       return {
         budget: task.budget,
         budgetLabel: "In Escrow",
-        primaryAction: {
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          icon: <MessageSquare className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true)
+        leftAction: {
+          label: "Cancel Task",
+          icon: <X className="h-4 w-4" />,
+          onClick: () => setIsCancelDialogOpen(true),
+          variant: "outline" as const
         },
-        tertiaryAction: {
-          icon: <X className="h-5 w-5" />,
-          onClick: () => setIsCancelDialogOpen(true)
+        rightAction: {
+          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
+          icon: <MessageSquare className="h-4 w-4" />,
+          onClick: () => setIsMessageSheetOpen(true)
         }
       };
     }
