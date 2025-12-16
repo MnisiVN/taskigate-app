@@ -59,6 +59,8 @@ export const useBids = (taskId: string, enabled: boolean = true) => {
       })) as Bid[];
     },
     enabled: !!taskId && enabled,
+    staleTime: 1 * 60 * 1000, // 1 minute - bids change frequently
+    gcTime: 5 * 60 * 1000, // 5 minutes
   });
 };
 

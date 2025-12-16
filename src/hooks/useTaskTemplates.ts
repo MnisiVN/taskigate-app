@@ -47,9 +47,9 @@ export const useTaskTemplates = () => {
         throw error;
       }
       
-      console.log('Fetched templates:', data);
       return data as TaskTemplate[];
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 30 * 60 * 1000, // 30 minutes - templates rarely change
+    gcTime: 60 * 60 * 1000, // 1 hour
   });
 };

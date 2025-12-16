@@ -54,8 +54,8 @@ export const useServiceCategories = () => {
       if (error) throw error;
       return data as ServiceCategory[];
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 30 * 60 * 1000, // 30 minutes - rarely changes
+    gcTime: 60 * 60 * 1000, // 1 hour
   });
 };
 
@@ -77,6 +77,8 @@ export const useServiceSubcategories = (categoryId?: number) => {
       if (error) throw error;
       return data as ServiceSubcategory[];
     },
+    staleTime: 10 * 60 * 1000, // 10 minutes - rarely changes
+    gcTime: 30 * 60 * 1000, // 30 minutes
   });
 };
 
@@ -96,6 +98,8 @@ export const useServicePriceHint = (subcategorySlug?: string) => {
       return data as ServicePriceHint | null;
     },
     enabled: !!subcategorySlug,
+    staleTime: 10 * 60 * 1000, // 10 minutes - static data
+    gcTime: 30 * 60 * 1000, // 30 minutes
   });
 };
 
@@ -121,5 +125,7 @@ export const useSearchServices = (searchTerm: string) => {
       return data;
     },
     enabled: searchTerm.length >= 2,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 15 * 60 * 1000, // 15 minutes
   });
 };
