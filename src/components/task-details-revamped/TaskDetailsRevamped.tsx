@@ -824,6 +824,7 @@ export const TaskDetailsRevamped = ({
                         <TaskLifecycleTimeline 
                           status={task.status as any} 
                           createdAt={task.createdAt} 
+                          updatedAt={task.updated_at}
                         />
                       </TaskSection>
                     </div>
