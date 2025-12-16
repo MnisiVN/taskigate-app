@@ -553,7 +553,7 @@ const ClientHome = () => {
                     {activeTasks.map(task => (
                       <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                         <div className="w-full h-[100px] border-b border-border relative">
-                          <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                          <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                           <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
                             <Repeat className="w-3 h-3" />
                             {task.status.replace(/_/g, ' ')}
