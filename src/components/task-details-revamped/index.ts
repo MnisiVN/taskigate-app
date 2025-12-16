@@ -7,3 +7,5 @@ export { TaskStickyBottomBar } from "./TaskStickyBottomBar";
 export { TaskClientCard } from "./TaskClientCard";
 export { TaskBidsPreview } from "./TaskBidsPreview";
 export { TaskStatusBanner } from "./TaskStatusBanner";
+export { TaskTimingSection } from "./TaskTimingSection";
+export { TaskBudgetDisplay } from "./TaskBudgetDisplay";
