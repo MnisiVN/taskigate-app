@@ -1,67 +1,53 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Wallet = Tables<'wallets'>;
 
 export const useWallet = () => {
-  const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (!user) {
-      setWallet(null);
-      setLoading(false);
-      return;
-    }
+  const { data: wallet, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ['wallet', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('wallets')
+        .select('*')
+        .eq('user_id', user!.id)
+        .maybeSingle();
 
-    const fetchWallet = async () => {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
+      if (error) throw error;
+      
+      // If wallet doesn't exist, create one
+      if (!data) {
+        const { data: newWallet, error: createError } = await supabase
           .from('wallets')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle();
+          .insert({
+            user_id: user!.id,
+            balance: 0,
+            currency: 'ZAR'
+          })
+          .select()
+          .single();
 
-        if (error) throw error;
-        
-        // If wallet doesn't exist, create one
-        if (!data) {
-          const { data: newWallet, error: createError } = await supabase
-            .from('wallets')
-            .insert({
-              user_id: user.id,
-              balance: 0,
-              currency: 'ZAR'
-            })
-            .select()
-            .single();
-
-          if (createError) throw createError;
-          setWallet(newWallet);
-        } else {
-          setWallet(data);
-        }
-        
-        setError(null);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to fetch wallet';
-        setError(message);
-        console.error('Error fetching wallet:', err);
-      } finally {
-        setLoading(false);
+        if (createError) throw createError;
+        return newWallet as Wallet;
       }
-    };
+      
+      return data as Wallet;
+    },
+    enabled: !!user,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
-    fetchWallet();
+  // Subscribe to real-time updates
+  useEffect(() => {
+    if (!user) return;
 
-    // Subscribe to real-time updates
     const channel = supabase
       .channel('wallet-changes')
       .on(
@@ -74,7 +60,7 @@ export const useWallet = () => {
         },
         (payload) => {
           if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            setWallet(payload.new as Wallet);
+            queryClient.setQueryData(['wallet', user.id], payload.new as Wallet);
           }
         }
       )
@@ -83,7 +69,9 @@ export const useWallet = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, toast]);
+  }, [user, queryClient]);
 
-  return { wallet, loading, error };
+  const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch wallet') : null;
+
+  return { wallet: wallet ?? null, loading, error };
 };

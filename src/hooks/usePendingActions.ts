@@ -51,7 +51,8 @@ export const usePendingActions = (): number => {
     queryKey: ['badge', 'pending-actions', user?.id],
     queryFn: fetchPendingActions,
     enabled: !!user,
-    staleTime: 15 * 1000,
+    staleTime: 60 * 1000, // 1 minute - balance between freshness and performance
+    gcTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return pendingCount;

@@ -17,6 +17,7 @@ export const usePlatformSettings = () => {
         platformFeePercent: data?.value_json as number || 8,
       };
     },
-    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    staleTime: 60 * 60 * 1000, // 1 hour - settings rarely change
+    gcTime: 2 * 60 * 60 * 1000, // 2 hours
   });
 };

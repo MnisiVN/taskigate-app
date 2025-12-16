@@ -28,7 +28,8 @@ export const useUnreadMessages = (): number => {
     queryKey: ['badge', 'unread-messages', user?.id],
     queryFn: fetchUnreadCount,
     enabled: !!user,
-    staleTime: 15 * 1000,
+    staleTime: 30 * 1000, // 30 seconds - messages need reasonable freshness
+    gcTime: 2 * 60 * 1000, // 2 minutes
   });
 
   return unreadCount;

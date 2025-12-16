@@ -1,52 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { useAuth } from '@/contexts/AuthContext';
 
 export const useTradeSafeBalance = () => {
-  const [balance, setBalance] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
-  useEffect(() => {
-    if (!user) {
-      setBalance(null);
-      setLoading(false);
-      return;
-    }
+  const { data: balance, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ['tradesafe-balance', user?.id],
+    queryFn: async () => {
+      // Get user's TradeSafe token ID from profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tradesafe_token_id')
+        .eq('user_id', user!.id)
+        .single();
 
-    const fetchBalance = async () => {
-      try {
-        setLoading(true);
-        
-        // Get user's TradeSafe token ID from profile
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('tradesafe_token_id')
-          .eq('user_id', user.id)
-          .single();
-
-        if (profile?.tradesafe_token_id) {
-          const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
-          setBalance(tokenInfo?.balance || 0);
-        } else {
-          setBalance(0);
-        }
-        
-        setError(null);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to fetch balance';
-        setError(message);
-        console.error('Error fetching TradeSafe balance:', err);
-        setBalance(0);
-      } finally {
-        setLoading(false);
+      if (profile?.tradesafe_token_id) {
+        const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
+        return tokenInfo?.balance || 0;
       }
-    };
+      return 0;
+    },
+    enabled: !!user,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
-    fetchBalance();
-  }, [user]);
+  const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch balance') : null;
 
-  return { balance, loading, error };
+  return { balance: balance ?? null, loading, error };
 };
