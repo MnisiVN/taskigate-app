@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
@@ -36,6 +36,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
+import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
 
 type TabKey =
   | "pending_bids"
@@ -191,12 +192,32 @@ export default function TaskerMyTasks() {
     });
   }, [getFilteredTasks, searchQuery]);
 
-  // Get visible tasks for infinite scroll
-  const visibleTasks = useMemo(() => {
-    return filteredTasks.slice(0, displayCount);
-  }, [filteredTasks, displayCount]);
+  // Virtual scroll setup
+  const {
+    containerRef: virtualContainerRef,
+    getVirtualItems,
+    totalHeight,
+    shouldVirtualize,
+  } = useWindowVirtualScroll({
+    itemCount: filteredTasks.length,
+    estimatedItemHeight: 200,
+    overscan: 5,
+    containerOffset: 140,
+  });
 
-  const hasMore = displayCount < filteredTasks.length;
+  // Get visible tasks for infinite scroll or virtual scroll
+  const visibleTasks = useMemo(() => {
+    if (shouldVirtualize) {
+      return getVirtualItems(filteredTasks);
+    }
+    return filteredTasks.slice(0, displayCount).map((item, index) => ({
+      item,
+      index,
+      style: {},
+    }));
+  }, [filteredTasks, displayCount, shouldVirtualize, getVirtualItems]);
+
+  const hasMore = !shouldVirtualize && displayCount < filteredTasks.length;
 
   // Reset display count when filters change
   useMemo(() => {
