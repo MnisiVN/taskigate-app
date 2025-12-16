@@ -874,8 +874,8 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Location Section */}
-              {!task.isRemote && <>
+              {/* Location Section - visible for all statuses and roles when location exists */}
+              {task.location && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
