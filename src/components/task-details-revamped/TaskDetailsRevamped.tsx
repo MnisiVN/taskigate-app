@@ -1224,7 +1224,7 @@ export const TaskDetailsRevamped = ({
                         <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm font-semibold">
-                        <span className="text-foreground">You'll earn</span>
+                        <span className="text-foreground">{task.status === "completed" ? "You earned" : "You'll earn"}</span>
                         <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
                       </div>
                     </div>}
