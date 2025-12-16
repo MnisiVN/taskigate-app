@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 
 export interface Notification {
   id: string;
@@ -87,30 +87,50 @@ export const useNotifications = () => {
     };
   }, [toast, queryClient]);
 
-  const markAsRead = async (notificationId: string) => {
-    try {
+  // Optimistic mark as read mutation
+  const markAsReadMutation = useMutation({
+    mutationFn: async (notificationId: string) => {
       const { error } = await supabase
         .from('notifications')
         .update({ read: true })
         .eq('id', notificationId);
 
       if (error) throw error;
-      
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
+    },
+    onMutate: async (notificationId) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['notifications'] });
+
+      // Snapshot previous value
+      const previousNotifications = queryClient.getQueryData(['notifications']);
+
+      // Optimistically update
+      queryClient.setQueryData(['notifications'], (old: Notification[] = []) =>
+        old.map(n => n.id === notificationId ? { ...n, read: true } : n)
+      );
+      setUnreadCount(prev => Math.max(0, prev - 1));
+
+      return { previousNotifications, notificationId };
+    },
+    onError: (_, __, context) => {
+      // Rollback on error
+      if (context?.previousNotifications) {
+        queryClient.setQueryData(['notifications'], context.previousNotifications);
+        setUnreadCount(notifications?.filter(n => !n.read).length || 0);
+      }
       toast({
         title: "Error",
         description: "Failed to mark notification as read",
         variant: "destructive"
       });
-    }
-  };
+    },
+  });
 
-  const markAllAsRead = async () => {
-    try {
+  // Optimistic mark all as read mutation
+  const markAllAsReadMutation = useMutation({
+    mutationFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) throw new Error("Not authenticated");
 
       const { error } = await supabase
         .from('notifications')
@@ -119,20 +139,39 @@ export const useNotifications = () => {
         .eq('read', false);
 
       if (error) throw error;
+    },
+    onMutate: async () => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['notifications'] });
 
+      // Snapshot previous value
+      const previousNotifications = queryClient.getQueryData(['notifications']);
+      const previousUnreadCount = unreadCount;
+
+      // Optimistically mark all as read
       queryClient.setQueryData(['notifications'], (old: Notification[] = []) =>
         old.map(n => ({ ...n, read: true }))
       );
       setUnreadCount(0);
-    } catch (error) {
-      console.error('Error marking all as read:', error);
+
+      return { previousNotifications, previousUnreadCount };
+    },
+    onError: (_, __, context) => {
+      // Rollback on error
+      if (context?.previousNotifications) {
+        queryClient.setQueryData(['notifications'], context.previousNotifications);
+        setUnreadCount(context.previousUnreadCount || 0);
+      }
       toast({
         title: "Error",
         description: "Failed to mark all notifications as read",
         variant: "destructive"
       });
-    }
-  };
+    },
+  });
+
+  const markAsRead = (notificationId: string) => markAsReadMutation.mutate(notificationId);
+  const markAllAsRead = () => markAllAsReadMutation.mutate();
 
   return {
     notifications,
