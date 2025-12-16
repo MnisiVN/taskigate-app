@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
-
+import { getCategoryImage } from "@/lib/categoryImages";
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
   alt: string;
@@ -295,25 +295,12 @@ export const TaskPhoto = ({
   containerClassName,
   priority = false,
 }: TaskPhotoProps) => {
-  // Import category images dynamically would be complex, so we'll use the lazy image
-  // with a generated placeholder instead
-  
-  if (!src) {
-    // Return a gradient placeholder for tasks without images
-    const placeholderGradient = generatePlaceholderGradient(categorySlug || alt);
-    return (
-      <div 
-        className={cn("flex items-center justify-center", containerClassName)}
-        style={{ background: placeholderGradient }}
-      >
-        <span className="text-muted-foreground/50 text-xs">No image</span>
-      </div>
-    );
-  }
+  // Use user-uploaded image if available, otherwise use category placeholder
+  const imageSrc = src || getCategoryImage(categorySlug);
 
   return (
     <LazyImage
-      src={src}
+      src={imageSrc}
       alt={alt}
       className={className}
       containerClassName={containerClassName}
