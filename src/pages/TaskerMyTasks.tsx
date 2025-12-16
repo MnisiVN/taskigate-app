@@ -29,7 +29,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
-import { cn } from "@/lib/utils";
+import { cn, formatTaskBudget } from "@/lib/utils";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
 import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -423,7 +423,14 @@ export default function TaskerMyTasks() {
                       </div>
                       <div className="shrink-0">
                         <span className="font-bold text-base text-primary">
-                          {myBid ? `R${myBid.amount}` : `R${task.budget}`}
+                          {myBid ? `R${myBid.amount}` : formatTaskBudget({
+                            budget: task.budget,
+                            budget_type: task.budget_type,
+                            min_budget: task.min_budget,
+                            max_budget: task.max_budget,
+                            hourly_rate: task.hourly_rate,
+                            estimated_hours: task.estimated_hours,
+                          })}
                         </span>
                       </div>
                     </div>

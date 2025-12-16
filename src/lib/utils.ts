@@ -30,3 +30,52 @@ export function formatFullName(fullName?: string | null): string {
   const surnameInitial = parts[parts.length - 1].charAt(0).toUpperCase();
   return `${firstName} ${surnameInitial}.`;
 }
+
+/**
+ * Format task budget for display based on budget type
+ * - Fixed with range: "R200 - R500"
+ * - Hourly rate: "R200/hr × 3hrs"
+ * - Accepted bid: Shows accepted amount
+ * - Fallback: Single budget value
+ */
+export interface TaskBudgetData {
+  budget?: number | null;
+  budget_type?: string | null;
+  min_budget?: number | null;
+  max_budget?: number | null;
+  hourly_rate?: number | null;
+  estimated_hours?: number | null;
+}
+
+export function formatTaskBudget(
+  task: TaskBudgetData,
+  acceptedBidAmount?: number | null
+): string {
+  // If there's an accepted bid, show that amount
+  if (acceptedBidAmount != null && acceptedBidAmount > 0) {
+    return `R${acceptedBidAmount.toLocaleString()}`;
+  }
+  
+  // For fixed budget with min/max range
+  if (task.budget_type === 'fixed' && task.min_budget != null && task.max_budget != null) {
+    if (task.min_budget === task.max_budget) {
+      return `R${task.min_budget.toLocaleString()}`;
+    }
+    return `R${task.min_budget.toLocaleString()} - R${task.max_budget.toLocaleString()}`;
+  }
+  
+  // For hourly rate
+  if (task.budget_type === 'hourly' && task.hourly_rate != null) {
+    if (task.estimated_hours != null && task.estimated_hours > 0) {
+      return `R${task.hourly_rate.toLocaleString()}/hr × ${task.estimated_hours}hrs`;
+    }
+    return `R${task.hourly_rate.toLocaleString()}/hr`;
+  }
+  
+  // Fallback to legacy budget field
+  if (task.budget != null) {
+    return `R${task.budget.toLocaleString()}`;
+  }
+  
+  return 'Budget TBD';
+}

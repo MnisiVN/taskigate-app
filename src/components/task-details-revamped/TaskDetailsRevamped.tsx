@@ -1263,7 +1263,7 @@ export const TaskDetailsRevamped = ({
                 <DrawerTitle>Submit Your Bid</DrawerTitle>
                 <DrawerDescription>Provide your best offer for this task</DrawerDescription>
               </DrawerHeader>
-              <BidSubmissionForm taskId={task.id} taskBudget={`R${task.budget}`} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
+              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
             </DrawerContent>
           </Drawer>
         ) : (
@@ -1274,7 +1274,7 @@ export const TaskDetailsRevamped = ({
                 <DialogDescription>Provide your best offer for this task</DialogDescription>
               </DialogHeader>
               <ScrollArea className="max-h-[calc(90vh-80px)]">
-                <BidSubmissionForm taskId={task.id} taskBudget={`R${task.budget}`} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
+                <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
               </ScrollArea>
             </DialogContent>
           </Dialog>

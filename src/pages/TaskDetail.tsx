@@ -6,7 +6,7 @@ import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatName } from "@/lib/utils";
+import { formatName, formatTaskBudget } from "@/lib/utils";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 export default function TaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
@@ -50,15 +50,16 @@ export default function TaskDetailsPage() {
             .single()
         : null;
 
-      // Format budget display
-      let budgetDisplay = '';
-      if (data.budget_type === 'fixed') {
-        budgetDisplay = `R${data.budget}`;
-      } else if (data.min_budget && data.max_budget) {
-        budgetDisplay = `R${data.min_budget} - R${data.max_budget}`;
-      } else {
-        budgetDisplay = `R${data.budget}`;
-      }
+      // Format budget display using utility function
+      const acceptedBidAmount = acceptedBid?.data?.amount;
+      const budgetDisplay = formatTaskBudget({
+        budget: data.budget,
+        budget_type: data.budget_type,
+        min_budget: data.min_budget,
+        max_budget: data.max_budget,
+        hourly_rate: data.hourly_rate,
+        estimated_hours: data.estimated_hours,
+      }, acceptedBidAmount);
 
       // Get requirements from database
       const requirements = data.requirements || [];
