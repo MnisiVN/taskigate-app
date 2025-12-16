@@ -371,6 +371,23 @@ export default function TaskerMyTasks() {
               const categoryIconName = task.service_subcategories?.icon || "Briefcase";
               const CategoryIcon = getCategoryIcon(categoryIconName);
               const myBid = getMyBidForTask(task);
+              const acceptedBidAmount =
+                task.accepted_bid_id && Array.isArray(task.bids)
+                  ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount ?? null
+                  : null;
+
+              const displayBudget = formatTaskBudget(
+                {
+                  budget: task.budget,
+                  budget_type: task.budget_type,
+                  min_budget: task.min_budget,
+                  max_budget: task.max_budget,
+                  hourly_rate: task.hourly_rate,
+                  estimated_hours: task.estimated_hours,
+                },
+                acceptedBidAmount,
+              );
+
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
               const isRecommended = false;
               const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
@@ -422,16 +439,7 @@ export default function TaskerMyTasks() {
                         </h3>
                       </div>
                       <div className="shrink-0">
-                        <span className="font-bold text-base text-primary">
-                          {myBid ? `R${myBid.amount}` : formatTaskBudget({
-                            budget: task.budget,
-                            budget_type: task.budget_type,
-                            min_budget: task.min_budget,
-                            max_budget: task.max_budget,
-                            hourly_rate: task.hourly_rate,
-                            estimated_hours: task.estimated_hours,
-                          })}
-                        </span>
+                        <span className="font-bold text-base text-primary">{displayBudget}</span>
                       </div>
                     </div>
 
