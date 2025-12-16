@@ -3,10 +3,13 @@ import { Badge } from "@/components/ui/badge";
 import { cn, formatTaskBudget, TaskBudgetData } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { getCategoryImage } from "@/lib/categoryImages";
+import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
+import { useMemo } from "react";
 
 interface TaskCardProps {
   title: string;
   description: string;
+  taskId?: string; // Optional task ID for prefetching
   budget?: string; // Legacy support - pre-formatted budget string
   budgetData?: TaskBudgetData; // New: raw budget data for formatting
   acceptedBidAmount?: number | null; // New: accepted bid amount to display instead
@@ -48,6 +51,7 @@ const getStatusColor = (status: string): string => {
 export const TaskCard = ({
   title,
   description,
+  taskId,
   budget,
   budgetData,
   acceptedBidAmount,
@@ -65,6 +69,14 @@ export const TaskCard = ({
   isInvited = false,
   hasUserBid = false,
 }: TaskCardProps) => {
+  const { prefetchOnHover } = usePrefetchTaskDetails();
+  
+  // Memoize hover handlers to prevent re-creation
+  const hoverHandlers = useMemo(() => {
+    if (!taskId) return {};
+    return prefetchOnHover(taskId);
+  }, [taskId, prefetchOnHover]);
+  
   // Get category placeholder image if no task image
   const displayImage = image || getCategoryImage(categorySlug);
   
@@ -83,6 +95,7 @@ export const TaskCard = ({
         showInvited ? "border-violet-500/50 ring-1 ring-violet-500/20" : urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
         className,
       )}
+      {...hoverHandlers}
     >
       {/* Priority badge - top right corner: Invited > Urgent > (New is top left) */}
       {showInvited ? (

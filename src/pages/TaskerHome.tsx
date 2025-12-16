@@ -15,6 +15,7 @@ import { useTaskerMonthlyStats } from "@/hooks/useTaskerMonthlyStats";
 import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
 import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { getCategoryImage } from "@/lib/categoryImages";
@@ -37,6 +38,7 @@ const TaskerHome = () => {
   const { data: recentReviews, isLoading: reviewsLoading } = useRecentReviewsReceived(user?.id, 5);
   const { data: pendingActions, isLoading: pendingActionsLoading } = usePendingTaskerActions(user?.id);
   const { completion: profileCompletion, loading: profileCompletionLoading } = useProfileCompletion(user?.id);
+  const { prefetchOnHover } = usePrefetchTaskDetails();
   const navigate = useNavigate();
 
   // Calculate stats from real data
@@ -433,7 +435,7 @@ const TaskerHome = () => {
                   ) : invitedTasks && invitedTasks.length > 0 ? (
                     <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                       {invitedTasks.map((task: any) => (
-                        <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                        <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                           <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                             <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                             <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white flex items-center gap-1">
@@ -600,7 +602,7 @@ const TaskerHome = () => {
                         const isUrgent = task.is_urgent;
                         const matchScore = task.matchScore || 0;
                         return (
-                          <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="border border-primary/50 rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
+                          <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-primary/50 rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
                             <div className="w-24 overflow-hidden flex-shrink-0 relative">
                               <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                             </div>
@@ -716,7 +718,7 @@ const TaskerHome = () => {
                   </div>
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                     {activeTasks.map(task => (
-                      <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                      <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                         <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                           <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                           <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">

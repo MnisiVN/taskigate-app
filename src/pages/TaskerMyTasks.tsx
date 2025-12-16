@@ -35,6 +35,7 @@ import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
+import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 
 type TabKey =
   | "pending_bids"
@@ -111,6 +112,7 @@ export default function TaskerMyTasks() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { data: tasksData, isLoading, error, refetch } = useMyTasks(user?.id);
+  const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from URL filter param
   const filterParam = searchParams.get("filter");
@@ -399,6 +401,7 @@ export default function TaskerMyTasks() {
                     task.is_urgent && "border-warning/50",
                   )}
                   onClick={() => navigate(`/tasks/${task.id}`)}
+                  {...prefetchOnHover(task.id)}
                 >
                   {/* New Badge - top right when no urgent */}
                   {isNew && !task.is_urgent && (
