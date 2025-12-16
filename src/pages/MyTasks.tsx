@@ -20,6 +20,7 @@ import { formatDistanceToNow } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
+import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 type TabKey = "active" | "review_bids" | "awaiting_review" | "disputed" | "completed";
 interface TabConfig {
   key: TabKey;
@@ -62,6 +63,7 @@ export default function MyTasks() {
     error,
     refetch
   } = useMyTasks(user?.id);
+  const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from navigation state
   const initialTab = (location.state as {
@@ -257,7 +259,7 @@ export default function MyTasks() {
             estimated_hours: task.estimated_hours,
           }, acceptedBidAmount);
           
-          return <div key={task.id} className={cn("p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)}>
+          return <div key={task.id} className={cn("p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50", isNew && !task.is_urgent && "border-green-500/50")} onClick={() => navigate(`/tasks/${task.id}`)} {...prefetchOnHover(task.id)}>
                   {/* New Badge - top right when no urgent */}
                   {isNew && !task.is_urgent && (
                     <div className="absolute -top-3 -right-1 z-10 animate-fade-in">

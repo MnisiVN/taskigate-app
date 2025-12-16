@@ -24,6 +24,7 @@ import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
 import { useTaskTemplates } from "@/hooks/useTaskTemplates";
 import { usePendingClientActions } from "@/hooks/usePendingClientActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
 import { formatTaskBudget } from "@/lib/utils";
@@ -35,6 +36,7 @@ const ClientHome = () => {
   const { tasks, loading: tasksLoading } = useMyTasks();
   const { balance: tradeSafeBalance, loading: balanceLoading } = useTradeSafeBalance();
   const { unreadCount } = useNotifications();
+  const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Hooks for sections
   const { data: myCompleted, isLoading: myCompletedLoading } = useMyCompletedTasks(user?.id, 5);
@@ -548,7 +550,7 @@ const ClientHome = () => {
                 ) : activeTasks.length > 0 ? (
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-2 lg:overflow-visible">
                     {activeTasks.map(task => (
-                      <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                      <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                         <div className="w-full h-[100px] overflow-hidden border-b border-border relative">
                           <img src={getCategoryImage(task.category_slug)} alt={task.title} className="w-full h-full object-cover" />
                           <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
