@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
+import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
@@ -14,6 +16,7 @@ import { cn, formatName } from "@/lib/utils";
 import { useUpdateBidStatus } from "@/hooks/useBids";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getUserFriendlyError } from "@/lib/error-messages";
 import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
 import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
@@ -24,8 +27,10 @@ export default function BidDetails() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const updateBidStatus = useUpdateBidStatus();
   const [searchParams] = useSearchParams();
   const taskId = searchParams.get('taskId');
@@ -333,11 +338,11 @@ export default function BidDetails() {
             {taskId && (
               <Button
                 variant="outline"
-                onClick={() => navigate(`/messages?task=${taskId}`)}
+                onClick={() => setIsMessageSheetOpen(true)}
                 className="w-full h-10 rounded-full"
               >
                 <MessageCircle className="h-5 w-5 mr-2" />
-                Message
+                Message {taskerName}
               </Button>
             )}
             <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
@@ -460,7 +465,7 @@ export default function BidDetails() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate(`/messages?task=${taskId}`)}
+                onClick={() => setIsMessageSheetOpen(true)}
                 className="shrink-0 h-9 w-9"
               >
                 <MessageCircle className="h-5 w-5" />
@@ -1034,12 +1039,11 @@ export default function BidDetails() {
                 {taskId && (
                   <Button
                     variant="outline"
-                    size="icon"
-                    onClick={() => navigate(`/messages?task=${taskId}`)}
-                    className="h-11 w-11 flex-shrink-0 rounded-full"
-                    aria-label="Contact tasker"
+                    onClick={() => setIsMessageSheetOpen(true)}
+                    className="h-11 flex-1 rounded-full"
                   >
-                    <MessageCircle className="h-5 w-5" />
+                    <MessageCircle className="h-5 w-5 mr-2" />
+                    Message {taskerName}
                   </Button>
                 )}
                 <Button
@@ -1081,6 +1085,25 @@ export default function BidDetails() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Message Sheet */}
+      {taskId && (
+        <>
+          {isMobile ? (
+            <Drawer open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+              <DrawerContent className="h-[90vh] h-[90dvh] max-h-[90vh] max-h-[90dvh]">
+                <TaskMessageThread taskId={taskId} taskTitle={bid?.tasks?.title || "Task"} onBack={() => setIsMessageSheetOpen(false)} />
+              </DrawerContent>
+            </Drawer>
+          ) : (
+            <Dialog open={isMessageSheetOpen} onOpenChange={setIsMessageSheetOpen}>
+              <DialogContent className="max-w-2xl h-[80vh] p-0 overflow-hidden flex flex-col">
+                <TaskMessageThread taskId={taskId} taskTitle={bid?.tasks?.title || "Task"} onBack={() => setIsMessageSheetOpen(false)} />
+              </DialogContent>
+            </Dialog>
+          )}
+        </>
+      )}
     </ResponsiveShell>
   );
 }
