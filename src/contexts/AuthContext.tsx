@@ -38,6 +38,7 @@ interface SignUpData {
   location: string;
   userType: string;
   role: 'client' | 'tasker';
+  referralCode?: string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -134,7 +135,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data: authData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
         options: {
@@ -146,6 +147,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             location: data.location,
             user_type: data.userType,
             role: data.role,
+            referral_code: data.referralCode,
           },
         },
       });
@@ -161,6 +163,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           title: 'Success!',
           description: 'Please check your email to verify your account.',
         });
+        
+        // Process referral if code was provided
+        if (data.referralCode && authData.user) {
+          try {
+            await supabase.rpc('process_referral', {
+              p_referral_code: data.referralCode,
+              p_referred_user_id: authData.user.id
+            });
+          } catch (refError) {
+            console.error('Failed to process referral:', refError);
+          }
+        }
       }
 
       return { error };
