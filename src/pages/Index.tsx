@@ -14,7 +14,7 @@ const TaskerHome = lazy(() => import('./TaskerHome'));
 const Index = () => {
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
-  const { showOnboarding, isLoading: onboardingLoading, completeOnboarding } = useOnboarding();
+  const { showOnboarding, isLoading: onboardingLoading, completeOnboarding } = useOnboarding(user?.created_at);
 
   useEffect(() => {
     if (!loading && !user) {
