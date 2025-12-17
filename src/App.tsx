@@ -49,6 +49,7 @@ const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const TierProgress = lazy(() => import("./pages/TierProgress"));
 const Categories = lazy(() => import("./pages/Categories"));
 const Referrals = lazy(() => import("./pages/Referrals"));
+const BrowseTaskers = lazy(() => import("./pages/BrowseTaskers"));
 
 // Page loading fallback component
 const PageLoadingFallback = () => (
@@ -144,6 +145,7 @@ const App = () => (
                   <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
                   <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
                   <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+                  <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
                   <Route path="/install" element={<Install />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
