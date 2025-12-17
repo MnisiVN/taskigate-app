@@ -535,7 +535,7 @@ const TaskerHome = () => {
                         const colorStyle = rankColors[idx];
                         return (
                           <div key={earner.user_id} className={`min-w-[120px] lg:min-w-0 border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
-                            <div className={`absolute -top-2 -left-2 w-6 h-6 rounded-full ${colorStyle.badge} flex items-center justify-center text-xs font-bold shadow-sm`}>
+                            <div className={`absolute top-2 left-2 w-5 h-5 rounded-full ${colorStyle.badge} flex items-center justify-center text-[10px] font-bold shadow-sm`}>
                               {idx + 1}
                             </div>
                             <div className={`w-12 h-12 rounded-full overflow-hidden border-2 ${idx === 0 ? 'border-amber-500' : idx === 1 ? 'border-slate-400' : idx === 2 ? 'border-amber-700' : 'border-border'}`}>
