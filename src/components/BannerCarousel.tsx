@@ -2,6 +2,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Shield, Gift, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import tradesafeLogo from "@/assets/tradesafe-logo-full.svg";
 import handymanImage from "@/assets/banner-handyman.jpg";
 import verifiedTaskersImage from "@/assets/banner-verified-taskers.jpg";
@@ -21,73 +23,89 @@ interface Banner {
   badgeColor?: string;
   steps?: string[];
   stepsLayout?: boolean;
+  route?: string;
 }
 
-const banners: Banner[] = [
-  {
-    id: "1",
-    title: "Need a Hand Today?",
-    subtitle: "Post a task and get bids in minutes. Quick. Easy. Reliable.",
-    bgColor: "bg-gradient-to-br from-primary/90 to-primary",
-    textColor: "text-primary-foreground",
-    buttonText: "Post Task",
-    image: handymanImage,
-    badge: "Get Help Fast",
-    badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
-  },
-  {
-    id: "2",
-    title: "Verified Taskers Near You",
-    subtitle: "Background checked professionals in all major cities",
-    bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
-    textColor: "text-white",
-    buttonText: "Find Taskers",
-    image: verifiedTaskersImage,
-    badge: "✓ ID Verified",
-    badgeColor: "bg-white/20 text-white border-white/30",
-  },
-  {
-    id: "3",
-    title: "Refer & Earn R50!",
-    subtitle: "Invite friends and get rewards. Everyone wins! 🎁",
-    bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
-    textColor: "text-white",
-    buttonText: "Share Now",
-    image: rewardsImage,
-    badge: "R50 BONUS",
-    badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
-  },
-  {
-    id: "4",
-    title: "TradeSafe Escrow",
-    subtitle: "We've got your back — your payment is protected.",
-    bgColor: "bg-[hsl(342,100%,45%)]",
-    textColor: "text-white",
-    buttonText: "Learn More",
-    image: tradesafeLogo,
-    badge: "100% Secure",
-    badgeColor: "bg-white/20 text-white border-white/30",
-  },
-  {
-    id: "5",
-    title: "Get it done with confidence",
-    subtitle: "Pay with TradeSafe and get what you paid for, every time.",
-    bgColor: "bg-[hsl(342,100%,45%)]",
-    textColor: "text-white",
-    buttonText: "Learn More",
-    image: escrowIllustration,
-    badge: "Protected",
-    badgeColor: "bg-white/20 text-white border-white/30",
-    stepsLayout: true,
-    steps: [
-      "Pay securely with TradeSafe",
-      "Confirm that your task was completed",
-      "We release the funds"
-    ]
-  },
-];
-
 export const BannerCarousel = () => {
+  const navigate = useNavigate();
+  const { profile } = useAuth();
+
+  // Dynamic banners based on user data
+  const banners: Banner[] = [
+    {
+      id: "1",
+      title: "Need a Hand Today?",
+      subtitle: "Post a task and get bids in minutes. Quick. Easy. Reliable.",
+      bgColor: "bg-gradient-to-br from-primary/90 to-primary",
+      textColor: "text-primary-foreground",
+      buttonText: "Post Task",
+      image: handymanImage,
+      badge: "Get Help Fast",
+      badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
+      route: "/post-task-options"
+    },
+    {
+      id: "2",
+      title: "Verified Taskers Near You",
+      subtitle: profile?.location ? `Background checked professionals in ${profile.location}` : "Background checked professionals in all major cities",
+      bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
+      textColor: "text-white",
+      buttonText: "Find Taskers",
+      image: verifiedTaskersImage,
+      badge: "✓ ID Verified",
+      badgeColor: "bg-white/20 text-white border-white/30",
+      route: "/discover"
+    },
+    {
+      id: "3",
+      title: "Refer & Earn R50!",
+      subtitle: "Invite friends and get rewards. Everyone wins! 🎁",
+      bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
+      textColor: "text-white",
+      buttonText: "Share Now",
+      image: rewardsImage,
+      badge: "R50 BONUS",
+      badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
+      route: "/support"
+    },
+    {
+      id: "4",
+      title: "TradeSafe Escrow",
+      subtitle: "We've got your back — your payment is protected.",
+      bgColor: "bg-[hsl(342,100%,45%)]",
+      textColor: "text-white",
+      buttonText: "Learn More",
+      image: tradesafeLogo,
+      badge: "100% Secure",
+      badgeColor: "bg-white/20 text-white border-white/30",
+      route: "/support"
+    },
+    {
+      id: "5",
+      title: "Get it done with confidence",
+      subtitle: "Pay with TradeSafe and get what you paid for, every time.",
+      bgColor: "bg-[hsl(342,100%,45%)]",
+      textColor: "text-white",
+      buttonText: "Learn More",
+      image: escrowIllustration,
+      badge: "Protected",
+      badgeColor: "bg-white/20 text-white border-white/30",
+      stepsLayout: true,
+      steps: [
+        "Pay securely with TradeSafe",
+        "Confirm that your task was completed",
+        "We release the funds"
+      ],
+      route: "/support"
+    },
+  ];
+
+  const handleBannerClick = (route?: string) => {
+    if (route) {
+      navigate(route);
+    }
+  };
+
   return (
     <div className="relative">
       <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
@@ -150,6 +168,7 @@ export const BannerCarousel = () => {
                 </div>
                 <Button 
                   size="sm"
+                  onClick={() => handleBannerClick(banner.route)}
                   className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
                 >
                   {banner.buttonText}
@@ -182,6 +201,7 @@ export const BannerCarousel = () => {
                   </div>
                   <Button 
                     size="sm"
+                    onClick={() => handleBannerClick(banner.route)}
                     className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
                   >
                     {banner.buttonText}
