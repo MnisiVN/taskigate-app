@@ -1,9 +1,10 @@
-import { Star, ChevronRight, Users, Gavel } from "lucide-react";
+import { Star, ChevronRight, Gavel, UserPlus, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDistanceToNow, differenceInHours } from "date-fns";
 import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface Bid {
   id: string;
@@ -24,6 +25,9 @@ interface TaskBidsPreviewProps {
   totalBidCount: number;
   onBidClick?: (bidId: string) => void;
   onViewAllClick?: () => void;
+  isTaskOwner?: boolean;
+  isTasker?: boolean;
+  taskId?: string;
 }
 
 // Calculate bid score based on multiple factors
@@ -59,7 +63,12 @@ export const TaskBidsPreview = ({
   totalBidCount,
   onBidClick,
   onViewAllClick,
+  isTaskOwner = false,
+  isTasker = false,
+  taskId,
 }: TaskBidsPreviewProps) => {
+  const navigate = useNavigate();
+  
   // Sort bids by calculated score (highest first)
   const rankedBids = useMemo(() => {
     if (bids.length === 0) return [];
@@ -72,14 +81,49 @@ export const TaskBidsPreview = ({
       .sort((a, b) => b.score - a.score);
   }, [bids]);
 
+  // Empty state - personalized based on user role
   if (totalBidCount === 0) {
-    return (
-      <div className="text-center py-8">
-        <Users className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
-        <p className="text-sm text-muted-foreground">No bids yet</p>
-        <p className="text-xs text-muted-foreground mt-1">Be the first to submit a bid!</p>
-      </div>
-    );
+    // Task owner - encourage them to invite taskers
+    if (isTaskOwner) {
+      return (
+        <div className="text-center py-8">
+          <div className="h-12 w-12 mx-auto mb-3 rounded-full bg-primary/10 flex items-center justify-center">
+            <Gavel className="h-6 w-6 text-primary" />
+          </div>
+          <p className="text-sm font-medium text-foreground">No bids yet</p>
+          <p className="text-xs text-muted-foreground mt-1 mb-4">
+            Invite trusted taskers to get quotes faster
+          </p>
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="rounded-full"
+            onClick={() => navigate('/browse-taskers')}
+          >
+            <UserPlus className="h-4 w-4 mr-2" />
+            Browse Taskers
+          </Button>
+        </div>
+      );
+    }
+    
+    // Tasker - encourage them to be first to bid
+    if (isTasker) {
+      return (
+        <div className="text-center py-8">
+          <div className="h-12 w-12 mx-auto mb-3 rounded-full bg-success/10 flex items-center justify-center">
+            <Sparkles className="h-6 w-6 text-success" />
+          </div>
+          <p className="text-sm font-medium text-foreground">Be the first!</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            No bids yet — submit yours to stand out
+          </p>
+        </div>
+      );
+    }
+    
+    // Other clients - don't show bids section or show minimal info
+    return null;
   }
 
   const previewBids = rankedBids.slice(0, 3);

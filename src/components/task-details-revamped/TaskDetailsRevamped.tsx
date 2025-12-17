@@ -1102,7 +1102,7 @@ export const TaskDetailsRevamped = ({
                         {totalBidCount}
                       </Badge>
                     </div>
-                    <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} />
+                    <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} />
                   </div>}
 
                 {/* Accepted Bid Info - For assigned tasks */}
@@ -1198,7 +1198,7 @@ export const TaskDetailsRevamped = ({
               <TaskSection title="Bids Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-auto text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
                     {totalBidCount}
                   </Badge>}>
-                <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} />
+                <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} />
               </TaskSection>
             </>}
 
