@@ -1046,8 +1046,6 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Gray Divider at end - Mobile Only */}
-              <div className="h-2 bg-background lg:hidden" />
 
               {/* Become Tasker Invite */}
               {shouldShowBecomeTaskerInvite && <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
