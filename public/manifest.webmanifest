@@ -37,17 +37,17 @@
   "screenshots": [
     {
       "src": "/screenshots/home-wide.png",
-      "sizes": "1280x720",
+      "sizes": "1280x736",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Taskigate Home"
+      "label": "Taskigate Dashboard"
     },
     {
       "src": "/screenshots/home-narrow.png",
-      "sizes": "540x720",
+      "sizes": "544x736",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Taskigate Mobile Home"
+      "label": "Taskigate Mobile"
     }
   ],
   "shortcuts": [
