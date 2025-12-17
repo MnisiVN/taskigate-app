@@ -1111,7 +1111,7 @@ export const TaskDetailsRevamped = ({
                     </h3>
                     <div className="space-y-4">
                       {/* Tasker Profile - For clients */}
-                      {isTaskOwner && acceptedBid?.profiles && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
+                      {isTaskOwner && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
                           <Avatar className="w-12 h-12">
                             <AvatarImage src={acceptedBid.profiles.avatar_url || ''} />
                             <AvatarFallback>
@@ -1206,7 +1206,7 @@ export const TaskDetailsRevamped = ({
               <TaskSection title="Accepted Bid" icon={<CheckCircle className="h-5 w-5 text-success" />}>
                 <div className="space-y-4">
                   {/* Tasker Profile - For clients */}
-                  {isTaskOwner && acceptedBid?.profiles && (
+                  {isTaskOwner && (
                     <div 
                       className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl cursor-pointer hover:bg-success/10 transition-colors active:scale-[0.99]"
                       onClick={() => navigate(`/taskers/${acceptedBid.tasker_id}`)}
