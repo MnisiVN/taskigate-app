@@ -76,14 +76,16 @@ export default function MyTasks() {
   const {
     data: tasksData,
     isLoading,
+    isFetching,
     error,
     refetch
   } = useMyTasks(user?.id);
 
   const tasksLoading = useMemo(() => {
-    // Match Discover behavior: don't show empty state until auth + tasks are ready.
-    return authLoading || !user?.id || isLoading;
-  }, [authLoading, user?.id, isLoading]);
+    // Match Discover behavior: show skeleton until we have real data for this mount.
+    // This prevents a brief "empty" flash when the query is still initializing.
+    return authLoading || !user?.id || !tasksData || isLoading || isFetching;
+  }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from URL filter param

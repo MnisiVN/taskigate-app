@@ -112,13 +112,14 @@ export default function TaskerMyTasks() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
-  const { data: tasksData, isLoading, error, refetch } = useMyTasks(user?.id);
+  const { data: tasksData, isLoading, isFetching, error, refetch } = useMyTasks(user?.id);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   const tasksLoading = useMemo(() => {
-    // Match Discover behavior: don't show empty state until auth + tasks are ready.
-    return authLoading || !user?.id || isLoading;
-  }, [authLoading, user?.id, isLoading]);
+    // Match Discover behavior: show skeleton until we have real data for this mount.
+    // This prevents a brief "empty" flash when the query is still initializing.
+    return authLoading || !user?.id || !tasksData || isLoading || isFetching;
+  }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
 
   // Get initial tab from URL filter param
   const filterParam = searchParams.get("filter");
