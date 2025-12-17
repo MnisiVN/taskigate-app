@@ -30,16 +30,17 @@ export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSke
 
   // Default variant - matches TaskCard exactly for both mobile and desktop
   return (
-    <div className={cn("bg-card rounded-xl border border-border overflow-hidden", className)}>
+    <div className={cn("bg-card rounded-xl border border-border overflow-hidden relative", className)}>
       <div className="flex h-24 lg:h-auto lg:flex-col">
         {/* Image skeleton - matches TaskCard: w-20 on mobile, full width h-48 on desktop */}
         <Skeleton className="w-20 lg:w-full h-full lg:h-48 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl flex-shrink-0" />
         
         {/* Content skeleton - matches TaskCard padding: p-2.5 mobile, lg:p-5 desktop */}
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5 lg:p-5">
-          {/* Top section - Title (with pr-7 on mobile for badge space) */}
+          {/* Top section - Title only on mobile (text-sm = ~14px height) */}
           <div className="pr-7 lg:pr-0">
-            <Skeleton className="h-4 lg:h-7 w-4/5" />
+            <Skeleton className="h-[14px] lg:h-7 w-4/5" />
+            <Skeleton className="h-[14px] lg:hidden w-3/5 mt-1" />
             {/* Description - Desktop only */}
             <Skeleton className="hidden lg:block h-4 w-full mt-2" />
             <Skeleton className="hidden lg:block h-4 w-2/3 mt-1" />
@@ -51,25 +52,25 @@ export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSke
             <Skeleton className="h-4 w-24" />
           </div>
           
-          {/* Middle section - Posted time & Status */}
+          {/* Middle section - Clock + time + bids | Status badge */}
           <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 lg:gap-1.5">
               <Skeleton className="w-3 h-3 lg:w-5 lg:h-5 rounded" />
-              <Skeleton className="h-3 lg:h-4 w-16 lg:w-20" />
-              <Skeleton className="h-3 lg:h-4 w-10 lg:w-14" />
+              <Skeleton className="h-[11px] lg:h-4 w-14 lg:w-20" />
+              <Skeleton className="h-[11px] lg:h-4 w-8 lg:w-14" />
             </div>
-            {/* Status badge skeleton */}
-            <Skeleton className="h-5 lg:h-8 w-16 lg:w-24 rounded-full" />
+            {/* Status badge skeleton - rounded-full like actual badge */}
+            <Skeleton className="h-[18px] lg:h-8 w-12 lg:w-24 rounded-full" />
           </div>
           
-          {/* Bottom section - Distance & Budget */}
+          {/* Bottom section - MapPin + distance | Budget */}
           <div className="flex items-center justify-between gap-2 lg:mt-2">
-            <div className="flex items-center gap-1.5 lg:gap-2">
+            <div className="flex items-center gap-0.5 lg:gap-1.5">
               <Skeleton className="w-3.5 h-3.5 lg:w-5 lg:h-5 rounded" />
-              <Skeleton className="h-3 lg:h-4 w-20 lg:w-28" />
+              <Skeleton className="h-3 lg:h-4 w-16 lg:w-28" />
             </div>
-            {/* Budget skeleton */}
-            <Skeleton className="h-4 lg:h-7 w-16 lg:w-24" />
+            {/* Budget skeleton - text-sm font-bold on mobile */}
+            <Skeleton className="h-[14px] lg:h-7 w-14 lg:w-24" />
           </div>
         </div>
       </div>
