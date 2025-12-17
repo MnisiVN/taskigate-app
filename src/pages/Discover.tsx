@@ -29,7 +29,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect, useCallback } from "react";
 import { Clock as HistoryIcon, TrendingUp as TrendingIcon, X } from "lucide-react";
-import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
+
 
 interface LocationState {
   filterCategoryId?: number;
@@ -219,32 +219,16 @@ export default function Discover() {
     return filteredTasks;
   }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks]);
 
-  // Virtual scroll setup
-  const {
-    containerRef: virtualContainerRef,
-    getVirtualItems,
-    totalHeight,
-    shouldVirtualize,
-  } = useWindowVirtualScroll({
-    itemCount: displayedTasks.length,
-    estimatedItemHeight: 110, // Matches actual TaskCard mobile height
-    overscan: 8,
-    containerOffset: 120, // Account for header
-  });
-
-  // Get visible tasks (use virtual scroll for large lists)
+  // Get visible tasks with simple slicing (no virtual scrolling)
   const visibleTasks = useMemo(() => {
-    if (shouldVirtualize) {
-      return getVirtualItems(displayedTasks);
-    }
     return displayedTasks.slice(0, displayCount).map((item, index) => ({
       item,
       index,
       style: {},
     }));
-  }, [displayedTasks, displayCount, shouldVirtualize, getVirtualItems]);
+  }, [displayedTasks, displayCount]);
   
-  const hasMore = !shouldVirtualize && displayCount < displayedTasks.length;
+  const hasMore = displayCount < displayedTasks.length;
 
   // Reset display count when filters change
   useMemo(() => {
@@ -632,18 +616,11 @@ export default function Discover() {
                   Post a Task
                 </Button>}
             </div> : <>
-            {/* Task List with Virtual Scrolling */}
+            {/* Task List */}
             <div 
-              ref={virtualContainerRef}
-              className={cn(
-                "px-[9px]",
-                shouldVirtualize 
-                  ? "relative" 
-                  : "space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4"
-              )}
-              style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
+              className="px-[9px] space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4"
             >
-              {visibleTasks.map(({ item: task, index, style }) => {
+              {visibleTasks.map(({ item: task, index }) => {
                 const taskCategory = categories.find(cat => cat.slug === task.category_slug);
                 const CategoryIcon = taskCategory ? getCategoryIcon(taskCategory.icon) : undefined;
                 const isNew = new Date().getTime() - new Date(task.created_at).getTime() < 48 * 60 * 60 * 1000;
@@ -654,8 +631,6 @@ export default function Discover() {
                   <div 
                     key={task.id} 
                     onClick={() => navigate(`/tasks/${task.id}`)}
-                    style={shouldVirtualize ? style : undefined}
-                    className={shouldVirtualize ? "pb-3" : ""}
                   >
                     <TaskCard 
                       taskId={task.id} 
@@ -688,25 +663,14 @@ export default function Discover() {
               })}
             </div>
             
-            {/* Load more trigger (only for non-virtualized lists) */}
-            {!shouldVirtualize && (
-              <div ref={loadMoreRef} className="py-6 text-center">
-                {hasMore ? (
-                  <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
-                ) : visibleTasks.length > 0 && (
-                  <p className="text-sm text-muted-foreground">No more tasks</p>
-                )}
-              </div>
-            )}
-            
-            {/* End indicator for virtualized lists */}
-            {shouldVirtualize && displayedTasks.length > 0 && (
-              <div className="py-6 text-center">
-                <p className="text-sm text-muted-foreground">
-                  Showing {displayedTasks.length} tasks
-                </p>
-              </div>
-            )}
+            {/* Load more trigger */}
+            <div ref={loadMoreRef} className="py-6 text-center">
+              {hasMore ? (
+                <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+              ) : visibleTasks.length > 0 && (
+                <p className="text-sm text-muted-foreground">No more tasks</p>
+              )}
+            </div>
 
             {/* Post Task CTA for Clients */}
             {profile?.role === 'client' && <div className="px-[9px] pt-2">
