@@ -355,11 +355,13 @@ export default function TaskerMyTasks() {
       </div>
 
       {/* Task List */}
-      <div className="px-3 py-4 md:py-6 space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
+      <div className="px-3 py-4 md:py-6">
         {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => (
-            <TaskCardSkeleton key={i} />
-          ))
+          <div className="space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <TaskCardSkeleton key={i} />
+            ))}
+          </div>
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
@@ -380,143 +382,157 @@ export default function TaskerMyTasks() {
           </div>
         ) : (
           <>
-            {visibleTasks.map((task: any) => {
-              if (!task) return null;
-              const categoryName = task.service_subcategories?.name || task.category || "Uncategorized";
-              const categoryIconName = task.service_subcategories?.icon || "Briefcase";
-              const CategoryIcon = getCategoryIcon(categoryIconName);
-              const myBid = getMyBidForTask(task);
-              const acceptedBidAmount =
-                task.accepted_bid_id && Array.isArray(task.bids)
-                  ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount ?? null
-                  : null;
+            <div 
+              ref={virtualContainerRef}
+              className={cn(
+                "lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
+                shouldVirtualize ? "relative" : "space-y-3 lg:space-y-0"
+              )}
+              style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
+            >
+              {visibleTasks.map(({ item: task, index, style }) => {
+                if (!task) return null;
+                const categoryName = task.service_subcategories?.name || task.category || "Uncategorized";
+                const categoryIconName = task.service_subcategories?.icon || "Briefcase";
+                const CategoryIcon = getCategoryIcon(categoryIconName);
+                const myBid = getMyBidForTask(task);
+                const acceptedBidAmount =
+                  task.accepted_bid_id && Array.isArray(task.bids)
+                    ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount ?? null
+                    : null;
 
-              const displayBudget = formatTaskBudget(
-                {
-                  budget: task.budget,
-                  budget_type: task.budget_type,
-                  min_budget: task.min_budget,
-                  max_budget: task.max_budget,
-                  hourly_rate: task.hourly_rate,
-                  estimated_hours: task.estimated_hours,
-                },
-                acceptedBidAmount,
-              );
+                const displayBudget = formatTaskBudget(
+                  {
+                    budget: task.budget,
+                    budget_type: task.budget_type,
+                    min_budget: task.min_budget,
+                    max_budget: task.max_budget,
+                    hourly_rate: task.hourly_rate,
+                    estimated_hours: task.estimated_hours,
+                  },
+                  acceptedBidAmount,
+                );
 
-              const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-              const isRecommended = false;
-              const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
-              const progressValue = task.status === "awaiting_review" ? 85 : 50;
-              const timeAgo = task.created_at
-                ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true })
-                : "";
-              const location = task.location || "Not specified";
-              const isRemote = task.location_type === "remote";
-              const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
+                const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+                const isRecommended = false;
+                const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
+                const progressValue = task.status === "awaiting_review" ? 85 : 50;
+                const timeAgo = task.created_at
+                  ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true })
+                  : "";
+                const location = task.location || "Not specified";
+                const isRemote = task.location_type === "remote";
+                const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
 
-              return (
-                <div
-                  key={task.id}
-                  className={cn(
-                    "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border",
-                    task.is_urgent && "border-warning/50",
-                  )}
-                  onClick={() => navigate(`/tasks/${task.id}`)}
-                  {...prefetchOnHover(task.id)}
-                >
-                  {/* New Badge - top right when no urgent */}
-                  {isNew && !task.is_urgent && (
-                    <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
-                      <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
-                        <Sparkles className="h-2.5 w-2.5" />
-                        New
-                      </Badge>
-                    </div>
-                  )}
-
-                  {/* Urgent Indicator - top right */}
-                  {task.is_urgent && (
-                    <div className="absolute -top-3 -right-1 z-10">
-                      <Badge
-                        variant="destructive"
-                        className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
-                      >
-                        <AlertCircle className="h-2.5 w-2.5" />
-                        Urgent
-                      </Badge>
-                    </div>
-                  )}
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                          {task.title}
-                        </h3>
-                      </div>
-                      <div className="shrink-0">
-                        <span className="font-bold text-base text-primary">{displayBudget}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <CategoryIcon className="h-3.5 w-3.5 text-primary" />
-                      <span className="text-primary/80 font-medium">{categoryName}</span>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>
-
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
-                          {isRemote ? "Remote" : location}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        <span className="whitespace-nowrap">{timeAgo}</span>
-                      </div>
-                    </div>
-
-                    {/* Progress bar for active tasks - only adds space when shown */}
-                    {showProgress && (
-                      <div className="space-y-0.5">
-                        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-                          <span>Progress</span>
-                          <span>{progressValue}%</span>
-                        </div>
-                        <Progress value={progressValue} className="h-1" />
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                        {!isRecommended && bidCount > 0 && (
-                          <span className="text-xs font-medium text-primary whitespace-nowrap">
-                            {bidCount} {bidCount === 1 ? "bid" : "bids"}
-                          </span>
-                        )}
-                      </div>
-                      {task.profiles && (
-                        <Avatar className="h-7 w-7">
-                          <AvatarImage
-                            src={task.profiles.avatar_url || ""}
-                            alt={`${task.profiles.first_name} ${task.profiles.last_name}`}
-                          />
-                          <AvatarFallback className="text-xs">
-                            {task.profiles.first_name?.[0]}
-                            {task.profiles.last_name?.[0]}
-                          </AvatarFallback>
-                        </Avatar>
+                return (
+                  <div
+                    key={task.id}
+                    style={shouldVirtualize ? style : undefined}
+                    className={shouldVirtualize ? "pb-3" : ""}
+                  >
+                    <div
+                      className={cn(
+                        "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border",
+                        task.is_urgent && "border-warning/50",
                       )}
+                      onClick={() => navigate(`/tasks/${task.id}`)}
+                      {...prefetchOnHover(task.id)}
+                    >
+                      {/* New Badge - top right when no urgent */}
+                      {isNew && !task.is_urgent && (
+                        <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+                          <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            New
+                          </Badge>
+                        </div>
+                      )}
+
+                      {/* Urgent Indicator - top right */}
+                      {task.is_urgent && (
+                        <div className="absolute -top-3 -right-1 z-10">
+                          <Badge
+                            variant="destructive"
+                            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
+                          >
+                            <AlertCircle className="h-2.5 w-2.5" />
+                            Urgent
+                          </Badge>
+                        </div>
+                      )}
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                              {task.title}
+                            </h3>
+                          </div>
+                          <div className="shrink-0">
+                            <span className="font-bold text-base text-primary">{displayBudget}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <CategoryIcon className="h-3.5 w-3.5 text-primary" />
+                          <span className="text-primary/80 font-medium">{categoryName}</span>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>
+
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
+                              {isRemote ? "Remote" : location}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            <span className="whitespace-nowrap">{timeAgo}</span>
+                          </div>
+                        </div>
+
+                        {/* Progress bar for active tasks - only adds space when shown */}
+                        {showProgress && (
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                              <span>Progress</span>
+                              <span>{progressValue}%</span>
+                            </div>
+                            <Progress value={progressValue} className="h-1" />
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
+                            {!isRecommended && bidCount > 0 && (
+                              <span className="text-xs font-medium text-primary whitespace-nowrap">
+                                {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                              </span>
+                            )}
+                          </div>
+                          {task.profiles && (
+                            <Avatar className="h-7 w-7">
+                              <AvatarImage
+                                src={task.profiles.avatar_url || ""}
+                                alt={`${task.profiles.first_name} ${task.profiles.last_name}`}
+                              />
+                              <AvatarFallback className="text-xs">
+                                {task.profiles.first_name?.[0]}
+                                {task.profiles.last_name?.[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
 
             {/* Load more trigger */}
             <div ref={loadMoreRef} className="py-6 text-center">
