@@ -253,9 +253,9 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="space-y-3">
+      <div className="space-y-2">
         {/* Playful progress steps */}
-        <div className="grid grid-cols-4 w-full">
+        <div className="grid grid-cols-5 w-full">
           {stages.map((stage, index) => {
             const isCompleted = index < currentStageIndex;
             const isCurrent = index === currentStageIndex;
@@ -265,37 +265,37 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
             return (
               <Tooltip key={stage.key}>
                 <TooltipTrigger asChild>
-                  <div className="flex flex-col items-center gap-2 cursor-pointer group">
+                  <div className="flex flex-col items-center gap-1 cursor-pointer group">
                     {/* Icon bubble */}
                     <div 
                       className={cn(
-                        "relative w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 border-2",
-                        isCompleted && `${stage.bgColor} border-transparent shadow-lg`,
+                        "relative w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 border-2",
+                        isCompleted && `${stage.bgColor} border-transparent shadow-md`,
                         isCurrent && `${stage.bgColor}/20 border-current ${stage.color} animate-pulse`,
                         isPending && "bg-muted/50 border-dashed border-muted-foreground/30",
                         "group-hover:scale-110 group-hover:-rotate-3"
                       )}
                     >
                       {isCompleted ? (
-                        <Check className="h-5 w-5 text-white" />
+                        <Check className="h-4 w-4 text-white" />
                       ) : (
                         <Icon className={cn(
-                          "h-5 w-5 transition-colors",
+                          "h-4 w-4 transition-colors",
                           isCurrent ? stage.color : "text-muted-foreground/50"
                         )} />
                       )}
                       
                       {/* Sparkle effect for current */}
                       {isCurrent && (
-                        <span className="absolute -top-1 -right-1 text-sm animate-bounce">
+                        <span className="absolute -top-1 -right-1 text-[10px] animate-bounce">
                           ✨
                         </span>
                       )}
                       
                       {/* Checkmark badge for completed */}
                       {isCompleted && (
-                        <span className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md">
-                          <Check className={cn("h-3 w-3", stage.color)} />
+                        <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-white rounded-full flex items-center justify-center shadow-sm">
+                          <Check className={cn("h-2.5 w-2.5", stage.color)} />
                         </span>
                       )}
                     </div>
@@ -303,7 +303,7 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
                     {/* Label */}
                     <span 
                       className={cn(
-                        "text-[10px] font-semibold text-center leading-tight transition-colors",
+                        "text-[9px] font-semibold text-center leading-tight transition-colors",
                         isCompleted && stage.color,
                         isCurrent && "text-foreground",
                         isPending && "text-muted-foreground/50"
