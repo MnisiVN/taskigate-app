@@ -111,9 +111,14 @@ const filterToTabMap: Record<string, TabKey | "all"> = {
 export default function TaskerMyTasks() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { data: tasksData, isLoading, error, refetch } = useMyTasks(user?.id);
   const { prefetchOnHover } = usePrefetchTaskDetails();
+
+  const tasksLoading = useMemo(() => {
+    // Match Discover behavior: don't show empty state until auth + tasks are ready.
+    return authLoading || !user?.id || isLoading;
+  }, [authLoading, user?.id, isLoading]);
 
   // Get initial tab from URL filter param
   const filterParam = searchParams.get("filter");
@@ -356,7 +361,7 @@ export default function TaskerMyTasks() {
 
       {/* Task List */}
       <div className="px-3 py-4 md:py-6">
-        {isLoading ? (
+        {tasksLoading ? (
           <div className="space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
             {Array.from({ length: 6 }).map((_, i) => (
               <TaskCardSkeleton key={i} />
