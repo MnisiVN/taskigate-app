@@ -4,6 +4,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { SidebarNav } from '@/components/layout/SidebarNav';
 import { HomePageSkeleton } from '@/components/skeletons/HomePageSkeleton';
+import { OnboardingWalkthrough } from '@/components/OnboardingWalkthrough';
+import { useOnboarding } from '@/hooks/useOnboarding';
 
 // Lazy load home components to reduce initial bundle
 const ClientHome = lazy(() => import('./ClientHome'));
@@ -12,6 +14,7 @@ const TaskerHome = lazy(() => import('./TaskerHome'));
 const Index = () => {
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
+  const { showOnboarding, isLoading: onboardingLoading, completeOnboarding } = useOnboarding();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -20,7 +23,7 @@ const Index = () => {
   }, [user, loading, navigate]);
 
   // Show loading while authenticating or loading profile
-  if (loading || (user && !profile)) {
+  if (loading || (user && !profile) || onboardingLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -40,6 +43,11 @@ const Index = () => {
       <Suspense fallback={<HomePageSkeleton />}>
         {profile?.role === 'tasker' ? <TaskerHome /> : <ClientHome />}
       </Suspense>
+      
+      {/* Onboarding for new users */}
+      {showOnboarding && (
+        <OnboardingWalkthrough onComplete={completeOnboarding} />
+      )}
     </>
   );
 };
