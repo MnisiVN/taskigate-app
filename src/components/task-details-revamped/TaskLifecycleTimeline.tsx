@@ -1,4 +1,4 @@
-import { Check, Megaphone, UserCheck, Wrench, PartyPopper, AlertTriangle, XCircle } from "lucide-react";
+import { Check, Megaphone, UserCheck, Wrench, PartyPopper, AlertTriangle, XCircle, Shield } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format, formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -38,11 +38,20 @@ const stages: Stage[] = [
   { 
     key: 'assigned', 
     label: 'Assigned', 
-    statuses: ['assigned', 'funded', 'in_escrow'],
+    statuses: ['assigned'],
     icon: UserCheck,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500',
     emoji: '🤝'
+  },
+  { 
+    key: 'funded', 
+    label: 'Funded', 
+    statuses: ['funded', 'in_escrow'],
+    icon: Shield,
+    color: 'text-emerald-500',
+    bgColor: 'bg-emerald-500',
+    emoji: '💰'
   },
   { 
     key: 'in_progress', 
@@ -64,7 +73,12 @@ const stages: Stage[] = [
   },
 ];
 
-const getStageIndex = (status: TaskStatus): number => {
+const getStageIndex = (status: TaskStatus, escrowStatus?: string): number => {
+  // Check for "Funded" state - same logic as TaskStatusBanner
+  if (status === 'assigned' && escrowStatus === 'escrow_funded') {
+    return stages.findIndex(s => s.key === 'funded');
+  }
+  
   for (let i = 0; i < stages.length; i++) {
     if (stages[i].statuses.includes(status)) {
       return i;
@@ -137,7 +151,7 @@ const getStageTimestamp = (
 };
 
 export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updatedAt, statusHistory }: TaskLifecycleTimelineProps) {
-  const currentStageIndex = getStageIndex(status);
+  const currentStageIndex = getStageIndex(status, escrowStatus);
   const isTerminal = isTerminalStatus(status);
 
   const getTooltipContent = (stageIndex: number, stage: Stage) => {
