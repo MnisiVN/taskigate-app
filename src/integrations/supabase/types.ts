@@ -1549,6 +1549,10 @@ export type Database = {
         Args: { p_thread_id: string; p_thread_type: string }
         Returns: undefined
       }
+      process_referral: {
+        Args: { p_referral_code: string; p_referred_user_id: string }
+        Returns: boolean
+      }
       update_wallet_balance: {
         Args: { amount_change: number; user_uuid: string }
         Returns: undefined
