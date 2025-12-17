@@ -66,7 +66,7 @@ export const BannerCarousel = () => {
       image: rewardsImage,
       badge: "R50 BONUS",
       badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
-      route: "/support"
+      route: "/referrals"
     },
     {
       id: "4",
