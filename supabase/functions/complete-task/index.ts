@@ -118,6 +118,22 @@ Deno.serve(async (req) => {
     console.log(`Funds release initiated for escrow ${escrow.provider_ref}`);
     console.log(`TradeSafe webhook will update task and escrow status to completed when funds are released`);
 
+    // Trigger referral reward check for the task client
+    try {
+      const serviceClient = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      );
+      
+      await serviceClient.functions.invoke('process-referral-reward', {
+        body: { userId: task.client_id }
+      });
+      console.log('Referral reward check triggered for user:', task.client_id);
+    } catch (referralError) {
+      // Don't fail the task completion if referral reward fails
+      console.error('Referral reward check failed (non-blocking):', referralError);
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
