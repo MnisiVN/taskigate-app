@@ -15,4 +15,17 @@ const updateSW = registerSW({
   },
 });
 
+// Listen for notification click messages from service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'NOTIFICATION_CLICK') {
+      console.log('[App] Notification click received:', event.data);
+      // Navigate to the URL from the notification
+      if (event.data.url) {
+        window.location.href = event.data.url;
+      }
+    }
+  });
+}
+
 createRoot(document.getElementById("root")!).render(<App />);
