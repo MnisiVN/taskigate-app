@@ -78,9 +78,9 @@ export const TaskLocationCard = ({ location, mapUrl, onDistanceChange }: TaskLoc
         </div>
         
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
-          className="gap-2 shadow-sm shrink-0"
+          className="gap-2 shrink-0 rounded-full"
           onClick={handleOpenInMaps}
         >
           <Navigation className="w-4 h-4" />
