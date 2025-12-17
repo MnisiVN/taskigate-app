@@ -610,6 +610,42 @@ export type Database = {
         }
         Relationships: []
       }
+      referrals: {
+        Row: {
+          converted_at: string | null
+          created_at: string
+          id: string
+          referral_code: string
+          referred_id: string | null
+          referrer_id: string
+          reward_amount: number | null
+          reward_claimed: boolean | null
+          status: string
+        }
+        Insert: {
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          referral_code: string
+          referred_id?: string | null
+          referrer_id: string
+          reward_amount?: number | null
+          reward_claimed?: boolean | null
+          status?: string
+        }
+        Update: {
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          referral_code?: string
+          referred_id?: string | null
+          referrer_id?: string
+          reward_amount?: number | null
+          reward_claimed?: boolean | null
+          status?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           comment: string | null
@@ -1443,6 +1479,10 @@ export type Database = {
           total_reviews: number
           user_id: string
         }[]
+      }
+      get_or_create_referral_code: {
+        Args: { user_uuid: string }
+        Returns: string
       }
       get_or_create_user_token: { Args: { user_uuid: string }; Returns: string }
       get_task_bid_count: { Args: { task_uuid: string }; Returns: number }
