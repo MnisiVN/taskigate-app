@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Eye, EyeOff, Mail, Lock, User, MapPin, Phone, CreditCard, CheckCircle, DollarSign, Building2, Shield, Users, BadgeCheck } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, MapPin, Phone, CreditCard, CheckCircle, DollarSign, Building2, Shield, Users, BadgeCheck, Gift } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import logo from "@/assets/logo-taskigate.png";
@@ -37,13 +37,23 @@ type SignupStep1Data = z.infer<typeof signupStep1Schema>;
 type SignupStep2Data = z.infer<typeof signupStep2Schema>;
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const [searchParams] = useSearchParams();
+  const referralCode = searchParams.get('ref');
+  
+  const [isLogin, setIsLogin] = useState(!referralCode); // Default to signup if referral code present
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [signupStep, setSignupStep] = useState(1);
   const [step1Data, setStep1Data] = useState<SignupStep1Data | null>(null);
   const navigate = useNavigate();
   const { signIn, signUp } = useAuth();
+  
+  // Show referral banner if code is present
+  useEffect(() => {
+    if (referralCode) {
+      toast.success("Referral code applied! Sign up to get started.");
+    }
+  }, [referralCode]);
 
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema)
@@ -92,7 +102,8 @@ const Auth = () => {
         phone: step1Data.phone,
         location: step1Data.location,
         userType: data.userType,
-        role: data.goal
+        role: data.goal,
+        referralCode: referralCode || undefined
       });
       if (error) throw new Error(error);
       toast.success("Account created successfully!");
@@ -223,6 +234,19 @@ const Auth = () => {
               <span className="text-sm text-muted-foreground">Account Info</span>
             </div>
           </div>
+
+          {/* Referral Banner */}
+          {referralCode && (
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 lg:max-w-md lg:mx-auto lg:w-full">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center">
+                <Gift className="w-4 h-4 text-violet-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-violet-700 dark:text-violet-300">Referral code applied!</p>
+                <p className="text-xs text-muted-foreground">You'll both earn rewards after your first task</p>
+              </div>
+            </div>
+          )}
 
           <form 
             onSubmit={step1Form.handleSubmit(onStep1Submit)} 
@@ -355,6 +379,19 @@ const Auth = () => {
               <span className="text-sm font-medium text-primary">Account Info</span>
             </div>
           </div>
+
+          {/* Referral Banner */}
+          {referralCode && (
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 lg:max-w-md lg:mx-auto lg:w-full">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center">
+                <Gift className="w-4 h-4 text-violet-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-violet-700 dark:text-violet-300">Referral code applied!</p>
+                <p className="text-xs text-muted-foreground">You'll both earn rewards after your first task</p>
+              </div>
+            </div>
+          )}
 
           <form 
             onSubmit={step2Form.handleSubmit(onStep2Submit)} 
