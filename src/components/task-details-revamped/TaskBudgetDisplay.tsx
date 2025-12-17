@@ -91,13 +91,13 @@ export const TaskBudgetDisplay = ({
       <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/10">
         <DollarSign className="h-5 w-5 text-primary" />
       </div>
-      <div>
-        <div className="flex items-center gap-2">
+      <div className="flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-lg font-bold text-foreground">
+            {displayBudget()}
+          </p>
           <Badge variant="secondary" className="text-xs">Fixed Price</Badge>
         </div>
-        <p className="text-lg font-bold text-foreground">
-          {displayBudget()}
-        </p>
       </div>
     </div>
   );
