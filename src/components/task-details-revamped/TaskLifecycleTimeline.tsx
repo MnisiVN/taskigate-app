@@ -203,9 +203,9 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="space-y-4">
+      <div className="space-y-3">
         {/* Playful progress steps */}
-        <div className="flex items-center justify-between gap-1">
+        <div className="grid grid-cols-4 w-full">
           {stages.map((stage, index) => {
             const isCompleted = index < currentStageIndex;
             const isCurrent = index === currentStageIndex;
@@ -215,7 +215,7 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
             return (
               <Tooltip key={stage.key}>
                 <TooltipTrigger asChild>
-                  <div className="flex flex-col items-center gap-2 cursor-pointer group flex-1">
+                  <div className="flex flex-col items-center gap-2 cursor-pointer group">
                     {/* Icon bubble */}
                     <div 
                       className={cn(
