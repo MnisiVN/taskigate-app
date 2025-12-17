@@ -1211,25 +1211,42 @@ export const TaskDetailsRevamped = ({
               <TaskSection title="Accepted Bid" icon={<CheckCircle className="h-5 w-5 text-success" />}>
                 <div className="space-y-4">
                   {/* Tasker Profile - For clients */}
-                  {isTaskOwner && acceptedBid?.profiles && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
-                      <Avatar className="w-12 h-12">
+                  {isTaskOwner && acceptedBid?.profiles && (
+                    <div 
+                      className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl cursor-pointer hover:bg-success/10 transition-colors active:scale-[0.99]"
+                      onClick={() => navigate(`/taskers/${acceptedBid.tasker_id}`)}
+                    >
+                      <Avatar className="w-12 h-12 border-2 border-success/30">
                         <AvatarImage src={acceptedBid.profiles.avatar_url || ''} />
-                        <AvatarFallback>
+                        <AvatarFallback className="bg-success/10 text-success font-semibold">
                           {acceptedBid.profiles.first_name?.[0]}{acceptedBid.profiles.last_name?.[0]}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <p className="text-base font-medium text-foreground">
-                          {acceptedBid.profiles.first_name} {acceptedBid.profiles.last_name}
+                        <p className="text-base font-semibold text-foreground">
+                          {acceptedBid.profiles.first_name} {acceptedBid.profiles.last_name?.charAt(0)}.
                         </p>
-                        <div className="flex items-center text-xs text-muted-foreground">
-                          <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
-                          <span>
-                            {acceptedBid.profiles.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)} (${acceptedBid.profiles.total_reviews || 0} reviews)` : 'New Tasker'}
-                          </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center text-xs text-muted-foreground">
+                            <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
+                            <span>
+                              {acceptedBid.profiles.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)}` : 'New'}
+                            </span>
+                            {acceptedBid.profiles.total_reviews && acceptedBid.profiles.total_reviews > 0 && (
+                              <span className="ml-1">({acceptedBid.profiles.total_reviews})</span>
+                            )}
+                          </div>
+                          {acceptedBid.profiles.kyc_status === 'verified' && (
+                            <Badge variant="secondary" className="gap-0.5 text-[9px] px-1.5 py-0 bg-green-500/10 text-green-600 border-green-500/30">
+                              <Shield className="h-2.5 w-2.5" />
+                              Verified
+                            </Badge>
+                          )}
                         </div>
                       </div>
-                    </div>}
+                      <ArrowLeft className="h-4 w-4 text-muted-foreground rotate-180" />
+                    </div>
+                  )}
 
                   {/* Amount and ETA */}
                   <div className="space-y-2">
