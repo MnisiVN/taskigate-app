@@ -100,9 +100,12 @@ export const BannerCarousel = () => {
     },
   ];
 
-  const handleBannerClick = (route?: string) => {
-    if (route) {
-      navigate(route);
+  const handleBannerClick = (banner: Banner) => {
+    if (banner.id === "2") {
+      // "Find Taskers" banner - navigate with user's location
+      navigate("/browse-taskers", { state: { location: profile?.location } });
+    } else if (banner.route) {
+      navigate(banner.route);
     }
   };
 
@@ -168,7 +171,7 @@ export const BannerCarousel = () => {
                 </div>
                 <Button 
                   size="sm"
-                  onClick={() => handleBannerClick(banner.route)}
+                  onClick={() => handleBannerClick(banner)}
                   className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
                 >
                   {banner.buttonText}
@@ -201,7 +204,7 @@ export const BannerCarousel = () => {
                   </div>
                   <Button 
                     size="sm"
-                    onClick={() => handleBannerClick(banner.route)}
+                    onClick={() => handleBannerClick(banner)}
                     className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
                   >
                     {banner.buttonText}
