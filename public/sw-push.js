@@ -1,92 +1,157 @@
-// Push notification handler for service worker
-// This file is imported by the main service worker
+// Service Worker for Push Notifications
+// This file handles push notification events for the Taskigate PWA
 
-self.addEventListener('push', (event) => {
-  console.log('[SW] Push notification received:', event);
-
-  let data = {
-    title: 'Taskigate',
-    body: 'You have a new notification',
-    icon: '/pwa-192x192.png',
-    badge: '/favicon-32x32.png',
-    tag: 'default',
-    data: {},
-  };
-
-  try {
-    if (event.data) {
-      const payload = event.data.json();
-      data = { ...data, ...payload };
+// Push event - triggered when a push notification is received
+self.addEventListener('push', function(event) {
+  console.log('[SW Push] Push notification received');
+  
+  let data = {};
+  
+  if (event.data) {
+    try {
+      data = event.data.json();
+      console.log('[SW Push] Push data:', data);
+    } catch (e) {
+      console.log('[SW Push] Could not parse push data as JSON:', e);
+      data = {
+        title: 'Taskigate',
+        body: event.data.text() || 'You have a new notification',
+      };
     }
-  } catch (e) {
-    console.error('[SW] Error parsing push data:', e);
   }
 
+  const title = data.title || 'Taskigate';
   const options = {
-    body: data.body,
-    icon: data.icon,
-    badge: data.badge,
-    tag: data.tag,
-    data: data.data,
+    body: data.body || 'You have a new notification',
+    icon: data.icon || '/pwa-192x192.png',
+    badge: data.badge || '/favicon-32x32.png',
+    tag: data.tag || 'default',
+    data: data.data || {},
     vibrate: [100, 50, 100],
-    requireInteraction: false,
-    actions: [
-      { action: 'view', title: 'View' },
-      { action: 'dismiss', title: 'Dismiss' },
-    ],
+    requireInteraction: data.data?.type === 'new_message' || data.data?.type === 'bid_accepted',
+    actions: getNotificationActions(data.data?.type),
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title, options)
+    self.registration.showNotification(title, options)
   );
 });
 
-self.addEventListener('notificationclick', (event) => {
-  console.log('[SW] Notification clicked:', event);
+// Get contextual actions based on notification type
+function getNotificationActions(type) {
+  switch (type) {
+    case 'new_bid':
+      return [
+        { action: 'view', title: 'View Bid' },
+        { action: 'dismiss', title: 'Dismiss' }
+      ];
+    case 'new_message':
+      return [
+        { action: 'reply', title: 'Reply' },
+        { action: 'view', title: 'View' }
+      ];
+    case 'bid_accepted':
+      return [
+        { action: 'view', title: 'View Task' },
+      ];
+    case 'completion_requested':
+      return [
+        { action: 'review', title: 'Review' },
+        { action: 'view', title: 'View Details' }
+      ];
+    default:
+      return [
+        { action: 'view', title: 'View' },
+        { action: 'dismiss', title: 'Dismiss' }
+      ];
+  }
+}
 
+// Notification click event - handles user interaction with notifications
+self.addEventListener('notificationclick', function(event) {
+  console.log('[SW Push] Notification clicked:', event.notification.tag);
+  
   event.notification.close();
-
-  const action = event.action;
+  
   const data = event.notification.data || {};
-
-  // Determine URL to open
   let url = '/';
-
-  if (data.taskId) {
-    url = `/tasks/${data.taskId}`;
-  } else if (data.bidId) {
-    url = `/bid/${data.bidId}`;
-  } else if (data.type === 'new_message') {
+  
+  // Determine the correct URL based on notification type and data
+  // Fixed: Use /task/ not /tasks/
+  if (data.type === 'new_message') {
+    // Navigate to messages page - the app will handle selecting the right conversation
     url = '/messages';
-    if (data.taskId) {
-      url = `/messages?selectedTaskId=${data.taskId}`;
+  } else if (data.bidId && data.taskId) {
+    // Navigate to specific bid details
+    url = `/task/${data.taskId}/bid/${data.bidId}`;
+  } else if (data.taskId) {
+    // Navigate to task details
+    url = `/task/${data.taskId}`;
+  } else {
+    // Fallback based on notification type
+    switch (data.type) {
+      case 'bid_accepted':
+      case 'bid_rejected':
+      case 'new_bid':
+        url = '/my-tasks';
+        break;
+      case 'task_assigned':
+      case 'task_status_changed':
+      case 'task_completed':
+      case 'completion_requested':
+      case 'completion_approved':
+      case 'completion_rejected':
+        url = data.taskId ? `/task/${data.taskId}` : '/my-tasks';
+        break;
+      case 'dispute_created':
+      case 'dispute_resolved':
+        url = '/disputes';
+        break;
+      default:
+        url = '/notifications';
     }
-  } else if (data.url) {
-    url = data.url;
   }
 
-  if (action === 'dismiss') {
-    return;
+  // Handle action buttons if clicked
+  if (event.action === 'dismiss') {
+    return; // Just close the notification
   }
 
-  // Open or focus the app
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // Check if app is already open
-      for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate(url);
-          return client.focus();
+    clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then(function(clientList) {
+        // Check if there's already an open window
+        for (let i = 0; i < clientList.length; i++) {
+          const client = clientList[i];
+          if (client.url.includes(self.location.origin) && 'focus' in client) {
+            client.focus();
+            // Navigate to the appropriate page
+            client.postMessage({
+              type: 'NOTIFICATION_CLICK',
+              url: url,
+              data: data
+            });
+            return;
+          }
         }
-      }
-      // Open new window
-      if (clients.openWindow) {
-        return clients.openWindow(url);
-      }
-    })
+        // If no window is open, open a new one
+        if (clients.openWindow) {
+          return clients.openWindow(url);
+        }
+      })
   );
 });
 
-self.addEventListener('notificationclose', (event) => {
-  console.log('[SW] Notification closed:', event);
+// Notification close event - for analytics/tracking
+self.addEventListener('notificationclose', function(event) {
+  console.log('[SW Push] Notification closed:', event.notification.tag);
+});
+
+// Listen for messages from the main app
+self.addEventListener('message', function(event) {
+  console.log('[SW Push] Message received:', event.data);
+  
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });

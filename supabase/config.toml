@@ -71,3 +71,6 @@ verify_jwt = true
 
 [functions.send-push-notification]
 verify_jwt = false
+
+[functions.trigger-push-notification]
+verify_jwt = false
