@@ -228,7 +228,7 @@ export const TaskStatusBanner = ({
         </div>
         
       </div>
-      {config.subtitle && <div className="mt-1 text-xs text-muted-foreground">
+      {config.subtitle && <div className="mt-1 text-xs text-muted-foreground pl-4">
           {config.subtitle}
         </div>}
     </div>;
