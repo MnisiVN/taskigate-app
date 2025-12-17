@@ -1,6 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+interface AvailabilitySlot {
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+  is_available: boolean;
+}
+
 interface TaskerProfile {
   user_id: string;
   first_name: string | null;
@@ -16,7 +23,48 @@ interface TaskerProfile {
     subcategory_name: string;
   }[];
   skills_count: number;
+  availability: AvailabilitySlot[];
+  isAvailableNow: boolean;
+  nextAvailable: string | null;
 }
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const checkAvailability = (availability: AvailabilitySlot[]): { isAvailableNow: boolean; nextAvailable: string | null } => {
+  const now = new Date();
+  const currentDay = now.getDay();
+  const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+
+  // Check if available now
+  const todaySlot = availability.find(
+    (slot) => slot.day_of_week === currentDay && slot.is_available
+  );
+
+  if (todaySlot && currentTime >= todaySlot.start_time && currentTime <= todaySlot.end_time) {
+    return { isAvailableNow: true, nextAvailable: null };
+  }
+
+  // Find next available slot
+  for (let i = 0; i < 7; i++) {
+    const checkDay = (currentDay + i) % 7;
+    const daySlot = availability.find(
+      (slot) => slot.day_of_week === checkDay && slot.is_available
+    );
+
+    if (daySlot) {
+      // If it's today and the slot is later
+      if (i === 0 && daySlot.start_time > currentTime) {
+        return { isAvailableNow: false, nextAvailable: `Today at ${daySlot.start_time}` };
+      }
+      // If it's a future day
+      if (i > 0) {
+        return { isAvailableNow: false, nextAvailable: `${DAY_NAMES[checkDay]} at ${daySlot.start_time}` };
+      }
+    }
+  }
+
+  return { isAvailableNow: false, nextAvailable: null };
+};
 
 export const useTaskersByLocation = (location?: string) => {
   return useQuery({
@@ -69,6 +117,24 @@ export const useTaskersByLocation = (location?: string) => {
         );
       });
 
+      // Get availability for each tasker
+      const { data: availabilityData } = await supabase
+        .from("tasker_availability")
+        .select("tasker_id, day_of_week, start_time, end_time, is_available")
+        .in("tasker_id", taskerIds);
+
+      const availabilityMap = new Map<string, AvailabilitySlot[]>();
+      availabilityData?.forEach((slot) => {
+        const existing = availabilityMap.get(slot.tasker_id) || [];
+        existing.push({
+          day_of_week: slot.day_of_week,
+          start_time: slot.start_time,
+          end_time: slot.end_time,
+          is_available: slot.is_available,
+        });
+        availabilityMap.set(slot.tasker_id, existing);
+      });
+
       // Combine data
       return profiles.map((profile) => {
         const taskerServiceAreas = serviceAreas
@@ -77,6 +143,9 @@ export const useTaskersByLocation = (location?: string) => {
             location: sa.location,
             subcategory_name: (sa.service_subcategories as any)?.name || "",
           }));
+
+        const availability = availabilityMap.get(profile.user_id) || [];
+        const { isAvailableNow, nextAvailable } = checkAvailability(availability);
 
         return {
           user_id: profile.user_id,
@@ -90,6 +159,9 @@ export const useTaskersByLocation = (location?: string) => {
           location: profile.location,
           service_areas: taskerServiceAreas,
           skills_count: skillsCountMap.get(profile.user_id) || 0,
+          availability,
+          isAvailableNow,
+          nextAvailable,
         };
       });
     },
