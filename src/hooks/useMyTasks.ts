@@ -40,6 +40,7 @@ export const useMyTasks = (userId?: string | null) => {
   return useQuery({
     queryKey: ['my-tasks', userId],
     staleTime: 30000, // Cache for 30 seconds
+    refetchOnMount: 'always', // Always refetch when component mounts
     queryFn: async () => {
       if (!userId) return { posted: [], withBids: [], assigned: [], completed: [], all: [] };
 
