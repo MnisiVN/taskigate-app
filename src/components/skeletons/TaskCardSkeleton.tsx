@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 interface TaskCardSkeletonProps {
   className?: string;
-  variant?: "default" | "horizontal" | "compact";
+  variant?: "default" | "horizontal" | "compact" | "myTasks";
 }
 
 export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSkeletonProps) => {
@@ -28,7 +28,55 @@ export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSke
     );
   }
 
-  // Default variant - matches TaskCard exactly for both mobile and desktop
+  // MyTasks variant - text-only cards matching MyTasks page layout
+  if (variant === "myTasks") {
+    return (
+      <div className={cn("bg-card rounded-xl border border-border p-3 lg:p-5 relative", className)}>
+        <div className="space-y-1.5 lg:space-y-2">
+          {/* Row 1: Title + Budget */}
+          <div className="flex items-start justify-between gap-2">
+            <Skeleton className="h-[14px] lg:h-6 w-3/5" />
+            <Skeleton className="h-4 lg:h-6 w-16 lg:w-20 flex-shrink-0" />
+          </div>
+          
+          {/* Row 2: Category icon + name */}
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-3.5 w-3.5 lg:h-4 lg:w-4 rounded" />
+            <Skeleton className="h-3 lg:h-4 w-28 lg:w-36" />
+          </div>
+          
+          {/* Row 3: Description (2 lines) */}
+          <div className="space-y-1">
+            <Skeleton className="h-3 lg:h-4 w-full" />
+            <Skeleton className="h-3 lg:h-4 w-4/5" />
+          </div>
+          
+          {/* Row 4: Location + Time */}
+          <div className="flex items-center gap-2 lg:gap-3">
+            <div className="flex items-center gap-1 lg:gap-1.5">
+              <Skeleton className="h-3 w-3 lg:h-4 lg:w-4 rounded" />
+              <Skeleton className="h-3 lg:h-4 w-24 lg:w-32" />
+            </div>
+            <div className="flex items-center gap-1 lg:gap-1.5">
+              <Skeleton className="h-3 w-3 lg:h-4 lg:w-4 rounded" />
+              <Skeleton className="h-3 lg:h-4 w-16 lg:w-20" />
+            </div>
+          </div>
+          
+          {/* Row 5: Status badge + bid count + avatar */}
+          <div className="flex items-center justify-between mt-1 lg:mt-2">
+            <div className="flex items-center gap-1.5 lg:gap-2">
+              <Skeleton className="h-5 lg:h-7 w-20 lg:w-28 rounded-full" />
+              <Skeleton className="h-3 lg:h-4 w-10 lg:w-14" />
+            </div>
+            <Skeleton className="h-6 w-6 lg:h-8 lg:w-8 rounded-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Default variant - matches TaskCard exactly for both mobile and desktop (with image)
   return (
     <div className={cn("bg-card rounded-xl border border-border overflow-hidden relative", className)}>
       <div className="flex h-24 lg:h-auto lg:flex-col">
@@ -78,10 +126,20 @@ export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSke
   );
 };
 
+// For Discover page - cards with images
 export const TaskCardListSkeleton = ({ count = 4, className }: { count?: number; className?: string }) => (
   <div className={cn("space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0", className)}>
     {Array.from({ length: count }).map((_, i) => (
       <TaskCardSkeleton key={i} />
+    ))}
+  </div>
+);
+
+// For MyTasks page - text-only cards
+export const MyTasksCardListSkeleton = ({ count = 4, className }: { count?: number; className?: string }) => (
+  <div className={cn("space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0", className)}>
+    {Array.from({ length: count }).map((_, i) => (
+      <TaskCardSkeleton key={i} variant="myTasks" />
     ))}
   </div>
 );

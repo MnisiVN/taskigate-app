@@ -1,7 +1,8 @@
 // Task card skeletons
 export { 
   TaskCardSkeleton, 
-  TaskCardListSkeleton, 
+  TaskCardListSkeleton,
+  MyTasksCardListSkeleton,
   TaskCardGridSkeleton,
   TaskCardHorizontalScrollSkeleton 
 } from './TaskCardSkeleton';

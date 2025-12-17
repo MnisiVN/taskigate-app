@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
-import { TaskCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
+import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
 import {
   Search,
@@ -363,7 +363,7 @@ export default function TaskerMyTasks() {
       {/* Task List */}
       <div className="px-3 py-4 md:py-6">
         {tasksLoading ? (
-          <TaskCardListSkeleton count={6} />
+          <MyTasksCardListSkeleton count={6} />
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
