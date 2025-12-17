@@ -28,39 +28,47 @@ export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSke
     );
   }
 
+  // Default variant - matches TaskCard exactly for both mobile and desktop
   return (
     <div className={cn("bg-card rounded-xl border border-border overflow-hidden", className)}>
       <div className="flex h-24 lg:h-auto lg:flex-col">
-        {/* Image skeleton - matches TaskCard dimensions */}
+        {/* Image skeleton - matches TaskCard: w-20 on mobile, full width h-48 on desktop */}
         <Skeleton className="w-20 lg:w-full h-full lg:h-48 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl flex-shrink-0" />
         
-        {/* Content skeleton */}
-        <div className="flex-1 flex flex-col justify-between p-2.5 lg:p-5">
-          {/* Title */}
+        {/* Content skeleton - matches TaskCard padding: p-2.5 mobile, lg:p-5 desktop */}
+        <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5 lg:p-5">
+          {/* Top section - Title (with pr-7 on mobile for badge space) */}
           <div className="pr-7 lg:pr-0">
-            <Skeleton className="h-4 lg:h-6 w-3/4" />
+            <Skeleton className="h-4 lg:h-7 w-4/5" />
+            {/* Description - Desktop only */}
             <Skeleton className="hidden lg:block h-4 w-full mt-2" />
             <Skeleton className="hidden lg:block h-4 w-2/3 mt-1" />
           </div>
           
-          {/* Category - Desktop */}
+          {/* Category - Desktop only */}
           <div className="hidden lg:flex items-center gap-1.5 mt-3">
             <Skeleton className="w-4 h-4 rounded" />
-            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-24" />
           </div>
           
-          {/* Middle - time & status */}
+          {/* Middle section - Posted time & Status */}
           <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-3 lg:h-4 w-16 lg:w-24" />
-              <Skeleton className="h-3 lg:h-4 w-12" />
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="w-3 h-3 lg:w-5 lg:h-5 rounded" />
+              <Skeleton className="h-3 lg:h-4 w-16 lg:w-20" />
+              <Skeleton className="h-3 lg:h-4 w-10 lg:w-14" />
             </div>
-            <Skeleton className="h-5 lg:h-7 w-16 lg:w-24 rounded-full" />
+            {/* Status badge skeleton */}
+            <Skeleton className="h-5 lg:h-8 w-16 lg:w-24 rounded-full" />
           </div>
           
-          {/* Bottom - location & budget */}
-          <div className="flex items-center justify-between lg:mt-2">
-            <Skeleton className="h-3 lg:h-4 w-24 lg:w-32" />
+          {/* Bottom section - Distance & Budget */}
+          <div className="flex items-center justify-between gap-2 lg:mt-2">
+            <div className="flex items-center gap-1.5 lg:gap-2">
+              <Skeleton className="w-3.5 h-3.5 lg:w-5 lg:h-5 rounded" />
+              <Skeleton className="h-3 lg:h-4 w-20 lg:w-28" />
+            </div>
+            {/* Budget skeleton */}
             <Skeleton className="h-4 lg:h-7 w-16 lg:w-24" />
           </div>
         </div>
@@ -70,7 +78,7 @@ export const TaskCardSkeleton = ({ className, variant = "default" }: TaskCardSke
 };
 
 export const TaskCardListSkeleton = ({ count = 4, className }: { count?: number; className?: string }) => (
-  <div className={cn("space-y-2", className)}>
+  <div className={cn("space-y-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0", className)}>
     {Array.from({ length: count }).map((_, i) => (
       <TaskCardSkeleton key={i} />
     ))}
@@ -78,7 +86,7 @@ export const TaskCardListSkeleton = ({ count = 4, className }: { count?: number;
 );
 
 export const TaskCardGridSkeleton = ({ count = 4, className }: { count?: number; className?: string }) => (
-  <div className={cn("lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 space-y-2 lg:space-y-0", className)}>
+  <div className={cn("lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 space-y-3 lg:space-y-0", className)}>
     {Array.from({ length: count }).map((_, i) => (
       <TaskCardSkeleton key={i} />
     ))}
