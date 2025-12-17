@@ -76,6 +76,37 @@ const isTerminalStatus = (status: TaskStatus): boolean => {
   return ['cancelled', 'cancelled_pending_refund', 'disputed'].includes(status);
 };
 
+const getProgressMessage = (status: TaskStatus): string => {
+  switch (status) {
+    case 'open':
+      return 'Your task is live and waiting for taskers to submit their bids.';
+    case 'assigned':
+    case 'in_escrow':
+      return 'A tasker has been selected. Awaiting payment to begin work.';
+    case 'funded':
+      return 'Payment secured in escrow. The tasker can now start working.';
+    case 'in_progress':
+      return 'Work is underway! The tasker is completing your task.';
+    case 'completion_requested':
+      return 'The tasker has submitted their work for your review.';
+    case 'awaiting_review':
+      return 'Please review the completed work and approve or request changes.';
+    case 'amendment_requested':
+      return 'You requested changes. Waiting for the tasker to respond.';
+    case 'amendment_approved':
+      return 'Changes approved. The tasker is making the requested adjustments.';
+    case 'completed':
+      return 'Task successfully completed! Thank you for using Taskigate.';
+    case 'cancelled':
+    case 'cancelled_pending_refund':
+      return 'This task has been cancelled.';
+    case 'disputed':
+      return 'This task is under review by our support team.';
+    default:
+      return 'Track your task progress here.';
+  }
+};
+
 const getStageTimestamp = (
   stageIndex: number, 
   statusHistory: TaskStatusHistoryEntry[] | undefined,
@@ -287,6 +318,11 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
             }}
           />
         </div>
+        
+        {/* Status-aware progress message */}
+        <p className="text-xs text-muted-foreground text-center italic">
+          {getProgressMessage(status)}
+        </p>
       </div>
     </TooltipProvider>
   );
