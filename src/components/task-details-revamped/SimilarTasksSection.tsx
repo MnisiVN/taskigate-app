@@ -45,91 +45,96 @@ export function SimilarTasksSection({ taskId, categorySlug }: SimilarTasksSectio
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-muted-foreground">Similar Tasks</h3>
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="text-xs text-primary"
-          onClick={() => navigate("/discover")}
-        >
-          View All
-          <ArrowRight className="h-3 w-3 ml-1" />
-        </Button>
-      </div>
-      
-      <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
-        {similarTasks.map((task) => {
-          const imageUrl = task.attachments?.[0] || getCategoryImage(task.category_slug);
-          const isNew = isNewTask(task.created_at);
-          
-          return (
-            <Card 
-              key={task.id}
-              className="flex-shrink-0 w-[260px] overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => navigate(`/tasks/${task.id}`)}
+    <>
+      <div className="h-2 bg-background lg:hidden" />
+      <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-muted-foreground">Similar Tasks</h3>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-xs text-primary"
+              onClick={() => navigate("/discover")}
             >
-              {/* Image */}
-              <div className="relative h-24 bg-muted">
-                <img 
-                  src={imageUrl} 
-                  alt={task.title}
-                  className="w-full h-full object-cover"
-                />
-                {/* Badges */}
-                <div className="absolute top-2 left-2 flex gap-1">
-                  {task.is_urgent && (
-                    <Badge className="text-[8px] px-1.5 py-0.5 bg-destructive/90 text-destructive-foreground">
-                      Urgent
-                    </Badge>
-                  )}
-                  {isNew && (
-                    <Badge className="text-[8px] px-1.5 py-0.5 bg-green-500 text-white">
-                      <Sparkles className="h-2 w-2 mr-0.5" />
-                      New
-                    </Badge>
-                  )}
-                </div>
-              </div>
+              View All
+              <ArrowRight className="h-3 w-3 ml-1" />
+            </Button>
+          </div>
+          
+          <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
+            {similarTasks.map((task) => {
+              const imageUrl = task.attachments?.[0] || getCategoryImage(task.category_slug);
+              const isNew = isNewTask(task.created_at);
               
-              {/* Content */}
-              <div className="p-3 space-y-2">
-                <h4 className="font-medium text-sm line-clamp-1">{task.title}</h4>
-                
-                <p className="text-xs text-muted-foreground line-clamp-2">
-                  {task.description}
-                </p>
-                
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-primary">
-                    {formatTaskBudget({
-                      budget_type: task.budget_type,
-                      min_budget: task.min_budget,
-                      max_budget: task.max_budget,
-                      hourly_rate: task.hourly_rate,
-                      estimated_hours: task.estimated_hours,
-                    })}
-                  </span>
-                  
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    {task.location && (
-                      <span className="flex items-center gap-0.5">
-                        <MapPin className="h-3 w-3" />
-                        <span className="truncate max-w-[60px]">{task.location.split(',')[0]}</span>
-                      </span>
-                    )}
-                    <span className="flex items-center gap-0.5">
-                      <Clock className="h-3 w-3" />
-                      {formatDistanceToNow(new Date(task.created_at), { addSuffix: false })}
-                    </span>
+              return (
+                <Card 
+                  key={task.id}
+                  className="flex-shrink-0 w-[260px] overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+                  onClick={() => navigate(`/tasks/${task.id}`)}
+                >
+                  {/* Image */}
+                  <div className="relative h-24 bg-muted">
+                    <img 
+                      src={imageUrl} 
+                      alt={task.title}
+                      className="w-full h-full object-cover"
+                    />
+                    {/* Badges */}
+                    <div className="absolute top-2 left-2 flex gap-1">
+                      {task.is_urgent && (
+                        <Badge className="text-[8px] px-1.5 py-0.5 bg-destructive/90 text-destructive-foreground">
+                          Urgent
+                        </Badge>
+                      )}
+                      {isNew && (
+                        <Badge className="text-[8px] px-1.5 py-0.5 bg-green-500 text-white">
+                          <Sparkles className="h-2 w-2 mr-0.5" />
+                          New
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
-            </Card>
-          );
-        })}
+                  
+                  {/* Content */}
+                  <div className="p-3 space-y-2">
+                    <h4 className="font-medium text-sm line-clamp-1">{task.title}</h4>
+                    
+                    <p className="text-xs text-muted-foreground line-clamp-2">
+                      {task.description}
+                    </p>
+                    
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-primary">
+                        {formatTaskBudget({
+                          budget_type: task.budget_type,
+                          min_budget: task.min_budget,
+                          max_budget: task.max_budget,
+                          hourly_rate: task.hourly_rate,
+                          estimated_hours: task.estimated_hours,
+                        })}
+                      </span>
+                      
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        {task.location && (
+                          <span className="flex items-center gap-0.5">
+                            <MapPin className="h-3 w-3" />
+                            <span className="truncate max-w-[60px]">{task.location.split(',')[0]}</span>
+                          </span>
+                        )}
+                        <span className="flex items-center gap-0.5">
+                          <Clock className="h-3 w-3" />
+                          {formatDistanceToNow(new Date(task.created_at), { addSuffix: false })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

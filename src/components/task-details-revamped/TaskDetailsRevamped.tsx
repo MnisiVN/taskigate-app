@@ -1055,10 +1055,7 @@ export const TaskDetailsRevamped = ({
                 </div>}
 
               {/* Similar Tasks Section */}
-              <div className="h-2 bg-background lg:hidden" />
-              <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
-                <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
-              </div>
+              <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
               
               {/* Bottom spacing for sticky bar */}
               
