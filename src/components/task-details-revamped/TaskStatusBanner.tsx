@@ -224,7 +224,7 @@ export const TaskStatusBanner = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <div className={`w-2 h-2 ${config.dotColor} rounded-full animate-pulse`}></div>
-          <span className={`text-sm font-medium ${config.textColor}`}>{config.title}</span>
+          <span className={`text-sm font-bold ${config.textColor}`}>{config.title}</span>
         </div>
         
       </div>
