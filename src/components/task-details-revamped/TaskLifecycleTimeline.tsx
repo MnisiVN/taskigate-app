@@ -30,8 +30,8 @@ const stages: Stage[] = [
     label: 'Posted', 
     statuses: ['open'],
     icon: Megaphone,
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500',
+    color: 'text-emerald-500',
+    bgColor: 'bg-emerald-500',
     emoji: '📢'
   },
   { 
@@ -39,8 +39,8 @@ const stages: Stage[] = [
     label: 'Assigned', 
     statuses: ['assigned', 'funded', 'in_escrow'],
     icon: UserCheck,
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-500',
+    color: 'text-emerald-500',
+    bgColor: 'bg-emerald-500',
     emoji: '🤝'
   },
   { 
@@ -48,8 +48,8 @@ const stages: Stage[] = [
     label: 'In Progress', 
     statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
     icon: Wrench,
-    color: 'text-violet-500',
-    bgColor: 'bg-violet-500',
+    color: 'text-emerald-500',
+    bgColor: 'bg-emerald-500',
     emoji: '⚡'
   },
   { 
@@ -274,7 +274,7 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
         {/* Fun progress bar */}
         <div className="relative h-2 bg-muted rounded-full overflow-hidden">
           <div 
-            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-emerald-500 transition-all duration-700 ease-out"
+            className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-all duration-700 ease-out"
             style={{ 
               width: `${((currentStageIndex + 1) / stages.length) * 100}%` 
             }}
