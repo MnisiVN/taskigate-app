@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock } from "lucide-react";
+import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { AddFundsTab } from "@/components/profile/AddFundsTab";
 import { WithdrawTab } from "@/components/profile/WithdrawTab";
@@ -14,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { useWalletLedger, getLedgerEntryLabel, isReferralReward } from "@/hooks/useWalletLedger";
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -27,13 +29,16 @@ const Wallet = () => {
   
   const balance = tokenData?.balance || 0;
 
+  // Fetch referral rewards from wallet_ledger
+  const { data: ledgerEntries = [] } = useWalletLedger(50);
+
   useEffect(() => {
     fetchWalletData();
   }, []);
 
   // Fetch transactions from TradeSafe API
   const {
-    data: transactions = [],
+    data: tradeSafeTransactions = [],
     isLoading: transactionsLoading,
     refetch: refetchTransactions
   } = useQuery({
@@ -50,11 +55,40 @@ const Wallet = () => {
     enabled: !!tokenId
   });
 
-  const getTransactionIcon = (type: string) => {
-    if (type === 'CREDIT') {
+  // Merge TradeSafe transactions with referral rewards from ledger
+  const transactions = [
+    ...ledgerEntries
+      .filter(isReferralReward)
+      .map(entry => ({
+        id: entry.id,
+        type: 'CREDIT',
+        amount: entry.amount,
+        date: entry.created_at,
+        description: getLedgerEntryLabel(entry).label,
+        sublabel: getLedgerEntryLabel(entry).sublabel,
+        isReferralReward: true,
+      })),
+    ...tradeSafeTransactions.map((t: any) => ({
+      ...t,
+      isReferralReward: false,
+    }))
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const getTransactionIcon = (transaction: any) => {
+    if (transaction.isReferralReward) {
+      return <Gift className="w-4 h-4 text-violet-500" />;
+    }
+    if (transaction.type === 'CREDIT') {
       return <ArrowDownLeft className="w-4 h-4 text-green-500" />;
     }
     return <ArrowUpRight className="w-4 h-4 text-red-500" />;
+  };
+
+  const getTransactionBgColor = (transaction: any) => {
+    if (transaction.isReferralReward) {
+      return 'bg-violet-500/10';
+    }
+    return 'bg-muted/30';
   };
 
   const fetchWalletData = async () => {
@@ -207,19 +241,31 @@ const Wallet = () => {
                 <Card className="bg-card rounded-xl overflow-hidden divide-y divide-border">
                   {transactions.slice(0, 5).map((transaction: any) => (
                     <div key={transaction.id} className="p-4 flex items-center gap-3 hover:bg-muted/30 transition-colors">
-                      <div className="p-2.5 bg-muted/30 rounded-xl">
-                        {getTransactionIcon(transaction.type)}
+                      <div className={`p-2.5 rounded-xl ${getTransactionBgColor(transaction)}`}>
+                        {getTransactionIcon(transaction)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">
-                          {transaction.description || (transaction.type === 'CREDIT' ? 'Payment Received' : 'Payment Sent')}
-                        </p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium truncate">
+                            {transaction.description || (transaction.type === 'CREDIT' ? 'Payment Received' : 'Payment Sent')}
+                          </p>
+                          {transaction.isReferralReward && (
+                            <Badge variant="secondary" className="bg-violet-500/10 text-violet-600 text-[10px] px-1.5 py-0">
+                              Referral
+                            </Badge>
+                          )}
+                        </div>
+                        {transaction.sublabel && (
+                          <p className="text-xs text-muted-foreground truncate">
+                            {transaction.sublabel}
+                          </p>
+                        )}
                         <p className="text-xs text-muted-foreground">
                           {format(new Date(transaction.date), 'MMM d, yyyy • h:mm a')}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className={`text-sm font-semibold ${transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-sm font-semibold ${transaction.isReferralReward ? 'text-violet-600' : transaction.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'}`}>
                           {transaction.type === 'CREDIT' ? '+' : '-'}R{Math.abs(transaction.amount).toLocaleString('en-ZA', {
                             minimumFractionDigits: 2
                           })}
