@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Home, Compass, ClipboardList, MessageCircle, LogOut, Settings, PlusCircle, Wallet, Bell, ChevronDown, Calendar, Star, Heart, Shield, FileText, User, HelpCircle, BarChart3, Receipt } from "lucide-react";
+import { Home, Compass, ClipboardList, MessageCircle, LogOut, Settings, PlusCircle, Wallet, Bell, ChevronDown, Calendar, Star, Heart, Shield, FileText, User, HelpCircle, BarChart3, Receipt, Gift } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -52,6 +52,10 @@ const activityItems = [{
   to: "/favorites",
   icon: Heart,
   label: "Favorites"
+}, {
+  to: "/referrals",
+  icon: Gift,
+  label: "Referrals"
 }, {
   to: "/disputes",
   icon: Shield,
