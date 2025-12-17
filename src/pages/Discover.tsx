@@ -227,8 +227,8 @@ export default function Discover() {
     shouldVirtualize,
   } = useWindowVirtualScroll({
     itemCount: displayedTasks.length,
-    estimatedItemHeight: 200,
-    overscan: 5,
+    estimatedItemHeight: 110, // Matches actual TaskCard mobile height
+    overscan: 8,
     containerOffset: 120, // Account for header
   });
 
