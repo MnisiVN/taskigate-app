@@ -636,8 +636,10 @@ export default function Discover() {
             <div 
               ref={virtualContainerRef}
               className={cn(
-                "px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
-                shouldVirtualize ? "relative" : "space-y-2 lg:space-y-0"
+                "px-[9px]",
+                shouldVirtualize 
+                  ? "relative" 
+                  : "space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4"
               )}
               style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
             >
