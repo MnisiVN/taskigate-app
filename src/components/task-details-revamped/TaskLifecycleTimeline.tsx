@@ -81,10 +81,10 @@ const getProgressMessage = (status: TaskStatus): string => {
     case 'open':
       return 'Your task is live and waiting for taskers to submit their bids.';
     case 'assigned':
-    case 'in_escrow':
       return 'A tasker has been selected. Awaiting payment to begin work.';
+    case 'in_escrow':
     case 'funded':
-      return 'Payment secured in escrow. The tasker can now start working.';
+      return 'Payment secured. Waiting for the tasker to begin work.';
     case 'in_progress':
       return 'Work is underway! The tasker is completing your task.';
     case 'completion_requested':
