@@ -1,4 +1,4 @@
-import { Check, Megaphone, UserCheck, Wrench, PartyPopper, AlertTriangle, XCircle, Shield } from "lucide-react";
+import { Check, Megaphone, UserCheck, Wrench, PartyPopper, AlertTriangle, XCircle, Banknote } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format, formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ const stages: Stage[] = [
     key: 'funded', 
     label: 'Funded', 
     statuses: ['funded', 'in_escrow'],
-    icon: Shield,
+    icon: Banknote,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500',
     emoji: '💰'
