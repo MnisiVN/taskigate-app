@@ -693,7 +693,7 @@ export const TaskDetailsRevamped = ({
         budget: task.budget,
         budgetLabel: "Task Amount",
         primaryAction: {
-          label: "Awaiting Tasker Response",
+          label: "Awaiting Response",
           icon: <Timer className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
