@@ -64,10 +64,42 @@ const TaskerHome = () => {
     { label: "Rating", value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★", icon: Star, iconBg: "bg-amber-500/10", iconColor: "text-amber-600", onClick: () => navigate('/profile-page') }
   ];
 
+  const tasksToNextTier = tierInfo.next ? Math.ceil((tierInfo.nextThreshold - totalEarnings) / 500) : 0; // Approximate tasks needed
+  
   const heroSlides = [
-    { title: "Level up to Meerkat Tier", subtitle: "Complete 5 more tasks to unlock priority access! 🦘", bgColor: "bg-gradient-to-br from-primary/90 to-primary", textColor: "text-primary-foreground", buttonText: "View Progress", badge: `${5 - completedCount > 0 ? 5 - completedCount : 0} Tasks Away`, badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30", image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400" },
-    { title: "Boost Your Earnings", subtitle: "Get verified for priority jobs and instant payouts 💰", bgColor: "bg-gradient-to-br from-blue-500 to-blue-600", textColor: "text-white", buttonText: "Get Verified", badge: profile?.kyc_status === 'verified' ? "Verified" : "Not Verified", badgeColor: "bg-white/20 text-white border-white/30", image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400" },
-    { title: "Top Performer 🏆", subtitle: profile?.rating && profile.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!", bgColor: "bg-gradient-to-br from-pink-500 to-rose-500", textColor: "text-white", buttonText: "View Stats", badge: profile?.rating ? `${profile.rating.toFixed(1)}★` : "New", badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500", image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400" }
+    { 
+      title: tierInfo.next ? `Level up to ${tierInfo.next} Tier` : "You're at the Top!", 
+      subtitle: tierInfo.next ? `Earn R${(tierInfo.nextThreshold - totalEarnings).toLocaleString()} more to unlock lower fees! ${tierInfo.emoji}` : "You've reached Lion tier - the highest level! 🦁", 
+      bgColor: "bg-gradient-to-br from-primary/90 to-primary", 
+      textColor: "text-primary-foreground", 
+      buttonText: "View Progress", 
+      badge: tierInfo.next ? `${tierInfo.progress.toFixed(0)}% Complete` : "Max Tier!", 
+      badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30", 
+      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400",
+      onClick: () => navigate('/tier-progress')
+    },
+    { 
+      title: profile?.kyc_status === 'verified' ? "You're Verified! ✓" : "Boost Your Earnings", 
+      subtitle: profile?.kyc_status === 'verified' ? "Enjoy priority jobs and instant payouts 💰" : "Get verified for priority jobs and instant payouts 💰", 
+      bgColor: "bg-gradient-to-br from-blue-500 to-blue-600", 
+      textColor: "text-white", 
+      buttonText: profile?.kyc_status === 'verified' ? "View Profile" : "Get Verified", 
+      badge: profile?.kyc_status === 'verified' ? "Verified" : "Not Verified", 
+      badgeColor: profile?.kyc_status === 'verified' ? "bg-emerald-400 text-emerald-900 border-emerald-500" : "bg-white/20 text-white border-white/30", 
+      image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400",
+      onClick: () => navigate('/profile-page')
+    },
+    { 
+      title: "Top Performer 🏆", 
+      subtitle: profile?.rating && profile.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!", 
+      bgColor: "bg-gradient-to-br from-pink-500 to-rose-500", 
+      textColor: "text-white", 
+      buttonText: "View Stats", 
+      badge: profile?.rating ? `${profile.rating.toFixed(1)}★` : "New", 
+      badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500", 
+      image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400",
+      onClick: () => navigate('/profile-page')
+    }
   ];
 
   const promos = [
@@ -272,7 +304,7 @@ const TaskerHome = () => {
                       <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">{slide.title}</h3>
                       {slide.subtitle && <p className="text-[10px] opacity-95 leading-snug">{slide.subtitle}</p>}
                     </div>
-                    <button className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto flex items-center gap-1">
+                    <button onClick={slide.onClick} className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto flex items-center gap-1">
                       {slide.buttonText}
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
