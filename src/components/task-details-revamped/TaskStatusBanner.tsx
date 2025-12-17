@@ -30,7 +30,7 @@ export const TaskStatusBanner = ({
           title: "Receiving Bids",
           subtitle: <span>
               <Eye className="inline h-3 w-3 mr-1" />
-              {bidCount} {bidCount === 1 ? "bid" : "bids"} received
+              {bidCount} {bidCount === 1 ? "bid" : "bids"} received — Taskers are reviewing your task and preparing competitive offers for you.
             </span>
         };
       }
@@ -40,7 +40,7 @@ export const TaskStatusBanner = ({
         title: "Open for Bids",
         subtitle: <span>
             <Eye className="inline h-3 w-3 mr-1" />
-            {bidCount} {bidCount === 1 ? "bid" : "bids"} received
+            {bidCount} {bidCount === 1 ? "bid" : "bids"} received — Submit your bid now to be considered for this task.
           </span>
       };
     }
@@ -54,7 +54,7 @@ export const TaskStatusBanner = ({
           title: "Awaiting Your Payment",
           subtitle: <span>
               <Clock className="inline h-3 w-3 mr-1" />
-              Pay now to secure your tasker
+              Complete payment to secure your tasker. Funds are held safely in escrow until the job is done.
             </span>
         };
       }
@@ -64,7 +64,7 @@ export const TaskStatusBanner = ({
         title: "Awaiting Payment",
         subtitle: <span>
             <Clock className="inline h-3 w-3 mr-1" />
-            Tasker will begin work once client payment is secured
+            The client is completing payment. Once secured, you can start working on this task.
           </span>
       };
     }
@@ -77,7 +77,7 @@ export const TaskStatusBanner = ({
         title: "Ready to Start",
         subtitle: <span>
             <Shield className="inline h-3 w-3 mr-1 text-success" />
-            Client payment is safely held in escrow
+            Payment secured in escrow — Your funds are protected and will only be released when work is approved.
           </span>
       };
     }
@@ -90,7 +90,7 @@ export const TaskStatusBanner = ({
         title: "In Progress",
         subtitle: <span>
             <Shield className="inline h-3 w-3 mr-1 text-success" />
-            Client payment is safely held in escrow
+            Work is underway. Payment remains safely held in escrow until job completion is confirmed.
           </span>
       };
     }
@@ -104,7 +104,7 @@ export const TaskStatusBanner = ({
           title: "Amendment Requested",
           subtitle: <span>
               <FileText className="inline h-3 w-3 mr-1" />
-              Waiting for tasker response
+              Your change request has been sent. The tasker will review and respond shortly.
             </span>
         };
       }
@@ -115,10 +115,10 @@ export const TaskStatusBanner = ({
           title: "Awaiting Your Review",
           subtitle: autoApprovalTimer ? <span>
               <Timer className="inline h-3 w-3 mr-1" />
-              Auto-approves in {autoApprovalTimer}
+              Review completed work before auto-approval in {autoApprovalTimer}. You can approve, request changes, or raise a concern.
             </span> : <span>
               <CheckCircle2 className="inline h-3 w-3 mr-1" />
-              Tasker has marked the job as complete
+              The tasker has submitted their work. Please review and approve if satisfied, or request amendments.
             </span>
         };
       }
@@ -128,7 +128,7 @@ export const TaskStatusBanner = ({
         title: "Awaiting Client Review",
         subtitle: <span>
             <Clock className="inline h-3 w-3 mr-1" />
-            Waiting for client to approve your work
+            Your work has been submitted. The client is reviewing it — payment will be released upon approval.
           </span>
       };
     }
@@ -142,7 +142,7 @@ export const TaskStatusBanner = ({
           title: "Amendment Requested",
           subtitle: <span>
               <AlertCircle className="inline h-3 w-3 mr-1" />
-              Client has requested changes to the task
+              The client has requested some changes. Review their feedback and respond to continue.
             </span>
         };
       }
@@ -152,7 +152,7 @@ export const TaskStatusBanner = ({
         title: "Amendment Requested",
         subtitle: <span>
             <FileText className="inline h-3 w-3 mr-1" />
-            Waiting for tasker response
+            Your change request has been sent to the tasker. They will review and respond shortly.
           </span>
       };
     }
@@ -165,7 +165,7 @@ export const TaskStatusBanner = ({
         title: "Amendment Approved",
         subtitle: <span>
             <CheckCircle2 className="inline h-3 w-3 mr-1" />
-            The task price has been adjusted
+            Changes have been agreed upon. The tasker is now making the requested adjustments.
           </span>
       };
     }
@@ -178,7 +178,7 @@ export const TaskStatusBanner = ({
         title: "Dispute Opened",
         subtitle: <span>
             <Gavel className="inline h-3 w-3 mr-1" />
-            This task is under review by our team
+            Our support team is reviewing this case. We aim to resolve disputes within 48 hours.
           </span>
       };
     }
@@ -191,7 +191,7 @@ export const TaskStatusBanner = ({
         title: "Completed",
         subtitle: <span>
             <CheckCircle2 className="inline h-3 w-3 mr-1" />
-            Task has been completed and payment released
+            Task successfully completed! Payment has been released to the tasker. Thank you for using Taskigate.
           </span>
       };
     }
@@ -204,7 +204,9 @@ export const TaskStatusBanner = ({
         title: status === "cancelled_pending_refund" ? "Cancelled - Refund Pending" : "Cancelled",
         subtitle: <span>
             <AlertCircle className="inline h-3 w-3 mr-1" />
-            This task has been cancelled
+            {status === "cancelled_pending_refund" 
+              ? "This task has been cancelled. Your refund is being processed and will arrive within 3-5 business days."
+              : "This task has been cancelled. If you have any questions, please contact our support team."}
           </span>
       };
     }
