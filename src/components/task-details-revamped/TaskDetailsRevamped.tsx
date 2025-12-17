@@ -835,7 +835,7 @@ export const TaskDetailsRevamped = ({
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title="Progress">
-                        <TaskLifecycleTimeline status={task.status as any} createdAt={task.createdAt} updatedAt={task.updated_at} statusHistory={statusHistory} />
+                        <TaskLifecycleTimeline status={task.status as any} escrowStatus={escrowDetails?.status} createdAt={task.createdAt} updatedAt={task.updated_at} statusHistory={statusHistory} />
                       </TaskSection>
                     </div>
                   </div>

@@ -9,6 +9,7 @@ type TaskStatus = Database['public']['Enums']['task_status'];
 
 interface TaskLifecycleTimelineProps {
   status: TaskStatus;
+  escrowStatus?: string;
   createdAt: string;
   updatedAt?: string;
   statusHistory?: TaskStatusHistoryEntry[];
@@ -76,14 +77,18 @@ const isTerminalStatus = (status: TaskStatus): boolean => {
   return ['cancelled', 'cancelled_pending_refund', 'disputed'].includes(status);
 };
 
-const getProgressMessage = (status: TaskStatus): string => {
+const getProgressMessage = (status: TaskStatus, escrowStatus?: string): string => {
+  // Check for "Ready to Start" state - same logic as TaskStatusBanner
+  if (status === 'funded' || (status === 'assigned' && escrowStatus === 'escrow_funded')) {
+    return 'Payment secured. Waiting for the tasker to begin work.';
+  }
+  
   switch (status) {
     case 'open':
       return 'Your task is live and waiting for taskers to submit their bids.';
     case 'assigned':
       return 'A tasker has been selected. Awaiting payment to begin work.';
     case 'in_escrow':
-    case 'funded':
       return 'Payment secured. Waiting for the tasker to begin work.';
     case 'in_progress':
       return 'Work is underway! The tasker is completing your task.';
@@ -131,7 +136,7 @@ const getStageTimestamp = (
   return null;
 };
 
-export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHistory }: TaskLifecycleTimelineProps) {
+export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updatedAt, statusHistory }: TaskLifecycleTimelineProps) {
   const currentStageIndex = getStageIndex(status);
   const isTerminal = isTerminalStatus(status);
 
@@ -321,7 +326,7 @@ export function TaskLifecycleTimeline({ status, createdAt, updatedAt, statusHist
         
         {/* Status-aware progress message */}
         <p className="text-xs text-muted-foreground text-center italic">
-          {getProgressMessage(status)}
+          {getProgressMessage(status, escrowStatus)}
         </p>
       </div>
     </TooltipProvider>
