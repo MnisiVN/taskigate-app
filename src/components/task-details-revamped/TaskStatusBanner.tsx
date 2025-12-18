@@ -64,7 +64,7 @@ export const TaskStatusBanner = ({
         title: "Awaiting Payment",
         subtitle: <>
             <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
-            <span>The client is completing payment. Once secured, you can start working on this task.</span>
+            <span>Payment is being completed. Once secured, you can start working on this task.</span>
           </>
       };
     }
@@ -125,10 +125,10 @@ export const TaskStatusBanner = ({
       return {
         dotColor: "bg-warning",
         textColor: "text-warning",
-        title: "Awaiting Client Review",
+        title: "Awaiting Review",
         subtitle: <>
             <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
-            <span>Your work has been submitted. The client is reviewing it — payment will be released upon approval.</span>
+            <span>Your work has been submitted and is being reviewed — payment will be released upon approval.</span>
           </>
       };
     }
@@ -142,7 +142,7 @@ export const TaskStatusBanner = ({
           title: "Amendment Requested",
           subtitle: <>
               <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>The client has requested some changes. Review their feedback and respond to continue.</span>
+              <span>Some changes have been requested. Review the feedback and respond to continue.</span>
             </>
         };
       }

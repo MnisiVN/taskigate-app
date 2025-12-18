@@ -556,7 +556,7 @@ export const TaskDetailsRevamped = ({
         budget: `R${taskerEarnings.toFixed(0)}`,
         budgetLabel: "You'll earn",
         primaryAction: {
-          label: "Awaiting Client Payment",
+          label: "Awaiting Payment",
           icon: <Timer className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
@@ -1163,7 +1163,7 @@ export const TaskDetailsRevamped = ({
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs text-muted-foreground mb-0.5">Client</p>
+                            <p className="text-xs text-muted-foreground mb-0.5">Posted by</p>
                             <p className="text-base font-medium text-foreground">
                               {task.postedBy.name}
                             </p>
