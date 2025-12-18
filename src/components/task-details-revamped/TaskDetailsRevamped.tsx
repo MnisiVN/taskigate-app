@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -256,6 +257,28 @@ export const TaskDetailsRevamped = ({
   const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
   const pendingAmendment = amendments?.find(a => a.status === "pending");
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
+
+  // Fallback query to fetch tasker profile if acceptedBid.profiles is missing
+  const { data: fallbackTaskerProfile } = useQuery({
+    queryKey: ['tasker-profile-fallback', acceptedBid?.tasker_id],
+    queryFn: async () => {
+      if (!acceptedBid?.tasker_id) return null;
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('first_name, last_name, avatar_url, rating, total_reviews, kyc_status')
+        .eq('user_id', acceptedBid.tasker_id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!acceptedBid?.tasker_id && !acceptedBid?.profiles?.first_name,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Use profiles from acceptedBid if available, otherwise use fallback
+  const taskerProfile = acceptedBid?.profiles?.first_name 
+    ? acceptedBid.profiles 
+    : fallbackTaskerProfile;
 
   // Fetch tasker's total earnings for tier-based fee calculation
   const {
@@ -1111,21 +1134,21 @@ export const TaskDetailsRevamped = ({
                     </h3>
                     <div className="space-y-4">
                       {/* Tasker Profile - For clients */}
-                      {isTaskOwner && acceptedBid?.profiles && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
+                      {isTaskOwner && taskerProfile && <div className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl">
                           <Avatar className="w-12 h-12">
-                            <AvatarImage src={acceptedBid.profiles?.avatar_url || ''} />
+                            <AvatarImage src={taskerProfile.avatar_url || ''} />
                             <AvatarFallback>
-                              {acceptedBid.profiles?.first_name?.[0]}{acceptedBid.profiles?.last_name?.[0]}
+                              {taskerProfile.first_name?.[0]}{taskerProfile.last_name?.[0]}
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
                             <p className="text-base font-medium text-foreground">
-                              {acceptedBid.profiles?.first_name} {acceptedBid.profiles?.last_name}
+                              {taskerProfile.first_name} {taskerProfile.last_name}
                             </p>
                             <div className="flex items-center text-xs text-muted-foreground">
                               <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
                               <span>
-                                {acceptedBid.profiles?.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)} (${acceptedBid.profiles?.total_reviews || 0} reviews)` : 'New Tasker'}
+                                {taskerProfile.rating ? `${Number(taskerProfile.rating).toFixed(1)} (${taskerProfile.total_reviews || 0} reviews)` : 'New Tasker'}
                               </span>
                             </div>
                           </div>
@@ -1206,32 +1229,32 @@ export const TaskDetailsRevamped = ({
               <TaskSection title="Accepted Bid" icon={<CheckCircle className="h-5 w-5 text-success" />}>
                 <div className="space-y-4">
                   {/* Tasker Profile - For clients */}
-                  {isTaskOwner && acceptedBid?.profiles && (
+                  {isTaskOwner && taskerProfile && (
                     <div 
                       className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl cursor-pointer hover:bg-success/10 transition-colors active:scale-[0.99]"
                       onClick={() => navigate(`/taskers/${acceptedBid.tasker_id}`)}
                     >
                       <Avatar className="w-12 h-12 border-2 border-success/30">
-                        <AvatarImage src={acceptedBid.profiles?.avatar_url || ''} />
+                        <AvatarImage src={taskerProfile.avatar_url || ''} />
                         <AvatarFallback className="bg-success/10 text-success font-semibold">
-                          {acceptedBid.profiles?.first_name?.[0]}{acceptedBid.profiles?.last_name?.[0]}
+                          {taskerProfile.first_name?.[0]}{taskerProfile.last_name?.[0]}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <p className="text-base font-semibold text-foreground">
-                          {acceptedBid.profiles?.first_name} {acceptedBid.profiles?.last_name?.charAt(0)}.
+                          {taskerProfile.first_name} {taskerProfile.last_name?.charAt(0)}.
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
                           <div className="flex items-center text-xs text-muted-foreground">
                             <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
                             <span>
-                              {acceptedBid.profiles?.rating ? `${Number(acceptedBid.profiles.rating).toFixed(1)}` : 'New'}
+                              {taskerProfile.rating ? `${Number(taskerProfile.rating).toFixed(1)}` : 'New'}
                             </span>
-                            {acceptedBid.profiles?.total_reviews && acceptedBid.profiles.total_reviews > 0 && (
-                              <span className="ml-1">({acceptedBid.profiles.total_reviews})</span>
+                            {taskerProfile.total_reviews && taskerProfile.total_reviews > 0 && (
+                              <span className="ml-1">({taskerProfile.total_reviews})</span>
                             )}
                           </div>
-                          {acceptedBid.profiles?.kyc_status === 'verified' && (
+                          {taskerProfile.kyc_status === 'verified' && (
                             <Badge variant="secondary" className="gap-0.5 text-[9px] px-1.5 py-0 bg-green-500/10 text-green-600 border-green-500/30">
                               <Shield className="h-2.5 w-2.5" />
                               Verified
