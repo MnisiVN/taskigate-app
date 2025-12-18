@@ -279,7 +279,7 @@ export default function TaskerMyTasks() {
   const getClientInfo = (task: any) => {
     if (!task.profiles) return null;
     return {
-      name: `${task.profiles.first_name || ""} ${task.profiles.last_name || ""}`.trim() || "Client",
+      name: `${task.profiles.first_name || ""} ${task.profiles.last_name || ""}`.trim() || "User",
       avatar: task.profiles.avatar_url,
     };
   };
