@@ -674,7 +674,7 @@ export const TaskDetailsRevamped = ({
         budget: `R${taskerEarnings.toFixed(0)}`,
         budgetLabel: "Pending Release",
         primaryAction: {
-          label: "Awaiting Client Review",
+          label: "Awaiting Review",
           icon: <Timer className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
