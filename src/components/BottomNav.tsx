@@ -12,7 +12,7 @@ const navItems = [
 
 export const BottomNav = () => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[72px] bg-sidebar border-t border-border md:h-16 lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[72px] bg-background dark:bg-card border-t border-border md:h-16 lg:hidden">
       <div className="max-w-lg md:max-w-3xl mx-auto h-full flex items-center justify-around px-2">
         {navItems.map((item) => (
           <NavLink
