@@ -1008,21 +1008,6 @@ const ClientHome = () => {
                 </div>
               )}
 
-              {/* Promos */}
-              <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
-                {promos.map((promo, idx) => (
-                  <button key={idx} className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 min-h-[60px] active:scale-[0.98] transition-all hover:shadow-md">
-                    <div className={`w-10 h-10 rounded-full ${promo.iconBg} flex items-center justify-center flex-shrink-0`}>
-                      <promo.icon className={`w-5 h-5 ${promo.iconColor}`} />
-                    </div>
-                    <div className="flex flex-col flex-1 text-left">
-                      <span className="text-[13px] font-semibold text-foreground">{promo.text}</span>
-                      <span className="text-[11px] text-muted-foreground">{promo.subtitle}</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Desktop Sidebar - Right Column */}
