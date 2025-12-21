@@ -20,8 +20,8 @@ All colors MUST be HSL.
     --popover: 168 35% 92%;
     --popover-foreground: 222 47% 11%;
 
-    /* Darker teal primary */
-    --primary: 180 75% 22%;
+    /* Dark teal primary */
+    --primary: 180 75% 28%;
     --primary-foreground: 180 10% 98%;
 
     /* Light teal secondary */
