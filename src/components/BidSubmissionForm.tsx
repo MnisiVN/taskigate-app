@@ -3,13 +3,13 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Label } from "./ui/label";
-import { Zap, Calendar, Clock, CalendarPlus, Send, AlertCircle, Upload, X, ArrowLeft, Camera, Image as ImageIcon, Lightbulb, Star, Shield, Crown, CheckCircle2, Wrench, MapPin } from "lucide-react";
+import { Zap, Calendar, Clock, CalendarPlus, Send, AlertCircle, Upload, X, ArrowLeft, Camera, Image as ImageIcon, Lightbulb, Star, Shield, Crown, CheckCircle2, Wrench, MapPin, Ban } from "lucide-react";
 import { LoadingSpinner } from "./ui/loading-spinner";
 import { useCreateBid } from "@/hooks/useBids";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { Alert, AlertDescription } from "./ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { LoadingOverlay } from "./ui/loading-overlay";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
@@ -18,6 +18,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { cn, formatName } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
+import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
+import { format } from "date-fns";
 interface BidSubmissionFormProps {
   taskId: string;
   taskBudget: string;
@@ -63,6 +65,9 @@ export const BidSubmissionForm = ({
   const { data: totalEarnings = 0 } = useTaskerTotalEarnings(user?.id);
   const platformFeePercent = getPlatformFeePercent(totalEarnings);
   const tierInfo = getTierInfo(totalEarnings);
+
+  // Check suspension status
+  const { data: suspensionStatus } = useSuspensionStatus(user?.id);
 
   // Check if user has tasker or admin role from cached roles
   const isTasker = userProfile?.role === 'tasker' || userProfile?.role === 'admin';
@@ -306,6 +311,42 @@ export const BidSubmissionForm = ({
             You need to have tasker access to submit bids. Your account doesn't currently have tasker permissions.
           </AlertDescription>
         </Alert>
+      </div>;
+  }
+
+  // Show suspension warning if user is suspended
+  if (suspensionStatus?.isSuspended) {
+    return <div className="px-6 py-6 space-y-4">
+        <Alert variant="destructive" className="border-destructive/50 bg-destructive/10">
+          <Ban className="h-5 w-5" />
+          <AlertTitle className="font-semibold">Account Suspended</AlertTitle>
+          <AlertDescription className="mt-2 space-y-3">
+            <p>
+              Your account is currently suspended due to reaching 3 or more active strikes. 
+              You cannot submit bids or accept new tasks during this period.
+            </p>
+            <div className="bg-background/50 rounded-lg p-3 space-y-1">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Suspension ends:</span>
+                <span className="font-medium">
+                  {suspensionStatus.suspendedUntil 
+                    ? format(suspensionStatus.suspendedUntil, "PPP")
+                    : "Unknown"}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Days remaining:</span>
+                <span className="font-medium">{suspensionStatus.daysRemaining} days</span>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              If you believe this is an error, please contact support.
+            </p>
+          </AlertDescription>
+        </Alert>
+        <Button variant="outline" onClick={onClose} className="w-full">
+          Close
+        </Button>
       </div>;
   }
   const charCount = message.length;
