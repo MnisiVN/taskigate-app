@@ -581,20 +581,7 @@ const Auth = () => {
         </form>
 
         {/* Feature highlights mobile */}
-        <div className="flex items-center justify-center gap-3 mt-1 mb-2 lg:hidden">
-          <div className="flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-primary" />
-            <span className="text-[10px] text-muted-foreground">Secure Escrow</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-primary" />
-            <span className="text-[10px] text-muted-foreground">Verified Taskers</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-primary" />
-            <span className="text-[10px] text-muted-foreground">Easy Booking</span>
-          </div>
-        </div>
+        
 
         {/* TradeSafe badge mobile */}
         <div className="flex items-center justify-center gap-2 opacity-60 lg:hidden">
