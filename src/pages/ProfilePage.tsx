@@ -253,7 +253,7 @@ const ProfilePage = () => {
             {isTasker && (
               <>
                 <Separator className="my-2" />
-                <div className="flex items-center justify-between overflow-x-auto scrollbar-hide -mx-1">
+                <div className="flex items-center justify-center gap-0 overflow-x-auto scrollbar-hide">
                   {tabs.map((tab, index) => (
                     <div key={tab.value} className="flex items-center flex-shrink-0">
                       <button
