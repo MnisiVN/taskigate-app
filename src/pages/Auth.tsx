@@ -483,10 +483,10 @@ const Auth = () => {
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
         {/* Mobile Logo & Header */}
-        <div className="text-center mb-2 lg:hidden">
-          <img src={logo} alt="Taskigate" className="w-40 h-auto mx-auto mb-2 drop-shadow-lg" />
-          <h2 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">Welcome back 👋</h2>
-          <p className="text-[13px] text-muted-foreground mt-0.5">Login to manage your tasks or find your next opportunity.</p>
+        <div className="mb-4 lg:hidden">
+          <img src={logo} alt="Taskigate" className="w-32 h-auto mb-4 drop-shadow-lg" />
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">Welcome back 👋</h2>
+          <p className="text-[13px] text-muted-foreground mt-1">Login to manage your tasks or find your next opportunity.</p>
         </div>
 
         {/* Desktop Header */}
