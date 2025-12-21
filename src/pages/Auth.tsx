@@ -584,10 +584,7 @@ const Auth = () => {
         
 
         {/* TradeSafe badge mobile */}
-        <div className="flex items-center justify-center gap-2 opacity-60 lg:hidden">
-          <span className="text-[10px] text-muted-foreground">Powered by</span>
-          <img src={tradeSafeLogo} alt="TradeSafe" className="h-4" />
-        </div>
+        
       </div>
     </div>;
 };
