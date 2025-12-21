@@ -9,11 +9,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle } from "lucide-react";
+import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle, AlertTriangle } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
 import AvailabilitySection from "@/components/profile/AvailabilitySection";
+import StrikesSection from "@/components/profile/StrikesSection";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
@@ -28,7 +29,7 @@ interface ProfileData {
   avatar_url: string | null;
 }
 
-type TabValue = 'profile' | 'skills' | 'areas' | 'portfolio' | 'availability';
+type TabValue = 'profile' | 'skills' | 'areas' | 'portfolio' | 'availability' | 'strikes';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -151,6 +152,7 @@ const ProfilePage = () => {
     { value: 'areas', icon: MapPinned, label: 'Areas' },
     { value: 'portfolio', icon: Images, label: 'Portfolio' },
     { value: 'availability', icon: Clock, label: 'Hours' },
+    { value: 'strikes', icon: AlertTriangle, label: 'Strikes' },
   ];
 
   if (loading) {
@@ -294,6 +296,7 @@ const ProfilePage = () => {
               {activeTab === 'areas' && <ServiceAreasSection userId={userId} />}
               {activeTab === 'portfolio' && <PortfolioSection userId={userId} />}
               {activeTab === 'availability' && <AvailabilitySection userId={userId} />}
+              {activeTab === 'strikes' && <StrikesSection userId={userId} />}
             </>
           ) : (
             <ProfileFormFields
