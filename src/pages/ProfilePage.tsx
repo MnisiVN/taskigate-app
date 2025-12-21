@@ -253,12 +253,12 @@ const ProfilePage = () => {
             {isTasker && (
               <>
                 <Separator className="my-2" />
-                <div className="flex items-center justify-center gap-0 overflow-x-auto scrollbar-hide">
+                <div className="flex items-center w-full">
                   {tabs.map((tab, index) => (
-                    <div key={tab.value} className="flex items-center flex-shrink-0">
+                    <div key={tab.value} className="flex items-center flex-1 justify-center">
                       <button
                         onClick={() => setActiveTab(tab.value)}
-                        className={`px-1.5 sm:px-2 py-1 text-[10px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+                        className={`py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
                           activeTab === tab.value
                             ? 'text-primary'
                             : 'text-muted-foreground hover:text-foreground'
@@ -267,7 +267,7 @@ const ProfilePage = () => {
                         {tab.label}
                       </button>
                       {index < tabs.length - 1 && (
-                        <Separator orientation="vertical" className="h-3 sm:h-4 mx-0.5 sm:mx-1" />
+                        <Separator orientation="vertical" className="h-4 ml-auto" />
                       )}
                     </div>
                   ))}
