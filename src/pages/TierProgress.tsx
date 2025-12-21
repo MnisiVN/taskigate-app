@@ -1,38 +1,31 @@
 import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Award, Target, Zap, Percent, AlertTriangle, Clock, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useTradeSafeMonthlyEarnings } from "@/hooks/useTradeSafeMonthlyEarnings";
+import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useProfile } from "@/hooks/useProfile";
 import { BottomNav } from "@/components/BottomNav";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { TierBadge } from "@/components/TierBadge";
+import { tierThresholds, tierOrder, getTierFromEarnings, getTierProgress, type TierKey } from "@/lib/tierUtils";
 
-type TierKey = "buffalo" | "rhino" | "leopard" | "elephant" | "lion";
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
 
-const tierThresholds: Record<TierKey, {
-  earnings: number;
-  maxEarnings: number;
-  label: string;
-  emoji: string;
+// Extended tier info with UI-specific properties
+const tierUIConfig: Record<TierKey, {
   theme: string;
-  fee: number;
-  completionRate: number;
-  rating: number;
-  maxStrikes: number;
   next: TierKey | null;
   benefits: string[];
 }> = {
   buffalo: { 
-    earnings: 0, 
-    maxEarnings: 5000,
-    label: "Buffalo", 
-    emoji: "🐃",
     theme: "Entry Level",
-    fee: 14,
-    completionRate: 80,
-    rating: 4.3,
-    maxStrikes: 2,
     next: "rhino",
     benefits: [
       "Access to all open tasks",
@@ -42,15 +35,7 @@ const tierThresholds: Record<TierKey, {
     ]
   },
   rhino: { 
-    earnings: 5000, 
-    maxEarnings: 15000,
-    label: "Rhino", 
-    emoji: "🦏",
     theme: "Rising Star",
-    fee: 12,
-    completionRate: 85,
-    rating: 4.4,
-    maxStrikes: 2,
     next: "leopard",
     benefits: [
       "Priority in search results",
@@ -60,15 +45,7 @@ const tierThresholds: Record<TierKey, {
     ]
   },
   leopard: { 
-    earnings: 15000, 
-    maxEarnings: 35000,
-    label: "Leopard", 
-    emoji: "🐆",
     theme: "Established Pro",
-    fee: 10,
-    completionRate: 88,
-    rating: 4.5,
-    maxStrikes: 1,
     next: "elephant",
     benefits: [
       "Higher visibility to clients",
@@ -79,15 +56,7 @@ const tierThresholds: Record<TierKey, {
     ]
   },
   elephant: { 
-    earnings: 35000, 
-    maxEarnings: 75000,
-    label: "Elephant", 
-    emoji: "🐘",
     theme: "Expert",
-    fee: 8,
-    completionRate: 90,
-    rating: 4.6,
-    maxStrikes: 0,
     next: "lion",
     benefits: [
       "Top search placement",
@@ -99,15 +68,7 @@ const tierThresholds: Record<TierKey, {
     ]
   },
   lion: { 
-    earnings: 75000, 
-    maxEarnings: Infinity,
-    label: "Lion", 
-    emoji: "🦁",
     theme: "Elite",
-    fee: 6,
-    completionRate: 92,
-    rating: 4.7,
-    maxStrikes: 0,
     next: null,
     benefits: [
       "Elite Lion status badge",
@@ -121,55 +82,24 @@ const tierThresholds: Record<TierKey, {
   },
 };
 
-const tierOrder: TierKey[] = ["buffalo", "rhino", "leopard", "elephant", "lion"];
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-ZA', {
-    style: 'currency',
-    currency: 'ZAR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
-
 const TierProgressPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { profile } = useProfile(user?.id);
   
-  // For now, calculate total earnings - in real app this would come from a dedicated hook
-  // Using monthly earnings as a proxy for demo purposes
-  const { monthlyEarnings = 0, loading: isLoading } = useTradeSafeMonthlyEarnings();
+  // Use real 90-day TradeSafe earnings
+  const { data: earnings90Days = 0, isLoading } = useTradeSafe90DayEarnings(user?.id);
   
-  // Mock total earnings - in production this should be fetched from the database
-  // For demo, multiply monthly by 6 to simulate total lifetime earnings
-  const totalEarnings = monthlyEarnings * 6;
-  
-  const getCurrentTier = (earnings: number): TierKey => {
-    for (let i = tierOrder.length - 1; i >= 0; i--) {
-      if (earnings >= tierThresholds[tierOrder[i]].earnings) {
-        return tierOrder[i];
-      }
-    }
-    return "buffalo";
-  };
-  
-  const currentTierKey = getCurrentTier(totalEarnings);
+  const { progress: progressToNext, currentTier: currentTierKey, nextTier: nextTierKey, earningsToNext } = getTierProgress(earnings90Days);
   const currentTierIndex = tierOrder.indexOf(currentTierKey);
   const currentTier = tierThresholds[currentTierKey];
-  const nextTierKey = currentTier.next;
+  const currentTierUI = tierUIConfig[currentTierKey];
   const nextTier = nextTierKey ? tierThresholds[nextTierKey] : null;
-  
-  const progressToNext = nextTier 
-    ? ((totalEarnings - currentTier.earnings) / (nextTier.earnings - currentTier.earnings)) * 100
-    : 100;
-  
-  const earningsToNextTier = nextTier ? nextTier.earnings - totalEarnings : 0;
+  const nextTierUI = nextTierKey ? tierUIConfig[nextTierKey] : null;
   
   // Mock stats - in production these would come from user metrics
   const userRating = profile?.rating ?? 4.5;
   const completionRate = 88;
-  const responseRate = 92;
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -182,15 +112,23 @@ const TierProgressPage = () => {
       </div>
 
       <div className="px-3 md:px-6 py-4 space-y-4">
+        {/* 90-Day Notice */}
+        <Card className="p-3 bg-muted/50 border-muted">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Clock className="w-4 h-4" />
+            <span>Tier based on last 90 days of earnings</span>
+          </div>
+        </Card>
+
         {/* Current Tier Card */}
         <Card className="p-4 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
           <div className="flex items-center gap-4">
             <div className="text-5xl">{currentTier.emoji}</div>
             <div className="flex-1">
-              <div className="text-sm text-muted-foreground">{currentTier.theme}</div>
+              <div className="text-sm text-muted-foreground">{currentTierUI.theme}</div>
               <div className="text-2xl font-bold text-foreground">{currentTier.label}</div>
               <div className="text-sm text-muted-foreground mt-1">
-                {isLoading ? "..." : formatCurrency(totalEarnings)} earned
+                {isLoading ? "..." : formatCurrency(earnings90Days)} earned (90 days)
               </div>
             </div>
             <TierBadge tier={currentTierKey} showLabel={false} size="lg" />
@@ -201,13 +139,13 @@ const TierProgressPage = () => {
               <div className="flex items-center justify-between text-sm mb-2">
                 <span className="text-muted-foreground">Progress to {nextTier.label}</span>
                 <span className="font-semibold text-foreground">
-                  {isLoading ? "..." : formatCurrency(earningsToNextTier)} to go
+                  {isLoading ? "..." : formatCurrency(earningsToNext)} to go
                 </span>
               </div>
               <Progress value={Math.min(progressToNext, 100)} className="h-2" />
               <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
-                <span>{formatCurrency(currentTier.earnings)}</span>
-                <span>{formatCurrency(nextTier.earnings)}</span>
+                <span>{formatCurrency(currentTier.minEarnings)}</span>
+                <span>{formatCurrency(nextTier.minEarnings)}</span>
               </div>
             </div>
           )}
@@ -241,7 +179,7 @@ const TierProgressPage = () => {
             <h2 className="text-base font-semibold text-foreground">Your {currentTier.label} Benefits</h2>
           </div>
           <div className="space-y-2">
-            {currentTier.benefits.map((benefit, idx) => (
+            {currentTierUI.benefits.map((benefit, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-success flex-shrink-0" />
                 <span className="text-sm text-foreground">{benefit}</span>
@@ -251,7 +189,7 @@ const TierProgressPage = () => {
         </Card>
 
         {/* Requirements for Next Tier */}
-        {nextTier && (
+        {nextTier && nextTierUI && (
           <Card className="p-4 border-dashed">
             <div className="flex items-center gap-2 mb-3">
               <Target className="w-5 h-5 text-primary" />
@@ -263,11 +201,11 @@ const TierProgressPage = () => {
               <div className="p-3 rounded-xl bg-muted/30">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="w-4 h-4 text-primary" />
-                  <span className="text-xs font-medium text-foreground">Total Earnings</span>
+                  <span className="text-xs font-medium text-foreground">90-Day Earnings</span>
                 </div>
-                <div className="text-sm font-semibold text-foreground">{formatCurrency(nextTier.earnings)}</div>
+                <div className="text-sm font-semibold text-foreground">{formatCurrency(nextTier.minEarnings)}</div>
                 <div className="text-xs text-muted-foreground">
-                  {isLoading ? "..." : `${formatCurrency(totalEarnings)} / ${formatCurrency(nextTier.earnings)}`}
+                  {isLoading ? "..." : `${formatCurrency(earnings90Days)} / ${formatCurrency(nextTier.minEarnings)}`}
                 </div>
               </div>
               
@@ -309,14 +247,14 @@ const TierProgressPage = () => {
             <div className="mt-4 pt-4 border-t border-border">
               <div className="text-xs font-medium text-muted-foreground mb-2">Unlock these benefits:</div>
               <div className="space-y-1.5">
-                {nextTier.benefits.slice(0, 3).map((benefit, idx) => (
+                {nextTierUI.benefits.slice(0, 3).map((benefit, idx) => (
                   <div key={idx} className="flex items-center gap-2 opacity-70">
                     <Zap className="w-3 h-3 text-primary flex-shrink-0" />
                     <span className="text-xs text-muted-foreground">{benefit}</span>
                   </div>
                 ))}
-                {nextTier.benefits.length > 3 && (
-                  <div className="text-xs text-primary">+{nextTier.benefits.length - 3} more benefits</div>
+                {nextTierUI.benefits.length > 3 && (
+                  <div className="text-xs text-primary">+{nextTierUI.benefits.length - 3} more benefits</div>
                 )}
               </div>
             </div>
@@ -345,6 +283,7 @@ const TierProgressPage = () => {
           <div className="space-y-3">
             {tierOrder.map((tierKey, idx) => {
               const tier = tierThresholds[tierKey];
+              const tierUI = tierUIConfig[tierKey];
               const isCurrentTier = tierKey === currentTierKey;
               const isUnlocked = idx <= currentTierIndex;
               
@@ -368,14 +307,14 @@ const TierProgressPage = () => {
                         )}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {tier.theme} • {tier.fee}% fee
+                        {tierUI.theme} • {tier.fee}% fee
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-sm font-semibold text-foreground">
-                        {tier.next ? formatCurrency(tier.earnings) : formatCurrency(tier.earnings) + "+"}
+                        {tierUI.next ? formatCurrency(tier.minEarnings) : formatCurrency(tier.minEarnings) + "+"}
                       </div>
-                      <div className="text-xs text-muted-foreground">{tier.benefits.length} benefits</div>
+                      <div className="text-xs text-muted-foreground">{tierUI.benefits.length} benefits</div>
                     </div>
                   </div>
                 </Card>
@@ -393,7 +332,7 @@ const TierProgressPage = () => {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li className="flex items-start gap-2">
               <span className="text-primary">•</span>
-              Complete more tasks to increase your total earnings
+              Complete more tasks to increase your 90-day earnings
             </li>
             <li className="flex items-start gap-2">
               <span className="text-primary">•</span>

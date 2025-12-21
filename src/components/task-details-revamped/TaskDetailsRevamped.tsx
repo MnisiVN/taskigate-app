@@ -42,7 +42,7 @@ import { useDisputes } from "@/hooks/useDisputes";
 import { useCancelTask } from "@/hooks/useCancelTask";
 import { useCreateAmendment, useAmendments, useRespondToAmendment } from "@/hooks/useAmendment";
 import { useStartTask } from "@/hooks/useStartTask";
-import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
+import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useTaskStatusHistory } from "@/hooks/useTaskStatusHistory";
 import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -280,11 +280,11 @@ export const TaskDetailsRevamped = ({
     ? acceptedBid.profiles 
     : fallbackTaskerProfile;
 
-  // Fetch tasker's total earnings for tier-based fee calculation
+  // Fetch tasker's 90-day earnings for tier-based fee calculation
   const {
-    data: taskerTotalEarnings = 0
-  } = useTaskerTotalEarnings(acceptedBid?.tasker_id);
-  const platformFeePercent = getPlatformFeePercent(taskerTotalEarnings);
+    data: tasker90DayEarnings = 0
+  } = useTradeSafe90DayEarnings(acceptedBid?.tasker_id);
+  const platformFeePercent = getPlatformFeePercent(tasker90DayEarnings);
 
   // Calculate earnings for tasker
   const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
