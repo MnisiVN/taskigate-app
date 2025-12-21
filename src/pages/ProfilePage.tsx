@@ -203,7 +203,7 @@ const ProfilePage = () => {
 
         <div className="max-w-4xl mx-auto px-4 lg:px-6 pt-3 pb-6 space-y-4">
           {/* Compact Profile Header Card */}
-          <Card className="p-4">
+          <Card className="p-3 sm:p-4">
             <div className="flex items-center gap-4">
               {/* Clickable Avatar for Upload */}
               <div className="relative">
@@ -252,13 +252,13 @@ const ProfilePage = () => {
             {/* Tabs Row (for Taskers) */}
             {isTasker && (
               <>
-                <Separator className="my-3" />
-                <div className="flex items-center justify-around">
+                <Separator className="my-2" />
+                <div className="flex items-center justify-between overflow-x-auto scrollbar-hide -mx-1">
                   {tabs.map((tab, index) => (
-                    <div key={tab.value} className="flex items-center">
+                    <div key={tab.value} className="flex items-center flex-shrink-0">
                       <button
                         onClick={() => setActiveTab(tab.value)}
-                        className={`px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`px-1.5 sm:px-2 py-1 text-[10px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
                           activeTab === tab.value
                             ? 'text-primary'
                             : 'text-muted-foreground hover:text-foreground'
@@ -267,7 +267,7 @@ const ProfilePage = () => {
                         {tab.label}
                       </button>
                       {index < tabs.length - 1 && (
-                        <Separator orientation="vertical" className="h-4 mx-1" />
+                        <Separator orientation="vertical" className="h-3 sm:h-4 mx-0.5 sm:mx-1" />
                       )}
                     </div>
                   ))}
