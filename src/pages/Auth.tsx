@@ -486,7 +486,7 @@ const Auth = () => {
         <div className="mb-4 lg:hidden">
           <img src={logo} alt="Taskigate" className="w-32 h-auto mb-4 mx-auto drop-shadow-lg" />
           <h2 className="text-2xl font-bold"><span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Welcome back</span> 👋</h2>
-          <p className="text-[13px] text-muted-foreground mt-1">Login to manage your tasks or find your next opportunity to earn money.</p>
+          <p className="text-[13px] text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
         </div>
 
         {/* Desktop Header */}
