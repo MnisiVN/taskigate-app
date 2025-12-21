@@ -159,10 +159,10 @@ export const useUpdateBidStatus = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ bidId, status }: { bidId: string; status: string }) => {
+    mutationFn: async ({ bidId, status, platformFeePercent }: { bidId: string; status: string; platformFeePercent?: number }) => {
       if (status === 'accepted') {
         const { data, error } = await supabase.functions.invoke('accept-bid', {
-          body: { bidId },
+          body: { bidId, platformFeePercent },
         });
 
         if (error) throw error;

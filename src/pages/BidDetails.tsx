@@ -18,8 +18,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getUserFriendlyError } from "@/lib/error-messages";
-import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
-import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
+import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
+import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
+import { getEffectivePlatformFeePercent, getTierInfo, type TierRequirements } from "@/lib/tierUtils";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 export default function BidDetails() {
@@ -147,7 +148,7 @@ export default function BidDetails() {
 
     setIsProcessing(true);
     try {
-      const result = await updateBidStatus.mutateAsync({ bidId, status: 'accepted' });
+      const result = await updateBidStatus.mutateAsync({ bidId, status: 'accepted', platformFeePercent });
       
       if ((result as any)?.data?.tradeSafeId) {
         try {
@@ -209,8 +210,19 @@ export default function BidDetails() {
   const canAcceptBid = isTaskOwner && bid?.status === 'pending' && bid?.tasks?.status === 'open';
   const isTasker = bid?.tasker_id === user?.id;
   
-  const { data: taskerTotalEarnings = 0 } = useTaskerTotalEarnings(bid?.tasker_id);
-  const platformFeePercent = getPlatformFeePercent(taskerTotalEarnings);
+  // Fetch tasker's 90-day earnings and metrics for proper tier-based fee calculation
+  const { data: tasker90DayEarnings = 0 } = useTradeSafe90DayEarnings(bid?.tasker_id);
+  const { data: taskerMetrics } = useTaskerMetricsForTier(bid?.tasker_id);
+  
+  // Build requirements for effective tier calculation
+  const taskerRequirements: TierRequirements = {
+    earnings90Days: tasker90DayEarnings,
+    completionRate: taskerMetrics?.completionRate ?? 100,
+    rating: taskerMetrics?.rating ?? 5.0,
+    strikes: taskerMetrics?.strikes ?? 0,
+  };
+  
+  const platformFeePercent = getEffectivePlatformFeePercent(taskerRequirements);
   const platformFee = bid?.amount ? bid.amount * (platformFeePercent / 100) : 0;
   const taskerEarnings = bid?.amount ? bid.amount - platformFee : 0;
 

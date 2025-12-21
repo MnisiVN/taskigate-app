@@ -190,6 +190,126 @@ function getTierFeePercent(earnings90Days: number): number {
   return 14; // Buffalo default
 }
 
+/**
+ * Calculate tasker metrics for tier fee (fallback when frontend doesn't provide fee)
+ * This makes the TradeSafe API call to get 90-day earnings
+ */
+async function calculateTaskerMetrics(taskerId: string, rating: number, correlationId: string): Promise<TaskerMetrics> {
+  // Get tasker's TradeSafe token for earnings lookup
+  const { data: taskerProfileData } = await supabaseAdmin
+    .from("profiles")
+    .select("tradesafe_token_id")
+    .eq("user_id", taskerId)
+    .single();
+  
+  let earnings90Days = 0;
+  
+  // Fetch 90-day earnings from TradeSafe API (same source as frontend hook)
+  if (taskerProfileData?.tradesafe_token_id) {
+    try {
+      const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
+      const graphqlEndpoint = isProduction
+        ? "https://api.tradesafe.co.za/graphql"
+        : "https://api-developer.tradesafe.dev/graphql";
+      
+      // Get access token for TradeSafe API
+      const earningsAccessToken = await getCachedAccessToken();
+      
+      // Use same GraphQL query as tradeSafeClient.getStatement()
+      const statementQuery = `
+        query GetTokenStatement($id: ID!, $first: Int) {
+          tokenStatement(id: $id, first: $first) {
+            data {
+              type
+              amount
+              createdAt
+            }
+          }
+        }
+      `;
+      
+      const response = await fetch(graphqlEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${earningsAccessToken}`,
+        },
+        body: JSON.stringify({
+          query: statementQuery,
+          variables: {
+            id: taskerProfileData.tradesafe_token_id,
+            first: 100,
+          },
+        }),
+      });
+      
+      const result = await response.json();
+      const statementData = result?.data?.tokenStatement?.data || [];
+      
+      // Calculate 90-day earnings (same logic as useTradeSafe90DayEarnings hook)
+      const ninetyDaysAgo = new Date();
+      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+      
+      for (const entry of statementData) {
+        // Only count credit/release/payout entries (money coming in)
+        if (entry.type === "CREDIT" || entry.type === "RELEASE" || entry.type === "PAYOUT") {
+          const entryDate = new Date(entry.createdAt || entry.date);
+          // Check if within 90-day window
+          if (entryDate > ninetyDaysAgo) {
+            earnings90Days += Math.abs(entry.amount);
+          }
+        }
+      }
+      
+      console.log(`[${correlationId}] TradeSafe 90-day earnings for tasker: R${earnings90Days}`);
+    } catch (err) {
+      console.warn(`[${correlationId}] Failed to fetch TradeSafe earnings, using 0:`, err);
+      earnings90Days = 0;
+    }
+  }
+  
+  // Get accepted bids for this tasker to calculate completion rate
+  const { data: taskerBids } = await supabaseAdmin
+    .from("bids")
+    .select("task_id")
+    .eq("tasker_id", taskerId)
+    .eq("status", "accepted");
+  
+  let completionRate = 100;
+  let strikes = 0;
+  
+  if (taskerBids && taskerBids.length > 0) {
+    const taskIds = taskerBids.map((b: any) => b.task_id);
+    
+    // Get tasks to calculate completion rate
+    const { data: tasks } = await supabaseAdmin
+      .from("tasks")
+      .select("status")
+      .in("id", taskIds);
+    
+    if (tasks && tasks.length > 0) {
+      const completed = tasks.filter((t: any) => t.status === "completed").length;
+      const cancelled = tasks.filter((t: any) => 
+        t.status === "cancelled" || t.status === "cancelled_pending_refund"
+      ).length;
+      const total = completed + cancelled;
+      completionRate = total > 0 ? Math.round((completed / total) * 100) : 100;
+    }
+    
+    // Get active strikes count
+    const { data: activeStrikes } = await supabaseAdmin
+      .from("strikes")
+      .select("id")
+      .eq("user_id", taskerId)
+      .is("revoked_at", null)
+      .or("expires_at.is.null,expires_at.gt.now()");
+    
+    strikes = activeStrikes?.length ?? 0;
+  }
+  
+  return { earnings90Days, completionRate, rating, strikes };
+}
+
 // Per-request user client (RLS-protected)
 function userClient(req: Request) {
   return createClient(
@@ -240,9 +360,11 @@ Deno.serve(async (req) => {
       }, 401);
     }
 
-    // 2. Get bidId
+    // 2. Get bidId and optional platformFeePercent from frontend
     const body = await req.json().catch(() => ({}));
     const bidId = body?.bidId ?? null;
+    const frontendFeePercent = body?.platformFeePercent ?? null;
+    
     if (!bidId) return json({ 
       error: "Invalid request", 
       message: "Bid ID is required to accept a bid",
@@ -312,130 +434,19 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 5. Fetch both profiles + tasker's metrics in parallel + get tokens from cache
+    // 5. Determine if we can skip TradeSafe API call for tier calculation
+    // If frontend provides a valid fee (6-14%), use it directly to save latency
+    const useFrontendFee = typeof frontendFeePercent === 'number' && 
+                           frontendFeePercent >= 6 && 
+                           frontendFeePercent <= 14;
+    
+    // 6. Fetch profiles + tokens in parallel (skip metrics if using frontend fee)
     const parallelStart = Date.now();
-    const [profilesResult, taskerMetricsResult, platformToken, accessToken] = await Promise.all([
+    const [profilesResult, platformToken, accessToken] = await Promise.all([
       supabase
         .from("profiles")
         .select("user_id, tradesafe_token_id, rating")
         .in("user_id", [task.client_id, bid.tasker_id]),
-      // Fetch tasker's metrics for tier calculation (earnings from TradeSafe API, completion rate, strikes)
-      (async (): Promise<TaskerMetrics> => {
-        // Get tasker's TradeSafe token for earnings lookup
-        const { data: taskerProfileData } = await supabaseAdmin
-          .from("profiles")
-          .select("tradesafe_token_id, rating")
-          .eq("user_id", bid.tasker_id)
-          .single();
-        
-        const rating = taskerProfileData?.rating ?? 5.0;
-        let earnings90Days = 0;
-        
-        // Fetch 90-day earnings from TradeSafe API (same source as frontend hook)
-        if (taskerProfileData?.tradesafe_token_id) {
-          try {
-            const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
-            const graphqlEndpoint = isProduction
-              ? "https://api.tradesafe.co.za/graphql"
-              : "https://api-developer.tradesafe.dev/graphql";
-            
-            // Get access token for TradeSafe API
-            const earningsAccessToken = await getCachedAccessToken();
-            
-            // Use same GraphQL query as tradeSafeClient.getStatement()
-            const statementQuery = `
-              query GetTokenStatement($id: ID!, $first: Int) {
-                tokenStatement(id: $id, first: $first) {
-                  data {
-                    type
-                    amount
-                    createdAt
-                  }
-                }
-              }
-            `;
-            
-            const response = await fetch(graphqlEndpoint, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${earningsAccessToken}`,
-              },
-              body: JSON.stringify({
-                query: statementQuery,
-                variables: {
-                  id: taskerProfileData.tradesafe_token_id,
-                  first: 100,
-                },
-              }),
-            });
-            
-            const result = await response.json();
-            const statementData = result?.data?.tokenStatement?.data || [];
-            
-            // Calculate 90-day earnings (same logic as useTradeSafe90DayEarnings hook)
-            const ninetyDaysAgo = new Date();
-            ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-            
-            for (const entry of statementData) {
-              // Only count credit/release/payout entries (money coming in)
-              if (entry.type === "CREDIT" || entry.type === "RELEASE" || entry.type === "PAYOUT") {
-                const entryDate = new Date(entry.createdAt || entry.date);
-                // Check if within 90-day window
-                if (entryDate > ninetyDaysAgo) {
-                  earnings90Days += Math.abs(entry.amount);
-                }
-              }
-            }
-            
-            console.log(`[${correlationId}] TradeSafe 90-day earnings for tasker: R${earnings90Days}`);
-          } catch (err) {
-            console.warn(`[${correlationId}] Failed to fetch TradeSafe earnings, using 0:`, err);
-            earnings90Days = 0;
-          }
-        }
-        
-        // Get accepted bids for this tasker to calculate completion rate
-        const { data: taskerBids } = await supabaseAdmin
-          .from("bids")
-          .select("task_id")
-          .eq("tasker_id", bid.tasker_id)
-          .eq("status", "accepted");
-        
-        let completionRate = 100;
-        let strikes = 0;
-        
-        if (taskerBids && taskerBids.length > 0) {
-          const taskIds = taskerBids.map((b: any) => b.task_id);
-          
-          // Get tasks to calculate completion rate
-          const { data: tasks } = await supabaseAdmin
-            .from("tasks")
-            .select("status")
-            .in("id", taskIds);
-          
-          if (tasks && tasks.length > 0) {
-            const completed = tasks.filter((t: any) => t.status === "completed").length;
-            const cancelled = tasks.filter((t: any) => 
-              t.status === "cancelled" || t.status === "cancelled_pending_refund"
-            ).length;
-            const total = completed + cancelled;
-            completionRate = total > 0 ? Math.round((completed / total) * 100) : 100;
-          }
-          
-          // Get active strikes count
-          const { data: activeStrikes } = await supabaseAdmin
-            .from("strikes")
-            .select("id")
-            .eq("user_id", bid.tasker_id)
-            .is("revoked_at", null)
-            .or("expires_at.is.null,expires_at.gt.now()");
-          
-          strikes = activeStrikes?.length ?? 0;
-        }
-        
-        return { earnings90Days, completionRate, rating, strikes };
-      })(),
       getCachedPlatformToken(),
       getCachedAccessToken(),
     ]);
@@ -452,10 +463,20 @@ Deno.serve(async (req) => {
       throw new Error("Missing profile data for client or tasker");
     }
     
-    // Calculate tier-based platform fee from ALL metrics
-    const taskerMetrics = taskerMetricsResult as TaskerMetrics;
-    const tierFeePercent = getEffectiveTierFeePercent(taskerMetrics);
-    console.log(`[${correlationId}] Tasker metrics: earnings=R${taskerMetrics.earnings90Days}, completion=${taskerMetrics.completionRate}%, rating=${taskerMetrics.rating}, strikes=${taskerMetrics.strikes} -> Fee: ${tierFeePercent}%`);
+    // Use frontend fee or calculate tier-based platform fee
+    let tierFeePercent: number;
+    
+    if (useFrontendFee) {
+      tierFeePercent = frontendFeePercent;
+      console.log(`[${correlationId}] Using frontend platform fee: ${tierFeePercent}% (skipped TradeSafe API call)`);
+    } else {
+      // Fallback: calculate fee from metrics (only if frontend didn't provide it)
+      console.log(`[${correlationId}] Frontend fee not provided, calculating from tasker metrics...`);
+      
+      const taskerMetrics = await calculateTaskerMetrics(bid.tasker_id, taskerProfile.rating ?? 5.0, correlationId);
+      tierFeePercent = getEffectiveTierFeePercent(taskerMetrics);
+      console.log(`[${correlationId}] Calculated tasker metrics: earnings=R${taskerMetrics.earnings90Days}, completion=${taskerMetrics.completionRate}%, rating=${taskerMetrics.rating}, strikes=${taskerMetrics.strikes} -> Fee: ${tierFeePercent}%`);
+    }
     
     timings.parallel = Date.now() - parallelStart;
 
