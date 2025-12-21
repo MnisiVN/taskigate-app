@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
@@ -102,60 +103,62 @@ const RoutePreloader = ({ children }: { children: React.ReactNode }) => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <GlobalRealtimeSync>
-        <TooltipProvider>
-          <OfflineIndicator />
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <RoutePreloader>
-              <Suspense fallback={<PageLoadingFallback />}>
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
-                  <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
-                  <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
-                  <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
-                  <Route path="/task/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
-                  <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
-                  <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
-                  <Route path="/post-task-options" element={<ProtectedRoute><PostTaskOptions /></ProtectedRoute>} />
-                  <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
-                  <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
-                  <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
-                  <Route path="/tasker-my-tasks" element={<ProtectedRoute><TaskerMyTasks /></ProtectedRoute>} />
-                  <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
-                  <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                  <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-                  <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
-                  <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
-                  <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
-                  <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
-                  <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-                  <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
-                  <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
-                  <Route path="/disputes" element={<ProtectedRoute><Disputes /></ProtectedRoute>} />
-                  <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
-                  <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
-                  <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                  <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
-                  <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
-                  <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
-                  <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
-                  <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
-                  <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
-                  <Route path="/install" element={<Install />} />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </RoutePreloader>
-          </BrowserRouter>
-        </TooltipProvider>
-      </GlobalRealtimeSync>
-    </AuthProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <AuthProvider>
+        <GlobalRealtimeSync>
+          <TooltipProvider>
+            <OfflineIndicator />
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <RoutePreloader>
+                <Suspense fallback={<PageLoadingFallback />}>
+                  <Routes>
+                    <Route path="/" element={<Index />} />
+                    <Route path="/auth" element={<Auth />} />
+                    <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
+                    <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
+                    <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
+                    <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+                    <Route path="/task/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+                    <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
+                    <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
+                    <Route path="/post-task-options" element={<ProtectedRoute><PostTaskOptions /></ProtectedRoute>} />
+                    <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
+                    <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
+                    <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
+                    <Route path="/tasker-my-tasks" element={<ProtectedRoute><TaskerMyTasks /></ProtectedRoute>} />
+                    <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+                    <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                    <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+                    <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+                    <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+                    <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+                    <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+                    <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
+                    <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
+                    <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+                    <Route path="/disputes" element={<ProtectedRoute><Disputes /></ProtectedRoute>} />
+                    <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+                    <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
+                    <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                    <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+                    <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+                    <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
+                    <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+                    <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+                    <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
+                    <Route path="/install" element={<Install />} />
+                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </RoutePreloader>
+            </BrowserRouter>
+          </TooltipProvider>
+        </GlobalRealtimeSync>
+      </AuthProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

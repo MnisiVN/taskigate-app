@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { User, Wallet, Settings, Bell, FileText, HelpCircle, Shield, Star, LogOut, ChevronRight, Award, DollarSign, Heart, Calendar, AlertCircle, Loader2, TrendingUp } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -250,11 +251,14 @@ const Profile = () => {
                 <span className="text-xs font-medium capitalize">{userRole} Account</span>
               </div>
             </div>
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/profile-page">
-                Edit
-              </Link>
-            </Button>
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/profile-page">
+                  Edit
+                </Link>
+              </Button>
+            </div>
           </div>
           
           <Separator className="my-4" />
