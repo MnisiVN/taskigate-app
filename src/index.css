@@ -108,8 +108,9 @@ All colors MUST be HSL.
     --card-foreground: 210 40% 98%;
     --popover: 215 24% 26%;
     --popover-foreground: 210 40% 98%;
-    --primary: 212 26% 83%;
-    --primary-foreground: 228 84% 4%;
+    /* Keep teal primary in dark mode */
+    --primary: 180 75% 28%;
+    --primary-foreground: 180 10% 98%;
     --secondary: 215 19% 34%;
     --secondary-foreground: 210 40% 98%;
     --muted: 215 16% 46%;
@@ -120,7 +121,7 @@ All colors MUST be HSL.
     --destructive-foreground: 0 85% 97%;
     --border: 215 19% 34%;
     --input: 215 19% 34%;
-    --ring: 212 26% 83%;
+    --ring: 180 75% 28%;
     --chart-1: 215 12% 83%;
     --chart-2: 212 26% 83%;
     --chart-3: 215 20% 65%;
