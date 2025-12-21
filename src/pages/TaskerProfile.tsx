@@ -2,13 +2,14 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useTaskerDetails } from "@/hooks/useTaskerDetails";
 import { useAuth } from "@/contexts/AuthContext";
+import { useActiveStrikeCount } from "@/hooks/useStrikes";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
-import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Send, Calendar } from "lucide-react";
+import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Send, Calendar, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
 export default function TaskerProfile() {
@@ -26,8 +27,10 @@ export default function TaskerProfile() {
     error
   } = useTaskerDetails(taskerId);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const { data: activeStrikeCount } = useActiveStrikeCount(taskerId);
   const isClient = profile?.role === 'client';
   const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
+  const hasActiveStrikes = activeStrikeCount && activeStrikeCount > 0;
 
   // Group skills by category
   const skillsByCategory = tasker?.skills.reduce((acc, skill) => {
@@ -144,6 +147,27 @@ export default function TaskerProfile() {
             
           </CardContent>
         </Card>
+
+        {/* Strike Warning */}
+        {hasActiveStrikes && (
+          <Card className="rounded-xl border-warning/30 bg-warning/5">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-warning/10 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="h-5 w-5 text-warning" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-warning-foreground">
+                    Account Notice
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    This tasker has {activeStrikeCount} active strike{activeStrikeCount !== 1 ? 's' : ''} on their account.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
