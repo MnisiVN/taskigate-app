@@ -1,4 +1,5 @@
 import { Shield, Users, BadgeCheck, CheckCircle, Star, Zap } from "lucide-react";
+import logo from "@/assets/logo-taskigate.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
 
 interface AuthHeroSectionProps {
@@ -53,10 +54,12 @@ const AuthHeroSection = ({ variant = 'login' }: AuthHeroSectionProps) => {
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-md">
-        {/* Logo Text */}
-        <h2 className="text-5xl xl:text-6xl font-bold mb-8 text-primary drop-shadow-xl tracking-tight">
-          Taskigate
-        </h2>
+        {/* Logo */}
+        <img 
+          src={logo} 
+          alt="Taskigate" 
+          className="w-48 h-auto mb-8 drop-shadow-xl" 
+        />
 
         {/* Headline */}
         <h1 className="text-4xl xl:text-5xl font-bold mb-4">
