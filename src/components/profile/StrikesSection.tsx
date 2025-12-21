@@ -2,7 +2,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStrikes, useActiveStrikeCount } from "@/hooks/useStrikes";
-import { AlertTriangle, CheckCircle2, Clock, FileWarning, XCircle } from "lucide-react";
+import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
+import { AlertTriangle, CheckCircle2, Clock, FileWarning, XCircle, Ban } from "lucide-react";
 import { format, formatDistanceToNow, isPast } from "date-fns";
 
 interface StrikesSectionProps {
@@ -12,6 +13,7 @@ interface StrikesSectionProps {
 const StrikesSection = ({ userId }: StrikesSectionProps) => {
   const { data: strikes, isLoading } = useStrikes(userId);
   const { data: activeCount } = useActiveStrikeCount(userId);
+  const { data: suspensionStatus } = useSuspensionStatus(userId);
 
   if (isLoading) {
     return (
@@ -58,6 +60,31 @@ const StrikesSection = ({ userId }: StrikesSectionProps) => {
 
   return (
     <div className="space-y-4">
+      {/* Suspension Banner */}
+      {suspensionStatus?.isSuspended && (
+        <Card className="rounded-xl border-destructive/50 bg-destructive/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 rounded-full bg-destructive/20 flex items-center justify-center shrink-0">
+                <Ban className="h-6 w-6 text-destructive" />
+              </div>
+              <div className="flex-1">
+                <p className="text-lg font-bold text-destructive">Account Suspended</p>
+                <p className="text-sm text-muted-foreground">
+                  Your account is suspended for {suspensionStatus.daysRemaining} more day{suspensionStatus.daysRemaining !== 1 ? 's' : ''}.
+                  You cannot bid on new tasks during this period.
+                </p>
+                {suspensionStatus.suspendedUntil && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Suspension ends: {format(suspensionStatus.suspendedUntil, "MMM d, yyyy 'at' h:mm a")}
+                  </p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Summary Card */}
       <Card className={`rounded-xl ${activeCount && activeCount > 0 ? "border-warning/30 bg-warning/5" : "border-success/30 bg-success/5"}`}>
         <CardContent className="p-4">
@@ -84,7 +111,7 @@ const StrikesSection = ({ userId }: StrikesSectionProps) => {
               </p>
             </div>
           </div>
-          {activeCount && activeCount >= 3 && (
+          {activeCount && activeCount >= 3 && !suspensionStatus?.isSuspended && (
             <div className="mt-3 p-3 bg-destructive/10 rounded-lg border border-destructive/30">
               <p className="text-sm text-destructive font-medium">
                 Warning: Accounts with 3 or more active strikes may face restrictions.

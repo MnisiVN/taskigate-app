@@ -3,13 +3,14 @@ import { useState } from "react";
 import { useTaskerDetails } from "@/hooks/useTaskerDetails";
 import { useAuth } from "@/contexts/AuthContext";
 import { useActiveStrikeCount } from "@/hooks/useStrikes";
+import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
-import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Send, Calendar, AlertTriangle } from "lucide-react";
+import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Send, Calendar, AlertTriangle, Ban } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
 export default function TaskerProfile() {
@@ -28,9 +29,11 @@ export default function TaskerProfile() {
   } = useTaskerDetails(taskerId);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const { data: activeStrikeCount } = useActiveStrikeCount(taskerId);
+  const { data: suspensionStatus } = useSuspensionStatus(taskerId);
   const isClient = profile?.role === 'client';
   const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
   const hasActiveStrikes = activeStrikeCount && activeStrikeCount > 0;
+  const isSuspended = suspensionStatus?.isSuspended;
 
   // Group skills by category
   const skillsByCategory = tasker?.skills.reduce((acc, skill) => {
@@ -148,8 +151,28 @@ export default function TaskerProfile() {
           </CardContent>
         </Card>
 
+        {/* Suspension Banner */}
+        {isSuspended && (
+          <Card className="rounded-xl border-destructive/50 bg-destructive/10">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-destructive/20 flex items-center justify-center shrink-0">
+                  <Ban className="h-5 w-5 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-destructive">Account Suspended</p>
+                  <p className="text-sm text-muted-foreground">
+                    This tasker is currently suspended and cannot accept new tasks.
+                    {suspensionStatus?.daysRemaining && ` (${suspensionStatus.daysRemaining} days remaining)`}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Strike Warning */}
-        {hasActiveStrikes && (
+        {hasActiveStrikes && !isSuspended && (
           <Card className="rounded-xl border-warning/30 bg-warning/5">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">

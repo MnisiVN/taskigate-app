@@ -530,6 +530,7 @@ export type Database = {
           phone: string | null
           rating: number | null
           role: Database["public"]["Enums"]["app_role"]
+          suspended_until: string | null
           total_reviews: number | null
           tradesafe_token_id: string | null
           updated_at: string
@@ -551,6 +552,7 @@ export type Database = {
           phone?: string | null
           rating?: number | null
           role?: Database["public"]["Enums"]["app_role"]
+          suspended_until?: string | null
           total_reviews?: number | null
           tradesafe_token_id?: string | null
           updated_at?: string
@@ -572,6 +574,7 @@ export type Database = {
           phone?: string | null
           rating?: number | null
           role?: Database["public"]["Enums"]["app_role"]
+          suspended_until?: string | null
           total_reviews?: number | null
           tradesafe_token_id?: string | null
           updated_at?: string
@@ -1615,6 +1618,7 @@ export type Database = {
         Args: { task_uuid: string; user_uuid: string }
         Returns: boolean
       }
+      is_user_suspended: { Args: { p_user_id: string }; Returns: boolean }
       mark_messages_as_read: {
         Args: { p_thread_id: string; p_thread_type: string }
         Returns: undefined
