@@ -237,7 +237,10 @@ const Profile = () => {
           </Alert>}
 
         {/* User Profile Card */}
-        <Card className="p-6 mb-2">
+        <Card className="p-6 mb-2 relative">
+          <div className="absolute top-3 right-3">
+            <ThemeToggle />
+          </div>
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
               <AvatarImage src={avatarUrl} alt={userName} />
@@ -250,12 +253,6 @@ const Profile = () => {
                 <Award className="h-4 w-4 text-primary" />
                 <span className="text-xs font-medium capitalize">{userRole} Account</span>
               </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <ThemeToggle />
-              <Button variant="ghost" size="sm" asChild>
-                
-              </Button>
             </div>
           </div>
           
