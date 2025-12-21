@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote } from "lucide-react";
+import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +16,7 @@ import { useTaskerMonthlyStats } from "@/hooks/useTaskerMonthlyStats";
 import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
 import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,6 +43,7 @@ const TaskerHome = () => {
   const { data: recentReviews, isLoading: reviewsLoading } = useRecentReviewsReceived(user?.id, 5);
   const { data: pendingActions, isLoading: pendingActionsLoading } = usePendingTaskerActions(user?.id);
   const { completion: profileCompletion, loading: profileCompletionLoading } = useProfileCompletion(user?.id);
+  const { data: suspensionStatus } = useSuspensionStatus(user?.id);
   const { prefetchOnHover } = usePrefetchTaskDetails();
   const navigate = useNavigate();
 
@@ -262,6 +264,27 @@ const TaskerHome = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+      {/* Suspension Banner - Full Width at Top */}
+      {suspensionStatus?.isSuspended && (
+        <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
+          <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl mx-auto flex items-center gap-3">
+            <Ban className="w-5 h-5 flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold">Account Suspended</p>
+              <p className="text-xs opacity-90">
+                You cannot bid on or accept new tasks. {suspensionStatus.daysRemaining} days remaining until suspension ends.
+              </p>
+            </div>
+            <button 
+              onClick={() => navigate('/profile-page')} 
+              className="text-xs font-semibold bg-destructive-foreground/20 hover:bg-destructive-foreground/30 px-3 py-1.5 rounded-full transition-colors flex-shrink-0"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header - Full Width */}
       <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-2.5 lg:rounded-none rounded-b-xl border-b border-border">
         <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
