@@ -8,6 +8,7 @@ import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useTradeSafeWeeklyEarnings } from "@/hooks/useTradeSafeWeeklyEarnings";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
+import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useTopEarners } from "@/hooks/useTopEarners";
 import { useInvitedTasks } from "@/hooks/useInvitedTasks";
@@ -16,7 +17,7 @@ import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
 import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
-import { getTierProgress } from "@/lib/tierUtils";
+import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
 import { Card } from "@/components/ui/card";
@@ -33,6 +34,7 @@ const TaskerHome = () => {
   const { unreadCount } = useNotifications();
   const { weeklyEarnings, earningsTrend, loading: weeklyEarningsLoading } = useTradeSafeWeeklyEarnings();
   const { data: earnings90Days = 0, isLoading: earnings90DaysLoading } = useTradeSafe90DayEarnings(user?.id);
+  const { data: taskerMetrics, isLoading: metricsLoading } = useTaskerMetricsForTier(user?.id);
   const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const { data: topEarners, isLoading: earnersLoading } = useTopEarners(5);
   const { data: invitedTasks, isLoading: invitedLoading } = useInvitedTasks(user?.id);
@@ -47,11 +49,22 @@ const TaskerHome = () => {
   const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded', 'completion_requested', 'awaiting_review', 'amendment_requested', 'disputed'].includes(t.status));
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
 
-  // Big 5 tier calculation based on 90-day TradeSafe earnings
-  const tierInfo = getTierProgress(earnings90Days);
+  // Build requirements for effective tier calculation
+  const requirements: TierRequirements = {
+    earnings90Days,
+    completionRate: taskerMetrics?.completionRate ?? 100,
+    rating: taskerMetrics?.rating ?? (profile?.rating ?? 5.0),
+    strikes: taskerMetrics?.strikes ?? 0,
+  };
 
-  const currentTierEmoji = tierInfo.currentTier === 'lion' ? '🦁' : tierInfo.currentTier === 'elephant' ? '🐘' : tierInfo.currentTier === 'leopard' ? '🐆' : tierInfo.currentTier === 'rhino' ? '🦏' : '🐃';
-  const currentTierLabel = tierInfo.currentTier.charAt(0).toUpperCase() + tierInfo.currentTier.slice(1);
+  // Calculate effective tier with all requirements
+  const tierEligibility = calculateEffectiveTier(requirements);
+  const tierInfo = getTierProgress(earnings90Days);
+  
+  // Use effective tier for display
+  const effectiveTier = tierEligibility.effectiveTier;
+  const currentTierEmoji = tierThresholds[effectiveTier].emoji;
+  const currentTierLabel = tierThresholds[effectiveTier].label;
   const nextTierLabel = tierInfo.nextTier ? tierInfo.nextTier.charAt(0).toUpperCase() + tierInfo.nextTier.slice(1) : null;
 
   const stats = [
