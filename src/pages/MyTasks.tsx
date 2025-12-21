@@ -272,17 +272,13 @@ export default function MyTasks() {
             {tabs.map(tab => {
             const count = getTaskCount(tab.key);
             const Icon = tab.icon;
-            const isAwaitingPayment = tab.key === "awaiting_payment" && count > 0;
             return <Badge 
               key={tab.key} 
               variant={activeTab === tab.key ? "default" : "outline"} 
-              className={cn(
-                "cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors",
-                isAwaitingPayment && activeTab !== tab.key && "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400 animate-pulse"
-              )} 
+              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
               onClick={() => setActiveTab(tab.key)}
             >
-                  <Icon className={cn("w-3.5 h-3.5 mr-1.5", isAwaitingPayment && activeTab !== tab.key && "text-amber-600")} />
+                  <Icon className="w-3.5 h-3.5 mr-1.5" />
                   {tab.label} {count > 0 && `(${count})`}
                 </Badge>;
           })}
