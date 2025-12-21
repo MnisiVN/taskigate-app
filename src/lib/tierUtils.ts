@@ -1,5 +1,5 @@
 // Big 5 Tier System - Platform Fee Calculation
-// Based on 90-day rolling earnings window
+// Based on 90-day rolling earnings window with additional requirements
 // This utility is shared between frontend and can be mirrored in edge functions
 
 export type TierKey = "buffalo" | "rhino" | "leopard" | "elephant" | "lion";
@@ -15,6 +15,20 @@ export interface TierInfo {
   completionRate: number;
   rating: number;
   maxStrikes: number;
+}
+
+export interface TierRequirements {
+  earnings90Days: number;
+  completionRate: number;
+  rating: number;
+  strikes: number;
+}
+
+export interface TierEligibility {
+  earningsTier: TierKey;      // Tier based on earnings alone
+  effectiveTier: TierKey;      // Actual tier after all requirements checked
+  blockedBy: string[];         // Which requirements are blocking higher tier
+  meetsAllRequirements: boolean;
 }
 
 // Tier thresholds based on 90-day rolling earnings (in ZAR)
@@ -92,11 +106,82 @@ export function getTierFromEarnings(earnings90Days: number): TierKey {
 }
 
 /**
- * Get the platform fee percentage based on 90-day earnings
+ * Check if a tasker meets all requirements for a specific tier
+ */
+export function meetsTierRequirements(
+  tierKey: TierKey,
+  requirements: TierRequirements
+): { meets: boolean; blockers: string[] } {
+  const tier = tierThresholds[tierKey];
+  const blockers: string[] = [];
+
+  if (requirements.earnings90Days < tier.minEarnings) {
+    blockers.push(`earnings (need R${tier.minEarnings.toLocaleString()})`);
+  }
+  if (requirements.completionRate < tier.completionRate) {
+    blockers.push(`completion rate (need ${tier.completionRate}%)`);
+  }
+  if (requirements.rating < tier.rating) {
+    blockers.push(`rating (need ${tier.rating}★)`);
+  }
+  if (requirements.strikes > tier.maxStrikes) {
+    blockers.push(`strikes (max ${tier.maxStrikes} allowed)`);
+  }
+
+  return { meets: blockers.length === 0, blockers };
+}
+
+/**
+ * Calculate the effective tier based on ALL requirements
+ * The effective tier is the highest tier where ALL requirements are met
+ */
+export function calculateEffectiveTier(requirements: TierRequirements): TierEligibility {
+  const earningsTier = getTierFromEarnings(requirements.earnings90Days);
+  
+  // Start from the earnings tier and work down until we find one where all requirements are met
+  const earningsIndex = tierOrder.indexOf(earningsTier);
+  let effectiveTier: TierKey = "buffalo";
+  let blockedBy: string[] = [];
+
+  // Check from earnings tier down to buffalo
+  for (let i = earningsIndex; i >= 0; i--) {
+    const tierKey = tierOrder[i];
+    const { meets, blockers } = meetsTierRequirements(tierKey, requirements);
+    
+    if (meets) {
+      effectiveTier = tierKey;
+      break;
+    } else if (i === earningsIndex) {
+      // Only capture blockers at the earnings tier level
+      blockedBy = blockers.filter(b => !b.includes("earnings"));
+    }
+  }
+
+  const meetsAllRequirements = effectiveTier === earningsTier;
+
+  return {
+    earningsTier,
+    effectiveTier,
+    blockedBy,
+    meetsAllRequirements,
+  };
+}
+
+/**
+ * Get the platform fee percentage based on 90-day earnings only
+ * For backward compatibility - use calculateEffectiveTier for full requirements
  */
 export function getPlatformFeePercent(earnings90Days: number): number {
   const tier = getTierFromEarnings(earnings90Days);
   return tierThresholds[tier].fee;
+}
+
+/**
+ * Get the platform fee percentage based on ALL requirements
+ */
+export function getEffectivePlatformFeePercent(requirements: TierRequirements): number {
+  const { effectiveTier } = calculateEffectiveTier(requirements);
+  return tierThresholds[effectiveTier].fee;
 }
 
 /**
@@ -157,4 +242,27 @@ export function getTierProgress(earnings90Days: number): {
   const earningsToNext = Math.max(nextTierInfo.minEarnings - earnings90Days, 0);
   
   return { progress, currentTier, nextTier, earningsToNext };
+}
+
+/**
+ * Calculate progress with effective tier (considering all requirements)
+ */
+export function getEffectiveTierProgress(requirements: TierRequirements): {
+  progress: number;
+  currentTier: TierKey;
+  effectiveTier: TierKey;
+  nextTier: TierKey | null;
+  earningsToNext: number;
+  blockedBy: string[];
+  meetsAllRequirements: boolean;
+} {
+  const eligibility = calculateEffectiveTier(requirements);
+  const basicProgress = getTierProgress(requirements.earnings90Days);
+  
+  return {
+    ...basicProgress,
+    effectiveTier: eligibility.effectiveTier,
+    blockedBy: eligibility.blockedBy,
+    meetsAllRequirements: eligibility.meetsAllRequirements,
+  };
 }

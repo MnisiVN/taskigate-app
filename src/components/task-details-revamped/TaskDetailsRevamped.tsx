@@ -43,8 +43,9 @@ import { useCancelTask } from "@/hooks/useCancelTask";
 import { useCreateAmendment, useAmendments, useRespondToAmendment } from "@/hooks/useAmendment";
 import { useStartTask } from "@/hooks/useStartTask";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
+import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useTaskStatusHistory } from "@/hooks/useTaskStatusHistory";
-import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
+import { getEffectivePlatformFeePercent, type TierRequirements } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
@@ -280,11 +281,19 @@ export const TaskDetailsRevamped = ({
     ? acceptedBid.profiles 
     : fallbackTaskerProfile;
 
-  // Fetch tasker's 90-day earnings for tier-based fee calculation
-  const {
-    data: tasker90DayEarnings = 0
-  } = useTradeSafe90DayEarnings(acceptedBid?.tasker_id);
-  const platformFeePercent = getPlatformFeePercent(tasker90DayEarnings);
+  // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation
+  const { data: tasker90DayEarnings = 0 } = useTradeSafe90DayEarnings(acceptedBid?.tasker_id);
+  const { data: taskerMetrics } = useTaskerMetricsForTier(acceptedBid?.tasker_id);
+  
+  // Build requirements for effective tier calculation
+  const taskerRequirements: TierRequirements = {
+    earnings90Days: tasker90DayEarnings,
+    completionRate: taskerMetrics?.completionRate ?? 100,
+    rating: taskerMetrics?.rating ?? 5.0,
+    strikes: taskerMetrics?.strikes ?? 0,
+  };
+  
+  const platformFeePercent = getEffectivePlatformFeePercent(taskerRequirements);
 
   // Calculate earnings for tasker
   const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;

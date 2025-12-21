@@ -1,13 +1,14 @@
-import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Award, Target, Zap, Percent, AlertTriangle, Clock, MessageCircle } from "lucide-react";
+import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Award, Target, Zap, Percent, AlertTriangle, Clock, MessageCircle, XCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
+import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useProfile } from "@/hooks/useProfile";
 import { BottomNav } from "@/components/BottomNav";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { TierBadge } from "@/components/TierBadge";
-import { tierThresholds, tierOrder, getTierFromEarnings, getTierProgress, type TierKey } from "@/lib/tierUtils";
+import { tierThresholds, tierOrder, getTierFromEarnings, getTierProgress, calculateEffectiveTier, type TierKey, type TierRequirements } from "@/lib/tierUtils";
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-ZA', {
@@ -88,18 +89,37 @@ const TierProgressPage = () => {
   const { profile } = useProfile(user?.id);
   
   // Use real 90-day TradeSafe earnings
-  const { data: earnings90Days = 0, isLoading } = useTradeSafe90DayEarnings(user?.id);
+  const { data: earnings90Days = 0, isLoading: earningsLoading } = useTradeSafe90DayEarnings(user?.id);
   
-  const { progress: progressToNext, currentTier: currentTierKey, nextTier: nextTierKey, earningsToNext } = getTierProgress(earnings90Days);
+  // Fetch real tasker metrics for tier requirements
+  const { data: taskerMetrics, isLoading: metricsLoading } = useTaskerMetricsForTier(user?.id);
+  
+  const isLoading = earningsLoading || metricsLoading;
+  
+  // Build requirements object
+  const requirements: TierRequirements = {
+    earnings90Days,
+    completionRate: taskerMetrics?.completionRate ?? 100,
+    rating: taskerMetrics?.rating ?? (profile?.rating ?? 5.0),
+    strikes: taskerMetrics?.strikes ?? 0,
+  };
+  
+  // Calculate effective tier with all requirements
+  const tierEligibility = calculateEffectiveTier(requirements);
+  const { progress: progressToNext, currentTier: earningsTierKey, nextTier: nextTierKey, earningsToNext } = getTierProgress(earnings90Days);
+  
+  // Use effective tier for display
+  const currentTierKey = tierEligibility.effectiveTier;
   const currentTierIndex = tierOrder.indexOf(currentTierKey);
   const currentTier = tierThresholds[currentTierKey];
   const currentTierUI = tierUIConfig[currentTierKey];
   const nextTier = nextTierKey ? tierThresholds[nextTierKey] : null;
   const nextTierUI = nextTierKey ? tierUIConfig[nextTierKey] : null;
   
-  // Mock stats - in production these would come from user metrics
-  const userRating = profile?.rating ?? 4.5;
-  const completionRate = 88;
+  // Real stats from fetched data
+  const userRating = requirements.rating;
+  const completionRate = requirements.completionRate;
+  const strikes = requirements.strikes;
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -116,9 +136,26 @@ const TierProgressPage = () => {
         <Card className="p-3 bg-muted/50 border-muted">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4" />
-            <span>Tier based on last 90 days of earnings</span>
+            <span>Tier based on last 90 days of earnings + performance</span>
           </div>
         </Card>
+
+        {/* Tier Blocked Warning */}
+        {!tierEligibility.meetsAllRequirements && tierEligibility.blockedBy.length > 0 && (
+          <Card className="p-3 bg-warning/10 border-warning/30">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" />
+              <div>
+                <div className="text-sm font-medium text-foreground">
+                  You have the earnings for {tierThresholds[tierEligibility.earningsTier].label}, but you're at {currentTier.label}
+                </div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  Blocked by: {tierEligibility.blockedBy.join(", ")}
+                </div>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {/* Current Tier Card */}
         <Card className="p-4 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
@@ -233,12 +270,12 @@ const TierProgressPage = () => {
               
               <div className="p-3 rounded-xl bg-muted/30">
                 <div className="flex items-center gap-2 mb-1">
-                  <AlertTriangle className="w-4 h-4 text-warning" />
+                  <AlertTriangle className={`w-4 h-4 ${strikes <= nextTier.maxStrikes ? 'text-success' : 'text-destructive'}`} />
                   <span className="text-xs font-medium text-foreground">Max Strikes</span>
                 </div>
                 <div className="text-sm font-semibold text-foreground">{nextTier.maxStrikes}</div>
                 <div className="text-xs text-muted-foreground">
-                  {nextTier.maxStrikes === 0 ? "Zero tolerance" : `Up to ${nextTier.maxStrikes} allowed`}
+                  Currently: {strikes} {strikes <= nextTier.maxStrikes ? '✓' : '✗'}
                 </div>
               </div>
             </div>

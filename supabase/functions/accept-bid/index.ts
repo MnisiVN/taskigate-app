@@ -138,15 +138,49 @@ const tradeSafeCircuitBreaker = new CircuitBreaker({
 });
 
 // ============= Tier-Based Fee Calculation =============
-// Big 5 Tier System - Platform Fee based on 90-day rolling earnings
-const tierThresholds = [
-  { minEarnings: 75000, fee: 6 },   // Lion
-  { minEarnings: 35000, fee: 8 },   // Elephant
-  { minEarnings: 15000, fee: 10 },  // Leopard
-  { minEarnings: 5000, fee: 12 },   // Rhino
-  { minEarnings: 0, fee: 14 },      // Buffalo (default)
+// Big 5 Tier System - Platform Fee based on 90-day rolling earnings + performance metrics
+interface TierThreshold {
+  minEarnings: number;
+  completionRate: number;
+  rating: number;
+  maxStrikes: number;
+  fee: number;
+}
+
+const tierThresholds: TierThreshold[] = [
+  { minEarnings: 75000, completionRate: 92, rating: 4.7, maxStrikes: 0, fee: 6 },   // Lion
+  { minEarnings: 35000, completionRate: 90, rating: 4.6, maxStrikes: 0, fee: 8 },   // Elephant
+  { minEarnings: 15000, completionRate: 88, rating: 4.5, maxStrikes: 1, fee: 10 },  // Leopard
+  { minEarnings: 5000, completionRate: 85, rating: 4.4, maxStrikes: 2, fee: 12 },   // Rhino
+  { minEarnings: 0, completionRate: 80, rating: 4.3, maxStrikes: 2, fee: 14 },      // Buffalo (default)
 ];
 
+interface TaskerMetrics {
+  earnings90Days: number;
+  completionRate: number;
+  rating: number;
+  strikes: number;
+}
+
+/**
+ * Get effective tier fee considering ALL requirements (earnings, completion rate, rating, strikes)
+ * Returns the fee for the highest tier where ALL requirements are met
+ */
+function getEffectiveTierFeePercent(metrics: TaskerMetrics): number {
+  for (const tier of tierThresholds) {
+    const meetsEarnings = metrics.earnings90Days >= tier.minEarnings;
+    const meetsCompletionRate = metrics.completionRate >= tier.completionRate;
+    const meetsRating = metrics.rating >= tier.rating;
+    const meetsStrikes = metrics.strikes <= tier.maxStrikes;
+    
+    if (meetsEarnings && meetsCompletionRate && meetsRating && meetsStrikes) {
+      return tier.fee;
+    }
+  }
+  return 14; // Buffalo default
+}
+
+// Legacy function for backward compatibility
 function getTierFeePercent(earnings90Days: number): number {
   for (const tier of tierThresholds) {
     if (earnings90Days >= tier.minEarnings) {
@@ -278,35 +312,86 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 5. Fetch both profiles + tasker's total earnings in parallel + get tokens from cache
+    // 5. Fetch both profiles + tasker's metrics in parallel + get tokens from cache
     const parallelStart = Date.now();
-    const [profilesResult, taskerEarningsResult, platformToken, accessToken] = await Promise.all([
+    const [profilesResult, taskerMetricsResult, platformToken, accessToken] = await Promise.all([
       supabase
         .from("profiles")
-        .select("user_id, tradesafe_token_id")
+        .select("user_id, tradesafe_token_id, rating")
         .in("user_id", [task.client_id, bid.tasker_id]),
-      // Fetch tasker's 90-day earnings for tier calculation
-      (async () => {
+      // Fetch tasker's metrics for tier calculation (earnings, completion rate, strikes)
+      (async (): Promise<TaskerMetrics> => {
+        // Get wallet and 90-day earnings
         const { data: wallet } = await supabaseAdmin
           .from("wallets")
           .select("id")
           .eq("user_id", bid.tasker_id)
           .single();
         
-        if (!wallet) return 0;
+        let earnings90Days = 0;
+        if (wallet) {
+          const ninetyDaysAgo = new Date();
+          ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+          
+          const { data: ledgerEntries } = await supabaseAdmin
+            .from("wallet_ledger")
+            .select("amount")
+            .eq("wallet_id", wallet.id)
+            .eq("type", "release")
+            .gte("created_at", ninetyDaysAgo.toISOString());
+          
+          earnings90Days = ledgerEntries?.reduce((sum: number, entry: any) => sum + Math.abs(Number(entry.amount || 0)), 0) || 0;
+        }
         
-        // Get entries from last 90 days only
-        const ninetyDaysAgo = new Date();
-        ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+        // Get accepted bids for this tasker to calculate completion rate
+        const { data: taskerBids } = await supabaseAdmin
+          .from("bids")
+          .select("task_id")
+          .eq("tasker_id", bid.tasker_id)
+          .eq("status", "accepted");
         
-        const { data: ledgerEntries } = await supabaseAdmin
-          .from("wallet_ledger")
-          .select("amount, created_at")
-          .eq("wallet_id", wallet.id)
-          .eq("type", "release")
-          .gte("created_at", ninetyDaysAgo.toISOString());
+        let completionRate = 100;
+        let strikes = 0;
         
-        return ledgerEntries?.reduce((sum: number, entry: any) => sum + Math.abs(Number(entry.amount || 0)), 0) || 0;
+        if (taskerBids && taskerBids.length > 0) {
+          const taskIds = taskerBids.map((b: any) => b.task_id);
+          
+          // Get tasks to calculate completion rate
+          const { data: tasks } = await supabaseAdmin
+            .from("tasks")
+            .select("status")
+            .in("id", taskIds);
+          
+          if (tasks && tasks.length > 0) {
+            const completed = tasks.filter((t: any) => t.status === "completed").length;
+            const cancelled = tasks.filter((t: any) => 
+              t.status === "cancelled" || t.status === "cancelled_pending_refund"
+            ).length;
+            const total = completed + cancelled;
+            completionRate = total > 0 ? Math.round((completed / total) * 100) : 100;
+          }
+          
+          // Get strikes (resolved disputes on their tasks)
+          const { data: disputes } = await supabaseAdmin
+            .from("disputes")
+            .select("id")
+            .eq("context_type", "task")
+            .eq("status", "resolved")
+            .in("context_id", taskIds);
+          
+          strikes = disputes?.length ?? 0;
+        }
+        
+        // Get rating from profile
+        const { data: taskerProfileData } = await supabaseAdmin
+          .from("profiles")
+          .select("rating")
+          .eq("user_id", bid.tasker_id)
+          .single();
+        
+        const rating = taskerProfileData?.rating ?? 5.0;
+        
+        return { earnings90Days, completionRate, rating, strikes };
       })(),
       getCachedPlatformToken(),
       getCachedAccessToken(),
@@ -324,10 +409,10 @@ Deno.serve(async (req) => {
       throw new Error("Missing profile data for client or tasker");
     }
     
-    // Calculate tier-based platform fee from 90-day earnings
-    const tasker90DayEarnings = taskerEarningsResult as number;
-    const tierFeePercent = getTierFeePercent(tasker90DayEarnings);
-    console.log(`[${correlationId}] Tasker 90-day earnings: R${tasker90DayEarnings}, Tier fee: ${tierFeePercent}%`);
+    // Calculate tier-based platform fee from ALL metrics
+    const taskerMetrics = taskerMetricsResult as TaskerMetrics;
+    const tierFeePercent = getEffectiveTierFeePercent(taskerMetrics);
+    console.log(`[${correlationId}] Tasker metrics: earnings=R${taskerMetrics.earnings90Days}, completion=${taskerMetrics.completionRate}%, rating=${taskerMetrics.rating}, strikes=${taskerMetrics.strikes} -> Fee: ${tierFeePercent}%`);
     
     timings.parallel = Date.now() - parallelStart;
 
