@@ -319,28 +319,80 @@ Deno.serve(async (req) => {
         .from("profiles")
         .select("user_id, tradesafe_token_id, rating")
         .in("user_id", [task.client_id, bid.tasker_id]),
-      // Fetch tasker's metrics for tier calculation (earnings, completion rate, strikes)
+      // Fetch tasker's metrics for tier calculation (earnings from TradeSafe API, completion rate, strikes)
       (async (): Promise<TaskerMetrics> => {
-        // Get wallet and 90-day earnings
-        const { data: wallet } = await supabaseAdmin
-          .from("wallets")
-          .select("id")
+        // Get tasker's TradeSafe token for earnings lookup
+        const { data: taskerProfileData } = await supabaseAdmin
+          .from("profiles")
+          .select("tradesafe_token_id, rating")
           .eq("user_id", bid.tasker_id)
           .single();
         
+        const rating = taskerProfileData?.rating ?? 5.0;
         let earnings90Days = 0;
-        if (wallet) {
-          const ninetyDaysAgo = new Date();
-          ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-          
-          const { data: ledgerEntries } = await supabaseAdmin
-            .from("wallet_ledger")
-            .select("amount")
-            .eq("wallet_id", wallet.id)
-            .eq("type", "release")
-            .gte("created_at", ninetyDaysAgo.toISOString());
-          
-          earnings90Days = ledgerEntries?.reduce((sum: number, entry: any) => sum + Math.abs(Number(entry.amount || 0)), 0) || 0;
+        
+        // Fetch 90-day earnings from TradeSafe API (same source as frontend hook)
+        if (taskerProfileData?.tradesafe_token_id) {
+          try {
+            const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
+            const graphqlEndpoint = isProduction
+              ? "https://api.tradesafe.co.za/graphql"
+              : "https://api-developer.tradesafe.dev/graphql";
+            
+            // Get access token for TradeSafe API
+            const earningsAccessToken = await getCachedAccessToken();
+            
+            // Use same GraphQL query as tradeSafeClient.getStatement()
+            const statementQuery = `
+              query GetTokenStatement($id: ID!, $first: Int) {
+                tokenStatement(id: $id, first: $first) {
+                  data {
+                    type
+                    amount
+                    createdAt
+                  }
+                }
+              }
+            `;
+            
+            const response = await fetch(graphqlEndpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${earningsAccessToken}`,
+              },
+              body: JSON.stringify({
+                query: statementQuery,
+                variables: {
+                  id: taskerProfileData.tradesafe_token_id,
+                  first: 100,
+                },
+              }),
+            });
+            
+            const result = await response.json();
+            const statementData = result?.data?.tokenStatement?.data || [];
+            
+            // Calculate 90-day earnings (same logic as useTradeSafe90DayEarnings hook)
+            const ninetyDaysAgo = new Date();
+            ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+            
+            for (const entry of statementData) {
+              // Only count credit/release/payout entries (money coming in)
+              if (entry.type === "CREDIT" || entry.type === "RELEASE" || entry.type === "PAYOUT") {
+                const entryDate = new Date(entry.createdAt || entry.date);
+                // Check if within 90-day window
+                if (entryDate > ninetyDaysAgo) {
+                  earnings90Days += Math.abs(entry.amount);
+                }
+              }
+            }
+            
+            console.log(`[${correlationId}] TradeSafe 90-day earnings for tasker: R${earnings90Days}`);
+          } catch (err) {
+            console.warn(`[${correlationId}] Failed to fetch TradeSafe earnings, using 0:`, err);
+            earnings90Days = 0;
+          }
         }
         
         // Get accepted bids for this tasker to calculate completion rate
@@ -371,25 +423,16 @@ Deno.serve(async (req) => {
             completionRate = total > 0 ? Math.round((completed / total) * 100) : 100;
           }
           
-          // Get strikes (resolved disputes on their tasks)
-          const { data: disputes } = await supabaseAdmin
-            .from("disputes")
+          // Get active strikes count
+          const { data: activeStrikes } = await supabaseAdmin
+            .from("strikes")
             .select("id")
-            .eq("context_type", "task")
-            .eq("status", "resolved")
-            .in("context_id", taskIds);
+            .eq("user_id", bid.tasker_id)
+            .is("revoked_at", null)
+            .or("expires_at.is.null,expires_at.gt.now()");
           
-          strikes = disputes?.length ?? 0;
+          strikes = activeStrikes?.length ?? 0;
         }
-        
-        // Get rating from profile
-        const { data: taskerProfileData } = await supabaseAdmin
-          .from("profiles")
-          .select("rating")
-          .eq("user_id", bid.tasker_id)
-          .single();
-        
-        const rating = taskerProfileData?.rating ?? 5.0;
         
         return { earnings90Days, completionRate, rating, strikes };
       })(),
