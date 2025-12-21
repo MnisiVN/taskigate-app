@@ -833,6 +833,75 @@ export type Database = {
           },
         ]
       }
+      strikes: {
+        Row: {
+          created_at: string
+          dispute_id: string | null
+          expires_at: string | null
+          id: string
+          issued_at: string
+          issued_by: string | null
+          notes: string | null
+          reason: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          severity: string
+          task_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dispute_id?: string | null
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          notes?: string | null
+          reason: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          severity?: string
+          task_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dispute_id?: string | null
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          notes?: string | null
+          reason?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          severity?: string
+          task_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strikes_dispute_id_fkey"
+            columns: ["dispute_id"]
+            isOneToOne: false
+            referencedRelation: "disputes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "strikes_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_cycles: {
         Row: {
           amount: number
@@ -1466,6 +1535,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_active_strike_count: { Args: { p_user_id: string }; Returns: number }
       get_leaderboard: {
         Args: { limit_count?: number; time_period?: string }
         Returns: {
