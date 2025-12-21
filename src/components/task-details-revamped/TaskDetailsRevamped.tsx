@@ -306,7 +306,8 @@ export const TaskDetailsRevamped = ({
     try {
       const result = await updateBidStatus.mutateAsync({
         bidId,
-        status: "accepted"
+        status: "accepted",
+        platformFeePercent
       });
       if ((result as any)?.data?.tradeSafeId) {
         setLoadingMessage("Preparing checkout...");
