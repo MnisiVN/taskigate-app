@@ -4,14 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 interface TaskerTierMetrics {
   completionRate: number;  // Percentage 0-100
   rating: number;          // 0-5
-  strikes: number;         // Count of strikes (disputes lost)
+  strikes: number;         // Count of active strikes
 }
 
 /**
  * Fetches metrics needed for tier calculation:
  * - Completion rate: (completed tasks) / (completed + cancelled + disputed tasks where tasker was assigned)
  * - Rating: from profile
- * - Strikes: count of disputes where tasker was the "losing" party (resolved against them)
+ * - Strikes: count of active strikes from the strikes table
  */
 export const useTaskerMetricsForTier = (userId: string | undefined) => {
   return useQuery({
@@ -30,6 +30,12 @@ export const useTaskerMetricsForTier = (userId: string | undefined) => {
 
       const rating = profile?.rating ?? 5.0;
 
+      // Fetch active strikes count using the database function
+      const { data: strikeCount } = await supabase
+        .rpc("get_active_strike_count", { p_user_id: userId });
+
+      const strikes = strikeCount ?? 0;
+
       // Fetch tasks where this user was the assigned tasker
       // We need to find tasks where the accepted_bid belongs to this tasker
       const { data: taskerBids } = await supabase
@@ -40,7 +46,7 @@ export const useTaskerMetricsForTier = (userId: string | undefined) => {
 
       if (!taskerBids || taskerBids.length === 0) {
         // New tasker with no completed tasks yet - give benefit of doubt
-        return { completionRate: 100, rating, strikes: 0 };
+        return { completionRate: 100, rating, strikes };
       }
 
       const taskIds = taskerBids.map(b => b.task_id);
@@ -52,7 +58,7 @@ export const useTaskerMetricsForTier = (userId: string | undefined) => {
         .in("id", taskIds);
 
       if (!tasks || tasks.length === 0) {
-        return { completionRate: 100, rating, strikes: 0 };
+        return { completionRate: 100, rating, strikes };
       }
 
       // Calculate completion rate
@@ -70,20 +76,6 @@ export const useTaskerMetricsForTier = (userId: string | undefined) => {
       const completionRate = totalRelevantTasks > 0 
         ? Math.round((completedTasks / totalRelevantTasks) * 100)
         : 100; // No completed tasks yet, assume 100%
-
-      // Fetch strikes: disputes where the tasker was involved and the dispute was resolved
-      // We count disputes on tasks where this tasker was assigned
-      const { data: disputes } = await supabase
-        .from("disputes")
-        .select("id, status, context_id, resolution")
-        .eq("context_type", "task")
-        .eq("status", "resolved")
-        .in("context_id", taskIds);
-
-      // Count strikes as resolved disputes where resolution indicates tasker was at fault
-      // For now, we count all resolved disputes against tasks where they were assigned
-      // In a more sophisticated system, you'd check if the resolution favored the client
-      const strikes = disputes?.length ?? 0;
 
       return { completionRate, rating, strikes };
     },
