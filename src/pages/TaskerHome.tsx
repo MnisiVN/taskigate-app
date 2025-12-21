@@ -26,25 +26,73 @@ import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { formatTaskBudget } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
-
 const TaskerHome = () => {
-  const { profile, user } = useAuth();
-  const { tasks: myTasks, loading: myTasksLoading } = useMyTasks();
-  const { balance: tradeSafeBalance, loading: balanceLoading } = useTradeSafeBalance();
-  const { data: recommendedTasks, isLoading: recommendedLoading } = useRecommendedTasks(user?.id);
-  const { unreadCount } = useNotifications();
-  const { weeklyEarnings, earningsTrend, loading: weeklyEarningsLoading } = useTradeSafeWeeklyEarnings();
-  const { data: earnings90Days = 0, isLoading: earnings90DaysLoading } = useTradeSafe90DayEarnings(user?.id);
-  const { data: taskerMetrics, isLoading: metricsLoading } = useTaskerMetricsForTier(user?.id);
-  const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
-  const { data: topEarners, isLoading: earnersLoading } = useTopEarners(5);
-  const { data: invitedTasks, isLoading: invitedLoading } = useInvitedTasks(user?.id);
-  const { data: monthlyStats, isLoading: monthlyStatsLoading } = useTaskerMonthlyStats(user?.id);
-  const { data: recentReviews, isLoading: reviewsLoading } = useRecentReviewsReceived(user?.id, 5);
-  const { data: pendingActions, isLoading: pendingActionsLoading } = usePendingTaskerActions(user?.id);
-  const { completion: profileCompletion, loading: profileCompletionLoading } = useProfileCompletion(user?.id);
-  const { data: suspensionStatus } = useSuspensionStatus(user?.id);
-  const { prefetchOnHover } = usePrefetchTaskDetails();
+  const {
+    profile,
+    user
+  } = useAuth();
+  const {
+    tasks: myTasks,
+    loading: myTasksLoading
+  } = useMyTasks();
+  const {
+    balance: tradeSafeBalance,
+    loading: balanceLoading
+  } = useTradeSafeBalance();
+  const {
+    data: recommendedTasks,
+    isLoading: recommendedLoading
+  } = useRecommendedTasks(user?.id);
+  const {
+    unreadCount
+  } = useNotifications();
+  const {
+    weeklyEarnings,
+    earningsTrend,
+    loading: weeklyEarningsLoading
+  } = useTradeSafeWeeklyEarnings();
+  const {
+    data: earnings90Days = 0,
+    isLoading: earnings90DaysLoading
+  } = useTradeSafe90DayEarnings(user?.id);
+  const {
+    data: taskerMetrics,
+    isLoading: metricsLoading
+  } = useTaskerMetricsForTier(user?.id);
+  const {
+    data: dbCategories,
+    isLoading: categoriesLoading
+  } = useServiceCategories();
+  const {
+    data: topEarners,
+    isLoading: earnersLoading
+  } = useTopEarners(5);
+  const {
+    data: invitedTasks,
+    isLoading: invitedLoading
+  } = useInvitedTasks(user?.id);
+  const {
+    data: monthlyStats,
+    isLoading: monthlyStatsLoading
+  } = useTaskerMonthlyStats(user?.id);
+  const {
+    data: recentReviews,
+    isLoading: reviewsLoading
+  } = useRecentReviewsReceived(user?.id, 5);
+  const {
+    data: pendingActions,
+    isLoading: pendingActionsLoading
+  } = usePendingTaskerActions(user?.id);
+  const {
+    completion: profileCompletion,
+    loading: profileCompletionLoading
+  } = useProfileCompletion(user?.id);
+  const {
+    data: suspensionStatus
+  } = useSuspensionStatus(user?.id);
+  const {
+    prefetchOnHover
+  } = usePrefetchTaskDetails();
   const navigate = useNavigate();
 
   // Calculate stats from real data
@@ -55,81 +103,107 @@ const TaskerHome = () => {
   const requirements: TierRequirements = {
     earnings90Days,
     completionRate: taskerMetrics?.completionRate ?? 100,
-    rating: taskerMetrics?.rating ?? (profile?.rating ?? 5.0),
-    strikes: taskerMetrics?.strikes ?? 0,
+    rating: taskerMetrics?.rating ?? profile?.rating ?? 5.0,
+    strikes: taskerMetrics?.strikes ?? 0
   };
 
   // Calculate effective tier with all requirements
   const tierEligibility = calculateEffectiveTier(requirements);
   const tierInfo = getTierProgress(earnings90Days);
-  
+
   // Use effective tier for display
   const effectiveTier = tierEligibility.effectiveTier;
   const currentTierEmoji = tierThresholds[effectiveTier].emoji;
   const currentTierLabel = tierThresholds[effectiveTier].label;
   const nextTierLabel = tierInfo.nextTier ? tierInfo.nextTier.charAt(0).toUpperCase() + tierInfo.nextTier.slice(1) : null;
-
-  const stats = [
-    { label: "Wallet Balance", value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`, icon: DollarSign, iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600", onClick: () => navigate('/wallet') },
-    { label: "Active Jobs", value: activeTasks.length.toString(), icon: Briefcase, iconBg: "bg-primary/10", iconColor: "text-primary", onClick: () => navigate('/tasker-my-tasks?filter=in_progress') },
-    { label: "Completed", value: completedCount.toString(), icon: CheckCircle, iconBg: "bg-blue-500/10", iconColor: "text-blue-600", onClick: () => navigate('/tasker-my-tasks?filter=completed') },
-    { label: "Rating", value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★", icon: Star, iconBg: "bg-amber-500/10", iconColor: "text-amber-600", onClick: () => navigate('/profile-page') }
-  ];
-
-  const heroSlides = [
-    { 
-      title: nextTierLabel ? `Level up to ${nextTierLabel} Tier` : "You're at the Top!", 
-      subtitle: nextTierLabel ? `Earn R${tierInfo.earningsToNext.toLocaleString()} more to unlock lower fees! ${currentTierEmoji}` : "You've reached Lion tier - the highest level! 🦁", 
-      bgColor: "bg-gradient-to-br from-primary/90 to-primary", 
-      textColor: "text-primary-foreground", 
-      buttonText: "View Progress", 
-      badge: nextTierLabel ? `${tierInfo.progress.toFixed(0)}% Complete` : "Max Tier!", 
-      badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30", 
-      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400",
-      onClick: () => navigate('/tier-progress')
-    },
-    { 
-      title: profile?.kyc_status === 'verified' ? "You're Verified! ✓" : "Boost Your Earnings", 
-      subtitle: profile?.kyc_status === 'verified' ? "Enjoy priority jobs and instant payouts 💰" : "Get verified for priority jobs and instant payouts 💰", 
-      bgColor: "bg-gradient-to-br from-blue-500 to-blue-600", 
-      textColor: "text-white", 
-      buttonText: profile?.kyc_status === 'verified' ? "View Profile" : "Get Verified", 
-      badge: profile?.kyc_status === 'verified' ? "Verified" : "Not Verified", 
-      badgeColor: profile?.kyc_status === 'verified' ? "bg-emerald-400 text-emerald-900 border-emerald-500" : "bg-white/20 text-white border-white/30", 
-      image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400",
-      onClick: () => navigate('/profile-page')
-    },
-    { 
-      title: "Top Performer 🏆", 
-      subtitle: profile?.rating && profile.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!", 
-      bgColor: "bg-gradient-to-br from-pink-500 to-rose-500", 
-      textColor: "text-white", 
-      buttonText: "View Stats", 
-      badge: profile?.rating ? `${profile.rating.toFixed(1)}★` : "New", 
-      badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500", 
-      image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400",
-      onClick: () => navigate('/profile-page')
-    }
-  ];
-
-  const promos = [
-    { icon: Award, text: "Get KYC verified", subtitle: "Instant payouts & priority matching", iconBg: "bg-amber-500/10", iconColor: "text-amber-600" },
-    { icon: Target, text: "Refer fellow taskers", subtitle: "Earn R100 per signup", iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600" }
-  ];
+  const stats = [{
+    label: "Wallet Balance",
+    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    })}`,
+    icon: DollarSign,
+    iconBg: "bg-emerald-500/10",
+    iconColor: "text-emerald-600",
+    onClick: () => navigate('/wallet')
+  }, {
+    label: "Active Jobs",
+    value: activeTasks.length.toString(),
+    icon: Briefcase,
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
+    onClick: () => navigate('/tasker-my-tasks?filter=in_progress')
+  }, {
+    label: "Completed",
+    value: completedCount.toString(),
+    icon: CheckCircle,
+    iconBg: "bg-blue-500/10",
+    iconColor: "text-blue-600",
+    onClick: () => navigate('/tasker-my-tasks?filter=completed')
+  }, {
+    label: "Rating",
+    value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★",
+    icon: Star,
+    iconBg: "bg-amber-500/10",
+    iconColor: "text-amber-600",
+    onClick: () => navigate('/profile-page')
+  }];
+  const heroSlides = [{
+    title: nextTierLabel ? `Level up to ${nextTierLabel} Tier` : "You're at the Top!",
+    subtitle: nextTierLabel ? `Earn R${tierInfo.earningsToNext.toLocaleString()} more to unlock lower fees! ${currentTierEmoji}` : "You've reached Lion tier - the highest level! 🦁",
+    bgColor: "bg-gradient-to-br from-primary/90 to-primary",
+    textColor: "text-primary-foreground",
+    buttonText: "View Progress",
+    badge: nextTierLabel ? `${tierInfo.progress.toFixed(0)}% Complete` : "Max Tier!",
+    badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400",
+    onClick: () => navigate('/tier-progress')
+  }, {
+    title: profile?.kyc_status === 'verified' ? "You're Verified! ✓" : "Boost Your Earnings",
+    subtitle: profile?.kyc_status === 'verified' ? "Enjoy priority jobs and instant payouts 💰" : "Get verified for priority jobs and instant payouts 💰",
+    bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
+    textColor: "text-white",
+    buttonText: profile?.kyc_status === 'verified' ? "View Profile" : "Get Verified",
+    badge: profile?.kyc_status === 'verified' ? "Verified" : "Not Verified",
+    badgeColor: profile?.kyc_status === 'verified' ? "bg-emerald-400 text-emerald-900 border-emerald-500" : "bg-white/20 text-white border-white/30",
+    image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400",
+    onClick: () => navigate('/profile-page')
+  }, {
+    title: "Top Performer 🏆",
+    subtitle: profile?.rating && profile.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!",
+    bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
+    textColor: "text-white",
+    buttonText: "View Stats",
+    badge: profile?.rating ? `${profile.rating.toFixed(1)}★` : "New",
+    badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
+    image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400",
+    onClick: () => navigate('/profile-page')
+  }];
+  const promos = [{
+    icon: Award,
+    text: "Get KYC verified",
+    subtitle: "Instant payouts & priority matching",
+    iconBg: "bg-amber-500/10",
+    iconColor: "text-amber-600"
+  }, {
+    icon: Target,
+    text: "Refer fellow taskers",
+    subtitle: "Earn R100 per signup",
+    iconBg: "bg-emerald-500/10",
+    iconColor: "text-emerald-600"
+  }];
 
   // Profile completeness check
   const incompleteItems = profileCompletion?.items.filter(item => !item.completed) || [];
   const showCompleteProfile = profileCompletion && profileCompletion.percentage < 100;
 
   // Sidebar Content Component (for desktop right column)
-  const SidebarContent = () => (
-    <div className="space-y-4">
+  const SidebarContent = () => <div className="space-y-4">
       {/* Stats Cards - 2x2 Grid */}
       <div>
         <h3 className="text-sm font-semibold text-foreground mb-2">Your Stats</h3>
         <div className="grid grid-cols-2 gap-2">
-          {stats.map(stat => (
-            <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-2 flex flex-col gap-1 hover:scale-[0.98] active:scale-95 transition-all">
+          {stats.map(stat => <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-2 flex flex-col gap-1 hover:scale-[0.98] active:scale-95 transition-all">
               <div className="flex items-center gap-1.5">
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>
                   <stat.icon className={`w-3 h-3 ${stat.iconColor}`} />
@@ -137,8 +211,7 @@ const TaskerHome = () => {
                 <div className="text-[10px] font-medium text-muted-foreground">{stat.label}</div>
               </div>
               <div className="text-lg font-bold text-foreground">{stat.value}</div>
-            </button>
-          ))}
+            </button>)}
         </div>
       </div>
 
@@ -149,17 +222,14 @@ const TaskerHome = () => {
           <button onClick={() => navigate('/wallet')} className="text-[10px] text-primary font-semibold">Withdraw →</button>
         </div>
         <div className="text-xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : `R${weeklyEarnings.toLocaleString()}`}</div>
-        {earningsTrend !== 0 && !weeklyEarningsLoading && (
-          <div className={`text-[10px] font-semibold flex items-center gap-1 mt-0.5 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+        {earningsTrend !== 0 && !weeklyEarningsLoading && <div className={`text-[10px] font-semibold flex items-center gap-1 mt-0.5 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
             <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
             {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
-          </div>
-        )}
+          </div>}
       </div>
 
       {/* Complete Your Profile */}
-      {showCompleteProfile && profileCompletion && (
-        <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3">
+      {showCompleteProfile && profileCompletion && <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck className="w-4 h-4 text-blue-600" />
             <h3 className="text-sm font-bold text-foreground">Complete Profile</h3>
@@ -168,57 +238,40 @@ const TaskerHome = () => {
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
-            {incompleteItems.slice(0, 3).map(item => (
-              <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left">
+            {incompleteItems.slice(0, 3).map(item => <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left">
                 <Circle className="w-3 h-3 text-blue-600" />
                 <span className="text-xs text-foreground flex-1">{item.label}</span>
                 <ChevronRight className="w-3 h-3 text-muted-foreground" />
-              </button>
-            ))}
+              </button>)}
           </div>
-        </div>
-      )}
+        </div>}
 
       {/* Attention Required */}
-      {(pendingActionsLoading || (pendingActions && pendingActions.total > 0)) && (
-        <div>
+      {(pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div>
           <div className="flex items-center gap-2 mb-2">
             <div className="w-5 h-5 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="w-3 h-3 text-destructive" />
             </div>
             <h3 className="text-sm font-bold text-foreground">Attention Required</h3>
-            {pendingActions && pendingActions.total > 0 && (
-              <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+            {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground">
                 {pendingActions.total}
-              </span>
-            )}
+              </span>}
           </div>
-          {pendingActionsLoading ? (
-            <Skeleton className="h-16 rounded-xl" />
-          ) : pendingActions && pendingActions.total > 0 ? (
-            <div className="flex flex-col gap-1.5">
-              {pendingActions.readyToStart > 0 && (
-                <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+          {pendingActionsLoading ? <Skeleton className="h-16 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-1.5">
+              {pendingActions.readyToStart > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
                   <Play className="w-4 h-4 text-emerald-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.readyToStart} ready to start</span>
-                </button>
-              )}
-              {pendingActions.inProgress > 0 && (
-                <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                </button>}
+              {pendingActions.inProgress > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
                   <Clock className="w-4 h-4 text-amber-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.inProgress} in progress</span>
-                </button>
-              )}
-              {pendingActions.unreadMessages > 0 && (
-                <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                </button>}
+              {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
                   <MessageCircle className="w-4 h-4 text-blue-600" />
                   <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
-                </button>
-              )}
-            </div>
-          ) : null}
-        </div>
-      )}
+                </button>}
+            </div> : null}
+        </div>}
 
       {/* Tier Progress - Compact */}
       <div className="border border-border rounded-xl bg-gradient-to-br from-warning/10 to-card p-3">
@@ -232,7 +285,9 @@ const TaskerHome = () => {
           </div>
         </div>
         <div className="h-1.5 bg-input rounded-full overflow-hidden border border-border mb-1.5">
-          <div className="h-full bg-warning rounded-full transition-all duration-500" style={{ width: `${tierInfo.progress}%` }} />
+          <div className="h-full bg-warning rounded-full transition-all duration-500" style={{
+          width: `${tierInfo.progress}%`
+        }} />
         </div>
         <div className="flex items-center justify-between">
           <div className="text-[10px] text-muted-foreground">
@@ -259,14 +314,10 @@ const TaskerHome = () => {
           </div>
         </div>
       </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+    </div>;
+  return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
       {/* Suspension Banner - Full Width at Top */}
-      {suspensionStatus?.isSuspended && (
-        <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
+      {suspensionStatus?.isSuspended && <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
           <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl mx-auto flex items-center gap-3">
             <Ban className="w-5 h-5 flex-shrink-0" />
             <div className="flex-1 min-w-0">
@@ -275,15 +326,11 @@ const TaskerHome = () => {
                 You cannot bid on or accept new tasks. {suspensionStatus.daysRemaining} days remaining until suspension ends.
               </p>
             </div>
-            <button 
-              onClick={() => navigate('/profile-page')} 
-              className="text-xs font-semibold bg-destructive-foreground/20 hover:bg-destructive-foreground/30 px-3 py-1.5 rounded-full transition-colors flex-shrink-0"
-            >
+            <button onClick={() => navigate('/profile-page')} className="text-xs font-semibold bg-destructive-foreground/20 hover:bg-destructive-foreground/30 px-3 py-1.5 rounded-full transition-colors flex-shrink-0">
               View Details
             </button>
           </div>
-        </div>
-      )}
+        </div>}
 
       {/* Header - Full Width */}
       <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-2.5 lg:rounded-none rounded-b-xl border-b border-border">
@@ -300,16 +347,18 @@ const TaskerHome = () => {
             </div>
             <button onClick={() => navigate('/notifications')} className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
               <Bell className="w-[22px] h-[22px] text-primary-foreground" />
-              {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">
+              {unreadCount > 0 && <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center border border-border">
                   {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
+                </span>}
             </button>
           </div>
           
           {/* Search Bar */}
-          <button onClick={() => navigate('/discover', { state: { focusSearch: true } })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
+          <button onClick={() => navigate('/discover', {
+          state: {
+            focusSearch: true
+          }
+        })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
             <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
             <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for tasks near you…</span>
             <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
@@ -323,15 +372,12 @@ const TaskerHome = () => {
           {/* Hero Carousel - Full Width Spanning Both Columns */}
           <div className="px-3 lg:px-8 pt-2.5 pb-3">
             <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible lg:snap-none">
-              {heroSlides.map((slide, idx) => (
-                <div key={idx} className={`snap-start shrink-0 w-[85%] sm:w-[45%] lg:w-full rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
+              {heroSlides.map((slide, idx) => <div key={idx} className={`snap-start shrink-0 w-[85%] sm:w-[45%] lg:w-full rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
                   <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
                     <div>
-                      {slide.badge && (
-                        <span className={`inline-block mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border rounded ${slide.badgeColor}`}>
+                      {slide.badge && <span className={`inline-block mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border rounded ${slide.badgeColor}`}>
                           {slide.badge}
-                        </span>
-                      )}
+                        </span>}
                       <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">{slide.title}</h3>
                       {slide.subtitle && <p className="text-[10px] opacity-95 leading-snug">{slide.subtitle}</p>}
                     </div>
@@ -344,8 +390,7 @@ const TaskerHome = () => {
                     <img src={slide.image} alt={slide.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-current opacity-40" />
                   </div>
-                </div>
-              ))}
+                </div>)}
             </div>
           </div>
 
@@ -358,8 +403,7 @@ const TaskerHome = () => {
               <div className="lg:hidden px-3 md:px-6 pb-3">
                 <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Your Stats</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-                  {stats.map(stat => (
-                    <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md">
+                  {stats.map(stat => <button key={stat.label} onClick={stat.onClick} className="border border-border rounded-xl bg-card p-3 flex flex-col gap-1.5 min-h-[72px] hover:scale-[0.98] active:scale-95 transition-all shadow-sm hover:shadow-md">
                       <div className="flex items-center gap-2">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${stat.iconBg}`}>
                           <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
@@ -367,14 +411,12 @@ const TaskerHome = () => {
                         <div className="text-xs font-medium text-muted-foreground text-left">{stat.label}</div>
                       </div>
                       <div className="text-xl font-bold text-foreground">{stat.value}</div>
-                    </button>
-                  ))}
+                    </button>)}
                 </div>
               </div>
 
               {/* Mobile-only: Complete Your Profile */}
-              {showCompleteProfile && profileCompletion && (
-                <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
+              {showCompleteProfile && profileCompletion && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <ShieldCheck className="w-5 h-5 text-blue-600" />
@@ -385,38 +427,30 @@ const TaskerHome = () => {
                     </div>
                     <p className="text-xs text-muted-foreground mb-3">Complete your profile to get more visibility and higher recommendation scores.</p>
                     <div className="flex flex-col gap-2">
-                      {incompleteItems.map(item => (
-                        <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors">
+                      {incompleteItems.map(item => <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors">
                           <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
                             <Circle className="w-4 h-4 text-blue-600" />
                           </div>
                           <span className="text-sm font-medium text-foreground flex-1 text-left">{item.label}</span>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      ))}
+                        </button>)}
                     </div>
                   </div>
-                </div>
-              )}
+                </div>}
 
               {/* Mobile-only: Attention Required */}
-              {(pendingActionsLoading || (pendingActions && pendingActions.total > 0)) && (
-                <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
+              {(pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
                       <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
                     </div>
                     <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
-                    {pendingActions && pendingActions.total > 0 && (
-                      <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+                    {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
                         {pendingActions.total}
-                      </span>
-                    )}
+                      </span>}
                   </div>
-                  {pendingActionsLoading ? <Skeleton className="h-20 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? (
-                    <div className="flex flex-col gap-2">
-                      {pendingActions.readyToStart > 0 && (
-                        <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                  {pendingActionsLoading ? <Skeleton className="h-20 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-2">
+                      {pendingActions.readyToStart > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
                             <Play className="w-5 h-5 text-emerald-600" />
                           </div>
@@ -425,10 +459,8 @@ const TaskerHome = () => {
                             <div className="text-xs text-muted-foreground">{pendingActions.readyToStart} task{pendingActions.readyToStart !== 1 ? 's' : ''} waiting for you to begin</div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      )}
-                      {pendingActions.inProgress > 0 && (
-                        <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                        </button>}
+                      {pendingActions.inProgress > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
                             <Clock className="w-5 h-5 text-amber-600" />
                           </div>
@@ -437,10 +469,8 @@ const TaskerHome = () => {
                             <div className="text-xs text-muted-foreground">{pendingActions.inProgress} task{pendingActions.inProgress !== 1 ? 's' : ''} need to be completed</div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      )}
-                      {pendingActions.disputed > 0 && (
-                        <button onClick={() => navigate('/tasker-my-tasks?filter=disputed')} className="border border-red-500/30 rounded-xl bg-red-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                        </button>}
+                      {pendingActions.disputed > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=disputed')} className="border border-red-500/30 rounded-xl bg-red-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
                             <AlertOctagon className="w-5 h-5 text-red-600" />
                           </div>
@@ -449,10 +479,8 @@ const TaskerHome = () => {
                             <div className="text-xs text-muted-foreground">{pendingActions.disputed} task{pendingActions.disputed !== 1 ? 's' : ''} under dispute</div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      )}
-                      {pendingActions.amendmentsToRespond > 0 && (
-                        <button onClick={() => navigate('/tasker-my-tasks?filter=amendment_requested')} className="border border-rose-500/30 rounded-xl bg-rose-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                        </button>}
+                      {pendingActions.amendmentsToRespond > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=amendment_requested')} className="border border-rose-500/30 rounded-xl bg-rose-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center">
                             <AlertTriangle className="w-5 h-5 text-rose-600" />
                           </div>
@@ -461,10 +489,8 @@ const TaskerHome = () => {
                             <div className="text-xs text-muted-foreground">{pendingActions.amendmentsToRespond} request{pendingActions.amendmentsToRespond !== 1 ? 's' : ''} need your response</div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      )}
-                      {pendingActions.unreadMessages > 0 && (
-                        <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                        </button>}
+                      {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
                             <MessageCircle className="w-5 h-5 text-blue-600" />
                           </div>
@@ -473,16 +499,12 @@ const TaskerHome = () => {
                             <div className="text-xs text-muted-foreground">{pendingActions.unreadMessages} message{pendingActions.unreadMessages !== 1 ? 's' : ''} awaiting reply</div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              )}
+                        </button>}
+                    </div> : null}
+                </div>}
 
               {/* Tasks You're Invited To */}
-              {(invitedLoading || (invitedTasks && invitedTasks.length > 0)) && (
-                <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+              {(invitedLoading || invitedTasks && invitedTasks.length > 0) && <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-violet-500/10 flex items-center justify-center">
@@ -492,14 +514,10 @@ const TaskerHome = () => {
                     </div>
                     <button onClick={() => navigate('/discover?filter=invited')} className="text-xs text-primary font-semibold lg:hidden">View All →</button>
                   </div>
-                  {invitedLoading ? (
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
+                  {invitedLoading ? <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                       {[1, 2].map(i => <Skeleton key={i} className="min-w-[260px] lg:min-w-0 h-[200px] rounded-xl" />)}
-                    </div>
-                  ) : invitedTasks && invitedTasks.length > 0 ? (
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
-                      {invitedTasks.map((task: any) => (
-                        <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                    </div> : invitedTasks && invitedTasks.length > 0 ? <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
+                      {invitedTasks.map((task: any) => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                           <div className="w-full h-[100px] border-b border-border relative">
                             <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                             <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white flex items-center gap-1 z-10">
@@ -515,33 +533,29 @@ const TaskerHome = () => {
                             </div>
                             <div className="flex gap-1.5 flex-wrap">
                               <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                                {formatTaskBudget(
-                                  {
-                                    budget: task.budget,
-                                    budget_type: task.budget_type,
-                                    min_budget: task.min_budget,
-                                    max_budget: task.max_budget,
-                                    hourly_rate: task.hourly_rate,
-                                    estimated_hours: task.estimated_hours,
-                                  },
-                                  (task as any).accepted_bid?.amount ?? null,
-                                )}
+                                {formatTaskBudget({
+                          budget: task.budget,
+                          budget_type: task.budget_type,
+                          min_budget: task.min_budget,
+                          max_budget: task.max_budget,
+                          hourly_rate: task.hourly_rate,
+                          estimated_hours: task.estimated_hours
+                        }, (task as any).accepted_bid?.amount ?? null)}
                               </div>
                             </div>
                             <div className="flex items-center justify-between mt-1">
                               <div className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                                {formatDistanceToNow(new Date(task.created_at), {
+                          addSuffix: true
+                        })}
                               </div>
                               <div className="text-xs font-semibold text-violet-600">Bid →</div>
                             </div>
                           </div>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              )}
+                        </button>)}
+                    </div> : null}
+                </div>}
 
               {/* Mobile-only: Earnings Summary */}
               <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
@@ -551,12 +565,10 @@ const TaskerHome = () => {
                     <div className="flex flex-col gap-0.5">
                       <div className="text-xs text-muted-foreground">Total Earned</div>
                       <div className="text-2xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : `R${weeklyEarnings.toLocaleString()}`}</div>
-                      {earningsTrend !== 0 && !weeklyEarningsLoading && (
-                        <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                      {earningsTrend !== 0 && !weeklyEarningsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
                           <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
                           {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
-                        </div>
-                      )}
+                        </div>}
                     </div>
                   </div>
                   <button onClick={() => navigate('/wallet')} className="px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
@@ -566,8 +578,7 @@ const TaskerHome = () => {
               </div>
 
               {/* Top Earners This Week */}
-              {(earnersLoading || (topEarners && topEarners.length > 0)) && (
-                <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+              {(earnersLoading || topEarners && topEarners.length > 0) && <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-amber-500/10 flex items-center justify-center">
@@ -578,26 +589,31 @@ const TaskerHome = () => {
                     <button onClick={() => navigate('/leaderboard')} className="text-xs text-primary font-semibold">View All →</button>
                   </div>
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide pt-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
-                    {earnersLoading ? (
-                      Array.from({ length: 5 }).map((_, i) => (
-                        <div key={i} className="min-w-[120px] lg:min-w-0 border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2">
+                    {earnersLoading ? Array.from({
+                  length: 5
+                }).map((_, i) => <div key={i} className="min-w-[120px] lg:min-w-0 border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2">
                           <Skeleton className="w-12 h-12 rounded-full" />
                           <Skeleton className="h-3 w-16" />
                           <Skeleton className="h-4 w-12" />
-                        </div>
-                      ))
-                    ) : topEarners && topEarners.length > 0 ? (
-                      topEarners.map((earner, idx) => {
-                        const rankColors = [
-                          { bg: "bg-amber-500/20 border-amber-500/30", badge: "bg-amber-500 text-white" },
-                          { bg: "bg-slate-300/20 border-slate-400/30", badge: "bg-slate-400 text-white" },
-                          { bg: "bg-amber-700/20 border-amber-700/30", badge: "bg-amber-700 text-white" },
-                          { bg: "bg-primary/10 border-primary/20", badge: "bg-primary text-primary-foreground" },
-                          { bg: "bg-primary/10 border-primary/20", badge: "bg-primary text-primary-foreground" }
-                        ];
-                        const colorStyle = rankColors[idx];
-                        return (
-                          <div key={earner.user_id} className={`min-w-[120px] lg:min-w-0 border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
+                        </div>) : topEarners && topEarners.length > 0 ? topEarners.map((earner, idx) => {
+                  const rankColors = [{
+                    bg: "bg-amber-500/20 border-amber-500/30",
+                    badge: "bg-amber-500 text-white"
+                  }, {
+                    bg: "bg-slate-300/20 border-slate-400/30",
+                    badge: "bg-slate-400 text-white"
+                  }, {
+                    bg: "bg-amber-700/20 border-amber-700/30",
+                    badge: "bg-amber-700 text-white"
+                  }, {
+                    bg: "bg-primary/10 border-primary/20",
+                    badge: "bg-primary text-primary-foreground"
+                  }, {
+                    bg: "bg-primary/10 border-primary/20",
+                    badge: "bg-primary text-primary-foreground"
+                  }];
+                  const colorStyle = rankColors[idx];
+                  return <div key={earner.user_id} className={`min-w-[120px] lg:min-w-0 border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
                             <div className={`absolute top-2 left-2 w-5 h-5 rounded-full ${colorStyle.badge} flex items-center justify-center text-[10px] font-bold shadow-sm`}>
                               {idx + 1}
                             </div>
@@ -613,20 +629,16 @@ const TaskerHome = () => {
                             <div className="text-[10px] text-muted-foreground">
                               {earner.completed_tasks} task{earner.completed_tasks !== 1 ? 's' : ''}
                             </div>
-                          </div>
-                        );
-                      })
-                    ) : null}
+                          </div>;
+                }) : null}
                   </div>
-                </div>
-              )}
+                </div>}
 
               {/* Recommended For You */}
               {(() => {
-                const recommendedList = (recommendedTasks as any[] || []).slice(0, 5);
-                if (recommendedLoading) {
-                  return (
-                    <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+              const recommendedList = (recommendedTasks as any[] || []).slice(0, 5);
+              if (recommendedLoading) {
+                return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                       <div className="flex items-center gap-2 mb-2">
                         <Sparkles className="w-4 h-4 text-primary" />
                         <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
@@ -634,12 +646,10 @@ const TaskerHome = () => {
                       <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                         {[1, 2, 3].map(i => <Skeleton key={i} className="h-[80px] rounded-xl" />)}
                       </div>
-                    </div>
-                  );
-                }
-                if (recommendedList.length === 0) {
-                  return (
-                    <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+                    </div>;
+              }
+              if (recommendedList.length === 0) {
+                return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                       <div className="flex items-center gap-2 mb-2">
                         <Sparkles className="w-4 h-4 text-primary" />
                         <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
@@ -647,11 +657,9 @@ const TaskerHome = () => {
                       <div className="text-sm text-muted-foreground text-center py-4">
                         No recommended tasks at the moment. Complete your profile and add skills to get better matches!
                       </div>
-                    </div>
-                  );
-                }
-                return (
-                  <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+                    </div>;
+              }
+              return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-primary" />
@@ -661,12 +669,11 @@ const TaskerHome = () => {
                     </div>
                     <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                       {recommendedList.map(task => {
-                        const bidCount = task.bid_count || 0;
-                        const isLowCompetition = bidCount === 0;
-                        const isUrgent = task.is_urgent;
-                        const matchScore = task.matchScore || 0;
-                        return (
-                          <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-primary/50 rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
+                    const bidCount = task.bid_count || 0;
+                    const isLowCompetition = bidCount === 0;
+                    const isUrgent = task.is_urgent;
+                    const matchScore = task.matchScore || 0;
+                    return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-primary/50 rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
                             <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-24 flex-shrink-0" className="w-full h-full object-cover" />
                             <div className="flex-1 min-w-0 flex flex-col justify-between py-3">
                               <div>
@@ -677,32 +684,25 @@ const TaskerHome = () => {
                                     <span className="line-clamp-1">{task.location || 'Remote'}</span>
                                   </div>
                                   <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
-                                    {formatTaskBudget(
-                                      {
-                                        budget: task.budget,
-                                        budget_type: task.budget_type,
-                                        min_budget: task.min_budget,
-                                        max_budget: task.max_budget,
-                                        hourly_rate: task.hourly_rate,
-                                        estimated_hours: task.estimated_hours,
-                                      },
-                                      (task as any).accepted_bid?.amount ?? null,
-                                    )}
+                                    {formatTaskBudget({
+                                budget: task.budget,
+                                budget_type: task.budget_type,
+                                min_budget: task.min_budget,
+                                max_budget: task.max_budget,
+                                hourly_rate: task.hourly_rate,
+                                estimated_hours: task.estimated_hours
+                              }, (task as any).accepted_bid?.amount ?? null)}
                                   </div>
                                 </div>
                               </div>
                               <div className="flex items-center justify-between mt-1.5">
                                 <div className="flex items-center gap-1.5">
-                                  {isLowCompetition && (
-                                    <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
+                                  {isLowCompetition && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
                                       No bids
-                                    </div>
-                                  )}
-                                  {isUrgent && (
-                                    <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
+                                    </div>}
+                                  {isUrgent && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
                                       Urgent
-                                    </div>
-                                  )}
+                                    </div>}
                                 </div>
                                 <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                                   <Target className="w-3 h-3" />
@@ -710,13 +710,11 @@ const TaskerHome = () => {
                                 </div>
                               </div>
                             </div>
-                          </button>
-                        );
-                      })}
+                          </button>;
+                  })}
                     </div>
-                  </div>
-                );
-              })()}
+                  </div>;
+            })()}
 
               {/* Mobile-only: Your Month at a Glance */}
               <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
@@ -724,12 +722,9 @@ const TaskerHome = () => {
                   <Calendar className="w-4 h-4 text-primary" />
                   <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
                 </div>
-                {monthlyStatsLoading ? (
-                  <div className="grid grid-cols-2 gap-2">
+                {monthlyStatsLoading ? <div className="grid grid-cols-2 gap-2">
                     {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
-                  </div>
-                ) : monthlyStats ? (
-                  <div className="grid grid-cols-2 gap-2">
+                  </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
                     <div className="border border-border rounded-xl bg-card p-3">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/10">
@@ -769,20 +764,17 @@ const TaskerHome = () => {
                       </div>
                       <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.reviewsCount}</div>
                     </div>
-                  </div>
-                ) : null}
+                  </div> : null}
               </div>
 
               {/* Your Active Tasks */}
-              {activeTasks.length > 0 && (
-                <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
+              {activeTasks.length > 0 && <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15px] md:text-base font-semibold text-foreground">Your Active Tasks</h2>
                     <button onClick={() => navigate('/tasker-my-tasks')} className="text-xs text-foreground font-semibold lg:hidden">View All →</button>
                   </div>
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
-                    {activeTasks.map(task => (
-                      <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
+                    {activeTasks.map(task => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border border-foreground/20 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                         <div className="w-full h-[100px] border-b border-border relative">
                           <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                           <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-foreground text-background capitalize flex items-center gap-1 shadow-md">
@@ -798,32 +790,29 @@ const TaskerHome = () => {
                           </div>
                           <div className="flex gap-1.5 flex-wrap">
                             <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full bg-success text-success-foreground">
-                              {formatTaskBudget(
-                                {
-                                  budget: task.budget,
-                                  budget_type: task.budget_type,
-                                  min_budget: task.min_budget,
-                                  max_budget: task.max_budget,
-                                  hourly_rate: task.hourly_rate,
-                                  estimated_hours: task.estimated_hours,
-                                },
-                                (task as any).accepted_bid?.amount ?? null,
-                              )}
+                              {formatTaskBudget({
+                          budget: task.budget,
+                          budget_type: task.budget_type,
+                          min_budget: task.min_budget,
+                          max_budget: task.max_budget,
+                          hourly_rate: task.hourly_rate,
+                          estimated_hours: task.estimated_hours
+                        }, (task as any).accepted_bid?.amount ?? null)}
                             </div>
                           </div>
                           <div className="flex items-center justify-between mt-1">
                             <div className="text-xs text-muted-foreground flex items-center gap-1">
                               <Clock className="w-3 h-3" />
-                              {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                              {formatDistanceToNow(new Date(task.created_at), {
+                          addSuffix: true
+                        })}
                             </div>
                             <div className="text-xs font-semibold text-foreground">Details →</div>
                           </div>
                         </div>
-                      </button>
-                    ))}
+                      </button>)}
                   </div>
-                </div>
-              )}
+                </div>}
 
               {/* Browse Categories */}
               <div className="px-3 lg:px-0 md:px-6 pb-2 border-t border-border pt-3">
@@ -834,45 +823,60 @@ const TaskerHome = () => {
               </div>
               <div className="overflow-x-auto scrollbar-hide lg:overflow-visible">
                 <div className="flex gap-2 px-3 lg:px-0 md:px-6 pb-3 lg:grid lg:grid-cols-6">
-                  {categoriesLoading ? (
-                    Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] lg:w-full h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
+                  {categoriesLoading ? Array.from({
+                  length: 8
+                }).map((_, i) => <div key={i} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] lg:w-full h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
                         <Skeleton className="w-8 h-8 rounded-full" />
                         <Skeleton className="h-3 w-14" />
-                      </div>
-                    ))
-                  ) : dbCategories && dbCategories.length > 0 ? (
-                    dbCategories.map((cat, idx) => {
-                      const Icon = getCategoryIcon(cat.icon);
-                      const categoryColors = [
-                        { bg: "bg-blue-100 dark:bg-blue-900/30", color: "text-blue-600 dark:text-blue-400" },
-                        { bg: "bg-green-100 dark:bg-green-900/30", color: "text-green-600 dark:text-green-400" },
-                        { bg: "bg-purple-100 dark:bg-purple-900/30", color: "text-purple-600 dark:text-purple-400" },
-                        { bg: "bg-orange-100 dark:bg-orange-900/30", color: "text-orange-600 dark:text-orange-400" },
-                        { bg: "bg-pink-100 dark:bg-pink-900/30", color: "text-pink-600 dark:text-pink-400" },
-                        { bg: "bg-cyan-100 dark:bg-cyan-900/30", color: "text-cyan-600 dark:text-cyan-400" },
-                        { bg: "bg-amber-100 dark:bg-amber-900/30", color: "text-amber-600 dark:text-amber-400" },
-                        { bg: "bg-indigo-100 dark:bg-indigo-900/30", color: "text-indigo-600 dark:text-indigo-400" },
-                        { bg: "bg-rose-100 dark:bg-rose-900/30", color: "text-rose-600 dark:text-rose-400" },
-                        { bg: "bg-teal-100 dark:bg-teal-900/30", color: "text-teal-600 dark:text-teal-400" },
-                        { bg: "bg-lime-100 dark:bg-lime-900/30", color: "text-lime-600 dark:text-lime-400" },
-                        { bg: "bg-violet-100 dark:bg-violet-900/30", color: "text-violet-600 dark:text-violet-400" }
-                      ];
-                      const colorStyle = categoryColors[idx % categoryColors.length];
-                      return (
-                        <button key={cat.id} onClick={() => navigate(`/discover?category=${cat.slug}`)} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] lg:w-full h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2">
+                      </div>) : dbCategories && dbCategories.length > 0 ? dbCategories.map((cat, idx) => {
+                  const Icon = getCategoryIcon(cat.icon);
+                  const categoryColors = [{
+                    bg: "bg-blue-100 dark:bg-blue-900/30",
+                    color: "text-blue-600 dark:text-blue-400"
+                  }, {
+                    bg: "bg-green-100 dark:bg-green-900/30",
+                    color: "text-green-600 dark:text-green-400"
+                  }, {
+                    bg: "bg-purple-100 dark:bg-purple-900/30",
+                    color: "text-purple-600 dark:text-purple-400"
+                  }, {
+                    bg: "bg-orange-100 dark:bg-orange-900/30",
+                    color: "text-orange-600 dark:text-orange-400"
+                  }, {
+                    bg: "bg-pink-100 dark:bg-pink-900/30",
+                    color: "text-pink-600 dark:text-pink-400"
+                  }, {
+                    bg: "bg-cyan-100 dark:bg-cyan-900/30",
+                    color: "text-cyan-600 dark:text-cyan-400"
+                  }, {
+                    bg: "bg-amber-100 dark:bg-amber-900/30",
+                    color: "text-amber-600 dark:text-amber-400"
+                  }, {
+                    bg: "bg-indigo-100 dark:bg-indigo-900/30",
+                    color: "text-indigo-600 dark:text-indigo-400"
+                  }, {
+                    bg: "bg-rose-100 dark:bg-rose-900/30",
+                    color: "text-rose-600 dark:text-rose-400"
+                  }, {
+                    bg: "bg-teal-100 dark:bg-teal-900/30",
+                    color: "text-teal-600 dark:text-teal-400"
+                  }, {
+                    bg: "bg-lime-100 dark:bg-lime-900/30",
+                    color: "text-lime-600 dark:text-lime-400"
+                  }, {
+                    bg: "bg-violet-100 dark:bg-violet-900/30",
+                    color: "text-violet-600 dark:text-violet-400"
+                  }];
+                  const colorStyle = categoryColors[idx % categoryColors.length];
+                  return <button key={cat.id} onClick={() => navigate(`/discover?category=${cat.slug}`)} className="flex-shrink-0 w-[calc((100vw-40px)/3)] md:w-[120px] lg:w-full h-[100px] border border-border rounded-xl bg-card hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 p-2">
                           <div className={`w-8 h-8 rounded-full ${colorStyle.bg} flex items-center justify-center`}>
                             <Icon className={`w-4 h-4 ${colorStyle.color}`} />
                           </div>
                           <div className="text-[9px] font-medium text-foreground text-center line-clamp-2 leading-tight">{cat.name}</div>
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <div className="text-center py-4 text-muted-foreground text-sm">
+                        </button>;
+                }) : <div className="text-center py-4 text-muted-foreground text-sm">
                       No categories available
-                    </div>
-                  )}
+                    </div>}
                 </div>
               </div>
 
@@ -889,7 +893,9 @@ const TaskerHome = () => {
                     </div>
                   </div>
                   <div className="h-2 bg-input rounded-full overflow-hidden border border-border mb-2">
-                    <div className="h-full bg-warning rounded-full transition-all duration-500" style={{ width: `${tierInfo.progress}%` }} />
+                    <div className="h-full bg-warning rounded-full transition-all duration-500" style={{
+                    width: `${tierInfo.progress}%`
+                  }} />
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-xs text-muted-foreground">
@@ -901,8 +907,7 @@ const TaskerHome = () => {
               </div>
 
               {/* Recent Reviews Received */}
-              {(reviewsLoading || (recentReviews && recentReviews.length > 0)) && (
-                <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+              {(reviewsLoading || recentReviews && recentReviews.length > 0) && <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Star className="w-4 h-4 text-amber-500" />
@@ -910,23 +915,15 @@ const TaskerHome = () => {
                     </div>
                     <button onClick={() => navigate('/reviews')} className="text-xs text-primary font-semibold">View All →</button>
                   </div>
-                  {reviewsLoading ? (
-                    <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
+                  {reviewsLoading ? <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                       {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
-                    </div>
-                  ) : recentReviews && recentReviews.length > 0 ? (
-                    <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
-                      {recentReviews.map(review => (
-                        <div key={review.id} className="border border-border rounded-xl bg-card p-3">
+                    </div> : recentReviews && recentReviews.length > 0 ? <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
+                      {recentReviews.map(review => <div key={review.id} className="border border-border rounded-xl bg-card p-3">
                           <div className="flex items-start gap-3">
                             <div className="w-10 h-10 rounded-full overflow-hidden bg-muted flex-shrink-0">
-                              {review.rater_avatar_url ? (
-                                <img src={review.rater_avatar_url} alt="" className="w-full h-full object-cover" />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center">
+                              {review.rater_avatar_url ? <img src={review.rater_avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center">
                                   <User className="w-5 h-5 text-muted-foreground" />
-                                </div>
-                              )}
+                                </div>}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between mb-1">
@@ -934,45 +931,25 @@ const TaskerHome = () => {
                                   {review.rater_first_name || 'Client'} {review.rater_last_name?.charAt(0) || ''}.
                                 </div>
                                 <div className="flex items-center gap-0.5">
-                                  {Array.from({ length: 5 }).map((_, i) => (
-                                    <Star key={i} className={`w-3 h-3 ${i < review.rating ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground'}`} />
-                                  ))}
+                                  {Array.from({
+                            length: 5
+                          }).map((_, i) => <Star key={i} className={`w-3 h-3 ${i < review.rating ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground'}`} />)}
                                 </div>
                               </div>
-                              {review.task_title && (
-                                <div className="text-xs text-muted-foreground mb-1 line-clamp-1">
+                              {review.task_title && <div className="text-xs text-muted-foreground mb-1 line-clamp-1">
                                   For: {review.task_title}
-                                </div>
-                              )}
-                              {review.comment && (
-                                <div className="text-xs text-foreground line-clamp-2">
+                                </div>}
+                              {review.comment && <div className="text-xs text-foreground line-clamp-2">
                                   "{review.comment}"
-                                </div>
-                              )}
+                                </div>}
                             </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              )}
+                        </div>)}
+                    </div> : null}
+                </div>}
 
               {/* Promo Cards */}
-              <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3 lg:grid lg:grid-cols-2">
-                {promos.map((promo, idx) => (
-                  <Card key={idx} className="p-4 flex items-center gap-4 bg-card">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${promo.iconBg}`}>
-                      <promo.icon className="h-5 w-5 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground">{promo.text}</p>
-                      <p className="text-xs text-muted-foreground">{promo.subtitle}</p>
-                    </div>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-                  </Card>
-                ))}
-              </div>
+              
             </div>
 
             {/* Desktop Sidebar - Right Column */}
@@ -991,8 +968,6 @@ const TaskerHome = () => {
       <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
-    </div>
-  );
+    </div>;
 };
-
 export default TaskerHome;
