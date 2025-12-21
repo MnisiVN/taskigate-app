@@ -482,10 +482,11 @@ const Auth = () => {
 
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
-        {/* Mobile Logo */}
+        {/* Mobile Logo & Header */}
         <div className="text-center mb-2 lg:hidden">
           <img src={logo} alt="Taskigate" className="w-40 h-auto mx-auto mb-2 drop-shadow-lg" />
-          
+          <h2 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">Welcome back 👋</h2>
+          <p className="text-[13px] text-muted-foreground mt-0.5">Login to manage your tasks or find your next opportunity.</p>
         </div>
 
         {/* Desktop Header */}
@@ -501,10 +502,6 @@ const Auth = () => {
           {/* Subtle gradient overlay on card */}
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
           
-          <div className="relative lg:hidden">
-            <h2 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">Welcome back 👋</h2>
-            <p className="text-[13px] text-muted-foreground mt-0.5">Login to manage your tasks or find your next opportunity.</p>
-          </div>
 
           <div className="relative flex flex-col gap-1.5">
             <label className="text-[13px] font-medium">Email</label>
