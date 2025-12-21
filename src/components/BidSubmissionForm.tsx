@@ -12,8 +12,9 @@ import { useNavigate } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { LoadingOverlay } from "./ui/loading-overlay";
 import { useAuth } from "@/contexts/AuthContext";
-import { useTaskerTotalEarnings } from "@/hooks/useTaskerTotalEarnings";
-import { getPlatformFeePercent, getTierInfo } from "@/lib/tierUtils";
+import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
+import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
+import { getEffectivePlatformFeePercent, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { cn, formatName } from "@/lib/utils";
@@ -61,10 +62,21 @@ export const BidSubmissionForm = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  // Fetch tasker's total earnings for tier-based fee calculation
-  const { data: totalEarnings = 0 } = useTaskerTotalEarnings(user?.id);
-  const platformFeePercent = getPlatformFeePercent(totalEarnings);
-  const tierInfo = getTierInfo(totalEarnings);
+  // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation
+  const { data: earnings90Days = 0 } = useTradeSafe90DayEarnings(user?.id);
+  const { data: tierMetrics } = useTaskerMetricsForTier(user?.id);
+  
+  // Build tier requirements for effective tier calculation
+  const tierRequirements: TierRequirements = {
+    earnings90Days,
+    completionRate: tierMetrics?.completionRate ?? 100,
+    rating: tierMetrics?.rating ?? 5.0,
+    strikes: tierMetrics?.strikes ?? 0,
+  };
+  
+  const platformFeePercent = getEffectivePlatformFeePercent(tierRequirements);
+  const tierEligibility = calculateEffectiveTier(tierRequirements);
+  const tierInfo = tierThresholds[tierEligibility.effectiveTier];
 
   // Check suspension status
   const { data: suspensionStatus } = useSuspensionStatus(user?.id);
