@@ -7,7 +7,7 @@ import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useRecommendedTasks } from "@/hooks/useRecommendedTasks";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useTradeSafeWeeklyEarnings } from "@/hooks/useTradeSafeWeeklyEarnings";
-import { useTradeSafeMonthlyEarnings } from "@/hooks/useTradeSafeMonthlyEarnings";
+import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useTopEarners } from "@/hooks/useTopEarners";
 import { useInvitedTasks } from "@/hooks/useInvitedTasks";
@@ -16,6 +16,7 @@ import { useRecentReviewsReceived } from "@/hooks/useRecentReviewsReceived";
 import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
+import { getTierProgress } from "@/lib/tierUtils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
 import { Card } from "@/components/ui/card";
@@ -31,7 +32,7 @@ const TaskerHome = () => {
   const { data: recommendedTasks, isLoading: recommendedLoading } = useRecommendedTasks(user?.id);
   const { unreadCount } = useNotifications();
   const { weeklyEarnings, earningsTrend, loading: weeklyEarningsLoading } = useTradeSafeWeeklyEarnings();
-  const { monthlyEarnings: tradeSafeMonthlyEarnings, loading: monthlyEarningsLoading } = useTradeSafeMonthlyEarnings();
+  const { data: earnings90Days = 0, isLoading: earnings90DaysLoading } = useTradeSafe90DayEarnings(user?.id);
   const { data: dbCategories, isLoading: categoriesLoading } = useServiceCategories();
   const { data: topEarners, isLoading: earnersLoading } = useTopEarners(5);
   const { data: invitedTasks, isLoading: invitedLoading } = useInvitedTasks(user?.id);
@@ -46,16 +47,12 @@ const TaskerHome = () => {
   const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded', 'completion_requested', 'awaiting_review', 'amendment_requested', 'disputed'].includes(t.status));
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
 
-  // Big 5 tier calculation based on total earnings
-  const totalEarnings = (tradeSafeMonthlyEarnings || 0) * 6;
-  const getTierInfo = (earnings: number) => {
-    if (earnings >= 50000) return { name: 'Lion', emoji: '🦁', next: null, progress: 100, currentThreshold: 50000, nextThreshold: 50000 };
-    if (earnings >= 30000) return { name: 'Elephant', emoji: '🐘', next: 'Lion', progress: (earnings - 30000) / (50000 - 30000) * 100, currentThreshold: 30000, nextThreshold: 50000 };
-    if (earnings >= 15000) return { name: 'Leopard', emoji: '🐆', next: 'Elephant', progress: (earnings - 15000) / (30000 - 15000) * 100, currentThreshold: 15000, nextThreshold: 30000 };
-    if (earnings >= 5000) return { name: 'Rhino', emoji: '🦏', next: 'Leopard', progress: (earnings - 5000) / (15000 - 5000) * 100, currentThreshold: 5000, nextThreshold: 15000 };
-    return { name: 'Buffalo', emoji: '🦬', next: 'Rhino', progress: earnings / 5000 * 100, currentThreshold: 0, nextThreshold: 5000 };
-  };
-  const tierInfo = getTierInfo(totalEarnings);
+  // Big 5 tier calculation based on 90-day TradeSafe earnings
+  const tierInfo = getTierProgress(earnings90Days);
+
+  const currentTierEmoji = tierInfo.currentTier === 'lion' ? '🦁' : tierInfo.currentTier === 'elephant' ? '🐘' : tierInfo.currentTier === 'leopard' ? '🐆' : tierInfo.currentTier === 'rhino' ? '🦏' : '🐃';
+  const currentTierLabel = tierInfo.currentTier.charAt(0).toUpperCase() + tierInfo.currentTier.slice(1);
+  const nextTierLabel = tierInfo.nextTier ? tierInfo.nextTier.charAt(0).toUpperCase() + tierInfo.nextTier.slice(1) : null;
 
   const stats = [
     { label: "Wallet Balance", value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`, icon: DollarSign, iconBg: "bg-emerald-500/10", iconColor: "text-emerald-600", onClick: () => navigate('/wallet') },
@@ -64,16 +61,14 @@ const TaskerHome = () => {
     { label: "Rating", value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★", icon: Star, iconBg: "bg-amber-500/10", iconColor: "text-amber-600", onClick: () => navigate('/profile-page') }
   ];
 
-  const tasksToNextTier = tierInfo.next ? Math.ceil((tierInfo.nextThreshold - totalEarnings) / 500) : 0; // Approximate tasks needed
-  
   const heroSlides = [
     { 
-      title: tierInfo.next ? `Level up to ${tierInfo.next} Tier` : "You're at the Top!", 
-      subtitle: tierInfo.next ? `Earn R${(tierInfo.nextThreshold - totalEarnings).toLocaleString()} more to unlock lower fees! ${tierInfo.emoji}` : "You've reached Lion tier - the highest level! 🦁", 
+      title: nextTierLabel ? `Level up to ${nextTierLabel} Tier` : "You're at the Top!", 
+      subtitle: nextTierLabel ? `Earn R${tierInfo.earningsToNext.toLocaleString()} more to unlock lower fees! ${currentTierEmoji}` : "You've reached Lion tier - the highest level! 🦁", 
       bgColor: "bg-gradient-to-br from-primary/90 to-primary", 
       textColor: "text-primary-foreground", 
       buttonText: "View Progress", 
-      badge: tierInfo.next ? `${tierInfo.progress.toFixed(0)}% Complete` : "Max Tier!", 
+      badge: nextTierLabel ? `${tierInfo.progress.toFixed(0)}% Complete` : "Max Tier!", 
       badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30", 
       image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400",
       onClick: () => navigate('/tier-progress')
@@ -218,7 +213,7 @@ const TaskerHome = () => {
             <span className="text-xs font-semibold text-foreground">Tier Progress</span>
           </div>
           <div className="text-[10px] font-bold border border-warning bg-warning text-warning-foreground px-1.5 py-0.5 rounded-full">
-            {tierInfo.name} {tierInfo.emoji}
+            {currentTierLabel} {currentTierEmoji}
           </div>
         </div>
         <div className="h-1.5 bg-input rounded-full overflow-hidden border border-border mb-1.5">
@@ -226,7 +221,7 @@ const TaskerHome = () => {
         </div>
         <div className="flex items-center justify-between">
           <div className="text-[10px] text-muted-foreground">
-            {tierInfo.next ? `${tierInfo.progress.toFixed(0)}% toward ${tierInfo.next}` : 'Max tier!'}
+            {nextTierLabel ? `${tierInfo.progress.toFixed(0)}% toward ${nextTierLabel}` : 'Max tier!'}
           </div>
           <button onClick={() => navigate('/tier-progress')} className="text-[10px] font-semibold text-primary">Details →</button>
         </div>
@@ -244,7 +239,7 @@ const TaskerHome = () => {
             <div className="text-[10px] text-muted-foreground">Completed</div>
           </div>
           <div className="border border-border rounded-xl bg-card p-2 text-center">
-            <div className="text-lg font-bold text-success">{monthlyEarningsLoading ? "..." : `R${tradeSafeMonthlyEarnings.toLocaleString()}`}</div>
+            <div className="text-lg font-bold text-success">{earnings90DaysLoading ? "..." : `R${Math.round(earnings90Days / 3).toLocaleString()}`}</div>
             <div className="text-[10px] text-muted-foreground">Earned</div>
           </div>
         </div>
@@ -263,7 +258,7 @@ const TaskerHome = () => {
                 {profile?.avatar_url ? <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-muted-foreground" />}
               </button>
               <div className="flex flex-col leading-tight">
-                <div className="text-[15px] font-semibold text-primary-foreground">Welcome back, {profile?.first_name || 'Tasker'} {tierInfo.emoji}</div>
+                <div className="text-[15px] font-semibold text-primary-foreground">Welcome back, {profile?.first_name || 'Tasker'} {currentTierEmoji}</div>
                 <div className="text-xs text-primary-foreground/90">Ready to earn today?</div>
               </div>
             </div>
@@ -713,7 +708,7 @@ const TaskerHome = () => {
                         </div>
                         <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
                       </div>
-                      <div className="text-2xl font-bold text-success text-center mt-1.5">{monthlyEarningsLoading ? "..." : `R${tradeSafeMonthlyEarnings.toLocaleString()}`}</div>
+                      <div className="text-2xl font-bold text-success text-center mt-1.5">{earnings90DaysLoading ? "..." : `R${Math.round(earnings90Days / 3).toLocaleString()}`}</div>
                     </div>
                     <div className="border border-border rounded-xl bg-card p-3">
                       <div className="flex items-center gap-2">
@@ -852,7 +847,7 @@ const TaskerHome = () => {
                       <span className="text-[13px] font-semibold text-foreground">Tier Progress</span>
                     </div>
                     <div className="text-[11px] font-bold border border-warning bg-warning text-warning-foreground px-2 py-1 rounded-full">
-                      {tierInfo.name} {tierInfo.emoji}
+                      {currentTierLabel} {currentTierEmoji}
                     </div>
                   </div>
                   <div className="h-2 bg-input rounded-full overflow-hidden border border-border mb-2">
@@ -860,7 +855,7 @@ const TaskerHome = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-xs text-muted-foreground">
-                      {tierInfo.next ? `${tierInfo.progress.toFixed(0)}% toward ${tierInfo.next} Tier` : 'Maximum tier reached!'}
+                      {nextTierLabel ? `${tierInfo.progress.toFixed(0)}% toward ${nextTierLabel} Tier` : 'Maximum tier reached!'}
                     </div>
                     <button onClick={() => navigate('/tier-progress')} className="text-xs font-semibold text-primary">Details →</button>
                   </div>

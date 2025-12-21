@@ -138,7 +138,7 @@ const tradeSafeCircuitBreaker = new CircuitBreaker({
 });
 
 // ============= Tier-Based Fee Calculation =============
-// Big 5 Tier System - Platform Fee based on total lifetime earnings
+// Big 5 Tier System - Platform Fee based on 90-day rolling earnings
 const tierThresholds = [
   { minEarnings: 75000, fee: 6 },   // Lion
   { minEarnings: 35000, fee: 8 },   // Elephant
@@ -147,9 +147,9 @@ const tierThresholds = [
   { minEarnings: 0, fee: 14 },      // Buffalo (default)
 ];
 
-function getTierFeePercent(totalEarnings: number): number {
+function getTierFeePercent(earnings90Days: number): number {
   for (const tier of tierThresholds) {
-    if (totalEarnings >= tier.minEarnings) {
+    if (earnings90Days >= tier.minEarnings) {
       return tier.fee;
     }
   }
@@ -285,7 +285,7 @@ Deno.serve(async (req) => {
         .from("profiles")
         .select("user_id, tradesafe_token_id")
         .in("user_id", [task.client_id, bid.tasker_id]),
-      // Fetch tasker's total earnings for tier calculation
+      // Fetch tasker's 90-day earnings for tier calculation
       (async () => {
         const { data: wallet } = await supabaseAdmin
           .from("wallets")
@@ -295,11 +295,16 @@ Deno.serve(async (req) => {
         
         if (!wallet) return 0;
         
+        // Get entries from last 90 days only
+        const ninetyDaysAgo = new Date();
+        ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+        
         const { data: ledgerEntries } = await supabaseAdmin
           .from("wallet_ledger")
-          .select("amount")
+          .select("amount, created_at")
           .eq("wallet_id", wallet.id)
-          .eq("type", "release");
+          .eq("type", "release")
+          .gte("created_at", ninetyDaysAgo.toISOString());
         
         return ledgerEntries?.reduce((sum: number, entry: any) => sum + Math.abs(Number(entry.amount || 0)), 0) || 0;
       })(),
@@ -319,10 +324,10 @@ Deno.serve(async (req) => {
       throw new Error("Missing profile data for client or tasker");
     }
     
-    // Calculate tier-based platform fee
-    const taskerTotalEarnings = taskerEarningsResult as number;
-    const tierFeePercent = getTierFeePercent(taskerTotalEarnings);
-    console.log(`[${correlationId}] Tasker total earnings: R${taskerTotalEarnings}, Tier fee: ${tierFeePercent}%`);
+    // Calculate tier-based platform fee from 90-day earnings
+    const tasker90DayEarnings = taskerEarningsResult as number;
+    const tierFeePercent = getTierFeePercent(tasker90DayEarnings);
+    console.log(`[${correlationId}] Tasker 90-day earnings: R${tasker90DayEarnings}, Tier fee: ${tierFeePercent}%`);
     
     timings.parallel = Date.now() - parallelStart;
 
