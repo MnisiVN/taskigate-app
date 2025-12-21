@@ -9,13 +9,11 @@ import { toast } from "sonner";
 import logo from "@/assets/logo-taskigate.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
 import AuthHeroSection from "@/components/auth/AuthHeroSection";
-
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   rememberMe: z.boolean().optional()
 });
-
 const signupStep1Schema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
@@ -23,7 +21,6 @@ const signupStep1Schema = z.object({
   phone: z.string().min(10, "Valid phone number is required"),
   idNumber: z.string().min(1, "RSA ID / Passport Number is required")
 });
-
 const signupStep2Schema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -31,38 +28,35 @@ const signupStep2Schema = z.object({
   userType: z.enum(["individual", "business"]),
   agreeToTerms: z.boolean().refine(val => val === true, "You must agree to terms")
 });
-
 type LoginFormData = z.infer<typeof loginSchema>;
 type SignupStep1Data = z.infer<typeof signupStep1Schema>;
 type SignupStep2Data = z.infer<typeof signupStep2Schema>;
-
 const Auth = () => {
   const [searchParams] = useSearchParams();
   const referralCode = searchParams.get('ref');
-  
   const [isLogin, setIsLogin] = useState(!referralCode); // Default to signup if referral code present
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [signupStep, setSignupStep] = useState(1);
   const [step1Data, setStep1Data] = useState<SignupStep1Data | null>(null);
   const navigate = useNavigate();
-  const { signIn, signUp } = useAuth();
-  
+  const {
+    signIn,
+    signUp
+  } = useAuth();
+
   // Show referral banner if code is present
   useEffect(() => {
     if (referralCode) {
       toast.success("Referral code applied! Sign up to get started.");
     }
   }, [referralCode]);
-
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema)
   });
-
   const step1Form = useForm<SignupStep1Data>({
     resolver: zodResolver(signupStep1Schema)
   });
-
   const step2Form = useForm<SignupStep2Data>({
     resolver: zodResolver(signupStep2Schema),
     defaultValues: {
@@ -71,11 +65,12 @@ const Auth = () => {
       agreeToTerms: false
     }
   });
-
   const onLoginSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      const { error } = await signIn(data.email, data.password);
+      const {
+        error
+      } = await signIn(data.email, data.password);
       if (error) throw new Error(error);
       navigate("/");
     } catch (error: any) {
@@ -84,17 +79,17 @@ const Auth = () => {
       setIsLoading(false);
     }
   };
-
   const onStep1Submit = (data: SignupStep1Data) => {
     setStep1Data(data);
     setSignupStep(2);
   };
-
   const onStep2Submit = async (data: SignupStep2Data) => {
     if (!step1Data) return;
     setIsLoading(true);
     try {
-      const { error } = await signUp({
+      const {
+        error
+      } = await signUp({
         email: data.email,
         password: data.password,
         firstName: step1Data.firstName,
@@ -116,53 +111,38 @@ const Auth = () => {
   };
 
   // Mobile background component
-  const MobileBackground = () => (
-    <>
-      <div 
-        className="absolute inset-0 lg:hidden" 
-        style={{
-          background: "linear-gradient(160deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--card)) 40%, hsl(var(--secondary)) 100%)"
-        }} 
-      />
-      <div 
-        className="absolute rounded-full opacity-50 animate-float-slow lg:hidden" 
-        style={{
-          width: "400px",
-          height: "400px",
-          top: "-150px",
-          left: "-100px",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.05))",
-          filter: "blur(60px)"
-        }} 
-      />
-      <div 
-        className="absolute rounded-full opacity-40 animate-float-medium lg:hidden" 
-        style={{
-          width: "300px",
-          height: "300px",
-          bottom: "-100px",
-          right: "-80px",
-          background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
-          filter: "blur(50px)"
-        }} 
-      />
-      <div 
-        className="absolute rounded-full opacity-30 animate-float-fast lg:hidden" 
-        style={{
-          width: "200px",
-          height: "200px",
-          top: "40%",
-          right: "10%",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), transparent)",
-          filter: "blur(40px)"
-        }} 
-      />
-    </>
-  );
+  const MobileBackground = () => <>
+      <div className="absolute inset-0 lg:hidden" style={{
+      background: "linear-gradient(160deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--card)) 40%, hsl(var(--secondary)) 100%)"
+    }} />
+      <div className="absolute rounded-full opacity-50 animate-float-slow lg:hidden" style={{
+      width: "400px",
+      height: "400px",
+      top: "-150px",
+      left: "-100px",
+      background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.05))",
+      filter: "blur(60px)"
+    }} />
+      <div className="absolute rounded-full opacity-40 animate-float-medium lg:hidden" style={{
+      width: "300px",
+      height: "300px",
+      bottom: "-100px",
+      right: "-80px",
+      background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
+      filter: "blur(50px)"
+    }} />
+      <div className="absolute rounded-full opacity-30 animate-float-fast lg:hidden" style={{
+      width: "200px",
+      height: "200px",
+      top: "40%",
+      right: "10%",
+      background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), transparent)",
+      filter: "blur(40px)"
+    }} />
+    </>;
 
   // Trust indicators for mobile
-  const TrustIndicators = () => (
-    <div className="flex items-center justify-center gap-6 py-4 lg:hidden">
+  const TrustIndicators = () => <div className="flex items-center justify-center gap-6 py-4 lg:hidden">
       <div className="flex items-center gap-1.5 text-muted-foreground">
         <Shield className="w-4 h-4 text-primary" />
         <span className="text-xs">Secure</span>
@@ -175,21 +155,17 @@ const Auth = () => {
         <BadgeCheck className="w-4 h-4 text-primary" />
         <span className="text-xs">Verified</span>
       </div>
-    </div>
-  );
+    </div>;
 
   // TradeSafe badge for mobile
-  const TradeSafeBadge = () => (
-    <div className="flex items-center justify-center gap-2 pb-4 lg:hidden">
+  const TradeSafeBadge = () => <div className="flex items-center justify-center gap-2 pb-4 lg:hidden">
       <span className="text-xs text-muted-foreground">Secured by</span>
       <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
-    </div>
-  );
+    </div>;
 
   // Signup Step 1
   if (!isLogin && signupStep === 1) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+    return <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
         <MobileBackground />
         
         {/* Desktop Hero Section */}
@@ -236,8 +212,7 @@ const Auth = () => {
           </div>
 
           {/* Referral Banner */}
-          {referralCode && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 lg:max-w-md lg:mx-auto lg:w-full">
+          {referralCode && <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 lg:max-w-md lg:mx-auto lg:w-full">
               <div className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center">
                 <Gift className="w-4 h-4 text-violet-600" />
               </div>
@@ -245,13 +220,9 @@ const Auth = () => {
                 <p className="text-sm font-medium text-violet-700 dark:text-violet-300">Referral code applied!</p>
                 <p className="text-xs text-muted-foreground">You'll both earn rewards after your first task</p>
               </div>
-            </div>
-          )}
+            </div>}
 
-          <form 
-            onSubmit={step1Form.handleSubmit(onStep1Submit)} 
-            className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full"
-          >
+          <form onSubmit={step1Form.handleSubmit(onStep1Submit)} className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full">
             <div>
               <h2 className="text-xl font-bold mb-1">Personal Information</h2>
               <p className="text-sm text-muted-foreground">Tell us about yourself to get started</p>
@@ -305,11 +276,9 @@ const Auth = () => {
               {step1Form.formState.errors.idNumber && <p className="text-xs text-destructive">{step1Form.formState.errors.idNumber.message}</p>}
             </div>
 
-            <button 
-              type="submit" 
-              className="w-full py-3 rounded-full text-primary-foreground text-sm font-medium transition-all mt-2 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" 
-              style={{ background: "var(--gradient-button)" }}
-            >
+            <button type="submit" className="w-full py-3 rounded-full text-primary-foreground text-sm font-medium transition-all mt-2 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" style={{
+            background: "var(--gradient-button)"
+          }}>
               Continue to Account Setup
             </button>
 
@@ -324,17 +293,14 @@ const Auth = () => {
           <TrustIndicators />
           <TradeSafeBadge />
         </div>
-      </div>
-    );
+      </div>;
   }
 
   // Signup Step 2
   if (!isLogin && signupStep === 2) {
     const goal = step2Form.watch("goal");
     const userType = step2Form.watch("userType");
-
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+    return <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
         <MobileBackground />
         
         {/* Desktop Hero Section */}
@@ -381,8 +347,7 @@ const Auth = () => {
           </div>
 
           {/* Referral Banner */}
-          {referralCode && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 lg:max-w-md lg:mx-auto lg:w-full">
+          {referralCode && <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 lg:max-w-md lg:mx-auto lg:w-full">
               <div className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center">
                 <Gift className="w-4 h-4 text-violet-600" />
               </div>
@@ -390,13 +355,9 @@ const Auth = () => {
                 <p className="text-sm font-medium text-violet-700 dark:text-violet-300">Referral code applied!</p>
                 <p className="text-xs text-muted-foreground">You'll both earn rewards after your first task</p>
               </div>
-            </div>
-          )}
+            </div>}
 
-          <form 
-            onSubmit={step2Form.handleSubmit(onStep2Submit)} 
-            className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full"
-          >
+          <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full">
             <div>
               <h2 className="text-xl font-bold mb-1">Account Info</h2>
               <p className="text-sm text-muted-foreground">Set up your account details</p>
@@ -426,19 +387,11 @@ const Auth = () => {
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">What is your main goal on Taskigate? *</label>
               <div className="grid grid-cols-2 gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => step2Form.setValue("goal", "client")} 
-                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "client" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("goal", "client")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "client" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
                   <CheckCircle className={`w-6 h-6 mx-auto mb-2 ${goal === "client" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Get things done</p>
                 </button>
-                <button 
-                  type="button" 
-                  onClick={() => step2Form.setValue("goal", "tasker")} 
-                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "tasker" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("goal", "tasker")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${goal === "tasker" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
                   <DollarSign className={`w-6 h-6 mx-auto mb-2 ${goal === "tasker" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Earn money</p>
                 </button>
@@ -448,19 +401,11 @@ const Auth = () => {
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">Tell us about yourself *</label>
               <div className="grid grid-cols-2 gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => step2Form.setValue("userType", "individual")} 
-                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "individual" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("userType", "individual")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "individual" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
                   <User className={`w-6 h-6 mx-auto mb-2 ${userType === "individual" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Individual</p>
                 </button>
-                <button 
-                  type="button" 
-                  onClick={() => step2Form.setValue("userType", "business")} 
-                  className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "business" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}
-                >
+                <button type="button" onClick={() => step2Form.setValue("userType", "business")} className={`p-4 rounded-2xl border-2 transition-all hover:scale-[1.02] ${userType === "business" ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
                   <Building2 className={`w-6 h-6 mx-auto mb-2 ${userType === "business" ? "text-primary" : ""}`} />
                   <p className="text-sm font-medium">Business user</p>
                 </button>
@@ -487,19 +432,12 @@ const Auth = () => {
             </div>
 
             <div className="flex gap-3">
-              <button 
-                type="button" 
-                onClick={() => setSignupStep(1)} 
-                className="flex-1 py-3 rounded-full border border-border text-sm font-medium transition-all hover:bg-secondary/50 hover:scale-[1.02] active:scale-[0.98]"
-              >
+              <button type="button" onClick={() => setSignupStep(1)} className="flex-1 py-3 rounded-full border border-border text-sm font-medium transition-all hover:bg-secondary/50 hover:scale-[1.02] active:scale-[0.98]">
                 Back
               </button>
-              <button 
-                type="submit" 
-                disabled={isLoading} 
-                className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" 
-                style={{ background: "var(--gradient-button)" }}
-              >
+              <button type="submit" disabled={isLoading} className="flex-1 py-3 rounded-full text-primary-foreground text-sm font-medium disabled:opacity-50 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]" style={{
+              background: "var(--gradient-button)"
+            }}>
                 {isLoading ? "Creating..." : "Create account"}
               </button>
             </div>
@@ -530,13 +468,11 @@ const Auth = () => {
 
           <TradeSafeBadge />
         </div>
-      </div>
-    );
+      </div>;
   }
 
   // Login View
-  return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+  return <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
       <MobileBackground />
       
       {/* Desktop Hero Section */}
@@ -549,7 +485,7 @@ const Auth = () => {
         {/* Mobile Logo */}
         <div className="text-center mb-2 lg:hidden">
           <img src={logo} alt="Taskigate" className="w-40 h-auto mx-auto mb-2 drop-shadow-lg" />
-          <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
+          
         </div>
 
         {/* Desktop Header */}
@@ -561,10 +497,7 @@ const Auth = () => {
         </div>
 
         {/* Enhanced form card */}
-        <form 
-          onSubmit={loginForm.handleSubmit(onLoginSubmit)} 
-          className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full"
-        >
+        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
           {/* Subtle gradient overlay on card */}
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
           
@@ -604,12 +537,9 @@ const Auth = () => {
             </button>
           </div>
 
-          <button 
-            type="submit" 
-            disabled={isLoading} 
-            className="relative w-full py-3 rounded-full text-primary-foreground text-[14px] font-semibold disabled:opacity-50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] overflow-hidden group" 
-            style={{ background: "var(--gradient-button)" }}
-          >
+          <button type="submit" disabled={isLoading} className="relative w-full py-3 rounded-full text-primary-foreground text-[14px] font-semibold disabled:opacity-50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] overflow-hidden group" style={{
+          background: "var(--gradient-button)"
+        }}>
             <span className="relative z-10">{isLoading ? "Loading..." : "Login Securely →"}</span>
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
           </button>
@@ -644,14 +574,10 @@ const Auth = () => {
 
           <div className="relative flex items-center justify-center gap-2 mt-1">
             <span className="text-[13px] text-muted-foreground">New to Taskigate?</span>
-            <button 
-              type="button" 
-              onClick={() => {
-                setIsLogin(false);
-                setSignupStep(1);
-              }} 
-              className="text-[13px] text-primary font-semibold hover:underline"
-            >
+            <button type="button" onClick={() => {
+            setIsLogin(false);
+            setSignupStep(1);
+          }} className="text-[13px] text-primary font-semibold hover:underline">
               Create an account →
             </button>
           </div>
@@ -679,8 +605,6 @@ const Auth = () => {
           <img src={tradeSafeLogo} alt="TradeSafe" className="h-4" />
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default Auth;
