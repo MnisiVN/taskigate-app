@@ -549,8 +549,8 @@ export const BidSubmissionForm = ({
           </div>
         </div>
 
-        {/* Sheet Footer */}
-        <div className="px-6 py-4 border-t border-border bg-background flex items-center gap-3">
+        {/* Sheet Footer - sticky to prevent keyboard pushing it */}
+        <div className="sticky bottom-0 px-6 py-4 border-t border-border bg-background flex items-center gap-3">
           <Button type="button" variant="outline" onClick={onClose} className="flex-1 h-9 font-medium">
             Cancel
           </Button>
