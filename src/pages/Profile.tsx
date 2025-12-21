@@ -254,9 +254,7 @@ const Profile = () => {
             <div className="flex items-center gap-1">
               <ThemeToggle />
               <Button variant="ghost" size="sm" asChild>
-                <Link to="/profile-page">
-                  Edit
-                </Link>
+                
               </Button>
             </div>
           </div>
