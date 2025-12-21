@@ -25,8 +25,8 @@ export const useTradeSafe90DayEarnings = (userId: string | undefined) => {
         return 0;
       }
 
-      // Fetch statement entries (up to 500 to cover 90 days of activity)
-      const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 500);
+      // Fetch statement entries (max 100 per API limit)
+      const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 100);
       
       if (!statement || statement.length === 0) {
         return 0;
