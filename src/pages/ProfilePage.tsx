@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -255,10 +255,10 @@ const ProfilePage = () => {
                 <Separator className="my-2" />
                 <div className="flex items-center w-full">
                   {tabs.map((tab, index) => (
-                    <div key={tab.value} className="flex items-center flex-1 justify-center">
+                    <React.Fragment key={tab.value}>
                       <button
                         onClick={() => setActiveTab(tab.value)}
-                        className={`py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+                        className={`flex-1 py-2 text-sm font-medium transition-colors text-center ${
                           activeTab === tab.value
                             ? 'text-primary'
                             : 'text-muted-foreground hover:text-foreground'
@@ -267,9 +267,9 @@ const ProfilePage = () => {
                         {tab.label}
                       </button>
                       {index < tabs.length - 1 && (
-                        <Separator orientation="vertical" className="h-4 ml-auto" />
+                        <Separator orientation="vertical" className="h-5" />
                       )}
-                    </div>
+                    </React.Fragment>
                   ))}
                 </div>
               </>
