@@ -671,13 +671,11 @@ const TaskerHome = () => {
                             <div className="flex-1 min-w-0 flex flex-col justify-between py-3">
                               <div>
                                 <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
-                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                                  <MapPin className="w-3 h-3" />
-                                  <span className="line-clamp-1">{task.location || 'Remote'}</span>
-                                </div>
-                              </div>
-                              <div className="flex items-center justify-between mt-1.5">
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center justify-between gap-1.5 text-xs text-muted-foreground mt-0.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <MapPin className="w-3 h-3" />
+                                    <span className="line-clamp-1">{task.location || 'Remote'}</span>
+                                  </div>
                                   <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
                                     {formatTaskBudget(
                                       {
@@ -691,6 +689,10 @@ const TaskerHome = () => {
                                       (task as any).accepted_bid?.amount ?? null,
                                     )}
                                   </div>
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between mt-1.5">
+                                <div className="flex items-center gap-1.5">
                                   {isLowCompetition && (
                                     <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
                                       No bids
