@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { getCategoryImage } from "@/lib/categoryImages";
 import useEmblaCarousel from "embla-carousel-react";
 import { cn } from "@/lib/utils";
-import { ImageIcon, ChevronLeft, ChevronRight, Maximize2, LayoutGrid } from "lucide-react";
+import { ImageIcon, ChevronLeft, ChevronRight, Expand, LayoutGrid } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface TaskPhotoCarouselProps {
@@ -159,7 +159,7 @@ export const TaskPhotoCarousel = ({
         className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform"
         aria-label="Open fullscreen"
       >
-        <Maximize2 className="w-6 h-6" />
+        <Expand className="w-6 h-6" />
       </button>
 
       {/* Grid Button - Bottom Right */}
