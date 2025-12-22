@@ -87,11 +87,11 @@ export function FullscreenPhotoGallery({
       {view === "fullscreen" ? (
         <>
           {/* Main Image Container */}
-          <div className="flex items-center justify-center h-full px-12">
+          <div className="flex items-center justify-center h-full px-2 py-16">
             <img
               src={photos[currentIndex]}
               alt={`Photo ${currentIndex + 1} of ${photos.length}`}
-              className="max-w-full max-h-full object-contain"
+              className="w-full h-full object-contain"
             />
           </div>
 
