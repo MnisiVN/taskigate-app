@@ -1,4 +1,4 @@
-import { Bell, Search, Mic, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban } from "lucide-react";
+import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
@@ -361,7 +361,7 @@ const TaskerHome = () => {
         })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2.5 min-h-[44px] active:bg-muted transition-colors">
             <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
             <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for tasks near you…</span>
-            <Mic className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
+            
           </button>
         </div>
       </div>
