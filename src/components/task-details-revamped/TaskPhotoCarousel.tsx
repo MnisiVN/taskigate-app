@@ -2,21 +2,27 @@ import { useState, useCallback, useEffect } from "react";
 import { getCategoryImage } from "@/lib/categoryImages";
 import useEmblaCarousel from "embla-carousel-react";
 import { cn } from "@/lib/utils";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, ChevronLeft, ChevronRight, Maximize2, LayoutGrid } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface TaskPhotoCarouselProps {
   photos: string[];
   categorySlug?: string;
   onPhotoClick?: (url: string) => void;
+  onOpenFullscreen?: (index: number) => void;
+  onOpenGrid?: () => void;
 }
 
 export const TaskPhotoCarousel = ({
   photos,
   categorySlug,
   onPhotoClick,
+  onOpenFullscreen,
+  onOpenGrid,
 }: TaskPhotoCarouselProps) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
   const isMobile = useIsMobile();
   
   // Use category placeholder if no photos
@@ -32,19 +38,31 @@ export const TaskPhotoCarousel = ({
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
     setSelectedIndex(emblaApi.selectedScrollSnap());
+    setCanScrollPrev(emblaApi.canScrollPrev());
+    setCanScrollNext(emblaApi.canScrollNext());
   }, [emblaApi]);
 
   useEffect(() => {
     if (!emblaApi) return;
     onSelect();
     emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
     return () => {
       emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
     };
   }, [emblaApi, onSelect]);
 
   const scrollTo = useCallback((index: number) => {
     if (emblaApi) emblaApi.scrollTo(index);
+  }, [emblaApi]);
+
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
   // Desktop: Show 3-image grid row
@@ -82,7 +100,7 @@ export const TaskPhotoCarousel = ({
     );
   }
 
-  // Mobile: Keep carousel
+  // Mobile: Keep carousel with controls
   return (
     <div className="relative w-full bg-muted">
       {/* Carousel */}
@@ -106,23 +124,53 @@ export const TaskPhotoCarousel = ({
         </div>
       </div>
 
-      {/* Dot Indicators */}
+      {/* Left Arrow */}
+      {displayPhotos.length > 1 && canScrollPrev && (
+        <button
+          onClick={(e) => { e.stopPropagation(); scrollPrev(); }}
+          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full text-white hover:bg-black/50 transition-colors"
+          aria-label="Previous image"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Right Arrow */}
+      {displayPhotos.length > 1 && canScrollNext && (
+        <button
+          onClick={(e) => { e.stopPropagation(); scrollNext(); }}
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full text-white hover:bg-black/50 transition-colors"
+          aria-label="Next image"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Image Count Label - Bottom Left */}
       {displayPhotos.length > 1 && (
-        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
-          {displayPhotos.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => scrollTo(index)}
-              className={cn(
-                "w-2 h-2 rounded-full transition-all duration-200",
-                index === selectedIndex
-                  ? "bg-primary w-6"
-                  : "bg-foreground/30 hover:bg-foreground/50"
-              )}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
+        <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-sm font-medium px-2.5 py-1 rounded">
+          {selectedIndex + 1} / {displayPhotos.length}
         </div>
+      )}
+
+      {/* Fullscreen Button - Top Right */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onOpenFullscreen?.(selectedIndex); }}
+        className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-lg text-white hover:bg-black/50 transition-colors"
+        aria-label="Open fullscreen"
+      >
+        <Maximize2 className="w-5 h-5" />
+      </button>
+
+      {/* Grid Button - Bottom Right */}
+      {displayPhotos.length > 1 && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onOpenGrid?.(); }}
+          className="absolute bottom-3 right-3 w-10 h-10 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-lg text-white hover:bg-black/70 transition-colors"
+          aria-label="View as grid"
+        >
+          <LayoutGrid className="w-5 h-5" />
+        </button>
       )}
     </div>
   );
