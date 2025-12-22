@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Heart, Tag, Star, Gavel } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -28,9 +29,16 @@ export const TaskTitleSection = ({
   onShare,
   onCategoryClick,
 }: TaskTitleSectionProps) => {
+  const [isLiked, setIsLiked] = useState(false);
+  
   // Determine if we should show "Budget vs Agreed" format
   const hasAcceptedBid = acceptedBidAmount != null && acceptedBidAmount > 0;
   const showBudgetComparison = hasAcceptedBid && originalBudget && originalBudget !== budget;
+
+  const handleLikeClick = () => {
+    setIsLiked(!isLiked);
+    onShare?.();
+  };
 
   return (
     <div>
@@ -42,10 +50,12 @@ export const TaskTitleSection = ({
         <Button
           variant="ghost"
           size="icon"
-          className="shrink-0 h-9 w-9 text-muted-foreground hover:text-foreground"
-          onClick={onShare}
+          className="shrink-0 h-10 w-10 text-muted-foreground hover:text-primary"
+          onClick={handleLikeClick}
         >
-          <Heart className="h-5 w-5" />
+          <Heart 
+            className={`h-6 w-6 transition-colors ${isLiked ? "fill-primary text-primary" : ""}`} 
+          />
         </Button>
       </div>
 
