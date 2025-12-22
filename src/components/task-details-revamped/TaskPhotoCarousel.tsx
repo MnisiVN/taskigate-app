@@ -112,7 +112,7 @@ export const TaskPhotoCarousel = ({
               className="flex-[0_0_100%] min-w-0"
               onClick={() => onPhotoClick?.(photo)}
             >
-              <div className="aspect-[16/9] w-full">
+              <div className="aspect-[4/3] w-full">
                 <img
                   src={photo}
                   alt={`Task photo ${index + 1}`}
