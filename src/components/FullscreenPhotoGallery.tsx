@@ -136,7 +136,7 @@ export function FullscreenPhotoGallery({
           {canScrollPrev && (
             <button
               onClick={() => emblaApi?.scrollPrev()}
-              className="absolute left-3 top-1/2 -translate-y-1/2 p-2 text-white hover:scale-110 transition-transform"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 text-white hover:scale-110 transition-transform"
               aria-label="Previous image"
             >
               <ChevronLeft className="w-10 h-10" strokeWidth={3} />
@@ -147,7 +147,7 @@ export function FullscreenPhotoGallery({
           {canScrollNext && (
             <button
               onClick={() => emblaApi?.scrollNext()}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-white hover:scale-110 transition-transform"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 text-white hover:scale-110 transition-transform"
               aria-label="Next image"
             >
               <ChevronRight className="w-10 h-10" strokeWidth={3} />
@@ -155,7 +155,7 @@ export function FullscreenPhotoGallery({
           )}
 
           {/* Counter - Bottom Left */}
-          <div className="absolute bottom-6 left-4 text-white text-lg font-medium">
+          <div className="absolute bottom-6 left-4 z-10 text-white text-lg font-medium">
             {currentIndex + 1} / {photos.length}
           </div>
 
@@ -163,7 +163,7 @@ export function FullscreenPhotoGallery({
           {photos.length > 1 && (
             <button
               onClick={() => setView("grid")}
-              className="absolute bottom-6 right-4 p-2 text-white hover:scale-110 transition-transform"
+              className="absolute bottom-6 right-4 z-10 p-2 text-white hover:scale-110 transition-transform"
               aria-label="View as grid"
             >
               <LayoutGrid className="w-7 h-7" />
