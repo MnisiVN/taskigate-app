@@ -29,7 +29,7 @@ import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
 import { BecomeTaskerInvite } from "@/components/BecomeTaskerInvite";
-import { PhotoGalleryModal } from "@/components/PhotoGalleryModal";
+import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
 import { CompletionEvidenceModal } from "@/components/CompletionEvidenceModal";
 import { DeclineCompletionModal } from "@/components/DeclineCompletionModal";
 import { AmendmentResponseSheet } from "@/components/AmendmentResponseSheet";
@@ -137,7 +137,8 @@ export const TaskDetailsRevamped = ({
 
   // Modals
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
-  const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
+  const [photoGalleryInitialIndex, setPhotoGalleryInitialIndex] = useState(0);
+  const [photoGalleryInitialView, setPhotoGalleryInitialView] = useState<"fullscreen" | "grid">("fullscreen");
   const [isBidDialogOpen, setIsBidDialogOpen] = useState(false);
   const [bidsExpanded, setBidsExpanded] = useState(false);
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
@@ -816,10 +817,25 @@ export const TaskDetailsRevamped = ({
             <main className={cn("lg:flex-1 lg:min-w-0", onBack && "mt-[36px] lg:mt-0")}>
               {/* Photo Carousel - Full Width, attached to header */}
               <div className="lg:rounded-2xl lg:overflow-hidden lg:border lg:border-border">
-                <TaskPhotoCarousel photos={task.photos || []} categorySlug={task.categorySlug} onPhotoClick={url => {
-                setSelectedPhotoUrl(url);
-                setIsPhotoGalleryOpen(true);
-              }} />
+                <TaskPhotoCarousel 
+                  photos={task.photos || []} 
+                  categorySlug={task.categorySlug} 
+                  onPhotoClick={() => {
+                    setPhotoGalleryInitialIndex(0);
+                    setPhotoGalleryInitialView("fullscreen");
+                    setIsPhotoGalleryOpen(true);
+                  }}
+                  onOpenFullscreen={(index) => {
+                    setPhotoGalleryInitialIndex(index);
+                    setPhotoGalleryInitialView("fullscreen");
+                    setIsPhotoGalleryOpen(true);
+                  }}
+                  onOpenGrid={() => {
+                    setPhotoGalleryInitialIndex(0);
+                    setPhotoGalleryInitialView("grid");
+                    setIsPhotoGalleryOpen(true);
+                  }}
+                />
               </div>
 
               {/* Mobile: Title, Status & Pricing Section */}
@@ -966,7 +982,8 @@ export const TaskDetailsRevamped = ({
                                 <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
                                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                                   {photos.slice(0, 4).map((photo: string, idx: number) => <div key={idx} className="aspect-square rounded-xl overflow-hidden cursor-pointer hover:opacity-80 transition-opacity" onClick={() => {
-                              setSelectedPhotoUrl(photo);
+                              setPhotoGalleryInitialIndex(idx);
+                              setPhotoGalleryInitialView("fullscreen");
                               setIsPhotoGalleryOpen(true);
                             }}>
                                       <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" />
@@ -1344,7 +1361,13 @@ export const TaskDetailsRevamped = ({
         {bottomBarConfig && <TaskStickyBottomBar {...bottomBarConfig} />}
 
         {/* Modals */}
-        <PhotoGalleryModal open={isPhotoGalleryOpen} onOpenChange={setIsPhotoGalleryOpen} photos={task.photos || []} taskTitle={task.title} />
+        <FullscreenPhotoGallery 
+          open={isPhotoGalleryOpen} 
+          onClose={() => setIsPhotoGalleryOpen(false)} 
+          photos={task.photos || []} 
+          initialIndex={photoGalleryInitialIndex}
+          initialView={photoGalleryInitialView}
+        />
 
         <CompletionEvidenceModal open={isEvidenceModalOpen} onOpenChange={setIsEvidenceModalOpen} taskId={task.id} onSubmit={handleRequestCompletion} isSubmitting={requestCompletion.isPending} />
 
