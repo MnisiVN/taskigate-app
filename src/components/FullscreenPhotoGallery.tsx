@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { X, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
-import { cn } from "@/lib/utils";
+import useEmblaCarousel from "embla-carousel-react";
 
 interface FullscreenPhotoGalleryProps {
   open: boolean;
@@ -20,13 +20,46 @@ export function FullscreenPhotoGallery({
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [view, setView] = useState<"fullscreen" | "grid">(initialView);
 
-  // Reset index when opening
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: false,
+    startIndex: initialIndex,
+  });
+
+  // Sync embla with currentIndex
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setCurrentIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
+  // Reset index and embla when opening
   useEffect(() => {
     if (open) {
       setCurrentIndex(initialIndex);
       setView(initialView);
+      // Scroll embla to initial index when view changes back to fullscreen
+      if (emblaApi && initialView === "fullscreen") {
+        emblaApi.scrollTo(initialIndex, true);
+      }
     }
-  }, [open, initialIndex, initialView]);
+  }, [open, initialIndex, initialView, emblaApi]);
+
+  // Scroll to index when switching from grid to fullscreen
+  useEffect(() => {
+    if (view === "fullscreen" && emblaApi) {
+      emblaApi.scrollTo(currentIndex, true);
+    }
+  }, [view, emblaApi, currentIndex]);
 
   // Handle keyboard navigation
   useEffect(() => {
@@ -36,15 +69,15 @@ export function FullscreenPhotoGallery({
       if (e.key === "Escape") {
         onClose();
       } else if (e.key === "ArrowLeft" && view === "fullscreen") {
-        goToPrevious();
+        emblaApi?.scrollPrev();
       } else if (e.key === "ArrowRight" && view === "fullscreen") {
-        goToNext();
+        emblaApi?.scrollNext();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, view, currentIndex, photos.length]);
+  }, [open, view, emblaApi, onClose]);
 
   // Prevent body scroll when open
   useEffect(() => {
@@ -58,18 +91,13 @@ export function FullscreenPhotoGallery({
     };
   }, [open]);
 
-  const goToPrevious = useCallback(() => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : prev));
-  }, []);
-
-  const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev < photos.length - 1 ? prev + 1 : prev));
-  }, [photos.length]);
-
   const handleGridImageClick = (index: number) => {
     setCurrentIndex(index);
     setView("fullscreen");
   };
+
+  const canScrollPrev = currentIndex > 0;
+  const canScrollNext = currentIndex < photos.length - 1;
 
   if (!open) return null;
 
@@ -86,19 +114,28 @@ export function FullscreenPhotoGallery({
 
       {view === "fullscreen" ? (
         <>
-          {/* Main Image Container */}
-          <div className="flex items-center justify-center h-full px-2 py-16">
-            <img
-              src={photos[currentIndex]}
-              alt={`Photo ${currentIndex + 1} of ${photos.length}`}
-              className="w-full h-full object-contain"
-            />
+          {/* Swipeable Image Carousel */}
+          <div className="h-full flex items-center" ref={emblaRef}>
+            <div className="flex h-full">
+              {photos.map((photo, index) => (
+                <div
+                  key={index}
+                  className="flex-[0_0_100%] min-w-0 flex items-center justify-center px-2 py-16"
+                >
+                  <img
+                    src={photo}
+                    alt={`Photo ${index + 1} of ${photos.length}`}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Left Arrow */}
-          {currentIndex > 0 && (
+          {canScrollPrev && (
             <button
-              onClick={goToPrevious}
+              onClick={() => emblaApi?.scrollPrev()}
               className="absolute left-3 top-1/2 -translate-y-1/2 p-2 text-white hover:scale-110 transition-transform"
               aria-label="Previous image"
             >
@@ -107,9 +144,9 @@ export function FullscreenPhotoGallery({
           )}
 
           {/* Right Arrow */}
-          {currentIndex < photos.length - 1 && (
+          {canScrollNext && (
             <button
-              onClick={goToNext}
+              onClick={() => emblaApi?.scrollNext()}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-white hover:scale-110 transition-transform"
               aria-label="Next image"
             >
