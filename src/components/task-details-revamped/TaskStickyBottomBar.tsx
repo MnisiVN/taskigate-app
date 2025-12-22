@@ -81,13 +81,13 @@ export const TaskStickyBottomBar = ({
   if (leftAction || rightAction) {
     return (
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden">
-        <div className="px-4 py-2">
-          <div className="flex items-center gap-3">
+        <div className="px-4 py-1.5">
+          <div className="flex items-center gap-2">
             {leftAction && (
               <Button
                 variant={getButtonVariant(leftAction.variant)}
                 className={cn(
-                  "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
+                  "flex-1 h-9 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
                   getButtonClasses(leftAction.variant)
                 )}
                 onClick={leftAction.onClick}
@@ -110,7 +110,7 @@ export const TaskStickyBottomBar = ({
               <Button
                 variant={getButtonVariant(rightAction.variant)}
                 className={cn(
-                  "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
+                  "flex-1 h-9 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
                   getButtonClasses(rightAction.variant)
                 )}
                 onClick={rightAction.onClick}
@@ -138,13 +138,13 @@ export const TaskStickyBottomBar = ({
   // Legacy layout with icon buttons
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden">
-      <div className="px-4 py-2">
-        <div className="flex items-center gap-3">
+      <div className="px-4 py-1.5">
+        <div className="flex items-center gap-2">
           {tertiaryAction && (
             <Button
               variant="outline"
               size="icon"
-              className="h-11 w-11 shrink-0 rounded-full"
+              className="h-9 w-9 shrink-0 rounded-full"
               onClick={tertiaryAction.onClick}
               disabled={tertiaryAction.disabled}
             >
@@ -155,7 +155,7 @@ export const TaskStickyBottomBar = ({
           {secondaryAction && (
             <Button
               variant="outline"
-              className="flex-1 h-11 rounded-full min-w-0 truncate text-xs sm:text-sm"
+              className="flex-1 h-9 rounded-full min-w-0 truncate text-xs sm:text-sm"
               onClick={secondaryAction.onClick}
               disabled={secondaryAction.disabled}
             >
@@ -168,7 +168,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(primaryAction.variant)}
               className={cn(
-                "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
+                "flex-1 h-9 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
                 getButtonClasses(primaryAction.variant)
               )}
               onClick={primaryAction.onClick}
