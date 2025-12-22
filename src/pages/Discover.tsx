@@ -325,7 +325,7 @@ export default function Discover() {
               className="pl-10 pr-10 py-2 bg-card border-border rounded-full"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
-            {filters.searchQuery ? (
+            {filters.searchQuery && (
               <button 
                 onClick={() => {
                   updateFilter('searchQuery', '');
@@ -335,8 +335,6 @@ export default function Discover() {
               >
                 <X className="w-[18px] h-[18px] text-muted-foreground" />
               </button>
-            ) : (
-              <Mic className="absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
             )}
           </div>
           
