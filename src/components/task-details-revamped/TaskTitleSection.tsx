@@ -54,7 +54,7 @@ export const TaskTitleSection = ({
           onClick={handleLikeClick}
         >
           <Heart 
-            className={`h-6 w-6 transition-colors ${isLiked ? "fill-primary text-primary" : ""}`} 
+            className={`h-7 w-7 transition-colors ${isLiked ? "fill-primary text-primary" : ""}`} 
           />
         </Button>
       </div>
