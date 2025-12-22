@@ -1,4 +1,4 @@
-import { Share2, Tag, Star, Gavel } from "lucide-react";
+import { Heart, Tag, Star, Gavel } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface TaskTitleSectionProps {
@@ -45,7 +45,7 @@ export const TaskTitleSection = ({
           className="shrink-0 h-9 w-9 text-muted-foreground hover:text-foreground"
           onClick={onShare}
         >
-          <Share2 className="h-5 w-5" />
+          <Heart className="h-5 w-5" />
         </Button>
       </div>
 
