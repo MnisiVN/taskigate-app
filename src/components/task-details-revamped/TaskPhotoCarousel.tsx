@@ -128,10 +128,10 @@ export const TaskPhotoCarousel = ({
       {displayPhotos.length > 1 && canScrollPrev && (
         <button
           onClick={(e) => { e.stopPropagation(); scrollPrev(); }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full text-white hover:bg-black/50 transition-colors"
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
           aria-label="Previous image"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <ChevronLeft className="w-8 h-8" />
         </button>
       )}
 
@@ -139,10 +139,10 @@ export const TaskPhotoCarousel = ({
       {displayPhotos.length > 1 && canScrollNext && (
         <button
           onClick={(e) => { e.stopPropagation(); scrollNext(); }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full text-white hover:bg-black/50 transition-colors"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
           aria-label="Next image"
         >
-          <ChevronRight className="w-6 h-6" />
+          <ChevronRight className="w-8 h-8" />
         </button>
       )}
 
@@ -156,20 +156,20 @@ export const TaskPhotoCarousel = ({
       {/* Fullscreen Button - Top Right */}
       <button
         onClick={(e) => { e.stopPropagation(); onOpenFullscreen?.(selectedIndex); }}
-        className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-lg text-white hover:bg-black/50 transition-colors"
+        className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform"
         aria-label="Open fullscreen"
       >
-        <Maximize2 className="w-5 h-5" />
+        <Maximize2 className="w-6 h-6" />
       </button>
 
       {/* Grid Button - Bottom Right */}
       {displayPhotos.length > 1 && (
         <button
           onClick={(e) => { e.stopPropagation(); onOpenGrid?.(); }}
-          className="absolute bottom-3 right-3 w-10 h-10 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-lg text-white hover:bg-black/70 transition-colors"
+          className="absolute bottom-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform"
           aria-label="View as grid"
         >
-          <LayoutGrid className="w-5 h-5" />
+          <LayoutGrid className="w-6 h-6" />
         </button>
       )}
     </div>
