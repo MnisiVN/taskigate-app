@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 
@@ -19,6 +19,7 @@ export function FullscreenPhotoGallery({
 }: FullscreenPhotoGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [view, setView] = useState<"fullscreen" | "grid">(initialView);
+  const wasOpenRef = useRef(false);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
@@ -42,24 +43,22 @@ export function FullscreenPhotoGallery({
     };
   }, [emblaApi, onSelect]);
 
-  // Reset index and embla when opening
+  // Reset index and view ONLY when gallery opens (not on every emblaApi change)
   useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
+      // Gallery just opened
       setCurrentIndex(initialIndex);
       setView(initialView);
-      // Scroll embla to initial index when view changes back to fullscreen
-      if (emblaApi && initialView === "fullscreen") {
-        emblaApi.scrollTo(initialIndex, true);
-      }
     }
-  }, [open, initialIndex, initialView, emblaApi]);
+    wasOpenRef.current = open;
+  }, [open, initialIndex, initialView]);
 
-  // Scroll to index when switching from grid to fullscreen
+  // Scroll embla when switching from grid to fullscreen or when embla initializes
   useEffect(() => {
-    if (view === "fullscreen" && emblaApi) {
+    if (view === "fullscreen" && emblaApi && open) {
       emblaApi.scrollTo(currentIndex, true);
     }
-  }, [view, emblaApi, currentIndex]);
+  }, [view, emblaApi]);
 
   // Handle keyboard navigation
   useEffect(() => {
