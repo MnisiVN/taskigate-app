@@ -116,6 +116,7 @@ export const TaskDetails = ({
   const [isAmendmentSheetOpen, setIsAmendmentSheetOpen] = useState(false);
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const [startTaskMessage, setStartTaskMessage] = useState("Starting task...");
+  const [bidSubmissionLoading, setBidSubmissionLoading] = useState({ isLoading: false, message: '' });
 
   // Bids are fetched via RPC function (bypasses RLS, works like bid count)
   const {
@@ -4727,6 +4728,9 @@ export const TaskDetails = ({
           </DialogContent>
         </Dialog>
 
+        {/* Bid Submission Loading Overlay - Rendered at parent level */}
+        <LoadingOverlay isOpen={bidSubmissionLoading.isLoading} message={bidSubmissionLoading.message} />
+
         {/* Bid Submission Dialog */}
         {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DrawerContent className="h-[95vh]">
@@ -4734,7 +4738,7 @@ export const TaskDetails = ({
                 <DrawerTitle>Submit Your Bid</DrawerTitle>
                 <DrawerDescription>Provide your best offer for this task</DrawerDescription>
               </DrawerHeader>
-              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={true} />
+              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({ isLoading, message: message || '' })} isMobile={true} />
             </DrawerContent>
           </Drawer> : <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DialogContent className="max-w-2xl max-h-[90vh]">
@@ -4742,7 +4746,7 @@ export const TaskDetails = ({
                 <DialogTitle>Submit Your Bid</DialogTitle>
                 <DialogDescription>Provide your best offer for this task</DialogDescription>
               </DialogHeader>
-              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={false} />
+              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({ isLoading, message: message || '' })} isMobile={false} />
             </DialogContent>
           </Dialog>}
 

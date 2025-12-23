@@ -29,6 +29,7 @@ interface BidSubmissionFormProps {
   taskDeadline?: string;
   onSuccess?: () => void;
   onClose?: () => void;
+  onLoadingChange?: (isLoading: boolean, message?: string) => void;
   isMobile?: boolean;
 }
 export const BidSubmissionForm = ({
@@ -39,6 +40,7 @@ export const BidSubmissionForm = ({
   taskDeadline,
   onSuccess,
   onClose,
+  onLoadingChange,
   isMobile = false
 }: BidSubmissionFormProps) => {
   const {
@@ -271,41 +273,55 @@ export const BidSubmissionForm = ({
       console.log('📤 Submitting bid with', uploadedFiles.length, 'files to upload');
       console.log('📤 Preview URLs count:', previewUrls.length);
 
-      // Upload files first
+      // Upload files first (sheet stays open during upload)
       const attachmentUrls = await uploadFilesToStorage(user.id);
       console.log('📤 Uploaded URLs:', attachmentUrls);
 
-      // Wait for bid submission
-      await createBid.mutateAsync({
+      // Close the sheet immediately after upload completes
+      onClose?.();
+
+      // Notify parent to show loading overlay
+      onLoadingChange?.(true, "Submitting bid...");
+
+      // Submit bid in background
+      createBid.mutateAsync({
         task_id: taskId,
         amount: bidAmount,
         message: message || "",
         eta_days: days,
         attachments: attachmentUrls
-      });
+      })
+        .then(async () => {
+          // Ensure Recommended list is fresh before navigating
+          await queryClient.refetchQueries({
+            queryKey: ['recommended-tasks', user.id]
+          });
 
-      // Ensure Recommended list is fresh before navigating
-      await queryClient.refetchQueries({
-        queryKey: ['recommended-tasks', user.id]
-      });
-
-      // Close modal and redirect to "for you" tab after data is refreshed
-      onSuccess?.();
-      navigate('/my-tasks?tab=tasker-recommended');
+          // Hide loading overlay and navigate
+          onLoadingChange?.(false);
+          onSuccess?.();
+          navigate('/my-tasks?tab=tasker-recommended');
+        })
+        .catch((error: any) => {
+          console.error('❌ Bid submission error:', error);
+          const errorMsg = error?.message?.toLowerCase() || '';
+          let friendlyMsg = "We couldn't submit your bid. Please try again.";
+          if (errorMsg.includes('duplicate') || errorMsg.includes('already')) {
+            friendlyMsg = "You've already submitted a bid for this task.";
+          } else if (errorMsg.includes('permission') || errorMsg.includes('auth')) {
+            friendlyMsg = "Your session expired. Please sign in again to submit your bid.";
+          } else if (errorMsg.includes('network') || errorMsg.includes('fetch')) {
+            friendlyMsg = "Connection problem. Please check your internet and try again.";
+          } else if (errorMsg.includes('upload') || errorMsg.includes('storage')) {
+            friendlyMsg = "Failed to upload attachments. Please try again.";
+          }
+          toast.error(friendlyMsg);
+          onLoadingChange?.(false);
+        });
     } catch (error: any) {
-      console.error('❌ Bid submission error:', error);
-      const errorMsg = error?.message?.toLowerCase() || '';
-      let friendlyMsg = "We couldn't submit your bid. Please try again.";
-      if (errorMsg.includes('duplicate') || errorMsg.includes('already')) {
-        friendlyMsg = "You've already submitted a bid for this task.";
-      } else if (errorMsg.includes('permission') || errorMsg.includes('auth')) {
-        friendlyMsg = "Your session expired. Please sign in again to submit your bid.";
-      } else if (errorMsg.includes('network') || errorMsg.includes('fetch')) {
-        friendlyMsg = "Connection problem. Please check your internet and try again.";
-      } else if (errorMsg.includes('upload') || errorMsg.includes('storage')) {
-        friendlyMsg = "Failed to upload attachments. Please try again.";
-      }
-      toast.error(friendlyMsg);
+      // This catch handles file upload errors
+      console.error('❌ File upload error:', error);
+      onLoadingChange?.(false);
     }
   };
 
@@ -377,7 +393,7 @@ export const BidSubmissionForm = ({
   };
   const CharIcon = charIndicator.icon;
   return <>
-      <LoadingOverlay isOpen={uploading || createBid.isPending} message={uploading ? "Uploading files..." : "Submitting bid..."} />
+      <LoadingOverlay isOpen={uploading} message="Uploading files..." />
       
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
         {/* Scrollable Content */}
