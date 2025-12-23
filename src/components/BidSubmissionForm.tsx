@@ -300,7 +300,7 @@ export const BidSubmissionForm = ({
           // Hide loading overlay and navigate
           onLoadingChange?.(false);
           onSuccess?.();
-          navigate('/my-tasks?tab=tasker-bids');
+          navigate('/my-tasks?tab=pending_bids');
         })
         .catch((error: any) => {
           console.error('❌ Bid submission error:', error);
