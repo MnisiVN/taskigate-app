@@ -275,11 +275,10 @@ export const BidsReviewSheet = ({
 
                 {/* Action Buttons */}
                 {bid.status === "pending" && (
-                  <div className="px-4 pb-4 flex gap-2">
+                  <div className="px-4 pb-4 flex gap-3">
                     <Button
-                      size="sm"
                       variant="outline"
-                      className="h-9 px-4"
+                      className="flex-1 h-11 rounded-full font-semibold"
                       onClick={(e) => {
                         e.stopPropagation();
                         onReject(bid.id);
@@ -289,8 +288,7 @@ export const BidsReviewSheet = ({
                       Decline
                     </Button>
                     <Button
-                      size="sm"
-                      className="flex-1 h-9"
+                      className="flex-1 h-11 rounded-full font-semibold"
                       onClick={(e) => {
                         e.stopPropagation();
                         onAccept(bid.id);
