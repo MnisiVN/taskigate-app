@@ -74,15 +74,6 @@ export const useMyTasks = (userId?: string | null) => {
               message,
               status,
               tasker_id
-            ),
-            accepted_bid:bids!fk_tasks_accepted_bid (
-              tasker_id,
-              amount,
-              tasker_profile:profiles!bids_tasker_id_profiles_fkey (
-                first_name,
-                last_name,
-                avatar_url
-              )
             )
           `)
           .eq('client_id', userId)
@@ -157,15 +148,6 @@ export const useMyTasks = (userId?: string | null) => {
                 message,
                 status,
                 tasker_id
-              ),
-              accepted_bid:bids!fk_tasks_accepted_bid (
-                tasker_id,
-                amount,
-                tasker_profile:profiles!bids_tasker_id_profiles_fkey (
-                  first_name,
-                  last_name,
-                  avatar_url
-                )
               )
             `)
             .in('id', taskIdsWithMyBids)
@@ -192,15 +174,6 @@ export const useMyTasks = (userId?: string | null) => {
                 message,
                 status,
                 tasker_id
-              ),
-              accepted_bid:bids!fk_tasks_accepted_bid (
-                tasker_id,
-                amount,
-                tasker_profile:profiles!bids_tasker_id_profiles_fkey (
-                  first_name,
-                  last_name,
-                  avatar_url
-                )
               )
             `)
             .in('accepted_bid_id', acceptedBidIds)

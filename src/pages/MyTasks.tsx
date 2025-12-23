@@ -415,29 +415,13 @@ export default function MyTasks() {
                                 {bidCount} {bidCount === 1 ? "bid" : "bids"}
                               </span>}
                           </div>
-                          {/* Show assigned tasker if available, otherwise show client profile */}
-                          {task.accepted_bid?.tasker_profile ? (
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-xs text-muted-foreground hidden lg:inline">
-                                {task.accepted_bid.tasker_profile.first_name}
-                              </span>
-                              <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
-                                <AvatarImage src={task.accepted_bid.tasker_profile.avatar_url || ""} alt={`${task.accepted_bid.tasker_profile.first_name} ${task.accepted_bid.tasker_profile.last_name}`} />
-                                <AvatarFallback className="text-xs lg:text-sm">
-                                  {task.accepted_bid.tasker_profile.first_name?.[0]}
-                                  {task.accepted_bid.tasker_profile.last_name?.[0]}
-                                </AvatarFallback>
-                              </Avatar>
-                            </div>
-                          ) : task.profiles && (
-                            <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
+                          {task.profiles && <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
                               <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
                               <AvatarFallback className="text-xs lg:text-sm">
                                 {task.profiles.first_name?.[0]}
                                 {task.profiles.last_name?.[0]}
                               </AvatarFallback>
-                            </Avatar>
-                          )}
+                            </Avatar>}
                         </div>
                       </div>
                     </div>
