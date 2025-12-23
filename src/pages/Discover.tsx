@@ -682,6 +682,11 @@ export default function Discover() {
       )}
 
       <BottomNav />
+
+      {/* Floating Action Button */}
+      <button onClick={() => navigate('/post-task-options')} className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
+        <Plus className="w-5 h-5 text-primary-foreground" />
+      </button>
     </div>
   </>;
 }
