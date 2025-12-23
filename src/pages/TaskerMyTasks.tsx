@@ -215,7 +215,7 @@ export default function TaskerMyTasks() {
     shouldVirtualize,
   } = useWindowVirtualScroll({
     itemCount: filteredTasks.length,
-    estimatedItemHeight: 200,
+    estimatedItemHeight: 180,
     overscan: 5,
     containerOffset: 140,
   });
