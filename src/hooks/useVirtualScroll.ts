@@ -91,7 +91,7 @@ export function useWindowVirtualScroll(options: UseWindowVirtualScrollOptions) {
     [visibleRange.start, visibleRange.end, estimatedItemHeight]
   );
 
-  const shouldVirtualize = itemCount > 50;
+  const shouldVirtualize = itemCount > 100;
 
   return {
     containerRef,
