@@ -9,9 +9,11 @@ import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
-import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList } from "lucide-react";
+import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
+import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { cn, formatName } from "@/lib/utils";
 import { useUpdateBidStatus } from "@/hooks/useBids";
 import { useToast } from "@/hooks/use-toast";
@@ -23,13 +25,107 @@ import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { getEffectivePlatformFeePercent, getTierInfo, type TierRequirements } from "@/lib/tierUtils";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+
+// Portfolio Carousel Component
+const PortfolioCarousel = ({ photos, onPhotoClick }: { photos: string[]; onPhotoClick: (index: number) => void }) => {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: false,
+    align: "start",
+  });
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+    setCanScrollPrev(emblaApi.canScrollPrev());
+    setCanScrollNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  return (
+    <div className="relative w-full bg-muted/30">
+      {/* Carousel */}
+      <div className="overflow-hidden" ref={emblaRef}>
+        <div className="flex">
+          {photos.map((photo, index) => (
+            <div 
+              key={index} 
+              className="flex-[0_0_100%] min-w-0 cursor-pointer"
+              onClick={() => onPhotoClick(index)}
+            >
+              <div className="aspect-[4/3] w-full">
+                <img
+                  src={photo}
+                  alt={`Portfolio photo ${index + 1}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Left Arrow */}
+      {photos.length > 1 && canScrollPrev && (
+        <button
+          onClick={(e) => { e.stopPropagation(); scrollPrev(); }}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          aria-label="Previous image"
+        >
+          <ChevronLeft className="w-8 h-8" />
+        </button>
+      )}
+
+      {/* Right Arrow */}
+      {photos.length > 1 && canScrollNext && (
+        <button
+          onClick={(e) => { e.stopPropagation(); scrollNext(); }}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          aria-label="Next image"
+        >
+          <ChevronRight className="w-8 h-8" />
+        </button>
+      )}
+
+      {/* Image Count Label - Bottom Left */}
+      {photos.length > 1 && (
+        <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-sm font-medium px-2.5 py-1 rounded">
+          {selectedIndex + 1} / {photos.length}
+        </div>
+      )}
+    </div>
+  );
+};
 export default function BidDetails() {
   const { bidId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
   const isMobile = useIsMobile();
-  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
+  const [photoGalleryInitialIndex, setPhotoGalleryInitialIndex] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const updateBidStatus = useUpdateBidStatus();
@@ -580,7 +676,10 @@ export default function BidDetails() {
                           <div 
                             key={idx} 
                             className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                            onClick={() => setSelectedImageUrl(photo)}
+                            onClick={() => {
+                              setPhotoGalleryInitialIndex(idx);
+                              setIsPhotoGalleryOpen(true);
+                            }}
                           >
                             <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
                           </div>
@@ -869,77 +968,13 @@ export default function BidDetails() {
                   </Badge>
                 </div>
                 
-                <div className="px-4 py-4">
-                  <div className="space-y-3">
-                    {/* Photo Grid */}
-                    {(() => {
-                      const photos = bid.attachments;
-                      
-                      if (photos.length === 1) {
-                        return (
-                          <div 
-                            className="w-full aspect-[16/9] overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                            onClick={() => setSelectedImageUrl(photos[0])}
-                          >
-                            <img 
-                              className="w-full h-full object-cover" 
-                              src={photos[0]} 
-                              alt="Portfolio photo"
-                              loading="lazy"
-                            />
-                          </div>
-                        );
-                      }
-
-                      if (photos.length === 2) {
-                        return (
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {photos.map((photo, idx) => (
-                              <div 
-                                key={idx} 
-                                className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                                onClick={() => setSelectedImageUrl(photo)}
-                              >
-                                <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      }
-
-                      if (photos.length >= 3) {
-                        return (
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {photos.slice(0, 3).map((photo, idx) => (
-                              <div 
-                                key={idx} 
-                                className={cn(
-                                  "aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl relative",
-                                  idx === 2 && photos.length > 3 && "relative"
-                                )}
-                                onClick={() => setSelectedImageUrl(photo)}
-                              >
-                                <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
-                                {idx === 2 && photos.length > 3 && (
-                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                    <span className="text-white font-bold text-lg">+{photos.length - 3}</span>
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      }
-
-                      return null;
-                    })()}
-                    
-                    <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <CheckCircle className="h-3 w-3 text-success" />
-                      Tap images to view full size
-                    </p>
-                  </div>
-                </div>
+                <PortfolioCarousel 
+                    photos={bid.attachments} 
+                    onPhotoClick={(index) => {
+                      setPhotoGalleryInitialIndex(index);
+                      setIsPhotoGalleryOpen(true);
+                    }} 
+                  />
               </div>
             </>
           )}
@@ -1077,26 +1112,15 @@ export default function BidDetails() {
         )}
       </div>
 
-      {/* Image Preview Dialog */}
-      <Dialog open={!!selectedImageUrl} onOpenChange={() => setSelectedImageUrl(null)}>
-        <DialogContent className="max-w-4xl w-full p-0 bg-background/95">
-          <div className="relative w-full h-[80vh] flex items-center justify-center">
-            <button
-              onClick={() => setSelectedImageUrl(null)}
-              className="absolute top-4 right-4 z-50 p-2 bg-card/10 hover:bg-card/20 rounded-full transition-colors"
-            >
-              <ArrowLeft className="h-6 w-6 text-white" />
-            </button>
-            {selectedImageUrl && (
-              <img
-                src={selectedImageUrl}
-                alt="Full size"
-                className="max-w-full max-h-full object-contain"
-              />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Fullscreen Photo Gallery */}
+      {bid?.attachments && bid.attachments.length > 0 && (
+        <FullscreenPhotoGallery
+          open={isPhotoGalleryOpen}
+          onClose={() => setIsPhotoGalleryOpen(false)}
+          photos={bid.attachments}
+          initialIndex={photoGalleryInitialIndex}
+        />
+      )}
 
       {/* Message Sheet */}
       {taskId && (
