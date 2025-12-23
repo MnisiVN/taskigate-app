@@ -396,8 +396,8 @@ export default function TaskerMyTasks() {
             <div 
               ref={virtualContainerRef}
               className={cn(
-                "lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
-                shouldVirtualize ? "relative" : "space-y-3 lg:space-y-0"
+                "flex flex-col gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
+                shouldVirtualize && "relative"
               )}
               style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
             >
@@ -439,7 +439,6 @@ export default function TaskerMyTasks() {
                   <div
                     key={task.id}
                     style={shouldVirtualize ? style : undefined}
-                    className={shouldVirtualize ? "pb-3" : ""}
                   >
                     <div
                       className={cn(
