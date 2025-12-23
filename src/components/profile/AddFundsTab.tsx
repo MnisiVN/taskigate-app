@@ -84,7 +84,7 @@ export const AddFundsTab = ({ tokenId }: AddFundsTabProps) => {
   return (
     <form onSubmit={handleAddFunds} className="space-y-6">
       {/* Info Card */}
-      <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
+      <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10">
         <div className="flex items-start gap-3">
           <div className="p-2 bg-primary/10 rounded-lg shrink-0">
             <Wallet className="h-5 w-5 text-primary" />
