@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatDistanceToNow, differenceInHours } from "date-fns";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { formatName } from "@/lib/utils";
 
 interface Bid {
   id: string;
@@ -153,12 +154,14 @@ export const TaskBidsPreview = ({
             </div>
             <div>
               <p className="font-medium text-sm text-foreground">
-                {bid.profiles?.first_name} {bid.profiles?.last_name}
+                {formatName(bid.profiles?.first_name, bid.profiles?.last_name)}
               </p>
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Star className="h-3 w-3 text-warning fill-warning" />
                 <span>
-                  {bid.profiles?.rating ? Number(bid.profiles.rating).toFixed(1) : "New"} • {bid.profiles?.total_reviews || 0} reviews
+                  {bid.profiles?.rating && Number(bid.profiles.rating) > 0 
+                    ? `${Number(bid.profiles.rating).toFixed(1)} (${bid.profiles?.total_reviews || 0} reviews)` 
+                    : "New tasker"}
                 </span>
               </div>
             </div>
