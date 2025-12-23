@@ -9,7 +9,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatDistanceToNow, differenceInHours } from "date-fns";
 import { cn } from "@/lib/utils";
 import { formatName } from "@/lib/utils";
-
 interface Bid {
   id: string;
   amount: number;
@@ -27,7 +26,6 @@ interface Bid {
     kyc_status?: string;
   };
 }
-
 interface BidsReviewSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,59 +39,82 @@ interface BidsReviewSheetProps {
 }
 
 // Calculate bid score based on multiple factors
-const calculateBidScore = (bid: Bid, allBids: Bid[]): { score: number; badges: string[] } => {
+const calculateBidScore = (bid: Bid, allBids: Bid[]): {
+  score: number;
+  badges: string[];
+} => {
   let score = 0;
   const badges: string[] = [];
-  
+
   // Rating score (max 40 points)
   const rating = bid.profiles?.rating || 0;
-  score += (rating / 5) * 40;
+  score += rating / 5 * 40;
   if (rating >= 4.8) badges.push("top-rated");
-  
+
   // Reviews score (max 25 points)
   const reviews = bid.profiles?.total_reviews || 0;
   const maxReviews = Math.max(...allBids.map(b => b.profiles?.total_reviews || 0), 1);
-  score += (Math.min(reviews, maxReviews) / maxReviews) * 25;
+  score += Math.min(reviews, maxReviews) / maxReviews * 25;
   if (reviews >= 50) badges.push("experienced");
-  
+
   // Price competitiveness (max 20 points)
   const prices = allBids.map(b => b.amount);
   const minPrice = Math.min(...prices);
   const maxPrice = Math.max(...prices);
   const priceRange = maxPrice - minPrice || 1;
-  const priceScore = ((maxPrice - bid.amount) / priceRange) * 20;
+  const priceScore = (maxPrice - bid.amount) / priceRange * 20;
   score += priceScore;
   if (bid.amount === minPrice && allBids.length > 1) badges.push("best-price");
-  
+
   // Recency score (max 15 points)
   const hoursAgo = differenceInHours(new Date(), new Date(bid.created_at));
-  const recencyScore = Math.max(0, 15 - (hoursAgo * 0.5));
+  const recencyScore = Math.max(0, 15 - hoursAgo * 0.5);
   score += recencyScore;
   if (hoursAgo < 1) badges.push("fast-response");
-  
+
   // Verified bonus
   if (bid.profiles?.kyc_status === "verified") badges.push("verified");
-  
-  return { score, badges };
+  return {
+    score,
+    badges
+  };
 };
-
 const getBadgeInfo = (badge: string) => {
   switch (badge) {
     case "top-rated":
-      return { label: "Top Rated", icon: Star, className: "bg-warning/10 text-warning border-warning/20" };
+      return {
+        label: "Top Rated",
+        icon: Star,
+        className: "bg-warning/10 text-warning border-warning/20"
+      };
     case "experienced":
-      return { label: "Experienced", icon: Award, className: "bg-primary/10 text-primary border-primary/20" };
+      return {
+        label: "Experienced",
+        icon: Award,
+        className: "bg-primary/10 text-primary border-primary/20"
+      };
     case "best-price":
-      return { label: "Best Price", icon: TrendingUp, className: "bg-success/10 text-success border-success/20" };
+      return {
+        label: "Best Price",
+        icon: TrendingUp,
+        className: "bg-success/10 text-success border-success/20"
+      };
     case "fast-response":
-      return { label: "Quick Reply", icon: Zap, className: "bg-violet-500/10 text-violet-600 border-violet-500/20" };
+      return {
+        label: "Quick Reply",
+        icon: Zap,
+        className: "bg-violet-500/10 text-violet-600 border-violet-500/20"
+      };
     case "verified":
-      return { label: "Verified", icon: CheckCircle, className: "bg-primary/10 text-primary border-primary/20" };
+      return {
+        label: "Verified",
+        icon: CheckCircle,
+        className: "bg-primary/10 text-primary border-primary/20"
+      };
     default:
       return null;
   }
 };
-
 export const BidsReviewSheet = ({
   open,
   onOpenChange,
@@ -103,33 +124,32 @@ export const BidsReviewSheet = ({
   processingBid,
   onAccept,
   onReject,
-  onViewBid,
+  onViewBid
 }: BidsReviewSheetProps) => {
   // Calculate scores and sort bids
   const rankedBids = useMemo(() => {
     if (!bids || bids.length === 0) return [];
-    
-    return [...bids]
-      .map(bid => ({
-        ...bid,
-        ...calculateBidScore(bid, bids)
-      }))
-      .sort((a, b) => b.score - a.score);
+    return [...bids].map(bid => ({
+      ...bid,
+      ...calculateBidScore(bid, bids)
+    })).sort((a, b) => b.score - a.score);
   }, [bids]);
 
   // Calculate quick stats
   const stats = useMemo(() => {
-    if (!bids || bids.length === 0) return { avgPrice: 0, minPrice: 0, maxPrice: 0 };
+    if (!bids || bids.length === 0) return {
+      avgPrice: 0,
+      minPrice: 0,
+      maxPrice: 0
+    };
     const prices = bids.map(b => b.amount);
     return {
       avgPrice: Math.round(prices.reduce((a, b) => a + b, 0) / prices.length),
       minPrice: Math.min(...prices),
-      maxPrice: Math.max(...prices),
+      maxPrice: Math.max(...prices)
     };
   }, [bids]);
-
-  const BidsContent = () => (
-    <div className="flex flex-col h-full">
+  const BidsContent = () => <div className="flex flex-col h-full">
       {/* Quick Stats Bar */}
       <div className="px-4 pb-3 border-b border-border">
         <div className="flex items-center justify-between text-xs">
@@ -157,32 +177,17 @@ export const BidsReviewSheet = ({
       <ScrollArea className="flex-1 px-4">
         <div className="space-y-3 py-4">
           {rankedBids.map((bid, index) => {
-            const taskerName = formatName(bid.profiles?.first_name, bid.profiles?.last_name);
-            const isTopPick = index === 0 && bid.status === "pending";
-            
-            return (
-              <div
-                key={bid.id}
-                className={cn(
-                  "relative rounded-xl border transition-all",
-                  isTopPick 
-                    ? "bg-success/5 border-success/30 shadow-sm" 
-                    : "bg-card border-border hover:border-muted-foreground/30"
-                )}
-              >
+          const taskerName = formatName(bid.profiles?.first_name, bid.profiles?.last_name);
+          const isTopPick = index === 0 && bid.status === "pending";
+          return <div key={bid.id} className={cn("relative rounded-xl border transition-all", isTopPick ? "bg-success/5 border-success/30 shadow-sm" : "bg-card border-border hover:border-muted-foreground/30")}>
                 {/* Top Pick Badge - positioned like task card badges */}
-                {isTopPick && (
-                  <Badge className="absolute -top-2 right-3 bg-success text-white border-0 text-[9px] px-2 py-0.5 h-5 rounded-full shadow-sm z-10">
+                {isTopPick && <Badge className="absolute -top-2 right-3 bg-success text-white border-0 text-[9px] px-2 py-0.5 h-5 rounded-full shadow-sm z-10">
                     <Award className="h-2.5 w-2.5 mr-1" />
                     Recommended
-                  </Badge>
-                )}
+                  </Badge>}
 
                 {/* Main Content */}
-                <div 
-                  className="p-4 cursor-pointer"
-                  onClick={() => onViewBid(bid.id)}
-                >
+                <div className="p-4 cursor-pointer" onClick={() => onViewBid(bid.id)}>
                   <div className="flex items-start gap-3">
                     {/* Avatar */}
                     <div className="relative shrink-0">
@@ -192,11 +197,9 @@ export const BidsReviewSheet = ({
                           {bid.profiles?.first_name?.[0]}{bid.profiles?.last_name?.[0]}
                         </AvatarFallback>
                       </Avatar>
-                      {bid.profiles?.kyc_status === "verified" && (
-                        <div className="absolute -bottom-0.5 -right-0.5 bg-primary rounded-full p-0.5">
+                      {bid.profiles?.kyc_status === "verified" && <div className="absolute -bottom-0.5 -right-0.5 bg-primary rounded-full p-0.5">
                           <CheckCircle className="h-3 w-3 text-white" />
-                        </div>
-                      )}
+                        </div>}
                     </div>
 
                     {/* Info */}
@@ -216,26 +219,23 @@ export const BidsReviewSheet = ({
                                 ({bid.profiles?.total_reviews || 0})
                               </span>
                             </div>
-                            {bid.eta_days && (
-                              <>
+                            {bid.eta_days && <>
                                 <span className="text-muted-foreground/40">•</span>
                                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                   <Clock className="h-3 w-3" />
                                   <span>{bid.eta_days}d</span>
                                 </div>
-                              </>
-                            )}
+                              </>}
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className={cn(
-                            "text-lg font-bold",
-                            isTopPick ? "text-success" : "text-foreground"
-                          )}>
+                          <p className={cn("text-lg font-bold", isTopPick ? "text-success" : "text-foreground")}>
                             R{bid.amount}
                           </p>
                           <p className="text-[10px] text-muted-foreground">
-                            {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
+                            {formatDistanceToNow(new Date(bid.created_at), {
+                          addSuffix: true
+                        })}
                           </p>
                         </div>
                       </div>
@@ -245,105 +245,72 @@ export const BidsReviewSheet = ({
                   </div>
 
                   {/* Badges - Full width aligned to start */}
-                  {bid.badges.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-3">
+                  {bid.badges.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">
                       {bid.badges.slice(0, 3).map(badge => {
-                        const info = getBadgeInfo(badge);
-                        if (!info) return null;
-                        const Icon = info.icon;
-                        return (
-                          <Badge 
-                            key={badge} 
-                            variant="outline" 
-                            className={cn("text-[9px] px-1.5 py-0 h-5 rounded-full", info.className)}
-                          >
+                  const info = getBadgeInfo(badge);
+                  if (!info) return null;
+                  const Icon = info.icon;
+                  return <Badge key={badge} variant="outline" className={cn("text-[9px] px-1.5 py-0 h-5 rounded-full", info.className)}>
                             <Icon className="h-2.5 w-2.5 mr-0.5" />
                             {info.label}
-                          </Badge>
-                        );
-                      })}
-                    </div>
-                  )}
+                          </Badge>;
+                })}
+                    </div>}
 
                   {/* Message Preview - Full width aligned to start */}
-                  {bid.message && (
-                    <p className="text-xs text-muted-foreground mt-2 line-clamp-2 italic">
+                  {bid.message && <p className="text-xs text-muted-foreground mt-2 line-clamp-2 italic">
                       "{bid.message}"
-                    </p>
-                  )}
+                    </p>}
                 </div>
 
                 {/* Action Buttons */}
-                {bid.status === "pending" && (
-                  <div className="px-4 pb-4 flex gap-3">
-                    <Button
-                      variant="outline"
-                      className="flex-1 h-11 rounded-full font-semibold"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onReject(bid.id);
-                      }}
-                      disabled={processingBid}
-                    >
+                {bid.status === "pending" && <div className="px-4 pb-4 flex gap-3">
+                    <Button variant="outline" className="flex-1 h-11 rounded-full font-semibold" onClick={e => {
+                e.stopPropagation();
+                onReject(bid.id);
+              }} disabled={processingBid}>
                       Decline
                     </Button>
-                    <Button
-                      className="flex-1 h-11 rounded-full font-semibold"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAccept(bid.id);
-                      }}
-                      disabled={processingBid}
-                    >
+                    <Button className="flex-1 h-11 rounded-full font-semibold" onClick={e => {
+                e.stopPropagation();
+                onAccept(bid.id);
+              }} disabled={processingBid}>
                       Accept
                     </Button>
-                  </div>
-                )}
+                  </div>}
 
-                {bid.status === "accepted" && (
-                  <div className="px-4 pb-4">
+                {bid.status === "accepted" && <div className="px-4 pb-4">
                     <Badge className="bg-success/10 text-success border-success/20">
                       <CheckCircle className="h-3 w-3 mr-1" />
                       Accepted
                     </Badge>
-                  </div>
-                )}
+                  </div>}
 
-                {bid.status === "rejected" && (
-                  <div className="px-4 pb-4">
+                {bid.status === "rejected" && <div className="px-4 pb-4">
                     <Badge variant="secondary">Declined</Badge>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  </div>}
+              </div>;
+        })}
         </div>
       </ScrollArea>
-    </div>
-  );
-
+    </div>;
   if (isMobile) {
-    return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
+    return <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[92vh]">
-          <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-muted my-3" />
+          
           <DrawerHeader className="pb-2 pt-0">
             <DrawerTitle className="text-lg text-center">Review Bids</DrawerTitle>
           </DrawerHeader>
           <BidsContent />
         </DrawerContent>
-      </Drawer>
-    );
+      </Drawer>;
   }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+  return <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[85vh] p-0 overflow-hidden">
         <DialogHeader className="p-4 pb-2">
           <DialogTitle>Review Bids</DialogTitle>
         </DialogHeader>
         <BidsContent />
       </DialogContent>
-    </Dialog>
-  );
+    </Dialog>;
 };
