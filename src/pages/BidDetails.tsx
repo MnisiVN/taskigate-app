@@ -1105,19 +1105,19 @@ export default function BidDetails() {
                   <Button
                     variant="outline"
                     onClick={() => setIsMessageSheetOpen(true)}
-                    className="h-11 flex-1 rounded-full text-[11px] gap-1"
+                    className="h-11 flex-1 rounded-full"
                   >
-                    <MessageCircle className="h-2.5 w-2.5 flex-shrink-0" />
-                    <span className="whitespace-nowrap">Message {taskerName}</span>
+                    <MessageCircle className="h-5 w-5 mr-2" />
+                    Message {taskerName}
                   </Button>
                 )}
                 <Button
                   size="lg"
                   onClick={handleAcceptBid}
-                  className="flex-1 min-w-0 h-11 rounded-full text-[11px] gap-1"
+                  className="flex-1 min-w-0 h-11 rounded-full"
                 >
-                  <CheckCircle className="h-2.5 w-2.5 flex-shrink-0" />
-                  <span className="whitespace-nowrap">Accept & Pay R{bid.amount}</span>
+                  <CheckCircle className="h-4 w-4 mr-2 flex-shrink-0" />
+                  <span className="truncate">Accept & Pay R{bid.amount}</span>
                 </Button>
               </div>
 
