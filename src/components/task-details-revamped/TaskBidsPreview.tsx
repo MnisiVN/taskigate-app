@@ -1,4 +1,4 @@
-import { Star, ChevronRight, Gavel, UserPlus, Sparkles } from "lucide-react";
+import { Star, ChevronRight, Gavel, UserPlus, Sparkles, Shield, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,12 +13,15 @@ interface Bid {
   amount: number;
   created_at: string;
   status: string;
+  eta_days?: number;
+  message?: string | null;
   profiles?: {
     first_name?: string;
     last_name?: string;
     avatar_url?: string;
     rating?: number;
     total_reviews?: number;
+    kyc_status?: string;
   };
 }
 
@@ -161,45 +164,73 @@ export const TaskBidsPreview = ({
         <div
           key={bid.id}
           onClick={() => onBidClick?.(bid.id)}
-          className="flex items-center justify-between p-3 bg-muted/50 rounded-xl cursor-pointer hover:bg-muted transition-colors"
+          className="p-4 bg-muted/50 rounded-xl cursor-pointer hover:bg-muted transition-colors"
         >
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={bid.profiles?.avatar_url} />
-                <AvatarFallback>
-                  {bid.profiles?.first_name?.[0]}
-                  {bid.profiles?.last_name?.[0]}
-                </AvatarFallback>
-              </Avatar>
-              {index === 0 && (
-                <Badge className="absolute -top-1 -right-1 h-4 px-1.5 text-[10px] bg-success text-white border-0 rounded-full">
-                  #1
-                </Badge>
-              )}
-            </div>
-            <div>
-              <p className="font-medium text-sm text-foreground">
-                {formatName(bid.profiles?.first_name, bid.profiles?.last_name)}
-              </p>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Star className="h-3 w-3 text-warning fill-warning" />
-                <span>
-                  {bid.profiles?.rating && Number(bid.profiles.rating) > 0 
-                    ? `${Number(bid.profiles.rating).toFixed(1)} (${bid.profiles?.total_reviews || 0} reviews)` 
-                    : "New tasker"}
-                </span>
+          {/* Top row: Avatar, Name, Amount */}
+          <div className="flex items-start justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Avatar className="h-12 w-12">
+                  <AvatarImage src={bid.profiles?.avatar_url} />
+                  <AvatarFallback className="text-sm">
+                    {bid.profiles?.first_name?.[0]}
+                    {bid.profiles?.last_name?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+                {index === 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-4 px-1.5 text-[10px] bg-success text-white border-0 rounded-full">
+                    #1
+                  </Badge>
+                )}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <p className="font-semibold text-sm text-foreground">
+                    {formatName(bid.profiles?.first_name, bid.profiles?.last_name)}
+                  </p>
+                  {bid.profiles?.kyc_status === 'verified' && (
+                    <Badge variant="secondary" className="gap-0.5 text-[9px] px-1.5 py-0 h-4 bg-green-500/10 text-green-600 border-green-500/30">
+                      <Shield className="h-2.5 w-2.5" />
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Star className="h-3 w-3 text-warning fill-warning" />
+                  <span>
+                    {bid.profiles?.rating && Number(bid.profiles.rating) > 0 
+                      ? `${Number(bid.profiles.rating).toFixed(1)} (${bid.profiles?.total_reviews || 0})` 
+                      : "New tasker"}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          <div className="text-right flex items-center gap-2">
-            <div>
-              <p className="font-bold text-foreground">R{bid.amount}</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="text-right">
+              <p className="font-bold text-lg text-foreground">R{bid.amount}</p>
+              <p className="text-[11px] text-muted-foreground">
                 {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
               </p>
             </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </div>
+
+          {/* Bottom row: ETA and message preview */}
+          <div className="flex items-center justify-between pt-2 border-t border-border/50">
+            <div className="flex items-center gap-3">
+              {bid.eta_days && (
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Clock className="h-3 w-3" />
+                  <span>{bid.eta_days} {bid.eta_days === 1 ? 'day' : 'days'}</span>
+                </div>
+              )}
+              {bid.message && (
+                <p className="text-xs text-muted-foreground truncate max-w-[180px]">
+                  "{bid.message}"
+                </p>
+              )}
+              {!bid.eta_days && !bid.message && (
+                <p className="text-xs text-muted-foreground">Tap to view details</p>
+              )}
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
           </div>
         </div>
       ))}
