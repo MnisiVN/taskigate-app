@@ -10,7 +10,7 @@ import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
-import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useState, useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -27,7 +27,7 @@ import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 
 // Portfolio Carousel Component
-const PortfolioCarousel = ({ photos, onPhotoClick }: { photos: string[]; onPhotoClick: (index: number) => void }) => {
+const PortfolioCarousel = ({ photos, onPhotoClick, onOpenGrid }: { photos: string[]; onPhotoClick: (index: number) => void; onOpenGrid?: () => void }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -115,6 +115,17 @@ const PortfolioCarousel = ({ photos, onPhotoClick }: { photos: string[]; onPhoto
           {selectedIndex + 1} / {photos.length}
         </div>
       )}
+
+      {/* Grid Button - Bottom Right */}
+      {photos.length > 1 && onOpenGrid && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onOpenGrid(); }}
+          className="absolute bottom-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          aria-label="View as grid"
+        >
+          <LayoutGrid className="w-6 h-6" />
+        </button>
+      )}
     </div>
   );
 };
@@ -126,6 +137,7 @@ export default function BidDetails() {
   const isMobile = useIsMobile();
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
   const [photoGalleryInitialIndex, setPhotoGalleryInitialIndex] = useState(0);
+  const [photoGalleryInitialView, setPhotoGalleryInitialView] = useState<"fullscreen" | "grid">("fullscreen");
   const [isProcessing, setIsProcessing] = useState(false);
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const updateBidStatus = useUpdateBidStatus();
@@ -972,8 +984,14 @@ export default function BidDetails() {
                     photos={bid.attachments} 
                     onPhotoClick={(index) => {
                       setPhotoGalleryInitialIndex(index);
+                      setPhotoGalleryInitialView("fullscreen");
                       setIsPhotoGalleryOpen(true);
-                    }} 
+                    }}
+                    onOpenGrid={() => {
+                      setPhotoGalleryInitialIndex(0);
+                      setPhotoGalleryInitialView("grid");
+                      setIsPhotoGalleryOpen(true);
+                    }}
                   />
               </div>
             </>
@@ -1119,6 +1137,7 @@ export default function BidDetails() {
           onClose={() => setIsPhotoGalleryOpen(false)}
           photos={bid.attachments}
           initialIndex={photoGalleryInitialIndex}
+          initialView={photoGalleryInitialView}
         />
       )}
 
