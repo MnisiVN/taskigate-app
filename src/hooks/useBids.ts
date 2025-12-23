@@ -23,6 +23,31 @@ export interface Bid {
   };
 }
 
+const normalizeBid = (bid: any): Bid => {
+  if (bid?.profiles) return bid as Bid;
+
+  return {
+    id: bid.id,
+    task_id: bid.task_id,
+    tasker_id: bid.tasker_id,
+    amount: bid.amount,
+    message: bid.message ?? null,
+    eta_days: bid.eta_days ?? 0,
+    status: bid.status,
+    created_at: bid.created_at,
+    updated_at: bid.updated_at,
+    attachments: bid.attachments ?? [],
+    profiles: {
+      first_name: bid.first_name ?? null,
+      last_name: bid.last_name ?? null,
+      avatar_url: bid.avatar_url ?? null,
+      rating: bid.rating ?? null,
+      total_reviews: bid.total_reviews ?? null,
+      kyc_status: bid.kyc_status ?? null,
+    },
+  };
+};
+
 export const useBids = (taskId: string, enabled: boolean = true) => {
   return useQuery({
     queryKey: ['bids', taskId],
@@ -32,7 +57,8 @@ export const useBids = (taskId: string, enabled: boolean = true) => {
       });
 
       if (error) throw error;
-      
+
+      // Map into the normalized shape used throughout the app
       return (data || []).map((bid: any) => ({
         id: bid.id,
         task_id: bid.task_id,
@@ -54,6 +80,8 @@ export const useBids = (taskId: string, enabled: boolean = true) => {
         }
       })) as Bid[];
     },
+    // IMPORTANT: also normalize cached/prefetched data that might be in a flat shape
+    select: (data: any) => (data || []).map(normalizeBid),
     enabled: !!taskId && enabled,
     staleTime: 1 * 60 * 1000,
     gcTime: 5 * 60 * 1000,
