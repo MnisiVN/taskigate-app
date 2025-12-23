@@ -502,13 +502,13 @@ export const BidSubmissionForm = ({
                         </div>)}
                     </div>}
                   
-                  <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading || previewUrls.length >= 5} className="w-full h-11 border-2 border-dashed text-sm">
+                  <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading || previewUrls.length >= 4} className="w-full h-11 border-2 border-dashed text-sm">
                     {uploading ? <>
                         <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
                         Uploading...
                       </> : <>
                         <Upload className="h-4 w-4 mr-2" />
-                        {previewUrls.length > 0 ? `Add more (${previewUrls.length}/5)` : "Upload photos"}
+                        {previewUrls.length > 0 ? `Add more (${previewUrls.length}/4)` : "Upload photos"}
                       </>}
                   </Button>
                   <p className="text-xs text-muted-foreground text-center">
