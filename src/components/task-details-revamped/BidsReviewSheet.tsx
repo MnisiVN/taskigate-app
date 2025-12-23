@@ -326,18 +326,9 @@ export const BidsReviewSheet = ({
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[92vh]">
-          <DrawerHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <DrawerTitle className="text-lg">Review Bids</DrawerTitle>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8" 
-                onClick={() => onOpenChange(false)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
+          <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-muted my-3" />
+          <DrawerHeader className="pb-2 pt-0">
+            <DrawerTitle className="text-lg text-center">Review Bids</DrawerTitle>
           </DrawerHeader>
           <BidsContent />
         </DrawerContent>
