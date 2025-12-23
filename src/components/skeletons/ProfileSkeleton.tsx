@@ -68,12 +68,14 @@ export const PortfolioGridSkeleton = () => (
 
 // Full profile page skeleton
 export const ProfilePageSkeleton = () => (
-  <div className="space-y-4 p-4 animate-fade-in">
+  <div className="min-h-screen space-y-4 p-4 animate-fade-in">
     <ProfileHeaderSkeleton />
     <ProfileStatsSkeleton />
     <ProfileSectionSkeleton lines={4} />
     <SkillsListSkeleton />
     <PortfolioGridSkeleton />
+    <ProfileSectionSkeleton lines={3} />
+    <ProfileSectionSkeleton lines={2} />
   </div>
 );
 

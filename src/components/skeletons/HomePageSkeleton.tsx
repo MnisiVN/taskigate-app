@@ -144,7 +144,7 @@ export const CompleteProfileSkeleton = () => (
 
 // Full tasker home skeleton
 export const TaskerHomeSkeleton = () => (
-  <div className="space-y-4 px-[9px] py-4 animate-pulse">
+  <div className="min-h-screen space-y-4 px-[9px] py-4 animate-pulse">
     {/* Hero/Carousel placeholder */}
     <Skeleton className="h-32 w-full rounded-xl" />
     
@@ -173,7 +173,7 @@ export const TaskerHomeSkeleton = () => (
 
 // Full client home skeleton
 export const ClientHomeSkeleton = () => (
-  <div className="space-y-4 px-[9px] py-4 animate-pulse">
+  <div className="min-h-screen space-y-4 px-[9px] py-4 animate-pulse">
     {/* Hero/Carousel placeholder */}
     <Skeleton className="h-32 w-full rounded-xl" />
     
@@ -202,7 +202,7 @@ export const ClientHomeSkeleton = () => (
 
 // Generic home page skeleton (used as fallback)
 export const HomePageSkeleton = () => (
-  <div className="space-y-4 px-[9px] py-4 animate-pulse">
+  <div className="min-h-screen space-y-4 px-[9px] py-4 animate-pulse">
     <Skeleton className="h-32 w-full rounded-xl" />
     <StatsGridSkeleton />
     <TaskSectionSkeleton />
