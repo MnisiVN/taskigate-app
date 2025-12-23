@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 interface PendingClientActions {
   awaitingPayment: number;
   pendingBids: number;
+  tasksWithBids: number;
   awaitingReview: number;
   pendingReviews: number;
   disputed: number;
@@ -18,6 +19,7 @@ export const usePendingClientActions = (userId: string | undefined) => {
       if (!userId) return { 
         awaitingPayment: 0, 
         pendingBids: 0, 
+        tasksWithBids: 0,
         awaitingReview: 0, 
         pendingReviews: 0, 
         disputed: 0, 
@@ -60,14 +62,22 @@ export const usePendingClientActions = (userId: string | undefined) => {
         .eq("status", "open");
 
       let pendingBidsCount = 0;
+      let tasksWithBidsCount = 0;
       if (openTasks && openTasks.length > 0) {
         const taskIds = openTasks.map(t => t.id);
-        const { count } = await supabase
+        
+        // Get all pending bids for these tasks
+        const { data: pendingBids } = await supabase
           .from("bids")
-          .select("id", { count: "exact", head: true })
+          .select("id, task_id")
           .in("task_id", taskIds)
           .eq("status", "pending");
-        pendingBidsCount = count || 0;
+        
+        pendingBidsCount = pendingBids?.length || 0;
+        
+        // Count unique tasks that have bids
+        const uniqueTasksWithBids = new Set(pendingBids?.map(b => b.task_id) || []);
+        tasksWithBidsCount = uniqueTasksWithBids.size;
       }
 
       // Count tasks awaiting client review (completion_requested status)
@@ -129,11 +139,12 @@ export const usePendingClientActions = (userId: string | undefined) => {
       return {
         awaitingPayment: awaitingPaymentCount,
         pendingBids: pendingBidsCount,
+        tasksWithBids: tasksWithBidsCount,
         awaitingReview: awaitingReviewCount || 0,
         pendingReviews: pendingReviewsCount,
         disputed: disputedCount || 0,
         unreadMessages: unreadCount,
-        total: awaitingPaymentCount + pendingBidsCount + (awaitingReviewCount || 0) + pendingReviewsCount + (disputedCount || 0) + unreadCount,
+        total: awaitingPaymentCount + tasksWithBidsCount + (awaitingReviewCount || 0) + pendingReviewsCount + (disputedCount || 0) + unreadCount,
       };
     },
     enabled: !!userId,
