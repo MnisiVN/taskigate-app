@@ -47,9 +47,9 @@ export function SimilarTasksSection({ taskId, categorySlug }: SimilarTasksSectio
   return (
     <>
       <div className="h-2 bg-background lg:hidden" />
-      <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
+      <div className="bg-card px-4 pt-3 pb-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between -mt-1">
             <h3 className="text-sm font-medium text-muted-foreground">Similar Tasks</h3>
             <Button 
               variant="ghost" 
