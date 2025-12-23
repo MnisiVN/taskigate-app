@@ -85,7 +85,7 @@ export const useStartTask = () => {
       setLoadingStage('idle');
       
       // Navigate to "active work" tab where task now resides
-      navigate('/my-tasks?tab=tasker-active');
+      navigate('/my-tasks?tab=active_work');
     },
     onError: (error: Error, taskId: string, context: any) => {
       setLoadingStage('idle');
