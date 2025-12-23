@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Bell, Search, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageCircle, ClipboardCheck, AlertOctagon, Play, Circle } from "lucide-react";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
+import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
@@ -31,6 +33,7 @@ import { formatDistanceToNow, format } from "date-fns";
 import { formatTaskBudget } from "@/lib/utils";
 const ClientHome = () => {
   const navigate = useNavigate();
+  const isFabVisible = useScrollDirection();
   const {
     user,
     profile
@@ -968,7 +971,13 @@ const ClientHome = () => {
       <BookAgainSheet open={bookAgainOpen} onOpenChange={setBookAgainOpen} task={bookAgainTask} onRebookSameTasker={handleRebookSameTasker} onPostSimilarTask={handlePostSimilarTask} />
 
       {/* Floating Action Button */}
-      <button onClick={() => navigate('/post-task-options')} className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
+      <button 
+        onClick={() => navigate('/post-task-options')} 
+        className={cn(
+          "fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
+          isFabVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
+        )}
+      >
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
     </div>;

@@ -29,6 +29,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect, useCallback } from "react";
 import { Clock as HistoryIcon, TrendingUp as TrendingIcon, X } from "lucide-react";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 
 interface LocationState {
@@ -42,6 +43,7 @@ export default function Discover() {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = location.state as LocationState | null;
+  const isFabVisible = useScrollDirection();
   
   const {
     user,
@@ -684,7 +686,13 @@ export default function Discover() {
       <BottomNav />
 
       {/* Floating Action Button */}
-      <button onClick={() => navigate('/post-task-options')} className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
+      <button 
+        onClick={() => navigate('/post-task-options')} 
+        className={cn(
+          "fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
+          isFabVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
+        )}
+      >
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
     </div>
