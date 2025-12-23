@@ -73,6 +73,18 @@ export const TaskBidsPreview = ({
 }: TaskBidsPreviewProps) => {
   const navigate = useNavigate();
   
+  // Sort bids by calculated score (highest first) - MUST be before any early returns
+  const rankedBids = useMemo(() => {
+    if (bids.length === 0) return [];
+    
+    return [...bids]
+      .map(bid => ({
+        ...bid,
+        score: calculateBidScore(bid, bids)
+      }))
+      .sort((a, b) => b.score - a.score);
+  }, [bids]);
+  
   // Loading skeleton
   if (isLoading && bids.length === 0) {
     return (
@@ -95,18 +107,6 @@ export const TaskBidsPreview = ({
       </div>
     );
   }
-  
-  // Sort bids by calculated score (highest first)
-  const rankedBids = useMemo(() => {
-    if (bids.length === 0) return [];
-    
-    return [...bids]
-      .map(bid => ({
-        ...bid,
-        score: calculateBidScore(bid, bids)
-      }))
-      .sort((a, b) => b.score - a.score);
-  }, [bids]);
 
   // Empty state - personalized based on user role
   if (totalBidCount === 0) {
