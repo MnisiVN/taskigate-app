@@ -1153,7 +1153,7 @@ export const TaskDetailsRevamped = ({
                         {totalBidCount}
                       </Badge>
                     </div>
-                    <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} />
+                    <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} isLoading={bidsLoading} />
                   </div>}
 
                 {/* Accepted Bid Info - For assigned tasks */}

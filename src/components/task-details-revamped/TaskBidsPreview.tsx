@@ -2,6 +2,7 @@ import { Star, ChevronRight, Gavel, UserPlus, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow, differenceInHours } from "date-fns";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -29,6 +30,7 @@ interface TaskBidsPreviewProps {
   isTaskOwner?: boolean;
   isTasker?: boolean;
   taskId?: string;
+  isLoading?: boolean;
 }
 
 // Calculate bid score based on multiple factors
@@ -67,8 +69,32 @@ export const TaskBidsPreview = ({
   isTaskOwner = false,
   isTasker = false,
   taskId,
+  isLoading = false,
 }: TaskBidsPreviewProps) => {
   const navigate = useNavigate();
+  
+  // Loading skeleton
+  if (isLoading && bids.length === 0) {
+    return (
+      <div className="space-y-3">
+        {[1, 2].map((i) => (
+          <div key={i} className="flex items-center justify-between p-3 bg-muted/50 rounded-xl">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            </div>
+            <div className="text-right space-y-1.5">
+              <Skeleton className="h-4 w-16 ml-auto" />
+              <Skeleton className="h-3 w-20 ml-auto" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   
   // Sort bids by calculated score (highest first)
   const rankedBids = useMemo(() => {
