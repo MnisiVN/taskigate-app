@@ -898,13 +898,13 @@ const PostTask = () => {
                         </div>)}
                     </div>}
 
-                  <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading || uploadedPhotos.length >= 5} className="w-full h-11 border-2 border-dashed text-sm rounded-xl">
+                  <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading || uploadedPhotos.length >= 4} className="w-full h-11 border-2 border-dashed text-sm rounded-xl">
                     {isUploading ? <>
                         <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
                         Uploading...
                       </> : <>
                         <Upload className="h-4 w-4 mr-2" />
-                        {uploadedPhotos.length > 0 ? `Add more (${uploadedPhotos.length}/5)` : "Upload photos"}
+                        {uploadedPhotos.length > 0 ? `Add more (${uploadedPhotos.length}/4)` : "Upload photos"}
                       </>}
                   </Button>
                   <p className="text-xs text-muted-foreground text-center">
