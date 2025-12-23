@@ -1114,9 +1114,9 @@ export default function BidDetails() {
                 <Button
                   size="lg"
                   onClick={handleAcceptBid}
-                  className="flex-1 min-w-0 h-11 rounded-full text-sm"
+                  className="flex-1 min-w-0 h-11 rounded-full text-xs"
                 >
-                  <CheckCircle className="h-4 w-4 mr-1.5 flex-shrink-0" />
+                  <CheckCircle className="h-3.5 w-3.5 mr-1 flex-shrink-0" />
                   <span className="whitespace-nowrap">Accept & Pay R{bid.amount}</span>
                 </Button>
               </div>
