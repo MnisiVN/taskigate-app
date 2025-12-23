@@ -151,7 +151,7 @@ export const BidsReviewSheet = ({
   }, [bids]);
   const BidsContent = () => <div className="flex flex-col h-full">
       {/* Quick Stats Bar */}
-      <div className="px-4 pb-3 border-b border-border">
+      <div className="px-4 pt-3 pb-3 border-b border-border">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-4">
             <div className="text-center">
