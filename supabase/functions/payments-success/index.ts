@@ -51,9 +51,7 @@ Deno.serve(async (req) => {
     }
 
     // 3) Redirect based on payment type
-    const redirectUrl = isWalletDeposit
-      ? `${appOrigin}/my-office`
-      : `${appOrigin}/my-tasks?tab=${returnTab}`;
+    const redirectUrl = isWalletDeposit ? `${appOrigin}/payments` : `${appOrigin}/my-tasks?tab=${returnTab}`;
 
     console.log("✅ Redirecting user to:", redirectUrl);
 
