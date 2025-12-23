@@ -22,6 +22,7 @@ import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 type TabKey = "active" | "awaiting_payment" | "review_bids" | "awaiting_review" | "disputed" | "completed";
 interface TabConfig {
   key: TabKey;
@@ -68,6 +69,7 @@ const filterToTabMap: Record<string, TabKey | "all"> = {
 export default function MyTasks() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isFabVisible = useScrollDirection();
   const {
     user,
     profile,
@@ -445,7 +447,13 @@ export default function MyTasks() {
       </div>
 
       {/* Floating Action Button */}
-      <button onClick={() => navigate('/post-task-options')} className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
+      <button 
+        onClick={() => navigate('/post-task-options')} 
+        className={cn(
+          "fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
+          isFabVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
+        )}
+      >
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
 
