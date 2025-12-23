@@ -444,9 +444,9 @@ export default function MyTasks() {
         )}
       </div>
 
-      {/* FAB */}
-      <button onClick={() => navigate("/post-task")} className="fixed bottom-20 right-4 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-20">
-        <Plus className="w-6 h-6" />
+      {/* Floating Action Button */}
+      <button onClick={() => navigate('/post-task-options')} className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
+        <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
 
       <BottomNav />
