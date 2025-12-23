@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.58.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 Deno.serve(async (req) => {
@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     // Use SERVICE ROLE because TradeSafe won't pass Authorization headers
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "" // REQUIRED here
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", // REQUIRED here
     );
 
     let taskId = null;
@@ -51,9 +51,7 @@ Deno.serve(async (req) => {
     }
 
     // 3) Redirect based on payment type
-    const redirectUrl = isWalletDeposit
-      ? `${appOrigin}/my-office`
-      : `${appOrigin}/my-tasks?tab=${returnTab}`;
+    const redirectUrl = isWalletDeposit ? `${appOrigin}/payments` : `${appOrigin}/my-tasks?tab=${returnTab}`;
 
     console.log("❌ Payment failed. Redirecting user to:", redirectUrl);
 
@@ -62,14 +60,14 @@ Deno.serve(async (req) => {
       status: 302,
       headers: {
         ...corsHeaders,
-        Location: redirectUrl
-      }
+        Location: redirectUrl,
+      },
     });
   } catch (err) {
     console.error("payment-failure error:", err);
     return new Response("Internal Server Error", {
       status: 500,
-      headers: corsHeaders
+      headers: corsHeaders,
     });
   }
 });
