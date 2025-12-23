@@ -44,7 +44,28 @@ export const usePrefetchTaskDetails = () => {
           task_uuid: taskId
         });
         if (error) throw error;
-        return data;
+
+        // Store bids in the same shape expected by UI components (nested profiles)
+        return (data || []).map((bid: any) => ({
+          id: bid.id,
+          task_id: bid.task_id,
+          tasker_id: bid.tasker_id,
+          amount: bid.amount,
+          message: bid.message,
+          eta_days: bid.eta_days,
+          status: bid.status,
+          created_at: bid.created_at,
+          updated_at: bid.updated_at,
+          attachments: bid.attachments,
+          profiles: {
+            first_name: bid.first_name,
+            last_name: bid.last_name,
+            avatar_url: bid.avatar_url,
+            rating: bid.rating,
+            total_reviews: bid.total_reviews,
+            kyc_status: bid.kyc_status,
+          },
+        }));
       },
       staleTime: 1 * 60 * 1000, // 1 minute
     });
