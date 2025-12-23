@@ -15,6 +15,7 @@ export const usePullToRefresh = ({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const touchStartY = useRef(0);
+  const wasAtTop = useRef(false);
   const scrollableRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,25 +24,43 @@ export const usePullToRefresh = ({
     const container = scrollableRef.current;
     if (!container) return;
 
+    // Check if at top - handles both container scroll and window scroll
+    const isAtTop = () => {
+      const containerScrollTop = container.scrollTop;
+      const windowScrollTop = window.scrollY || document.documentElement.scrollTop;
+      return containerScrollTop <= 0 && windowScrollTop <= 0;
+    };
+
     const handleTouchStart = (e: TouchEvent) => {
       // Only track touch start if we're at the very top
-      if (container.scrollTop <= 0) {
+      if (isAtTop()) {
         touchStartY.current = e.touches[0].clientY;
+        wasAtTop.current = true;
       } else {
         // Reset to prevent accidental triggers
         touchStartY.current = 0;
+        wasAtTop.current = false;
       }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       // Only allow pull-to-refresh if we started at the top AND are still at the top
-      if (isRefreshing || container.scrollTop > 0 || touchStartY.current === 0) return;
+      if (isRefreshing || !wasAtTop.current || touchStartY.current === 0) return;
+      
+      // If user has scrolled away from top, cancel pull-to-refresh
+      if (!isAtTop()) {
+        if (isPulling) {
+          setIsPulling(false);
+          setPullDistance(0);
+        }
+        return;
+      }
 
       const touchY = e.touches[0].clientY;
       const distance = touchY - touchStartY.current;
 
       // Only trigger if pulling down (positive distance) and at top
-      if (distance > 0 && container.scrollTop <= 0) {
+      if (distance > 0) {
         setIsPulling(true);
         setPullDistance(Math.min(distance, threshold * 1.5));
         
@@ -50,7 +69,7 @@ export const usePullToRefresh = ({
           e.preventDefault();
         }
       } else {
-        // Reset if scrolling up or not at top
+        // Reset if scrolling up
         if (isPulling) {
           setIsPulling(false);
           setPullDistance(0);
@@ -59,7 +78,10 @@ export const usePullToRefresh = ({
     };
 
     const handleTouchEnd = async () => {
-      if (!isPulling) return;
+      if (!isPulling) {
+        wasAtTop.current = false;
+        return;
+      }
 
       if (pullDistance >= threshold) {
         setIsRefreshing(true);
@@ -70,11 +92,13 @@ export const usePullToRefresh = ({
             setIsRefreshing(false);
             setIsPulling(false);
             setPullDistance(0);
+            wasAtTop.current = false;
           }, 500);
         }
       } else {
         setIsPulling(false);
         setPullDistance(0);
+        wasAtTop.current = false;
       }
     };
 
