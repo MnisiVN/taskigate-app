@@ -121,22 +121,31 @@ export default function TaskerMyTasks() {
     return authLoading || !user?.id || !tasksData || isLoading || isFetching;
   }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
 
-  // Get initial tab from URL filter param
+  // Get initial tab from URL tab or filter param
+  const tabParam = searchParams.get("tab") as TabKey | null;
   const filterParam = searchParams.get("filter");
-  const initialTab = filterParam ? filterToTabMap[filterParam] || "all" : "all";
+  const initialTab = tabParam && tabs.some(t => t.key === tabParam)
+    ? tabParam
+    : filterParam
+      ? filterToTabMap[filterParam] || "all"
+      : "all";
 
   const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Update tab when URL filter changes
+  // Update tab when URL tab or filter param changes
   useEffect(() => {
+    const tabParam = searchParams.get("tab") as TabKey | null;
     const filterParam = searchParams.get("filter");
-    if (filterParam) {
+    
+    if (tabParam && tabs.some(t => t.key === tabParam)) {
+      setActiveTab(tabParam);
+      setSearchParams({}, { replace: true });
+    } else if (filterParam) {
       const mappedTab = filterToTabMap[filterParam];
       if (mappedTab) {
         setActiveTab(mappedTab);
       }
-      // Clear the filter param after applying
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
