@@ -151,7 +151,7 @@ export default function Messages() {
                 <div className="relative shrink-0">
                   <Avatar className="h-12 w-12 border-2 border-background">
                     <AvatarImage src={conv.other_user_avatar || undefined} />
-                    <AvatarFallback className="gradient-primary text-primary-foreground font-semibold text-sm">
+                    <AvatarFallback className="bg-muted/40 text-muted-foreground font-semibold text-sm">
                       {conv.other_user_name.split(" ").map(n => n[0]).join("")}
                     </AvatarFallback>
                   </Avatar>
