@@ -145,6 +145,7 @@ export const TaskDetailsRevamped = ({
   const [isEvidenceModalOpen, setIsEvidenceModalOpen] = useState(false);
   const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
   const [locationDistance, setLocationDistance] = useState<number | null>(null);
+  const [bidSubmissionLoading, setBidSubmissionLoading] = useState({ isLoading: false, message: '' });
 
   // Hooks
   const {
@@ -1458,6 +1459,9 @@ export const TaskDetailsRevamped = ({
           </DialogContent>
         </Dialog>
 
+        {/* Bid Submission Loading Overlay - Rendered at parent level */}
+        <LoadingOverlay isOpen={bidSubmissionLoading.isLoading} message={bidSubmissionLoading.message} />
+
         {/* Bid Form - Drawer on mobile, Dialog on desktop */}
         {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DrawerContent className="h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh]">
@@ -1465,7 +1469,7 @@ export const TaskDetailsRevamped = ({
                 <DrawerTitle>Submit Your Bid</DrawerTitle>
                 <DrawerDescription>Provide your best offer for this task</DrawerDescription>
               </DrawerHeader>
-              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
+              <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({ isLoading, message: message || '' })} isMobile={isMobile} />
             </DrawerContent>
           </Drawer> : <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
@@ -1474,7 +1478,7 @@ export const TaskDetailsRevamped = ({
                 <DialogDescription>Provide your best offer for this task</DialogDescription>
               </DialogHeader>
               <ScrollArea className="max-h-[calc(90vh-80px)]">
-                <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} isMobile={isMobile} />
+                <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({ isLoading, message: message || '' })} isMobile={isMobile} />
               </ScrollArea>
             </DialogContent>
           </Dialog>}
