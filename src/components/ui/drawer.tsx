@@ -45,7 +45,7 @@ DrawerFooter.displayName = "DrawerFooter";
 const DrawerTitle = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Title>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Title>>(({
   className,
   ...props
-}, ref) => <DrawerPrimitive.Title ref={ref} className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />);
+}, ref) => <DrawerPrimitive.Title ref={ref} className={cn("pt-2 text-lg font-semibold leading-none tracking-tight", className)} {...props} />);
 DrawerTitle.displayName = DrawerPrimitive.Title.displayName;
 const DrawerDescription = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Description>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>>(({
   className,
