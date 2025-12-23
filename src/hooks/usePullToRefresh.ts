@@ -24,24 +24,36 @@ export const usePullToRefresh = ({
     if (!container) return;
 
     const handleTouchStart = (e: TouchEvent) => {
-      if (container.scrollTop === 0) {
+      // Only track touch start if we're at the very top
+      if (container.scrollTop <= 0) {
         touchStartY.current = e.touches[0].clientY;
+      } else {
+        // Reset to prevent accidental triggers
+        touchStartY.current = 0;
       }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (isRefreshing || container.scrollTop > 0) return;
+      // Only allow pull-to-refresh if we started at the top AND are still at the top
+      if (isRefreshing || container.scrollTop > 0 || touchStartY.current === 0) return;
 
       const touchY = e.touches[0].clientY;
       const distance = touchY - touchStartY.current;
 
-      if (distance > 0 && container.scrollTop === 0) {
+      // Only trigger if pulling down (positive distance) and at top
+      if (distance > 0 && container.scrollTop <= 0) {
         setIsPulling(true);
         setPullDistance(Math.min(distance, threshold * 1.5));
         
         // Prevent default scroll when pulling
         if (distance > 10) {
           e.preventDefault();
+        }
+      } else {
+        // Reset if scrolling up or not at top
+        if (isPulling) {
+          setIsPulling(false);
+          setPullDistance(0);
         }
       }
     };
