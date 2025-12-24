@@ -695,16 +695,27 @@ const TaskerHome = () => {
                     badge: "bg-primary text-primary-foreground"
                   }];
                   const colorStyle = rankColors[idx];
-                  return <div key={earner.user_id} className={`min-w-[120px] lg:min-w-0 border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
+                  const avatarColors = ["ring-amber-400", "ring-primary", "ring-emerald-400", "ring-blue-400", "ring-rose-400"];
+                  return <div key={earner.user_id} className={`min-w-[160px] lg:min-w-0 border rounded-xl bg-card p-3 flex flex-col items-center gap-2 relative ${colorStyle.bg}`}>
                             <div className={`absolute top-2 left-2 w-5 h-5 rounded-full ${colorStyle.badge} flex items-center justify-center text-[10px] font-bold shadow-sm`}>
                               {idx + 1}
                             </div>
-                            <div className={`w-12 h-12 rounded-full overflow-hidden border-2 ${idx === 0 ? 'border-amber-500' : idx === 1 ? 'border-slate-400' : idx === 2 ? 'border-amber-700' : 'border-border'}`}>
+                            <div className={`relative w-14 h-14 rounded-full ring-2 ${avatarColors[idx % avatarColors.length]} overflow-hidden`}>
                               <img src={earner.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200"} alt={earner.first_name || "Tasker"} className="w-full h-full object-cover" />
+                              {idx === 0 && <div className="absolute -top-1 -right-1 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center">
+                                  <span className="text-[10px]">👑</span>
+                                </div>}
                             </div>
-                            <div className="text-xs font-semibold text-foreground text-center truncate w-full">
+                            <div className="text-[13px] font-semibold text-foreground text-center truncate w-full">
                               {earner.first_name || "Tasker"} {earner.last_name?.charAt(0) || ""}.
                             </div>
+                            {(earner.rating || earner.total_reviews) && (
+                              <div className="flex items-center gap-1 text-xs">
+                                <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                                <span className="font-semibold text-foreground">{(earner.rating ?? 5.0).toFixed(1)}</span>
+                                <span className="text-muted-foreground">({earner.total_reviews ?? 0})</span>
+                              </div>
+                            )}
                             <div className="text-sm font-bold text-success">
                               R{earner.total_earned.toLocaleString()}
                             </div>
