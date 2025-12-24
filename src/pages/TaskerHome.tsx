@@ -553,9 +553,15 @@ const TaskerHome = () => {
                             {/* Desktop image - hidden on mobile */}
                             <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="hidden lg:block w-24 flex-shrink-0" className="w-full h-full object-cover" />
                             
-                            <div className="flex-1 min-w-0 flex flex-col gap-1.5 p-3 lg:py-3 lg:px-0">
+                            <div className="flex-1 min-w-0 flex flex-col gap-1.5 p-3 lg:py-3 lg:px-0 relative">
+                              {/* Match Score - Top Right */}
+                              <div className="absolute top-3 right-3 flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full lg:hidden">
+                                <Target className="w-3 h-3" />
+                                {matchScore}%
+                              </div>
+                              
                               {/* Title */}
-                              <div className="text-[14px] font-bold text-foreground line-clamp-2 leading-tight lg:text-[13px] lg:font-semibold lg:line-clamp-1">{task.title}</div>
+                              <div className="text-[14px] font-bold text-foreground line-clamp-2 leading-tight pr-16 lg:pr-0 lg:text-[13px] lg:font-semibold lg:line-clamp-1">{task.title}</div>
                               
                               {/* Category */}
                               <div className="text-xs text-primary font-medium truncate">{task.category || task.category_slug?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'General'}</div>
@@ -566,16 +572,12 @@ const TaskerHome = () => {
                                 <span className="line-clamp-1">{task.location || 'Remote'}</span>
                               </div>
                               
-                              {/* Match Score */}
-                              <div className="flex items-center justify-between">
-                                {isUrgent && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
-                                    Urgent
-                                  </div>}
-                                <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full ml-auto">
-                                  <Target className="w-3 h-3" />
-                                  {matchScore}%
+                              {/* Urgent Badge */}
+                              {isUrgent && <div className="flex items-center">
+                                <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
+                                  Urgent
                                 </div>
-                              </div>
+                              </div>}
                               
                               {/* Badges + Budget */}
                               <div className="flex items-center justify-between pt-1.5 border-t border-border/50 mt-0.5">
