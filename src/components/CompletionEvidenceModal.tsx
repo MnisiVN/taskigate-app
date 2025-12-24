@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { useIsMobile } from "@/hooks/use-mobile";
+import confetti from "canvas-confetti";
 
 interface CompletionEvidenceModalProps {
   open: boolean;
@@ -121,6 +122,13 @@ export const CompletionEvidenceModal = ({
       ];
 
       await onSubmit(evidence);
+      
+      // Trigger confetti celebration
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
       
       // Close modal and reset form after successful submission
       setNotes("");
