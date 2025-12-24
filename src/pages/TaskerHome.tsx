@@ -567,24 +567,24 @@ const TaskerHome = () => {
                                 </div>
                               </div>
                               
-                              {/* Badges + Match Score */}
+                              {/* Match Score */}
                               <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-1.5">
-                                  {isLowCompetition && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
-                                      No bids
-                                    </div>}
-                                  {isUrgent && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
-                                      Urgent
-                                    </div>}
-                                </div>
-                                <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                                {isUrgent && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/30">
+                                    Urgent
+                                  </div>}
+                                <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full ml-auto">
                                   <Target className="w-3 h-3" />
                                   {matchScore}%
                                 </div>
                               </div>
                               
-                              {/* Budget - prominent at bottom */}
-                              <div className="flex items-center justify-end pt-1.5 border-t border-border/50 mt-0.5">
+                              {/* Badges + Budget */}
+                              <div className="flex items-center justify-between pt-1.5 border-t border-border/50 mt-0.5">
+                                <div className="flex items-center gap-1.5">
+                                  {isLowCompetition && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
+                                      No bids
+                                    </div>}
+                                </div>
                                 <div className="text-sm font-bold text-primary lg:text-[11px] lg:font-semibold lg:border lg:border-border lg:px-2 lg:py-0.5 lg:rounded-full lg:bg-success lg:text-success-foreground">
                                   {formatTaskBudget({
                                 budget: task.budget,
