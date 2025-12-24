@@ -33,6 +33,7 @@ const Transactions = lazy(() => import("./pages/Transactions"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const Reviews = lazy(() => import("./pages/Reviews"));
+const MyReviews = lazy(() => import("./pages/MyReviews"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Disputes = lazy(() => import("./pages/Disputes"));
 const NotificationsSettings = lazy(() => import("./pages/NotificationsSettings"));
@@ -139,6 +140,7 @@ const App = () => (
                     <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
                     <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
                     <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
+                    <Route path="/my-reviews" element={<ProtectedRoute><MyReviews /></ProtectedRoute>} />
                     <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
                     <Route path="/disputes" element={<ProtectedRoute><Disputes /></ProtectedRoute>} />
                     <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
