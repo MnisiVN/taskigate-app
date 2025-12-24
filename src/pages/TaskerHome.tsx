@@ -678,6 +678,57 @@ const TaskerHome = () => {
                 </div>
               </div>
 
+              {/* Mobile-only: Your Month at a Glance */}
+              <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Calendar className="w-4 h-4 text-primary" />
+                  <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
+                </div>
+                {monthlyStatsLoading ? <div className="grid grid-cols-2 gap-2">
+                    {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
+                  </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
+                    <div className="border border-border rounded-xl bg-card p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/10">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                        </div>
+                        <div className="text-xs font-medium text-muted-foreground">Tasks Completed</div>
+                      </div>
+                      <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.tasksCompleted}</div>
+                    </div>
+                    <div className="border border-border rounded-xl bg-card p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-success/10">
+                          <DollarSign className="w-4 h-4 text-success" />
+                        </div>
+                        <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
+                      </div>
+                      <div className="text-2xl font-bold text-success text-center mt-1.5">{monthlyStatsLoading ? "..." : `R${(monthlyStats?.earningsThisMonth || 0).toLocaleString()}`}</div>
+                    </div>
+                    <div className="border border-border rounded-xl bg-card p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/10">
+                          <Star className="w-4 h-4 text-amber-500" />
+                        </div>
+                        <div className="text-xs font-medium text-muted-foreground">Avg. Rating</div>
+                      </div>
+                      <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1 mt-1.5">
+                        {monthlyStats.avgRatingReceived || '—'}
+                        {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+                      </div>
+                    </div>
+                    <div className="border border-border rounded-xl bg-card p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-violet-500/10">
+                          <Quote className="w-4 h-4 text-violet-500" />
+                        </div>
+                        <div className="text-xs font-medium text-muted-foreground">Reviews Received</div>
+                      </div>
+                      <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.reviewsCount}</div>
+                    </div>
+                  </div> : null}
+              </div>
+
               {/* Top Earners This Week */}
               {(earnersLoading || topEarners && topEarners.length > 0) && <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between">
@@ -745,57 +796,6 @@ const TaskerHome = () => {
                 }) : null}
                   </div>
                 </div>}
-
-              {/* Mobile-only: Your Month at a Glance */}
-              <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <Calendar className="w-4 h-4 text-primary" />
-                  <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
-                </div>
-                {monthlyStatsLoading ? <div className="grid grid-cols-2 gap-2">
-                    {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
-                  </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
-                    <div className="border border-border rounded-xl bg-card p-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/10">
-                          <CheckCircle className="w-4 h-4 text-primary" />
-                        </div>
-                        <div className="text-xs font-medium text-muted-foreground">Tasks Completed</div>
-                      </div>
-                      <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.tasksCompleted}</div>
-                    </div>
-                    <div className="border border-border rounded-xl bg-card p-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-success/10">
-                          <DollarSign className="w-4 h-4 text-success" />
-                        </div>
-                        <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
-                      </div>
-                      <div className="text-2xl font-bold text-success text-center mt-1.5">{monthlyStatsLoading ? "..." : `R${(monthlyStats?.earningsThisMonth || 0).toLocaleString()}`}</div>
-                    </div>
-                    <div className="border border-border rounded-xl bg-card p-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/10">
-                          <Star className="w-4 h-4 text-amber-500" />
-                        </div>
-                        <div className="text-xs font-medium text-muted-foreground">Avg. Rating</div>
-                      </div>
-                      <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1 mt-1.5">
-                        {monthlyStats.avgRatingReceived || '—'}
-                        {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
-                      </div>
-                    </div>
-                    <div className="border border-border rounded-xl bg-card p-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-violet-500/10">
-                          <Quote className="w-4 h-4 text-violet-500" />
-                        </div>
-                        <div className="text-xs font-medium text-muted-foreground">Reviews Received</div>
-                      </div>
-                      <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStats.reviewsCount}</div>
-                    </div>
-                  </div> : null}
-              </div>
 
               {/* Your Active Tasks */}
               {activeTasks.length > 0 && <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
