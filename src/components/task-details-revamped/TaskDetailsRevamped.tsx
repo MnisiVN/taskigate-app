@@ -134,6 +134,7 @@ export const TaskDetailsRevamped = ({
   const [amendmentResponse, setAmendmentResponse] = useState("");
   const [selectedAmendmentId, setSelectedAmendmentId] = useState<string | null>(null);
   const [isAmendmentSheetOpen, setIsAmendmentSheetOpen] = useState(false);
+  const [completeTaskStage, setCompleteTaskStage] = useState<'idle' | 'completing' | 'releasing' | 'done'>('idle');
 
   // Modals
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
@@ -366,9 +367,17 @@ export const TaskDetailsRevamped = ({
   };
   const handleCompleteTask = async () => {
     try {
+      setCompleteTaskStage('completing');
+      // Brief delay then show releasing stage
+      setTimeout(() => setCompleteTaskStage('releasing'), 800);
       await completeTask.mutateAsync(task.id);
+      setCompleteTaskStage('done');
+      // Brief pause to show success before navigation
+      await new Promise(resolve => setTimeout(resolve, 1000));
     } catch (error) {
       // Error handled in hook
+    } finally {
+      setCompleteTaskStage('idle');
     }
   };
   const handleDeclineAmendment = async (data: any) => {
@@ -777,7 +786,10 @@ export const TaskDetailsRevamped = ({
   const getLoadingMessage = () => {
     if (processingBid) return loadingMessage;
     if (loadingStage !== "idle") return startTaskMessage;
-    if (completeTask.isPending) return "Releasing funds...";
+    // Staged messages for complete task flow
+    if (completeTaskStage === 'completing') return "Completing task...";
+    if (completeTaskStage === 'releasing') return "Releasing funds...";
+    if (completeTaskStage === 'done') return "Payment released! 🎉";
     if (requestCompletion.isPending) return "Submitting completion...";
     if (createDispute.isPending) return "Opening dispute...";
     if (cancelTask.isPending) return "Cancelling task...";
@@ -786,7 +798,7 @@ export const TaskDetailsRevamped = ({
     if (updateBidStatus.isPending) return "Processing bid...";
     return "Processing...";
   };
-  const isLoading = processingBid || loadingStage !== "idle" || completeTask.isPending || requestCompletion.isPending || cancelTask.isPending || respondToAmendment.isPending || createAmendment.isPending || createDispute.isPending || updateBidStatus.isPending;
+  const isLoading = processingBid || loadingStage !== "idle" || completeTaskStage !== 'idle' || requestCompletion.isPending || cancelTask.isPending || respondToAmendment.isPending || createAmendment.isPending || createDispute.isPending || updateBidStatus.isPending;
   return <>
       <LoadingOverlay isOpen={isLoading} message={getLoadingMessage()} />
       
