@@ -73,7 +73,12 @@ export const useMyTasks = (userId?: string | null) => {
               amount,
               message,
               status,
-              tasker_id
+              tasker_id,
+              profiles:tasker_id (
+                first_name,
+                last_name,
+                avatar_url
+              )
             )
           `)
           .eq('client_id', userId)
@@ -147,7 +152,12 @@ export const useMyTasks = (userId?: string | null) => {
                 amount,
                 message,
                 status,
-                tasker_id
+                tasker_id,
+                profiles:tasker_id (
+                  first_name,
+                  last_name,
+                  avatar_url
+                )
               )
             `)
             .in('id', taskIdsWithMyBids)
@@ -173,7 +183,12 @@ export const useMyTasks = (userId?: string | null) => {
                 amount,
                 message,
                 status,
-                tasker_id
+                tasker_id,
+                profiles:tasker_id (
+                  first_name,
+                  last_name,
+                  avatar_url
+                )
               )
             `)
             .in('accepted_bid_id', acceptedBidIds)
@@ -206,7 +221,12 @@ export const useMyTasks = (userId?: string | null) => {
                 amount,
                 message,
                 status,
-                tasker_id
+                tasker_id,
+                profiles:tasker_id (
+                  first_name,
+                  last_name,
+                  avatar_url
+                )
               )
             `)
             .in('id', allTaskIds)
