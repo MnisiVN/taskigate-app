@@ -712,7 +712,9 @@ const TaskerHome = () => {
                             <div className="flex items-center gap-1 text-xs">
                               <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
                               <span className="font-semibold text-foreground">{(earner.rating ?? 0).toFixed(1)}</span>
-                              <span className="text-muted-foreground">({earner.total_reviews ?? 0})</span>
+                              <span className="text-muted-foreground">
+                                ({earner.total_reviews === 0 ? "no reviews" : earner.total_reviews === 1 ? "1 review" : `${earner.total_reviews} reviews`})
+                              </span>
                             </div>
                             <div className="text-sm font-bold text-success">
                               R{earner.total_earned.toLocaleString()}
