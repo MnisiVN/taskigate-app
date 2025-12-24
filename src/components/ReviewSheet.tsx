@@ -134,10 +134,10 @@ export function ReviewSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-2xl px-4 pb-8 pt-6">
+      <SheetContent side="fullscreen" className="flex flex-col items-center justify-center px-4 py-8 overflow-y-auto">
         <SheetHeader className="text-center mb-6">
-          <SheetTitle className="text-xl">How was your experience?</SheetTitle>
-          <SheetDescription>
+          <SheetTitle className="text-2xl">How was your experience?</SheetTitle>
+          <SheetDescription className="text-base">
             Rate {tasker.first_name || "the tasker"} for "{taskTitle}"
           </SheetDescription>
         </SheetHeader>
