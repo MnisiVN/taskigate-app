@@ -92,20 +92,34 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Get TradeSafe access token and allocation ID
+    // Get TradeSafe access token and allocation info
     const accessToken = await getTradeSafeAccessToken();
     
-    // Get allocation ID from transaction
-    const allocationId = await getTransactionAllocationId(accessToken, escrow.provider_ref);
-    if (!allocationId) {
+    // Get allocation ID and state from transaction
+    const allocationInfo = await getTransactionAllocationInfo(accessToken, escrow.provider_ref);
+    if (!allocationInfo) {
       return new Response(
-        JSON.stringify({ error: 'Failed to get allocation ID from transaction' }),
+        JSON.stringify({ error: 'Failed to get allocation info from transaction' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    console.log(`Allocation state: ${allocationInfo.state}, ID: ${allocationInfo.id}`);
+
+    // If allocation hasn't started delivery yet, start it first
+    if (allocationInfo.state !== 'DELIVERY_STARTED' && allocationInfo.state !== 'DELIVERED') {
+      console.log(`Starting delivery first (current state: ${allocationInfo.state})`);
+      const startResult = await startDelivery(accessToken, allocationInfo.id);
+      if (!startResult.success) {
+        console.error('Failed to start delivery:', startResult.error);
+        // Don't fail - try to accept anyway in case the state just wasn't updated
+      } else {
+        console.log('Delivery started successfully');
+      }
+    }
+
     // Release funds via TradeSafe
-    const releaseResult = await releaseFunds(accessToken, allocationId);
+    const releaseResult = await releaseFunds(accessToken, allocationInfo.id);
 
     if (!releaseResult.success) {
       console.error('Failed to release funds:', releaseResult.error);
@@ -177,7 +191,7 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<string | null> {
+async function getTransactionAllocationInfo(accessToken: string, transactionId: string): Promise<{ id: string; state: string } | null> {
   try {
     const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
     const graphqlEndpoint = isProduction 
@@ -191,6 +205,7 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
             id
             allocations {
               id
+              state
             }
           }
         }
@@ -228,11 +243,62 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
       return null;
     }
 
-    // Return the first allocation ID
-    return allocations[0].id;
+    // Return the first allocation ID and state
+    return { id: allocations[0].id, state: allocations[0].state };
   } catch (error) {
-    console.error('Error getting allocation ID:', error);
+    console.error('Error getting allocation info:', error);
     return null;
+  }
+}
+
+async function startDelivery(accessToken: string, allocationId: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+    const graphqlEndpoint = isProduction 
+      ? 'https://api.tradesafe.co.za/graphql' 
+      : 'https://api-developer.tradesafe.dev/graphql';
+
+    const graphqlQuery = {
+      query: `
+        mutation allocationStartDelivery($id: ID!) {
+          allocationStartDelivery(id: $id) {
+            id
+            state
+          }
+        }
+      `,
+      variables: {
+        id: allocationId
+      }
+    };
+
+    const response = await fetch(graphqlEndpoint, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(graphqlQuery)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('TradeSafe start delivery error:', errorText);
+      return { success: false, error: errorText };
+    }
+
+    const result = await response.json();
+    
+    if (result.errors) {
+      console.error('GraphQL errors:', result.errors);
+      return { success: false, error: JSON.stringify(result.errors) };
+    }
+
+    console.log('Start delivery result:', result.data);
+    return { success: true };
+  } catch (error) {
+    console.error('Error starting delivery:', error);
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }
 }
 
