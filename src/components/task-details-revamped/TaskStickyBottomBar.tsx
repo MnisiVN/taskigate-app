@@ -95,12 +95,12 @@ export const TaskStickyBottomBar = ({
               >
                 {leftAction.loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Processing...
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {leftAction.label && <span className="ml-2">Processing...</span>}
                   </>
                 ) : (
                   <>
-                    {leftAction.icon && <span className="mr-2">{leftAction.icon}</span>}
+                    {!leftAction.label && leftAction.icon}
                     {leftAction.label}
                   </>
                 )}
@@ -118,12 +118,12 @@ export const TaskStickyBottomBar = ({
               >
                 {rightAction.loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Processing...
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {rightAction.label && <span className="ml-2">Processing...</span>}
                   </>
                 ) : (
                   <>
-                    {rightAction.icon && <span className="mr-2">{rightAction.icon}</span>}
+                    {!rightAction.label && rightAction.icon}
                     {rightAction.label}
                   </>
                 )}
@@ -176,12 +176,12 @@ export const TaskStickyBottomBar = ({
             >
               {primaryAction.loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Processing...
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {primaryAction.label && <span className="ml-2">Processing...</span>}
                 </>
               ) : (
                 <>
-                  {primaryAction.icon && <span className="mr-2">{primaryAction.icon}</span>}
+                  {!primaryAction.label && primaryAction.icon}
                   {primaryAction.label}
                 </>
               )}
