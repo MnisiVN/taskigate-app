@@ -146,7 +146,7 @@ const TaskerHome = () => {
     icon: Star,
     iconBg: "bg-amber-500/10",
     iconColor: "text-amber-600",
-    onClick: () => navigate('/profile-page')
+    onClick: () => navigate('/my-reviews')
   }];
   const heroSlides = [{
     title: nextTierLabel ? `Level up to ${nextTierLabel} Tier` : "You're at the Top!",
