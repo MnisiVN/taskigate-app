@@ -117,6 +117,7 @@ export const TaskDetails = ({
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const [startTaskMessage, setStartTaskMessage] = useState("Starting task...");
   const [bidSubmissionLoading, setBidSubmissionLoading] = useState({ isLoading: false, message: '' });
+  const [completeTaskStage, setCompleteTaskStage] = useState<'idle' | 'completing' | 'releasing' | 'done'>('idle');
 
   // Bids are fetched via RPC function (bypasses RLS, works like bid count)
   const {
@@ -389,9 +390,15 @@ export const TaskDetails = ({
   };
   const handleCompleteTask = async () => {
     try {
+      setCompleteTaskStage('completing');
+      setTimeout(() => setCompleteTaskStage('releasing'), 800);
       await completeTask.mutateAsync(task.id);
+      setCompleteTaskStage('done');
+      await new Promise(resolve => setTimeout(resolve, 1000));
     } catch (error) {
       // Error toast is handled in the hook
+    } finally {
+      setCompleteTaskStage('idle');
     }
   };
   const handleRequestCompletion = async (evidence: any[]) => {
@@ -4887,7 +4894,7 @@ export const TaskDetails = ({
 
         <PhotoGalleryModal open={isPhotoGalleryOpen} onOpenChange={setIsPhotoGalleryOpen} photos={task.photos || []} taskTitle={task.title} />
 
-        <LoadingOverlay isOpen={processingBid || isStartingTask || completeTask.isPending || requestCompletion.isPending || cancelTask.isPending || respondToAmendment.isPending || createAmendment.isPending || createDispute.isPending || updateBidStatus.isPending} message={processingBid ? loadingMessage : isStartingTask ? "Starting task..." : completeTask.isPending ? "Releasing funds..." : requestCompletion.isPending ? "Submitting completion..." : createDispute.isPending ? "Opening dispute..." : cancelTask.isPending ? "Cancelling task..." : createAmendment.isPending ? "Submitting request..." : respondToAmendment.isPending ? "Responding to amendment..." : updateBidStatus.isPending ? "Processing bid..." : "Processing..."} />
+        <LoadingOverlay isOpen={processingBid || isStartingTask || completeTaskStage !== 'idle' || requestCompletion.isPending || cancelTask.isPending || respondToAmendment.isPending || createAmendment.isPending || createDispute.isPending || updateBidStatus.isPending} message={processingBid ? loadingMessage : isStartingTask ? "Starting task..." : completeTaskStage === 'completing' ? "Completing task..." : completeTaskStage === 'releasing' ? "Releasing funds..." : completeTaskStage === 'done' ? "Payment released! 🎉" : requestCompletion.isPending ? "Submitting completion..." : createDispute.isPending ? "Opening dispute..." : cancelTask.isPending ? "Cancelling task..." : createAmendment.isPending ? "Submitting request..." : respondToAmendment.isPending ? "Responding to amendment..." : updateBidStatus.isPending ? "Processing bid..." : "Processing..."} />
 
         <PhotoGalleryModal open={isEvidenceGalleryOpen} onOpenChange={setIsEvidenceGalleryOpen} photos={evidencePhotos} taskTitle="Evidence Photos" />
         

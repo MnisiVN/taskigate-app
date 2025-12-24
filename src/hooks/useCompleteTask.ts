@@ -84,20 +84,12 @@ export const useCompleteTask = () => {
         };
       });
 
-      // Show immediate feedback
-      toast.success("Completing task...", { duration: 1500 });
-
       return { previousTask, previousMyTasks, previousEscrow };
     },
     onSuccess: async (data, taskId) => {
-      toast.success("Task completed!", {
-        description: "Payment has been released to the tasker.",
-      });
-      
-      // Refetch to ensure consistency with server
+      // Refetch to ensure consistency with server (my-tasks will refresh on navigation)
       await Promise.all([
         queryClient.refetchQueries({ queryKey: ['tasks', taskId] }),
-        queryClient.refetchQueries({ queryKey: ['my-tasks'] }),
         queryClient.refetchQueries({ queryKey: ['bids', taskId] }),
         queryClient.refetchQueries({ queryKey: ['escrow', taskId] }),
       ]);
