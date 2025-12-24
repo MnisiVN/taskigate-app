@@ -924,7 +924,7 @@ const TaskerHome = () => {
                       <Star className="w-4 h-4 text-amber-500" />
                       <h2 className="text-[15px] font-semibold text-foreground">Recent Reviews</h2>
                     </div>
-                    <button onClick={() => navigate('/reviews')} className="text-xs text-primary font-semibold">View All →</button>
+                    <button onClick={() => navigate('/my-reviews')} className="text-xs text-primary font-semibold">View All →</button>
                   </div>
                   {reviewsLoading ? <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                       {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
