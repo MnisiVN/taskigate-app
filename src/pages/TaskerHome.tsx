@@ -709,13 +709,11 @@ const TaskerHome = () => {
                             <div className="text-[13px] font-semibold text-foreground text-center truncate w-full">
                               {earner.first_name || "Tasker"} {earner.last_name?.charAt(0) || ""}.
                             </div>
-                            {(earner.rating || earner.total_reviews) && (
-                              <div className="flex items-center gap-1 text-xs">
-                                <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
-                                <span className="font-semibold text-foreground">{(earner.rating ?? 5.0).toFixed(1)}</span>
-                                <span className="text-muted-foreground">({earner.total_reviews ?? 0})</span>
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1 text-xs">
+                              <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                              <span className="font-semibold text-foreground">{(earner.rating ?? 0).toFixed(1)}</span>
+                              <span className="text-muted-foreground">({earner.total_reviews ?? 0})</span>
+                            </div>
                             <div className="text-sm font-bold text-success">
                               R{earner.total_earned.toLocaleString()}
                             </div>
