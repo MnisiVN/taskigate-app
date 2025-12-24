@@ -29,47 +29,51 @@ const MyReviews = () => {
     queryFn: async () => {
       if (!user?.id) return [];
 
-      const { data, error } = await supabase
+      // Get reviews where user is the ratee (received reviews)
+      const { data: reviewsData, error } = await supabase
         .from('reviews')
-        .select(`
-          id,
-          rating,
-          comment,
-          created_at,
-          context_id,
-          rater:profiles!reviews_rater_id_fkey(first_name, last_name, avatar_url)
-        `)
+        .select('id, rating, comment, created_at, context_id, rater_id')
         .eq('ratee_id', user.id)
         .eq('context_type', 'task')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
+      if (!reviewsData || reviewsData.length === 0) return [];
 
-      // Fetch task titles for each review
-      const reviewsWithTasks = await Promise.all(
-        (data || []).map(async (review) => {
-          const { data: task } = await supabase
-            .from('tasks')
-            .select('title')
-            .eq('id', review.context_id)
-            .single();
+      // Get unique rater IDs and fetch their profiles separately
+      const raterIds = [...new Set(reviewsData.map(r => r.rater_id))];
+      const { data: raterProfiles } = await supabase
+        .from('profiles')
+        .select('user_id, first_name, last_name, avatar_url')
+        .in('user_id', raterIds);
 
-          const rater = review.rater as any;
-          return {
-            id: review.id,
-            rating: review.rating,
-            comment: review.comment,
-            created_at: review.created_at,
-            context_id: review.context_id,
-            rater_first_name: rater?.first_name || null,
-            rater_last_name: rater?.last_name || null,
-            rater_avatar_url: rater?.avatar_url || null,
-            task_title: task?.title || null,
-          };
-        })
+      const profileMap = new Map(
+        raterProfiles?.map(p => [p.user_id, p]) || []
       );
 
-      return reviewsWithTasks as ReviewReceived[];
+      // Get task titles for context
+      const taskIds = reviewsData.map(r => r.context_id);
+      const { data: tasks } = await supabase
+        .from('tasks')
+        .select('id, title')
+        .in('id', taskIds);
+
+      const taskMap = new Map(tasks?.map(t => [t.id, t.title]) || []);
+
+      return reviewsData.map(review => {
+        const raterProfile = profileMap.get(review.rater_id);
+        return {
+          id: review.id,
+          rating: review.rating,
+          comment: review.comment,
+          created_at: review.created_at,
+          context_id: review.context_id,
+          rater_first_name: raterProfile?.first_name || null,
+          rater_last_name: raterProfile?.last_name || null,
+          rater_avatar_url: raterProfile?.avatar_url || null,
+          task_title: taskMap.get(review.context_id) || null,
+        };
+      }) as ReviewReceived[];
     },
     enabled: !!user?.id,
   });
