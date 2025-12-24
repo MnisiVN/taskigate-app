@@ -557,14 +557,13 @@ const TaskerHome = () => {
                               {/* Title */}
                               <div className="text-[14px] font-bold text-foreground line-clamp-2 leading-tight lg:text-[13px] lg:font-semibold lg:line-clamp-1">{task.title}</div>
                               
-                              {/* Category + Location */}
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <span className="text-primary font-medium truncate max-w-[120px]">{task.category || task.category_slug?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'General'}</span>
-                                <span className="text-muted-foreground/50">•</span>
-                                <div className="flex items-center gap-1 min-w-0">
-                                  <MapPin className="w-3 h-3 flex-shrink-0" />
-                                  <span className="line-clamp-1">{task.location || 'Remote'}</span>
-                                </div>
+                              {/* Category */}
+                              <div className="text-xs text-primary font-medium truncate">{task.category || task.category_slug?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'General'}</div>
+                              
+                              {/* Location */}
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <MapPin className="w-3 h-3 flex-shrink-0" />
+                                <span className="line-clamp-1">{task.location || 'Remote'}</span>
                               </div>
                               
                               {/* Match Score */}
