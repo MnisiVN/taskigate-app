@@ -1587,7 +1587,9 @@ export type Database = {
           completed_tasks: number
           first_name: string
           last_name: string
+          rating: number
           total_earned: number
+          total_reviews: number
           user_id: string
         }[]
       }
