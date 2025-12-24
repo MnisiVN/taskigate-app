@@ -14,7 +14,7 @@ interface TopEarner {
 
 export const useTopEarners = (limit: number = 5) => {
   return useQuery({
-    queryKey: ["top-earners", limit],
+    queryKey: ["top-earners", "reviews_count_v1", limit],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_top_earners_this_week", {
         limit_count: limit,
