@@ -552,15 +552,9 @@ const TaskerHome = () => {
                                     <MapPin className="w-3 h-3" />
                                     <span className="line-clamp-1">{task.location || 'Remote'}</span>
                                   </div>
-                                  <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
-                                    {formatTaskBudget({
-                                budget: task.budget,
-                                budget_type: task.budget_type,
-                                min_budget: task.min_budget,
-                                max_budget: task.max_budget,
-                                hourly_rate: task.hourly_rate,
-                                estimated_hours: task.estimated_hours
-                              }, (task as any).accepted_bid?.amount ?? null)}
+                                  <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                                    <Target className="w-3 h-3" />
+                                    {matchScore}%
                                   </div>
                                 </div>
                               </div>
@@ -573,9 +567,15 @@ const TaskerHome = () => {
                                       Urgent
                                     </div>}
                                 </div>
-                                <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                                  <Target className="w-3 h-3" />
-                                  {matchScore}%
+                                <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
+                                  {formatTaskBudget({
+                                budget: task.budget,
+                                budget_type: task.budget_type,
+                                min_budget: task.min_budget,
+                                max_budget: task.max_budget,
+                                hourly_rate: task.hourly_rate,
+                                estimated_hours: task.estimated_hours
+                              }, (task as any).accepted_bid?.amount ?? null)}
                                 </div>
                               </div>
                             </div>
