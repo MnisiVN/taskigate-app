@@ -8,6 +8,8 @@ interface TopEarner {
   avatar_url: string | null;
   total_earned: number;
   completed_tasks: number;
+  rating: number | null;
+  total_reviews: number | null;
 }
 
 export const useTopEarners = (limit: number = 5) => {
