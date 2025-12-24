@@ -23,6 +23,7 @@ import { getCategoryIcon } from "@/lib/iconMapping";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
+import { ReviewSheet } from "@/components/ReviewSheet";
 type TabKey = "active" | "awaiting_payment" | "review_bids" | "awaiting_review" | "disputed" | "completed";
 interface TabConfig {
   key: TabKey;
@@ -96,19 +97,66 @@ export default function MyTasks() {
   
   const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
+  
+  // Review sheet state
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
+  const [reviewTaskData, setReviewTaskData] = useState<{
+    taskId: string;
+    taskTitle: string;
+    tasker: {
+      user_id: string;
+      first_name: string | null;
+      last_name: string | null;
+      avatar_url: string | null;
+    };
+  } | null>(null);
 
-  // Update tab when URL filter changes
+  // Update tab when URL filter changes and handle review param
   useEffect(() => {
     const filterParam = searchParams.get("filter");
-    if (filterParam) {
+    const tabParam = searchParams.get("tab");
+    const reviewParam = searchParams.get("review");
+    
+    // Handle tab param (from completion navigation)
+    if (tabParam === "completed") {
+      setActiveTab("completed");
+    } else if (filterParam) {
       const mappedTab = filterToTabMap[filterParam];
       if (mappedTab) {
         setActiveTab(mappedTab);
       }
-      // Clear the filter param after applying
+    }
+    
+    // Handle review param - open review sheet for the completed task
+    if (reviewParam && tasksData?.clientCompleted) {
+      const taskToReview = tasksData.clientCompleted.find((t: any) => t.id === reviewParam);
+      if (taskToReview) {
+        // Extract tasker info from accepted bid
+        const acceptedBid = taskToReview.bids?.find?.((b: any) => b.id === taskToReview.accepted_bid_id);
+        if (acceptedBid?.profiles) {
+          setReviewTaskData({
+            taskId: taskToReview.id,
+            taskTitle: taskToReview.title,
+            tasker: {
+              user_id: acceptedBid.tasker_id,
+              first_name: acceptedBid.profiles.first_name,
+              last_name: acceptedBid.profiles.last_name,
+              avatar_url: acceptedBid.profiles.avatar_url,
+            },
+          });
+          setReviewSheetOpen(true);
+        }
+      }
+      // Clear the review param
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("review");
+      newParams.delete("tab");
+      setSearchParams(newParams, { replace: true });
+    } else if (filterParam || tabParam) {
+      // Clear filter/tab params after applying
       setSearchParams({}, { replace: true });
     }
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, tasksData?.clientCompleted]);
 
   // Infinite scroll state
   const [displayCount, setDisplayCount] = useState(20);
@@ -458,6 +506,18 @@ export default function MyTasks() {
       </button>
 
       <BottomNav />
+
+      {/* Review Sheet */}
+      {reviewTaskData && (
+        <ReviewSheet
+          open={reviewSheetOpen}
+          onOpenChange={setReviewSheetOpen}
+          taskId={reviewTaskData.taskId}
+          taskTitle={reviewTaskData.taskTitle}
+          tasker={reviewTaskData.tasker}
+          onComplete={() => setReviewTaskData(null)}
+        />
+      )}
     </div>
   </>;
 }

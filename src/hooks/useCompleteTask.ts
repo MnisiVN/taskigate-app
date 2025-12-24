@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const useCompleteTask = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   return useMutation({
     mutationFn: async (taskId: string) => {
@@ -88,8 +90,8 @@ export const useCompleteTask = () => {
       return { previousTask, previousMyTasks, previousEscrow };
     },
     onSuccess: async (data, taskId) => {
-      toast.success("Task completion initiated!", {
-        description: "Payment release in progress. Updates will appear automatically.",
+      toast.success("Task completed!", {
+        description: "Payment has been released to the tasker.",
       });
       
       // Refetch to ensure consistency with server
@@ -99,6 +101,9 @@ export const useCompleteTask = () => {
         queryClient.refetchQueries({ queryKey: ['bids', taskId] }),
         queryClient.refetchQueries({ queryKey: ['escrow', taskId] }),
       ]);
+
+      // Navigate to completed tab with review param to trigger review sheet
+      navigate(`/my-tasks?tab=completed&review=${taskId}`);
     },
     onError: (error: Error, taskId: string, context: any) => {
       // Rollback to previous values on error
