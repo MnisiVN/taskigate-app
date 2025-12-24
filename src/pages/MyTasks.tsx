@@ -116,7 +116,7 @@ export default function MyTasks() {
     const filterParam = searchParams.get("filter");
     const tabParam = searchParams.get("tab");
     const reviewParam = searchParams.get("review");
-    
+
     // Handle tab param (from completion navigation)
     if (tabParam === "completed") {
       setActiveTab("completed");
@@ -126,33 +126,37 @@ export default function MyTasks() {
         setActiveTab(mappedTab);
       }
     }
-    
-    // Handle review param - open review sheet for the completed task
-    if (reviewParam && tasksData?.clientCompleted) {
-      const taskToReview = tasksData.clientCompleted.find((t: any) => t.id === reviewParam);
-      if (taskToReview) {
-        // Extract tasker info from accepted bid
-        const acceptedBid = taskToReview.bids?.find?.((b: any) => b.id === taskToReview.accepted_bid_id);
-        if (acceptedBid?.profiles) {
-          setReviewTaskData({
-            taskId: taskToReview.id,
-            taskTitle: taskToReview.title,
-            tasker: {
-              user_id: acceptedBid.tasker_id,
-              first_name: acceptedBid.profiles.first_name,
-              last_name: acceptedBid.profiles.last_name,
-              avatar_url: acceptedBid.profiles.avatar_url,
-            },
-          });
-          setReviewSheetOpen(true);
-        }
+
+    // IMPORTANT: if we have a review param, keep it in the URL until we have the data needed
+    // to open the modal (otherwise it gets cleared before tasksData is loaded).
+    if (reviewParam) {
+      const taskToReview = tasksData?.clientCompleted?.find((t: any) => t.id === reviewParam);
+      const acceptedBid = taskToReview?.bids?.find?.((b: any) => b.id === taskToReview.accepted_bid_id);
+
+      if (taskToReview && acceptedBid?.profiles) {
+        setReviewTaskData({
+          taskId: taskToReview.id,
+          taskTitle: taskToReview.title,
+          tasker: {
+            user_id: acceptedBid.tasker_id,
+            first_name: acceptedBid.profiles.first_name,
+            last_name: acceptedBid.profiles.last_name,
+            avatar_url: acceptedBid.profiles.avatar_url,
+          },
+        });
+        setReviewSheetOpen(true);
+
+        // Clear the review param once we've successfully opened the sheet
+        const newParams = new URLSearchParams(searchParams);
+        newParams.delete("review");
+        newParams.delete("tab");
+        setSearchParams(newParams, { replace: true });
       }
-      // Clear the review param
-      const newParams = new URLSearchParams(searchParams);
-      newParams.delete("review");
-      newParams.delete("tab");
-      setSearchParams(newParams, { replace: true });
-    } else if (filterParam || tabParam) {
+
+      return;
+    }
+
+    if (filterParam || tabParam) {
       // Clear filter/tab params after applying
       setSearchParams({}, { replace: true });
     }
