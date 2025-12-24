@@ -159,8 +159,8 @@ export const TaskStickyBottomBar = ({
               onClick={secondaryAction.onClick}
               disabled={secondaryAction.disabled}
             >
-              {secondaryAction.icon}
-              {secondaryAction.label && <span className="ml-2">{secondaryAction.label}</span>}
+              {!secondaryAction.label && secondaryAction.icon}
+              {secondaryAction.label}
             </Button>
           )}
 
