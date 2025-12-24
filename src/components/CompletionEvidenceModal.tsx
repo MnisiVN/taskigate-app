@@ -111,6 +111,10 @@ export const CompletionEvidenceModal = ({
         uploadedUrls.push(publicUrl);
       }
 
+      // Set uploading to false BEFORE calling onSubmit
+      // This allows isSubmitting to take over for the "Submitting completion..." phase
+      setUploading(false);
+
       const evidence = [
         { type: 'notes', content: notes },
         ...uploadedUrls.map(url => ({ type: 'file', url }))
@@ -125,7 +129,6 @@ export const CompletionEvidenceModal = ({
     } catch (error) {
       console.error('Error uploading evidence:', error);
       toast.error("Failed to upload evidence");
-    } finally {
       setUploading(false);
     }
   };
