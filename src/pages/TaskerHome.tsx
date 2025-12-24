@@ -309,7 +309,7 @@ const TaskerHome = () => {
             <div className="text-[10px] text-muted-foreground">Completed</div>
           </div>
           <div className="border border-border rounded-xl bg-card p-2 text-center">
-            <div className="text-lg font-bold text-success">{earnings90DaysLoading ? "..." : `R${Math.round(earnings90Days / 3).toLocaleString()}`}</div>
+            <div className="text-lg font-bold text-success">{monthlyStatsLoading ? "..." : `R${(monthlyStats?.earningsThisMonth || 0).toLocaleString()}`}</div>
             <div className="text-[10px] text-muted-foreground">Earned</div>
           </div>
         </div>
@@ -741,7 +741,7 @@ const TaskerHome = () => {
                         </div>
                         <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
                       </div>
-                      <div className="text-2xl font-bold text-success text-center mt-1.5">{earnings90DaysLoading ? "..." : `R${Math.round(earnings90Days / 3).toLocaleString()}`}</div>
+                      <div className="text-2xl font-bold text-success text-center mt-1.5">{monthlyStatsLoading ? "..." : `R${(monthlyStats?.earningsThisMonth || 0).toLocaleString()}`}</div>
                     </div>
                     <div className="border border-border rounded-xl bg-card p-3">
                       <div className="flex items-center gap-2">
