@@ -142,7 +142,7 @@ export function ReviewSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center gap-6 w-full max-w-md px-2">
           {/* Tasker Avatar */}
           <Avatar className="h-20 w-20 border-2 border-border">
             <AvatarImage
