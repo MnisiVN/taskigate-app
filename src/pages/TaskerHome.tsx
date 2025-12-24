@@ -542,23 +542,33 @@ const TaskerHome = () => {
                     const isLowCompetition = bidCount === 0;
                     const isUrgent = task.is_urgent;
                     const matchScore = task.matchScore || 0;
-                    return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-primary/50 rounded-xl bg-card pl-0 pr-3 py-0 flex items-stretch gap-3 active:scale-[0.98] transition-transform text-left overflow-hidden">
-                            <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-24 flex-shrink-0" className="w-full h-full object-cover" />
-                            <div className="flex-1 min-w-0 flex flex-col justify-between py-3">
-                              <div>
-                                <div className="text-[13px] font-semibold text-foreground line-clamp-1">{task.title}</div>
-                                <div className="flex items-center justify-between gap-1.5 text-xs text-muted-foreground mt-0.5">
-                                  <div className="flex items-center gap-1.5">
-                                    <MapPin className="w-3 h-3" />
-                                    <span className="line-clamp-1">{task.location || 'Remote'}</span>
-                                  </div>
-                                  <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                                    <Target className="w-3 h-3" />
-                                    {matchScore}%
-                                  </div>
+                    const accentColor = matchScore >= 70 ? 'hsl(var(--success))' : matchScore >= 50 ? 'hsl(45, 93%, 47%)' : 'hsl(var(--muted-foreground))';
+                    return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-border rounded-xl bg-card p-0 flex items-stretch gap-0 active:scale-[0.98] transition-transform text-left overflow-hidden lg:pl-0 lg:pr-3 lg:py-0 lg:gap-3 lg:border-primary/50">
+                            {/* Left accent bar - mobile only */}
+                            <div 
+                              className="w-1.5 rounded-l-xl flex-shrink-0 lg:hidden"
+                              style={{ backgroundColor: accentColor }}
+                            />
+                            
+                            {/* Desktop image - hidden on mobile */}
+                            <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="hidden lg:block w-24 flex-shrink-0" className="w-full h-full object-cover" />
+                            
+                            <div className="flex-1 min-w-0 flex flex-col gap-1.5 p-3 lg:py-3 lg:px-0">
+                              {/* Title */}
+                              <div className="text-[14px] font-bold text-foreground line-clamp-2 leading-tight lg:text-[13px] lg:font-semibold lg:line-clamp-1">{task.title}</div>
+                              
+                              {/* Category + Location */}
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <span className="text-primary font-medium truncate max-w-[120px]">{task.category || task.category_slug?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'General'}</span>
+                                <span className="text-muted-foreground/50">•</span>
+                                <div className="flex items-center gap-1 min-w-0">
+                                  <MapPin className="w-3 h-3 flex-shrink-0" />
+                                  <span className="line-clamp-1">{task.location || 'Remote'}</span>
                                 </div>
                               </div>
-                              <div className="flex items-center justify-between mt-1.5">
+                              
+                              {/* Badges + Match Score */}
+                              <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-1.5">
                                   {isLowCompetition && <div className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
                                       No bids
@@ -567,7 +577,15 @@ const TaskerHome = () => {
                                       Urgent
                                     </div>}
                                 </div>
-                                <div className="text-[11px] font-semibold border border-border px-2 py-0.5 rounded-full bg-success text-success-foreground">
+                                <div className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                                  <Target className="w-3 h-3" />
+                                  {matchScore}%
+                                </div>
+                              </div>
+                              
+                              {/* Budget - prominent at bottom */}
+                              <div className="flex items-center justify-end pt-1.5 border-t border-border/50 mt-0.5">
+                                <div className="text-sm font-bold text-primary lg:text-[11px] lg:font-semibold lg:border lg:border-border lg:px-2 lg:py-0.5 lg:rounded-full lg:bg-success lg:text-success-foreground">
                                   {formatTaskBudget({
                                 budget: task.budget,
                                 budget_type: task.budget_type,
