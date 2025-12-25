@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
@@ -24,7 +24,6 @@ export type TaskWithBids = Task & {
 
 export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker' }) => {
   const { user, profile } = useAuth();
-  const queryClient = useQueryClient();
 
   const effectiveRole = filters?.role || (profile?.role === 'admin' ? 'client' : profile?.role) || 'client';
 
