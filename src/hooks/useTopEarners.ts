@@ -27,6 +27,7 @@ export const useTopEarners = (limit: number = 5) => {
 
       return (data as TopEarner[]) || [];
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000, // 5 minutes - leaderboard data
+    gcTime: 15 * 60 * 1000, // 15 minutes
   });
 };

@@ -300,6 +300,7 @@ export const useTaskerDetails = (taskerId: string | undefined) => {
       };
     },
     enabled: !!taskerId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 5 * 60 * 1000, // 5 minutes - profile data
+    gcTime: 15 * 60 * 1000, // 15 minutes
   });
 };

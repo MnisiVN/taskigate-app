@@ -94,8 +94,8 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
       return [];
     },
     enabled: !!user,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 1 * 60 * 1000, // 1 minute - task data changes frequently
+    gcTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch tasks') : null;
