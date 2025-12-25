@@ -21,14 +21,18 @@ export const useTaskerMetricsForTier = (userId: string | undefined) => {
         return { completionRate: 100, rating: 5.0, strikes: 0 };
       }
 
-      // Fetch profile for rating
-      const { data: profile } = await supabase
-        .from("profiles")
+      // Fetch reviews to calculate live rating
+      const { data: reviews } = await supabase
+        .from("reviews")
         .select("rating")
-        .eq("user_id", userId)
-        .single();
+        .eq("ratee_id", userId);
 
-      const rating = profile?.rating ?? 5.0;
+      // Calculate live rating from reviews
+      let rating = 5.0; // Default for new taskers with no reviews
+      if (reviews && reviews.length > 0) {
+        const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+        rating = Math.round((totalRating / reviews.length) * 10) / 10;
+      }
 
       // Fetch active strikes count using the database function
       const { data: strikeCount } = await supabase
