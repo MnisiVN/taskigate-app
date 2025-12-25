@@ -114,6 +114,8 @@ export default function TaskerMyTasks() {
   const { user, loading: authLoading } = useAuth();
   const {
     data: tasksData,
+    isFetched,
+    fetchStatus,
     isLoading,
     isFetching,
     isPending,
@@ -121,8 +123,36 @@ export default function TaskerMyTasks() {
     refetch,
   } = useMyTasks(user?.id);
 
-  // Match Discover/Home behavior: keep skeleton until auth is ready and the first fetch resolves.
-  const isPageLoading = authLoading || !user?.id || isLoading || (!tasksData && (isFetching || isPending));
+  // IMPORTANT: never show the empty state immediately on tab enter.
+  // We force a refetch on mount (refetchOnMount: 'always') and keep the skeleton
+  // visible until that first revalidation settles.
+  const [awaitingFirstLoad, setAwaitingFirstLoad] = useState(true);
+
+  useEffect(() => {
+    if (user?.id) setAwaitingFirstLoad(true);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    if (isFetched && fetchStatus === 'idle') setAwaitingFirstLoad(false);
+  }, [user?.id, isFetched, fetchStatus]);
+
+  const isPageLoading = authLoading || !user?.id || awaitingFirstLoad;
+
+  useEffect(() => {
+    console.log("[TaskerMyTasks]", {
+      userId: user?.id,
+      authLoading,
+      awaitingFirstLoad,
+      isFetched,
+      fetchStatus,
+      isLoading,
+      isFetching,
+      isPending,
+      hasData: !!tasksData,
+      allCount: tasksData?.all?.length ?? null,
+    });
+  }, [user?.id, authLoading, awaitingFirstLoad, isFetched, fetchStatus, isLoading, isFetching, isPending, tasksData]);
 
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
