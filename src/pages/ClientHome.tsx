@@ -11,6 +11,7 @@ import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ClientHomeSkeleton } from "@/components/skeletons/HomePageSkeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { getCategoryImage } from "@/lib/categoryImages";
@@ -194,6 +195,9 @@ const ClientHome = () => {
     spring: "🌸 Spring"
   };
 
+  // Unified page loading state - show skeleton until critical data is loaded
+  const isPageLoading = pendingActionsLoading || profileCompletionLoading || statsLoading || favoritesLoading;
+
   // Filter active tasks
   const activeTasks = tasks.filter(t => ['in_progress', 'awaiting_review', 'assigned', 'funded'].includes(t.status)).slice(0, 3);
   const quickActions = [{
@@ -291,34 +295,34 @@ const ClientHome = () => {
         </div>}
 
       {/* Attention Required */}
-      {(pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div>
+      {pendingActions && pendingActions.total > 0 && <div>
           <div className="flex items-center gap-2 mb-2">
             <div className="w-5 h-5 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="w-3 h-3 text-destructive" />
             </div>
             <h3 className="text-sm font-bold text-foreground">Attention Required</h3>
-            {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground">
-                {pendingActions.total}
-              </span>}
+            <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+              {pendingActions.total}
+            </span>
           </div>
-          {pendingActionsLoading ? <Skeleton className="h-16 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-1.5">
-              {pendingActions.awaitingPayment > 0 && <button onClick={() => navigate('/my-tasks?filter=assigned')} className="border border-amber-500/30 rounded-lg bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <CreditCard className="w-4 h-4 text-amber-600" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.awaitingPayment} awaiting payment</span>
-                </button>}
-              {pendingActions.pendingBids > 0 && <button onClick={() => navigate('/my-tasks?filter=open')} className="border border-blue-500/30 rounded-lg bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <ClipboardCheck className="w-4 h-4 text-blue-600" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.pendingBids} bids to review</span>
-                </button>}
-              {pendingActions.awaitingReview > 0 && <button onClick={() => navigate('/my-tasks?filter=awaiting_review')} className="border border-emerald-500/30 rounded-lg bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.awaitingReview} to approve</span>
-                </button>}
-              {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-primary/30 rounded-lg bg-primary/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <MessageCircle className="w-4 h-4 text-primary" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
-                </button>}
-            </div> : null}
+          <div className="flex flex-col gap-1.5">
+            {pendingActions.awaitingPayment > 0 && <button onClick={() => navigate('/my-tasks?filter=assigned')} className="border border-amber-500/30 rounded-lg bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <CreditCard className="w-4 h-4 text-amber-600" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.awaitingPayment} awaiting payment</span>
+              </button>}
+            {pendingActions.pendingBids > 0 && <button onClick={() => navigate('/my-tasks?filter=open')} className="border border-blue-500/30 rounded-lg bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <ClipboardCheck className="w-4 h-4 text-blue-600" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.pendingBids} bids to review</span>
+              </button>}
+            {pendingActions.awaitingReview > 0 && <button onClick={() => navigate('/my-tasks?filter=awaiting_review')} className="border border-emerald-500/30 rounded-lg bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <CheckCircle className="w-4 h-4 text-emerald-600" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.awaitingReview} to approve</span>
+              </button>}
+            {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-primary/30 rounded-lg bg-primary/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <MessageCircle className="w-4 h-4 text-primary" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
+              </button>}
+          </div>
         </div>}
 
       {/* Month at a Glance - Compact */}
@@ -341,6 +345,17 @@ const ClientHome = () => {
           </div>
         </div>}
     </div>;
+
+  // Show unified skeleton while critical data loads
+  if (isPageLoading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+        <ClientHomeSkeleton />
+        <BottomNav />
+      </div>
+    );
+  }
+
   return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
       {/* Header - Full Width */}
       <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-4 lg:rounded-none rounded-b-xl border-b border-border">
@@ -446,17 +461,17 @@ const ClientHome = () => {
                 </div>}
 
               {/* Mobile-only: Attention Required */}
-              {(pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
+              {pendingActions && pendingActions.total > 0 && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
                       <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
                     </div>
                     <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
-                    {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
-                        {pendingActions.total}
-                      </span>}
+                    <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+                      {pendingActions.total}
+                    </span>
                   </div>
-                  {pendingActionsLoading ? <Skeleton className="h-20 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2">
                       {pendingActions.awaitingPayment > 0 && <button onClick={() => navigate('/my-tasks?filter=assigned')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
                             <CreditCard className="w-5 h-5 text-amber-600" />
@@ -517,7 +532,7 @@ const ClientHome = () => {
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
                         </button>}
-                    </div> : null}
+                  </div>
                 </div>}
 
               {/* Draft Tasks */}
