@@ -80,14 +80,16 @@ export default function MyTasks() {
     data: tasksData,
     isLoading,
     isFetching,
+    isPending,
     error,
     refetch
   } = useMyTasks(user?.id);
 
   const tasksLoading = useMemo(() => {
-    // Show skeleton on initial load or when refetching without cached data
-    return authLoading || !user?.id || isLoading || (!tasksData && isFetching);
-  }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
+    // React Query can be "pending" but not "loading" when offline/paused (networkMode: offlineFirst).
+    // Treat that as loading when we have no cached data to avoid showing an empty state.
+    return authLoading || !user?.id || isLoading || (!tasksData && (isFetching || isPending));
+  }, [authLoading, user?.id, tasksData, isLoading, isFetching, isPending]);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from URL filter param

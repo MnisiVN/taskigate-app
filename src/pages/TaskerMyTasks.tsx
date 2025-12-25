@@ -112,13 +112,14 @@ export default function TaskerMyTasks() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
-  const { data: tasksData, isLoading, isFetching, error, refetch } = useMyTasks(user?.id);
+  const { data: tasksData, isLoading, isFetching, isPending, error, refetch } = useMyTasks(user?.id);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   const tasksLoading = useMemo(() => {
-    // Show skeleton on initial load or when refetching without cached data
-    return authLoading || !user?.id || isLoading || (!tasksData && isFetching);
-  }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
+    // React Query can be "pending" but not "loading" when offline/paused (networkMode: offlineFirst).
+    // Treat that as loading when we have no cached data to avoid showing an empty state.
+    return authLoading || !user?.id || isLoading || (!tasksData && (isFetching || isPending));
+  }, [authLoading, user?.id, tasksData, isLoading, isFetching, isPending]);
 
   // Get initial tab from URL tab or filter param
   const tabParam = searchParams.get("tab") as TabKey | null;
