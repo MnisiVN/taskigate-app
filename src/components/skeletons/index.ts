@@ -23,7 +23,6 @@ export {
   CompleteProfileSkeleton,
   TaskerHomeSkeleton,
   ClientHomeSkeleton,
-  HomePageSkeleton,
 } from './HomePageSkeleton';
 
 // Profile skeletons
