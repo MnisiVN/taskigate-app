@@ -90,7 +90,8 @@ const queryClient = new QueryClient({
   },
 });
 
-// Component that initializes global realtime sync after auth is available
+
+// Component that initializes global realtime sync - must be inside AuthProvider
 const GlobalRealtimeSync = ({ children }: { children: React.ReactNode }) => {
   useGlobalRealtimeSync();
   return <>{children}</>;
