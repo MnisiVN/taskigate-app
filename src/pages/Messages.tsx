@@ -4,12 +4,13 @@ import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Search, MessageSquare, ChevronRight, Clock, Loader2 } from "lucide-react";
+import { ArrowLeft, Search, MessageSquare, ChevronRight, Clock } from "lucide-react";
 import { useTaskConversations } from "@/hooks/useTaskConversations";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { formatDistanceToNow } from "date-fns";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { ConversationItemSkeleton } from "@/components/messages/ConversationSkeleton";
+import { MessagesPageSkeleton } from "@/components/skeletons/MessagesSkeleton";
 import { usePresence } from "@/hooks/usePresence";
 
 export default function Messages() {
@@ -56,6 +57,19 @@ export default function Messages() {
     queryKeys: [['task-conversations'], ...(selectedTask ? [['task-messages', selectedTask.id]] : [])],
     enabled: true
   });
+
+  // Show full-page skeleton on initial load
+  if (isLoading && !conversations) {
+    return (
+      <>
+        <SidebarNav />
+        <div className="lg:pl-64">
+          <MessagesPageSkeleton />
+        </div>
+        <BottomNav />
+      </>
+    );
+  }
 
   // Filter conversations by search and unread filter
   const filteredConversations = conversations?.filter(conv => {

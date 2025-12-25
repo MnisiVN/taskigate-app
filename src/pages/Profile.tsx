@@ -11,11 +11,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
+
 const Profile = () => {
   const navigate = useNavigate();
   const {
     toast
   } = useToast();
+  const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState<string>("");
   const [userEmail, setUserEmail] = useState<string>("");
   const [avatarUrl, setAvatarUrl] = useState<string>("");
@@ -103,6 +106,7 @@ const Profile = () => {
           }
         }
       }
+      setLoading(false);
     };
     loadUserData();
   }, [navigate]);
@@ -219,6 +223,17 @@ const Profile = () => {
     path: "/help",
     description: "Get answers"
   }];
+
+  if (loading) {
+    return (
+      <>
+        <SidebarNav />
+        <ProfileMenuSkeleton />
+        <BottomNav />
+      </>
+    );
+  }
+
   return <>
       <SidebarNav />
       <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64">

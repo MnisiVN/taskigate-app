@@ -140,3 +140,49 @@ export const TaskerProfileSkeleton = () => (
     </div>
   </div>
 );
+
+// Profile menu skeleton (Profile.tsx - settings/menu page)
+export const ProfileMenuSkeleton = () => (
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
+    <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 py-6 space-y-4">
+      {/* User card */}
+      <div className="bg-card rounded-xl border border-border p-6">
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-16 w-16 rounded-full" />
+          <div className="flex-1">
+            <Skeleton className="h-6 w-32 mb-2" />
+            <Skeleton className="h-4 w-48 mb-2" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        </div>
+        <div className="flex items-center justify-around mt-6 pt-4 border-t border-border">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="text-center flex-1">
+              <Skeleton className="h-8 w-16 mx-auto mb-1" />
+              <Skeleton className="h-3 w-12 mx-auto" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Menu sections */}
+      {[4, 4, 3, 1].map((count, sectionIdx) => (
+        <div key={sectionIdx} className="space-y-3">
+          <Skeleton className="h-4 w-24 ml-1" />
+          <div className="bg-card rounded-xl border border-border divide-y divide-border">
+            {Array.from({ length: count }).map((_, i) => (
+              <div key={i} className="flex items-center gap-4 p-4">
+                <Skeleton className="h-10 w-10 rounded-xl" />
+                <div className="flex-1">
+                  <Skeleton className="h-4 w-28 mb-1" />
+                  <Skeleton className="h-3 w-36" />
+                </div>
+                <Skeleton className="h-5 w-5" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
