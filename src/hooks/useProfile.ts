@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
+import { CACHE_PROFILE } from '@/lib/cacheConfig';
 
 type Profile = Tables<'profiles'>;
 
@@ -18,8 +19,7 @@ export const useProfile = (userId?: string) => {
       return data as Profile;
     },
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 15 * 60 * 1000, // 15 minutes
+    ...CACHE_PROFILE,
   });
 
   const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch profile') : null;
@@ -43,8 +43,7 @@ export const useTopTaskers = (limit = 10) => {
       if (error) throw error;
       return data as Profile[];
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 15 * 60 * 1000, // 15 minutes
+    ...CACHE_PROFILE,
   });
 
   const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch taskers') : null;

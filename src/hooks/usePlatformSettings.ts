@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CACHE_STATIC_LONG } from "@/lib/cacheConfig";
 
 export const usePlatformSettings = () => {
   return useQuery({
@@ -17,7 +18,6 @@ export const usePlatformSettings = () => {
         platformFeePercent: data?.value_json as number || 8,
       };
     },
-    staleTime: 60 * 60 * 1000, // 1 hour - settings rarely change
-    gcTime: 2 * 60 * 60 * 1000, // 2 hours
+    ...CACHE_STATIC_LONG,
   });
 };

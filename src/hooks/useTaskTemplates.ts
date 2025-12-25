@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CACHE_STATIC } from "@/lib/cacheConfig";
 
 export interface TaskTemplate {
   id: string;
@@ -49,7 +50,6 @@ export const useTaskTemplates = () => {
       
       return data as TaskTemplate[];
     },
-    staleTime: 30 * 60 * 1000, // 30 minutes - templates rarely change
-    gcTime: 60 * 60 * 1000, // 1 hour
+    ...CACHE_STATIC,
   });
 };

@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export const usePendingActions = (): number => {
   const { user } = useAuth();
@@ -51,8 +52,7 @@ export const usePendingActions = (): number => {
     queryKey: ['badge', 'pending-actions', user?.id],
     queryFn: fetchPendingActions,
     enabled: !!user,
-    staleTime: 60 * 1000, // 1 minute - balance between freshness and performance
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_TASK,
   });
 
   return pendingCount;

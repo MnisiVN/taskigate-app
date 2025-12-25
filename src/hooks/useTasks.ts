@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
+import { CACHE_TASK } from '@/lib/cacheConfig';
 
 const TASK_SELECT = `
   *,
@@ -94,8 +95,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
       return [];
     },
     enabled: !!user,
-    staleTime: 1 * 60 * 1000, // 1 minute - task data changes frequently
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_TASK,
   });
 
   const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch tasks') : null;

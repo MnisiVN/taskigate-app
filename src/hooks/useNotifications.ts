@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { CACHE_REALTIME } from "@/lib/cacheConfig";
 
 export interface Notification {
   id: string;
@@ -37,8 +38,7 @@ export const useNotifications = () => {
       if (error) throw error;
       return data || [];
     },
-    staleTime: 30 * 1000, // 30 seconds
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_REALTIME,
   });
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export interface Bid {
   id: string;
@@ -83,8 +84,7 @@ export const useBids = (taskId: string, enabled: boolean = true) => {
     // IMPORTANT: also normalize cached/prefetched data that might be in a flat shape
     select: (data: any) => (data || []).map(normalizeBid),
     enabled: !!taskId && enabled,
-    staleTime: 1 * 60 * 1000,
-    gcTime: 5 * 60 * 1000,
+    ...CACHE_TASK,
   });
 };
 

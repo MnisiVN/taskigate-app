@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { CACHE_PROFILE_LONG } from '@/lib/cacheConfig';
 
 interface ProfileCompletion {
   percentage: number;
@@ -81,9 +82,7 @@ export const useProfileCompletion = (userId?: string) => {
       return { percentage, items };
     },
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000, // 5 minutes - profile data doesn't change frequently
-    gcTime: 30 * 60 * 1000, // 30 minutes
-    refetchOnMount: false,
+    ...CACHE_PROFILE_LONG,
     refetchOnWindowFocus: false,
   });
 

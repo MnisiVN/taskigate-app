@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { useAuth } from '@/contexts/AuthContext';
+import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
 
 export const useTradeSafeBalance = () => {
   const { user } = useAuth();
@@ -23,8 +24,7 @@ export const useTradeSafeBalance = () => {
       return 0;
     },
     enabled: !!user,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    ...CACHE_FINANCIAL,
   });
 
   const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch balance') : null;

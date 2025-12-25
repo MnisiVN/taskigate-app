@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export interface Dispute {
   id: string;
@@ -32,8 +33,7 @@ export interface Dispute {
 export const useDisputes = () => {
   return useQuery({
     queryKey: ['disputes'],
-    staleTime: 1 * 60 * 1000, // 1 minute - disputes can change frequently
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_TASK,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('disputes')

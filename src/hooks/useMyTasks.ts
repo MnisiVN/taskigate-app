@@ -4,6 +4,7 @@ import { Task } from "./useTasks";
 import { useRealtimeSubscription } from "./useRealtimeSubscription";
 import { useRecommendedTasks } from "./useRecommendedTasks";
 import { useAuth } from "@/contexts/AuthContext";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export const useMyTasks = (userId?: string | null) => {
   const { loading } = useAuth();
@@ -39,8 +40,7 @@ export const useMyTasks = (userId?: string | null) => {
 
   return useQuery({
     queryKey: ['my-tasks', userId],
-    staleTime: 60000, // Cache for 1 minute
-    gcTime: 300000, // Keep in cache for 5 minutes
+    ...CACHE_TASK,
     refetchOnMount: false, // Don't refetch on navigation - real-time handles updates
     refetchOnWindowFocus: false,
     retry: 2,
