@@ -118,10 +118,7 @@ const TaskerHome = () => {
   const nextTierLabel = tierInfo.nextTier ? tierInfo.nextTier.charAt(0).toUpperCase() + tierInfo.nextTier.slice(1) : null;
   const stats = [{
     label: "Wallet Balance",
-    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString('en-ZA', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    })}`,
+    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString()}`,
     icon: DollarSign,
     iconBg: "bg-emerald-500/10",
     iconColor: "text-emerald-600",
