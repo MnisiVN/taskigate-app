@@ -42,7 +42,7 @@ export const useMyTasks = (userId?: string | null) => {
   const query = useQuery({
     queryKey: ['my-tasks', userId],
     ...CACHE_TASK,
-    refetchOnMount: true, // Refetch when stale - prevents empty state when cache expires
+    refetchOnMount: 'always', // Always revalidate on route enter to avoid cached-empty-on-first-load issues
     refetchOnWindowFocus: false,
     retry: 2,
     queryFn: async () => {
