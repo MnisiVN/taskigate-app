@@ -178,8 +178,8 @@ export const useRecommendedTasks = (userId?: string | null) => {
           matchScore: scores[task.id] || 0
         }));
 
-        // Filter by minimum score threshold (40%) and sort by score descending
-        const MINIMUM_SCORE = 40;
+        // Filter by minimum score threshold (50%) and sort by score descending
+        const MINIMUM_SCORE = 50;
         return tasksWithScores
           .filter(task => (task.matchScore || 0) >= MINIMUM_SCORE)
           .sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0)) as unknown as Task[];
