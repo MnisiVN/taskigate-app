@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Task } from "./useTasks";
 import { useRealtimeSubscription } from "./useRealtimeSubscription";
@@ -38,7 +39,9 @@ export const useMyTasks = (userId?: string | null) => {
     enabled: !!userId && !loading,
   });
 
-  return useQuery({
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
     queryKey: ['my-tasks', userId],
     ...CACHE_TASK,
     refetchOnMount: true, // Refetch when stale - prevents empty state when cache expires
@@ -86,13 +89,13 @@ export const useMyTasks = (userId?: string | null) => {
           `)
           .eq('client_id', userId)
           .order('updated_at', { ascending: false }),
-        
+
         // Bids placed by user
         supabase
           .from('bids')
           .select('task_id')
           .eq('tasker_id', userId),
-        
+
         // Accepted bids for user
         supabase
           .from('bids')
@@ -108,7 +111,7 @@ export const useMyTasks = (userId?: string | null) => {
       const postedWithCounts = addBidCounts(postedTasks || []);
       const taskIdsWithMyBids = myBids?.map(bid => bid.task_id) || [];
       const acceptedBidIds = myAcceptedBids?.map(bid => bid.id) || [];
-      
+
       // Fetch subcategory names for posted tasks - use category_slug field
       const postedSlugs = [...new Set(postedWithCounts
         .map((t: any) => t.category_slug)
@@ -135,10 +138,10 @@ export const useMyTasks = (userId?: string | null) => {
           service_subcategories: { name }
         };
       });
-      
+
       // Fetch tasks with bids and assigned tasks in parallel
       const parallelQueries = [];
-      
+
       if (taskIdsWithMyBids.length > 0) {
         parallelQueries.push(
           supabase
@@ -169,7 +172,7 @@ export const useMyTasks = (userId?: string | null) => {
       } else {
         parallelQueries.push(Promise.resolve({ data: [], error: null }));
       }
-      
+
       if (acceptedBidIds.length > 0) {
         parallelQueries.push(
           supabase
@@ -245,7 +248,7 @@ export const useMyTasks = (userId?: string | null) => {
         ...postedWithCounts.filter(task => task.accepted_bid_id).map(t => t.id),
         ...(myAcceptedBids?.map(bid => bid.task_id) || [])
       ].filter((id, index, self) => self.indexOf(id) === index); // Remove duplicates
-      
+
       if (allTaskIdsForEscrow.length > 0) {
         parallelQueries.push(
           supabase
@@ -327,75 +330,75 @@ export const useMyTasks = (userId?: string | null) => {
         ...postedWithNames,
         ...tasksWithMyBidsNamed,
         ...assignedTasksNamed
-      ].filter((task, index, self) => 
+      ].filter((task, index, self) =>
         index === self.findIndex(t => t.id === task.id)
       );
 
       // Client-specific tabs
-      const clientReviewBids = postedWithNames.filter((task: any) => 
+      const clientReviewBids = postedWithNames.filter((task: any) =>
         task.status === 'open' && task.bids && task.bids.length > 0
       );
 
-      const clientApproveCompletion = postedWithNames.filter((task: any) => 
+      const clientApproveCompletion = postedWithNames.filter((task: any) =>
         task.status === 'awaiting_review'
       );
 
-      const clientOpen = postedWithNames.filter((task: any) => 
+      const clientOpen = postedWithNames.filter((task: any) =>
         task.status === 'open' && (!task.bids || task.bids.length === 0)
       );
 
-      const clientPendingPayment = postedWithNames.filter((task: any) => 
+      const clientPendingPayment = postedWithNames.filter((task: any) =>
         task.status === 'assigned' && escrowDataMap.get(task.id) !== 'escrow_funded'
       );
 
-      const clientAwaitingStart = postedWithNames.filter((task: any) => 
+      const clientAwaitingStart = postedWithNames.filter((task: any) =>
         task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded'
       );
 
-      const clientInProgress = postedWithNames.filter((task: any) => 
+      const clientInProgress = postedWithNames.filter((task: any) =>
         !['completed', 'disputed', 'cancelled', 'cancelled_pending_refund'].includes(task.status)
       );
 
-      const clientDisputed = postedWithNames.filter((task: any) => 
+      const clientDisputed = postedWithNames.filter((task: any) =>
         task.status === 'disputed'
       );
 
-      const clientCompleted = postedWithNames.filter((task: any) => 
+      const clientCompleted = postedWithNames.filter((task: any) =>
         task.status === 'completed'
       );
 
       // Tasker-specific tabs
-      const taskerPendingBids = tasksWithMyBidsNamed.filter((task: any) => 
+      const taskerPendingBids = tasksWithMyBidsNamed.filter((task: any) =>
         task.bids?.some((bid: any) => bid.tasker_id === userId && bid.status === 'pending')
       );
 
-      const taskerAwaitingPayment = assignedTasksNamed.filter((task: any) => 
-        task.status === 'assigned' && 
+      const taskerAwaitingPayment = assignedTasksNamed.filter((task: any) =>
+        task.status === 'assigned' &&
         (!escrowDataMap.has(task.id) || escrowDataMap.get(task.id) === 'pending_deposit')
       );
 
-      const taskerReadyToStart = assignedTasksNamed.filter((task: any) => 
-        task.status === 'funded' || 
+      const taskerReadyToStart = assignedTasksNamed.filter((task: any) =>
+        task.status === 'funded' ||
         (task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded')
       );
 
-      const taskerActiveWork = assignedTasksNamed.filter((task: any) => 
+      const taskerActiveWork = assignedTasksNamed.filter((task: any) =>
         task.status === 'in_progress' || task.status === 'amendment_approved'
       );
 
-      const taskerAwaitingApproval = assignedTasksNamed.filter((task: any) => 
+      const taskerAwaitingApproval = assignedTasksNamed.filter((task: any) =>
         task.status === 'awaiting_review'
       );
 
-      const taskerDisputed = assignedTasksNamed.filter((task: any) => 
+      const taskerDisputed = assignedTasksNamed.filter((task: any) =>
         task.status === 'disputed'
       );
 
-      const taskerAmendmentRequested = assignedTasksNamed.filter((task: any) => 
+      const taskerAmendmentRequested = assignedTasksNamed.filter((task: any) =>
         task.status === 'amendment_requested'
       );
 
-      const taskerCompleted = assignedTasksNamed.filter((task: any) => 
+      const taskerCompleted = assignedTasksNamed.filter((task: any) =>
         task.status === 'completed'
       );
 
@@ -428,4 +431,19 @@ export const useMyTasks = (userId?: string | null) => {
     },
     enabled: !!userId && !loading,
   });
+
+  // Ensure we revalidate when the app comes back online (important when cache was empty while offline/paused)
+  useEffect(() => {
+    const handleBackOnline = () => {
+      if (!userId || loading) return;
+      queryClient.invalidateQueries({ queryKey: ['my-tasks', userId] });
+      queryClient.invalidateQueries({ queryKey: ['recommended-tasks', userId] });
+    };
+
+    window.addEventListener('app:back-online', handleBackOnline);
+    return () => window.removeEventListener('app:back-online', handleBackOnline);
+  }, [queryClient, userId, loading]);
+
+  return query;
 };
+
