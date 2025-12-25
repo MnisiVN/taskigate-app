@@ -34,6 +34,7 @@ export {
   PortfolioGridSkeleton,
   ProfilePageSkeleton,
   TaskerProfileSkeleton,
+  ProfileMenuSkeleton,
 } from './ProfileSkeleton';
 
 // Messages skeletons

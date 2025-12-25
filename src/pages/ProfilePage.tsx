@@ -9,7 +9,7 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { Loader2, User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle, AlertTriangle } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle, AlertTriangle, Loader2 } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
@@ -17,6 +17,7 @@ import AvailabilitySection from "@/components/profile/AvailabilitySection";
 import StrikesSection from "@/components/profile/StrikesSection";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { ProfilePageSkeleton } from "@/components/skeletons/ProfileSkeleton";
 
 interface ProfileData {
   first_name: string | null;
@@ -158,9 +159,7 @@ const ProfilePage = () => {
   if (loading) {
     return (
       <ResponsiveShell hideBottomNav>
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
+        <ProfilePageSkeleton />
       </ResponsiveShell>
     );
   }
