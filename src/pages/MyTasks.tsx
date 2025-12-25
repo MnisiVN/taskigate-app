@@ -85,10 +85,10 @@ export default function MyTasks() {
   } = useMyTasks(user?.id);
 
   const tasksLoading = useMemo(() => {
-    // Match Discover behavior: show skeleton until we have real data for this mount.
-    // This prevents a brief "empty" flash when the query is still initializing.
-    return authLoading || !user?.id || !tasksData || isLoading || isFetching;
-  }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
+    // Show skeleton only on initial load - not during background refetches
+    // Real-time subscriptions handle cache invalidation for updates
+    return authLoading || !user?.id || !tasksData || isLoading;
+  }, [authLoading, user?.id, tasksData, isLoading]);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from URL filter param
