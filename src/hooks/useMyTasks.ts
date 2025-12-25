@@ -4,39 +4,37 @@ import { supabase } from "@/integrations/supabase/client";
 import { Task } from "./useTasks";
 import { useRealtimeSubscription } from "./useRealtimeSubscription";
 import { useRecommendedTasks } from "./useRecommendedTasks";
-import { useAuth } from "@/contexts/AuthContext";
 import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export const useMyTasks = (userId?: string | null) => {
-  const { loading } = useAuth();
   const { data: recommendedTasks } = useRecommendedTasks(userId);
   
   // Set up real-time subscription for task updates
   useRealtimeSubscription({
     table: 'tasks',
     queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
-    enabled: !!userId && !loading,
+    enabled: !!userId,
   });
 
   // Set up real-time subscription for bid updates
   useRealtimeSubscription({
     table: 'bids',
     queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
-    enabled: !!userId && !loading,
+    enabled: !!userId,
   });
 
   // Set up real-time subscription for escrow updates
   useRealtimeSubscription({
     table: 'escrows',
     queryKeys: [['my-tasks', userId]],
-    enabled: !!userId && !loading,
+    enabled: !!userId,
   });
 
   // Set up real-time subscription for amendment updates
   useRealtimeSubscription({
     table: 'amendments',
     queryKeys: [['my-tasks', userId]],
-    enabled: !!userId && !loading,
+    enabled: !!userId,
   });
 
   const queryClient = useQueryClient();
@@ -429,20 +427,20 @@ export const useMyTasks = (userId?: string | null) => {
         taskerCompleted,
       };
     },
-    enabled: !!userId && !loading,
+    enabled: !!userId,
   });
 
   // Ensure we revalidate when the app comes back online (important when cache was empty while offline/paused)
   useEffect(() => {
     const handleBackOnline = () => {
-      if (!userId || loading) return;
+      if (!userId) return;
       queryClient.invalidateQueries({ queryKey: ['my-tasks', userId] });
       queryClient.invalidateQueries({ queryKey: ['recommended-tasks', userId] });
     };
 
     window.addEventListener('app:back-online', handleBackOnline);
     return () => window.removeEventListener('app:back-online', handleBackOnline);
-  }, [queryClient, userId, loading]);
+  }, [queryClient, userId]);
 
   return query;
 };
