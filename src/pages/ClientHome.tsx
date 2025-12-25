@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Bell, Search, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, Stars, Shield, IdCard, ChevronRight, Plus, MapPin, Clock, Heart, Repeat, Sparkles, BarChart3, Phone, FileText, CreditCard, X, Award, Quote, AlertCircle, CheckCircle, User, AlertTriangle, MessageCircle, ClipboardCheck, AlertOctagon, Play, Circle } from "lucide-react";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { cn } from "@/lib/utils";
@@ -356,7 +357,12 @@ const ClientHome = () => {
     );
   }
 
-  return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+  return <motion.div 
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="min-h-screen bg-background flex flex-col lg:pl-64"
+  >
       {/* Header - Full Width */}
       <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-4 lg:rounded-none rounded-b-xl border-b border-border">
         <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
@@ -995,6 +1001,6 @@ const ClientHome = () => {
       >
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
-    </div>;
+    </motion.div>;
 };
 export default ClientHome;
