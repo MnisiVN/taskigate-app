@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
 
 const TASK_SELECT = `
@@ -24,31 +23,28 @@ export type TaskWithBids = Task & {
 };
 
 export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker' }) => {
-  const [tasks, setTasks] = useState<TaskWithBids[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { user, profile } = useAuth();
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchTasks = async () => {
-    if (!user) {
-      setTasks([]);
-      setLoading(false);
-      return;
-    }
+  const effectiveRole = filters?.role || (profile?.role === 'admin' ? 'client' : profile?.role) || 'client';
 
-    try {
-      setLoading(true);
-      
-      // Filter by user role
-      if (filters?.role === 'client' || profile?.role === 'client') {
-        // Client: fetch their own tasks
+  const {
+    data: tasks = [],
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: ['tasks', { userId: user?.id, role: effectiveRole, status: filters?.status }],
+    queryFn: async (): Promise<TaskWithBids[]> => {
+      if (!user) return [];
+
+      // Client: fetch their own tasks
+      if (effectiveRole === 'client') {
         let query = supabase
           .from('tasks')
           .select(TASK_SELECT)
           .eq('client_id', user.id);
 
-        // Filter by status if provided
         if (filters?.status) {
           query = query.eq('status', filters.status);
         }
@@ -57,15 +53,15 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
         const { data, error } = await query;
 
         if (error) throw error;
-        
-        const tasksWithCounts = (data || []).map(task => ({
+
+        return (data || []).map(task => ({
           ...task,
           bid_count: task.bids?.[0]?.count || 0,
         }));
+      }
 
-        setTasks(tasksWithCounts);
-      } else if (filters?.role === 'tasker') {
-        // Tasker: show all tasks or filter by status
+      // Tasker: show tasks based on status filter
+      if (effectiveRole === 'tasker') {
         if (filters?.status) {
           // Show tasks with specific status
           const { data, error } = await supabase
@@ -75,90 +71,42 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
             .order('created_at', { ascending: false });
 
           if (error) throw error;
-          
-          const tasksWithCounts = (data || []).map(task => ({
+
+          return (data || []).map(task => ({
             ...task,
             bid_count: task.bids?.[0]?.count || 0,
           }));
-
-          setTasks(tasksWithCounts);
-        } else if (!filters?.status) {
-          // Show all tasks regardless of status
-          const { data, error } = await supabase
-            .from('tasks')
-            .select(TASK_SELECT)
-            .order('created_at', { ascending: false });
-
-          if (error) throw error;
-          
-          const tasksWithCounts = (data || []).map(task => ({
-            ...task,
-            bid_count: task.bids?.[0]?.count || 0,
-          }));
-
-          setTasks(tasksWithCounts);
-        } else {
-          // Show tasks where they have accepted bids
-          // First, get their accepted bids
-          const { data: acceptedBids, error: bidsError } = await supabase
-            .from('bids')
-            .select('id, task_id')
-            .eq('tasker_id', user.id)
-            .eq('status', 'accepted');
-
-          if (bidsError) throw bidsError;
-
-          if (!acceptedBids || acceptedBids.length === 0) {
-            setTasks([]);
-          } else {
-            const taskIds = acceptedBids.map(bid => bid.task_id);
-            
-            // Fetch tasks with those IDs
-              let query = supabase
-                .from('tasks')
-                .select(TASK_SELECT)
-                .in('id', taskIds);
-
-            // Filter by status if provided
-            if (filters?.status) {
-              query = query.eq('status', filters.status);
-            }
-
-            query = query.order('created_at', { ascending: false });
-            const { data, error } = await query;
-
-            if (error) throw error;
-            
-            const tasksWithCounts = (data || []).map(task => ({
-              ...task,
-              bid_count: task.bids?.[0]?.count || 0,
-            }));
-
-            setTasks(tasksWithCounts);
-          }
         }
+
+        // Show all tasks regardless of status
+        const { data, error } = await supabase
+          .from('tasks')
+          .select(TASK_SELECT)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        return (data || []).map(task => ({
+          ...task,
+          bid_count: task.bids?.[0]?.count || 0,
+        }));
       }
 
-      setError(null);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch tasks';
-      setError(message);
-      console.error('Error fetching tasks:', err);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: message,
-      });
-    } finally {
-      setLoading(false);
-    }
+      return [];
+    },
+    enabled: !!user,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
+
+  const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch tasks') : null;
+
+  return { 
+    tasks, 
+    loading, 
+    error, 
+    refetch: () => refetch() 
   };
-
-  useEffect(() => {
-    fetchTasks();
-  }, [user, profile, filters?.status, filters?.role, toast]);
-
-  return { tasks, loading, error, refetch: fetchTasks };
 };
 
 export const useOpenTasks = () => {
