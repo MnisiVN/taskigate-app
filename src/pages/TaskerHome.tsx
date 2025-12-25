@@ -502,7 +502,7 @@ const TaskerHome = () => {
 
               {/* Recommended For You */}
               {(() => {
-              const recommendedList = (recommendedTasks as any[] || []).slice(0, 5);
+              const recommendedList = (recommendedTasks as any[] || []).slice(0, 4);
               if (recommendedLoading) {
                 return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                       <div className="flex items-center gap-2 mb-2">
