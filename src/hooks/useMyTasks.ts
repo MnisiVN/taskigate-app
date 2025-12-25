@@ -41,7 +41,7 @@ export const useMyTasks = (userId?: string | null) => {
   return useQuery({
     queryKey: ['my-tasks', userId],
     ...CACHE_TASK,
-    refetchOnMount: false, // Don't refetch on navigation - real-time handles updates
+    refetchOnMount: true, // Refetch when stale - prevents empty state when cache expires
     refetchOnWindowFocus: false,
     retry: 2,
     queryFn: async () => {

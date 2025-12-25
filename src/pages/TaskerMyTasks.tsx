@@ -116,9 +116,8 @@ export default function TaskerMyTasks() {
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   const tasksLoading = useMemo(() => {
-    // Match Discover behavior: show skeleton until we have real data for this mount.
-    // This prevents a brief "empty" flash when the query is still initializing.
-    return authLoading || !user?.id || !tasksData || isLoading || isFetching;
+    // Show skeleton on initial load or when refetching without cached data
+    return authLoading || !user?.id || isLoading || (!tasksData && isFetching);
   }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
 
   // Get initial tab from URL tab or filter param
