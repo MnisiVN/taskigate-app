@@ -112,7 +112,18 @@ export default function TaskerMyTasks() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
-  const { data: tasksData, isLoading: tasksLoading, error, refetch } = useMyTasks(user?.id);
+  const {
+    data: tasksData,
+    isLoading,
+    isFetching,
+    isPending,
+    error,
+    refetch,
+  } = useMyTasks(user?.id);
+
+  // Match Discover/Home behavior: keep skeleton until auth is ready and the first fetch resolves.
+  const isPageLoading = authLoading || !user?.id || isLoading || (!tasksData && (isFetching || isPending));
+
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from URL tab or filter param
@@ -365,7 +376,7 @@ export default function TaskerMyTasks() {
 
       {/* Task List */}
       <div className="px-3 py-4 md:py-6">
-        {tasksLoading ? (
+        {isPageLoading ? (
           <MyTasksCardListSkeleton count={6} />
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-12">
