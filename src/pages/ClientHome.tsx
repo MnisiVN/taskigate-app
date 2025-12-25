@@ -278,7 +278,7 @@ const ClientHome = () => {
       </div>
 
       {/* Complete Your Profile */}
-      {showCompleteProfile && <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-3">
+      {showCompleteProfile && <div className="border border-blue-500/30 rounded-3xl bg-blue-500/10 p-3">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck className="w-4 h-4 text-blue-600" />
             <h3 className="text-sm font-bold text-foreground">Complete Profile</h3>
@@ -445,7 +445,7 @@ const ClientHome = () => {
 
               {/* Mobile-only: Complete Your Profile */}
               {showCompleteProfile && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
-                  <div className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-4">
+                  <div className="border border-blue-500/30 rounded-3xl bg-blue-500/10 p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <ShieldCheck className="w-5 h-5 text-blue-600" />
                       <h2 className="text-[15px] font-bold text-foreground">Complete Your Profile</h2>
