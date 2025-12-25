@@ -53,7 +53,7 @@ export const useTaskMessages = (taskId: string | undefined) => {
     enabled: !!taskId,
     ...CACHE_REALTIME,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnMount: true, // Refetch when stale - prevents empty state when cache expires
     retry: 2,
   });
 };
