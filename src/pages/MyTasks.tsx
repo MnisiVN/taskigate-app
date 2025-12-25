@@ -85,10 +85,9 @@ export default function MyTasks() {
   } = useMyTasks(user?.id);
 
   const tasksLoading = useMemo(() => {
-    // Show skeleton only on initial load - not during background refetches
-    // Real-time subscriptions handle cache invalidation for updates
-    return authLoading || !user?.id || !tasksData || isLoading;
-  }, [authLoading, user?.id, tasksData, isLoading]);
+    // Show skeleton on initial load or when refetching without cached data
+    return authLoading || !user?.id || isLoading || (!tasksData && isFetching);
+  }, [authLoading, user?.id, tasksData, isLoading, isFetching]);
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
   // Get initial tab from URL filter param
