@@ -154,7 +154,7 @@ export const useTaskConversations = () => {
     },
     ...CACHE_TASK,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnMount: true, // Refetch when stale - prevents empty state when cache expires
     retry: 2,
   });
 };
