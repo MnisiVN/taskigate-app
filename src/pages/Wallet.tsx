@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { useWalletLedger, getLedgerEntryLabel, isReferralReward } from "@/hooks/useWalletLedger";
+import { WalletPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -126,6 +127,14 @@ const Wallet = () => {
       setLoading(false);
     }
   };
+
+  if (loading) {
+    return (
+      <ResponsiveShell hideBottomNav>
+        <WalletPageSkeleton />
+      </ResponsiveShell>
+    );
+  }
 
   return (
     <ResponsiveShell hideBottomNav>

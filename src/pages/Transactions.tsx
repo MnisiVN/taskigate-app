@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { TransactionsPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 
 const Transactions = () => {
   const navigate = useNavigate();
@@ -115,6 +116,14 @@ const Transactions = () => {
     }
     return reference || 'Payment Sent';
   };
+
+  if (isLoading && !tokenId) {
+    return (
+      <ResponsiveShell hideBottomNav>
+        <TransactionsPageSkeleton />
+      </ResponsiveShell>
+    );
+  }
 
   return (
     <ResponsiveShell hideBottomNav>

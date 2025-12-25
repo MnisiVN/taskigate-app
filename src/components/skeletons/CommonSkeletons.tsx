@@ -79,35 +79,198 @@ export const TransactionsListSkeleton = ({ count = 8 }: { count?: number }) => (
   </div>
 );
 
-// Wallet page skeleton
+// Wallet page skeleton (full page)
 export const WalletPageSkeleton = () => (
-  <div className="p-4 space-y-4 animate-fade-in">
-    {/* Balance card */}
-    <div className="bg-gradient-to-br from-primary to-primary/80 rounded-xl p-6 text-white">
-      <Skeleton className="h-4 w-24 bg-white/20 mb-2" />
-      <Skeleton className="h-8 w-32 bg-white/20 mb-4" />
-      <div className="flex gap-3">
-        <Skeleton className="h-10 flex-1 rounded-xl bg-white/20" />
-        <Skeleton className="h-10 flex-1 rounded-xl bg-white/20" />
+  <div className="min-h-screen bg-background animate-fade-in">
+    {/* Header skeleton */}
+    <div className="bg-card border-b border-border px-6 py-4">
+      <Skeleton className="h-8 w-24 mb-1" />
+      <Skeleton className="h-4 w-48" />
+    </div>
+    
+    <div className="px-4 py-4 lg:px-6 lg:py-6">
+      <div className="max-w-4xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0">
+        {/* Left Column */}
+        <div className="space-y-4">
+          {/* Balance card */}
+          <div className="bg-card rounded-xl border border-border p-5">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-1">
+                <Skeleton className="h-3 w-28 mb-2" />
+                <Skeleton className="h-9 w-36" />
+              </div>
+              <Skeleton className="h-12 w-12 rounded-xl" />
+            </div>
+          </div>
+          
+          {/* Quick actions */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-card rounded-xl border border-border p-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-8 w-8 rounded-xl" />
+                <div>
+                  <Skeleton className="h-4 w-20 mb-1" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            </div>
+            <div className="bg-card rounded-xl border border-border p-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-8 w-8 rounded-xl" />
+                <div>
+                  <Skeleton className="h-4 w-20 mb-1" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Right Column - Transactions */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-4 w-16" />
+          </div>
+          <div className="bg-card rounded-xl border border-border overflow-hidden divide-y divide-border">
+            {[1, 2, 3, 4, 5].map(i => (
+              <div key={i} className="p-4 flex items-center gap-3">
+                <Skeleton className="h-10 w-10 rounded-xl" />
+                <div className="flex-1 min-w-0">
+                  <Skeleton className="h-4 w-32 mb-1" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <Skeleton className="h-4 w-16" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Transactions page skeleton (full page)
+export const TransactionsPageSkeleton = () => (
+  <div className="min-h-screen bg-background animate-fade-in">
+    {/* Header skeleton */}
+    <div className="bg-card border-b border-border px-6 py-4 flex items-center justify-between">
+      <div>
+        <Skeleton className="h-8 w-32 mb-1" />
+        <Skeleton className="h-4 w-48" />
+      </div>
+      <Skeleton className="h-10 w-40 rounded-xl" />
+    </div>
+    
+    <div className="px-4 py-4 lg:px-6 lg:py-6">
+      <div className="max-w-4xl mx-auto space-y-2 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+        {[...Array(8)].map((_, i) => (
+          <div key={i} className="bg-card rounded-xl border border-border p-3">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-9 w-9 rounded-full" />
+              <div className="flex-1 min-w-0">
+                <Skeleton className="h-4 w-28 mb-1" />
+                <Skeleton className="h-3 w-36" />
+              </div>
+              <Skeleton className="h-4 w-20" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+// Notifications page skeleton (full page)
+export const NotificationsPageSkeleton = () => (
+  <div className="min-h-screen bg-background animate-fade-in">
+    {/* Header skeleton */}
+    <div className="bg-background border-b border-border p-4 flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-10 w-10 rounded-full" />
+        <div>
+          <Skeleton className="h-5 w-28 mb-1" />
+          <Skeleton className="h-3 w-16" />
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-9 w-28 rounded-xl" />
+        <Skeleton className="h-9 w-9 rounded-xl" />
       </div>
     </div>
     
-    {/* Quick stats */}
-    <div className="grid grid-cols-2 gap-3">
-      <div className="bg-card rounded-xl border border-border p-4">
-        <Skeleton className="h-3 w-20 mb-2" />
-        <Skeleton className="h-6 w-24" />
-      </div>
-      <div className="bg-card rounded-xl border border-border p-4">
-        <Skeleton className="h-3 w-20 mb-2" />
-        <Skeleton className="h-6 w-24" />
-      </div>
-    </div>
-    
-    {/* Transactions */}
     <div>
-      <Skeleton className="h-5 w-36 mb-3" />
-      <TransactionsListSkeleton count={5} />
+      {[...Array(8)].map((_, i) => (
+        <div key={i} className="flex items-start gap-3 p-4 border-b border-border">
+          <Skeleton className="h-10 w-10 rounded-full flex-shrink-0" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-1">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-2 w-2 rounded-full" />
+            </div>
+            <Skeleton className="h-3 w-full mb-1" />
+            <Skeleton className="h-3 w-3/4 mb-2" />
+            <Skeleton className="h-3 w-16" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+// Calendar page skeleton (full page)
+export const CalendarPageSkeleton = () => (
+  <div className="min-h-screen bg-background animate-fade-in">
+    {/* Header skeleton */}
+    <div className="bg-card border-b border-border px-6 py-4">
+      <Skeleton className="h-8 w-24 mb-1" />
+      <Skeleton className="h-4 w-56" />
+    </div>
+    
+    <div className="px-4 py-6 lg:px-6 lg:py-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-card rounded-xl border border-border p-6">
+          {/* Calendar header */}
+          <div className="flex items-center justify-between mb-6">
+            <Skeleton className="h-6 w-32" />
+            <div className="flex gap-2">
+              <Skeleton className="h-9 w-9 rounded-xl" />
+              <Skeleton className="h-9 w-9 rounded-xl" />
+            </div>
+          </div>
+          
+          {/* Calendar weekdays */}
+          <div className="grid grid-cols-7 gap-2 mb-4">
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((_, i) => (
+              <Skeleton key={i} className="h-8 w-full rounded" />
+            ))}
+          </div>
+          
+          {/* Calendar days */}
+          <div className="grid grid-cols-7 gap-2">
+            {[...Array(35)].map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-lg" />
+            ))}
+          </div>
+        </div>
+        
+        {/* Upcoming events */}
+        <div className="mt-6">
+          <Skeleton className="h-5 w-36 mb-3" />
+          <div className="space-y-2">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-card rounded-xl border border-border p-4 flex items-center gap-3">
+                <Skeleton className="h-12 w-12 rounded-xl" />
+                <div className="flex-1">
+                  <Skeleton className="h-4 w-40 mb-1" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <Skeleton className="h-8 w-20 rounded-xl" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 );

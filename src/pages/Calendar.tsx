@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarIcon, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { CalendarPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 
 const Calendar = () => {
   const navigate = useNavigate();

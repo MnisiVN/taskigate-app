@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useNotifications, Notification } from '@/hooks/useNotifications';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { NotificationsPageSkeleton } from '@/components/skeletons/CommonSkeletons';
 
 const getNotificationIcon = (type: string) => {
   switch (type) {
@@ -139,6 +140,9 @@ const Notifications = () => {
       navigate(`/bid/${notification.bid_id}`);
     }
   };
+  if (loading) {
+    return <NotificationsPageSkeleton />;
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -185,13 +189,7 @@ const Notifications = () => {
 
       {/* Content */}
       <div className="flex-1">
-        {loading ? (
-          <div>
-            {[...Array(5)].map((_, i) => (
-              <NotificationSkeleton key={i} />
-            ))}
-          </div>
-        ) : notifications.length === 0 ? (
+        {notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
             <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
               <BellOff className="w-8 h-8 text-muted-foreground" />
