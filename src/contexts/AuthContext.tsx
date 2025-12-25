@@ -17,6 +17,7 @@ interface Profile {
   total_reviews: number | null;
   user_type: string | null;
   kyc_status: 'unverified' | 'pending' | 'verified' | null;
+  tradesafe_token_id: string | null;
 }
 
 interface AuthContextType {

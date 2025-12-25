@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,54 +8,28 @@ import { Badge } from "@/components/ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
-import { supabase } from "@/integrations/supabase/client";
-import { tradeSafeClient } from "@/lib/tradeSafeClient";
 import { AddFundsTab } from "@/components/profile/AddFundsTab";
 import { WithdrawTab } from "@/components/profile/WithdrawTab";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { useWalletLedger, getLedgerEntryLabel, isReferralReward } from "@/hooks/useWalletLedger";
+import { useTradeSafeToken } from "@/hooks/useTradeSafeToken";
+import { tradeSafeClient } from "@/lib/tradeSafeClient";
 
 const Payments = () => {
   const navigate = useNavigate();
-  const {
-    user,
-    profile
-  } = useAuth();
-  const {
-    wallet,
-    loading: walletLoading
-  } = useWallet();
-  const [tokenId, setTokenId] = useState<string>("");
-  const [tokenData, setTokenData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const { wallet, loading: walletLoading } = useWallet();
   const [addFundsOpen, setAddFundsOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
 
+  // Use React Query for token data
+  const { data: tokenInfo, isLoading: tokenLoading } = useTradeSafeToken(user?.id);
+  const tokenId = tokenInfo?.tokenId || "";
+  const tokenData = tokenInfo?.tokenData;
+
   // Fetch referral rewards from wallet_ledger
   const { data: ledgerEntries = [] } = useWalletLedger(50);
-
-  // Fetch token ID from profile
-  useEffect(() => {
-    const fetchTokenData = async () => {
-      if (!user?.id) return;
-      try {
-        const {
-          data: profileData
-        } = await supabase.from('profiles').select('tradesafe_token_id').eq('user_id', user.id).single();
-        if (profileData?.tradesafe_token_id) {
-          setTokenId(profileData.tradesafe_token_id);
-          const tokenInfo = await tradeSafeClient.getToken(profileData.tradesafe_token_id);
-          setTokenData(tokenInfo);
-        }
-      } catch (error) {
-        console.error('Error fetching token data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTokenData();
-  }, [user?.id]);
 
   // Fetch transactions from TradeSafe API
   const {
@@ -73,7 +47,8 @@ const Payments = () => {
         return true;
       }).sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
     },
-    enabled: !!tokenId
+    enabled: !!tokenId,
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 
   // Merge TradeSafe transactions with referral rewards from ledger
@@ -96,6 +71,8 @@ const Payments = () => {
       isReferralReward: false,
     }))
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const loading = tokenLoading;
   const balance = tokenData?.balance || wallet?.balance || 0;
   
   const getTransactionIcon = (transaction: any) => {
@@ -114,6 +91,7 @@ const Payments = () => {
     }
     return 'bg-muted/30';
   };
+
   return <div className="min-h-screen bg-background flex flex-col pb-6">
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10">
@@ -139,9 +117,6 @@ const Payments = () => {
               <WalletIcon className="h-6 w-6 text-primary" />
             </div>
           </div>
-          
-          {/* Security Badge */}
-          
         </Card>
 
         {/* Quick Actions */}
@@ -187,7 +162,6 @@ const Payments = () => {
                     <Skeleton className="h-4 w-3/4" />
                     <Skeleton className="h-3 w-1/2" />
                   </div>
-                  
                 </div>)}
             </Card> : transactions.length === 0 ? <Card className="p-8 bg-card rounded-xl text-center">
               <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -230,9 +204,6 @@ const Payments = () => {
                 </div>)}
             </Card>}
         </div>
-
-        {/* Security Info */}
-        
       </div>
 
       {/* Add Funds Bottom Sheet */}
@@ -307,7 +278,6 @@ const Payments = () => {
           </div>
         </DrawerContent>
       </Drawer>
-
     </div>;
 };
 export default Payments;

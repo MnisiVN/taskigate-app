@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -16,77 +17,6 @@ interface EscrowData extends Escrow {
   progressPercent: number;
 }
 
-export const useEscrow = (taskId?: string) => {
-  const [escrow, setEscrow] = useState<EscrowData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!taskId) {
-      setLoading(false);
-      return;
-    }
-
-    const fetchEscrow = async () => {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
-          .from('escrows')
-          .select('*')
-          .eq('ref_type', 'task')
-          .eq('ref_id', taskId)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (data) {
-          const timeline = getEscrowTimeline(data.status);
-          const progressPercent = calculateProgress(timeline);
-          setEscrow({ ...data, timeline, progressPercent });
-        } else {
-          setEscrow(null);
-        }
-      } catch (error) {
-        console.error('Error fetching escrow:', error);
-        setEscrow(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEscrow();
-
-    // Subscribe to real-time updates
-    const channel = supabase
-      .channel(`escrow-${taskId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'escrows',
-          filter: `ref_id=eq.${taskId}`
-        },
-        (payload) => {
-          if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            const newData = payload.new as Escrow;
-            const timeline = getEscrowTimeline(newData.status);
-            const progressPercent = calculateProgress(timeline);
-            setEscrow({ ...newData, timeline, progressPercent });
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [taskId]);
-
-  return { escrow, loading };
-};
-
 function getEscrowTimeline(status: string): EscrowTimeline {
   const timeline: EscrowTimeline = {
     funded: false,
@@ -98,10 +28,13 @@ function getEscrowTimeline(status: string): EscrowTimeline {
   switch (status) {
     case 'released':
       timeline.released = true;
+    // falls through
     case 'releasable':
       timeline.delivered = true;
+    // falls through
     case 'started':
       timeline.started = true;
+    // falls through
     case 'escrow_funded':
       timeline.funded = true;
       break;
@@ -119,3 +52,68 @@ function calculateProgress(timeline: EscrowTimeline): number {
   const completed = steps.filter(Boolean).length;
   return (completed / steps.length) * 100;
 }
+
+function transformEscrow(data: Escrow): EscrowData {
+  const timeline = getEscrowTimeline(data.status);
+  const progressPercent = calculateProgress(timeline);
+  return { ...data, timeline, progressPercent };
+}
+
+export const useEscrow = (taskId?: string) => {
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ['escrow', taskId],
+    queryFn: async (): Promise<EscrowData | null> => {
+      if (!taskId) return null;
+
+      const { data, error } = await supabase
+        .from('escrows')
+        .select('*')
+        .eq('ref_type', 'task')
+        .eq('ref_id', taskId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) return null;
+
+      return transformEscrow(data);
+    },
+    enabled: !!taskId,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
+
+  // Subscribe to real-time updates and invalidate cache
+  useEffect(() => {
+    if (!taskId) return;
+
+    const channel = supabase
+      .channel(`escrow-${taskId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'escrows',
+          filter: `ref_id=eq.${taskId}`
+        },
+        () => {
+          // Invalidate cache to refetch fresh data
+          queryClient.invalidateQueries({ queryKey: ['escrow', taskId] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [taskId, queryClient]);
+
+  return {
+    escrow: query.data ?? null,
+    loading: query.isLoading,
+  };
+};
