@@ -8,120 +8,47 @@ import { SidebarNav } from "@/components/layout/SidebarNav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { User, Wallet, Settings, Bell, FileText, HelpCircle, Shield, Star, LogOut, ChevronRight, Award, DollarSign, Heart, Calendar, AlertCircle, Loader2, TrendingUp } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
+import { useAuth } from "@/contexts/AuthContext";
+import { useProfileStats } from "@/hooks/useProfileStats";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const {
-    toast
-  } = useToast();
-  const [loading, setLoading] = useState(true);
-  const [userName, setUserName] = useState<string>("");
-  const [userEmail, setUserEmail] = useState<string>("");
-  const [avatarUrl, setAvatarUrl] = useState<string>("");
-  const [userInitials, setUserInitials] = useState<string>("");
-  const [userRole, setUserRole] = useState<string | null>(null);
-  const [hasToken, setHasToken] = useState<boolean>(true);
+  const { toast } = useToast();
+  const { user, profile, loading: authLoading } = useAuth();
   const [isGeneratingToken, setIsGeneratingToken] = useState<boolean>(false);
-  const [stats, setStats] = useState({
-    stat1: 0,
-    stat2: 0,
-    stat3: 0
-  });
-  useEffect(() => {
-    const loadUserData = async () => {
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
-      if (session?.user) {
-        setUserEmail(session.user.email || "");
+  
+  // Determine effective role for stats
+  const effectiveRole = profile?.role === 'admin' ? 'tasker' : profile?.role || 'client';
+  
+  // Use React Query for profile stats
+  const { data: stats = { stat1: 0, stat2: 0, stat3: 0 }, isLoading: statsLoading } = useProfileStats(
+    user?.id,
+    effectiveRole
+  );
 
-        // Fetch all roles from user_roles table
-        const {
-          data: roleData
-        } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
+  const loading = authLoading || statsLoading;
 
-        // If user has multiple roles, prioritize tasker > admin > client
-        if (roleData && roleData.length > 0) {
-          const roles = roleData.map(r => r.role);
-          if (roles.includes('tasker')) {
-            setUserRole('tasker');
-          } else if (roles.includes('admin')) {
-            setUserRole('admin');
-          } else {
-            setUserRole(roles[0]);
-          }
-        } else {
-          setUserRole('client');
-        }
-        const {
-          data: profile
-        } = await supabase.from("profiles").select("first_name, last_name, avatar_url, tradesafe_token_id, rating").eq("user_id", session.user.id).single();
-        if (profile) {
-          const fullName = `${profile.first_name || ''} ${profile.last_name || ''}`.trim();
-          setUserName(fullName || "User");
-          setAvatarUrl(profile.avatar_url || "");
-          const initials = `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase() || "U";
-          setUserInitials(initials);
-          setHasToken(!!profile.tradesafe_token_id);
-        }
+  // Derive display values from auth context
+  const userName = profile ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || "User" : "User";
+  const userEmail = user?.email || "";
+  const avatarUrl = profile?.avatar_url || "";
+  const userInitials = profile ? `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase() || "U" : "U";
+  const userRole = effectiveRole;
+  const hasToken = !!profile?.tradesafe_token_id;
 
-        // Fetch role-specific stats
-        if (roleData && roleData.length > 0) {
-          const roles = roleData.map(r => r.role);
-          const isTasker = roles.includes('tasker');
-          if (isTasker) {
-            // Tasker stats: earnings, completed tasks, rating
-            const {
-              data: completedTasks
-            } = await supabase.from('tasks').select('id, budget', {
-              count: 'exact'
-            }).eq('status', 'completed').in('id', (await supabase.from('bids').select('task_id').eq('tasker_id', session.user.id).eq('status', 'accepted')).data?.map(b => b.task_id) || []);
-            const totalEarnings = completedTasks?.reduce((sum, task) => sum + (task.budget || 0), 0) || 0;
-            setStats({
-              stat1: totalEarnings,
-              stat2: completedTasks?.length || 0,
-              stat3: profile.rating || 0
-            });
-          } else {
-            // Client stats: total spent, tasks posted, tasks completed
-            const {
-              data: allTasks,
-              count: totalPosted
-            } = await supabase.from('tasks').select('id, budget, status', {
-              count: 'exact'
-            }).eq('client_id', session.user.id);
-            const completedTasks = allTasks?.filter(t => t.status === 'completed') || [];
-            const totalSpent = completedTasks.reduce((sum, task) => sum + (task.budget || 0), 0);
-            setStats({
-              stat1: totalSpent,
-              stat2: totalPosted || 0,
-              stat3: completedTasks.length
-            });
-          }
-        }
-      }
-      setLoading(false);
-    };
-    loadUserData();
-  }, [navigate]);
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/auth");
   };
+
   const handleGenerateToken = async () => {
     setIsGeneratingToken(true);
     try {
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         toast({
           title: "Error",
@@ -130,21 +57,19 @@ const Profile = () => {
         });
         return;
       }
-      const {
-        data,
-        error
-      } = await supabase.functions.invoke('create-tradesafe-token', {
+      const { data, error } = await supabase.functions.invoke('create-tradesafe-token', {
         headers: {
           Authorization: `Bearer ${session.access_token}`
         }
       });
       if (error) throw error;
       if (data?.success) {
-        setHasToken(true);
         toast({
           title: "Success",
           description: "Your payment wallet has been set up successfully!"
         });
+        // Refresh the page to get updated profile
+        window.location.reload();
       } else {
         throw new Error(data?.error || 'Failed to create token');
       }
@@ -159,6 +84,7 @@ const Profile = () => {
       setIsGeneratingToken(false);
     }
   };
+
   const mainMenuItems = [{
     icon: User,
     label: "My Profile",
@@ -180,6 +106,7 @@ const Profile = () => {
     path: "/analytics",
     description: "Performance insights"
   }];
+
   const activityItems = [{
     icon: Calendar,
     label: "Calendar",
@@ -201,6 +128,7 @@ const Profile = () => {
     path: "/disputes",
     description: "Manage disputes"
   }];
+
   const settingsItems = [{
     icon: Bell,
     label: "Notifications",
@@ -217,6 +145,7 @@ const Profile = () => {
     path: "/documents",
     description: "Your files and records"
   }];
+
   const supportItems = [{
     icon: HelpCircle,
     label: "Help Center",

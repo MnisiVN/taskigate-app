@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -22,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { format } from "date-fns";
 import { useLiveRating } from "@/hooks/useLiveRating";
+import { useBidStats } from "@/hooks/useBidStats";
 interface BidSubmissionFormProps {
   taskId: string;
   taskBudget: string;
@@ -57,13 +58,18 @@ export const BidSubmissionForm = ({
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [profile, setProfile] = useState<any>(null);
-  const [totalBids, setTotalBids] = useState(0);
-  const [averageBid, setAverageBid] = useState(0);
   const createBid = useCreateBid();
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Use React Query for bid stats (cached)
+  const { data: bidStats } = useBidStats(taskId);
+  const totalBids = bidStats?.totalBids || 0;
+  const averageBid = bidStats?.averageBid || 0;
+  
+  // Use profile from auth context
+  const profile = userProfile;
   
   // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation
   const { data: earnings90Days = 0 } = useTradeSafe90DayEarnings(user?.id);
@@ -87,30 +93,6 @@ export const BidSubmissionForm = ({
 
   // Check if user has tasker or admin role from cached roles
   const isTasker = userProfile?.role === 'tasker' || userProfile?.role === 'admin';
-
-  // Fetch profile data and bid stats
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!user) return;
-
-      // Fetch profile
-      const {
-        data: profileData
-      } = await supabase.from('profiles').select('*').eq('user_id', user.id).single();
-      if (profileData) setProfile(profileData);
-
-      // Fetch bid stats for this task
-      const {
-        data: bidsData
-      } = await supabase.from('bids').select('amount').eq('task_id', taskId);
-      if (bidsData && bidsData.length > 0) {
-        setTotalBids(bidsData.length);
-        const avg = bidsData.reduce((sum, bid) => sum + bid.amount, 0) / bidsData.length;
-        setAverageBid(Math.round(avg));
-      }
-    };
-    fetchData();
-  }, [user, taskId]);
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
