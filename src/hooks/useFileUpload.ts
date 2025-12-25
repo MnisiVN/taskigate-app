@@ -41,13 +41,20 @@ export const useFileUpload = () => {
       setUploading(true);
       setProgress(0);
 
+      // Get current user for path-based access control
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        throw new Error('Not authenticated');
+      }
+
       // Compress image if applicable
       const fileToUpload = await compressImage(file);
 
-      // Generate unique filename
+      // Generate unique filename with user_id in path for RLS policy compliance
       const fileExt = fileToUpload.name.split('.').pop();
       const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const filePath = `${taskId}/${fileName}`;
+      // Use user_id as first folder to comply with storage RLS policy
+      const filePath = `${user.id}/${taskId}/${fileName}`;
 
       // Upload file
       const { error: uploadError, data } = await supabase.storage
