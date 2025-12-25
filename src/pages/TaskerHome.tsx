@@ -21,6 +21,7 @@ import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useLiveRating } from "@/hooks/useLiveRating";
 import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TaskerHomeSkeleton } from "@/components/skeletons/HomePageSkeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
 import { Card } from "@/components/ui/card";
 import { getCategoryImage } from "@/lib/categoryImages";
@@ -98,6 +99,9 @@ const TaskerHome = () => {
     data: liveRating
   } = useLiveRating(user?.id);
   const navigate = useNavigate();
+
+  // Unified page loading state - show skeleton until all critical data is loaded
+  const isPageLoading = pendingActionsLoading || recommendedLoading || invitedLoading || monthlyStatsLoading || profileCompletionLoading;
 
   // Calculate stats from real data
   const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded', 'completion_requested', 'awaiting_review', 'amendment_requested', 'disputed'].includes(t.status));
@@ -251,30 +255,30 @@ const TaskerHome = () => {
         </div>}
 
       {/* Attention Required */}
-      {(pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div>
+      {pendingActions && pendingActions.total > 0 && <div>
           <div className="flex items-center gap-2 mb-2">
             <div className="w-5 h-5 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="w-3 h-3 text-destructive" />
             </div>
             <h3 className="text-sm font-bold text-foreground">Attention Required</h3>
-            {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground">
-                {pendingActions.total}
-              </span>}
+            <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+              {pendingActions.total}
+            </span>
           </div>
-          {pendingActionsLoading ? <Skeleton className="h-16 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-1.5">
-              {pendingActions.readyToStart > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <Play className="w-4 h-4 text-emerald-600" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.readyToStart} ready to start</span>
-                </button>}
-              {pendingActions.inProgress > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <Clock className="w-4 h-4 text-amber-600" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.inProgress} in progress</span>
-                </button>}
-              {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
-                  <MessageCircle className="w-4 h-4 text-blue-600" />
-                  <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
-                </button>}
-            </div> : null}
+          <div className="flex flex-col gap-1.5">
+            {pendingActions.readyToStart > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <Play className="w-4 h-4 text-emerald-600" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.readyToStart} ready to start</span>
+              </button>}
+            {pendingActions.inProgress > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=in_progress')} className="border border-amber-500/30 rounded-xl bg-amber-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <Clock className="w-4 h-4 text-amber-600" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.inProgress} in progress</span>
+              </button>}
+            {pendingActions.unreadMessages > 0 && <button onClick={() => navigate('/messages?filter=unread')} className="border border-blue-500/30 rounded-xl bg-blue-500/10 p-2 flex items-center gap-2 active:scale-[0.98] transition-transform">
+                <MessageCircle className="w-4 h-4 text-blue-600" />
+                <span className="text-xs text-foreground flex-1 text-left">{pendingActions.unreadMessages} unread messages</span>
+              </button>}
+          </div>
         </div>}
 
       {/* Tier Progress - Compact */}
@@ -319,6 +323,17 @@ const TaskerHome = () => {
         </div>
       </div>
     </div>;
+
+  // Show unified skeleton while critical data loads
+  if (isPageLoading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+        <TaskerHomeSkeleton />
+        <BottomNav />
+      </div>
+    );
+  }
+
   return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
       {/* Suspension Banner - Full Width at Top */}
       {suspensionStatus?.isSuspended && <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
@@ -443,17 +458,17 @@ const TaskerHome = () => {
                 </div>}
 
               {/* Mobile-only: Attention Required */}
-              {(pendingActionsLoading || pendingActions && pendingActions.total > 0) && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
+              {pendingActions && pendingActions.total > 0 && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
                       <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
                     </div>
                     <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
-                    {pendingActions && pendingActions.total > 0 && <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
-                        {pendingActions.total}
-                      </span>}
+                    <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+                      {pendingActions.total}
+                    </span>
                   </div>
-                  {pendingActionsLoading ? <Skeleton className="h-20 rounded-xl" /> : pendingActions && pendingActions.total > 0 ? <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2">
                       {pendingActions.readyToStart > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=assigned')} className="border border-emerald-500/30 rounded-xl bg-emerald-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
                             <Play className="w-5 h-5 text-emerald-600" />
@@ -504,23 +519,12 @@ const TaskerHome = () => {
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
                         </button>}
-                    </div> : null}
+                  </div>
                 </div>}
 
               {/* Recommended For You */}
               {(() => {
               const recommendedList = (recommendedTasks as any[] || []).slice(0, 4);
-              if (recommendedLoading) {
-                return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Sparkles className="w-4 h-4 text-primary" />
-                        <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
-                      </div>
-                      <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
-                        {[1, 2, 3].map(i => <Skeleton key={i} className="h-[80px] rounded-xl" />)}
-                      </div>
-                    </div>;
-              }
               if (recommendedList.length === 0) {
                 return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                       <div className="flex items-center gap-2 mb-2">
@@ -609,7 +613,7 @@ const TaskerHome = () => {
             })()}
 
               {/* Tasks You're Invited To */}
-              {(invitedLoading || invitedTasks && invitedTasks.length > 0) && <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+              {invitedTasks && invitedTasks.length > 0 && <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-violet-500/10 flex items-center justify-center">
@@ -619,9 +623,7 @@ const TaskerHome = () => {
                     </div>
                     <button onClick={() => navigate('/discover?filter=invited')} className="text-xs text-primary font-semibold lg:hidden">View All →</button>
                   </div>
-                  {invitedLoading ? <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
-                      {[1, 2].map(i => <Skeleton key={i} className="min-w-[260px] lg:min-w-0 h-[200px] rounded-xl" />)}
-                    </div> : invitedTasks && invitedTasks.length > 0 ? <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
+                  <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                       {invitedTasks.map((task: any) => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                           <div className="w-full h-[100px] border-b border-border relative">
                             <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
@@ -659,7 +661,7 @@ const TaskerHome = () => {
                             </div>
                           </div>
                         </button>)}
-                    </div> : null}
+                  </div>
                 </div>}
 
               {/* Mobile-only: Earnings Summary */}
@@ -688,9 +690,7 @@ const TaskerHome = () => {
                   <Calendar className="w-4 h-4 text-primary" />
                   <h2 className="text-[15px] font-semibold text-foreground">Your Month at a Glance</h2>
                 </div>
-                {monthlyStatsLoading ? <div className="grid grid-cols-2 gap-2">
-                    {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
-                  </div> : monthlyStats ? <div className="grid grid-cols-2 gap-2">
+                {monthlyStats ? <div className="grid grid-cols-2 gap-2">
                     <div className="border border-border rounded-xl bg-card p-3">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/10">
