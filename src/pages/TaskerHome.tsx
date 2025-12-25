@@ -18,6 +18,7 @@ import { usePendingTaskerActions } from "@/hooks/usePendingTaskerActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
+import { useLiveRating } from "@/hooks/useLiveRating";
 import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
@@ -93,17 +94,23 @@ const TaskerHome = () => {
   const {
     prefetchOnHover
   } = usePrefetchTaskDetails();
+  const {
+    data: liveRating
+  } = useLiveRating(user?.id);
   const navigate = useNavigate();
 
   // Calculate stats from real data
   const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded', 'completion_requested', 'awaiting_review', 'amendment_requested', 'disputed'].includes(t.status));
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
 
+  // Use live rating from reviews table, fallback to profile rating
+  const currentRating = liveRating?.rating ?? profile?.rating ?? 0;
+
   // Build requirements for effective tier calculation
   const requirements: TierRequirements = {
     earnings90Days,
     completionRate: taskerMetrics?.completionRate ?? 100,
-    rating: taskerMetrics?.rating ?? profile?.rating ?? 5.0,
+    rating: currentRating || 5.0,
     strikes: taskerMetrics?.strikes ?? 0
   };
 
@@ -139,7 +146,7 @@ const TaskerHome = () => {
     onClick: () => navigate('/tasker-my-tasks?filter=completed')
   }, {
     label: "Rating",
-    value: profile?.rating ? `${profile.rating.toFixed(1)}★` : "5.0★",
+    value: currentRating > 0 ? `${currentRating.toFixed(1)}★` : "No reviews",
     icon: Star,
     iconBg: "bg-amber-500/10",
     iconColor: "text-amber-600",
