@@ -69,7 +69,8 @@ export const useRealtimeSubscription = ({
 
 /**
  * Global real-time cache sync hook - subscribe to all important tables
- * and intelligently invalidate caches based on events
+ * and intelligently invalidate caches based on events.
+ * Note: This hook MUST be used inside AuthProvider.
  */
 export const useGlobalRealtimeSync = () => {
   const queryClient = useQueryClient();
