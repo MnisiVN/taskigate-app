@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { SidebarNav } from '@/components/layout/SidebarNav';
-import { HomePageSkeleton } from '@/components/skeletons/HomePageSkeleton';
+import { TaskerHomeSkeleton, ClientHomeSkeleton } from '@/components/skeletons/HomePageSkeleton';
 import { OnboardingWalkthrough } from '@/components/OnboardingWalkthrough';
 import { useOnboarding } from '@/hooks/useOnboarding';
 
@@ -40,7 +40,7 @@ const Index = () => {
   return (
     <>
       <SidebarNav />
-      <Suspense fallback={<HomePageSkeleton />}>
+      <Suspense fallback={profile?.role === 'tasker' ? <TaskerHomeSkeleton /> : <ClientHomeSkeleton />}>
         {profile?.role === 'tasker' ? <TaskerHome /> : <ClientHome />}
       </Suspense>
       
