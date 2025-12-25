@@ -39,6 +39,17 @@ export const useMyTasks = (userId?: string | null) => {
 
   const queryClient = useQueryClient();
 
+  // Cache validation: detect and remove wrongly-shaped cached data (e.g., from old prefetcher)
+  // The correct shape is an object with 'all', 'posted', etc. arrays, NOT a raw array
+  useEffect(() => {
+    if (!userId) return;
+    const cached = queryClient.getQueryData(['my-tasks', userId]);
+    if (cached && (Array.isArray(cached) || typeof cached !== 'object' || !('all' in (cached as object)))) {
+      console.warn('[useMyTasks] Removing invalid cached data shape');
+      queryClient.removeQueries({ queryKey: ['my-tasks', userId], exact: true });
+    }
+  }, [userId, queryClient]);
+
   const query = useQuery({
     queryKey: ['my-tasks', userId],
     ...CACHE_TASK,
