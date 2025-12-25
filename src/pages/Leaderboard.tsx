@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
 import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Medal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
@@ -45,7 +46,12 @@ const Leaderboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20"
+    >
       {/* Header */}
       <div className="bg-primary-solid px-3 md:px-6 py-4 rounded-b-xl border-b border-border">
         <div className="flex items-center gap-3 mb-4">
@@ -247,7 +253,7 @@ const Leaderboard = () => {
       </div>
 
       <BottomNav />
-    </div>
+    </motion.div>
   );
 };
 

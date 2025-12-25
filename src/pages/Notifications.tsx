@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Bell, BellOff, Check, CheckCheck, Settings, Trash2, MessageCircle, Briefcase, DollarSign, AlertCircle, Star, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -145,7 +146,12 @@ const Notifications = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="min-h-screen bg-background flex flex-col"
+    >
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border">
         <div className="flex items-center justify-between p-4">
@@ -212,7 +218,7 @@ const Notifications = () => {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

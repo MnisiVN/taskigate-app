@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
@@ -273,7 +274,12 @@ export default function Messages() {
   return (
     <>
       <SidebarNav />
-      <div className="min-h-screen pb-20 lg:pb-0 relative bg-background lg:pl-64">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="min-h-screen pb-20 lg:pb-0 relative bg-background lg:pl-64"
+      >
         {/* Mobile/Tablet: Single column with header */}
         <div className="lg:hidden flex flex-col">
           <MessagesHeader />
@@ -308,7 +314,7 @@ export default function Messages() {
         </div>
 
         <BottomNav />
-      </div>
+      </motion.div>
     </>
   );
 }
