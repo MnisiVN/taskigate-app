@@ -7,6 +7,7 @@ import { formatDistanceToNow, differenceInHours } from "date-fns";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatName } from "@/lib/utils";
+import { useLiveRatings } from "@/hooks/useLiveRatings";
 
 interface Bid {
   id: string;
@@ -37,16 +38,24 @@ interface TaskBidsPreviewProps {
 }
 
 // Calculate bid score based on multiple factors
-const calculateBidScore = (bid: Bid, allBids: Bid[]): number => {
+const calculateBidScore = (bid: Bid, allBids: Bid[], liveRatings: { [userId: string]: { rating: number; totalReviews: number } }): number => {
   let score = 0;
   
+  // Get live rating for this tasker
+  const taskerId = (bid as any).tasker_id;
+  const liveRating = taskerId ? liveRatings[taskerId] : undefined;
+  const rating = liveRating?.rating || bid.profiles?.rating || 0;
+  const reviews = liveRating?.totalReviews || bid.profiles?.total_reviews || 0;
+  
   // Rating score (max 40 points) - Higher rating = higher score
-  const rating = bid.profiles?.rating || 0;
   score += (rating / 5) * 40;
   
   // Reviews score (max 25 points) - More reviews = more trustworthy
-  const reviews = bid.profiles?.total_reviews || 0;
-  const maxReviews = Math.max(...allBids.map(b => b.profiles?.total_reviews || 0), 1);
+  const maxReviews = Math.max(...allBids.map(b => {
+    const bTaskerId = (b as any).tasker_id;
+    const bLiveRating = bTaskerId ? liveRatings[bTaskerId] : undefined;
+    return bLiveRating?.totalReviews || b.profiles?.total_reviews || 0;
+  }), 1);
   score += (Math.min(reviews, maxReviews) / maxReviews) * 25;
   
   // Price competitiveness (max 20 points) - Lower price = higher score
@@ -76,6 +85,14 @@ export const TaskBidsPreview = ({
 }: TaskBidsPreviewProps) => {
   const navigate = useNavigate();
   
+  // Get all tasker IDs from bids
+  const taskerIds = useMemo(() => {
+    return bids.map(bid => (bid as any).tasker_id).filter(Boolean);
+  }, [bids]);
+  
+  // Fetch live ratings for all taskers in the bids
+  const { data: liveRatings = {} } = useLiveRatings(taskerIds);
+  
   // Sort bids by calculated score (highest first) - MUST be before any early returns
   const rankedBids = useMemo(() => {
     if (bids.length === 0) return [];
@@ -83,10 +100,10 @@ export const TaskBidsPreview = ({
     return [...bids]
       .map(bid => ({
         ...bid,
-        score: calculateBidScore(bid, bids)
+        score: calculateBidScore(bid, bids, liveRatings)
       }))
       .sort((a, b) => b.score - a.score);
-  }, [bids]);
+  }, [bids, liveRatings]);
   
   // Loading skeleton
   if (isLoading && bids.length === 0) {
@@ -197,9 +214,15 @@ export const TaskBidsPreview = ({
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Star className="h-3 w-3 text-warning fill-warning" />
                   <span>
-                    {bid.profiles?.rating && Number(bid.profiles.rating) > 0 
-                      ? `${Number(bid.profiles.rating).toFixed(1)} (${bid.profiles?.total_reviews || 0})` 
-                      : "New tasker"}
+                    {(() => {
+                      const taskerId = (bid as any).tasker_id;
+                      const live = taskerId ? liveRatings[taskerId] : undefined;
+                      const rating = live?.rating || bid.profiles?.rating || 0;
+                      const reviews = live?.totalReviews || bid.profiles?.total_reviews || 0;
+                      return rating > 0 
+                        ? `${rating.toFixed(1)} (${reviews})` 
+                        : "New tasker";
+                    })()}
                   </span>
                 </div>
               </div>

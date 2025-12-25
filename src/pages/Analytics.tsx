@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWalletAnalytics } from "@/hooks/useWalletAnalytics";
+import { useLiveRating } from "@/hooks/useLiveRating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -22,6 +23,7 @@ const Analytics = () => {
   const { user, profile } = useAuth();
   const role = profile?.role === 'tasker' ? 'tasker' : 'client';
   const { data: analytics, isLoading } = useWalletAnalytics(user?.id, role);
+  const { data: liveRating, isLoading: isRatingLoading } = useLiveRating(user?.id);
 
   return (
     <ResponsiveShell hideBottomNav>
@@ -56,14 +58,16 @@ const Analytics = () => {
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-muted-foreground mb-2">Average Rating</p>
-                      {isLoading ? (
+                      {isLoading || isRatingLoading ? (
                         <Skeleton className="h-12 w-20 mb-2" />
                       ) : (
                         <p className="text-5xl font-bold text-foreground mb-2">
-                          {profile?.rating?.toFixed(1) || '0.0'}
+                          {liveRating?.rating?.toFixed(1) || '0.0'}
                         </p>
                       )}
-                      <p className="text-sm text-muted-foreground">Based on client reviews</p>
+                      <p className="text-sm text-muted-foreground">
+                        Based on {liveRating?.totalReviews || 0} reviews
+                      </p>
                     </div>
                     <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center">
                       <Award className="h-7 w-7 text-primary" />

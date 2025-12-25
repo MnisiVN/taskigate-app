@@ -174,11 +174,11 @@ const TaskerHome = () => {
     onClick: () => navigate('/profile-page')
   }, {
     title: "Top Performer 🏆",
-    subtitle: profile?.rating && profile.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!",
+    subtitle: liveRating?.rating && liveRating.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!",
     bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
     textColor: "text-white",
     buttonText: "View Stats",
-    badge: profile?.rating ? `${profile.rating.toFixed(1)}★` : "New",
+    badge: liveRating?.rating ? `${liveRating.rating.toFixed(1)}★` : "New",
     badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
     image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400",
     onClick: () => navigate('/profile-page')
