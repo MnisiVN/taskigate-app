@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CACHE_STATIC, CACHE_PROFILE } from "@/lib/cacheConfig";
 
 export interface ServiceCategory {
   id: number;
@@ -54,8 +55,7 @@ export const useServiceCategories = () => {
       if (error) throw error;
       return data as ServiceCategory[];
     },
-    staleTime: 30 * 60 * 1000, // 30 minutes - rarely changes
-    gcTime: 60 * 60 * 1000, // 1 hour
+    ...CACHE_STATIC,
   });
 };
 
@@ -77,8 +77,7 @@ export const useServiceSubcategories = (categoryId?: number) => {
       if (error) throw error;
       return data as ServiceSubcategory[];
     },
-    staleTime: 10 * 60 * 1000, // 10 minutes - rarely changes
-    gcTime: 30 * 60 * 1000, // 30 minutes
+    ...CACHE_STATIC,
   });
 };
 
@@ -98,8 +97,7 @@ export const useServicePriceHint = (subcategorySlug?: string) => {
       return data as ServicePriceHint | null;
     },
     enabled: !!subcategorySlug,
-    staleTime: 10 * 60 * 1000, // 10 minutes - static data
-    gcTime: 30 * 60 * 1000, // 30 minutes
+    ...CACHE_STATIC,
   });
 };
 
@@ -125,7 +123,6 @@ export const useSearchServices = (searchTerm: string) => {
       return data;
     },
     enabled: searchTerm.length >= 2,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 15 * 60 * 1000, // 15 minutes
+    ...CACHE_PROFILE,
   });
 };

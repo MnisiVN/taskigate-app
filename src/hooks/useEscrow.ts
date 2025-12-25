@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
+import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
 
 type Escrow = Tables<'escrows'>;
 
@@ -82,8 +83,7 @@ export const useEscrow = (taskId?: string) => {
       return transformEscrow(data);
     },
     enabled: !!taskId,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    ...CACHE_FINANCIAL,
   });
 
   // Subscribe to real-time updates and invalidate cache

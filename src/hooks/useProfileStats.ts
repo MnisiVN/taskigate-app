@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
 
 interface ProfileStats {
   stat1: number; // Earned (tasker) or Spent (client)
@@ -72,7 +73,6 @@ export const useProfileStats = (userId: string | undefined, role: string | null)
       }
     },
     enabled: !!userId && !!role,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    ...CACHE_FINANCIAL,
   });
 };

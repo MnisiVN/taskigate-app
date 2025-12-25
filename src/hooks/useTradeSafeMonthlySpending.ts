@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { startOfMonth, subMonths, endOfMonth, isWithinInterval, parseISO } from "date-fns";
+import { CACHE_FINANCIAL_LONG } from "@/lib/cacheConfig";
 
 export interface MonthlySpendingData {
   thisMonth: number;
@@ -77,7 +78,6 @@ export const useTradeSafeMonthlySpending = (userId: string | undefined) => {
       };
     },
     enabled: !!userId,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    gcTime: 1000 * 60 * 30, // 30 minutes
+    ...CACHE_FINANCIAL_LONG,
   });
 };

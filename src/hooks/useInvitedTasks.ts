@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export const useInvitedTasks = (userId: string | undefined) => {
   return useQuery({
@@ -49,7 +50,6 @@ export const useInvitedTasks = (userId: string | undefined) => {
       return uninvitedTasks.slice(0, 5);
     },
     enabled: !!userId,
-    staleTime: 1 * 60 * 1000, // 1 minute - invites are time-sensitive
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_TASK,
   });
 };

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
+import { CACHE_PROFILE } from '@/lib/cacheConfig';
 
 interface TradeSafeTokenData {
   tokenId: string | null;
@@ -31,7 +32,6 @@ export const useTradeSafeToken = (userId: string | undefined) => {
       return { tokenId, tokenData };
     },
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 15 * 60 * 1000, // 15 minutes
+    ...CACHE_PROFILE,
   });
 };

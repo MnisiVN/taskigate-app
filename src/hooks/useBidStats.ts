@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { CACHE_TASK } from '@/lib/cacheConfig';
 
 interface BidStats {
   totalBids: number;
@@ -31,7 +32,6 @@ export const useBidStats = (taskId: string | undefined) => {
       };
     },
     enabled: !!taskId,
-    staleTime: 1 * 60 * 1000, // 1 minute (bids change frequently)
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_TASK,
   });
 };

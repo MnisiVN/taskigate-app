@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CACHE_REALTIME } from "@/lib/cacheConfig";
 
 interface Message {
   id: string;
@@ -50,8 +51,7 @@ export const useTaskMessages = (taskId: string | undefined) => {
       })) as Message[];
     },
     enabled: !!taskId,
-    staleTime: 30000, // Increased cache time from 15s to 30s
-    gcTime: 180000, // Increased from 2m to 3m
+    ...CACHE_REALTIME,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     retry: 2,

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { CACHE_PROFILE } from '@/lib/cacheConfig';
 
 interface LiveRatingsMap {
   [userId: string]: {
@@ -64,8 +65,7 @@ export const useLiveRatings = (userIds: string[]) => {
       return ratingsMap;
     },
     enabled: userIds.length > 0,
-    staleTime: 5 * 60 * 1000, // 5 minutes - profile data
-    gcTime: 15 * 60 * 1000, // 15 minutes
+    ...CACHE_PROFILE,
   });
 };
 

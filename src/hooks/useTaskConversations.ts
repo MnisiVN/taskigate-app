@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 interface TaskConversation {
   task_id: string;
@@ -151,8 +152,7 @@ export const useTaskConversations = () => {
 
       return conversations;
     },
-    staleTime: 60000, // Cache for 1 minute (increased from 30s)
-    gcTime: 300000, // Keep in cache for 5 minutes (increased from 3m)
+    ...CACHE_TASK,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     retry: 2,

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { parseISO, subDays, isAfter } from 'date-fns';
+import { CACHE_FINANCIAL_LONG } from '@/lib/cacheConfig';
 
 /**
  * Fetch 90-day earnings from TradeSafe for tier calculation.
@@ -53,7 +54,6 @@ export const useTradeSafe90DayEarnings = (userId: string | undefined) => {
       return totalEarnings;
     },
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 30 * 60 * 1000, // 30 minutes
+    ...CACHE_FINANCIAL_LONG,
   });
 };

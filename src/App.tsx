@@ -13,6 +13,7 @@ import { useRoutePreload } from "./hooks/useRoutePreload";
 import { useDataPrefetch } from "./hooks/useDataPrefetch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
+import { CACHE_DEFAULT } from "@/lib/cacheConfig";
 
 // Eager-loaded pages (critical path)
 import Index from "./pages/Index";
@@ -69,9 +70,8 @@ const PageLoadingFallback = () => (
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 2 * 60 * 1000, // 2 minutes default
-      gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
-      refetchOnWindowFocus: false, // Disable automatic refetch on window focus
+      ...CACHE_DEFAULT,
+      refetchOnWindowFocus: false,
       // Keep showing cached data when offline
       networkMode: 'offlineFirst',
       retry: (failureCount, error) => {

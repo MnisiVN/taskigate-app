@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CACHE_FINANCIAL_LONG } from "@/lib/cacheConfig";
 
 /**
  * Fetch total lifetime earnings for a tasker from wallet_ledger
@@ -43,7 +44,6 @@ export const useTaskerTotalEarnings = (userId: string | undefined) => {
       return totalEarnings;
     },
     enabled: !!userId,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    gcTime: 1000 * 60 * 30, // 30 minutes
+    ...CACHE_FINANCIAL_LONG,
   });
 };

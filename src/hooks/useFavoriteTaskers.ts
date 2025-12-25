@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchLiveRatings } from "@/hooks/useLiveRatings";
+import { CACHE_PROFILE } from "@/lib/cacheConfig";
 
 interface FavoriteTasker {
   id: string;
@@ -75,6 +76,6 @@ export const useFavoriteTaskers = (userId: string | undefined, limit: number = 5
       }) as FavoriteTasker[];
     },
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000,
+    ...CACHE_PROFILE,
   });
 };

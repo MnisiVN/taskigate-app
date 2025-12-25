@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
+import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
 
 type Wallet = Tables<'wallets'>;
 
@@ -40,8 +41,7 @@ export const useWallet = () => {
       return data as Wallet;
     },
     enabled: !!user,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    ...CACHE_FINANCIAL,
   });
 
   // Subscribe to real-time updates
