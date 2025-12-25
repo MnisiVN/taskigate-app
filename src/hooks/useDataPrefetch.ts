@@ -38,44 +38,12 @@ const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<t
     });
   },
 
-  // My Tasks page data
-  '/my-tasks': async () => {
-    if (!userId) return;
-    queryClient.prefetchQuery({
-      queryKey: ['my-tasks', userId],
-      queryFn: async () => {
-        const { data } = await supabase
-          .from('tasks')
-          .select('id, title, status, budget, created_at, category_slug, attachments')
-          .eq('client_id', userId)
-          .order('created_at', { ascending: false })
-          .limit(20);
-        return data;
-      },
-      staleTime: 2 * 60 * 1000,
-    });
-  },
+  // My Tasks page data - REMOVED: prefetching with wrong data shape poisoned the cache
+  // The useMyTasks hook returns a complex object structure, not a simple array.
+  // Let the actual hook handle fetching to ensure correct cache shape.
 
-  // Tasker My Tasks page data
-  '/tasker-my-tasks': async () => {
-    if (!userId) return;
-    queryClient.prefetchQuery({
-      queryKey: ['tasker-tasks', userId],
-      queryFn: async () => {
-        const { data } = await supabase
-          .from('bids')
-          .select(`
-            id, task_id, status, amount,
-            tasks:task_id (id, title, status, budget, created_at, category_slug)
-          `)
-          .eq('tasker_id', userId)
-          .order('created_at', { ascending: false })
-          .limit(20);
-        return data;
-      },
-      staleTime: 2 * 60 * 1000,
-    });
-  },
+  // Tasker My Tasks page data - REMOVED: same reason as above
+  // Both client and tasker use useMyTasks which returns the same structured object.
 
   // Messages page data
   '/messages': async () => {
@@ -243,9 +211,11 @@ const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<t
 });
 
 // Navigation patterns for data prefetching
+// Note: /my-tasks and /tasker-my-tasks are intentionally NOT prefetched here
+// because useMyTasks returns a complex structured object that can't be easily prefetched
 const dataPrefetchPatterns: Record<string, string[]> = {
-  '/': ['/discover', '/my-tasks', '/messages', '/notifications'],
-  '/tasker': ['/discover', '/tasker-my-tasks', '/messages', '/wallet', '/notifications'],
+  '/': ['/discover', '/messages', '/notifications'],
+  '/tasker': ['/discover', '/messages', '/wallet', '/notifications'],
   '/discover': ['/messages', '/notifications'],
   '/my-tasks': ['/messages', '/notifications'],
   '/tasker-my-tasks': ['/messages', '/wallet', '/notifications'],
