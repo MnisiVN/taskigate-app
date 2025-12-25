@@ -1,4 +1,4 @@
-import { ArrowLeft, Star, User, Loader2 } from "lucide-react";
+import { ArrowLeft, Star, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,6 +7,7 @@ import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatDistanceToNow } from "date-fns";
+import { MyReviewsPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 
 interface ReviewReceived {
   id: string;
@@ -82,6 +83,14 @@ const MyReviews = () => {
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
     : null;
 
+  if (isLoading) {
+    return (
+      <ResponsiveShell hideBottomNav>
+        <MyReviewsPageSkeleton />
+      </ResponsiveShell>
+    );
+  }
+
   return (
     <ResponsiveShell hideBottomNav>
       <div className="min-h-screen bg-background">
@@ -128,11 +137,7 @@ const MyReviews = () => {
               </Card>
             )}
 
-            {isLoading ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : reviews && reviews.length > 0 ? (
+            {reviews && reviews.length > 0 ? (
               <div className="space-y-3">
                 {reviews.map((review) => (
                   <Card 

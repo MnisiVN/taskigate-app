@@ -7,6 +7,7 @@ import { useLiveRatings } from "@/hooks/useLiveRatings";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatName } from "@/lib/utils";
+import { LeaderboardPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 
 const timePeriods: { value: TimePeriod; label: string }[] = [
   { value: "day", label: "Today" },
@@ -37,6 +38,11 @@ const Leaderboard = () => {
   };
 
   const currentUserEntry = leaderboard?.find(entry => entry.user_id === user?.id);
+
+  // Show full-page skeleton on initial load
+  if (isLoading && !leaderboard) {
+    return <LeaderboardPageSkeleton />;
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full sm:max-w-[375px] md:max-w-3xl sm:mx-auto pb-20">
