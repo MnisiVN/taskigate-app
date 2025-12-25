@@ -5,7 +5,7 @@ import { TrendingUp, Clock, CheckCircle2, DollarSign, Target, Award, Zap, Flame,
 import { Skeleton } from "@/components/ui/skeleton";
 import { format, subDays, subMonths, startOfMonth, endOfMonth } from "date-fns";
 import { Badge } from "@/components/ui/badge";
-
+import { useLiveRating } from "@/hooks/useLiveRating";
 interface PerformanceMetrics {
   completionRate: number;
   averageResponseTime: number; // in hours
@@ -22,6 +22,8 @@ export const PerformanceDashboardTab = () => {
   const [metrics, setMetrics] = useState<PerformanceMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState<"client" | "tasker" | "admin">("client");
+  const [userId, setUserId] = useState<string | null>(null);
+  const { data: liveRating } = useLiveRating(userId);
 
   useEffect(() => {
     loadMetrics();
@@ -32,10 +34,13 @@ export const PerformanceDashboardTab = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
+      // Store user ID for live rating hook
+      setUserId(session.user.id);
+
       // Get user role
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role, rating")
+        .select("role")
         .eq("user_id", session.user.id)
         .single();
 
@@ -98,7 +103,7 @@ export const PerformanceDashboardTab = () => {
         totalTasksCompleted: completedTasks.length,
         monthlyTasksCompleted: monthlyCompleted.length,
         activeTasksCount: activeTasks.length,
-        averageRating: Number(profile?.rating || 0),
+        averageRating: 0, // Will be replaced by live rating
         onTimeDeliveryRate,
       });
     } catch (error) {
@@ -152,10 +157,10 @@ export const PerformanceDashboardTab = () => {
     },
     {
       title: "Average Rating",
-      value: metrics.averageRating.toFixed(1),
+      value: liveRating && liveRating.totalReviews > 0 ? liveRating.rating.toFixed(1) : "N/A",
       icon: Award,
-      trend: metrics.averageRating >= 4.5 ? "positive" : "neutral",
-      description: "Based on client reviews",
+      trend: (liveRating?.rating ?? 0) >= 4.5 ? "positive" : "neutral",
+      description: liveRating && liveRating.totalReviews > 0 ? `${liveRating.totalReviews} reviews` : "No reviews yet",
     },
     {
       title: "Active Tasks",

@@ -21,6 +21,7 @@ import { cn, formatName } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { format } from "date-fns";
+import { useLiveRating } from "@/hooks/useLiveRating";
 interface BidSubmissionFormProps {
   taskId: string;
   taskBudget: string;
@@ -67,6 +68,7 @@ export const BidSubmissionForm = ({
   // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation
   const { data: earnings90Days = 0 } = useTradeSafe90DayEarnings(user?.id);
   const { data: tierMetrics } = useTaskerMetricsForTier(user?.id);
+  const { data: liveRating } = useLiveRating(user?.id);
   
   // Build tier requirements for effective tier calculation
   const tierRequirements: TierRequirements = {
@@ -573,9 +575,13 @@ export const BidSubmissionForm = ({
                         </p>
                         <div className="flex items-center gap-1.5 text-xs lg:text-sm text-muted-foreground">
                           <Star className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-warning fill-warning" />
-                          <span className="font-medium">{profile.rating ? Number(profile.rating).toFixed(1) : "New"}</span>
+                          <span className="font-medium">
+                            {liveRating && liveRating.totalReviews > 0 
+                              ? liveRating.rating.toFixed(1) 
+                              : "New"}
+                          </span>
                           <span>•</span>
-                          <span>{profile.total_reviews || 0} reviews</span>
+                          <span>{liveRating?.totalReviews || 0} reviews</span>
                         </div>
                       </div>
                     </div>
