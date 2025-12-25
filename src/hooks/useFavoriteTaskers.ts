@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchLiveRatings } from "@/hooks/useLiveRatings";
 
 interface FavoriteTasker {
   id: string;
@@ -51,20 +52,24 @@ export const useFavoriteTaskers = (userId: string | undefined, limit: number = 5
       // Get tasker profiles
       const { data: profiles, error: profileError } = await supabase
         .from("profiles")
-        .select("user_id, first_name, last_name, avatar_url, rating, total_reviews")
+        .select("user_id, first_name, last_name, avatar_url")
         .in("user_id", topTaskerIds);
 
       if (profileError) throw profileError;
 
+      // Fetch live ratings for all top taskers
+      const liveRatings = await fetchLiveRatings(topTaskerIds);
+
       return topTaskerIds.map((id) => {
         const profile = profiles?.find((p) => p.user_id === id);
+        const userRating = liveRatings[id] || { rating: 0, totalReviews: 0 };
         return {
           id,
           first_name: profile?.first_name,
           last_name: profile?.last_name,
           avatar_url: profile?.avatar_url,
-          rating: profile?.rating,
-          total_reviews: profile?.total_reviews,
+          rating: userRating.rating,
+          total_reviews: userRating.totalReviews,
           tasks_completed: taskerCounts[id],
         };
       }) as FavoriteTasker[];

@@ -1,6 +1,7 @@
 import { Star, Check, MessageSquare, Calendar, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { useLiveRating } from "@/hooks/useLiveRating";
 interface AssignedTaskerCardProps {
   tasker: {
     first_name?: string;
@@ -30,6 +31,11 @@ export const AssignedTaskerCard = ({
   title = "Assigned Tasker",
   etaDays
 }: AssignedTaskerCardProps) => {
+  // Fetch live rating for the tasker
+  const { data: liveRating } = useLiveRating(tasker.id);
+  const displayRating = liveRating?.rating || tasker.rating || 0;
+  const displayReviews = liveRating?.totalReviews || tasker.total_reviews || 0;
+  
   return <div className="bg-card rounded-lg p-4 shadow-card border border-border">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg md:text-xl font-semibold text-foreground">{title}</h2>
@@ -51,7 +57,7 @@ export const AssignedTaskerCard = ({
             <div className="flex items-center text-xs md:text-sm text-muted-foreground">
               <Star className="h-3 w-3 md:h-4 md:w-4 text-warning mr-1 fill-warning" />
               <span>
-                {tasker.rating ? `${Number(tasker.rating).toFixed(1)} (${tasker.total_reviews || 0} reviews)` : 'New Tasker'}
+                {displayRating > 0 ? `${displayRating.toFixed(1)} (${displayReviews} reviews)` : 'New Tasker'}
               </span>
             </div>
           </div>

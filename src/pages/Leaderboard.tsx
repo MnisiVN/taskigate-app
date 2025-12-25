@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ArrowLeft, Trophy, Star, CheckCircle, TrendingUp, Medal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { useLeaderboard, TimePeriod } from "@/hooks/useLeaderboard";
+import { useLiveRatings } from "@/hooks/useLiveRatings";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatName } from "@/lib/utils";
@@ -20,6 +21,13 @@ const Leaderboard = () => {
   const { user } = useAuth();
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>("week");
   const { data: leaderboard, isLoading } = useLeaderboard(selectedPeriod, 50);
+  
+  // Get all user IDs for live rating lookup
+  const userIds = useMemo(() => {
+    return leaderboard?.map(entry => entry.user_id) || [];
+  }, [leaderboard]);
+  
+  const { data: liveRatings = {} } = useLiveRatings(userIds);
 
   const getRankStyle = (rank: number) => {
     if (rank === 1) return { bg: "bg-gradient-to-br from-amber-400 to-amber-600", border: "border-amber-500", text: "text-amber-600" };
@@ -203,7 +211,10 @@ const Leaderboard = () => {
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span className="flex items-center gap-0.5">
                         <Star className="w-3 h-3 text-amber-500" />
-                        {entry.rating?.toFixed(1) || "5.0"}
+                        {(() => {
+                          const live = liveRatings[entry.user_id];
+                          return live?.rating?.toFixed(1) || entry.rating?.toFixed(1) || "5.0";
+                        })()}
                       </span>
                       <span className="flex items-center gap-0.5">
                         <CheckCircle className="w-3 h-3 text-success" />

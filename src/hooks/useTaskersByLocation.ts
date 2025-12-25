@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchLiveRatings } from "@/hooks/useLiveRatings";
 
 interface AvailabilitySlot {
   day_of_week: number;
@@ -135,6 +136,9 @@ export const useTaskersByLocation = (location?: string) => {
         availabilityMap.set(slot.tasker_id, existing);
       });
 
+      // Fetch live ratings for all taskers
+      const liveRatings = await fetchLiveRatings(taskerIds);
+
       // Combine data
       return profiles.map((profile) => {
         const taskerServiceAreas = serviceAreas
@@ -146,6 +150,7 @@ export const useTaskersByLocation = (location?: string) => {
 
         const availability = availabilityMap.get(profile.user_id) || [];
         const { isAvailableNow, nextAvailable } = checkAvailability(availability);
+        const userRating = liveRatings[profile.user_id] || { rating: 0, totalReviews: 0 };
 
         return {
           user_id: profile.user_id,
@@ -153,8 +158,8 @@ export const useTaskersByLocation = (location?: string) => {
           last_name: profile.last_name,
           avatar_url: profile.avatar_url,
           bio: profile.bio,
-          rating: profile.rating,
-          total_reviews: profile.total_reviews,
+          rating: userRating.rating,
+          total_reviews: userRating.totalReviews,
           kyc_status: profile.kyc_status,
           location: profile.location,
           service_areas: taskerServiceAreas,
