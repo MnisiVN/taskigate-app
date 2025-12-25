@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
@@ -334,7 +335,12 @@ const TaskerHome = () => {
     );
   }
 
-  return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+  return <motion.div 
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="min-h-screen bg-background flex flex-col lg:pl-64"
+  >
       {/* Suspension Banner - Full Width at Top */}
       {suspensionStatus?.isSuspended && <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
           <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl mx-auto flex items-center gap-3">
@@ -1002,6 +1008,6 @@ const TaskerHome = () => {
       <button className="fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-transform z-40 lg:hidden">
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
-    </div>;
+    </motion.div>;
 };
 export default TaskerHome;
