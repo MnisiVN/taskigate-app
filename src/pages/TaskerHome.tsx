@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TaskerHomeSkeleton } from "@/components/skeletons/HomePageSkeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { formatTaskBudget } from "@/lib/utils";
@@ -400,9 +401,9 @@ const TaskerHome = () => {
               {heroSlides.map((slide, idx) => <div key={idx} className={`snap-start shrink-0 w-[85%] sm:w-[45%] lg:w-full rounded-2xl flex items-stretch relative overflow-hidden group shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] min-h-[107px] ${slide.bgColor} ${slide.textColor}`}>
                   <div className="flex flex-col justify-between flex-1 z-10 p-3 pr-1.5">
                     <div>
-                      {slide.badge && <span className={`inline-block mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border rounded ${slide.badgeColor}`}>
+                      {slide.badge && <Badge variant="outline" className={`mb-1.5 font-bold text-[8px] px-1.5 py-0.5 border ${slide.badgeColor}`}>
                           {slide.badge}
-                        </span>}
+                        </Badge>}
                       <h3 className="text-sm font-black mb-1 leading-tight drop-shadow-sm">{slide.title}</h3>
                       {slide.subtitle && <p className="text-[10px] opacity-95 leading-snug">{slide.subtitle}</p>}
                     </div>
