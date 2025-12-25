@@ -703,7 +703,7 @@ const TaskerHome = () => {
                         </div>
                         <div className="text-xs font-medium text-muted-foreground">Total Earnings</div>
                       </div>
-                      <div className="text-2xl font-bold text-success text-center mt-1.5">{monthlyStatsLoading ? "..." : `R${(monthlyStats?.earningsThisMonth || 0).toLocaleString()}`}</div>
+                      <div className="text-2xl font-bold text-foreground text-center mt-1.5">{monthlyStatsLoading ? "..." : `R${(monthlyStats?.earningsThisMonth || 0).toLocaleString()}`}</div>
                     </div>
                     <div className="border border-border rounded-xl bg-card p-3">
                       <div className="flex items-center gap-2">
