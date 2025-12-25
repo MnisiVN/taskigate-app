@@ -1558,6 +1558,38 @@ export type Database = {
         Returns: string
       }
       get_or_create_user_token: { Args: { user_uuid: string }; Returns: string }
+      get_public_profile: {
+        Args: { profile_user_id: string }
+        Returns: {
+          avatar_url: string
+          bio: string
+          created_at: string
+          first_name: string
+          kyc_status: Database["public"]["Enums"]["kyc_status"]
+          last_name: string
+          location: string
+          rating: number
+          role: Database["public"]["Enums"]["app_role"]
+          total_reviews: number
+          user_id: string
+        }[]
+      }
+      get_public_profiles: {
+        Args: { profile_user_ids: string[] }
+        Returns: {
+          avatar_url: string
+          bio: string
+          created_at: string
+          first_name: string
+          kyc_status: Database["public"]["Enums"]["kyc_status"]
+          last_name: string
+          location: string
+          rating: number
+          role: Database["public"]["Enums"]["app_role"]
+          total_reviews: number
+          user_id: string
+        }[]
+      }
       get_task_bid_count: { Args: { task_uuid: string }; Returns: number }
       get_task_bids: {
         Args: { task_uuid: string }
