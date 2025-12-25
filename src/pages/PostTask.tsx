@@ -113,8 +113,8 @@ const templateSteps = [{
 const taskSchema = z.object({
   categoryId: z.number().min(1, "Please select a category"),
   subcategoryId: z.number().min(1, "Please select a service"),
-  title: z.string().min(10, "Title must be at least 10 characters").max(100, "Title must be less than 100 characters"),
-  description: z.string().min(30, "Please provide more details (minimum 30 characters)").max(2000, "Description is too long"),
+  title: z.string().min(10, "Title must be at least 10 characters").max(200, "Title must be less than 200 characters"),
+  description: z.string().min(30, "Please provide more details (minimum 30 characters)").max(5000, "Description is too long (max 5000 characters)"),
   locationType: z.enum(["in-person", "remote"]),
   location: z.string().optional(),
   budgetType: z.enum(["fixed", "hourly"]),

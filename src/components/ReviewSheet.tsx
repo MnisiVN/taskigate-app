@@ -178,14 +178,18 @@ export function ReviewSheet({
           </div>
 
           {/* Comment */}
-          <div className="w-full">
+          <div className="w-full space-y-1">
             <Textarea
               placeholder="Share your experience (optional)..."
               value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              onChange={(e) => setComment(e.target.value.slice(0, 1000))}
               className="min-h-[100px] resize-none"
               disabled={submitReviewMutation.isPending}
+              maxLength={1000}
             />
+            <p className="text-xs text-muted-foreground text-right">
+              {comment.length}/1000
+            </p>
           </div>
 
           {/* Actions */}
