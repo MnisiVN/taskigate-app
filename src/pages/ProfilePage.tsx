@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -178,7 +179,12 @@ const ProfilePage = () => {
 
   return (
     <ResponsiveShell hideBottomNav>
-      <div className="min-h-screen bg-background pb-6">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="min-h-screen bg-background pb-6"
+      >
         {/* Mobile Header */}
         <div className="bg-background border-b sticky top-0 z-10 lg:hidden">
           <div className="max-w-2xl mx-auto px-4 py-3">
@@ -308,7 +314,7 @@ const ProfilePage = () => {
             />
           )}
         </div>
-      </div>
+      </motion.div>
     </ResponsiveShell>
   );
 };

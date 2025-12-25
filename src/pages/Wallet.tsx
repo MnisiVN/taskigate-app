@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -138,7 +139,12 @@ const Wallet = () => {
 
   return (
     <ResponsiveShell hideBottomNav>
-      <div className="min-h-screen bg-background flex flex-col pb-6">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="min-h-screen bg-background flex flex-col pb-6"
+      >
         {/* Mobile Header - Hidden on desktop */}
         <div className="bg-card border-b border-border sticky top-0 z-10 lg:hidden">
           <div className="flex items-center gap-2 px-4 py-3">
@@ -385,7 +391,7 @@ const Wallet = () => {
             </div>
           </DrawerContent>
         </Drawer>
-      </div>
+      </motion.div>
     </ResponsiveShell>
   );
 };

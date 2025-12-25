@@ -1,4 +1,5 @@
 import { ArrowLeft, Star, User } from "lucide-react";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,7 +94,12 @@ const MyReviews = () => {
 
   return (
     <ResponsiveShell hideBottomNav>
-      <div className="min-h-screen bg-background">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="min-h-screen bg-background"
+      >
         {/* Mobile Header */}
         <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
           <div className="flex items-center gap-2 p-4">
@@ -208,7 +214,7 @@ const MyReviews = () => {
             )}
           </div>
         </main>
-      </div>
+      </motion.div>
     </ResponsiveShell>
   );
 };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarIcon, ArrowLeft } from "lucide-react";
@@ -11,7 +12,12 @@ const Calendar = () => {
   
   return (
     <ResponsiveShell hideBottomNav>
-      <div className="min-h-screen bg-background">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="min-h-screen bg-background"
+      >
         {/* Mobile Header */}
         <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
           <div className="flex items-center gap-2 p-4">
@@ -48,7 +54,7 @@ const Calendar = () => {
             </Card>
           </div>
         </main>
-      </div>
+      </motion.div>
     </ResponsiveShell>
   );
 };
