@@ -37,6 +37,7 @@ export const useLiveRating = (userId: string | undefined | null) => {
       };
     },
     enabled: !!userId,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 5 * 60 * 1000, // 5 minutes - profile data
+    gcTime: 15 * 60 * 1000, // 15 minutes
   });
 };

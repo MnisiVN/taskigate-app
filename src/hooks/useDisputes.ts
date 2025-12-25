@@ -32,6 +32,8 @@ export interface Dispute {
 export const useDisputes = () => {
   return useQuery({
     queryKey: ['disputes'],
+    staleTime: 1 * 60 * 1000, // 1 minute - disputes can change frequently
+    gcTime: 5 * 60 * 1000, // 5 minutes
     queryFn: async () => {
       const { data, error } = await supabase
         .from('disputes')
