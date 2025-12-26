@@ -47,21 +47,7 @@ export const TaskClientCard = ({
           <p className="text-base md:text-xl font-medium text-foreground">
             {formattedName}
           </p>
-          
-          {/* Rating & Reviews */}
-          <div className="flex items-center text-xs md:text-sm text-muted-foreground">
-            {rating != null && rating > 0 ? (
-              <>
-                <Star className="h-3 w-3 md:h-4 md:w-4 text-warning mr-1 fill-warning" />
-                <span>
-                  {rating.toFixed(1)} ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
-                </span>
-              </>
-            ) : (
-              <span>No reviews yet</span>
-            )}
-          </div>
-          
+
           {/* Location */}
           {location && (
             <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground mt-0.5">
