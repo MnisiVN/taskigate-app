@@ -13,6 +13,7 @@ interface EscrowTimeline {
   released: boolean;
 }
 
+// Extended escrow data with timeline and applied platform fee
 interface EscrowData extends Escrow {
   timeline: EscrowTimeline;
   progressPercent: number;

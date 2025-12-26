@@ -22,6 +22,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { getUserFriendlyError } from "@/lib/error-messages";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
+import { useEscrow } from "@/hooks/useEscrow";
 import { getEffectivePlatformFeePercent, getTierInfo, type TierRequirements } from "@/lib/tierUtils";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
@@ -325,11 +326,14 @@ export default function BidDetails() {
   const canAcceptBid = isTaskOwner && bid?.status === 'pending' && bid?.tasks?.status === 'open';
   const isTasker = bid?.tasker_id === user?.id;
   
-  // Fetch tasker's 90-day earnings and metrics for proper tier-based fee calculation
+  // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation (used before acceptance)
   const { data: tasker90DayEarnings = 0 } = useTradeSafe90DayEarnings(bid?.tasker_id);
   const { data: taskerMetrics } = useTaskerMetricsForTier(bid?.tasker_id);
   
-  // Build requirements for effective tier calculation
+  // Fetch escrow to get stored platform fee after acceptance
+  const { escrow } = useEscrow(bid?.tasks?.id);
+  
+  // Build requirements for effective tier calculation (fallback for pre-acceptance or legacy escrows)
   const taskerRequirements: TierRequirements = {
     earnings90Days: tasker90DayEarnings,
     completionRate: taskerMetrics?.completionRate ?? 100,
@@ -337,7 +341,12 @@ export default function BidDetails() {
     strikes: taskerMetrics?.strikes ?? 0,
   };
   
-  const platformFeePercent = getEffectivePlatformFeePercent(taskerRequirements);
+  // Calculate platform fee: use stored fee from escrow if available (post-acceptance), otherwise calculate from tier
+  const calculatedFeePercent = getEffectivePlatformFeePercent(taskerRequirements);
+  const storedFeePercent = escrow?.platform_fee_percent;
+  // After bid acceptance, use stored fee; before acceptance or for legacy escrows without stored fee, use calculated
+  const platformFeePercent = storedFeePercent != null ? storedFeePercent : calculatedFeePercent;
+  
   const platformFee = bid?.amount ? bid.amount * (platformFeePercent / 100) : 0;
   const taskerEarnings = bid?.amount ? bid.amount - platformFee : 0;
 

@@ -285,11 +285,11 @@ export const TaskDetailsRevamped = ({
     ? acceptedBid.profiles 
     : fallbackTaskerProfile;
 
-  // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation
+  // Fetch tasker's 90-day earnings and metrics for tier-based fee calculation (used before acceptance)
   const { data: tasker90DayEarnings = 0 } = useTradeSafe90DayEarnings(acceptedBid?.tasker_id);
   const { data: taskerMetrics } = useTaskerMetricsForTier(acceptedBid?.tasker_id);
   
-  // Build requirements for effective tier calculation
+  // Build requirements for effective tier calculation (fallback for pre-acceptance or legacy escrows)
   const taskerRequirements: TierRequirements = {
     earnings90Days: tasker90DayEarnings,
     completionRate: taskerMetrics?.completionRate ?? 100,
@@ -297,7 +297,11 @@ export const TaskDetailsRevamped = ({
     strikes: taskerMetrics?.strikes ?? 0,
   };
   
-  const platformFeePercent = getEffectivePlatformFeePercent(taskerRequirements);
+  // Calculate platform fee: use stored fee from escrow if available (post-acceptance), otherwise calculate from tier
+  const calculatedFeePercent = getEffectivePlatformFeePercent(taskerRequirements);
+  const storedFeePercent = escrowDetails?.platform_fee_percent;
+  // After bid acceptance, use stored fee; before acceptance or for legacy escrows without stored fee, use calculated
+  const platformFeePercent = storedFeePercent != null ? storedFeePercent : calculatedFeePercent;
 
   // Calculate earnings for tasker
   const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;

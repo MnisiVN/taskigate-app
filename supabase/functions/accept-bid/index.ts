@@ -565,14 +565,15 @@ Deno.serve(async (req) => {
     const cbStats = tradeSafeCircuitBreaker.getStats();
     console.log(`[${correlationId}] Circuit breaker stats:`, cbStats);
 
-    // 9. Persist to DB using RPC (atomic)
+    // 9. Persist to DB using RPC (atomic) - include platform fee percentage
     const persistStart = Date.now();
     const { data: result, error: rpcError } = await supabaseAdmin.rpc(
       "accept_bid_and_create_escrow",
       {
         p_bid_id: bidId,
         p_tradesafe_transaction_id: tsId,
-        p_escrow_amount: bid.amount
+        p_escrow_amount: bid.amount,
+        p_platform_fee_percent: tierFeePercent
       }
     ).single();
 
