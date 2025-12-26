@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react";
+import { Loader2, Upload, X, Image as ImageIcon, AlertTriangle } from "lucide-react";
+import { isSafeImageUrl } from "@/lib/urlValidation";
 
 interface PortfolioItem {
   id: string;
@@ -204,11 +205,17 @@ export default function PortfolioSection({ userId }: PortfolioSectionProps) {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {portfolio.map((item) => (
               <div key={item.id} className="relative group rounded-xl overflow-hidden border border-border">
-                <img
-                  src={item.image_url}
-                  alt={item.title || "Portfolio item"}
-                  className="w-full aspect-square object-cover"
-                />
+                {isSafeImageUrl(item.image_url) ? (
+                  <img
+                    src={item.image_url}
+                    alt={item.title || "Portfolio item"}
+                    className="w-full aspect-square object-cover"
+                  />
+                ) : (
+                  <div className="w-full aspect-square bg-destructive/10 flex items-center justify-center">
+                    <AlertTriangle className="h-8 w-8 text-destructive" />
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
                   {item.title && (
                     <p className="text-white text-sm font-medium text-center">{item.title}</p>

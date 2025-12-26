@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { X, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+import { useState, useCallback, useEffect, useRef, useMemo } from "react";
+import { X, ChevronLeft, ChevronRight, LayoutGrid, AlertTriangle } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
-
+import { isSafeImageUrl } from "@/lib/urlValidation";
 interface FullscreenPhotoGalleryProps {
   open: boolean;
   onClose: () => void;
@@ -121,11 +121,18 @@ export function FullscreenPhotoGallery({
                   key={index}
                   className="flex-[0_0_100%] min-w-0 flex items-center justify-center px-2 py-16"
                 >
-                  <img
-                    src={photo}
-                    alt={`Photo ${index + 1} of ${photos.length}`}
-                    className="w-full h-full object-contain"
-                  />
+                  {isSafeImageUrl(photo) ? (
+                    <img
+                      src={photo}
+                      alt={`Photo ${index + 1} of ${photos.length}`}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-destructive">
+                      <AlertTriangle className="h-12 w-12 mb-2" />
+                      <span className="text-sm">Invalid image URL</span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -179,11 +186,17 @@ export function FullscreenPhotoGallery({
                 onClick={() => handleGridImageClick(index)}
                 className="aspect-[4/3] w-full overflow-hidden rounded-md focus:outline-none focus:ring-2 focus:ring-white/50"
               >
-                <img
-                  src={photo}
-                  alt={`Photo ${index + 1}`}
-                  className="w-full h-full object-cover hover:opacity-90 transition-opacity"
-                />
+                {isSafeImageUrl(photo) ? (
+                  <img
+                    src={photo}
+                    alt={`Photo ${index + 1}`}
+                    className="w-full h-full object-cover hover:opacity-90 transition-opacity"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-destructive/20 flex items-center justify-center">
+                    <AlertTriangle className="h-6 w-6 text-destructive" />
+                  </div>
+                )}
               </button>
             ))}
           </div>
