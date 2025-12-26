@@ -1,8 +1,7 @@
-import { Star, MapPin, Calendar } from "lucide-react";
+import { MapPin, Calendar } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatFullName } from "@/lib/utils";
 import { format } from "date-fns";
-
 interface TaskClientCardProps {
   name: string;
   avatarUrl?: string;
@@ -11,7 +10,6 @@ interface TaskClientCardProps {
   location?: string;
   memberSince?: string;
 }
-
 export const TaskClientCard = ({
   name,
   avatarUrl,
@@ -22,7 +20,6 @@ export const TaskClientCard = ({
 }: TaskClientCardProps) => {
   const formattedName = formatFullName(name);
   const initials = name.split(" ").map(n => n.charAt(0)).join("").slice(0, 2).toUpperCase();
-  
   const formatMemberSince = (dateStr?: string) => {
     if (!dateStr) return null;
     try {
@@ -31,54 +28,35 @@ export const TaskClientCard = ({
       return null;
     }
   };
-  
   const memberSinceFormatted = formatMemberSince(memberSince);
-  
-  return (
-    <div className="bg-gradient-to-r from-success/5 to-success/10 rounded-xl p-3 md:p-4 border border-success/20">
-      <div className="flex items-center space-x-3">
-        <Avatar className="w-12 h-12 md:w-14 md:h-14">
-          <AvatarImage src={avatarUrl || ''} alt={formattedName} />
-          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
-          <p className="text-base md:text-xl font-medium text-foreground">
-            {formattedName}
-          </p>
-          
-          {/* Rating & Reviews */}
-          <div className="flex items-center text-xs md:text-sm text-muted-foreground">
-            {rating != null && rating > 0 ? (
-              <>
-                <Star className="h-3 w-3 md:h-4 md:w-4 text-warning mr-1 fill-warning" />
-                <span>
-                  {rating.toFixed(1)} ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
-                </span>
-              </>
-            ) : (
-              <span>No reviews yet</span>
-            )}
-          </div>
+  return <div className="flex items-start gap-3">
+      
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold text-foreground">{formattedName}</p>
+        
+        {/* Rating & Reviews */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mt-1">
+          {rating != null && rating > 0 ? <div className="flex items-center gap-1">
+              
+              <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
+              {reviewCount !== undefined && <span>({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span>}
+            </div> : <span className="text-muted-foreground">No reviews yet</span>}
           
           {/* Location */}
-          {location && (
-            <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground mt-0.5">
-              <MapPin className="h-3 w-3 md:h-4 md:w-4" />
-              <span>{location}</span>
-            </div>
-          )}
-          
-          {/* Member Since */}
-          {memberSinceFormatted && (
-            <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground mt-0.5">
-              <Calendar className="h-3 w-3 md:h-4 md:w-4" />
-              <span>Member since {memberSinceFormatted}</span>
-            </div>
-          )}
+          {location && <>
+              <span className="hidden sm:inline">•</span>
+              <div className="flex items-center gap-1">
+                <MapPin className="h-3 w-3" />
+                <span>{location}</span>
+              </div>
+            </>}
         </div>
+
+        {/* Member Since */}
+        {memberSinceFormatted && <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+            <Calendar className="h-3 w-3" />
+            <span>Member since {memberSinceFormatted}</span>
+          </div>}
       </div>
-    </div>
-  );
+    </div>;
 };
