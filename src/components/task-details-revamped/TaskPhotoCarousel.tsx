@@ -157,7 +157,7 @@ export const TaskPhotoCarousel = ({
       {photos.length > 0 && (
         <button
           onClick={(e) => { e.stopPropagation(); onOpenFullscreen?.(selectedIndex); }}
-          className="absolute top-4 right-4 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
+          className="absolute top-5 right-4 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
           aria-label="Open fullscreen"
         >
           <Expand className="w-4 h-4" />
