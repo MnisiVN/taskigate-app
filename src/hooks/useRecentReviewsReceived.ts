@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { queryKeys } from "@/lib/queryKeys";
 
 interface ReviewWithRater {
   id: string;
@@ -15,7 +16,7 @@ interface ReviewWithRater {
 
 export const useRecentReviewsReceived = (userId: string | undefined, limit: number = 5) => {
   return useQuery({
-    queryKey: ["recent-reviews-received", userId, limit],
+    queryKey: [...queryKeys.reviews.recent(userId || ''), limit],
     queryFn: async (): Promise<ReviewWithRater[]> => {
       if (!userId) return [];
 

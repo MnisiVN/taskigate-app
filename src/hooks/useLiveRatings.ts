@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CACHE_PROFILE } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface LiveRatingsMap {
   [userId: string]: {
@@ -15,7 +16,7 @@ interface LiveRatingsMap {
  */
 export const useLiveRatings = (userIds: string[]) => {
   return useQuery({
-    queryKey: ['live-ratings-batch', userIds.sort().join(',')],
+    queryKey: queryKeys.reviews.liveRatings(userIds.sort()),
     queryFn: async (): Promise<LiveRatingsMap> => {
       if (!userIds || userIds.length === 0) {
         return {};
