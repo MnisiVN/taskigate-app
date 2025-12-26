@@ -128,10 +128,10 @@ export const TaskPhotoCarousel = ({
       {displayPhotos.length > 1 && canScrollPrev && (
         <button
           onClick={(e) => { e.stopPropagation(); scrollPrev(); }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          className="absolute left-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
           aria-label="Previous image"
         >
-          <ChevronLeft className="w-8 h-8" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
       )}
 
@@ -139,10 +139,10 @@ export const TaskPhotoCarousel = ({
       {displayPhotos.length > 1 && canScrollNext && (
         <button
           onClick={(e) => { e.stopPropagation(); scrollNext(); }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
           aria-label="Next image"
         >
-          <ChevronRight className="w-8 h-8" />
+          <ChevronRight className="w-5 h-5" />
         </button>
       )}
 
@@ -157,10 +157,10 @@ export const TaskPhotoCarousel = ({
       {photos.length > 0 && (
         <button
           onClick={(e) => { e.stopPropagation(); onOpenFullscreen?.(selectedIndex); }}
-          className="absolute top-6 right-4 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          className="absolute top-4 right-4 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
           aria-label="Open fullscreen"
         >
-          <Expand className="w-6 h-6" />
+          <Expand className="w-4 h-4" />
         </button>
       )}
 
@@ -168,10 +168,10 @@ export const TaskPhotoCarousel = ({
       {displayPhotos.length > 1 && (
         <button
           onClick={(e) => { e.stopPropagation(); onOpenGrid?.(); }}
-          className="absolute bottom-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
           aria-label="View as grid"
         >
-          <LayoutGrid className="w-6 h-6" />
+          <LayoutGrid className="w-4 h-4" />
         </button>
       )}
     </div>
