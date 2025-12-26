@@ -1,9 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
 };
+
+// Input validation schema
+const respondToAmendmentSchema = z.object({
+  amendmentId: z.string().uuid('Invalid amendment ID format'),
+  accepted: z.boolean(),
+  response: z.string()
+    .max(2000, 'Response must be less than 2000 characters')
+    .optional(),
+});
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -41,7 +51,22 @@ Deno.serve(async (req) => {
       return json({ error: 'Unauthorized' }, 401);
     }
 
-    const { amendmentId, accepted, response } = await req.json();
+    // Parse and validate input
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return json({ error: 'Invalid JSON body' }, 400);
+    }
+
+    const parseResult = respondToAmendmentSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      const errorMessages = parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+      console.error('Validation error:', errorMessages);
+      return json({ error: `Validation failed: ${errorMessages}` }, 400);
+    }
+
+    const { amendmentId, accepted, response } = parseResult.data;
     console.log('Responding to amendment:', { amendmentId, accepted });
 
     // Fetch amendment details (joined with task)
@@ -137,7 +162,7 @@ Deno.serve(async (req) => {
     } else {
       // If tasker declines, cancel the amendment in TradeSafe
       console.log('Tasker declined amendment, canceling amendment (TradeSafe amendmentCancel)');
-      const cancelResult = await cancelTradeSafeAmendment(accessToken, allocationId, response);
+      const cancelResult = await cancelTradeSafeAmendment(accessToken, allocationId, response || '');
 
       if (!cancelResult.success) {
         console.error('Failed to cancel amendment on TradeSafe:', cancelResult.error);
