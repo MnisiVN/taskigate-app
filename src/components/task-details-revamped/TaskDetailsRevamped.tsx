@@ -1117,13 +1117,13 @@ export const TaskDetailsRevamped = ({
                 </>}
 
 
+              {/* Similar Tasks Section */}
+              <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
+
               {/* Become Tasker Invite */}
               {shouldShowBecomeTaskerInvite && <div className="bg-card px-4 py-6 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
                   <BecomeTaskerInvite />
                 </div>}
-
-              {/* Similar Tasks Section */}
-              <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
               
               {/* Bottom spacing for sticky bar */}
               
