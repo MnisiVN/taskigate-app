@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_STATIC } from "@/lib/cacheConfig";
+import { queryKeys } from "@/lib/queryKeys";
 
 export interface TaskTemplate {
   id: string;
@@ -26,7 +27,7 @@ export interface TaskTemplate {
 
 export const useTaskTemplates = () => {
   return useQuery({
-    queryKey: ['task-templates'],
+    queryKey: queryKeys.services.templates(),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('task_templates')
