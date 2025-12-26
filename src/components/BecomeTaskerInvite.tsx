@@ -30,7 +30,7 @@ export const BecomeTaskerInvite = () => {
       {/* Benefits row */}
       <div className="px-5 pb-4">
         <div className="flex gap-3">
-          <div className="flex-1 flex items-center gap-2.5 p-3 bg-muted/50 rounded-xl">
+          <div className="flex-1 flex items-center gap-2.5 p-3 bg-muted/30 rounded-xl border border-border/50">
             <div className="h-9 w-9 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
               <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </div>
@@ -39,7 +39,7 @@ export const BecomeTaskerInvite = () => {
               <p className="text-[10px] text-muted-foreground">You're in control</p>
             </div>
           </div>
-          <div className="flex-1 flex items-center gap-2.5 p-3 bg-muted/50 rounded-xl">
+          <div className="flex-1 flex items-center gap-2.5 p-3 bg-muted/30 rounded-xl border border-border/50">
             <div className="h-9 w-9 rounded-xl bg-blue-500/15 flex items-center justify-center shrink-0">
               <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
