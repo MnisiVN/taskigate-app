@@ -2,67 +2,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-tradesafe-signature, x-tradesafe-timestamp',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-// HMAC-SHA256 signature verification helper
-async function verifySignature(raw: string, signature: string | null, secret: string): Promise<boolean> {
-  if (!signature) {
-    console.error('Webhook: Missing signature header');
-    return false;
-  }
-  
-  // Use Web Crypto API for HMAC-SHA256
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  
-  const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(raw));
-  const expectedSignature = Array.from(new Uint8Array(signatureBuffer))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  
-  // Timing-safe comparison
-  if (signature.length !== expectedSignature.length) {
-    return false;
-  }
-  
-  let result = 0;
-  for (let i = 0; i < signature.length; i++) {
-    result |= signature.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
-  }
-  
-  return result === 0;
-}
-
-// Validate timestamp to prevent replay attacks (reject if older than 5 minutes)
-function validateTimestamp(timestamp: string | null): boolean {
-  if (!timestamp) {
-    console.warn('Webhook: Missing timestamp header - allowing for backward compatibility');
-    return true; // Allow requests without timestamp for backward compatibility
-  }
-  
-  const requestTime = parseInt(timestamp, 10);
-  if (isNaN(requestTime)) {
-    console.error('Webhook: Invalid timestamp format');
-    return false;
-  }
-  
-  const now = Math.floor(Date.now() / 1000);
-  const maxAge = 5 * 60; // 5 minutes in seconds
-  
-  if (Math.abs(now - requestTime) > maxAge) {
-    console.error('Webhook: Timestamp too old or in future', { requestTime, now, diff: now - requestTime });
-    return false;
-  }
-  
-  return true;
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -73,10 +14,9 @@ Deno.serve(async (req) => {
   console.log(`[${correlationId}] Webhook request received`);
 
   try {
-    // Read raw body for signature verification
-    const raw = await req.text();
-    
-    // Get webhook secret from environment
+    // Verify webhook secret from query parameter
+    const url = new URL(req.url);
+    const secretParam = url.searchParams.get('secret');
     const webhookSecret = Deno.env.get('TRADESAFE_WEBHOOK_SECRET');
     
     if (!webhookSecret) {
@@ -84,25 +24,15 @@ Deno.serve(async (req) => {
       return json({ error: 'Webhook not configured' }, 500);
     }
     
-    // Get signature and timestamp from headers
-    const signature = req.headers.get('X-TradeSafe-Signature') || req.headers.get('x-tradesafe-signature');
-    const timestamp = req.headers.get('X-TradeSafe-Timestamp') || req.headers.get('x-tradesafe-timestamp');
-    
-    // Validate timestamp first (prevents replay attacks)
-    if (!validateTimestamp(timestamp)) {
-      console.error(`[${correlationId}] Timestamp validation failed`);
-      return json({ error: 'Invalid timestamp' }, 401);
+    if (secretParam !== webhookSecret) {
+      console.error(`[${correlationId}] Invalid webhook secret`);
+      return json({ error: 'Unauthorized' }, 401);
     }
     
-    // Verify signature (HMAC-SHA256)
-    const isValidSignature = await verifySignature(raw, signature, webhookSecret);
-    if (!isValidSignature) {
-      console.error(`[${correlationId}] Signature verification failed`);
-      return json({ error: 'Invalid signature' }, 401);
-    }
-    
-    console.log(`[${correlationId}] Signature verified successfully`);
-    
+    console.log(`[${correlationId}] Webhook secret verified`);
+
+    // Parse request body
+    const raw = await req.text();
     let payload: any;
     try {
       payload = JSON.parse(raw || '{}');
