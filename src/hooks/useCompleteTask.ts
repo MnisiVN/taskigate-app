@@ -90,6 +90,7 @@ export const useCompleteTask = () => {
       // Refetch to ensure consistency with server (my-tasks will refresh on navigation)
       await Promise.all([
         queryClient.refetchQueries({ queryKey: ['tasks', taskId] }),
+        queryClient.refetchQueries({ queryKey: ['task-details', taskId] }),
         queryClient.refetchQueries({ queryKey: ['bids', taskId] }),
         queryClient.refetchQueries({ queryKey: ['escrow', taskId] }),
       ]);

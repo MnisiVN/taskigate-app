@@ -14,7 +14,7 @@ export default function TaskDetailsPage() {
   const navigate = useNavigate();
 
   const { data: task, isLoading, error } = useQuery({
-    queryKey: ["task-details", taskId],
+    queryKey: ["tasks", taskId],
     queryFn: async () => {
       if (!taskId) throw new Error("Task ID is required");
 
@@ -132,6 +132,7 @@ export default function TaskDetailsPage() {
       };
     },
     enabled: !!taskId,
+    refetchOnMount: 'always',
   });
 
   if (isLoading) {

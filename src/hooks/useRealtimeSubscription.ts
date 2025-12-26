@@ -111,6 +111,7 @@ export const useGlobalRealtimeSync = () => {
             ['my-tasks'],
             ['recommended-tasks'],
             ['tasks', taskId],
+            ['task-details', taskId], // backwards compatibility
             ['badge', 'pending-actions', user.id],
           ]);
 
