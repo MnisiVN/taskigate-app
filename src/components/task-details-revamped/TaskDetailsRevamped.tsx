@@ -1180,10 +1180,7 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Similar Tasks Section */}
-              <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
-
-              {/* Escrow Status - For disputed, cancelled, or completed tasks - LAST section */}
+              {/* Escrow Status - For disputed, cancelled, or completed tasks */}
               {escrowDetails && (task.status === "disputed" || task.status === "cancelled_pending_refund" || task.status === "completed") && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
@@ -1252,6 +1249,9 @@ export const TaskDetailsRevamped = ({
                     </div>
                   </div>
                 </>}
+
+              {/* Similar Tasks Section */}
+              <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
 
               {/* Divider */}
               {shouldShowBecomeTaskerInvite && <div className="h-2 bg-background lg:hidden" />}
