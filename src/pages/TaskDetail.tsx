@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatName, formatTaskBudget } from "@/lib/utils";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export default function TaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
@@ -132,7 +133,7 @@ export default function TaskDetailsPage() {
       };
     },
     enabled: !!taskId,
-    refetchOnMount: 'always',
+    ...CACHE_TASK,
   });
 
   if (isLoading) {
