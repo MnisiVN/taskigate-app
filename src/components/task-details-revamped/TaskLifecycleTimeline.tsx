@@ -255,13 +255,13 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
     <TooltipProvider delayDuration={200}>
       <div className="p-4 bg-muted/30 rounded-2xl space-y-4">
         {/* Connected stepper */}
-        <div className="relative flex items-center justify-between">
-          {/* Progress line behind */}
-          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-muted rounded-full mx-6" />
+        <div className="relative flex items-start justify-between">
+          {/* Progress line behind - positioned at center of circles (20px from top = half of 40px circle) */}
+          <div className="absolute left-5 right-5 top-5 h-0.5 bg-muted -translate-y-1/2" />
           <div 
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-primary to-primary/80 rounded-full transition-all duration-700 ease-out mx-6"
+            className="absolute left-5 top-5 h-0.5 bg-primary -translate-y-1/2 transition-all duration-700 ease-out"
             style={{ 
-              width: `calc(${(currentStageIndex / (stages.length - 1)) * 100}% - 3rem)` 
+              width: `calc(${(currentStageIndex / (stages.length - 1)) * 100}% - 2.5rem)` 
             }}
           />
           
