@@ -993,7 +993,7 @@ export const TaskDetailsRevamped = ({
                         const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && e.content);
                         return <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
                                 <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
-                                <div className="grid grid-cols-4 gap-3">
+                                <div className="grid grid-cols-3 gap-3">
                                   {photos.map((photo: string, idx: number) => (
                                     <div 
                                       key={idx} 
