@@ -1180,21 +1180,70 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Escrow Status - For disputed or cancelled tasks */}
-              {(task.status === "disputed" || task.status === "cancelled_pending_refund") && escrowDetails && <>
+              {/* Escrow Status - For disputed, cancelled, or completed tasks */}
+              {escrowDetails && (task.status === "disputed" || task.status === "cancelled_pending_refund" || task.status === "completed") && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Escrow Status" icon={<Shield className="h-5 w-5 text-primary" />}>
-                        <div className="p-3 bg-muted/30 rounded-xl">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium">Amount in Escrow</span>
-                            <span className="text-lg font-bold">R{escrowDetails.amount}</span>
+                      <TaskSection 
+                        title={
+                          <div className="flex items-center justify-between w-full">
+                            <span>{escrowDetails.status === 'released' ? "Payment Released ✓" : "Escrow Status"}</span>
+                            {escrowDetails.status === 'released' && escrowDetails.updated_at && (
+                              <span className="text-xs font-normal text-muted-foreground">
+                                {formatDistanceToNow(new Date(escrowDetails.updated_at), { addSuffix: true })}
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-center text-xs text-muted-foreground">
-                            <Shield className="h-3 w-3 mr-2 text-primary" />
-                            <span>Funds will be allocated based on resolution</span>
+                        } 
+                        icon={<Shield className={cn("h-5 w-5", escrowDetails.status === 'released' ? "text-success" : "text-primary")} />}
+                      >
+                        <div className="space-y-3">
+                          <div className="p-3 bg-muted/30 rounded-xl">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium">
+                                {escrowDetails.status === 'released' ? 'Amount Released' : 'Amount in Escrow'}
+                              </span>
+                              <span className="text-lg font-bold">R{escrowDetails.amount}</span>
+                            </div>
+                            {escrowDetails.status === 'released' ? (
+                              <div className="flex items-center text-xs text-success">
+                                <CheckCircle className="h-3 w-3 mr-2" />
+                                <span>Payment successfully released to tasker</span>
+                              </div>
+                            ) : escrowDetails.status === 'refunded' ? (
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <Shield className="h-3 w-3 mr-2 text-primary" />
+                                <span>Funds refunded to client</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center text-xs text-muted-foreground">
+                                <Shield className="h-3 w-3 mr-2 text-primary" />
+                                <span>Funds will be allocated based on resolution</span>
+                              </div>
+                            )}
                           </div>
+                          {/* Platform fee info for completed tasks */}
+                          {task.status === 'completed' && escrowDetails.status === 'released' && escrowDetails.platform_fee_percent && (
+                            <div className="p-3 bg-muted/30 rounded-xl">
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Payment Breakdown</p>
+                              <div className="space-y-1 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-muted-foreground">Total Amount</span>
+                                  <span>R{escrowDetails.amount}</span>
+                                </div>
+                                <div className="flex justify-between text-muted-foreground">
+                                  <span>Platform Fee ({escrowDetails.platform_fee_percent}%)</span>
+                                  <span>-R{(escrowDetails.amount * escrowDetails.platform_fee_percent / 100).toFixed(2)}</span>
+                                </div>
+                                <Separator className="my-2" />
+                                <div className="flex justify-between font-semibold text-success">
+                                  <span>Tasker Received</span>
+                                  <span>R{(escrowDetails.amount * (1 - escrowDetails.platform_fee_percent / 100)).toFixed(2)}</span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </TaskSection>
                     </div>
