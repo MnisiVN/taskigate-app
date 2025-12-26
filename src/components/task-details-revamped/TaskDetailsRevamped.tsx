@@ -1128,12 +1128,24 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Dispute Info */}
-              {task.status === "disputed" && taskDispute && <>
+              {/* Dispute Info - Shows for disputed tasks OR completed tasks that had a dispute */}
+              {taskDispute && (task.status === "disputed" || (task.status === "completed" && taskDispute.status === 'resolved')) && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Dispute Details" icon={<AlertCircle className="h-5 w-5 text-destructive" />}>
+                      <TaskSection 
+                        title={
+                          <div className="flex items-center justify-between w-full">
+                            <span>{taskDispute.status === 'resolved' ? "Dispute Resolved ✓" : "Dispute Details"}</span>
+                            {taskDispute.resolved_at && (
+                              <span className="text-xs font-normal text-muted-foreground">
+                                {formatDistanceToNow(new Date(taskDispute.resolved_at), { addSuffix: true })}
+                              </span>
+                            )}
+                          </div>
+                        } 
+                        icon={<AlertCircle className={cn("h-5 w-5", taskDispute.status === 'resolved' ? "text-muted-foreground" : "text-destructive")} />}
+                      >
                         <div className="space-y-3">
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <div className="flex items-center justify-between mb-2">
@@ -1147,6 +1159,12 @@ export const TaskDetailsRevamped = ({
                             <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                           </div>
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && (
+                            <div className="p-3 bg-success/5 rounded-xl border border-success/20">
+                              <p className="text-xs font-medium text-muted-foreground mb-1">Resolution</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.resolution}</p>
+                            </div>
+                          )}
                           {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-xl border border-warning/20">
                               <div className="flex items-center gap-2 text-warning mb-1">
                                 <Clock className="h-4 w-4" />
