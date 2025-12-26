@@ -206,6 +206,7 @@ export type Database = {
           id: string
           payee_id: string
           payer_id: string
+          platform_fee_percent: number | null
           provider_ref: string | null
           ref_id: string
           ref_type: string
@@ -218,6 +219,7 @@ export type Database = {
           id?: string
           payee_id: string
           payer_id: string
+          platform_fee_percent?: number | null
           provider_ref?: string | null
           ref_id: string
           ref_type: string
@@ -230,6 +232,7 @@ export type Database = {
           id?: string
           payee_id?: string
           payer_id?: string
+          platform_fee_percent?: number | null
           provider_ref?: string | null
           ref_id?: string
           ref_type?: string
