@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { queryKeys } from "@/lib/queryKeys";
 
 export interface SuspensionStatus {
   isSuspended: boolean;
@@ -9,7 +10,7 @@ export interface SuspensionStatus {
 
 export const useSuspensionStatus = (userId?: string) => {
   return useQuery({
-    queryKey: ["suspension-status", userId],
+    queryKey: queryKeys.profiles.suspension(userId || ''),
     queryFn: async (): Promise<SuspensionStatus> => {
       if (!userId) {
         return { isSuspended: false, suspendedUntil: null, daysRemaining: null };
