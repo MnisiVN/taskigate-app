@@ -27,9 +27,6 @@ export const BecomeTaskerInvite = () => {
         {/* Header with fun emoji and sparkle */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center shadow-lg shadow-primary/25">
-              <Zap className="h-6 w-6 text-white" />
-            </div>
             <div>
               <h3 className="text-lg font-bold text-foreground">Become a Tasker!</h3>
               <p className="text-sm text-muted-foreground">Turn your skills into income ✨</p>
