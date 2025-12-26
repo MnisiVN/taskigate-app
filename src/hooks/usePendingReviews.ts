@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { queryKeys } from "@/lib/queryKeys";
 
 interface PendingReview {
   task_id: string;
@@ -14,7 +15,7 @@ interface PendingReview {
 
 export const usePendingReviews = (userId: string | undefined, limit: number = 5) => {
   return useQuery({
-    queryKey: ['pending-reviews', userId, limit],
+    queryKey: [...queryKeys.reviews.pending(userId || ''), limit],
     queryFn: async () => {
       if (!userId) return [];
 
