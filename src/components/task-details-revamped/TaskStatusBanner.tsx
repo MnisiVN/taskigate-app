@@ -1,4 +1,4 @@
-import { Clock, Eye, Shield, Timer, CheckCircle2, AlertCircle, FileText, Gavel } from "lucide-react";
+import { Clock, Eye, Shield, CheckCircle2, AlertCircle, FileText, Gavel } from "lucide-react";
 interface TaskStatusBannerProps {
   status: string;
   escrowStatus?: string;
@@ -114,7 +114,7 @@ export const TaskStatusBanner = ({
           textColor: "text-warning",
           title: "Awaiting Your Review",
           subtitle: autoApprovalTimer ? <>
-              <Timer className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              
               <span>Review completed work before auto-approval in {autoApprovalTimer}. You can approve, request changes, or raise a concern.</span>
             </> : <>
               <CheckCircle2 className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -204,9 +204,7 @@ export const TaskStatusBanner = ({
         title: status === "cancelled_pending_refund" ? "Cancelled - Refund Pending" : "Cancelled",
         subtitle: <>
             <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
-            <span>{status === "cancelled_pending_refund" 
-              ? "This task has been cancelled. Your refund is being processed and will arrive within 3-5 business days."
-              : "This task has been cancelled. If you have any questions, please contact our support team."}</span>
+            <span>{status === "cancelled_pending_refund" ? "This task has been cancelled. Your refund is being processed and will arrive within 3-5 business days." : "This task has been cancelled. If you have any questions, please contact our support team."}</span>
           </>
       };
     }
