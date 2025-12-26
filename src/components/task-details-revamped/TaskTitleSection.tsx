@@ -39,19 +39,22 @@ export const TaskTitleSection = ({
   return <div>
       {/* Title Row */}
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-lg font-bold text-foreground leading-tight flex-1">
-          {title}
-        </h1>
+        <div className="flex-1">
+          <h1 className="text-lg font-bold text-foreground leading-tight">
+            {title}
+          </h1>
+          {/* Category Link */}
+          {(category || subcategory) && (
+            <button onClick={onCategoryClick} className="mt-1 text-sm font-medium text-primary hover:underline flex items-center gap-1">
+              <Tag className="h-3 w-3" />
+              {subcategory || category}
+            </button>
+          )}
+        </div>
         <Button variant="ghost" size="icon" className="shrink-0 h-10 w-10 text-muted-foreground hover:text-primary" onClick={handleLikeClick}>
           <Heart className={`h-8 w-8 transition-colors ${isLiked ? "fill-primary text-primary" : ""}`} />
         </Button>
       </div>
-
-      {/* Category Link */}
-      {(category || subcategory) && <button onClick={onCategoryClick} className="mt-1 text-sm font-medium text-primary hover:underline flex items-center gap-1">
-          <Tag className="h-3 w-3" />
-          {subcategory || category}
-        </button>}
 
       {/* Stats Row */}
       <div className="flex items-center justify-between text-sm mt-3">
