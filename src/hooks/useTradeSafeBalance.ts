@@ -3,12 +3,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 export const useTradeSafeBalance = () => {
   const { user } = useAuth();
 
   const { data: balance, isLoading: loading, error: queryError } = useQuery({
-    queryKey: ['tradesafe-balance', user?.id],
+    queryKey: queryKeys.tradeSafe.balance(user?.id || ''),
     queryFn: async () => {
       // Get user's TradeSafe token ID from profile
       const { data: profile } = await supabase
