@@ -1415,22 +1415,15 @@ export const TaskDetailsRevamped = ({
                       </div>
                     </div>}
 
-                  {isAssignedTasker && <div className="pt-2 border-t border-border space-y-1">
+                  {isAssignedTasker && task.status !== "completed" && <div className="pt-2 border-t border-border space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
                         <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm font-semibold">
                         <span className="text-foreground flex items-center gap-1.5">
-                          {task.status === "completed" 
-                            ? <>
-                                <CheckCircle className="h-4 w-4 text-success" />
-                                You earned
-                              </>
-                            : <>
-                                <Clock className="h-4 w-4 text-muted-foreground" />
-                                You'll earn
-                              </>}
+                          <Clock className="h-4 w-4 text-muted-foreground" />
+                          You'll earn
                         </span>
                         <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
                       </div>
