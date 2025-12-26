@@ -89,8 +89,8 @@ export const TaskLocationCard = ({ location, mapUrl, onDistanceChange }: TaskLoc
       </div>
 
       {/* Map Preview */}
-      <div className="space-y-2">
-        <div className="relative rounded-lg overflow-hidden h-48">
+      <div className="relative rounded-xl overflow-hidden">
+        <div className="h-48">
           <MapComponent 
             location={location} 
             center={mapCenter} 
@@ -100,7 +100,7 @@ export const TaskLocationCard = ({ location, mapUrl, onDistanceChange }: TaskLoc
         </div>
         
         {geocodedAddress && (
-          <div className="text-xs text-muted-foreground bg-muted/30 rounded-xl px-3 py-2">
+          <div className="text-xs text-muted-foreground bg-background/90 backdrop-blur-sm px-3 py-2 border-t border-border">
             <span className="font-medium">Geocoded location: </span>
             {geocodedAddress}
           </div>
