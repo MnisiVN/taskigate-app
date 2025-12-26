@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 interface TaskSectionProps {
-  title: string;
+  title: React.ReactNode;
   icon?: React.ReactNode;
   badge?: React.ReactNode;
   children: React.ReactNode;
