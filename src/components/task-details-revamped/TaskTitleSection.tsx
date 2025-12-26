@@ -57,7 +57,7 @@ export const TaskTitleSection = ({
       </div>
 
       {/* Stats Row */}
-      <div className="flex items-end justify-between text-sm mt-3">
+      <div className="flex items-end justify-between text-sm mt-3 p-3 bg-muted/50 rounded-xl">
         {/* Left Column - Rating and Bid Count */}
         <div className="flex flex-col gap-1">
           {clientRating && (
