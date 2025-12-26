@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CACHE_PROFILE_LONG } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface ProfileCompletion {
   percentage: number;
@@ -13,7 +14,7 @@ interface ProfileCompletion {
 
 export const useProfileCompletion = (userId?: string) => {
   const { data: completion = null, isLoading: loading } = useQuery({
-    queryKey: ['profile-completion', userId],
+    queryKey: queryKeys.profiles.completion(userId || ''),
     queryFn: async (): Promise<ProfileCompletion | null> => {
       if (!userId) return null;
 

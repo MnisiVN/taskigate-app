@@ -1,38 +1,34 @@
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { queryKeys } from "@/lib/queryKeys";
+import { CACHE_PROFILE } from "@/lib/cacheConfig";
 
-export const useKYCStatus = () => {
-  const [status, setStatus] = useState<string>("unverified");
-  const [loading, setLoading] = useState(true);
+export const useKYCStatus = (userId?: string) => {
+  const { data: status = "unverified", isLoading: loading, refetch } = useQuery({
+    queryKey: queryKeys.profiles.kyc(userId || ''),
+    queryFn: async () => {
+      if (!userId) return "unverified";
 
-  const fetchStatus = async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const { data: profile } = await supabase
+      const { data: profile, error } = await supabase
         .from("profiles")
         .select("kyc_status")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .single();
 
-      if (profile) {
-        setStatus(profile.kyc_status || "unverified");
+      if (error) {
+        console.error("Error fetching KYC status:", error);
+        return "unverified";
       }
-    } catch (error) {
-      console.error("Error fetching KYC status:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    fetchStatus();
-  }, []);
+      return profile?.kyc_status || "unverified";
+    },
+    enabled: !!userId,
+    ...CACHE_PROFILE,
+  });
 
   return {
     status,
     loading,
-    refetch: fetchStatus,
+    refetch,
   };
 };
