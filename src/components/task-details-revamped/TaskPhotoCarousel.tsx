@@ -148,7 +148,7 @@ export const TaskPhotoCarousel = ({
 
       {/* Image Count Label - Bottom Left */}
       {displayPhotos.length > 1 && (
-        <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-sm font-medium px-2.5 py-1 rounded">
+        <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-xs font-medium px-2 py-0.5 rounded">
           {selectedIndex + 1} / {displayPhotos.length}
         </div>
       )}
