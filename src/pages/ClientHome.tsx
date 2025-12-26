@@ -870,7 +870,7 @@ const ClientHome = () => {
                           </div>
                           <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
                           <div className="flex items-center justify-between text-xs text-muted-foreground">
-                            <span>R{task.budget.toLocaleString()}</span>
+                            <span className="text-primary font-semibold">R{task.budget.toLocaleString()}</span>
                             <span>{formatDistanceToNow(new Date(task.completed_at), {
                         addSuffix: true
                       })}</span>
