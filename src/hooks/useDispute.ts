@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { queryKeys } from "@/lib/queryKeys";
 
 export const useDispute = () => {
   const queryClient = useQueryClient();
@@ -22,16 +23,16 @@ export const useDispute = () => {
       const { taskId } = params;
       
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ['tasks', taskId] });
-      await queryClient.cancelQueries({ queryKey: ['my-tasks'] });
-      await queryClient.cancelQueries({ queryKey: ['disputes', taskId] });
-      await queryClient.cancelQueries({ queryKey: ['escrow', taskId] });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.detail(taskId) });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.myTasks() });
+      await queryClient.cancelQueries({ queryKey: queryKeys.disputes.byTask(taskId) });
+      await queryClient.cancelQueries({ queryKey: queryKeys.escrow.byTask(taskId) });
 
       // Snapshot previous values
-      const previousTask = queryClient.getQueryData(['tasks', taskId]);
-      const previousMyTasks = queryClient.getQueryData(['my-tasks']);
-      const previousDisputes = queryClient.getQueryData(['disputes', taskId]);
-      const previousEscrow = queryClient.getQueryData(['escrow', taskId]);
+      const previousTask = queryClient.getQueryData(queryKeys.tasks.detail(taskId));
+      const previousMyTasks = queryClient.getQueryData(queryKeys.tasks.myTasks());
+      const previousDisputes = queryClient.getQueryData(queryKeys.disputes.byTask(taskId));
+      const previousEscrow = queryClient.getQueryData(queryKeys.escrow.byTask(taskId));
 
       // Create optimistic dispute
       const optimisticDispute = {
@@ -50,24 +51,24 @@ export const useDispute = () => {
       };
 
       // Optimistically update disputes list
-      queryClient.setQueryData(['disputes', taskId], (old: any[] = []) => 
+      queryClient.setQueryData(queryKeys.disputes.byTask(taskId), (old: any[] = []) => 
         [optimisticDispute, ...old]
       );
 
       // Optimistically update task status
-      queryClient.setQueryData(['tasks', taskId], (old: any) => {
+      queryClient.setQueryData(queryKeys.tasks.detail(taskId), (old: any) => {
         if (!old) return old;
         return { ...old, status: 'disputed' };
       });
 
       // Optimistically update escrow status
-      queryClient.setQueryData(['escrow', taskId], (old: any) => {
+      queryClient.setQueryData(queryKeys.escrow.byTask(taskId), (old: any) => {
         if (!old) return old;
         return { ...old, status: 'disputed' };
       });
 
       // Optimistically update my-tasks
-      queryClient.setQueryData(['my-tasks'], (old: any) => {
+      queryClient.setQueryData(queryKeys.tasks.myTasks(), (old: any) => {
         if (!old) return old;
         const updateTaskStatus = (tasks: any[]) =>
           tasks.map(task =>
@@ -104,26 +105,26 @@ export const useDispute = () => {
       });
       
       await Promise.all([
-        queryClient.refetchQueries({ queryKey: ['tasks', data.taskId] }),
-        queryClient.refetchQueries({ queryKey: ['my-tasks'] }),
-        queryClient.refetchQueries({ queryKey: ['disputes', data.taskId] }),
-        queryClient.refetchQueries({ queryKey: ['escrow', data.taskId] }),
-        queryClient.invalidateQueries({ queryKey: ['badge', 'pending-actions'] }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.detail(data.taskId) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.myTasks() }),
+        queryClient.refetchQueries({ queryKey: queryKeys.disputes.byTask(data.taskId) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.escrow.byTask(data.taskId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.badge.pendingActions() }),
       ]);
     },
     onError: (error: Error, variables, context) => {
       // Rollback on error
       if (context?.previousTask) {
-        queryClient.setQueryData(['tasks', context.taskId], context.previousTask);
+        queryClient.setQueryData(queryKeys.tasks.detail(context.taskId), context.previousTask);
       }
       if (context?.previousMyTasks) {
-        queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
+        queryClient.setQueryData(queryKeys.tasks.myTasks(), context.previousMyTasks);
       }
       if (context?.previousDisputes) {
-        queryClient.setQueryData(['disputes', context.taskId], context.previousDisputes);
+        queryClient.setQueryData(queryKeys.disputes.byTask(context.taskId), context.previousDisputes);
       }
       if (context?.previousEscrow) {
-        queryClient.setQueryData(['escrow', context.taskId], context.previousEscrow);
+        queryClient.setQueryData(queryKeys.escrow.byTask(context.taskId), context.previousEscrow);
       }
       
       const errorMsg = error?.message?.toLowerCase() || '';

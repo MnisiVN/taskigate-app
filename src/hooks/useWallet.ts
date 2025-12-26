@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 type Wallet = Tables<'wallets'>;
 
@@ -12,7 +13,7 @@ export const useWallet = () => {
   const queryClient = useQueryClient();
 
   const { data: wallet, isLoading: loading, error: queryError } = useQuery({
-    queryKey: ['wallet', user?.id],
+    queryKey: queryKeys.wallet.byUser(user?.id ?? ''),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('wallets')
@@ -60,7 +61,7 @@ export const useWallet = () => {
         },
         (payload) => {
           if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            queryClient.setQueryData(['wallet', user.id], payload.new as Wallet);
+            queryClient.setQueryData(queryKeys.wallet.byUser(user.id), payload.new as Wallet);
           }
         }
       )
