@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchLiveRatings } from "@/hooks/useLiveRatings";
 import { CACHE_PROFILE } from "@/lib/cacheConfig";
+import { queryKeys } from "@/lib/queryKeys";
 
 interface FavoriteTasker {
   id: string;
@@ -16,7 +17,7 @@ interface FavoriteTasker {
 // Get taskers the user has worked with most frequently
 export const useFavoriteTaskers = (userId: string | undefined, limit: number = 5) => {
   return useQuery({
-    queryKey: ["favorite-taskers", userId, limit],
+    queryKey: [...queryKeys.tasker.favorites(userId || ''), limit],
     queryFn: async () => {
       if (!userId) return [];
 
