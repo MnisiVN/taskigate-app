@@ -58,33 +58,40 @@ export const TaskTitleSection = ({
 
       {/* Stats Row */}
       <div className="flex items-center justify-between text-sm mt-3">
-        <div className="flex items-center gap-4">
-          {/* Bid Count */}
-          <div className="flex items-center gap-1.5 text-muted-foreground">
-            
-            <span className="font-medium text-primary">
-              {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
-            </span>
+        {/* Client Rating */}
+        {clientRating ? (
+          <div className="flex items-center gap-1">
+            <Star className="h-4 w-4 text-warning fill-warning" />
+            <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
+            {clientReviewCount !== undefined && (
+              <span className="text-muted-foreground">
+                ({clientReviewCount} {clientReviewCount === 1 ? "review" : "reviews"})
+              </span>
+            )}
           </div>
+        ) : (
+          <div />
+        )}
 
-          {/* Client Rating */}
-          {clientRating && <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 text-warning fill-warning" />
-              <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
-              {clientReviewCount !== undefined && <span className="text-muted-foreground">
-                  ({clientReviewCount} {clientReviewCount === 1 ? "review" : "reviews"})
-                </span>}
-            </div>}
+        {/* Budget Display with Bid Count */}
+        <div className="flex items-center gap-3">
+          <span className="font-medium text-primary">
+            {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+          </span>
+          {budget && (
+            <div className="text-right">
+              {showBudgetComparison ? (
+                <div className="flex flex-col items-end gap-0.5">
+                  <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
+                  <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
+                  <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
+                </div>
+              ) : (
+                <span className="text-xl font-bold text-foreground">{budget}</span>
+              )}
+            </div>
+          )}
         </div>
-
-        {/* Budget Display */}
-        {budget && <div className="text-right">
-            {showBudgetComparison ? <div className="flex flex-col items-end gap-0.5">
-                <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
-                <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
-                <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
-              </div> : <span className="text-xl font-bold text-foreground">{budget}</span>}
-          </div>}
       </div>
     </div>;
 };
