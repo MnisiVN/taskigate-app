@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface ProfileStats {
   stat1: number; // Earned (tasker) or Spent (client)
@@ -10,7 +11,7 @@ interface ProfileStats {
 
 export const useProfileStats = (userId: string | undefined, role: string | null) => {
   return useQuery({
-    queryKey: ['profile-stats', userId, role],
+    queryKey: [...queryKeys.profiles.stats(userId || ''), role],
     queryFn: async (): Promise<ProfileStats> => {
       if (!userId || !role) {
         return { stat1: 0, stat2: 0, stat3: 0 };

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_FINANCIAL_LONG } from "@/lib/cacheConfig";
+import { queryKeys } from "@/lib/queryKeys";
 
 /**
  * Fetch total lifetime earnings for a tasker from wallet_ledger
@@ -8,7 +9,7 @@ import { CACHE_FINANCIAL_LONG } from "@/lib/cacheConfig";
  */
 export const useTaskerTotalEarnings = (userId: string | undefined) => {
   return useQuery({
-    queryKey: ["tasker-total-earnings", userId],
+    queryKey: queryKeys.tasker.totalEarnings(userId || ''),
     queryFn: async (): Promise<number> => {
       if (!userId) return 0;
 
