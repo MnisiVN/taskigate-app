@@ -35,49 +35,55 @@ export const TaskClientCard = ({
   const memberSinceFormatted = formatMemberSince(memberSince);
 
   return (
-    <div className="flex items-start gap-3">
-      <Avatar className="h-12 w-12">
-        <AvatarImage src={avatarUrl} alt={formattedName} />
-        <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-          {initials}
-        </AvatarFallback>
-      </Avatar>
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-foreground">{formattedName}</p>
-        
-        {/* Rating & Reviews */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mt-1">
-          {rating != null && rating > 0 ? (
-            <div className="flex items-center gap-1">
-              <Star className="h-3 w-3 text-warning fill-warning" />
-              <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
-              {reviewCount !== undefined && (
-                <span>({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span>
+    <div className="bg-card rounded-lg p-4 shadow-card border border-border">
+      <h2 className="text-lg font-semibold text-foreground mb-3">Posted by</h2>
+      
+      <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg p-3 border border-primary/20">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-12 w-12">
+            <AvatarImage src={avatarUrl} alt={formattedName} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-foreground">{formattedName}</p>
+            
+            {/* Rating & Reviews */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mt-1">
+              {rating != null && rating > 0 ? (
+                <div className="flex items-center gap-1">
+                  <Star className="h-3 w-3 text-warning fill-warning" />
+                  <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
+                  {reviewCount !== undefined && (
+                    <span>({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span>
+                  )}
+                </div>
+              ) : (
+                <span className="text-muted-foreground">No reviews yet</span>
+              )}
+              
+              {/* Location */}
+              {location && (
+                <>
+                  <span className="hidden sm:inline">•</span>
+                  <div className="flex items-center gap-1">
+                    <MapPin className="h-3 w-3" />
+                    <span>{location}</span>
+                  </div>
+                </>
               )}
             </div>
-          ) : (
-            <span className="text-muted-foreground">No reviews yet</span>
-          )}
-          
-          {/* Location */}
-          {location && (
-            <>
-              <span className="hidden sm:inline">•</span>
-              <div className="flex items-center gap-1">
-                <MapPin className="h-3 w-3" />
-                <span>{location}</span>
-              </div>
-            </>
-          )}
-        </div>
 
-        {/* Member Since */}
-        {memberSinceFormatted && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-            <Calendar className="h-3 w-3" />
-            <span>Member since {memberSinceFormatted}</span>
+            {/* Member Since */}
+            {memberSinceFormatted && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                <Calendar className="h-3 w-3" />
+                <span>Member since {memberSinceFormatted}</span>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
