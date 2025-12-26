@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { startOfMonth, endOfMonth } from "date-fns";
+import { queryKeys } from "@/lib/queryKeys";
 
 export const useMonthlyStats = (userId: string | undefined) => {
   return useQuery({
-    queryKey: ["monthly-stats", userId],
+    queryKey: queryKeys.monthlyStats.byUser(userId || ''),
     queryFn: async () => {
       if (!userId) return null;
 
