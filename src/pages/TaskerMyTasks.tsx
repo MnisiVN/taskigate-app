@@ -124,6 +124,9 @@ export default function TaskerMyTasks() {
 
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
+  // Track if we've processed initial URL params to avoid race conditions
+  const hasProcessedParams = useRef(false);
+
   // Get initial tab from URL tab or filter param
   const tabParam = searchParams.get("tab") as TabKey | null;
   const filterParam = searchParams.get("filter");
@@ -136,20 +139,29 @@ export default function TaskerMyTasks() {
   const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Update tab when URL tab or filter param changes
+  // Update tab when URL tab or filter param changes - delay clearing to prevent race condition
   useEffect(() => {
+    if (hasProcessedParams.current) return;
+    
     const tabParam = searchParams.get("tab") as TabKey | null;
     const filterParam = searchParams.get("filter");
     
     if (tabParam && tabs.some(t => t.key === tabParam)) {
       setActiveTab(tabParam);
-      setSearchParams({}, { replace: true });
+      hasProcessedParams.current = true;
+      // Delay clearing params until after state is set
+      setTimeout(() => {
+        setSearchParams({}, { replace: true });
+      }, 0);
     } else if (filterParam) {
       const mappedTab = filterToTabMap[filterParam];
       if (mappedTab) {
         setActiveTab(mappedTab);
       }
-      setSearchParams({}, { replace: true });
+      hasProcessedParams.current = true;
+      setTimeout(() => {
+        setSearchParams({}, { replace: true });
+      }, 0);
     }
   }, [searchParams, setSearchParams]);
 

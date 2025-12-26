@@ -88,9 +88,17 @@ export default function MyTasks() {
 
   const { prefetchOnHover } = usePrefetchTaskDetails();
 
-  // Get initial tab from URL filter param
+  // Track if we've processed initial URL params to avoid race conditions
+  const hasProcessedParams = useRef(false);
+
+  // Get initial tab from URL filter or tab param
   const filterParam = searchParams.get("filter");
-  const initialTab = filterParam ? filterToTabMap[filterParam] || "all" : "all";
+  const tabParamInit = searchParams.get("tab") as TabKey | null;
+  const initialTab = tabParamInit && tabs.some(t => t.key === tabParamInit)
+    ? tabParamInit
+    : filterParam 
+      ? filterToTabMap[filterParam] || "all" 
+      : "all";
   
   const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
@@ -108,21 +116,11 @@ export default function MyTasks() {
     };
   } | null>(null);
 
-  // Update tab when URL filter changes and handle review param
+  // Update tab when URL filter changes and handle review param - delay clearing to prevent race condition
   useEffect(() => {
     const filterParam = searchParams.get("filter");
-    const tabParam = searchParams.get("tab");
+    const tabParam = searchParams.get("tab") as TabKey | null;
     const reviewParam = searchParams.get("review");
-
-    // Handle tab param (from completion navigation)
-    if (tabParam === "completed") {
-      setActiveTab("completed");
-    } else if (filterParam) {
-      const mappedTab = filterToTabMap[filterParam];
-      if (mappedTab) {
-        setActiveTab(mappedTab);
-      }
-    }
 
     // IMPORTANT: if we have a review param, keep it in the URL until we have the data needed
     // to open the modal (otherwise it gets cleared before tasksData is loaded).
@@ -153,9 +151,31 @@ export default function MyTasks() {
       return;
     }
 
-    if (filterParam || tabParam) {
-      // Clear filter/tab params after applying
-      setSearchParams({}, { replace: true });
+    // Skip if we've already processed params (prevents race condition)
+    if (hasProcessedParams.current) return;
+
+    // Handle tab param (e.g., from completion navigation or bid submission)
+    if (tabParam && tabs.some(t => t.key === tabParam)) {
+      setActiveTab(tabParam);
+      hasProcessedParams.current = true;
+      setTimeout(() => {
+        setSearchParams({}, { replace: true });
+      }, 0);
+    } else if (tabParam === "completed") {
+      setActiveTab("completed");
+      hasProcessedParams.current = true;
+      setTimeout(() => {
+        setSearchParams({}, { replace: true });
+      }, 0);
+    } else if (filterParam) {
+      const mappedTab = filterToTabMap[filterParam];
+      if (mappedTab) {
+        setActiveTab(mappedTab);
+      }
+      hasProcessedParams.current = true;
+      setTimeout(() => {
+        setSearchParams({}, { replace: true });
+      }, 0);
     }
   }, [searchParams, setSearchParams, tasksData?.clientCompleted]);
 
