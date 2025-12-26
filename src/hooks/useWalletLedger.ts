@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { queryKeys } from "@/lib/queryKeys";
 
 export interface WalletLedgerEntry {
   id: string;
@@ -18,7 +19,7 @@ export const useWalletLedger = (limit: number = 50) => {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['wallet-ledger', user?.id, limit],
+    queryKey: [...queryKeys.wallet.ledger(user?.id || ''), limit],
     queryFn: async () => {
       if (!user?.id) return [];
 
