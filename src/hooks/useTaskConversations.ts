@@ -3,6 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
 import { CACHE_TASK } from "@/lib/cacheConfig";
 
+interface PublicProfile {
+  user_id: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+}
+
 interface TaskConversation {
   task_id: string;
   task_title: string;
@@ -68,29 +75,35 @@ export const useTaskConversations = () => {
 
       const taskIds = tasks.map(t => t.id);
 
-      // Parallel fetch: Get last messages and profiles in one go
-      const [lastMessagesResult, profilesResult] = await Promise.all([
-        // Get only the last message per task (much more efficient than 200 messages)
-        supabase
-          .from("messages")
-          .select("body, created_at, sender_id, thread_id, read_at")
-          .eq("thread_type", "task")
-          .in("thread_id", taskIds)
-          .order("created_at", { ascending: false })
-          .limit(taskIds.length * 2), // Get 2 messages per task max for unread count
-        
-        // Get all relevant user profiles
-        supabase
-          .from("profiles")
-          .select("user_id, first_name, last_name, avatar_url")
-      ]);
+      // Get last messages first
+      const lastMessagesResult = await supabase
+        .from("messages")
+        .select("body, created_at, sender_id, thread_id, read_at")
+        .eq("thread_type", "task")
+        .in("thread_id", taskIds)
+        .order("created_at", { ascending: false })
+        .limit(taskIds.length * 2); // Get 2 messages per task max for unread count
 
       const messages = lastMessagesResult.data || [];
-      const profiles = profilesResult.data || [];
+
+      // Collect all unique user IDs we need profiles for
+      const userIdsFromTasks = tasks.map(t => t.client_id);
+      const userIdsFromBids = acceptedBids.map(b => b.tasker_id);
+      const userIdsFromMessages = messages.map(m => m.sender_id);
+      const allUserIds = Array.from(new Set([...userIdsFromTasks, ...userIdsFromBids, ...userIdsFromMessages]));
+
+      // Use the secure function to get public profiles
+      const { data: profiles } = allUserIds.length > 0
+        ? await supabase.rpc("get_public_profiles", { profile_user_ids: allUserIds })
+        : { data: [] };
+
+      const profilesData = profiles || [];
 
       // Build efficient lookup maps
       const bidMap = new Map(acceptedBids.map(b => [b.task_id, b]));
-      const profileMap = new Map(profiles.map(p => [p.user_id, p]));
+      const profileMap = new Map<string, PublicProfile>(
+        (profilesData as PublicProfile[]).map(p => [p.user_id, p])
+      );
       
       // Group messages by task - only keep last message
       const lastMessageMap = new Map<string, typeof messages[0]>();
