@@ -140,6 +140,7 @@ export const TaskDetailsRevamped = ({
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
   const [photoGalleryInitialIndex, setPhotoGalleryInitialIndex] = useState(0);
   const [photoGalleryInitialView, setPhotoGalleryInitialView] = useState<"fullscreen" | "grid">("fullscreen");
+  const [photoGalleryPhotos, setPhotoGalleryPhotos] = useState<string[]>([]);
   const [isBidDialogOpen, setIsBidDialogOpen] = useState(false);
   const [bidsExpanded, setBidsExpanded] = useState(false);
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
@@ -834,16 +835,19 @@ export const TaskDetailsRevamped = ({
                   photos={task.photos || []} 
                   categorySlug={task.categorySlug} 
                   onPhotoClick={() => {
+                    setPhotoGalleryPhotos(task.photos || []);
                     setPhotoGalleryInitialIndex(0);
                     setPhotoGalleryInitialView("fullscreen");
                     setIsPhotoGalleryOpen(true);
                   }}
                   onOpenFullscreen={(index) => {
+                    setPhotoGalleryPhotos(task.photos || []);
                     setPhotoGalleryInitialIndex(index);
                     setPhotoGalleryInitialView("fullscreen");
                     setIsPhotoGalleryOpen(true);
                   }}
                   onOpenGrid={() => {
+                    setPhotoGalleryPhotos(task.photos || []);
                     setPhotoGalleryInitialIndex(0);
                     setPhotoGalleryInitialView("grid");
                     setIsPhotoGalleryOpen(true);
@@ -999,6 +1003,7 @@ export const TaskDetailsRevamped = ({
                                       key={idx} 
                                       className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
                                       onClick={() => {
+                                        setPhotoGalleryPhotos(photos);
                                         setPhotoGalleryInitialIndex(idx);
                                         setPhotoGalleryInitialView("fullscreen");
                                         setIsPhotoGalleryOpen(true);
@@ -1385,7 +1390,7 @@ export const TaskDetailsRevamped = ({
         <FullscreenPhotoGallery 
           open={isPhotoGalleryOpen} 
           onClose={() => setIsPhotoGalleryOpen(false)} 
-          photos={task.photos || []} 
+          photos={photoGalleryPhotos.length > 0 ? photoGalleryPhotos : (task.photos || [])} 
           initialIndex={photoGalleryInitialIndex}
           initialView={photoGalleryInitialView}
         />
