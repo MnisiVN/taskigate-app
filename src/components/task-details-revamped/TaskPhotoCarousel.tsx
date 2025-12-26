@@ -168,7 +168,7 @@ export const TaskPhotoCarousel = ({
       {displayPhotos.length > 1 && (
         <button
           onClick={(e) => { e.stopPropagation(); onOpenGrid?.(); }}
-          className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
+          className="absolute bottom-4 right-3 h-8 w-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:scale-110 transition-transform"
           aria-label="View as grid"
         >
           <LayoutGrid className="w-4 h-4" />
