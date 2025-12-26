@@ -57,43 +57,36 @@ export const TaskTitleSection = ({
       </div>
 
       {/* Stats Row */}
-      <div className="flex items-center justify-between text-sm mt-3">
-        {/* Client Rating */}
-        {clientRating ? (
-          <div className="flex items-center gap-1">
-            <Star className="h-4 w-4 text-warning fill-warning" />
-            <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
-            {clientReviewCount !== undefined && (
-              <span className="text-muted-foreground">
-                ({clientReviewCount} {clientReviewCount === 1 ? "review" : "reviews"})
-              </span>
-            )}
-          </div>
-        ) : (
-          <div />
-        )}
+      <div className="flex items-end justify-between text-sm mt-3">
+        {/* Left Column - Rating and Bid Count */}
+        <div className="flex flex-col gap-1">
+          {clientRating && (
+            <div className="flex items-center gap-1">
+              <Star className="h-4 w-4 text-warning fill-warning" />
+              <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
+              {clientReviewCount !== undefined && (
+                <span className="text-muted-foreground">
+                  ({clientReviewCount} {clientReviewCount === 1 ? "review" : "reviews"})
+                </span>
+              )}
+            </div>
+          )}
+          <span className="font-medium text-primary text-sm">
+            {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+          </span>
+        </div>
 
-        {/* Budget Display with Bid Count */}
+        {/* Right Column - Budget Display */}
         {budget && (
           <div className="text-right">
             {showBudgetComparison ? (
               <div className="flex flex-col items-end gap-0.5">
                 <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
                 <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
-                <div className="flex items-center justify-between w-full">
-                  <span className="font-medium text-primary text-sm">
-                    {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
-                </div>
+                <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
               </div>
             ) : (
-              <div className="flex flex-col items-end gap-0.5">
-                <span className="text-xl font-bold text-foreground">{budget}</span>
-                <span className="font-medium text-primary text-sm">
-                  {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
-                </span>
-              </div>
+              <span className="text-xl font-bold text-foreground">{budget}</span>
             )}
           </div>
         )}
