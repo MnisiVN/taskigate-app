@@ -33,6 +33,7 @@ import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
 import { formatTaskBudget, formatCurrency } from "@/lib/utils";
+import { LiveRatingDisplay } from "@/components/ui/live-rating-display";
 const ClientHome = () => {
   const navigate = useNavigate();
   const isFabVisible = useScrollDirection();
@@ -906,11 +907,7 @@ const ClientHome = () => {
                             <div className="text-[13px] font-semibold text-foreground text-center">
                               {tasker.first_name} {tasker.last_name?.charAt(0)}.
                             </div>
-                            <div className="flex items-center gap-1 text-xs">
-                              <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
-                              <span className="font-semibold text-foreground">{tasker.rating?.toFixed(1)}</span>
-                              <span className="text-muted-foreground">({tasker.total_reviews})</span>
-                            </div>
+                            <LiveRatingDisplay userId={tasker.user_id} size="sm" />
                             {tasker.location && <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                                 <MapPin className="w-3 h-3" />
                                 <span className="truncate max-w-[100px]">{tasker.location.split(',')[0]}</span>
