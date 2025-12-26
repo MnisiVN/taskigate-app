@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { CACHE_TASK } from "@/lib/cacheConfig";
+import { queryKeys } from "@/lib/queryKeys";
 
 export interface Bid {
   id: string;
@@ -51,7 +52,7 @@ const normalizeBid = (bid: any): Bid => {
 
 export const useBids = (taskId: string, enabled: boolean = true) => {
   return useQuery({
-    queryKey: ['bids', taskId],
+    queryKey: queryKeys.bids.byTask(taskId),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_task_bids', {
         task_uuid: taskId
@@ -118,13 +119,13 @@ export const useCreateBid = () => {
     },
     onMutate: async (variables) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ['my-tasks'] });
-      await queryClient.cancelQueries({ queryKey: ['bids', variables.task_id] });
-      await queryClient.cancelQueries({ queryKey: ['recommended-tasks'] });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.myTasks() });
+      await queryClient.cancelQueries({ queryKey: queryKeys.bids.byTask(variables.task_id) });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.recommended() });
 
       // Snapshot previous values
-      const previousMyTasks = queryClient.getQueryData(['my-tasks']);
-      const previousBids = queryClient.getQueryData(['bids', variables.task_id]);
+      const previousMyTasks = queryClient.getQueryData(queryKeys.tasks.myTasks());
+      const previousBids = queryClient.getQueryData(queryKeys.bids.byTask(variables.task_id));
 
       // Create optimistic bid
       const optimisticBid: Bid = {
@@ -142,12 +143,12 @@ export const useCreateBid = () => {
       };
 
       // Optimistically add bid to bids list
-      queryClient.setQueryData(['bids', variables.task_id], (old: Bid[] | undefined) => 
+      queryClient.setQueryData(queryKeys.bids.byTask(variables.task_id), (old: Bid[] | undefined) => 
         old ? [optimisticBid, ...old] : [optimisticBid]
       );
 
       // Optimistically update my-tasks
-      queryClient.setQueryData(['my-tasks'], (old: any) => {
+      queryClient.setQueryData(queryKeys.tasks.myTasks(), (old: any) => {
         if (!old) return old;
         return {
           ...old,
@@ -162,22 +163,22 @@ export const useCreateBid = () => {
     onSuccess: async (_, variables) => {
       // Await refetches to ensure immediate UI updates
       await Promise.all([
-        queryClient.refetchQueries({ queryKey: ['bids', variables.task_id] }),
-        queryClient.refetchQueries({ queryKey: ['tasks', variables.task_id] }),
-        queryClient.refetchQueries({ queryKey: ['my-tasks'] }),
-        queryClient.refetchQueries({ queryKey: ['badge', 'pending-actions'] }),
-        queryClient.refetchQueries({ queryKey: ['recommended-tasks'] }),
-        queryClient.refetchQueries({ queryKey: ['invited-tasks'] }),
-        queryClient.refetchQueries({ queryKey: ['user-bid-task-ids'] }),
+        queryClient.refetchQueries({ queryKey: queryKeys.bids.byTask(variables.task_id) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.detail(variables.task_id) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.myTasks() }),
+        queryClient.refetchQueries({ queryKey: queryKeys.badge.pendingActions() }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.recommended() }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.invited() }),
+        queryClient.refetchQueries({ queryKey: queryKeys.bids.userBidTaskIds() }),
       ]);
     },
     onError: (error, variables, context) => {
       // Rollback on error
       if (context?.previousMyTasks) {
-        queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
+        queryClient.setQueryData(queryKeys.tasks.myTasks(), context.previousMyTasks);
       }
       if (context?.previousBids) {
-        queryClient.setQueryData(['bids', context.taskId], context.previousBids);
+        queryClient.setQueryData(queryKeys.bids.byTask(context.taskId), context.previousBids);
       }
     },
   });
@@ -211,7 +212,7 @@ export const useUpdateBidStatus = () => {
     },
     onMutate: async ({ bidId, status }) => {
       // Get the bid to find task_id
-      const allBidsQueries = queryClient.getQueriesData({ queryKey: ['bids'] });
+      const allBidsQueries = queryClient.getQueriesData({ queryKey: queryKeys.bids.all });
       let taskId: string | undefined;
       let previousBids: any;
 
@@ -228,14 +229,14 @@ export const useUpdateBidStatus = () => {
       if (!taskId) return { bidId, status };
 
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ['bids', taskId] });
-      await queryClient.cancelQueries({ queryKey: ['tasks', taskId] });
+      await queryClient.cancelQueries({ queryKey: queryKeys.bids.byTask(taskId) });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.detail(taskId) });
 
       // Snapshot previous values
-      const previousTask = queryClient.getQueryData(['tasks', taskId]);
+      const previousTask = queryClient.getQueryData(queryKeys.tasks.detail(taskId));
 
       // Optimistically update bid status
-      queryClient.setQueryData(['bids', taskId], (old: Bid[] | undefined) => {
+      queryClient.setQueryData(queryKeys.bids.byTask(taskId), (old: Bid[] | undefined) => {
         if (!old) return old;
         
         if (status === 'accepted') {
@@ -251,7 +252,7 @@ export const useUpdateBidStatus = () => {
 
       // Optimistically update task status if accepting
       if (status === 'accepted') {
-        queryClient.setQueryData(['tasks', taskId], (old: any) => {
+        queryClient.setQueryData(queryKeys.tasks.detail(taskId), (old: any) => {
           if (!old) return old;
           return {
             ...old,
@@ -266,21 +267,21 @@ export const useUpdateBidStatus = () => {
     onSuccess: (data) => {
       const taskId = data.task_id || (data as any).data?.taskId;
       if (taskId) {
-        queryClient.invalidateQueries({ queryKey: ['bids', taskId] });
-        queryClient.invalidateQueries({ queryKey: ['tasks', taskId] });
-        queryClient.invalidateQueries({ queryKey: ['task-details', taskId] });
-        queryClient.invalidateQueries({ queryKey: ['escrow', taskId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.bids.byTask(taskId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.detail(taskId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.detailLegacy(taskId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.escrow.byTask(taskId) });
       }
-      queryClient.invalidateQueries({ queryKey: ['my-tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['badge', 'pending-actions'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.myTasks() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.badge.pendingActions() });
     },
     onError: (_, __, context) => {
       // Rollback on error
       if (context?.taskId && context?.previousBids) {
-        queryClient.setQueryData(['bids', context.taskId], context.previousBids.data);
+        queryClient.setQueryData(queryKeys.bids.byTask(context.taskId), context.previousBids.data);
       }
       if (context?.taskId && context?.previousTask) {
-        queryClient.setQueryData(['tasks', context.taskId], context.previousTask);
+        queryClient.setQueryData(queryKeys.tasks.detail(context.taskId), context.previousTask);
       }
     },
   });
