@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { queryKeys } from "@/lib/queryKeys";
 
 export const useMarkMessagesRead = () => {
   const queryClient = useQueryClient();
@@ -17,17 +18,17 @@ export const useMarkMessagesRead = () => {
     },
     onMutate: async ({ taskId }) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ["task-messages", taskId] });
-      await queryClient.cancelQueries({ queryKey: ["badge", "unread-messages", user?.id] });
-      await queryClient.cancelQueries({ queryKey: ["task-conversations", user?.id] });
+      await queryClient.cancelQueries({ queryKey: queryKeys.messages.byTask(taskId) });
+      await queryClient.cancelQueries({ queryKey: queryKeys.messages.badgeUnread(user?.id || '') });
+      await queryClient.cancelQueries({ queryKey: queryKeys.messages.conversations() });
 
       // Snapshot previous values
-      const previousMessages = queryClient.getQueryData(["task-messages", taskId]);
-      const previousUnreadCount = queryClient.getQueryData(["badge", "unread-messages", user?.id]);
-      const previousConversations = queryClient.getQueryData(["task-conversations", user?.id]);
+      const previousMessages = queryClient.getQueryData(queryKeys.messages.byTask(taskId));
+      const previousUnreadCount = queryClient.getQueryData(queryKeys.messages.badgeUnread(user?.id || ''));
+      const previousConversations = queryClient.getQueryData(queryKeys.messages.conversations());
 
       // Optimistically update messages - mark all as read
-      queryClient.setQueryData(["task-messages", taskId], (old: any[] | undefined) => {
+      queryClient.setQueryData(queryKeys.messages.byTask(taskId), (old: any[] | undefined) => {
         if (!old) return old;
         return old.map((msg) => ({
           ...msg,
@@ -36,13 +37,13 @@ export const useMarkMessagesRead = () => {
       });
 
       // Optimistically update unread count
-      queryClient.setQueryData(["badge", "unread-messages", user?.id], (old: number | undefined) => {
+      queryClient.setQueryData(queryKeys.messages.badgeUnread(user?.id || ''), (old: number | undefined) => {
         // Reduce count, but we don't know exact amount so set to 0 if small
         return old && old > 0 ? Math.max(0, old - 5) : 0;
       });
 
       // Optimistically update conversations list
-      queryClient.setQueryData(["task-conversations", user?.id], (old: any[] | undefined) => {
+      queryClient.setQueryData(queryKeys.messages.conversations(), (old: any[] | undefined) => {
         if (!old) return old;
         return old.map((conv) => {
           if (conv.task_id === taskId || conv.id === taskId) {
@@ -56,19 +57,19 @@ export const useMarkMessagesRead = () => {
     },
     onSuccess: (_, { taskId }) => {
       // Refetch to ensure consistency
-      queryClient.invalidateQueries({ queryKey: ["task-messages", taskId] });
-      queryClient.invalidateQueries({ queryKey: ["badge", "unread-messages", user?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.messages.byTask(taskId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.messages.badgeUnread(user?.id || '') });
     },
     onError: (_, __, context) => {
       // Rollback on error
       if (context?.previousMessages) {
-        queryClient.setQueryData(["task-messages", context.taskId], context.previousMessages);
+        queryClient.setQueryData(queryKeys.messages.byTask(context.taskId), context.previousMessages);
       }
       if (context?.previousUnreadCount !== undefined) {
-        queryClient.setQueryData(["badge", "unread-messages", user?.id], context.previousUnreadCount);
+        queryClient.setQueryData(queryKeys.messages.badgeUnread(user?.id || ''), context.previousUnreadCount);
       }
       if (context?.previousConversations) {
-        queryClient.setQueryData(["task-conversations", user?.id], context.previousConversations);
+        queryClient.setQueryData(queryKeys.messages.conversations(), context.previousConversations);
       }
     },
   });
