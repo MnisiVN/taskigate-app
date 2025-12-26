@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { parseISO, subDays, isAfter } from 'date-fns';
 import { CACHE_FINANCIAL_LONG } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 /**
  * Fetch 90-day earnings from TradeSafe for tier calculation.
@@ -10,7 +11,7 @@ import { CACHE_FINANCIAL_LONG } from '@/lib/cacheConfig';
  */
 export const useTradeSafe90DayEarnings = (userId: string | undefined) => {
   return useQuery({
-    queryKey: ['tradesafe-90day-earnings', userId],
+    queryKey: queryKeys.tradeSafe.ninetyDayEarnings(userId || ''),
     queryFn: async (): Promise<number> => {
       if (!userId) return 0;
 
