@@ -1515,20 +1515,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accept_bid_and_create_escrow: {
-        Args: {
-          p_bid_id: string
-          p_escrow_amount: number
-          p_tradesafe_transaction_id: string
-        }
-        Returns: {
-          bid_id: string
-          client_id: string
-          escrow_id: string
-          task_id: string
-          tasker_id: string
-        }[]
-      }
+      accept_bid_and_create_escrow:
+        | {
+            Args: {
+              p_bid_id: string
+              p_escrow_amount: number
+              p_tradesafe_transaction_id: string
+            }
+            Returns: {
+              bid_id: string
+              client_id: string
+              escrow_id: string
+              task_id: string
+              tasker_id: string
+            }[]
+          }
+        | {
+            Args: {
+              p_bid_id: string
+              p_escrow_amount: number
+              p_platform_fee_percent?: number
+              p_tradesafe_transaction_id: string
+            }
+            Returns: {
+              bid_id: string
+              client_id: string
+              escrow_id: string
+              task_id: string
+              tasker_id: string
+            }[]
+          }
       create_notification: {
         Args: {
           p_bid_id?: string
