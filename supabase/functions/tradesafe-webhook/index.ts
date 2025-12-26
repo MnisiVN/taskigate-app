@@ -2,26 +2,116 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-tradesafe-signature, x-tradesafe-timestamp',
 };
+
+// HMAC-SHA256 signature verification helper
+async function verifySignature(raw: string, signature: string | null, secret: string): Promise<boolean> {
+  if (!signature) {
+    console.error('Webhook: Missing signature header');
+    return false;
+  }
+  
+  // Use Web Crypto API for HMAC-SHA256
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  
+  const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(raw));
+  const expectedSignature = Array.from(new Uint8Array(signatureBuffer))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  
+  // Timing-safe comparison
+  if (signature.length !== expectedSignature.length) {
+    return false;
+  }
+  
+  let result = 0;
+  for (let i = 0; i < signature.length; i++) {
+    result |= signature.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
+  }
+  
+  return result === 0;
+}
+
+// Validate timestamp to prevent replay attacks (reject if older than 5 minutes)
+function validateTimestamp(timestamp: string | null): boolean {
+  if (!timestamp) {
+    console.warn('Webhook: Missing timestamp header - allowing for backward compatibility');
+    return true; // Allow requests without timestamp for backward compatibility
+  }
+  
+  const requestTime = parseInt(timestamp, 10);
+  if (isNaN(requestTime)) {
+    console.error('Webhook: Invalid timestamp format');
+    return false;
+  }
+  
+  const now = Math.floor(Date.now() / 1000);
+  const maxAge = 5 * 60; // 5 minutes in seconds
+  
+  if (Math.abs(now - requestTime) > maxAge) {
+    console.error('Webhook: Timestamp too old or in future', { requestTime, now, diff: now - requestTime });
+    return false;
+  }
+  
+  return true;
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const correlationId = crypto.randomUUID();
+  console.log(`[${correlationId}] Webhook request received`);
+
   try {
-    // Read raw body once for better logging / potential signature verification
+    // Read raw body for signature verification
     const raw = await req.text();
+    
+    // Get webhook secret from environment
+    const webhookSecret = Deno.env.get('TRADESAFE_WEBHOOK_SECRET');
+    
+    if (!webhookSecret) {
+      console.error(`[${correlationId}] TRADESAFE_WEBHOOK_SECRET not configured`);
+      return json({ error: 'Webhook not configured' }, 500);
+    }
+    
+    // Get signature and timestamp from headers
+    const signature = req.headers.get('X-TradeSafe-Signature') || req.headers.get('x-tradesafe-signature');
+    const timestamp = req.headers.get('X-TradeSafe-Timestamp') || req.headers.get('x-tradesafe-timestamp');
+    
+    // Validate timestamp first (prevents replay attacks)
+    if (!validateTimestamp(timestamp)) {
+      console.error(`[${correlationId}] Timestamp validation failed`);
+      return json({ error: 'Invalid timestamp' }, 401);
+    }
+    
+    // Verify signature (HMAC-SHA256)
+    const isValidSignature = await verifySignature(raw, signature, webhookSecret);
+    if (!isValidSignature) {
+      console.error(`[${correlationId}] Signature verification failed`);
+      return json({ error: 'Invalid signature' }, 401);
+    }
+    
+    console.log(`[${correlationId}] Signature verified successfully`);
+    
     let payload: any;
     try {
       payload = JSON.parse(raw || '{}');
     } catch {
-      console.error('Webhook: invalid JSON');
+      console.error(`[${correlationId}] Invalid JSON`);
       return json({ error: 'Invalid JSON' }, 400);
     }
 
-    console.log('TradeSafe webhook received:', JSON.stringify(payload, null, 2));
+    console.log(`[${correlationId}] TradeSafe webhook payload:`, JSON.stringify(payload, null, 2));
 
     // ---- Extract robustly (supports both event-style and state-style) ------
     // Event style: { event, data: { id, reference, state, balance } }
@@ -57,20 +147,18 @@ Deno.serve(async (req) => {
         : null;
 
     if (!transactionId && !reference) {
-      console.error('Webhook: No transaction ID or reference in payload');
+      console.error(`[${correlationId}] No transaction ID or reference in payload`);
       return json({ error: 'Missing transaction identifier' }, 400);
     }
 
     // ---- Map to local statuses --------------------------------------------
-    // Local escrow statuses: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed'
-    // Task statuses (optional): 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled'
     const { escrowStatus: mappedEscrow, taskStatus: mappedTask } = mapToLocalStatus(event, state, allocationState, balance);
-    console.log('Status mapping', { event, state, allocationState, balance, mappedEscrow, mappedTask });
+    console.log(`[${correlationId}] Status mapping`, { event, state, allocationState, balance, mappedEscrow, mappedTask });
 
     // ---- DB (use SERVICE ROLE for webhooks) --------------------------------
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '' // service role to bypass RLS
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
     // 1) Try precise match by provider_ref (TradeSafe tx id)
@@ -84,7 +172,7 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       if (error) {
-        console.error('Webhook: DB error (provider_ref lookup):', error);
+        console.error(`[${correlationId}] DB error (provider_ref lookup):`, error);
         return json({ error: 'DB error' }, 500);
       }
       if (escByProvider) escrowRow = escByProvider as any;
@@ -93,7 +181,7 @@ Deno.serve(async (req) => {
     // 2) Fallback by reference "task-<uuid>"
     if (!escrowRow && reference) {
       const [ref_type, ...rest] = String(reference).split('-');
-      const ref_id = rest.join('-'); // keep dashes intact
+      const ref_id = rest.join('-');
       if (ref_type && ref_id) {
         const { data: escByRef, error } = await supabase
           .from('escrows')
@@ -105,7 +193,7 @@ Deno.serve(async (req) => {
           .maybeSingle();
 
         if (error) {
-          console.error('Webhook: DB error (reference lookup):', error);
+          console.error(`[${correlationId}] DB error (reference lookup):`, error);
           return json({ error: 'DB error' }, 500);
         }
         if (escByRef) escrowRow = escByRef as any;
@@ -113,12 +201,11 @@ Deno.serve(async (req) => {
     }
 
     if (!escrowRow) {
-      console.warn('Webhook: Escrow not found', { transactionId, reference, state, event });
-      // Choose 200 to avoid retry storms; you can switch to 404 if you prefer re-delivery
+      console.warn(`[${correlationId}] Escrow not found`, { transactionId, reference, state, event });
       return json({ success: true, note: 'Escrow not found' });
     }
 
-    console.log('Escrow found:', escrowRow);
+    console.log(`[${correlationId}] Escrow found:`, escrowRow);
 
     // ---- Update escrow status if needed ------------------------------------
     if (mappedEscrow && escrowRow.status !== mappedEscrow) {
@@ -130,12 +217,12 @@ Deno.serve(async (req) => {
         .single();
 
       if (upErr) {
-        console.error('Webhook: DB update error (escrow):', upErr);
+        console.error(`[${correlationId}] DB update error (escrow):`, upErr);
         return json({ error: 'DB error' }, 500);
       }
-      console.log(`Escrow ${escUpdated?.id ?? escrowRow.id} -> ${escUpdated?.status ?? mappedEscrow}`);
+      console.log(`[${correlationId}] Escrow ${escUpdated?.id ?? escrowRow.id} -> ${escUpdated?.status ?? mappedEscrow}`);
     } else {
-      console.log(`Escrow ${escrowRow.id} unchanged (${escrowRow.status})`);
+      console.log(`[${correlationId}] Escrow ${escrowRow.id} unchanged (${escrowRow.status})`);
     }
 
     if (mappedTask) {
@@ -147,16 +234,14 @@ Deno.serve(async (req) => {
         .single();
 
       if (taskErr) {
-        console.error('Webhook: DB update error (task):', taskErr);
-        // Still return 200 to avoid retries; log for follow-up
+        console.error(`[${correlationId}] DB update error (task):`, taskErr);
       } else {
-        console.log(`Task ${taskUpdated?.id ?? escrowRow.ref_id} -> ${taskUpdated?.status ?? mappedTask}`);
+        console.log(`[${correlationId}] Task ${taskUpdated?.id ?? escrowRow.ref_id} -> ${taskUpdated?.status ?? mappedTask}`);
       }
 
       // On completion: record wallet ledger entries for earnings
       if (mappedTask === 'completed' && escrowRow.ref_type === 'task') {
         try {
-          // Get task details
           const { data: task, error: taskFetchErr } = await supabase
             .from('tasks')
             .select('id, client_id, accepted_bid_id')
@@ -164,9 +249,8 @@ Deno.serve(async (req) => {
             .single();
 
           if (taskFetchErr || !task || !task.accepted_bid_id) {
-            console.error('Webhook: Error fetching task for ledger:', taskFetchErr);
+            console.error(`[${correlationId}] Error fetching task for ledger:`, taskFetchErr);
           } else {
-            // Get bid details
             const { data: bid, error: bidErr } = await supabase
               .from('bids')
               .select('tasker_id, amount')
@@ -174,12 +258,11 @@ Deno.serve(async (req) => {
               .single();
 
             if (bidErr || !bid) {
-              console.error('Webhook: Error fetching bid for ledger:', bidErr);
+              console.error(`[${correlationId}] Error fetching bid for ledger:`, bidErr);
             } else {
               const taskerId = bid.tasker_id;
               const amount = Number(bid.amount);
 
-              // Get tasker's wallet
               const { data: taskerWallet, error: walletErr } = await supabase
                 .from('wallets')
                 .select('id')
@@ -187,9 +270,8 @@ Deno.serve(async (req) => {
                 .single();
 
               if (walletErr || !taskerWallet) {
-                console.error('Webhook: Error fetching tasker wallet:', walletErr);
+                console.error(`[${correlationId}] Error fetching tasker wallet:`, walletErr);
               } else {
-                // Record earnings in wallet ledger
                 const { error: ledgerErr } = await supabase
                   .from('wallet_ledger')
                   .insert({
@@ -198,19 +280,19 @@ Deno.serve(async (req) => {
                     amount: amount,
                     ref_type: 'task',
                     ref_id: task.id,
-                    meta: { task_id: task.id, escrow_id: escrowRow.id }
+                    meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
                   });
 
                 if (ledgerErr) {
-                  console.error('Webhook: Error creating ledger entry:', ledgerErr);
+                  console.error(`[${correlationId}] Error creating ledger entry:`, ledgerErr);
                 } else {
-                  console.log(`Wallet ledger entry created: ${amount} for tasker ${taskerId}`);
+                  console.log(`[${correlationId}] Wallet ledger entry created: ${amount} for tasker ${taskerId}`);
                 }
               }
             }
           }
         } catch (ledgerError) {
-          console.error('Webhook: Exception creating ledger entry:', ledgerError);
+          console.error(`[${correlationId}] Exception creating ledger entry:`, ledgerError);
         }
       }
 
@@ -220,20 +302,21 @@ Deno.serve(async (req) => {
           .from('tasks')
           .update({ accepted_bid_id: null })
           .eq('id', escrowRow.ref_id);
-        if (clearErr) console.error('Webhook: DB update error (clear accepted bid):', clearErr);
+        if (clearErr) console.error(`[${correlationId}] DB update error (clear accepted bid):`, clearErr);
 
         const { error: rejectErr } = await supabase
           .from('bids')
           .update({ status: 'rejected' })
           .eq('task_id', escrowRow.ref_id)
           .eq('status', 'accepted');
-        if (rejectErr) console.error('Webhook: DB update error (reject bid):', rejectErr);
+        if (rejectErr) console.error(`[${correlationId}] DB update error (reject bid):`, rejectErr);
       }
     }
 
+    console.log(`[${correlationId}] Webhook processed successfully`);
     return json({ success: true });
   } catch (err) {
-    console.error('Error in tradesafe-webhook function:', err);
+    console.error(`Webhook error:`, err);
     const msg = err instanceof Error ? err.message : 'Internal server error';
     return json({ error: msg }, 500);
   }
@@ -250,9 +333,6 @@ function json(payload: unknown, status = 200) {
 
 /**
  * Map TradeSafe event / state / allocation state / balance to local escrow + task statuses
- * - Task status remains 'assigned' when funded - we track funding via escrow table
- * - Allocation state INITIATED means delivery started -> task becomes 'in_progress'
- * - Allocation state DELIVERED means completion requested -> task becomes 'awaiting_review'
  */
 function mapToLocalStatus(
   event: string | null,
@@ -263,16 +343,14 @@ function mapToLocalStatus(
   escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | null;
   taskStatus: 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | null;
 } {
-  // Default
   let escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | null = null;
   let taskStatus: 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | null = null;
 
-  // Event takes precedence if present
   switch ((event || '').toLowerCase()) {
     case 'transaction.funded':
     case 'transaction.deposit_completed':
       escrowStatus = 'escrow_funded';
-      taskStatus = null; // Keep task as assigned, check escrow for tab filtering
+      taskStatus = null;
       return { escrowStatus, taskStatus };
     case 'transaction.completed':
       escrowStatus = 'released';
@@ -284,62 +362,49 @@ function mapToLocalStatus(
       taskStatus = 'cancelled';
       return { escrowStatus, taskStatus };
     default:
-      // Fall through to state/balance mapping
       break;
   }
 
-  // Check for funds released first (state indicates release regardless of balance)
   if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED') {
     return { escrowStatus: 'released', taskStatus: 'completed' };
   }
 
-  // Check allocation state (most specific)
   switch (allocationState || '') {
     case 'INITIATED':
-      // Delivery started - task is in progress
       return { escrowStatus: 'escrow_funded', taskStatus: 'in_progress' };
     case 'DELIVERED':
-      // If we have a release state already, it's completed; otherwise awaiting review
       if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED' || balance === 0) {
         return { escrowStatus: 'released', taskStatus: 'completed' };
       }
       return { escrowStatus: 'escrow_funded', taskStatus: 'awaiting_review' };
     case 'ACCEPTED':
-      // Client accepted - task completed
       return { escrowStatus: 'released', taskStatus: 'completed' };
   }
 
-  // Heuristic: if money is in, it's funded
   if (typeof balance === 'number' && balance > 0) {
     return { escrowStatus: 'escrow_funded', taskStatus: null };
   }
 
-  // State mapping (uppercased already by caller)
   switch (state || '') {
     case 'FUNDED':
     case 'FUNDS_RECEIVED':
     case 'DEPOSIT_COMPLETED':
       escrowStatus = 'escrow_funded';
-      taskStatus = null; // Keep task as assigned, check escrow for tab filtering
+      taskStatus = null;
       break;
-
     case 'COMPLETED':
     case 'RELEASED':
       escrowStatus = 'released';
       taskStatus = 'completed';
       break;
-
     case 'FAILED':
     case 'CANCELLED':
     case 'CANCELED':
       escrowStatus = 'failed';
       taskStatus = 'cancelled';
       break;
-
-    // CREATED / PENDING / AWAITING_DEPOSIT / etc.
     default:
       escrowStatus = 'pending_deposit';
-      // keep task as-is (no change)
       break;
   }
   return { escrowStatus, taskStatus };
