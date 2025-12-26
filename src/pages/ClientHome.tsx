@@ -32,7 +32,7 @@ import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { BookAgainSheet } from "@/components/BookAgainSheet";
 import { formatDistanceToNow, format } from "date-fns";
-import { formatTaskBudget } from "@/lib/utils";
+import { formatTaskBudget, formatCurrency } from "@/lib/utils";
 const ClientHome = () => {
   const navigate = useNavigate();
   const isFabVisible = useScrollDirection();
@@ -239,13 +239,6 @@ const ClientHome = () => {
     iconBg: "bg-warning/10",
     iconColor: "text-warning"
   }];
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-ZA', {
-      style: 'currency',
-      currency: 'ZAR',
-      minimumFractionDigits: 2
-    }).format(amount);
-  };
 
   // Sidebar Content Component (for desktop right column)
   const SidebarContent = () => <div className="space-y-4">

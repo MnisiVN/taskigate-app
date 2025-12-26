@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TrendingUp, Clock, CheckCircle2, DollarSign, Target, Award, Zap, Flame, TrendingDown, Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format, subDays, subMonths, startOfMonth, endOfMonth } from "date-fns";
+import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { useLiveRating } from "@/hooks/useLiveRating";
 interface PerformanceMetrics {
@@ -146,11 +147,7 @@ export const PerformanceDashboardTab = () => {
     },
     {
       title: role === "tasker" ? "Total Earnings" : "Total Spent",
-      value: new Intl.NumberFormat("en-ZA", {
-        style: "currency",
-        currency: "ZAR",
-        minimumFractionDigits: 0,
-      }).format(metrics.totalEarnings),
+      value: formatCurrency(metrics.totalEarnings),
       icon: DollarSign,
       trend: "positive",
       description: `R${metrics.monthlyEarnings.toFixed(0)} this month`,

@@ -28,7 +28,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { getCategoryIcon } from "@/lib/iconMapping";
-import { formatTaskBudget } from "@/lib/utils";
+import { formatTaskBudget, formatCurrency } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 const TaskerHome = () => {
   const {
@@ -131,7 +131,7 @@ const TaskerHome = () => {
   const nextTierLabel = tierInfo.nextTier ? tierInfo.nextTier.charAt(0).toUpperCase() + tierInfo.nextTier.slice(1) : null;
   const stats = [{
     label: "Wallet Balance",
-    value: balanceLoading ? "..." : `R${(tradeSafeBalance || 0).toLocaleString()}`,
+    value: balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0),
     icon: DollarSign,
     iconBg: "bg-emerald-500/10",
     iconColor: "text-emerald-600",
@@ -231,7 +231,7 @@ const TaskerHome = () => {
           <div className="text-xs text-muted-foreground">This Week's Earnings</div>
           <button onClick={() => navigate('/wallet')} className="text-[10px] text-primary font-semibold">Withdraw →</button>
         </div>
-        <div className="text-xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : `R${weeklyEarnings.toLocaleString()}`}</div>
+        <div className="text-xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : formatCurrency(weeklyEarnings)}</div>
         {earningsTrend !== 0 && !weeklyEarningsLoading && <div className={`text-[10px] font-semibold flex items-center gap-1 mt-0.5 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
             <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
             {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week
@@ -678,7 +678,7 @@ const TaskerHome = () => {
                   <div className="flex items-center gap-3">
                     <div className="flex flex-col gap-0.5">
                       <div className="text-xs text-muted-foreground">Total Earned</div>
-                      <div className="text-2xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : `R${weeklyEarnings.toLocaleString()}`}</div>
+                      <div className="text-2xl font-bold text-foreground">{weeklyEarningsLoading ? "..." : formatCurrency(weeklyEarnings)}</div>
                       {earningsTrend !== 0 && !weeklyEarningsLoading && <div className={`text-xs font-semibold flex items-center gap-1 ${earningsTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
                           <TrendingUp className={`w-3 h-3 ${earningsTrend < 0 ? 'rotate-180' : ''}`} />
                           {earningsTrend >= 0 ? '+' : ''}{earningsTrend.toFixed(0)}% from last week

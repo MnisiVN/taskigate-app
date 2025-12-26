@@ -9,15 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { TierBadge } from "@/components/TierBadge";
 import { tierThresholds, tierOrder, getTierFromEarnings, getTierProgress, calculateEffectiveTier, type TierKey, type TierRequirements } from "@/lib/tierUtils";
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-ZA', {
-    style: 'currency',
-    currency: 'ZAR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
+import { formatCurrency } from "@/lib/utils";
 
 // Extended tier info with UI-specific properties
 const tierUIConfig: Record<TierKey, {
