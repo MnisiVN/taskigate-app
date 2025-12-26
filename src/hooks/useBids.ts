@@ -268,6 +268,7 @@ export const useUpdateBidStatus = () => {
       if (taskId) {
         queryClient.invalidateQueries({ queryKey: ['bids', taskId] });
         queryClient.invalidateQueries({ queryKey: ['tasks', taskId] });
+        queryClient.invalidateQueries({ queryKey: ['task-details', taskId] });
         queryClient.invalidateQueries({ queryKey: ['escrow', taskId] });
       }
       queryClient.invalidateQueries({ queryKey: ['my-tasks'] });

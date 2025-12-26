@@ -301,7 +301,7 @@ export function usePrefetchTaskData() {
 
   const prefetchTask = useCallback(async (taskId: string) => {
     queryClient.prefetchQuery({
-      queryKey: ['task', taskId],
+      queryKey: ['tasks', taskId],
       queryFn: async () => {
         const { data } = await supabase
           .from('tasks')
