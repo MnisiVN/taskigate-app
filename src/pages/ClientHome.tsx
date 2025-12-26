@@ -809,7 +809,7 @@ const ClientHome = () => {
                             <div className="text-xs font-medium text-muted-foreground">Total Spent</div>
                           </div>
                           <div className="text-2xl font-bold text-foreground text-center mt-1.5">
-                            {spendingLoading ? '...' : `R${monthlySpending?.thisMonth || 0}`}
+                            {spendingLoading ? '...' : formatCurrency(monthlySpending?.thisMonth || 0)}
                           </div>
                         </div>
                         <div className="border border-border rounded-xl bg-card p-3">
