@@ -35,7 +35,7 @@ export const TaskClientCard = ({
   const memberSinceFormatted = formatMemberSince(memberSince);
   
   return (
-    <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg p-3 md:p-4 border border-primary/20">
+    <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-xl p-3 md:p-4 border border-primary/20">
       <div className="flex items-center space-x-3">
         <Avatar className="w-12 h-12 md:w-14 md:h-14">
           <AvatarImage src={avatarUrl || ''} alt={formattedName} />
