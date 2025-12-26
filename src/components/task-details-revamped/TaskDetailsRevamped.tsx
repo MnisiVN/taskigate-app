@@ -989,7 +989,7 @@ export const TaskDetailsRevamped = ({
                       <TaskSection 
                         title={
                           <div className="flex items-center justify-between w-full">
-                            <span>Accepted Bid</span>
+                            <span>Accepted Bid ✓</span>
                             {acceptedBid.updated_at && (
                               <span className="text-xs font-normal text-muted-foreground">
                                 {formatDistanceToNow(new Date(acceptedBid.updated_at), { addSuffix: true })}
