@@ -186,6 +186,7 @@ export const queryKeys = {
   referrals: {
     byUser: (userId: string) => ['referrals', userId] as const,
     code: (userId: string) => ['referral-code', userId] as const,
+    stats: (userId: string) => ['referral-stats', userId] as const,
   },
 
   // ============================================
