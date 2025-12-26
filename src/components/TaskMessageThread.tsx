@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Send, ArrowLeft, MessageSquare, Check, CheckCheck, Paperclip, Loader2, MapPin, FileText, ExternalLink, Shield } from "lucide-react";
+import { Send, ArrowLeft, MessageSquare, Check, CheckCheck, Paperclip, Loader2, MapPin, FileText, ExternalLink, Shield, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
@@ -19,6 +19,7 @@ import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { useTypingIndicator } from "@/hooks/usePresence";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { isSafeImageUrl } from "@/lib/urlValidation";
 
 interface TaskMessageThreadProps {
   taskId: string;

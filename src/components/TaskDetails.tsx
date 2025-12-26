@@ -1,4 +1,4 @@
-import { MapPin, Calendar, HandCoins, ArrowLeft, Star, CheckCircle2, Shield, Clock, Check, X, Loader2, Tag, AlertCircle, ChevronDown, Timer, MessageSquare, Send, Image as ImageIcon, User, ExternalLink, Edit, MoreVertical, Eye, Gavel, Bookmark, Phone, CreditCard, Share2, Trash2, Edit2, Users, ChevronRight, CheckCircle, FileText, DollarSign, Hammer } from "lucide-react";
+import { MapPin, Calendar, HandCoins, ArrowLeft, Star, CheckCircle2, Shield, Clock, Check, X, Loader2, Tag, AlertCircle, ChevronDown, Timer, MessageSquare, Send, Image as ImageIcon, User, ExternalLink, Edit, MoreVertical, Eye, Gavel, Bookmark, Phone, CreditCard, Share2, Trash2, Edit2, Users, ChevronRight, CheckCircle, FileText, DollarSign, Hammer, AlertTriangle } from "lucide-react";
 import { TaskTitleCard } from "./task-details/TaskTitleCard";
 import { TaskDescriptionCard } from "./task-details/TaskDescriptionCard";
 import { TaskPhotosCard } from "./task-details/TaskPhotosCard";
@@ -22,6 +22,7 @@ import { Textarea } from "./ui/textarea";
 import { Label } from "./ui/label";
 import { TaskMessageThread } from "./TaskMessageThread";
 import { cn } from "@/lib/utils";
+import { isSafeImageUrl } from "@/lib/urlValidation";
 import { useBids, useUpdateBidStatus } from "@/hooks/useBids";
 import { useCompleteTask } from "@/hooks/useCompleteTask";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
@@ -4367,13 +4368,19 @@ export const TaskDetails = ({
                                   <div 
                                     key={idx} 
                                     className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                                    onClick={() => setSelectedImageUrl(url)}
+                                    onClick={() => isSafeImageUrl(url) && setSelectedImageUrl(url)}
                                   >
-                                    <img 
-                                      src={url} 
-                                      alt={`Evidence ${idx + 1}`} 
-                                      className="w-full h-full object-cover" 
-                                    />
+                                    {isSafeImageUrl(url) ? (
+                                      <img 
+                                        src={url} 
+                                        alt={`Evidence ${idx + 1}`} 
+                                        className="w-full h-full object-cover" 
+                                      />
+                                    ) : (
+                                      <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
+                                        <AlertTriangle className="h-6 w-6 text-destructive" />
+                                      </div>
+                                    )}
                                   </div>
                                 ))}
                               </div>

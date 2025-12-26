@@ -10,7 +10,7 @@ import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
-import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, ChevronLeft, ChevronRight, LayoutGrid, AlertTriangle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useState, useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -25,6 +25,7 @@ import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { getEffectivePlatformFeePercent, getTierInfo, type TierRequirements } from "@/lib/tierUtils";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { isSafeImageUrl } from "@/lib/urlValidation";
 
 // Portfolio Carousel Component
 const PortfolioCarousel = ({ photos, onPhotoClick, onOpenGrid }: { photos: string[]; onPhotoClick: (index: number) => void; onOpenGrid?: () => void }) => {
@@ -75,12 +76,18 @@ const PortfolioCarousel = ({ photos, onPhotoClick, onOpenGrid }: { photos: strin
               onClick={() => onPhotoClick(index)}
             >
               <div className="aspect-[4/3] w-full">
-                <img
-                  src={photo}
-                  alt={`Portfolio photo ${index + 1}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
+                {isSafeImageUrl(photo) ? (
+                  <img
+                    src={photo}
+                    alt={`Portfolio photo ${index + 1}`}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
+                    <AlertTriangle className="h-8 w-8 text-destructive" />
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -693,7 +700,13 @@ export default function BidDetails() {
                               setIsPhotoGalleryOpen(true);
                             }}
                           >
-                            <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
+                            {isSafeImageUrl(photo) ? (
+                              <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
+                            ) : (
+                              <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
+                                <AlertTriangle className="h-6 w-6 text-destructive" />
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>

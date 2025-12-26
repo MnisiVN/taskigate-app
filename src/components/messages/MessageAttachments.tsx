@@ -1,6 +1,6 @@
-import { FileText, MapPin, Download, ExternalLink, FileSpreadsheet, FileCode, FileArchive, FileImage, File } from "lucide-react";
+import { FileText, MapPin, Download, ExternalLink, FileSpreadsheet, FileCode, FileArchive, FileImage, File, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
+import { isSafeUrl, isSafeImageUrl } from "@/lib/urlValidation";
 interface Attachment {
   url: string;
   type: 'image' | 'document' | 'location';
@@ -66,29 +66,54 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
       {/* Images */}
       {images.length > 0 && (
         <div className={`grid gap-2 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-          {images.map((att, idx) => (
-            <a
-              key={idx}
-              href={att.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative rounded-lg overflow-hidden bg-muted aspect-square group"
-            >
-              <img
-                src={att.url}
-                alt={`Attachment ${idx + 1}`}
-                className="w-full h-full object-cover transition-transform group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                <ExternalLink className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-            </a>
-          ))}
+          {images.map((att, idx) => {
+            // Validate URL to prevent XSS via javascript: or data: URIs
+            if (!isSafeImageUrl(att.url)) {
+              return (
+                <div key={idx} className="relative rounded-lg overflow-hidden bg-destructive/10 aspect-square flex items-center justify-center">
+                  <div className="text-center p-2">
+                    <AlertTriangle className="h-6 w-6 text-destructive mx-auto mb-1" />
+                    <span className="text-xs text-destructive">Invalid attachment</span>
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <a
+                key={idx}
+                href={isSafeUrl(att.url) ? att.url : '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative rounded-lg overflow-hidden bg-muted aspect-square group"
+              >
+                <img
+                  src={att.url}
+                  alt={`Attachment ${idx + 1}`}
+                  className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                  <ExternalLink className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
+              </a>
+            );
+          })}
         </div>
       )}
 
       {/* Documents */}
       {documents.map((att, idx) => {
+        // Validate URL to prevent XSS
+        if (!isSafeUrl(att.url)) {
+          return (
+            <div
+              key={`doc-${idx}`}
+              className="flex items-center gap-3 p-3 rounded-lg bg-destructive/10 border border-destructive/20"
+            >
+              <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+              <span className="text-sm text-destructive">Invalid document link</span>
+            </div>
+          );
+        }
         const fileName = att.url.split('/').pop()?.split('?')[0] || 'Document';
         const FileIcon = getFileIcon(att.url);
         return (
