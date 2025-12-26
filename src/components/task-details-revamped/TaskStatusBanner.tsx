@@ -190,7 +190,7 @@ export const TaskStatusBanner = ({
         textColor: "text-muted-foreground",
         title: "Task Completed",
         subtitle: <>
-            <CheckCircle2 className="h-3 w-3 flex-shrink-0 mt-0.5" />
+            
             <span>Task successfully completed! Payment has been released to the tasker. Thank you for using Taskigate.</span>
           </>
       };
