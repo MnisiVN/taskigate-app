@@ -1,9 +1,22 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// Input validation schema
+const createDisputeSchema = z.object({
+  taskId: z.string().uuid('Invalid task ID format'),
+  reason: z.string()
+    .min(10, 'Reason must be at least 10 characters')
+    .max(2000, 'Reason must be less than 2000 characters'),
+  evidenceUrls: z.array(z.string().url('Invalid URL format'))
+    .max(20, 'Maximum 20 evidence URLs allowed')
+    .optional()
+    .default([]),
+});
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -34,14 +47,28 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { taskId, reason, evidenceUrls } = await req.json();
-
-    if (!taskId || !reason) {
+    // Parse and validate input
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
       return new Response(
-        JSON.stringify({ error: 'Task ID and reason are required' }),
+        JSON.stringify({ error: 'Invalid JSON body' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const parseResult = createDisputeSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      const errorMessages = parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+      console.error('Validation error:', errorMessages);
+      return new Response(
+        JSON.stringify({ error: `Validation failed: ${errorMessages}` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { taskId, reason, evidenceUrls } = parseResult.data;
 
     console.log(`Creating dispute for task ${taskId} by user ${user.id}`);
 
@@ -126,7 +153,7 @@ Deno.serve(async (req) => {
         context_id: taskId,
         opener_id: user.id,
         reason,
-        evidence_urls: evidenceUrls || [],
+        evidence_urls: evidenceUrls,
         status: 'open',
       })
       .select()

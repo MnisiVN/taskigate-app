@@ -1,9 +1,21 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// Input validation schema
+const resolveDisputeSchema = z.object({
+  disputeId: z.string().uuid('Invalid dispute ID format'),
+  resolution: z.string()
+    .min(10, 'Resolution must be at least 10 characters')
+    .max(5000, 'Resolution must be less than 5000 characters'),
+  action: z.enum(['refund_client', 'release_to_tasker', 'split_funds'], {
+    errorMap: () => ({ message: 'Action must be refund_client, release_to_tasker, or split_funds' })
+  }),
+});
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -48,14 +60,28 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { disputeId, resolution, action } = await req.json();
-
-    if (!disputeId || !resolution || !action) {
+    // Parse and validate input
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
       return new Response(
-        JSON.stringify({ error: 'Dispute ID, resolution, and action are required' }),
+        JSON.stringify({ error: 'Invalid JSON body' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const parseResult = resolveDisputeSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      const errorMessages = parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+      console.error('Validation error:', errorMessages);
+      return new Response(
+        JSON.stringify({ error: `Validation failed: ${errorMessages}` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { disputeId, resolution, action } = parseResult.data;
 
     console.log(`Resolving dispute ${disputeId} with action: ${action}`);
 

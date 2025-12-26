@@ -1,9 +1,20 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// Input validation schema
+const requestCompletionSchema = z.object({
+  taskId: z.string().uuid('Invalid task ID format'),
+  evidence: z.array(z.object({
+    url: z.string().url('Invalid URL format').optional(),
+    type: z.string().max(50, 'Type must be less than 50 characters').optional(),
+    description: z.string().max(500, 'Description must be less than 500 characters').optional(),
+  })).max(20, 'Maximum 20 evidence items allowed').optional().default([]),
+});
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -40,14 +51,28 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { taskId, evidence } = await req.json();
-
-    if (!taskId) {
+    // Parse and validate input
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
       return new Response(
-        JSON.stringify({ error: 'Task ID is required' }),
+        JSON.stringify({ error: 'Invalid JSON body' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const parseResult = requestCompletionSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      const errorMessages = parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+      console.error('Validation error:', errorMessages);
+      return new Response(
+        JSON.stringify({ error: `Validation failed: ${errorMessages}` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { taskId, evidence } = parseResult.data;
 
     console.log(`Processing completion request for task ${taskId} by user ${user.id}`);
 
@@ -104,7 +129,7 @@ Deno.serve(async (req) => {
       .from('tasks')
       .update({ 
         status: 'awaiting_review',
-        completion_evidence: evidence || [],
+        completion_evidence: evidence,
         completion_requested_at: new Date().toISOString(),
         review_deadline: reviewDeadline.toISOString(),
         updated_at: new Date().toISOString() 
