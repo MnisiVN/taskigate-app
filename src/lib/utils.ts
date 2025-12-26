@@ -82,13 +82,11 @@ export function formatTaskBudget(
 
 /**
  * Format currency amount for display (ZAR)
- * Uses South African locale with thousand separators and 2 decimal places
+ * Uses comma as thousand separator and period as decimal separator
  */
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-ZA', {
-    style: 'currency',
-    currency: 'ZAR',
+  return 'R' + amount.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(amount);
+  });
 }
