@@ -981,12 +981,15 @@ export const TaskDetailsRevamped = ({
                 </TaskSection>
               </div>
 
-              {/* Completion Evidence - For awaiting review status */}
-              {(task.status === "awaiting_review" || task.status === "completion_requested") && task.completion_evidence && task.completion_evidence.length > 0 && <>
+              {/* Completion Evidence - Shows for any status that has passed through completion request */}
+              {['awaiting_review', 'completion_requested', 'completed', 'disputed'].includes(task.status) && task.completion_evidence && task.completion_evidence.length > 0 && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Work Submitted" icon={<FileText className="h-5 w-5" />}>
+                      <TaskSection 
+                        title={task.status === 'completed' ? "Work Submitted ✓" : "Work Submitted"} 
+                        icon={<FileText className="h-5 w-5" />}
+                      >
                         <div className="space-y-2">
                           {/* Completion Notes */}
                           {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && <div>
