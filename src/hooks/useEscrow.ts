@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 type Escrow = Tables<'escrows'>;
 
@@ -65,7 +66,7 @@ export const useEscrow = (taskId?: string) => {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ['escrow', taskId],
+    queryKey: queryKeys.escrow.byTask(taskId!),
     queryFn: async (): Promise<EscrowData | null> => {
       if (!taskId) return null;
 
@@ -103,7 +104,7 @@ export const useEscrow = (taskId?: string) => {
         },
         () => {
           // Invalidate cache to refetch fresh data
-          queryClient.invalidateQueries({ queryKey: ['escrow', taskId] });
+          queryClient.invalidateQueries({ queryKey: queryKeys.escrow.byTask(taskId) });
         }
       )
       .subscribe();

@@ -1,6 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCallback, useRef } from "react";
+import { queryKeys } from "@/lib/queryKeys";
+import { CACHE_TASK, CACHE_FINANCIAL, CACHE_PROFILE } from "@/lib/cacheConfig";
 
 export const usePrefetchTaskDetails = () => {
   const queryClient = useQueryClient();
@@ -13,7 +15,7 @@ export const usePrefetchTaskDetails = () => {
 
     // Prefetch task details
     queryClient.prefetchQuery({
-      queryKey: ['tasks', taskId],
+      queryKey: queryKeys.tasks.detail(taskId),
       queryFn: async () => {
         const { data, error } = await supabase
           .from('tasks')
@@ -33,12 +35,12 @@ export const usePrefetchTaskDetails = () => {
         if (error) throw error;
         return data;
       },
-      staleTime: 2 * 60 * 1000, // 2 minutes
+      staleTime: CACHE_TASK.staleTime,
     });
 
     // Prefetch bids using RPC for consistency
     queryClient.prefetchQuery({
-      queryKey: ['bids', taskId],
+      queryKey: queryKeys.bids.byTask(taskId),
       queryFn: async () => {
         const { data, error } = await supabase.rpc('get_task_bids', {
           task_uuid: taskId
@@ -67,12 +69,12 @@ export const usePrefetchTaskDetails = () => {
           },
         }));
       },
-      staleTime: 1 * 60 * 1000, // 1 minute
+      staleTime: CACHE_TASK.staleTime,
     });
 
     // Prefetch escrow details
     queryClient.prefetchQuery({
-      queryKey: ['escrow', taskId],
+      queryKey: queryKeys.escrow.byTask(taskId),
       queryFn: async () => {
         const { data, error } = await supabase
           .from('escrows')
@@ -84,7 +86,7 @@ export const usePrefetchTaskDetails = () => {
         if (error) throw error;
         return data;
       },
-      staleTime: 2 * 60 * 1000, // 2 minutes
+      staleTime: CACHE_FINANCIAL.staleTime,
     });
   }, [queryClient]);
 
@@ -115,7 +117,7 @@ export const usePrefetchTaskerProfile = () => {
     prefetchedTaskers.current.add(taskerId);
 
     queryClient.prefetchQuery({
-      queryKey: ['tasker-details', taskerId],
+      queryKey: queryKeys.tasker.details(taskerId),
       queryFn: async () => {
         const { data, error } = await supabase
           .from('profiles')
@@ -126,7 +128,7 @@ export const usePrefetchTaskerProfile = () => {
         if (error) throw error;
         return data;
       },
-      staleTime: 5 * 60 * 1000, // 5 minutes
+      staleTime: CACHE_PROFILE.staleTime,
     });
   }, [queryClient]);
 
