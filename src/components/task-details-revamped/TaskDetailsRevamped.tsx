@@ -987,7 +987,16 @@ export const TaskDetailsRevamped = ({
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection 
-                        title={task.status === 'completed' ? "Work Submitted ✓" : "Work Submitted"} 
+                        title={
+                          <div className="flex items-center justify-between w-full">
+                            <span>{task.status === 'completed' ? "Work Submitted ✓" : "Work Submitted"}</span>
+                            {task.completion_requested_at && (
+                              <span className="text-xs font-normal text-muted-foreground">
+                                {formatDistanceToNow(new Date(task.completion_requested_at), { addSuffix: true })}
+                              </span>
+                            )}
+                          </div>
+                        } 
                         icon={<FileText className="h-5 w-5" />}
                       >
                         <div className="space-y-2">
