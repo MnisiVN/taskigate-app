@@ -10,6 +10,12 @@ interface PublicProfile {
   avatar_url: string | null;
 }
 
+interface AcceptedBid {
+  id: string;
+  task_id: string;
+  tasker_id: string;
+}
+
 interface TaskConversation {
   task_id: string;
   task_title: string;
@@ -30,19 +36,13 @@ export const useTaskConversations = () => {
       if (!user) throw new Error("Not authenticated");
 
       // Parallel fetch: Get user's tasks and bids simultaneously
-      const [bidsResult, userBidsResult, messageSummaryResult] = await Promise.all([
+      const [bidsAsTaskerResult, messageSummaryResult] = await Promise.all([
         // Get accepted bids where user is the tasker
         supabase
           .from("bids")
           .select("id, task_id, tasker_id")
           .eq("tasker_id", user.id)
           .eq("status", "accepted"),
-        
-        // Get all user bids for filtering
-        supabase
-          .from("bids")
-          .select("id")
-          .eq("tasker_id", user.id),
         
         // Get recent message threads the user participated in
         supabase
@@ -54,13 +54,12 @@ export const useTaskConversations = () => {
           .limit(50)
       ]);
 
-      const acceptedBids = bidsResult.data || [];
-      const userBidIds = userBidsResult.data?.map(b => b.id) || [];
+      const bidsAsTasker = (bidsAsTaskerResult.data || []) as AcceptedBid[];
       const messageTaskIds = Array.from(new Set(messageSummaryResult.data?.map(m => m.thread_id) || []));
 
       // Build task query with all relevant task IDs
-      const acceptedTaskIds = acceptedBids.map(b => b.task_id);
-      const allRelevantTaskIds = Array.from(new Set([...acceptedTaskIds, ...messageTaskIds]));
+      const acceptedTaskIdsFromTaskerBids = bidsAsTasker.map(b => b.task_id);
+      const allRelevantTaskIds = Array.from(new Set([...acceptedTaskIdsFromTaskerBids, ...messageTaskIds]));
 
       // Single query to get all relevant tasks
       const { data: tasks, error: tasksError } = await supabase
@@ -75,20 +74,38 @@ export const useTaskConversations = () => {
 
       const taskIds = tasks.map(t => t.id);
 
-      // Get last messages first
-      const lastMessagesResult = await supabase
-        .from("messages")
-        .select("body, created_at, sender_id, thread_id, read_at")
-        .eq("thread_type", "task")
-        .in("thread_id", taskIds)
-        .order("created_at", { ascending: false })
-        .limit(taskIds.length * 2); // Get 2 messages per task max for unread count
+      // Get accepted bids for tasks where user is the CLIENT (to find tasker info)
+      // These are different from bidsAsTasker - we need bids on the client's tasks
+      const clientTaskIds = tasks.filter(t => t.client_id === user.id && t.accepted_bid_id).map(t => t.accepted_bid_id);
+      
+      const [lastMessagesResult, clientBidsResult] = await Promise.all([
+        // Get last messages
+        supabase
+          .from("messages")
+          .select("body, created_at, sender_id, thread_id, read_at")
+          .eq("thread_type", "task")
+          .in("thread_id", taskIds)
+          .order("created_at", { ascending: false })
+          .limit(taskIds.length * 2),
+        
+        // Get accepted bids for client's tasks to find tasker info
+        clientTaskIds.length > 0
+          ? supabase
+              .from("bids")
+              .select("id, task_id, tasker_id")
+              .in("id", clientTaskIds)
+          : Promise.resolve({ data: [] })
+      ]);
 
       const messages = lastMessagesResult.data || [];
+      const clientBids = (clientBidsResult.data || []) as AcceptedBid[];
+
+      // Combine all bids for lookup
+      const allAcceptedBids = [...bidsAsTasker, ...clientBids];
 
       // Collect all unique user IDs we need profiles for
       const userIdsFromTasks = tasks.map(t => t.client_id);
-      const userIdsFromBids = acceptedBids.map(b => b.tasker_id);
+      const userIdsFromBids = allAcceptedBids.map(b => b.tasker_id);
       const userIdsFromMessages = messages.map(m => m.sender_id);
       const allUserIds = Array.from(new Set([...userIdsFromTasks, ...userIdsFromBids, ...userIdsFromMessages]));
 
@@ -100,7 +117,7 @@ export const useTaskConversations = () => {
       const profilesData = profiles || [];
 
       // Build efficient lookup maps
-      const bidMap = new Map(acceptedBids.map(b => [b.task_id, b]));
+      const bidMap = new Map(allAcceptedBids.map(b => [b.task_id, b]));
       const profileMap = new Map<string, PublicProfile>(
         (profilesData as PublicProfile[]).map(p => [p.user_id, p])
       );
@@ -131,7 +148,7 @@ export const useTaskConversations = () => {
           if (isClient) {
             const bid = bidMap.get(task.id);
             otherUserId = bid?.tasker_id;
-            // If no bid, find from messages
+            // If no bid found, find from messages
             if (!otherUserId) {
               const otherMsg = messages.find(m => m.thread_id === task.id && m.sender_id !== user.id);
               otherUserId = otherMsg?.sender_id;
