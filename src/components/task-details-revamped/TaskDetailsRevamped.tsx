@@ -981,6 +981,119 @@ export const TaskDetailsRevamped = ({
                 </TaskSection>
               </div>
 
+              {/* Accepted Bid Info - For assigned tasks */}
+              {isTaskAssigned && acceptedBid && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection 
+                        title={
+                          <div className="flex items-center justify-between w-full">
+                            <span>Accepted Bid</span>
+                            {acceptedBid.updated_at && (
+                              <span className="text-xs font-normal text-muted-foreground">
+                                {formatDistanceToNow(new Date(acceptedBid.updated_at), { addSuffix: true })}
+                              </span>
+                            )}
+                          </div>
+                        } 
+                        icon={<CheckCircle className="h-5 w-5 text-success" />}
+                      >
+                        <div className="space-y-4">
+                          {/* Tasker Profile - For clients */}
+                          {isTaskOwner && taskerProfile && (
+                            <div 
+                              className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl cursor-pointer hover:bg-success/10 transition-colors active:scale-[0.99]"
+                              onClick={() => navigate(`/taskers/${acceptedBid.tasker_id}`)}
+                            >
+                              <Avatar className="w-12 h-12 border-2 border-success/30">
+                                <AvatarImage src={taskerProfile.avatar_url || ''} />
+                                <AvatarFallback className="bg-success/10 text-success font-semibold">
+                                  {taskerProfile.first_name?.[0]}{taskerProfile.last_name?.[0]}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-base font-semibold text-foreground">
+                                  {taskerProfile.first_name} {taskerProfile.last_name?.charAt(0)}.
+                                </p>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <div className="flex items-center text-xs text-muted-foreground">
+                                    <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
+                                    <span>
+                                      {taskerProfile.rating ? `${Number(taskerProfile.rating).toFixed(1)}` : 'New'}
+                                    </span>
+                                    {taskerProfile.total_reviews && taskerProfile.total_reviews > 0 && (
+                                      <span className="ml-1">({taskerProfile.total_reviews})</span>
+                                    )}
+                                  </div>
+                                  {taskerProfile.kyc_status === 'verified' && (
+                                    <Badge variant="secondary" className="gap-0.5 text-[9px] px-1.5 py-0 bg-green-500/10 text-green-600 border-green-500/30">
+                                      <Shield className="h-2.5 w-2.5" />
+                                      Verified
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                              <ArrowLeft className="h-4 w-4 text-muted-foreground rotate-180" />
+                            </div>
+                          )}
+
+                          {/* Amount and ETA */}
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm text-muted-foreground">Agreed Amount</p>
+                              <p className="text-sm font-semibold text-success">R{acceptedBid.amount}</p>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm text-muted-foreground">Estimated Completion</p>
+                              <p className="text-sm font-semibold text-foreground">
+                                {acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : 'Flexible'}
+                              </p>
+                            </div>
+                          </div>
+                          
+                          {acceptedBid.message && <div className="pt-2 border-t border-border">
+                              <p className="text-xs text-muted-foreground mb-1">Tasker's Message:</p>
+                              <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
+                            </div>}
+
+                          {isTaskOwner && <div className="pt-2 border-t border-border">
+                              <div className="flex items-center justify-between text-sm font-semibold">
+                                <span className="text-foreground flex items-center gap-1.5">
+                                  {["completed", "in_progress", "awaiting_review", "funded", "in_escrow", "completion_requested", "amendment_requested", "amendment_approved"].includes(task.status) ||
+                                   ["escrow_funded", "started", "releasable", "released"].includes(escrowDetails?.status || "")
+                                    ? <>
+                                        <CheckCircle className="h-4 w-4 text-success" />
+                                        You paid
+                                      </>
+                                    : <>
+                                        <Clock className="h-4 w-4 text-muted-foreground" />
+                                        You'll pay
+                                      </>}
+                                </span>
+                                <span className="text-primary">R{acceptedBid.amount.toFixed(2)}</span>
+                              </div>
+                            </div>}
+
+                          {isAssignedTasker && task.status !== "completed" && <div className="pt-2 border-t border-border space-y-1">
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
+                                <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-sm font-semibold">
+                                <span className="text-foreground flex items-center gap-1.5">
+                                  <Clock className="h-4 w-4 text-muted-foreground" />
+                                  You'll earn
+                                </span>
+                                <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
+                              </div>
+                            </div>}
+                        </div>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
               {/* Completion Evidence - Shows for any status that has passed through completion request */}
               {['awaiting_review', 'completion_requested', 'completed', 'disputed'].includes(task.status) && task.completion_evidence && task.completion_evidence.length > 0 && <>
                   <div className="h-2 bg-background lg:hidden" />
@@ -1332,115 +1445,6 @@ export const TaskDetailsRevamped = ({
                     {totalBidCount}
                   </Badge>}>
                 <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} />
-              </TaskSection>
-            </>}
-
-          {/* Accepted Bid Info - For assigned tasks (Mobile) */}
-          {isTaskAssigned && acceptedBid && <>
-              <div className="h-2 bg-background" />
-              <TaskSection 
-                title={
-                  <div className="flex items-center justify-between w-full">
-                    <span>Accepted Bid</span>
-                    {acceptedBid.updated_at && (
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {formatDistanceToNow(new Date(acceptedBid.updated_at), { addSuffix: true })}
-                      </span>
-                    )}
-                  </div>
-                } 
-                icon={<CheckCircle className="h-5 w-5 text-success" />}
-              >
-                <div className="space-y-4">
-                  {/* Tasker Profile - For clients */}
-                  {isTaskOwner && taskerProfile && (
-                    <div 
-                      className="flex items-center space-x-3 p-3 bg-success/5 border border-success/20 rounded-xl cursor-pointer hover:bg-success/10 transition-colors active:scale-[0.99]"
-                      onClick={() => navigate(`/taskers/${acceptedBid.tasker_id}`)}
-                    >
-                      <Avatar className="w-12 h-12 border-2 border-success/30">
-                        <AvatarImage src={taskerProfile.avatar_url || ''} />
-                        <AvatarFallback className="bg-success/10 text-success font-semibold">
-                          {taskerProfile.first_name?.[0]}{taskerProfile.last_name?.[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-base font-semibold text-foreground">
-                          {taskerProfile.first_name} {taskerProfile.last_name?.charAt(0)}.
-                        </p>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <div className="flex items-center text-xs text-muted-foreground">
-                            <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
-                            <span>
-                              {taskerProfile.rating ? `${Number(taskerProfile.rating).toFixed(1)}` : 'New'}
-                            </span>
-                            {taskerProfile.total_reviews && taskerProfile.total_reviews > 0 && (
-                              <span className="ml-1">({taskerProfile.total_reviews})</span>
-                            )}
-                          </div>
-                          {taskerProfile.kyc_status === 'verified' && (
-                            <Badge variant="secondary" className="gap-0.5 text-[9px] px-1.5 py-0 bg-green-500/10 text-green-600 border-green-500/30">
-                              <Shield className="h-2.5 w-2.5" />
-                              Verified
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                      <ArrowLeft className="h-4 w-4 text-muted-foreground rotate-180" />
-                    </div>
-                  )}
-
-                  {/* Amount and ETA */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-muted-foreground">Agreed Amount</p>
-                      <p className="text-sm font-semibold text-success">R{acceptedBid.amount}</p>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-muted-foreground">Estimated Completion</p>
-                      <p className="text-sm font-semibold text-foreground">
-                        {acceptedBid.eta_days ? `${acceptedBid.eta_days} ${acceptedBid.eta_days === 1 ? 'day' : 'days'}` : 'Flexible'}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  {acceptedBid.message && <div className="pt-2 border-t border-border">
-                      <p className="text-xs text-muted-foreground mb-1">Tasker's Message:</p>
-                      <p className="text-sm text-foreground italic">"{acceptedBid.message}"</p>
-                    </div>}
-
-                  {isTaskOwner && <div className="pt-2 border-t border-border">
-                      <div className="flex items-center justify-between text-sm font-semibold">
-                        <span className="text-foreground flex items-center gap-1.5">
-                          {["completed", "in_progress", "awaiting_review", "funded", "in_escrow", "completion_requested", "amendment_requested", "amendment_approved"].includes(task.status) ||
-                           ["escrow_funded", "started", "releasable", "released"].includes(escrowDetails?.status || "")
-                            ? <>
-                                <CheckCircle className="h-4 w-4 text-success" />
-                                You paid
-                              </>
-                            : <>
-                                <Clock className="h-4 w-4 text-muted-foreground" />
-                                You'll pay
-                              </>}
-                        </span>
-                        <span className="text-primary">R{acceptedBid.amount.toFixed(2)}</span>
-                      </div>
-                    </div>}
-
-                  {isAssignedTasker && task.status !== "completed" && <div className="pt-2 border-t border-border space-y-1">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
-                        <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm font-semibold">
-                        <span className="text-foreground flex items-center gap-1.5">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          You'll earn
-                        </span>
-                        <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
-                      </div>
-                    </div>}
-                </div>
               </TaskSection>
             </>}
 
