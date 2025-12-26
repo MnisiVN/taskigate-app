@@ -56,8 +56,10 @@ export const queryKeys = {
   messages: {
     all: ['messages'] as const,
     byTask: (taskId: string) => ['task-messages', taskId] as const,
-    conversations: (userId: string) => ['conversations', userId] as const,
+    conversations: () => ['task-conversations'] as const,
+    conversationsByUser: (userId: string) => ['conversations', userId] as const,
     unread: (userId: string) => ['unread-messages', userId] as const,
+    badgeUnread: (userId: string) => ['badge', 'unread-messages', userId] as const,
   },
 
   // ============================================
