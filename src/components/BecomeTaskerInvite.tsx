@@ -57,7 +57,7 @@ export const BecomeTaskerInvite = () => {
               transition={{ delay: idx * 0.1 }}
               className="flex items-center gap-2 px-3 py-2 bg-card rounded-xl border border-border shadow-sm"
             >
-              <div className={`h-7 w-7 rounded-lg ${benefit.bg} flex items-center justify-center`}>
+              <div className={`h-7 w-7 rounded-xl ${benefit.bg} flex items-center justify-center`}>
                 <benefit.icon className={`h-3.5 w-3.5 ${benefit.color}`} />
               </div>
               <span className="text-xs font-medium text-foreground">{benefit.label}</span>
