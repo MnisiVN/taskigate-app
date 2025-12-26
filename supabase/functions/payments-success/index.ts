@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     const url = new URL(req.url);
     const transactionId = url.searchParams.get("transactionId"); // TradeSafe id (e.g. 31EeiDRv...)
     const reference = url.searchParams.get("reference"); // May be short code like TSDZS6CJ OR your own string
-    const returnTab = url.searchParams.get("returnTab") || "all";
+    const returnTab = url.searchParams.get("returnTab") || "active";
     const appOrigin = Deno.env.get("APP_ORIGIN") || "https://preview--taskigate-v1.lovable.app";
 
     // Use SERVICE ROLE because TradeSafe won't pass Authorization headers
