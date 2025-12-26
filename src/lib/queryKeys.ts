@@ -155,8 +155,9 @@ export const queryKeys = {
     subcategories: (categoryId?: number) => 
       categoryId ? ['service-subcategories', categoryId] : ['service-subcategories'] as const,
     priceHint: (subcategorySlug: string) => ['service-price-hint', subcategorySlug] as const,
+    search: (searchTerm: string) => ['search-services', searchTerm] as const,
     templates: () => ['task-templates'] as const,
-    trending: () => ['trending-services'] as const,
+    trending: (limit?: number) => limit ? ['trending-services', limit] : ['trending-services'] as const,
     seasonal: () => ['seasonal-suggestions'] as const,
     personalized: (userId: string) => ['personalized-categories', userId] as const,
   },

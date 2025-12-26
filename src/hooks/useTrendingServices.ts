@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { queryKeys } from "@/lib/queryKeys";
 
 interface TrendingCategory {
   category_slug: string;
@@ -10,7 +11,7 @@ interface TrendingCategory {
 
 export const useTrendingServices = (limit: number = 6) => {
   return useQuery({
-    queryKey: ["trending-services", limit],
+    queryKey: queryKeys.services.trending(limit),
     queryFn: async () => {
       // Get tasks from the last 7 days grouped by category
       const sevenDaysAgo = new Date();
