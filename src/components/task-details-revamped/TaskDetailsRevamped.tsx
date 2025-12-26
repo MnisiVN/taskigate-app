@@ -1028,7 +1028,7 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Pending Amendment - For tasker */}
+              {/* Pending Amendment - For tasker (active request) */}
               {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
@@ -1067,6 +1067,52 @@ export const TaskDetailsRevamped = ({
                                 </div>
                               </div>
                             </div>}
+                        </div>
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Historical Amendment - Shows resolved amendments on completed/disputed tasks */}
+              {['completed', 'disputed'].includes(task.status) && amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection 
+                        title={`Amendment${amendments.filter(a => a.status !== 'pending').length > 1 ? 's' : ''} ✓`} 
+                        icon={<AlertCircle className="h-5 w-5 text-muted-foreground" />}
+                      >
+                        <div className="space-y-4">
+                          {amendments.filter(a => a.status !== 'pending').map((amendment, idx) => (
+                            <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
+                              <div className="flex items-center justify-between">
+                                <Badge variant="outline" className={cn(
+                                  "text-xs",
+                                  amendment.status === 'approved' && "bg-success/10 text-success border-success/20",
+                                  amendment.status === 'rejected' && "bg-destructive/10 text-destructive border-destructive/20"
+                                )}>
+                                  {amendment.status === 'approved' ? 'Approved' : amendment.status === 'rejected' ? 'Rejected' : amendment.status}
+                                </Badge>
+                                {amendment.responded_at && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {formatDistanceToNow(new Date(amendment.responded_at), { addSuffix: true })}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="p-3 bg-muted/30 rounded-xl">
+                                <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
+                                <p className="text-sm text-foreground">
+                                  {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                                </p>
+                              </div>
+                              {amendment.tasker_response && (
+                                <div className="p-3 bg-muted/30 rounded-xl">
+                                  <p className="text-xs font-medium text-muted-foreground mb-1">Tasker Response</p>
+                                  <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
+                                </div>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       </TaskSection>
                     </div>
