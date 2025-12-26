@@ -74,24 +74,29 @@ export const TaskTitleSection = ({
         )}
 
         {/* Budget Display with Bid Count */}
-        <div className="flex items-center gap-3">
-          <span className="font-medium text-primary">
-            {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
-          </span>
-          {budget && (
-            <div className="text-right">
-              {showBudgetComparison ? (
-                <div className="flex flex-col items-end gap-0.5">
-                  <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
-                  <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
+        {budget && (
+          <div className="text-right">
+            {showBudgetComparison ? (
+              <div className="flex flex-col items-end gap-0.5">
+                <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
+                <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-medium text-primary text-sm">
+                    {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+                  </span>
                   <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
                 </div>
-              ) : (
+              </div>
+            ) : (
+              <div className="flex flex-col items-end gap-0.5">
                 <span className="text-xl font-bold text-foreground">{budget}</span>
-              )}
-            </div>
-          )}
-        </div>
+                <span className="font-medium text-primary text-sm">
+                  {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>;
 };
