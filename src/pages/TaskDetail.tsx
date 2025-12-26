@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { formatName, formatTaskBudget } from "@/lib/utils";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { CACHE_TASK } from "@/lib/cacheConfig";
+import { queryKeys } from "@/lib/queryKeys";
 
 export default function TaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
   const navigate = useNavigate();
 
   const { data: task, isLoading, error } = useQuery({
-    queryKey: ["tasks", taskId],
+    queryKey: queryKeys.tasks.detail(taskId!),
     queryFn: async () => {
       if (!taskId) throw new Error("Task ID is required");
 

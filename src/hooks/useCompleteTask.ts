@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { queryKeys } from "@/lib/queryKeys";
 
 export const useCompleteTask = () => {
   const queryClient = useQueryClient();
@@ -23,17 +24,17 @@ export const useCompleteTask = () => {
     },
     onMutate: async (taskId) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ['tasks', taskId] });
-      await queryClient.cancelQueries({ queryKey: ['my-tasks'] });
-      await queryClient.cancelQueries({ queryKey: ['escrow', taskId] });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.detail(taskId) });
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.myTasks() });
+      await queryClient.cancelQueries({ queryKey: queryKeys.escrow.byTask(taskId) });
 
       // Snapshot previous values
-      const previousTask = queryClient.getQueryData(['tasks', taskId]);
-      const previousMyTasks = queryClient.getQueryData(['my-tasks']);
-      const previousEscrow = queryClient.getQueryData(['escrow', taskId]);
+      const previousTask = queryClient.getQueryData(queryKeys.tasks.detail(taskId));
+      const previousMyTasks = queryClient.getQueryData(queryKeys.tasks.myTasks());
+      const previousEscrow = queryClient.getQueryData(queryKeys.escrow.byTask(taskId));
 
       // Optimistically update task status to 'completed' and escrow to 'released'
-      queryClient.setQueryData(['tasks', taskId], (old: any) => {
+      queryClient.setQueryData(queryKeys.tasks.detail(taskId), (old: any) => {
         if (!old) return old;
         return {
           ...old,
@@ -42,7 +43,7 @@ export const useCompleteTask = () => {
         };
       });
 
-      queryClient.setQueryData(['escrow', taskId], (old: any) => {
+      queryClient.setQueryData(queryKeys.escrow.byTask(taskId), (old: any) => {
         if (!old) return old;
         return {
           ...old,
@@ -51,7 +52,7 @@ export const useCompleteTask = () => {
       });
 
       // Optimistically update in my-tasks list
-      queryClient.setQueryData(['my-tasks'], (old: any) => {
+      queryClient.setQueryData(queryKeys.tasks.myTasks(), (old: any) => {
         if (!old) return old;
         
         const updateTaskInList = (tasks: any[]) => 
@@ -89,10 +90,10 @@ export const useCompleteTask = () => {
     onSuccess: async (data, taskId) => {
       // Refetch to ensure consistency with server (my-tasks will refresh on navigation)
       await Promise.all([
-        queryClient.refetchQueries({ queryKey: ['tasks', taskId] }),
-        queryClient.refetchQueries({ queryKey: ['task-details', taskId] }),
-        queryClient.refetchQueries({ queryKey: ['bids', taskId] }),
-        queryClient.refetchQueries({ queryKey: ['escrow', taskId] }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.detail(taskId) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.tasks.detailLegacy(taskId) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.bids.byTask(taskId) }),
+        queryClient.refetchQueries({ queryKey: queryKeys.escrow.byTask(taskId) }),
       ]);
 
       // Navigate to completed tab with review param to trigger review sheet
@@ -101,13 +102,13 @@ export const useCompleteTask = () => {
     onError: (error: Error, taskId: string, context: any) => {
       // Rollback to previous values on error
       if (context?.previousTask) {
-        queryClient.setQueryData(['tasks', taskId], context.previousTask);
+        queryClient.setQueryData(queryKeys.tasks.detail(taskId), context.previousTask);
       }
       if (context?.previousMyTasks) {
-        queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
+        queryClient.setQueryData(queryKeys.tasks.myTasks(), context.previousMyTasks);
       }
       if (context?.previousEscrow) {
-        queryClient.setQueryData(['escrow', taskId], context.previousEscrow);
+        queryClient.setQueryData(queryKeys.escrow.byTask(taskId), context.previousEscrow);
       }
       
       const errorMsg = error?.message?.toLowerCase() || '';
