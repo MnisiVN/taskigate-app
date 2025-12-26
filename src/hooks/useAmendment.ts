@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { queryKeys } from "@/lib/queryKeys";
 
 interface AmendmentRequest {
   taskId: string;
@@ -36,14 +35,14 @@ export const useCreateAmendment = () => {
       const { taskId } = params;
       
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: queryKeys.amendments.byTask(taskId) });
-      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.detail(taskId) });
-      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.myTasks() });
+      await queryClient.cancelQueries({ queryKey: ['amendments', taskId] });
+      await queryClient.cancelQueries({ queryKey: ['tasks', taskId] });
+      await queryClient.cancelQueries({ queryKey: ['my-tasks'] });
 
       // Snapshot previous values
-      const previousAmendments = queryClient.getQueryData(queryKeys.amendments.byTask(taskId));
-      const previousTask = queryClient.getQueryData(queryKeys.tasks.detail(taskId));
-      const previousMyTasks = queryClient.getQueryData(queryKeys.tasks.myTasks());
+      const previousAmendments = queryClient.getQueryData(['amendments', taskId]);
+      const previousTask = queryClient.getQueryData(['tasks', taskId]);
+      const previousMyTasks = queryClient.getQueryData(['my-tasks']);
 
       // Create optimistic amendment
       const optimisticAmendment = {
@@ -63,18 +62,18 @@ export const useCreateAmendment = () => {
       };
 
       // Optimistically update amendments list
-      queryClient.setQueryData(queryKeys.amendments.byTask(taskId), (old: any[] = []) => 
+      queryClient.setQueryData(['amendments', taskId], (old: any[] = []) => 
         [optimisticAmendment, ...old]
       );
 
       // Optimistically update task status
-      queryClient.setQueryData(queryKeys.tasks.detail(taskId), (old: any) => {
+      queryClient.setQueryData(['tasks', taskId], (old: any) => {
         if (!old) return old;
         return { ...old, status: 'amendment_requested' };
       });
 
       // Optimistically update my-tasks
-      queryClient.setQueryData(queryKeys.tasks.myTasks(), (old: any) => {
+      queryClient.setQueryData(['my-tasks'], (old: any) => {
         if (!old) return old;
         const updateTaskStatus = (tasks: any[]) =>
           tasks.map(task =>
@@ -97,22 +96,22 @@ export const useCreateAmendment = () => {
       });
       
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.amendments.byTask(variables.taskId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.detail(variables.taskId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.myTasks() }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.badge.pendingActions() }),
+        queryClient.invalidateQueries({ queryKey: ['amendments', variables.taskId] }),
+        queryClient.invalidateQueries({ queryKey: ['tasks', variables.taskId] }),
+        queryClient.invalidateQueries({ queryKey: ['my-tasks'] }),
+        queryClient.invalidateQueries({ queryKey: ['badge', 'pending-actions'] }),
       ]);
     },
     onError: (error: Error, variables, context) => {
       // Rollback on error
       if (context?.previousAmendments) {
-        queryClient.setQueryData(queryKeys.amendments.byTask(context.taskId), context.previousAmendments);
+        queryClient.setQueryData(['amendments', context.taskId], context.previousAmendments);
       }
       if (context?.previousTask) {
-        queryClient.setQueryData(queryKeys.tasks.detail(context.taskId), context.previousTask);
+        queryClient.setQueryData(['tasks', context.taskId], context.previousTask);
       }
       if (context?.previousMyTasks) {
-        queryClient.setQueryData(queryKeys.tasks.myTasks(), context.previousMyTasks);
+        queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
       }
       
       toast.error("Couldn't create amendment request", {
@@ -146,20 +145,20 @@ export const useRespondToAmendment = () => {
     },
     onMutate: async ({ amendmentId, taskId, accepted, response }) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: queryKeys.amendments.byTask(taskId) });
-      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.detail(taskId) });
-      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.myTasks() });
+      await queryClient.cancelQueries({ queryKey: ['amendments', taskId] });
+      await queryClient.cancelQueries({ queryKey: ['tasks', taskId] });
+      await queryClient.cancelQueries({ queryKey: ['my-tasks'] });
 
       // Snapshot previous values
-      const previousAmendments = queryClient.getQueryData(queryKeys.amendments.byTask(taskId));
-      const previousTask = queryClient.getQueryData(queryKeys.tasks.detail(taskId));
-      const previousMyTasks = queryClient.getQueryData(queryKeys.tasks.myTasks());
+      const previousAmendments = queryClient.getQueryData(['amendments', taskId]);
+      const previousTask = queryClient.getQueryData(['tasks', taskId]);
+      const previousMyTasks = queryClient.getQueryData(['my-tasks']);
 
       const newStatus = accepted ? 'approved' : 'rejected';
       const newTaskStatus = accepted ? 'amendment_approved' : 'in_progress';
 
       // Optimistically update amendment
-      queryClient.setQueryData(queryKeys.amendments.byTask(taskId), (old: any[] = []) =>
+      queryClient.setQueryData(['amendments', taskId], (old: any[] = []) =>
         old.map(amendment =>
           amendment.id === amendmentId
             ? {
@@ -173,13 +172,13 @@ export const useRespondToAmendment = () => {
       );
 
       // Optimistically update task status
-      queryClient.setQueryData(queryKeys.tasks.detail(taskId), (old: any) => {
+      queryClient.setQueryData(['tasks', taskId], (old: any) => {
         if (!old) return old;
         return { ...old, status: newTaskStatus };
       });
 
       // Optimistically update my-tasks
-      queryClient.setQueryData(queryKeys.tasks.myTasks(), (old: any) => {
+      queryClient.setQueryData(['my-tasks'], (old: any) => {
         if (!old) return old;
         const updateTaskStatus = (tasks: any[]) =>
           tasks.map(task =>
@@ -204,23 +203,23 @@ export const useRespondToAmendment = () => {
       });
       
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.amendments.byTask(data.taskId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.detail(data.taskId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.disputes.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.myTasks() }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.badge.pendingActions() }),
+        queryClient.invalidateQueries({ queryKey: ['amendments', data.taskId] }),
+        queryClient.invalidateQueries({ queryKey: ['tasks', data.taskId] }),
+        queryClient.invalidateQueries({ queryKey: ['disputes'] }),
+        queryClient.invalidateQueries({ queryKey: ['my-tasks'] }),
+        queryClient.invalidateQueries({ queryKey: ['badge', 'pending-actions'] }),
       ]);
     },
     onError: (error: Error, variables, context) => {
       // Rollback on error
       if (context?.previousAmendments) {
-        queryClient.setQueryData(queryKeys.amendments.byTask(context.taskId), context.previousAmendments);
+        queryClient.setQueryData(['amendments', context.taskId], context.previousAmendments);
       }
       if (context?.previousTask) {
-        queryClient.setQueryData(queryKeys.tasks.detail(context.taskId), context.previousTask);
+        queryClient.setQueryData(['tasks', context.taskId], context.previousTask);
       }
       if (context?.previousMyTasks) {
-        queryClient.setQueryData(queryKeys.tasks.myTasks(), context.previousMyTasks);
+        queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
       }
       
       toast.error("Couldn't respond to amendment", {
@@ -233,7 +232,7 @@ export const useRespondToAmendment = () => {
 
 export const useAmendments = (taskId: string) => {
   return useQuery({
-    queryKey: queryKeys.amendments.byTask(taskId),
+    queryKey: ['amendments', taskId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('amendments')

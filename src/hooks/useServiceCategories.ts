@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_STATIC, CACHE_PROFILE } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 export interface ServiceCategory {
   id: number;
@@ -45,7 +44,7 @@ export interface ServicePriceHint {
 
 export const useServiceCategories = () => {
   return useQuery({
-    queryKey: queryKeys.services.categories(),
+    queryKey: ['service-categories'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('service_categories')
@@ -62,7 +61,7 @@ export const useServiceCategories = () => {
 
 export const useServiceSubcategories = (categoryId?: number) => {
   return useQuery({
-    queryKey: queryKeys.services.subcategories(categoryId),
+    queryKey: ['service-subcategories', categoryId],
     queryFn: async () => {
       let query = supabase
         .from('service_subcategories')
@@ -84,7 +83,7 @@ export const useServiceSubcategories = (categoryId?: number) => {
 
 export const useServicePriceHint = (subcategorySlug?: string) => {
   return useQuery({
-    queryKey: queryKeys.services.priceHint(subcategorySlug || ''),
+    queryKey: ['service-price-hint', subcategorySlug],
     queryFn: async () => {
       if (!subcategorySlug) return null;
 
@@ -104,7 +103,7 @@ export const useServicePriceHint = (subcategorySlug?: string) => {
 
 export const useSearchServices = (searchTerm: string) => {
   return useQuery({
-    queryKey: queryKeys.services.search(searchTerm),
+    queryKey: ['search-services', searchTerm],
     queryFn: async () => {
       if (!searchTerm || searchTerm.length < 2) return [];
 

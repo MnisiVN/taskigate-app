@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { queryKeys } from "@/lib/queryKeys";
 
 export interface EarningsStats {
   week: number;
@@ -26,7 +25,7 @@ export interface ClientMetrics {
 
 export const useWalletAnalytics = (userId: string | undefined, role: 'client' | 'tasker') => {
   return useQuery({
-    queryKey: [...queryKeys.wallet.analytics(userId || ''), role],
+    queryKey: ['wallet-analytics', userId, role],
     queryFn: async () => {
       if (!userId) throw new Error('User ID required');
 

@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { queryKeys } from "@/lib/queryKeys";
 
 export interface Strike {
   id: string;
@@ -24,7 +23,7 @@ export interface Strike {
 
 export const useStrikes = (userId?: string) => {
   return useQuery({
-    queryKey: queryKeys.strikes.byUser(userId || ''),
+    queryKey: ["strikes", userId],
     queryFn: async () => {
       if (!userId) return [];
 
@@ -46,7 +45,7 @@ export const useStrikes = (userId?: string) => {
 
 export const useActiveStrikeCount = (userId?: string) => {
   return useQuery({
-    queryKey: queryKeys.strikes.count(userId || ''),
+    queryKey: ["active-strike-count", userId],
     queryFn: async () => {
       if (!userId) return 0;
 

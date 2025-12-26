@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
 import { CACHE_TASK } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 interface PublicProfile {
   user_id: string;
@@ -31,7 +30,7 @@ interface TaskConversation {
 
 export const useTaskConversations = () => {
   return useQuery({
-    queryKey: queryKeys.messages.conversations(),
+    queryKey: ["task-conversations"],
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");

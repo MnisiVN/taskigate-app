@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { queryKeys } from "@/lib/queryKeys";
 
 interface SendMessageParams {
   taskId: string;
@@ -35,10 +34,10 @@ export const useSendMessage = () => {
     },
     onMutate: async (variables) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: queryKeys.messages.byTask(variables.taskId) });
+      await queryClient.cancelQueries({ queryKey: ["task-messages", variables.taskId] });
       
       // Snapshot previous value
-      const previousMessages = queryClient.getQueryData(queryKeys.messages.byTask(variables.taskId));
+      const previousMessages = queryClient.getQueryData(["task-messages", variables.taskId]);
       
       // Optimistically update to the new value
       const { data: { user } } = await supabase.auth.getUser();
@@ -56,7 +55,7 @@ export const useSendMessage = () => {
         };
         
         queryClient.setQueryData(
-          queryKeys.messages.byTask(variables.taskId),
+          ["task-messages", variables.taskId],
           (old: any) => old ? [...old, optimisticMessage] : [optimisticMessage]
         );
       }
@@ -64,14 +63,14 @@ export const useSendMessage = () => {
       return { previousMessages };
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.messages.byTask(variables.taskId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations() });
+      queryClient.invalidateQueries({ queryKey: ["task-messages", variables.taskId] });
+      queryClient.invalidateQueries({ queryKey: ["task-conversations"] });
     },
     onError: (error, variables, context) => {
       // Rollback on error
       if (context?.previousMessages) {
         queryClient.setQueryData(
-          queryKeys.messages.byTask(variables.taskId),
+          ["task-messages", variables.taskId],
           context.previousMessages
         );
       }

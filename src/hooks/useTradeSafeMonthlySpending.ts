@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { startOfMonth, subMonths, endOfMonth, isWithinInterval, parseISO } from "date-fns";
 import { CACHE_FINANCIAL_LONG } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 export interface MonthlySpendingData {
   thisMonth: number;
@@ -13,7 +12,7 @@ export interface MonthlySpendingData {
 
 export const useTradeSafeMonthlySpending = (userId: string | undefined) => {
   return useQuery({
-    queryKey: queryKeys.tradeSafe.monthlySpending(userId || ''),
+    queryKey: ["tradesafe-monthly-spending", userId],
     queryFn: async (): Promise<MonthlySpendingData | null> => {
       if (!userId) return null;
 

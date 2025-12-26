@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { CACHE_REALTIME } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 export interface Notification {
   id: string;
@@ -24,7 +23,7 @@ export const useNotifications = () => {
   const queryClient = useQueryClient();
 
   const { data: notifications = [], isLoading: loading } = useQuery({
-    queryKey: queryKeys.notifications.all,
+    queryKey: ['notifications'],
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return [];
@@ -58,7 +57,7 @@ export const useNotifications = () => {
         },
         (payload) => {
           const newNotification = payload.new as Notification;
-          queryClient.setQueryData(queryKeys.notifications.all, (old: Notification[] = []) => 
+          queryClient.setQueryData(['notifications'], (old: Notification[] = []) => 
             [newNotification, ...old]
           );
           setUnreadCount(prev => prev + 1);
@@ -73,7 +72,7 @@ export const useNotifications = () => {
         },
         (payload) => {
           const updatedNotification = payload.new as Notification;
-          queryClient.setQueryData(queryKeys.notifications.all, (old: Notification[] = []) =>
+          queryClient.setQueryData(['notifications'], (old: Notification[] = []) =>
             old.map(n => n.id === updatedNotification.id ? updatedNotification : n)
           );
           if (updatedNotification.read) {
@@ -100,13 +99,13 @@ export const useNotifications = () => {
     },
     onMutate: async (notificationId) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.cancelQueries({ queryKey: ['notifications'] });
 
       // Snapshot previous value
-      const previousNotifications = queryClient.getQueryData(queryKeys.notifications.all);
+      const previousNotifications = queryClient.getQueryData(['notifications']);
 
       // Optimistically update
-      queryClient.setQueryData(queryKeys.notifications.all, (old: Notification[] = []) =>
+      queryClient.setQueryData(['notifications'], (old: Notification[] = []) =>
         old.map(n => n.id === notificationId ? { ...n, read: true } : n)
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
@@ -116,7 +115,7 @@ export const useNotifications = () => {
     onError: (_, __, context) => {
       // Rollback on error
       if (context?.previousNotifications) {
-        queryClient.setQueryData(queryKeys.notifications.all, context.previousNotifications);
+        queryClient.setQueryData(['notifications'], context.previousNotifications);
         setUnreadCount(notifications?.filter(n => !n.read).length || 0);
       }
       toast({
@@ -143,14 +142,14 @@ export const useNotifications = () => {
     },
     onMutate: async () => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.cancelQueries({ queryKey: ['notifications'] });
 
       // Snapshot previous value
-      const previousNotifications = queryClient.getQueryData(queryKeys.notifications.all);
+      const previousNotifications = queryClient.getQueryData(['notifications']);
       const previousUnreadCount = unreadCount;
 
       // Optimistically mark all as read
-      queryClient.setQueryData(queryKeys.notifications.all, (old: Notification[] = []) =>
+      queryClient.setQueryData(['notifications'], (old: Notification[] = []) =>
         old.map(n => ({ ...n, read: true }))
       );
       setUnreadCount(0);
@@ -160,7 +159,7 @@ export const useNotifications = () => {
     onError: (_, __, context) => {
       // Rollback on error
       if (context?.previousNotifications) {
-        queryClient.setQueryData(queryKeys.notifications.all, context.previousNotifications);
+        queryClient.setQueryData(['notifications'], context.previousNotifications);
         setUnreadCount(context.previousUnreadCount || 0);
       }
       toast({
@@ -180,6 +179,6 @@ export const useNotifications = () => {
     loading,
     markAsRead,
     markAllAsRead,
-    refresh: () => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all })
+    refresh: () => queryClient.invalidateQueries({ queryKey: ['notifications'] })
   };
 };

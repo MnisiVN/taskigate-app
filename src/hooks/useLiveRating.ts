@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CACHE_PROFILE } from '@/lib/cacheConfig';
-import { queryKeys } from '@/lib/queryKeys';
 
 interface LiveRating {
   rating: number;
@@ -10,7 +9,7 @@ interface LiveRating {
 
 export const useLiveRating = (userId: string | undefined | null) => {
   return useQuery({
-    queryKey: queryKeys.reviews.liveRating(userId || ''),
+    queryKey: ['live-rating', userId],
     queryFn: async (): Promise<LiveRating> => {
       if (!userId) {
         return { rating: 0, totalReviews: 0 };

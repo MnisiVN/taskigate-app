@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { queryKeys } from '@/lib/queryKeys';
 
 export type LoadingStage = 'idle' | 'starting' | 'notifying' | 'complete';
 
@@ -27,15 +26,15 @@ export const useStartTask = () => {
       },
     onMutate: async (taskId) => {
       // Cancel outgoing refetches to avoid overwriting optimistic update
-      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.detail(taskId) });
-      await queryClient.cancelQueries({ queryKey: queryKeys.tasks.myTasks() });
+      await queryClient.cancelQueries({ queryKey: ['tasks', taskId] });
+      await queryClient.cancelQueries({ queryKey: ['my-tasks'] });
 
       // Snapshot previous values
-      const previousTask = queryClient.getQueryData(queryKeys.tasks.detail(taskId));
-      const previousMyTasks = queryClient.getQueryData(queryKeys.tasks.myTasks());
+      const previousTask = queryClient.getQueryData(['tasks', taskId]);
+      const previousMyTasks = queryClient.getQueryData(['my-tasks']);
 
       // Optimistically update task status to 'in_progress'
-      queryClient.setQueryData(queryKeys.tasks.detail(taskId), (old: any) => {
+      queryClient.setQueryData(['tasks', taskId], (old: any) => {
         if (!old) return old;
         return {
           ...old,
@@ -44,7 +43,7 @@ export const useStartTask = () => {
       });
 
       // Optimistically update in my-tasks list
-      queryClient.setQueryData(queryKeys.tasks.myTasks(), (old: any) => {
+      queryClient.setQueryData(['my-tasks'], (old: any) => {
         if (!old) return old;
         
         const updateTaskInList = (tasks: any[]) => 
@@ -76,11 +75,11 @@ export const useStartTask = () => {
       
       // Await refetches to ensure immediate UI updates
       await Promise.all([
-        queryClient.refetchQueries({ queryKey: queryKeys.tasks.detail(taskId) }),
-        queryClient.refetchQueries({ queryKey: queryKeys.tasks.detailLegacy(taskId) }),
-        queryClient.refetchQueries({ queryKey: queryKeys.tasks.myTasks() }),
-        queryClient.refetchQueries({ queryKey: queryKeys.bids.byTask(taskId) }),
-        queryClient.refetchQueries({ queryKey: queryKeys.badge.pendingActions() }),
+        queryClient.refetchQueries({ queryKey: ['tasks', taskId] }),
+        queryClient.refetchQueries({ queryKey: ['task-details', taskId] }),
+        queryClient.refetchQueries({ queryKey: ['my-tasks'] }),
+        queryClient.refetchQueries({ queryKey: ['bids', taskId] }),
+        queryClient.refetchQueries({ queryKey: ['badge', 'pending-actions'] }),
       ]);
       
       // Reset loading stage after data is fresh
@@ -94,10 +93,10 @@ export const useStartTask = () => {
       
       // Rollback to previous values on error
       if (context?.previousTask) {
-        queryClient.setQueryData(queryKeys.tasks.detail(taskId), context.previousTask);
+        queryClient.setQueryData(['tasks', taskId], context.previousTask);
       }
       if (context?.previousMyTasks) {
-        queryClient.setQueryData(queryKeys.tasks.myTasks(), context.previousMyTasks);
+        queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
       }
       
       const errorMsg = error?.message?.toLowerCase() || '';

@@ -2,7 +2,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { CACHE_REALTIME_SHORT } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 export const useUnreadMessages = (): number => {
   const { user } = useAuth();
@@ -27,7 +26,7 @@ export const useUnreadMessages = (): number => {
   };
 
   const { data: unreadCount = 0 } = useQuery({
-    queryKey: queryKeys.messages.badgeUnread(user?.id || ''),
+    queryKey: ['badge', 'unread-messages', user?.id],
     queryFn: fetchUnreadCount,
     enabled: !!user,
     ...CACHE_REALTIME_SHORT,

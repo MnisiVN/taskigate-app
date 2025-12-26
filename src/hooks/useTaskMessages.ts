@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_REALTIME } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 interface Message {
   id: string;
@@ -21,7 +20,7 @@ interface Message {
 
 export const useTaskMessages = (taskId: string | undefined) => {
   return useQuery({
-    queryKey: queryKeys.messages.byTask(taskId || ''),
+    queryKey: ["task-messages", taskId],
     queryFn: async () => {
       if (!taskId) return [];
 

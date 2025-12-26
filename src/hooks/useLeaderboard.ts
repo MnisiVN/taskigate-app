@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { queryKeys } from "@/lib/queryKeys";
 
 export type TimePeriod = "day" | "week" | "month" | "year" | "all";
 
@@ -18,7 +17,7 @@ interface LeaderboardEntry {
 
 export const useLeaderboard = (timePeriod: TimePeriod = "week", limit: number = 20) => {
   return useQuery({
-    queryKey: [...queryKeys.leaderboard.byPeriod(timePeriod), limit],
+    queryKey: ["leaderboard", timePeriod, limit],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_leaderboard", {
         time_period: timePeriod,

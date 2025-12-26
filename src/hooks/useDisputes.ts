@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { CACHE_TASK } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 export interface Dispute {
   id: string;
@@ -33,7 +32,7 @@ export interface Dispute {
 
 export const useDisputes = () => {
   return useQuery({
-    queryKey: queryKeys.disputes.all,
+    queryKey: ['disputes'],
     ...CACHE_TASK,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -91,9 +90,9 @@ export const useResolveDispute = () => {
     },
     onSuccess: async () => {
       await Promise.all([
-        queryClient.refetchQueries({ queryKey: queryKeys.disputes.all }),
-        queryClient.refetchQueries({ queryKey: queryKeys.tasks.all }),
-        queryClient.refetchQueries({ queryKey: queryKeys.tasks.myTasks() }),
+        queryClient.refetchQueries({ queryKey: ['disputes'] }),
+        queryClient.refetchQueries({ queryKey: ['tasks'] }),
+        queryClient.refetchQueries({ queryKey: ['my-tasks'] }),
       ]);
     },
     onError: (error: Error) => {

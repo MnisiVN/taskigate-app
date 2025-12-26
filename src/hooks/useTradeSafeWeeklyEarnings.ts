@@ -3,13 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { tradeSafeClient } from '@/lib/tradeSafeClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { parseISO, isWithinInterval, startOfWeek, endOfWeek, subWeeks } from 'date-fns';
-import { queryKeys } from '@/lib/queryKeys';
 
 export const useTradeSafeWeeklyEarnings = () => {
   const { user } = useAuth();
 
   const { data, isLoading: loading, error: queryError } = useQuery({
-    queryKey: queryKeys.tradeSafe.weeklyEarnings(user?.id || ''),
+    queryKey: ['tradesafe-weekly-earnings', user?.id],
     queryFn: async () => {
       // Get user's TradeSafe token ID from profile
       const { data: profile } = await supabase

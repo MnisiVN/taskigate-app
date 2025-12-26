@@ -2,13 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { CACHE_PROFILE } from '@/lib/cacheConfig';
-import { queryKeys } from '@/lib/queryKeys';
 
 type Profile = Tables<'profiles'>;
 
 export const useProfile = (userId?: string) => {
   const { data: profile, isLoading: loading, error: queryError } = useQuery({
-    queryKey: queryKeys.profiles.byUser(userId!),
+    queryKey: ['profile', userId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')

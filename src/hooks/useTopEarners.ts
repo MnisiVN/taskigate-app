@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_PROFILE } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 interface TopEarner {
   user_id: string;
@@ -16,7 +15,7 @@ interface TopEarner {
 
 export const useTopEarners = (limit: number = 5) => {
   return useQuery({
-    queryKey: [...queryKeys.leaderboard.topEarners(), limit],
+    queryKey: ["top-earners", "reviews_count_v1", limit],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_top_earners_this_week", {
         limit_count: limit,

@@ -5,7 +5,6 @@ import { Task } from "./useTasks";
 import { useRealtimeSubscription } from "./useRealtimeSubscription";
 import { useRecommendedTasks } from "./useRecommendedTasks";
 import { CACHE_TASK } from "@/lib/cacheConfig";
-import { queryKeys } from "@/lib/queryKeys";
 
 export const useMyTasks = (userId?: string | null) => {
   const { data: recommendedTasks } = useRecommendedTasks(userId);
@@ -13,28 +12,28 @@ export const useMyTasks = (userId?: string | null) => {
   // Set up real-time subscription for task updates
   useRealtimeSubscription({
     table: 'tasks',
-    queryKeys: [[...queryKeys.tasks.myTasks()], [...queryKeys.tasks.recommended()]],
+    queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
     enabled: !!userId,
   });
 
   // Set up real-time subscription for bid updates
   useRealtimeSubscription({
     table: 'bids',
-    queryKeys: [[...queryKeys.tasks.myTasks()], [...queryKeys.tasks.recommended()]],
+    queryKeys: [['my-tasks', userId], ['recommended-tasks', userId]],
     enabled: !!userId,
   });
 
   // Set up real-time subscription for escrow updates
   useRealtimeSubscription({
     table: 'escrows',
-    queryKeys: [[...queryKeys.tasks.myTasks()]],
+    queryKeys: [['my-tasks', userId]],
     enabled: !!userId,
   });
 
   // Set up real-time subscription for amendment updates
   useRealtimeSubscription({
     table: 'amendments',
-    queryKeys: [[...queryKeys.tasks.myTasks()]],
+    queryKeys: [['my-tasks', userId]],
     enabled: !!userId,
   });
 
@@ -44,15 +43,15 @@ export const useMyTasks = (userId?: string | null) => {
   // The correct shape is an object with 'all', 'posted', etc. arrays, NOT a raw array
   useEffect(() => {
     if (!userId) return;
-    const cached = queryClient.getQueryData(queryKeys.tasks.myTasks());
+    const cached = queryClient.getQueryData(['my-tasks', userId]);
     if (cached && (Array.isArray(cached) || typeof cached !== 'object' || !('all' in (cached as object)))) {
       console.warn('[useMyTasks] Removing invalid cached data shape');
-      queryClient.removeQueries({ queryKey: queryKeys.tasks.myTasks(), exact: true });
+      queryClient.removeQueries({ queryKey: ['my-tasks', userId], exact: true });
     }
   }, [userId, queryClient]);
 
   const query = useQuery({
-    queryKey: queryKeys.tasks.myTasks(),
+    queryKey: ['my-tasks', userId],
     ...CACHE_TASK,
     refetchOnWindowFocus: false,
     retry: 2,
@@ -445,8 +444,8 @@ export const useMyTasks = (userId?: string | null) => {
   useEffect(() => {
     const handleBackOnline = () => {
       if (!userId) return;
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.myTasks() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.recommended() });
+      queryClient.invalidateQueries({ queryKey: ['my-tasks', userId] });
+      queryClient.invalidateQueries({ queryKey: ['recommended-tasks', userId] });
     };
 
     window.addEventListener('app:back-online', handleBackOnline);

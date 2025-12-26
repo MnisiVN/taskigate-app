@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { queryKeys } from "@/lib/queryKeys";
 
 interface Referral {
   id: string;
@@ -25,7 +24,7 @@ export const useReferrals = () => {
   const queryClient = useQueryClient();
 
   const referralCodeQuery = useQuery({
-    queryKey: queryKeys.referrals.code(user?.id || ''),
+    queryKey: ['referral-code', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       
@@ -40,7 +39,7 @@ export const useReferrals = () => {
   });
 
   const referralsQuery = useQuery({
-    queryKey: queryKeys.referrals.byUser(user?.id || ''),
+    queryKey: ['referrals', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
       
@@ -76,7 +75,7 @@ export const useReferrals = () => {
   });
 
   const statsQuery = useQuery({
-    queryKey: queryKeys.referrals.stats(user?.id || ''),
+    queryKey: ['referral-stats', user?.id],
     queryFn: async () => {
       if (!user?.id) return { total: 0, completed: 0, pending: 0, totalRewards: 0 };
       
