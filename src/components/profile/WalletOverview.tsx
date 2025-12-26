@@ -18,6 +18,7 @@ import { EarningsAnalytics } from "./EarningsAnalytics";
 import { TierProgress } from "./TierProgress";
 import { RoleMetrics } from "./RoleMetrics";
 import { supabase } from "@/integrations/supabase/client";
+import { formatCurrency } from "@/lib/utils";
 
 interface WalletOverviewProps {
   tokenData: TokenData | null;
@@ -89,12 +90,6 @@ export const WalletOverview = ({
     );
   }
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-ZA', {
-      style: 'currency',
-      currency: 'ZAR'
-    }).format(amount);
-  };
 
   return (
     <>

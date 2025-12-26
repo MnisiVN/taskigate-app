@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
-import { TrendingUp, Calendar, DollarSign } from "lucide-react";
+import { Calendar, DollarSign } from "lucide-react";
 import { EarningsStats } from "@/hooks/useWalletAnalytics";
+import { formatCurrency } from "@/lib/utils";
 
 interface EarningsAnalyticsProps {
   earnings: EarningsStats;
@@ -8,14 +9,6 @@ interface EarningsAnalyticsProps {
 }
 
 export const EarningsAnalytics = ({ earnings, role }: EarningsAnalyticsProps) => {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-ZA', {
-      style: 'currency',
-      currency: 'ZAR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const title = role === 'tasker' ? 'Earnings Overview' : 'Spending Overview';
 

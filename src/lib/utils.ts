@@ -79,3 +79,16 @@ export function formatTaskBudget(
   
   return 'Budget TBD';
 }
+
+/**
+ * Format currency amount for display (ZAR)
+ * Uses South African locale with no decimal places for cleaner display
+ */
+export function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
