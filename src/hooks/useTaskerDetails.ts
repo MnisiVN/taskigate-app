@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_PROFILE } from "@/lib/cacheConfig";
+import { queryKeys } from "@/lib/queryKeys";
 
 interface TaskerSkill {
   id: string;
@@ -80,7 +81,7 @@ export interface TaskerFullProfile {
 
 export const useTaskerDetails = (taskerId: string | undefined) => {
   return useQuery({
-    queryKey: ['tasker-details', taskerId],
+    queryKey: queryKeys.tasker.details(taskerId || ''),
     queryFn: async (): Promise<TaskerFullProfile | null> => {
       if (!taskerId) return null;
 
