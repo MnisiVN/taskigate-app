@@ -110,7 +110,7 @@ export const TaskPhotoCarousel = ({
             <div 
               key={index} 
               className="flex-[0_0_100%] min-w-0"
-              onClick={() => onPhotoClick?.(photo)}
+              onClick={() => photos.length > 0 && onPhotoClick?.(photo)}
             >
               <div className="aspect-[4/3] w-full">
                 <img
@@ -153,14 +153,16 @@ export const TaskPhotoCarousel = ({
         </div>
       )}
 
-      {/* Fullscreen Button - Top Right */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onOpenFullscreen?.(selectedIndex); }}
-        className="absolute top-6 right-4 text-white drop-shadow-lg hover:scale-110 transition-transform"
-        aria-label="Open fullscreen"
-      >
-        <Expand className="w-6 h-6" />
-      </button>
+      {/* Fullscreen Button - Top Right (only show if actual photos exist) */}
+      {photos.length > 0 && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onOpenFullscreen?.(selectedIndex); }}
+          className="absolute top-6 right-4 text-white drop-shadow-lg hover:scale-110 transition-transform"
+          aria-label="Open fullscreen"
+        >
+          <Expand className="w-6 h-6" />
+        </button>
+      )}
 
       {/* Grid Button - Bottom Right */}
       {displayPhotos.length > 1 && (
