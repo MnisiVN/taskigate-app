@@ -85,7 +85,7 @@ export function formatTaskBudget(
  * Uses comma as thousand separator and period as decimal separator
  */
 export function formatCurrency(amount: number): string {
-  return 'R' + amount.toLocaleString('en-US', {
+  return 'R ' + amount.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
