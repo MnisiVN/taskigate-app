@@ -1338,7 +1338,19 @@ export const TaskDetailsRevamped = ({
           {/* Accepted Bid Info - For assigned tasks (Mobile) */}
           {isTaskAssigned && acceptedBid && <>
               <div className="h-2 bg-background" />
-              <TaskSection title="Accepted Bid" icon={<CheckCircle className="h-5 w-5 text-success" />}>
+              <TaskSection 
+                title={
+                  <div className="flex items-center justify-between w-full">
+                    <span>Accepted Bid</span>
+                    {acceptedBid.updated_at && (
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {formatDistanceToNow(new Date(acceptedBid.updated_at), { addSuffix: true })}
+                      </span>
+                    )}
+                  </div>
+                } 
+                icon={<CheckCircle className="h-5 w-5 text-success" />}
+              >
                 <div className="space-y-4">
                   {/* Tasker Profile - For clients */}
                   {isTaskOwner && taskerProfile && (
