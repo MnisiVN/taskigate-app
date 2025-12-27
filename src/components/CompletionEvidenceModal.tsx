@@ -17,6 +17,8 @@ interface CompletionEvidenceModalProps {
   taskId: string;
   onSubmit: (evidence: any[]) => void;
   isSubmitting: boolean;
+  onClose?: () => void;
+  onLoadingChange?: (isLoading: boolean, message?: string) => void;
 }
 
 export const CompletionEvidenceModal = ({
@@ -25,6 +27,8 @@ export const CompletionEvidenceModal = ({
   taskId,
   onSubmit,
   isSubmitting,
+  onClose,
+  onLoadingChange,
 }: CompletionEvidenceModalProps) => {
   const isMobile = useIsMobile();
   const [notes, setNotes] = useState("");
@@ -112,8 +116,6 @@ export const CompletionEvidenceModal = ({
         uploadedUrls.push(publicUrl);
       }
 
-      // Set uploading to false BEFORE calling onSubmit
-      // This allows isSubmitting to take over for the "Submitting completion..." phase
       setUploading(false);
 
       const evidence = [
@@ -121,7 +123,16 @@ export const CompletionEvidenceModal = ({
         ...uploadedUrls.map(url => ({ type: 'file', url }))
       ];
 
-      await onSubmit(evidence);
+      // Close modal immediately and show parent loading overlay
+      onClose?.();
+      onLoadingChange?.(true, "Submitting completion...");
+
+      // Reset form
+      setNotes("");
+      setUploadedPhotos([]);
+
+      // Submit in background (don't await - let parent handle navigation)
+      onSubmit(evidence);
       
       // Trigger confetti celebration
       confetti({
@@ -129,11 +140,6 @@ export const CompletionEvidenceModal = ({
         spread: 70,
         origin: { y: 0.6 }
       });
-      
-      // Close modal and reset form after successful submission
-      setNotes("");
-      setUploadedPhotos([]);
-      onOpenChange(false);
     } catch (error) {
       console.error('Error uploading evidence:', error);
       toast.error("Failed to upload evidence");
@@ -246,7 +252,7 @@ export const CompletionEvidenceModal = ({
   if (isMobile) {
     return (
       <>
-        <LoadingOverlay isOpen={uploading || isSubmitting} message={uploading ? "Uploading files..." : "Submitting completion..."} />
+        <LoadingOverlay isOpen={uploading} message="Uploading files..." />
         <Drawer open={open} onOpenChange={onOpenChange}>
           <DrawerContent className="h-screen h-[100dvh] flex flex-col">
             {content}
@@ -258,7 +264,7 @@ export const CompletionEvidenceModal = ({
 
   return (
     <>
-      <LoadingOverlay isOpen={uploading || isSubmitting} message={uploading ? "Uploading files..." : "Submitting completion..."} />
+      <LoadingOverlay isOpen={uploading} message="Uploading files..." />
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
