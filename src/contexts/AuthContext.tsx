@@ -71,6 +71,26 @@ const clearSupabaseLocalStorage = () => {
   keysToRemove.forEach(key => localStorage.removeItem(key));
 };
 
+// Helper to clear service worker caches on logout
+const clearServiceWorkerCaches = async () => {
+  if ('caches' in window) {
+    try {
+      const cacheNames = await caches.keys();
+      // Clear caches that might contain user-sensitive data
+      const cachesToClear = cacheNames.filter(name => 
+        name.includes('supabase') || 
+        name.includes('api') || 
+        name.includes('runtime') ||
+        name.includes('workbox')
+      );
+      await Promise.all(cachesToClear.map(name => caches.delete(name)));
+      console.log('[Auth] Cleared SW caches:', cachesToClear);
+    } catch (error) {
+      console.error('[Auth] Failed to clear SW caches:', error);
+    }
+  }
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -340,6 +360,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Forcefully clear localStorage as safety net
       clearSupabaseLocalStorage();
       
+      // Clear service worker caches for robust PWA logout
+      await clearServiceWorkerCaches();
+      
       if (error) {
         console.error('Sign out error (continuing anyway):', error);
       }
@@ -351,6 +374,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error: any) {
       // Even if there's an error, ensure local state is cleared
       clearSupabaseLocalStorage();
+      await clearServiceWorkerCaches();
       
       toast({
         title: 'Signed out',
