@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -58,6 +59,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const loadProfile = async (userId: string) => {
     try {
@@ -78,12 +80,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        // Clear all cached data on sign out to prevent stale data for next user
+        if (event === 'SIGNED_OUT') {
+          queryClient.clear();
+          setProfile(null);
+          setLoading(false);
+        }
+        
         setSession(session);
         setUser(session?.user ?? null);
         
         if (session?.user) {
+          // Set loading true while fetching new user's profile
+          setLoading(true);
           setTimeout(() => {
-            loadProfile(session.user.id);
+            loadProfile(session.user.id).finally(() => setLoading(false));
           }, 0);
         } else {
           setProfile(null);
@@ -104,7 +115,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [queryClient]);
 
   const signIn = async (email: string, password: string) => {
     try {
@@ -191,6 +202,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
     try {
+      // Clear ALL React Query cache first to prevent stale data
+      queryClient.clear();
+      
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
