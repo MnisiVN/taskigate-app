@@ -1447,10 +1447,16 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          direction: string
+          external_event_id: string | null
+          external_provider: string | null
+          external_reference: string | null
           id: string
           meta: Json | null
+          occurred_at: string | null
           ref_id: string | null
           ref_type: string | null
+          status: string
           type: Database["public"]["Enums"]["wallet_entry_type"]
           wallet_id: string
         }
@@ -1458,10 +1464,16 @@ export type Database = {
           amount: number
           created_at?: string
           currency?: string
+          direction?: string
+          external_event_id?: string | null
+          external_provider?: string | null
+          external_reference?: string | null
           id?: string
           meta?: Json | null
+          occurred_at?: string | null
           ref_id?: string | null
           ref_type?: string | null
+          status?: string
           type: Database["public"]["Enums"]["wallet_entry_type"]
           wallet_id: string
         }
@@ -1469,10 +1481,16 @@ export type Database = {
           amount?: number
           created_at?: string
           currency?: string
+          direction?: string
+          external_event_id?: string | null
+          external_provider?: string | null
+          external_reference?: string | null
           id?: string
           meta?: Json | null
+          occurred_at?: string | null
           ref_id?: string | null
           ref_type?: string | null
+          status?: string
           type?: Database["public"]["Enums"]["wallet_entry_type"]
           wallet_id?: string
         }
@@ -1491,25 +1509,70 @@ export type Database = {
           balance: number
           created_at: string
           currency: string
+          held_balance: number
           id: string
           updated_at: string
           user_id: string
+          version: number
         }
         Insert: {
           balance?: number
           created_at?: string
           currency?: string
+          held_balance?: number
           id?: string
           updated_at?: string
           user_id: string
+          version?: number
         }
         Update: {
           balance?: number
           created_at?: string
           currency?: string
+          held_balance?: number
           id?: string
           updated_at?: string
           user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      webhook_inbox: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_id: string
+          event_type: string | null
+          id: string
+          payload: Json
+          processed_at: string | null
+          provider: string
+          received_at: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_id: string
+          event_type?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider: string
+          received_at?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_id?: string
+          event_type?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider?: string
+          received_at?: string
+          status?: string
         }
         Relationships: []
       }
@@ -1658,6 +1721,22 @@ export type Database = {
         }
         Returns: boolean
       }
+      insert_ledger_entry: {
+        Args: {
+          p_amount: number
+          p_direction?: string
+          p_external_event_id?: string
+          p_external_provider?: string
+          p_external_reference?: string
+          p_meta?: Json
+          p_occurred_at?: string
+          p_ref_id?: string
+          p_ref_type?: string
+          p_type: string
+          p_wallet_id: string
+        }
+        Returns: string
+      }
       is_assigned_tasker: {
         Args: { task_uuid: string; user_uuid: string }
         Returns: boolean
@@ -1682,6 +1761,10 @@ export type Database = {
       process_referral: {
         Args: { p_referral_code: string; p_referred_user_id: string }
         Returns: boolean
+      }
+      recalculate_wallet_balance: {
+        Args: { p_wallet_id: string }
+        Returns: undefined
       }
       update_wallet_balance: {
         Args: { amount_change: number; user_uuid: string }
