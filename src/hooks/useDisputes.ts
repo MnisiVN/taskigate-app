@@ -37,35 +37,59 @@ export const useDisputes = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('disputes')
-        .select(`
-          *,
-          opener_profile:opener_id (
-            first_name,
-            last_name,
-            avatar_url
-          )
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
 
+      if (!data || data.length === 0) return [] as Dispute[];
+
+      // Get unique opener IDs and fetch profiles
+      const openerIds = [...new Set(data.map(d => d.opener_id))];
+      const { data: profiles } = await supabase.rpc('get_public_profiles', { 
+        profile_user_ids: openerIds 
+      });
+
+      // Create a profile lookup map
+      type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
+      const profileMap = new Map<string, ProfileData>(
+        (profiles as ProfileData[] || []).map(p => [p.user_id, p])
+      );
+
       // Fetch task details for disputes
-      const disputesWithTasks = await Promise.all(
-        (data || []).map(async (dispute) => {
+      const disputesWithDetails = await Promise.all(
+        data.map(async (dispute) => {
+          const opener_profile = profileMap.get(dispute.opener_id);
+          
           if (dispute.context_type === 'task') {
             const { data: task } = await supabase
               .from('tasks')
               .select('id, title, budget, client_id, accepted_bid_id')
               .eq('id', dispute.context_id)
-              .single();
+              .maybeSingle();
 
-            return { ...dispute, task };
+            return { 
+              ...dispute, 
+              task,
+              opener_profile: opener_profile ? {
+                first_name: opener_profile.first_name,
+                last_name: opener_profile.last_name,
+                avatar_url: opener_profile.avatar_url,
+              } : undefined
+            };
           }
-          return dispute;
+          return { 
+            ...dispute,
+            opener_profile: opener_profile ? {
+              first_name: opener_profile.first_name,
+              last_name: opener_profile.last_name,
+              avatar_url: opener_profile.avatar_url,
+            } : undefined
+          };
         })
       );
 
-      return disputesWithTasks as any as Dispute[];
+      return disputesWithDetails as Dispute[];
     },
   });
 };

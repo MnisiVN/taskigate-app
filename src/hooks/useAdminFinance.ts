@@ -18,7 +18,27 @@ export const useAdminEscrows = (status?: string) => {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+      if (!data || data.length === 0) return [];
+
+      // Get unique payer/payee IDs and fetch profiles
+      const payerIds = data.map(e => e.payer_id);
+      const payeeIds = data.map(e => e.payee_id);
+      const allUserIds = [...new Set([...payerIds, ...payeeIds])];
+      
+      const { data: profiles } = await supabase.rpc('get_public_profiles', { 
+        profile_user_ids: allUserIds 
+      });
+
+      type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
+      const profileMap = new Map<string, ProfileData>(
+        (profiles as ProfileData[] || []).map(p => [p.user_id, p])
+      );
+
+      return data.map(escrow => ({
+        ...escrow,
+        payer_profile: profileMap.get(escrow.payer_id),
+        payee_profile: profileMap.get(escrow.payee_id),
+      }));
     },
   });
 };
@@ -160,7 +180,27 @@ export const useAdminReferrals = () => {
         .limit(100);
 
       if (error) throw error;
-      return data;
+      if (!data || data.length === 0) return [];
+
+      // Get unique referrer IDs and fetch profiles
+      const referrerIds = [...new Set(data.map(r => r.referrer_id))];
+      const referredIds = data.filter(r => r.referred_id).map(r => r.referred_id!);
+      const allUserIds = [...new Set([...referrerIds, ...referredIds])];
+      
+      const { data: profiles } = await supabase.rpc('get_public_profiles', { 
+        profile_user_ids: allUserIds 
+      });
+
+      type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
+      const profileMap = new Map<string, ProfileData>(
+        (profiles as ProfileData[] || []).map(p => [p.user_id, p])
+      );
+
+      return data.map(referral => ({
+        ...referral,
+        referrer_profile: profileMap.get(referral.referrer_id),
+        referred_profile: referral.referred_id ? profileMap.get(referral.referred_id) : null,
+      }));
     },
   });
 };

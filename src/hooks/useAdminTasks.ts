@@ -12,11 +12,7 @@ export const useAdminTasks = (filters?: {
     queryFn: async () => {
       let query = supabase
         .from('tasks')
-        .select(`
-          *,
-          client:profiles!tasks_client_id_profiles_fkey(user_id, first_name, last_name, avatar_url),
-          bids(count)
-        `)
+        .select('*')
         .order('created_at', { ascending: false })
         .limit(100);
 
@@ -34,7 +30,37 @@ export const useAdminTasks = (filters?: {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+
+      if (!data || data.length === 0) return [];
+
+      // Get unique client IDs and fetch profiles
+      const clientIds = [...new Set(data.map(t => t.client_id))];
+      const { data: profiles } = await supabase.rpc('get_public_profiles', { 
+        profile_user_ids: clientIds 
+      });
+
+      type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
+      const profileMap = new Map<string, ProfileData>(
+        (profiles as ProfileData[] || []).map(p => [p.user_id, p])
+      );
+
+      // Get bid counts for each task
+      const tasksWithDetails = await Promise.all(
+        data.map(async (task) => {
+          const { count } = await supabase
+            .from('bids')
+            .select('*', { count: 'exact', head: true })
+            .eq('task_id', task.id);
+
+          return {
+            ...task,
+            client: profileMap.get(task.client_id),
+            bid_count: count || 0,
+          };
+        })
+      );
+
+      return tasksWithDetails;
     },
   });
 };
@@ -122,10 +148,7 @@ export const useAdminAmendments = (status?: string) => {
     queryFn: async () => {
       let query = supabase
         .from('amendments')
-        .select(`
-          *,
-          task:tasks(id, title, client_id, accepted_bid_id)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (status && status !== 'all') {
@@ -134,7 +157,31 @@ export const useAdminAmendments = (status?: string) => {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+      if (!data || data.length === 0) return [];
+
+      // Get unique requester IDs and task IDs
+      const requesterIds = [...new Set(data.map(a => a.requester_id))];
+      const taskIds = [...new Set(data.map(a => a.task_id))];
+      
+      // Fetch profiles and tasks in parallel
+      const [profilesResult, tasksResult] = await Promise.all([
+        supabase.rpc('get_public_profiles', { profile_user_ids: requesterIds }),
+        supabase.from('tasks').select('id, title, client_id, accepted_bid_id').in('id', taskIds),
+      ]);
+
+      type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
+      const profileMap = new Map<string, ProfileData>(
+        (profilesResult.data as ProfileData[] || []).map(p => [p.user_id, p])
+      );
+      const taskMap = new Map(
+        (tasksResult.data || []).map(t => [t.id, t])
+      );
+
+      return data.map(amendment => ({
+        ...amendment,
+        requester_profile: profileMap.get(amendment.requester_id),
+        task: taskMap.get(amendment.task_id),
+      }));
     },
   });
 };
