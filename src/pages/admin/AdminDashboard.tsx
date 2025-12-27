@@ -1,5 +1,6 @@
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminStatCard } from '@/components/admin/AdminStatCard';
+import { PlatformWalletCard } from '@/components/admin/PlatformWalletCard';
 import { useAdminStats, useRecentActivity, useTaskTrends, useCategoryDistribution } from '@/hooks/useAdminStats';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -60,10 +61,52 @@ const AdminDashboard = () => {
           </p>
         </div>
 
+        {/* Platform Wallet - Prominent Position */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <PlatformWalletCard />
+          <div className="md:col-span-2 grid grid-cols-2 gap-4">
+            {statsLoading ? (
+              <>
+                <Skeleton className="h-24" />
+                <Skeleton className="h-24" />
+                <Skeleton className="h-24" />
+                <Skeleton className="h-24" />
+              </>
+            ) : (
+              <>
+                <AdminStatCard
+                  title="Total Users"
+                  value={stats?.totalUsers || 0}
+                  icon={Users}
+                  description={`${stats?.totalClients || 0} clients, ${stats?.totalTaskers || 0} taskers`}
+                />
+                <AdminStatCard
+                  title="Escrow Value"
+                  value={formatCurrency(stats?.totalEscrowValue || 0)}
+                  icon={Wallet}
+                  description={`${stats?.pendingEscrows || 0} pending escrows`}
+                />
+                <AdminStatCard
+                  title="Open Disputes"
+                  value={stats?.openDisputes || 0}
+                  icon={Scale}
+                  iconClassName={stats?.openDisputes ? 'bg-red-500/10 text-red-500' : undefined}
+                />
+                <AdminStatCard
+                  title="Pending KYC"
+                  value={stats?.pendingKYC || 0}
+                  icon={FileCheck}
+                  iconClassName={stats?.pendingKYC ? 'bg-amber-500/10 text-amber-500' : undefined}
+                />
+              </>
+            )}
+          </div>
+        </div>
+
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {statsLoading ? (
-            Array.from({ length: 8 }).map((_, i) => (
+            Array.from({ length: 4 }).map((_, i) => (
               <Card key={i}>
                 <CardContent className="p-6">
                   <Skeleton className="h-4 w-24 mb-2" />
@@ -73,24 +116,6 @@ const AdminDashboard = () => {
             ))
           ) : (
             <>
-              <AdminStatCard
-                title="Total Users"
-                value={stats?.totalUsers || 0}
-                icon={Users}
-                description={`${stats?.totalClients || 0} clients, ${stats?.totalTaskers || 0} taskers`}
-              />
-              <AdminStatCard
-                title="Pending KYC"
-                value={stats?.pendingKYC || 0}
-                icon={FileCheck}
-                iconClassName={stats?.pendingKYC ? 'bg-amber-500/10 text-amber-500' : undefined}
-              />
-              <AdminStatCard
-                title="Open Disputes"
-                value={stats?.openDisputes || 0}
-                icon={Scale}
-                iconClassName={stats?.openDisputes ? 'bg-red-500/10 text-red-500' : undefined}
-              />
               <AdminStatCard
                 title="Active Strikes"
                 value={stats?.activeStrikes || 0}
@@ -113,12 +138,6 @@ const AdminDashboard = () => {
                 value={stats?.completedTasks || 0}
                 icon={CheckCircle2}
                 iconClassName="bg-green-500/10 text-green-500"
-              />
-              <AdminStatCard
-                title="Escrow Value"
-                value={formatCurrency(stats?.totalEscrowValue || 0)}
-                icon={Wallet}
-                description={`${stats?.pendingEscrows || 0} pending escrows`}
               />
             </>
           )}
