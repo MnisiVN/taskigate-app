@@ -698,7 +698,7 @@ export default function BidDetails() {
                     {bid.attachments.map((photo, idx) => (
                       <div 
                         key={idx} 
-                        className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                        className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl border border-border"
                         onClick={() => {
                           setPhotoGalleryInitialIndex(idx);
                           setPhotoGalleryInitialView("fullscreen");
@@ -834,7 +834,7 @@ export default function BidDetails() {
                   {bid.attachments.map((photo, idx) => (
                     <div 
                       key={idx} 
-                      className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                      className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl border border-border"
                       onClick={() => {
                         setPhotoGalleryInitialIndex(idx);
                         setPhotoGalleryInitialView("fullscreen");
