@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock, Gift } from "lucide-react";
+import { ArrowLeft, Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Shield, Clock, Gift, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,6 +74,7 @@ const Payments = () => {
 
   const loading = tokenLoading;
   const balance = tokenData?.balance || wallet?.balance || 0;
+  const heldBalance = wallet?.held_balance || 0;
   
   const getTransactionIcon = (transaction: any) => {
     if (transaction.isReferralReward) {
@@ -117,6 +118,17 @@ const Payments = () => {
               <WalletIcon className="h-6 w-6 text-primary" />
             </div>
           </div>
+          
+          {/* Held Balance */}
+          {heldBalance > 0 && (
+            <div className="flex items-center gap-3 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <Lock className="h-4 w-4 text-amber-600" />
+              <div className="flex-1">
+                <p className="text-xs text-muted-foreground">In Escrow</p>
+                <p className="text-sm font-semibold text-amber-600">R {heldBalance.toFixed(2)}</p>
+              </div>
+            </div>
+          )}
         </Card>
 
         {/* Quick Actions */}
