@@ -1,51 +1,5 @@
-// Category placeholder images mapping - Cartoon/Illustrated style
-import categoryHandyman from "@/assets/categories/handyman-home.png";
-import categoryPlumbing from "@/assets/categories/plumbing-water.png";
-import categoryElectrical from "@/assets/categories/electrical-lighting.png";
-import categorySolar from "@/assets/categories/solar-backup-power.png";
-import categoryGas from "@/assets/categories/gas-appliances.png";
-import categorySecurity from "@/assets/categories/security-fencing.png";
-import categoryPainting from "@/assets/categories/painting-roofing.png";
-import categoryCarpentry from "@/assets/categories/carpentry-joinery.png";
-import categoryTiling from "@/assets/categories/tiling-flooring.png";
-import categoryGarden from "@/assets/categories/gardening-outdoor.png";
-import categoryCleaning from "@/assets/categories/cleaning-housekeeping.png";
-import categoryMoving from "@/assets/categories/moving-delivery.png";
-import categoryAuto from "@/assets/categories/auto-services.png";
-import categoryTech from "@/assets/categories/tech-devices.png";
-import categoryBusiness from "@/assets/categories/business-admin.png";
-import categoryWebDesign from "@/assets/categories/web-design.png";
-import categoryEvents from "@/assets/categories/events-hospitality.png";
-import categoryLessons from "@/assets/categories/lessons-coaching.png";
-import categoryRepairs from "@/assets/categories/repairs-specialist.png";
-import categoryCompliance from "@/assets/categories/compliance-certificates.png";
-import categoryBeauty from "@/assets/categories/beauty-grooming.png";
+// Category image utility - uses database URLs with local fallback
 import categoryDefault from "@/assets/categories/default-category.png";
-
-// Map parent category slugs to their placeholder images
-const parentCategoryImages: Record<string, string> = {
-  "handyman-home": categoryHandyman,
-  "plumbing-water": categoryPlumbing,
-  "electrical-lighting": categoryElectrical,
-  "solar-backup-power": categorySolar,
-  "gas-appliances": categoryGas,
-  "security-fencing-access": categorySecurity,
-  "painting-roofing-waterproofing": categoryPainting,
-  "carpentry-joinery-cabinetry": categoryCarpentry,
-  "tiling-flooring-paving": categoryTiling,
-  "gardening-landscaping-outdoor": categoryGarden,
-  "cleaning-housekeeping": categoryCleaning,
-  "moving-removal-delivery": categoryMoving,
-  "auto-mobile-services": categoryAuto,
-  "it-devices-smart-home": categoryTech,
-  "business-admin-bookkeeping": categoryBusiness,
-  "web-design-marketing": categoryWebDesign,
-  "events-hospitality": categoryEvents,
-  "lessons-coaching": categoryLessons,
-  "specialist-repairs-maintenance": categoryRepairs,
-  "compliance-certificates": categoryCompliance,
-  "beauty-grooming": categoryBeauty,
-};
 
 // Map subcategory slugs to their parent category slugs
 const subcategoryToParent: Record<string, string> = {
@@ -198,15 +152,15 @@ const subcategoryToParent: Record<string, string> = {
   "massage-therapy": "beauty-grooming",
 };
 
-// Cache for database image URLs
+// Cache for database image URLs (populated by useServiceCategories hook)
 let dbImageCache: Record<string, string> | null = null;
 
-// Function to set database image cache (called by useCategoryImages hook)
+// Function to set database image cache (called by useServiceCategories hook)
 export const setDbImageCache = (cache: Record<string, string>) => {
   dbImageCache = cache;
 };
 
-// Get category image - checks DB cache first, then falls back to static images
+// Get category image - checks DB cache first, then falls back to default
 export const getCategoryImage = (categorySlug?: string | null, dbImageUrl?: string | null): string => {
   // If a direct DB image URL is provided, use it
   if (dbImageUrl) return dbImageUrl;
@@ -218,22 +172,10 @@ export const getCategoryImage = (categorySlug?: string | null, dbImageUrl?: stri
     return dbImageCache[categorySlug];
   }
   
-  // Fall back to static imports - first check if it's a parent category slug
-  if (parentCategoryImages[categorySlug]) {
-    return parentCategoryImages[categorySlug];
-  }
-  
-  // Then check if it's a subcategory slug and get parent's image
+  // Check if it's a subcategory slug and get parent's image from cache
   const parentSlug = subcategoryToParent[categorySlug];
-  if (parentSlug) {
-    // Check DB cache for parent
-    if (dbImageCache && dbImageCache[parentSlug]) {
-      return dbImageCache[parentSlug];
-    }
-    // Fall back to static
-    if (parentCategoryImages[parentSlug]) {
-      return parentCategoryImages[parentSlug];
-    }
+  if (parentSlug && dbImageCache && dbImageCache[parentSlug]) {
+    return dbImageCache[parentSlug];
   }
   
   return categoryDefault;
@@ -244,8 +186,8 @@ export const getParentCategorySlug = (subcategorySlug: string): string | null =>
   return subcategoryToParent[subcategorySlug] || null;
 };
 
-// Export for backwards compatibility
-export const categoryImageMap = parentCategoryImages;
-
 // Export default image
 export const defaultCategoryImage = categoryDefault;
+
+// Legacy export for backwards compatibility (empty now, use DB cache)
+export const categoryImageMap: Record<string, string> = {};
