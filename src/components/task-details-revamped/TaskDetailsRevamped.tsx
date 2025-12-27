@@ -148,6 +148,7 @@ export const TaskDetailsRevamped = ({
   const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
   const [locationDistance, setLocationDistance] = useState<number | null>(null);
   const [bidSubmissionLoading, setBidSubmissionLoading] = useState({ isLoading: false, message: '' });
+  const [completionLoading, setCompletionLoading] = useState({ isLoading: false, message: '' });
 
   // Hooks
   const {
@@ -359,16 +360,16 @@ export const TaskDetailsRevamped = ({
       // Error handled in hook
     }
   };
-  const handleRequestCompletion = async (evidence: any[]) => {
-    try {
-      await requestCompletion.mutateAsync({
-        taskId: task.id,
-        evidence
-      });
-      setIsEvidenceModalOpen(false);
-    } catch (error) {
-      // Error handled in hook
-    }
+  const handleRequestCompletion = (evidence: any[]) => {
+    // Don't await - let mutation run in background while we navigate
+    requestCompletion.mutateAsync({
+      taskId: task.id,
+      evidence
+    }).then(() => {
+      setCompletionLoading({ isLoading: false, message: '' });
+    }).catch(() => {
+      setCompletionLoading({ isLoading: false, message: '' });
+    });
   };
   const handleCompleteTask = async () => {
     try {
@@ -1527,7 +1528,15 @@ export const TaskDetailsRevamped = ({
           initialView={photoGalleryInitialView}
         />
 
-        <CompletionEvidenceModal open={isEvidenceModalOpen} onOpenChange={setIsEvidenceModalOpen} taskId={task.id} onSubmit={handleRequestCompletion} isSubmitting={requestCompletion.isPending} />
+        <CompletionEvidenceModal 
+          open={isEvidenceModalOpen} 
+          onOpenChange={setIsEvidenceModalOpen} 
+          taskId={task.id} 
+          onSubmit={handleRequestCompletion} 
+          isSubmitting={requestCompletion.isPending}
+          onClose={() => setIsEvidenceModalOpen(false)}
+          onLoadingChange={(isLoading, message) => setCompletionLoading({ isLoading, message: message || '' })}
+        />
 
         <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} />
 
@@ -1618,6 +1627,9 @@ export const TaskDetailsRevamped = ({
 
         {/* Bid Submission Loading Overlay - Rendered at parent level */}
         <LoadingOverlay isOpen={bidSubmissionLoading.isLoading} message={bidSubmissionLoading.message} />
+
+        {/* Completion Submission Loading Overlay - Rendered at parent level */}
+        <LoadingOverlay isOpen={completionLoading.isLoading} message={completionLoading.message} />
 
         {/* Bid Form - Drawer on mobile, Dialog on desktop */}
         {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
