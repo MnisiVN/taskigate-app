@@ -25,6 +25,7 @@ import {
   ChevronRight,
   Shield,
   LogOut,
+  Webhook,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -96,6 +97,7 @@ const navSections: NavSection[] = [
     items: [
       { to: '/admin/settings', icon: Settings, label: 'Platform Settings' },
       { to: '/admin/settings/audit', icon: ScrollText, label: 'Audit Log' },
+      { to: '/admin/system/webhooks', icon: Webhook, label: 'Webhook Inbox' },
     ],
   },
 ];
