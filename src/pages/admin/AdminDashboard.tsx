@@ -1,5 +1,6 @@
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminStatCard } from '@/components/admin/AdminStatCard';
+import { ReconciliationCard } from '@/components/admin/ReconciliationCard';
 import { useAdminStats, useRecentActivity, useTaskTrends, useCategoryDistribution } from '@/hooks/useAdminStats';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -394,6 +395,9 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* TradeSafe Reconciliation */}
+        <ReconciliationCard />
       </div>
     </AdminLayout>
   );
