@@ -92,8 +92,8 @@ export const useRequestCompletion = () => {
         queryClient.refetchQueries({ queryKey: ['badge', 'pending-actions'] }),
       ]);
       
-      // Navigate to "complete" tab
-      navigate('/my-tasks?tab=tasker-active');
+      // Navigate to awaiting approval tab where the task now appears
+      navigate('/my-tasks?tab=awaiting_approval');
     },
     onError: (error: Error, variables, context: any) => {
       // Rollback to previous values on error
