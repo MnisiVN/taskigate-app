@@ -704,13 +704,14 @@ export default function BidDetails() {
                   
                   <div className="px-6 py-4">
                     {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 ? (
-                      <div className="grid grid-cols-4 gap-3">
+                      <div className="grid grid-cols-3 gap-3">
                         {bid.attachments.map((photo, idx) => (
                           <div 
                             key={idx} 
                             className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
                             onClick={() => {
                               setPhotoGalleryInitialIndex(idx);
+                              setPhotoGalleryInitialView("fullscreen");
                               setIsPhotoGalleryOpen(true);
                             }}
                           >
