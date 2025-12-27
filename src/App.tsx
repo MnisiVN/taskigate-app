@@ -73,6 +73,7 @@ const PriceHintsManagement = lazy(() => import("./pages/admin/PriceHintsManageme
 const PlatformSettings = lazy(() => import("./pages/admin/PlatformSettings"));
 const AuditLog = lazy(() => import("./pages/admin/AuditLog"));
 const PlatformAnalytics = lazy(() => import("./pages/admin/PlatformAnalytics"));
+const PlatformWalletHistory = lazy(() => import("./pages/admin/PlatformWalletHistory"));
 
 // Page loading fallback component
 const PageLoadingFallback = () => (
@@ -191,6 +192,7 @@ const App: React.FC = () => (
                     <Route path="/admin/settings" element={<ProtectedRoute requiredRole="admin"><PlatformSettings /></ProtectedRoute>} />
                     <Route path="/admin/settings/audit" element={<ProtectedRoute requiredRole="admin"><AuditLog /></ProtectedRoute>} />
                     <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><PlatformAnalytics /></ProtectedRoute>} />
+                    <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
