@@ -938,22 +938,22 @@ export default function BidDetails() {
         {canAcceptBid && !(updateBidStatus.isPending || isProcessing) && (
           <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom">
             <div className="max-w-2xl mx-auto space-y-2">
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2">
                 {taskId && (
                   <Button
                     variant="outline"
                     onClick={() => setIsMessageSheetOpen(true)}
-                    className="h-11 flex-1 rounded-full"
+                    className="h-11 w-full rounded-full"
                   >
-                    Message
+                    Message {bid.first_name} {bid.last_name?.charAt(0)}.
                   </Button>
                 )}
                 <Button
                   size="lg"
                   onClick={handleAcceptBid}
-                  className="flex-1 min-w-0 h-11 rounded-full"
+                  className="w-full h-11 rounded-full"
                 >
-                  <span className="truncate">Accept & Pay R{bid.amount}</span>
+                  Accept & Pay R{bid.amount}
                 </Button>
               </div>
 
