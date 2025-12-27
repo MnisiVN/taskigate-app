@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,14 +21,19 @@ interface Profile {
   tradesafe_token_id: string | null;
 }
 
+type ProfileStatus = 'idle' | 'loading' | 'loaded' | 'error';
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  profileStatus: ProfileStatus;
+  profileError: string | null;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (data: SignUpData) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
+  retryProfileLoad: () => Promise<void>;
 }
 
 interface SignUpData {
@@ -53,15 +58,33 @@ export const useAuth = () => {
   return context;
 };
 
+// Helper to clear Supabase auth from localStorage
+const clearSupabaseLocalStorage = () => {
+  // Clear all Supabase auth keys for this project
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith('sb-') || key.includes('supabase'))) {
+      keysToRemove.push(key);
+    }
+  }
+  keysToRemove.forEach(key => localStorage.removeItem(key));
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileStatus, setProfileStatus] = useState<ProfileStatus>('idle');
+  const [profileError, setProfileError] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const loadProfile = async (userId: string) => {
+  const loadProfile = useCallback(async (userId: string): Promise<boolean> => {
+    setProfileStatus('loading');
+    setProfileError(null);
+    
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -69,41 +92,140 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         .eq('user_id', userId)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error loading profile:', error);
+        setProfileStatus('error');
+        setProfileError(error.message || 'Failed to load profile');
+        setProfile(null);
+        return false;
+      }
+      
       setProfile(data);
-    } catch (error) {
+      setProfileStatus('loaded');
+      setProfileError(null);
+      return true;
+    } catch (error: any) {
       console.error('Error loading profile:', error);
+      setProfileStatus('error');
+      setProfileError(error.message || 'Failed to load profile');
+      setProfile(null);
+      return false;
     }
-  };
+  }, []);
+
+  const clearAuthState = useCallback(() => {
+    setUser(null);
+    setSession(null);
+    setProfile(null);
+    setProfileStatus('idle');
+    setProfileError(null);
+    setLoading(false);
+    queryClient.clear();
+  }, [queryClient]);
+
+  const retryProfileLoad = useCallback(async () => {
+    if (!user) return;
+    
+    setLoading(true);
+    try {
+      // Try to refresh the session first
+      const { data: { session: refreshedSession } } = await supabase.auth.refreshSession();
+      
+      if (refreshedSession?.user) {
+        await loadProfile(refreshedSession.user.id);
+      } else {
+        // Session refresh failed, force sign out
+        await signOutInternal();
+        toast({
+          title: 'Session expired',
+          description: 'Please sign in again.',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Failed to retry profile load:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, loadProfile, toast]);
+
+  // Internal signOut that doesn't show toast (used for session recovery)
+  const signOutInternal = useCallback(async () => {
+    // Clear app state immediately (local-first logout)
+    clearAuthState();
+    
+    try {
+      // Use local scope to ensure logout works even with network issues
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch (error) {
+      console.error('Supabase signOut error (continuing anyway):', error);
+    }
+    
+    // Forcefully clear localStorage as safety net for PWAs
+    clearSupabaseLocalStorage();
+  }, [clearAuthState]);
 
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        // Clear all cached data on sign out to prevent stale data for next user
-        if (event === 'SIGNED_OUT') {
-          queryClient.clear();
-          setProfile(null);
-          setLoading(false);
+        console.log('[Auth] Event:', event);
+        
+        // Handle token refresh failure - common in PWAs with stale tokens
+        if (event === 'TOKEN_REFRESHED' && !session) {
+          console.log('[Auth] Token refresh produced no session, treating as signed out');
+          clearAuthState();
+          clearSupabaseLocalStorage();
+          return;
         }
         
-        setSession(session);
-        setUser(session?.user ?? null);
+        // Handle explicit sign out
+        if (event === 'SIGNED_OUT') {
+          clearAuthState();
+          return;
+        }
         
-        if (session?.user) {
-          // Set loading true while fetching new user's profile
+        // Handle sign in
+        if (event === 'SIGNED_IN' && session?.user) {
+          setSession(session);
+          setUser(session.user);
           setLoading(true);
+          
+          // Defer profile load to avoid deadlock
           setTimeout(() => {
             loadProfile(session.user.id).finally(() => setLoading(false));
           }, 0);
-        } else {
+          return;
+        }
+        
+        // Handle token refresh success
+        if (event === 'TOKEN_REFRESHED' && session?.user) {
+          setSession(session);
+          setUser(session.user);
+          return;
+        }
+        
+        // Default: update session state
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        if (!session?.user) {
           setProfile(null);
+          setProfileStatus('idle');
         }
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (error) {
+        console.error('[Auth] getSession error:', error);
+        // Clear invalid session state
+        clearAuthState();
+        clearSupabaseLocalStorage();
+        return;
+      }
+      
       setSession(session);
       setUser(session?.user ?? null);
       
@@ -115,7 +237,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => subscription.unsubscribe();
-  }, [queryClient]);
+  }, [queryClient, loadProfile, clearAuthState]);
 
   const signIn = async (email: string, password: string) => {
     try {
@@ -205,22 +327,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Clear ALL React Query cache first to prevent stale data
       queryClient.clear();
       
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      
+      // Clear local state immediately (local-first logout)
       setUser(null);
       setSession(null);
       setProfile(null);
+      setProfileStatus('idle');
+      setProfileError(null);
+      
+      // Use local scope for reliable logout in PWAs
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      
+      // Forcefully clear localStorage as safety net
+      clearSupabaseLocalStorage();
+      
+      if (error) {
+        console.error('Sign out error (continuing anyway):', error);
+      }
       
       toast({
         title: 'Signed out',
         description: 'You have been successfully signed out.',
       });
     } catch (error: any) {
+      // Even if there's an error, ensure local state is cleared
+      clearSupabaseLocalStorage();
+      
       toast({
-        title: 'Sign out failed',
-        description: error.message,
-        variant: 'destructive',
+        title: 'Signed out',
+        description: 'You have been signed out.',
       });
     }
   };
@@ -232,9 +366,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         session,
         profile,
         loading,
+        profileStatus,
+        profileError,
         signIn,
         signUp,
         signOut,
+        retryProfileLoad,
       }}
     >
       {children}
