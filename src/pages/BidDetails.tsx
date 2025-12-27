@@ -21,6 +21,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getUserFriendlyError } from "@/lib/error-messages";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
+import { useLiveRatings } from "@/hooks/useLiveRatings";
 import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useEscrow } from "@/hooks/useEscrow";
 import { getEffectivePlatformFeePercent, getTierInfo, type TierRequirements } from "@/lib/tierUtils";
@@ -330,6 +331,10 @@ export default function BidDetails() {
   const { data: tasker90DayEarnings = 0 } = useTradeSafe90DayEarnings(bid?.tasker_id);
   const { data: taskerMetrics } = useTaskerMetricsForTier(bid?.tasker_id);
   
+  // Fetch live ratings from reviews table
+  const { data: liveRatings } = useLiveRatings(bid?.tasker_id ? [bid.tasker_id] : []);
+  const taskerLiveRating = bid?.tasker_id ? liveRatings?.[bid.tasker_id] : null;
+  
   // Fetch escrow to get stored platform fee after acceptance
   const { escrow } = useEscrow(bid?.tasks?.id);
   
@@ -515,11 +520,11 @@ export default function BidDetails() {
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-foreground">{taskerName}</p>
               <div className="flex items-center gap-2 mt-0.5">
-                {bid.profiles?.rating ? (
+                {(taskerLiveRating?.totalReviews ?? 0) > 0 ? (
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Star className="h-3 w-3 text-warning fill-warning" />
-                    <span className="font-medium">{Number(bid.profiles.rating).toFixed(1)}</span>
-                    <span className="text-muted-foreground/60">({bid.profiles.total_reviews || 0})</span>
+                    <span className="font-medium">{taskerLiveRating?.rating?.toFixed(1) ?? '0.0'}</span>
+                    <span className="text-muted-foreground/60">({taskerLiveRating?.totalReviews ?? 0})</span>
                   </div>
                 ) : (
                   <span className="text-xs text-muted-foreground">New tasker</span>
@@ -536,15 +541,15 @@ export default function BidDetails() {
                 Verified
               </Badge>
             )}
-            {bid.profiles?.total_reviews && bid.profiles.total_reviews > 50 && (
+            {(taskerLiveRating?.totalReviews ?? 0) > 50 && (
               <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-warning/10 text-warning border-warning/20">
                 <Award className="h-2.5 w-2.5 mr-0.5" />
                 Top Rated
               </Badge>
             )}
-            {bid.profiles?.total_reviews && bid.profiles.total_reviews > 0 && (
+            {(taskerLiveRating?.totalReviews ?? 0) > 0 && (
               <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-5 rounded-full">
-                {bid.profiles.total_reviews} tasks
+                {taskerLiveRating?.totalReviews} reviews
               </Badge>
             )}
           </div>
@@ -930,11 +935,11 @@ export default function BidDetails() {
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-foreground">{taskerName}</p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    {bid.profiles?.rating ? (
+                    {(taskerLiveRating?.totalReviews ?? 0) > 0 ? (
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Star className="h-3 w-3 text-warning fill-warning" />
-                        <span className="font-medium">{Number(bid.profiles.rating).toFixed(1)}</span>
-                        <span className="text-muted-foreground/60">({bid.profiles.total_reviews || 0})</span>
+                        <span className="font-medium">{taskerLiveRating?.rating?.toFixed(1) ?? '0.0'}</span>
+                        <span className="text-muted-foreground/60">({taskerLiveRating?.totalReviews ?? 0})</span>
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">New tasker</span>
@@ -951,15 +956,15 @@ export default function BidDetails() {
                     Verified
                   </Badge>
                 )}
-                {bid.profiles?.total_reviews && bid.profiles.total_reviews > 50 && (
+                {(taskerLiveRating?.totalReviews ?? 0) > 50 && (
                   <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-warning/10 text-warning border-warning/20">
                     <Award className="h-2.5 w-2.5 mr-0.5" />
                     Top Rated
                   </Badge>
                 )}
-                {bid.profiles?.total_reviews && bid.profiles.total_reviews > 0 && (
+                {(taskerLiveRating?.totalReviews ?? 0) > 0 && (
                   <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-5 rounded-full">
-                    {bid.profiles.total_reviews} tasks
+                    {taskerLiveRating?.totalReviews} reviews
                   </Badge>
                 )}
               </div>
