@@ -1008,19 +1008,29 @@ export default function BidDetails() {
                   </Badge>
                 </div>
                 
-                <PortfolioCarousel 
-                    photos={bid.attachments} 
-                    onPhotoClick={(index) => {
-                      setPhotoGalleryInitialIndex(index);
-                      setPhotoGalleryInitialView("fullscreen");
-                      setIsPhotoGalleryOpen(true);
-                    }}
-                    onOpenGrid={() => {
-                      setPhotoGalleryInitialIndex(0);
-                      setPhotoGalleryInitialView("grid");
-                      setIsPhotoGalleryOpen(true);
-                    }}
-                  />
+                <div className="px-4 py-4">
+                  <div className="grid grid-cols-3 gap-3">
+                    {bid.attachments.map((photo, idx) => (
+                      <div 
+                        key={idx} 
+                        className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                        onClick={() => {
+                          setPhotoGalleryInitialIndex(idx);
+                          setPhotoGalleryInitialView("fullscreen");
+                          setIsPhotoGalleryOpen(true);
+                        }}
+                      >
+                        {isSafeImageUrl(photo) ? (
+                          <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
+                        ) : (
+                          <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
+                            <AlertTriangle className="h-6 w-6 text-destructive" />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </>
           )}
