@@ -625,16 +625,6 @@ export default function BidDetails() {
               </Button>
               <h1 className="text-base font-semibold">Bid Details</h1>
             </div>
-            {taskId && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsMessageSheetOpen(true)}
-                className="shrink-0 h-9 w-9"
-              >
-                <MessageCircle className="h-5 w-5" />
-              </Button>
-            )}
           </div>
         </div>
 
@@ -955,7 +945,6 @@ export default function BidDetails() {
                     onClick={() => setIsMessageSheetOpen(true)}
                     className="h-11 flex-1 rounded-full"
                   >
-                    <MessageCircle className="h-5 w-5 mr-2" />
                     Message
                   </Button>
                 )}
@@ -964,7 +953,6 @@ export default function BidDetails() {
                   onClick={handleAcceptBid}
                   className="flex-1 min-w-0 h-11 rounded-full"
                 >
-                  <CheckCircle className="h-4 w-4 mr-2 flex-shrink-0" />
                   <span className="truncate">Accept & Pay R{bid.amount}</span>
                 </Button>
               </div>
