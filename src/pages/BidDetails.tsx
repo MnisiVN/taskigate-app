@@ -943,7 +943,7 @@ export default function BidDetails() {
                   <Button
                     variant="outline"
                     onClick={() => setIsMessageSheetOpen(true)}
-                    className="h-11 rounded-full whitespace-nowrap px-4"
+                    className="h-11 flex-1 rounded-full whitespace-nowrap"
                   >
                     Message {bid.first_name} {bid.last_name?.charAt(0)}.
                   </Button>
@@ -951,7 +951,7 @@ export default function BidDetails() {
                 <Button
                   size="lg"
                   onClick={handleAcceptBid}
-                  className="flex-1 h-11 rounded-full whitespace-nowrap"
+                  className="h-11 flex-1 rounded-full whitespace-nowrap"
                 >
                   Accept & Pay R{bid.amount}
                 </Button>
