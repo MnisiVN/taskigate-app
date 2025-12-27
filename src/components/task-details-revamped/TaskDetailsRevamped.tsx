@@ -518,7 +518,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -538,7 +538,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -593,7 +593,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -614,7 +614,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -653,7 +653,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -711,7 +711,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -733,7 +733,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${task.postedBy.name.split(" ")[0]}`,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };
@@ -978,7 +978,7 @@ export const TaskDetailsRevamped = ({
               {/* Posted By Section - Mobile Only (on desktop it's in sidebar) */}
               <div className="lg:hidden">
                 <TaskSection title="Posted By">
-                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} rating={task.postedBy.rating} reviewCount={task.postedBy.reviewCount} location={task.postedBy.location} memberSince={task.postedBy.memberSince} />
+                  <TaskClientCard name={task.postedBy?.name || 'User'} avatarUrl={task.postedBy?.avatar} rating={task.postedBy?.rating} reviewCount={task.postedBy?.reviewCount} location={task.postedBy?.location} memberSince={task.postedBy?.memberSince} />
                 </TaskSection>
               </div>
 
@@ -1335,7 +1335,7 @@ export const TaskDetailsRevamped = ({
                 {/* Posted By Card */}
                 <div className="bg-card rounded-2xl border border-border p-5">
                   <h3 className="text-sm font-semibold text-foreground mb-3">Posted By</h3>
-                  <TaskClientCard name={task.postedBy.name} avatarUrl={task.postedBy.avatar} rating={task.postedBy.rating} reviewCount={task.postedBy.reviewCount} location={task.postedBy.location} memberSince={task.postedBy.memberSince} />
+                  <TaskClientCard name={task.postedBy?.name || 'User'} avatarUrl={task.postedBy?.avatar} rating={task.postedBy?.rating} reviewCount={task.postedBy?.reviewCount} location={task.postedBy?.location} memberSince={task.postedBy?.memberSince} />
                 </div>
 
                 {/* Bids Section - Only for task owner on open tasks */}
@@ -1393,10 +1393,10 @@ export const TaskDetailsRevamped = ({
                             <p className="text-base font-medium text-foreground">
                               {task.postedBy?.name || 'User'}
                             </p>
-                            {task.postedBy.rating && <div className="flex items-center text-xs text-muted-foreground">
+                            {task.postedBy?.rating && <div className="flex items-center text-xs text-muted-foreground">
                               <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
                               <span>
-                                {Number(task.postedBy.rating).toFixed(1)} ({task.postedBy.reviewCount || 0} reviews)
+                                {Number(task.postedBy.rating).toFixed(1)} ({task.postedBy?.reviewCount || 0} reviews)
                               </span>
                             </div>}
                           </div>
