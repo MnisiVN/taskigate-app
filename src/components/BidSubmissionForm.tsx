@@ -266,7 +266,7 @@ export const BidSubmissionForm = ({
   const youReceive = amount ? parseFloat(amount) - platformFee : 0;
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || !etaDays) {
+    if (!amount || !etaDays || !message.trim()) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -531,8 +531,10 @@ export const BidSubmissionForm = ({
 
                 {/* Message to Client */}
                 <div className="space-y-2">
-                  <Label htmlFor="message" className="text-sm font-medium">Your Proposal</Label>
-                  <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" rows={5} placeholder="Explain your approach, experience, or ask any questions..." maxLength={500} />
+                  <Label htmlFor="message" className="text-sm font-medium">
+                    Your Proposal <span className="text-destructive">*</span>
+                  </Label>
+                  <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} className="text-sm border-2 focus-visible:ring-offset-0 resize-none" rows={5} placeholder="Explain your approach, experience, or ask any questions..." maxLength={500} required />
                   <div className="flex justify-between items-center">
                     <div className="text-xs text-muted-foreground">
                       <span>{charCount}</span> / 500 characters
