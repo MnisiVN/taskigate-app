@@ -2,10 +2,18 @@ import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import type { Tables } from '@/integrations/supabase/types';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
 
-type Wallet = Tables<'wallets'>;
+export interface Wallet {
+  id: string;
+  user_id: string;
+  balance: number;
+  held_balance: number;
+  currency: string;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
 
 export const useWallet = () => {
   const { user } = useAuth();
@@ -29,6 +37,7 @@ export const useWallet = () => {
           .insert({
             user_id: user!.id,
             balance: 0,
+            held_balance: 0,
             currency: 'ZAR'
           })
           .select()
@@ -38,7 +47,12 @@ export const useWallet = () => {
         return newWallet as Wallet;
       }
       
-      return data as Wallet;
+      // Handle backwards compatibility for wallets without held_balance
+      return {
+        ...data,
+        held_balance: data.held_balance ?? 0,
+        version: data.version ?? 0
+      } as Wallet;
     },
     enabled: !!user,
     ...CACHE_FINANCIAL,
@@ -60,7 +74,12 @@ export const useWallet = () => {
         },
         (payload) => {
           if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            queryClient.setQueryData(['wallet', user.id], payload.new as Wallet);
+            const newWallet = payload.new as any;
+            queryClient.setQueryData(['wallet', user.id], {
+              ...newWallet,
+              held_balance: newWallet.held_balance ?? 0,
+              version: newWallet.version ?? 0
+            } as Wallet);
           }
         }
       )
@@ -73,5 +92,18 @@ export const useWallet = () => {
 
   const error = queryError ? (queryError instanceof Error ? queryError.message : 'Failed to fetch wallet') : null;
 
-  return { wallet: wallet ?? null, loading, error };
+  // Computed values for convenience
+  const availableBalance = wallet?.balance ?? 0;
+  const heldBalance = wallet?.held_balance ?? 0;
+  const totalBalance = availableBalance + heldBalance;
+
+  return { 
+    wallet: wallet ?? null, 
+    loading, 
+    error,
+    // Convenience accessors
+    availableBalance,
+    heldBalance,
+    totalBalance
+  };
 };

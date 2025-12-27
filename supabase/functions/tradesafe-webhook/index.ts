@@ -44,8 +44,6 @@ Deno.serve(async (req) => {
     console.log(`[${correlationId}] TradeSafe webhook payload:`, JSON.stringify(payload, null, 2));
 
     // ---- Extract robustly (supports both event-style and state-style) ------
-    // Event style: { event, data: { id, reference, state, balance } }
-    // State style:  { type, id, reference, state, balance }
     const event: string | null = payload.event ?? null;
     const data = payload.data ?? {};
     const transactionId: string | null =
@@ -76,14 +74,14 @@ Deno.serve(async (req) => {
         ? String(allocations[0].state).toUpperCase() 
         : null;
 
+    // Generate a unique event ID for idempotency
+    const eventId = payload.webhook_id ?? payload.event_id ?? payload.id ?? 
+      `${transactionId ?? 'unknown'}-${event ?? state ?? 'event'}-${Date.now()}`;
+
     if (!transactionId && !reference) {
       console.error(`[${correlationId}] No transaction ID or reference in payload`);
       return json({ error: 'Missing transaction identifier' }, 400);
     }
-
-    // ---- Map to local statuses --------------------------------------------
-    const { escrowStatus: mappedEscrow, taskStatus: mappedTask } = mapToLocalStatus(event, state, allocationState, balance);
-    console.log(`[${correlationId}] Status mapping`, { event, state, allocationState, balance, mappedEscrow, mappedTask });
 
     // ---- DB (use SERVICE ROLE for webhooks) --------------------------------
     const supabase = createClient(
@@ -91,18 +89,61 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
+    // ---- INBOX PATTERN: Check for duplicates first -------------------------
+    const { data: existingInbox, error: inboxCheckErr } = await supabase
+      .from('webhook_inbox')
+      .select('id, status')
+      .eq('provider', 'TRADESAFE')
+      .eq('event_id', eventId)
+      .maybeSingle();
+
+    if (inboxCheckErr) {
+      console.error(`[${correlationId}] Error checking inbox:`, inboxCheckErr);
+    }
+
+    if (existingInbox) {
+      console.log(`[${correlationId}] Duplicate webhook detected (${eventId}), returning OK`);
+      return json({ success: true, note: 'Already processed' });
+    }
+
+    // Insert into inbox
+    const { error: inboxInsertErr } = await supabase
+      .from('webhook_inbox')
+      .insert({
+        provider: 'TRADESAFE',
+        event_id: eventId,
+        event_type: event ?? state ?? 'unknown',
+        payload: payload,
+        status: 'pending',
+        received_at: new Date().toISOString()
+      });
+
+    if (inboxInsertErr) {
+      // If unique constraint violation, it's a duplicate
+      if (inboxInsertErr.code === '23505') {
+        console.log(`[${correlationId}] Duplicate webhook (constraint), returning OK`);
+        return json({ success: true, note: 'Already processed' });
+      }
+      console.error(`[${correlationId}] Error inserting inbox:`, inboxInsertErr);
+    }
+
+    // ---- Map to local statuses --------------------------------------------
+    const { escrowStatus: mappedEscrow, taskStatus: mappedTask, ledgerAction } = mapToLocalStatus(event, state, allocationState, balance);
+    console.log(`[${correlationId}] Status mapping`, { event, state, allocationState, balance, mappedEscrow, mappedTask, ledgerAction });
+
     // 1) Try precise match by provider_ref (TradeSafe tx id)
-    let escrowRow: { id: string; status: string; ref_type: string; ref_id: string } | null = null;
+    let escrowRow: { id: string; status: string; ref_type: string; ref_id: string; amount: number; payee_id: string; payer_id: string } | null = null;
 
     if (transactionId) {
       const { data: escByProvider, error } = await supabase
         .from('escrows')
-        .select('id, status, ref_type, ref_id')
+        .select('id, status, ref_type, ref_id, amount, payee_id, payer_id')
         .eq('provider_ref', transactionId)
         .maybeSingle();
 
       if (error) {
         console.error(`[${correlationId}] DB error (provider_ref lookup):`, error);
+        await markInboxFailed(supabase, eventId, error.message);
         return json({ error: 'DB error' }, 500);
       }
       if (escByProvider) escrowRow = escByProvider as any;
@@ -115,7 +156,7 @@ Deno.serve(async (req) => {
       if (ref_type && ref_id) {
         const { data: escByRef, error } = await supabase
           .from('escrows')
-          .select('id, status, ref_type, ref_id')
+          .select('id, status, ref_type, ref_id, amount, payee_id, payer_id')
           .eq('ref_type', ref_type)
           .eq('ref_id', ref_id)
           .order('created_at', { ascending: false })
@@ -124,6 +165,7 @@ Deno.serve(async (req) => {
 
         if (error) {
           console.error(`[${correlationId}] DB error (reference lookup):`, error);
+          await markInboxFailed(supabase, eventId, error.message);
           return json({ error: 'DB error' }, 500);
         }
         if (escByRef) escrowRow = escByRef as any;
@@ -132,6 +174,7 @@ Deno.serve(async (req) => {
 
     if (!escrowRow) {
       console.warn(`[${correlationId}] Escrow not found`, { transactionId, reference, state, event });
+      await markInboxProcessed(supabase, eventId);
       return json({ success: true, note: 'Escrow not found' });
     }
 
@@ -148,6 +191,7 @@ Deno.serve(async (req) => {
 
       if (upErr) {
         console.error(`[${correlationId}] DB update error (escrow):`, upErr);
+        await markInboxFailed(supabase, eventId, upErr.message);
         return json({ error: 'DB error' }, 500);
       }
       console.log(`[${correlationId}] Escrow ${escUpdated?.id ?? escrowRow.id} -> ${escUpdated?.status ?? mappedEscrow}`);
@@ -168,80 +212,31 @@ Deno.serve(async (req) => {
       } else {
         console.log(`[${correlationId}] Task ${taskUpdated?.id ?? escrowRow.ref_id} -> ${taskUpdated?.status ?? mappedTask}`);
       }
-
-      // On completion: record wallet ledger entries for earnings
-      if (mappedTask === 'completed' && escrowRow.ref_type === 'task') {
-        try {
-          const { data: task, error: taskFetchErr } = await supabase
-            .from('tasks')
-            .select('id, client_id, accepted_bid_id')
-            .eq('id', escrowRow.ref_id)
-            .single();
-
-          if (taskFetchErr || !task || !task.accepted_bid_id) {
-            console.error(`[${correlationId}] Error fetching task for ledger:`, taskFetchErr);
-          } else {
-            const { data: bid, error: bidErr } = await supabase
-              .from('bids')
-              .select('tasker_id, amount')
-              .eq('id', task.accepted_bid_id)
-              .single();
-
-            if (bidErr || !bid) {
-              console.error(`[${correlationId}] Error fetching bid for ledger:`, bidErr);
-            } else {
-              const taskerId = bid.tasker_id;
-              const amount = Number(bid.amount);
-
-              const { data: taskerWallet, error: walletErr } = await supabase
-                .from('wallets')
-                .select('id')
-                .eq('user_id', taskerId)
-                .single();
-
-              if (walletErr || !taskerWallet) {
-                console.error(`[${correlationId}] Error fetching tasker wallet:`, walletErr);
-              } else {
-                const { error: ledgerErr } = await supabase
-                  .from('wallet_ledger')
-                  .insert({
-                    wallet_id: taskerWallet.id,
-                    type: 'release',
-                    amount: amount,
-                    ref_type: 'task',
-                    ref_id: task.id,
-                    meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
-                  });
-
-                if (ledgerErr) {
-                  console.error(`[${correlationId}] Error creating ledger entry:`, ledgerErr);
-                } else {
-                  console.log(`[${correlationId}] Wallet ledger entry created: ${amount} for tasker ${taskerId}`);
-                }
-              }
-            }
-          }
-        } catch (ledgerError) {
-          console.error(`[${correlationId}] Exception creating ledger entry:`, ledgerError);
-        }
-      }
-
-      // On failure/cancel, clear accepted bid and reject it
-      if (mappedTask === 'cancelled') {
-        const { error: clearErr } = await supabase
-          .from('tasks')
-          .update({ accepted_bid_id: null })
-          .eq('id', escrowRow.ref_id);
-        if (clearErr) console.error(`[${correlationId}] DB update error (clear accepted bid):`, clearErr);
-
-        const { error: rejectErr } = await supabase
-          .from('bids')
-          .update({ status: 'rejected' })
-          .eq('task_id', escrowRow.ref_id)
-          .eq('status', 'accepted');
-        if (rejectErr) console.error(`[${correlationId}] DB update error (reject bid):`, rejectErr);
-      }
     }
+
+    // ---- Create ledger entries based on action -----------------------------
+    if (ledgerAction && escrowRow.ref_type === 'task') {
+      await processLedgerAction(supabase, correlationId, ledgerAction, escrowRow, eventId, transactionId, reference);
+    }
+
+    // On failure/cancel, clear accepted bid and reject it
+    if (mappedTask === 'cancelled') {
+      const { error: clearErr } = await supabase
+        .from('tasks')
+        .update({ accepted_bid_id: null })
+        .eq('id', escrowRow.ref_id);
+      if (clearErr) console.error(`[${correlationId}] DB update error (clear accepted bid):`, clearErr);
+
+      const { error: rejectErr } = await supabase
+        .from('bids')
+        .update({ status: 'rejected' })
+        .eq('task_id', escrowRow.ref_id)
+        .eq('status', 'accepted');
+      if (rejectErr) console.error(`[${correlationId}] DB update error (reject bid):`, rejectErr);
+    }
+
+    // Mark inbox as processed
+    await markInboxProcessed(supabase, eventId);
 
     console.log(`[${correlationId}] Webhook processed successfully`);
     return json({ success: true });
@@ -261,8 +256,191 @@ function json(payload: unknown, status = 200) {
   });
 }
 
+async function markInboxProcessed(supabase: any, eventId: string) {
+  await supabase
+    .from('webhook_inbox')
+    .update({ status: 'processed', processed_at: new Date().toISOString() })
+    .eq('provider', 'TRADESAFE')
+    .eq('event_id', eventId);
+}
+
+async function markInboxFailed(supabase: any, eventId: string, errorMessage: string) {
+  await supabase
+    .from('webhook_inbox')
+    .update({ status: 'failed', error_message: errorMessage, processed_at: new Date().toISOString() })
+    .eq('provider', 'TRADESAFE')
+    .eq('event_id', eventId);
+}
+
+async function processLedgerAction(
+  supabase: any,
+  correlationId: string,
+  action: 'funded' | 'released' | 'refunded' | 'hold' | 'release_hold',
+  escrowRow: { id: string; ref_id: string; amount: number; payee_id: string; payer_id: string },
+  eventId: string,
+  transactionId: string | null,
+  reference: string | null
+) {
+  try {
+    const { data: task, error: taskFetchErr } = await supabase
+      .from('tasks')
+      .select('id, client_id, accepted_bid_id')
+      .eq('id', escrowRow.ref_id)
+      .single();
+
+    if (taskFetchErr || !task) {
+      console.error(`[${correlationId}] Error fetching task for ledger:`, taskFetchErr);
+      return;
+    }
+
+    // Get bid and tasker info
+    const { data: bid, error: bidErr } = await supabase
+      .from('bids')
+      .select('tasker_id, amount')
+      .eq('id', task.accepted_bid_id)
+      .maybeSingle();
+
+    if (bidErr) {
+      console.error(`[${correlationId}] Error fetching bid:`, bidErr);
+    }
+
+    const amount = Number(bid?.amount ?? escrowRow.amount);
+    const taskerId = bid?.tasker_id ?? escrowRow.payee_id;
+    const clientId = task.client_id ?? escrowRow.payer_id;
+
+    switch (action) {
+      case 'funded':
+      case 'hold':
+        // Client's funds are held in escrow - create HOLD entry on client wallet
+        await createLedgerEntry(supabase, correlationId, {
+          userId: clientId,
+          type: 'hold',
+          amount: amount,
+          direction: 'OUT',
+          refType: 'escrow',
+          refId: escrowRow.id,
+          externalProvider: 'TRADESAFE',
+          externalEventId: `${eventId}-hold`,
+          externalReference: transactionId ?? reference ?? undefined,
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+        });
+        break;
+
+      case 'released':
+        // Release payout to tasker - create RELEASE entry on tasker wallet
+        await createLedgerEntry(supabase, correlationId, {
+          userId: taskerId,
+          type: 'release',
+          amount: amount,
+          direction: 'IN',
+          refType: 'task',
+          refId: task.id,
+          externalProvider: 'TRADESAFE',
+          externalEventId: `${eventId}-release`,
+          externalReference: transactionId ?? reference ?? undefined,
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+        });
+        
+        // Also release the hold on client wallet
+        await createLedgerEntry(supabase, correlationId, {
+          userId: clientId,
+          type: 'release_payout',
+          amount: amount,
+          direction: 'OUT',
+          refType: 'escrow',
+          refId: escrowRow.id,
+          externalProvider: 'TRADESAFE',
+          externalEventId: `${eventId}-release-payout`,
+          externalReference: transactionId ?? reference ?? undefined,
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+        });
+        break;
+
+      case 'refunded':
+      case 'release_hold':
+        // Refund to client - release hold back to available
+        await createLedgerEntry(supabase, correlationId, {
+          userId: clientId,
+          type: 'release_hold',
+          amount: amount,
+          direction: 'IN',
+          refType: 'escrow',
+          refId: escrowRow.id,
+          externalProvider: 'TRADESAFE',
+          externalEventId: `${eventId}-refund`,
+          externalReference: transactionId ?? reference ?? undefined,
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId, refund: true }
+        });
+        break;
+    }
+  } catch (ledgerError) {
+    console.error(`[${correlationId}] Exception creating ledger entry:`, ledgerError);
+  }
+}
+
+async function createLedgerEntry(
+  supabase: any,
+  correlationId: string,
+  params: {
+    userId: string;
+    type: string;
+    amount: number;
+    direction: 'IN' | 'OUT';
+    refType?: string;
+    refId?: string;
+    externalProvider?: string;
+    externalEventId?: string;
+    externalReference?: string;
+    meta?: Record<string, any>;
+  }
+) {
+  // Get user's wallet
+  const { data: wallet, error: walletErr } = await supabase
+    .from('wallets')
+    .select('id')
+    .eq('user_id', params.userId)
+    .single();
+
+  if (walletErr || !wallet) {
+    console.error(`[${correlationId}] Wallet not found for user ${params.userId}:`, walletErr);
+    return;
+  }
+
+  // Use the DB function for atomic insert + balance recalculation
+  const { data: ledgerId, error: ledgerErr } = await supabase
+    .rpc('insert_ledger_entry', {
+      p_wallet_id: wallet.id,
+      p_type: params.type,
+      p_amount: params.amount,
+      p_direction: params.direction,
+      p_ref_type: params.refType ?? null,
+      p_ref_id: params.refId ?? null,
+      p_external_provider: params.externalProvider ?? null,
+      p_external_event_id: params.externalEventId ?? null,
+      p_external_reference: params.externalReference ?? null,
+      p_meta: params.meta ?? {},
+      p_occurred_at: new Date().toISOString()
+    });
+
+  if (ledgerErr) {
+    // Check if it's a duplicate (which is fine - idempotent)
+    if (ledgerErr.code === '23505' || ledgerErr.message?.includes('duplicate')) {
+      console.log(`[${correlationId}] Duplicate ledger entry skipped: ${params.externalEventId}`);
+      return;
+    }
+    console.error(`[${correlationId}] Error creating ledger entry:`, ledgerErr);
+    return;
+  }
+
+  if (ledgerId) {
+    console.log(`[${correlationId}] Ledger entry created: ${params.type} ${params.amount} for user ${params.userId}`);
+  } else {
+    console.log(`[${correlationId}] Ledger entry skipped (duplicate): ${params.externalEventId}`);
+  }
+}
+
 /**
- * Map TradeSafe event / state / allocation state / balance to local escrow + task statuses
+ * Map TradeSafe event / state / allocation state / balance to local escrow + task statuses + ledger action
  */
 function mapToLocalStatus(
   event: string | null,
@@ -270,49 +448,63 @@ function mapToLocalStatus(
   allocationState: string | null,
   balance: number | null
 ): {
-  escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | null;
+  escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | 'refunded' | null;
   taskStatus: 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | null;
+  ledgerAction: 'funded' | 'released' | 'refunded' | 'hold' | 'release_hold' | null;
 } {
-  let escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | null = null;
+  let escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | 'refunded' | null = null;
   let taskStatus: 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | null = null;
+  let ledgerAction: 'funded' | 'released' | 'refunded' | 'hold' | 'release_hold' | null = null;
 
   switch ((event || '').toLowerCase()) {
     case 'transaction.funded':
     case 'transaction.deposit_completed':
       escrowStatus = 'escrow_funded';
       taskStatus = null;
-      return { escrowStatus, taskStatus };
+      ledgerAction = 'funded';
+      return { escrowStatus, taskStatus, ledgerAction };
     case 'transaction.completed':
       escrowStatus = 'released';
       taskStatus = 'completed';
-      return { escrowStatus, taskStatus };
+      ledgerAction = 'released';
+      return { escrowStatus, taskStatus, ledgerAction };
+    case 'transaction.refunded':
+      escrowStatus = 'refunded';
+      taskStatus = 'cancelled';
+      ledgerAction = 'refunded';
+      return { escrowStatus, taskStatus, ledgerAction };
     case 'transaction.failed':
     case 'transaction.cancelled':
       escrowStatus = 'failed';
       taskStatus = 'cancelled';
-      return { escrowStatus, taskStatus };
+      ledgerAction = 'release_hold';
+      return { escrowStatus, taskStatus, ledgerAction };
     default:
       break;
   }
 
   if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED') {
-    return { escrowStatus: 'released', taskStatus: 'completed' };
+    return { escrowStatus: 'released', taskStatus: 'completed', ledgerAction: 'released' };
+  }
+
+  if (state === 'REFUNDED') {
+    return { escrowStatus: 'refunded', taskStatus: 'cancelled', ledgerAction: 'refunded' };
   }
 
   switch (allocationState || '') {
     case 'INITIATED':
-      return { escrowStatus: 'escrow_funded', taskStatus: 'in_progress' };
+      return { escrowStatus: 'escrow_funded', taskStatus: 'in_progress', ledgerAction: null };
     case 'DELIVERED':
       if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED' || balance === 0) {
-        return { escrowStatus: 'released', taskStatus: 'completed' };
+        return { escrowStatus: 'released', taskStatus: 'completed', ledgerAction: 'released' };
       }
-      return { escrowStatus: 'escrow_funded', taskStatus: 'awaiting_review' };
+      return { escrowStatus: 'escrow_funded', taskStatus: 'awaiting_review', ledgerAction: null };
     case 'ACCEPTED':
-      return { escrowStatus: 'released', taskStatus: 'completed' };
+      return { escrowStatus: 'released', taskStatus: 'completed', ledgerAction: 'released' };
   }
 
   if (typeof balance === 'number' && balance > 0) {
-    return { escrowStatus: 'escrow_funded', taskStatus: null };
+    return { escrowStatus: 'escrow_funded', taskStatus: null, ledgerAction: 'funded' };
   }
 
   switch (state || '') {
@@ -321,21 +513,29 @@ function mapToLocalStatus(
     case 'DEPOSIT_COMPLETED':
       escrowStatus = 'escrow_funded';
       taskStatus = null;
+      ledgerAction = 'funded';
       break;
     case 'COMPLETED':
     case 'RELEASED':
       escrowStatus = 'released';
       taskStatus = 'completed';
+      ledgerAction = 'released';
+      break;
+    case 'REFUNDED':
+      escrowStatus = 'refunded';
+      taskStatus = 'cancelled';
+      ledgerAction = 'refunded';
       break;
     case 'FAILED':
     case 'CANCELLED':
     case 'CANCELED':
       escrowStatus = 'failed';
       taskStatus = 'cancelled';
+      ledgerAction = 'release_hold';
       break;
     default:
       escrowStatus = 'pending_deposit';
       break;
   }
-  return { escrowStatus, taskStatus };
+  return { escrowStatus, taskStatus, ledgerAction };
 }
