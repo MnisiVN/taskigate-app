@@ -1,0 +1,239 @@
+import { useState } from 'react';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { AdminDataTable } from '@/components/admin/AdminDataTable';
+import { useAdminWallets, useWalletLedger, useAdjustWalletBalance } from '@/hooks/useAdminFinance';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Search, RefreshCw, Eye, PlusCircle, MinusCircle } from 'lucide-react';
+import { format } from 'date-fns';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+const WalletsManagement = () => {
+  const [search, setSearch] = useState('');
+  const [selectedWallet, setSelectedWallet] = useState<any>(null);
+  const [adjustModal, setAdjustModal] = useState<any>(null);
+  const [adjustAmount, setAdjustAmount] = useState('');
+  const [adjustReason, setAdjustReason] = useState('');
+
+  const { data: wallets, isLoading, refetch } = useAdminWallets(search);
+  const { data: ledger } = useWalletLedger(selectedWallet?.id);
+  const adjustBalance = useAdjustWalletBalance();
+
+  const handleAdjust = () => {
+    if (adjustModal && adjustAmount && adjustReason) {
+      adjustBalance.mutate({
+        userId: adjustModal.user_id,
+        amount: Number(adjustAmount),
+        reason: adjustReason,
+      }, {
+        onSuccess: () => {
+          setAdjustModal(null);
+          setAdjustAmount('');
+          setAdjustReason('');
+        }
+      });
+    }
+  };
+
+  const columns = [
+    {
+      key: 'user',
+      label: 'User',
+      render: (wallet: any) => (
+        <div className="flex items-center gap-3">
+          <Avatar className="h-8 w-8">
+            <AvatarImage src={wallet.profile?.avatar_url} />
+            <AvatarFallback>
+              {wallet.profile?.first_name?.[0]}{wallet.profile?.last_name?.[0]}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="font-medium">
+              {wallet.profile?.first_name} {wallet.profile?.last_name}
+            </p>
+            <p className="text-xs text-muted-foreground font-mono">
+              {wallet.user_id.slice(0, 8)}...
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'balance',
+      label: 'Balance',
+      render: (wallet: any) => (
+        <span className="font-bold text-lg">
+          R{wallet.balance?.toLocaleString()}
+        </span>
+      ),
+    },
+    {
+      key: 'currency',
+      label: 'Currency',
+      render: (wallet: any) => (
+        <Badge variant="outline">{wallet.currency}</Badge>
+      ),
+    },
+    {
+      key: 'updated_at',
+      label: 'Last Updated',
+      render: (wallet: any) => (
+        <span className="text-sm text-muted-foreground">
+          {format(new Date(wallet.updated_at), 'dd MMM yyyy HH:mm')}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      render: (wallet: any) => (
+        <div className="flex gap-2">
+          <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>
+            <Eye className="h-4 w-4" />
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setAdjustModal(wallet)}>
+            Adjust
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  const totalBalance = wallets?.reduce((sum, w) => sum + w.balance, 0) || 0;
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Wallets Overview</h1>
+            <p className="text-muted-foreground">
+              Total platform balance: R{totalBalance.toLocaleString()}
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
+        </div>
+
+        <div className="relative max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name or ID..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+
+        <AdminDataTable
+          columns={columns}
+          data={wallets || []}
+          isLoading={isLoading}
+        />
+
+        {/* Ledger View Modal */}
+        <Dialog open={!!selectedWallet} onOpenChange={() => setSelectedWallet(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                Wallet Transactions - {selectedWallet?.profile?.first_name} {selectedWallet?.profile?.last_name}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              <div className="bg-muted p-4 rounded-lg mb-4">
+                <p className="text-sm text-muted-foreground">Current Balance</p>
+                <p className="text-3xl font-bold">R{selectedWallet?.balance?.toLocaleString()}</p>
+              </div>
+              <ScrollArea className="h-[400px]">
+                <div className="space-y-2">
+                  {ledger?.map((entry: any) => (
+                    <div key={entry.id} className="flex items-center justify-between p-3 bg-card border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        {entry.amount > 0 ? (
+                          <PlusCircle className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <MinusCircle className="h-5 w-5 text-red-500" />
+                        )}
+                        <div>
+                          <Badge variant="outline">{entry.type}</Badge>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {format(new Date(entry.created_at), 'dd MMM yyyy HH:mm')}
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`font-bold ${entry.amount > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                        {entry.amount > 0 ? '+' : ''}R{entry.amount?.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                  {(!ledger || ledger.length === 0) && (
+                    <p className="text-center text-muted-foreground py-8">No transactions found</p>
+                  )}
+                </div>
+              </ScrollArea>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Adjust Balance Modal */}
+        <Dialog open={!!adjustModal} onOpenChange={() => setAdjustModal(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Adjust Wallet Balance</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div>
+                <Label>User</Label>
+                <p className="text-sm font-medium">
+                  {adjustModal?.profile?.first_name} {adjustModal?.profile?.last_name}
+                </p>
+              </div>
+              <div>
+                <Label>Current Balance</Label>
+                <p className="text-lg font-bold">R{adjustModal?.balance?.toLocaleString()}</p>
+              </div>
+              <div>
+                <Label>Adjustment Amount (use negative for deduction)</Label>
+                <Input
+                  type="number"
+                  value={adjustAmount}
+                  onChange={(e) => setAdjustAmount(e.target.value)}
+                  placeholder="e.g., 100 or -50"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label>Reason (required)</Label>
+                <Textarea
+                  value={adjustReason}
+                  onChange={(e) => setAdjustReason(e.target.value)}
+                  placeholder="Reason for this adjustment..."
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAdjustModal(null)}>Cancel</Button>
+              <Button 
+                onClick={handleAdjust} 
+                disabled={!adjustAmount || !adjustReason || adjustBalance.isPending}
+              >
+                Apply Adjustment
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default WalletsManagement;

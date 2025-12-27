@@ -1,0 +1,191 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+export const useAdminEscrows = (status?: string) => {
+  return useQuery({
+    queryKey: ['admin-escrows', status],
+    queryFn: async () => {
+      let query = supabase
+        .from('escrows')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (status && status !== 'all') {
+        query = query.eq('status', status);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+};
+
+export const useUpdateEscrowStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ 
+      escrowId, 
+      status 
+    }: { 
+      escrowId: string; 
+      status: 'released' | 'refunded';
+    }) => {
+      const { error } = await supabase
+        .from('escrows')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', escrowId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-escrows'] });
+      toast.success('Escrow status updated');
+    },
+    onError: (error) => {
+      toast.error('Failed to update escrow: ' + error.message);
+    },
+  });
+};
+
+export const useAdminWallets = (search?: string) => {
+  return useQuery({
+    queryKey: ['admin-wallets', search],
+    queryFn: async () => {
+      const { data: wallets, error } = await supabase
+        .from('wallets')
+        .select('*')
+        .order('balance', { ascending: false })
+        .limit(100);
+
+      if (error) throw error;
+
+      // Get user profiles for these wallets
+      const userIds = wallets.map(w => w.user_id);
+      const { data: profiles } = await supabase
+        .rpc('get_public_profiles', { profile_user_ids: userIds });
+
+      return wallets.map(wallet => ({
+        ...wallet,
+        profile: profiles?.find(p => p.user_id === wallet.user_id),
+      }));
+    },
+  });
+};
+
+export const useWalletLedger = (walletId?: string) => {
+  return useQuery({
+    queryKey: ['admin-wallet-ledger', walletId],
+    queryFn: async () => {
+      if (!walletId) return [];
+
+      const { data, error } = await supabase
+        .from('wallet_ledger')
+        .select('*')
+        .eq('wallet_id', walletId)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!walletId,
+  });
+};
+
+export const useAdjustWalletBalance = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ 
+      userId, 
+      amount, 
+      reason 
+    }: { 
+      userId: string; 
+      amount: number;
+      reason: string;
+    }) => {
+      // Get user's wallet
+      const { data: wallets, error: walletError } = await supabase
+        .from('wallets')
+        .select('id, balance')
+        .eq('user_id', userId)
+        .single();
+
+      if (walletError) throw walletError;
+
+      // Update balance
+      const newBalance = wallets.balance + amount;
+      const { error: updateError } = await supabase
+        .from('wallets')
+        .update({ balance: newBalance })
+        .eq('id', wallets.id);
+
+      if (updateError) throw updateError;
+
+      // Add ledger entry
+      const { error: ledgerError } = await supabase
+        .from('wallet_ledger')
+        .insert({
+          wallet_id: wallets.id,
+          amount: amount,
+          type: amount > 0 ? 'top_up' : 'withdrawal',
+          meta: { admin_adjustment: true, reason },
+        });
+
+      if (ledgerError) throw ledgerError;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-wallets'] });
+      toast.success('Wallet balance adjusted');
+    },
+    onError: (error) => {
+      toast.error('Failed to adjust balance: ' + error.message);
+    },
+  });
+};
+
+export const useAdminReferrals = () => {
+  return useQuery({
+    queryKey: ['admin-referrals'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('referrals')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (error) throw error;
+      return data;
+    },
+  });
+};
+
+export const useProcessReferralReward = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (referralId: string) => {
+      const { error } = await supabase
+        .from('referrals')
+        .update({ 
+          reward_claimed: true,
+          status: 'completed',
+        })
+        .eq('id', referralId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-referrals'] });
+      toast.success('Referral reward processed');
+    },
+    onError: (error) => {
+      toast.error('Failed to process reward: ' + error.message);
+    },
+  });
+};
