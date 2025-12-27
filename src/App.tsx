@@ -55,6 +55,12 @@ const Categories = lazy(() => import("./pages/Categories"));
 const Referrals = lazy(() => import("./pages/Referrals"));
 const BrowseTaskers = lazy(() => import("./pages/BrowseTaskers"));
 
+// Admin pages
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const UsersManagement = lazy(() => import("./pages/admin/UsersManagement"));
+const KYCVerification = lazy(() => import("./pages/admin/KYCVerification"));
+const StrikesManagement = lazy(() => import("./pages/admin/StrikesManagement"));
+
 // Page loading fallback component
 const PageLoadingFallback = () => (
   <div className="min-h-screen bg-background p-4 space-y-4">
@@ -154,6 +160,11 @@ const App: React.FC = () => (
                     <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
                     <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
                     <Route path="/install" element={<Install />} />
+                    {/* Admin Routes */}
+                    <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
+                    <Route path="/admin/users" element={<ProtectedRoute requiredRole="admin"><UsersManagement /></ProtectedRoute>} />
+                    <Route path="/admin/users/kyc" element={<ProtectedRoute requiredRole="admin"><KYCVerification /></ProtectedRoute>} />
+                    <Route path="/admin/users/strikes" element={<ProtectedRoute requiredRole="admin"><StrikesManagement /></ProtectedRoute>} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
