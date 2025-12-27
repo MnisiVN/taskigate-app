@@ -187,10 +187,10 @@ Deno.serve(async (req) => {
 });
 
 async function getTradeSafeAccessToken(): Promise<string> {
-  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-  const authEndpoint = isProduction
-    ? 'https://auth.tradesafe.co.za/oauth/token'
-    : 'https://auth.tradesafe.dev/oauth/token';
+  // Always use production TradeSafe API
+  const authEndpoint = 'https://auth.tradesafe.co.za/oauth/token';
+
+  console.log('Fetching TradeSafe access token from:', authEndpoint);
 
   const resp = await fetch(authEndpoint, {
     method: 'POST',
@@ -207,7 +207,9 @@ async function getTradeSafeAccessToken(): Promise<string> {
   });
 
   if (!resp.ok) {
-    throw new Error('Failed to get TradeSafe access token');
+    const errorText = await resp.text();
+    console.error('TradeSafe auth error:', errorText);
+    throw new Error(`Failed to get TradeSafe access token: ${resp.status}`);
   }
 
   const data = await resp.json();
@@ -215,10 +217,8 @@ async function getTradeSafeAccessToken(): Promise<string> {
 }
 
 async function fetchTradeSafeToken(tokenId: string, accessToken: string): Promise<{ balance: number } | null> {
-  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-  const graphqlEndpoint = isProduction
-    ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api-developer.tradesafe.dev/graphql';
+  // Always use production TradeSafe API
+  const graphqlEndpoint = 'https://api.tradesafe.co.za/graphql';
 
   const query = `
     query GetToken($id: ID!) {
@@ -284,11 +284,8 @@ async function compareRecentTransactions(
       return;
     }
 
-    // Fetch TradeSafe statement
-    const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-    const graphqlEndpoint = isProduction
-      ? 'https://api.tradesafe.co.za/graphql'
-      : 'https://api-developer.tradesafe.dev/graphql';
+    // Fetch TradeSafe statement - always use production
+    const graphqlEndpoint = 'https://api.tradesafe.co.za/graphql';
 
     const query = `
       query GetTokenStatement($id: ID!, $first: Int) {
