@@ -43,7 +43,7 @@ const WalletsManagement = () => {
   const columns = [
     {
       key: 'user',
-      label: 'User',
+      header: 'User',
       render: (wallet: any) => (
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
@@ -65,7 +65,7 @@ const WalletsManagement = () => {
     },
     {
       key: 'balance',
-      label: 'Balance',
+      header: 'Balance',
       render: (wallet: any) => (
         <span className="font-bold text-lg">
           R{wallet.balance?.toLocaleString()}
@@ -74,14 +74,14 @@ const WalletsManagement = () => {
     },
     {
       key: 'currency',
-      label: 'Currency',
+      header: 'Currency',
       render: (wallet: any) => (
         <Badge variant="outline">{wallet.currency}</Badge>
       ),
     },
     {
       key: 'updated_at',
-      label: 'Last Updated',
+      header: 'Last Updated',
       render: (wallet: any) => (
         <span className="text-sm text-muted-foreground">
           {format(new Date(wallet.updated_at), 'dd MMM yyyy HH:mm')}
@@ -90,7 +90,7 @@ const WalletsManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (wallet: any) => (
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>

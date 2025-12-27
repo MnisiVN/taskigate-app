@@ -45,7 +45,7 @@ const DisputesManagement = () => {
   const columns = [
     {
       key: 'context',
-      label: 'Context',
+      header: 'Context',
       render: (dispute: any) => (
         <div>
           <Badge variant="outline">{dispute.context_type}</Badge>
@@ -57,14 +57,14 @@ const DisputesManagement = () => {
     },
     {
       key: 'reason',
-      label: 'Reason',
+      header: 'Reason',
       render: (dispute: any) => (
         <p className="text-sm max-w-xs truncate">{dispute.reason}</p>
       ),
     },
     {
       key: 'status',
-      label: 'Status',
+      header: 'Status',
       render: (dispute: any) => (
         <Badge className={dispute.status === 'open' ? 'bg-orange-500/20 text-orange-500' : 'bg-green-500/20 text-green-500'}>
           {dispute.status === 'open' ? (
@@ -77,14 +77,14 @@ const DisputesManagement = () => {
     },
     {
       key: 'evidence',
-      label: 'Evidence',
+      header: 'Evidence',
       render: (dispute: any) => (
         <span className="text-sm">{dispute.evidence_urls?.length || 0} files</span>
       ),
     },
     {
       key: 'created_at',
-      label: 'Opened',
+      header: 'Opened',
       render: (dispute: any) => (
         <span className="text-sm text-muted-foreground">
           {format(new Date(dispute.created_at), 'dd MMM yyyy')}
@@ -93,7 +93,7 @@ const DisputesManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (dispute: any) => (
         dispute.status === 'open' && (
           <Button size="sm" onClick={() => setSelectedDispute(dispute)}>

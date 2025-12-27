@@ -50,7 +50,7 @@ const AmendmentsManagement = () => {
   const columns = [
     {
       key: 'task',
-      label: 'Task',
+      header: 'Task',
       render: (amendment: any) => (
         <p className="text-sm font-medium max-w-xs truncate">
           {amendment.task?.title || 'Unknown Task'}
@@ -59,14 +59,14 @@ const AmendmentsManagement = () => {
     },
     {
       key: 'reason_category',
-      label: 'Category',
+      header: 'Category',
       render: (amendment: any) => (
         <Badge variant="outline">{amendment.reason_category}</Badge>
       ),
     },
     {
       key: 'reason_details',
-      label: 'Details',
+      header: 'Details',
       render: (amendment: any) => (
         <p className="text-sm text-muted-foreground max-w-xs truncate">
           {amendment.reason_details}
@@ -75,7 +75,7 @@ const AmendmentsManagement = () => {
     },
     {
       key: 'proposed_refund',
-      label: 'Proposed Refund',
+      header: 'Proposed Refund',
       render: (amendment: any) => (
         amendment.proposed_refund ? (
           <span className="font-medium text-orange-500">R{amendment.proposed_refund}</span>
@@ -84,12 +84,12 @@ const AmendmentsManagement = () => {
     },
     {
       key: 'status',
-      label: 'Status',
+      header: 'Status',
       render: (amendment: any) => getStatusBadge(amendment.status),
     },
     {
       key: 'created_at',
-      label: 'Created',
+      header: 'Created',
       render: (amendment: any) => (
         <span className="text-sm text-muted-foreground">
           {format(new Date(amendment.created_at), 'dd MMM yyyy')}
@@ -98,7 +98,7 @@ const AmendmentsManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (amendment: any) => (
         amendment.status === 'pending' && (
           <Button size="sm" onClick={() => setSelectedAmendment(amendment)}>

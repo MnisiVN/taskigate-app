@@ -45,7 +45,7 @@ const EscrowsManagement = () => {
   const columns = [
     {
       key: 'ref',
-      label: 'Reference',
+      header: 'Reference',
       render: (escrow: any) => (
         <div>
           <Badge variant="outline">{escrow.ref_type}</Badge>
@@ -57,19 +57,19 @@ const EscrowsManagement = () => {
     },
     {
       key: 'amount',
-      label: 'Amount',
+      header: 'Amount',
       render: (escrow: any) => (
         <span className="font-bold text-lg">R{escrow.amount?.toLocaleString()}</span>
       ),
     },
     {
       key: 'status',
-      label: 'Status',
+      header: 'Status',
       render: (escrow: any) => getStatusBadge(escrow.status),
     },
     {
       key: 'provider_ref',
-      label: 'TradeSafe Ref',
+      header: 'TradeSafe Ref',
       render: (escrow: any) => (
         <span className="text-xs font-mono text-muted-foreground">
           {escrow.provider_ref?.slice(0, 12) || '—'}...
@@ -78,7 +78,7 @@ const EscrowsManagement = () => {
     },
     {
       key: 'fee',
-      label: 'Platform Fee',
+      header: 'Platform Fee',
       render: (escrow: any) => (
         <span className="text-sm">
           {escrow.platform_fee_percent ? `${escrow.platform_fee_percent}%` : '—'}
@@ -87,7 +87,7 @@ const EscrowsManagement = () => {
     },
     {
       key: 'created_at',
-      label: 'Created',
+      header: 'Created',
       render: (escrow: any) => (
         <span className="text-sm text-muted-foreground">
           {format(new Date(escrow.created_at), 'dd MMM yyyy')}
@@ -96,7 +96,7 @@ const EscrowsManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (escrow: any) => (
         ['escrow_funded', 'started', 'releasable'].includes(escrow.status) && (
           <div className="flex gap-2">

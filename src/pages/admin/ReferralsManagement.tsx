@@ -30,7 +30,7 @@ const ReferralsManagement = () => {
   const columns = [
     {
       key: 'referral_code',
-      label: 'Code',
+      header: 'Code',
       render: (referral: any) => (
         <code className="bg-muted px-2 py-1 rounded text-sm font-mono">
           {referral.referral_code}
@@ -39,7 +39,7 @@ const ReferralsManagement = () => {
     },
     {
       key: 'referrer_id',
-      label: 'Referrer',
+      header: 'Referrer',
       render: (referral: any) => (
         <span className="text-xs font-mono text-muted-foreground">
           {referral.referrer_id.slice(0, 8)}...
@@ -48,7 +48,7 @@ const ReferralsManagement = () => {
     },
     {
       key: 'referred_id',
-      label: 'Referred User',
+      header: 'Referred User',
       render: (referral: any) => (
         referral.referred_id ? (
           <span className="text-xs font-mono text-muted-foreground">
@@ -61,12 +61,12 @@ const ReferralsManagement = () => {
     },
     {
       key: 'status',
-      label: 'Status',
+      header: 'Status',
       render: (referral: any) => getStatusBadge(referral.status, referral.reward_claimed),
     },
     {
       key: 'reward_amount',
-      label: 'Reward',
+      header: 'Reward',
       render: (referral: any) => (
         <span className="font-medium">
           R{referral.reward_amount || 0}
@@ -75,7 +75,7 @@ const ReferralsManagement = () => {
     },
     {
       key: 'created_at',
-      label: 'Created',
+      header: 'Created',
       render: (referral: any) => (
         <span className="text-sm text-muted-foreground">
           {format(new Date(referral.created_at), 'dd MMM yyyy')}
@@ -84,7 +84,7 @@ const ReferralsManagement = () => {
     },
     {
       key: 'converted_at',
-      label: 'Converted',
+      header: 'Converted',
       render: (referral: any) => (
         referral.converted_at ? (
           <span className="text-sm text-muted-foreground">
@@ -97,7 +97,7 @@ const ReferralsManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (referral: any) => (
         referral.referred_id && !referral.reward_claimed && referral.reward_amount > 0 && (
           <Button 

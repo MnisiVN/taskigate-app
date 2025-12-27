@@ -50,7 +50,7 @@ const TasksManagement = () => {
   const columns = [
     {
       key: 'title',
-      label: 'Task',
+      header: 'Task',
       render: (task: any) => (
         <div className="max-w-xs">
           <p className="font-medium truncate">{task.title}</p>
@@ -60,7 +60,7 @@ const TasksManagement = () => {
     },
     {
       key: 'client',
-      label: 'Client',
+      header: 'Client',
       render: (task: any) => (
         <span className="text-sm">
           {task.client?.first_name} {task.client?.last_name}
@@ -69,26 +69,26 @@ const TasksManagement = () => {
     },
     {
       key: 'status',
-      label: 'Status',
+      header: 'Status',
       render: (task: any) => getStatusBadge(task.status),
     },
     {
       key: 'budget',
-      label: 'Budget',
+      header: 'Budget',
       render: (task: any) => (
         <span className="font-medium">R{task.budget?.toLocaleString()}</span>
       ),
     },
     {
       key: 'bids',
-      label: 'Bids',
+      header: 'Bids',
       render: (task: any) => (
         <span className="text-sm">{task.bids?.[0]?.count || 0}</span>
       ),
     },
     {
       key: 'created_at',
-      label: 'Created',
+      header: 'Created',
       render: (task: any) => (
         <span className="text-sm text-muted-foreground">
           {format(new Date(task.created_at), 'dd MMM yyyy')}
@@ -97,7 +97,7 @@ const TasksManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (task: any) => (
         <div className="flex gap-2">
           <Link to={`/tasks/${task.id}`}>
