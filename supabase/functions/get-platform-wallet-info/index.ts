@@ -36,6 +36,21 @@ Deno.serve(async (req) => {
     const limit = parseInt(url.searchParams.get('limit') || '20');
     const page = parseInt(url.searchParams.get('page') || '1');
 
+    // Get platform token from platform_settings
+    const { data: settingData, error: settingError } = await supabase
+      .from('platform_settings')
+      .select('value_json')
+      .eq('key', 'tradesafe_agent_token')
+      .single();
+
+    if (settingError || !settingData?.value_json) {
+      console.error('Platform token not found:', settingError);
+      return json({ error: 'Platform wallet token not configured' }, 404);
+    }
+
+    const platformTokenId = settingData.value_json as string;
+    console.log('Platform token ID:', platformTokenId);
+
     // Get TradeSafe access token
     const accessToken = await getTradeSafeAccessToken();
 
@@ -46,26 +61,30 @@ Deno.serve(async (req) => {
       : 'https://api-developer.tradesafe.dev/graphql';
 
     if (action === 'balance') {
-      // Query the organization's profile (where platform fees accumulate)
-      // This is the authenticated organization's account, not a token
+      // Use same query as user wallets - token query
       const query = `
-        query GetOrganizationProfile {
-          profile {
+        query GetToken($id: ID!) {
+          token(id: $id) {
             id
             name
             balance
-            type
             reference
-            organization {
-              id
-              name
-              registration
+            settings {
+              payout {
+                interval
+                refund
+              }
+            }
+            bankAccount {
+              accountNumber
+              accountType
+              bank
             }
           }
         }
       `;
 
-      console.log('Fetching organization profile balance from TradeSafe...');
+      console.log('Fetching platform token balance...');
 
       const response = await fetch(graphqlEndpoint, {
         method: 'POST',
@@ -73,7 +92,7 @@ Deno.serve(async (req) => {
           'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ query })
+        body: JSON.stringify({ query, variables: { id: platformTokenId } })
       });
 
       if (!response.ok) {
@@ -84,30 +103,29 @@ Deno.serve(async (req) => {
 
       const result = await response.json();
       
-      console.log('TradeSafe profile response:', JSON.stringify(result, null, 2));
+      console.log('TradeSafe token response:', JSON.stringify(result, null, 2));
       
       if (result.errors?.length) {
         console.error('TradeSafe GraphQL errors:', result.errors);
         return json({ error: result.errors[0]?.message || 'TradeSafe error' }, 400);
       }
 
-      const profile = result.data?.profile;
+      const token = result.data?.token;
       
       return json({
-        tokenId: profile?.id || 'organization',
-        balance: profile?.balance || 0,
-        name: profile?.name || profile?.organization?.name || 'Platform Wallet',
-        reference: profile?.reference,
-        type: profile?.type,
-        organization: profile?.organization
+        tokenId: platformTokenId,
+        balance: token?.balance || 0,
+        name: token?.name || 'Platform Wallet',
+        reference: token?.reference,
+        settings: token?.settings,
+        bankAccount: token?.bankAccount
       });
 
     } else if (action === 'statement') {
-      // Fetch the organization's transaction statement
-      // Using profileStatement for the authenticated organization's transactions
+      // Use same query as user wallets - tokenStatement query
       const query = `
-        query GetProfileStatement($first: Int, $page: Int) {
-          profileStatement(first: $first, page: $page) {
+        query GetTokenStatement($id: ID!, $first: Int, $page: Int) {
+          tokenStatement(id: $id, first: $first, page: $page) {
             data {
               type
               amount
@@ -127,7 +145,7 @@ Deno.serve(async (req) => {
         }
       `;
 
-      console.log(`Fetching organization statement: page=${page}, limit=${limit}`);
+      console.log(`Fetching platform token statement: page=${page}, limit=${limit}`);
 
       const response = await fetch(graphqlEndpoint, {
         method: 'POST',
@@ -137,7 +155,7 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({ 
           query, 
-          variables: { first: limit, page } 
+          variables: { id: platformTokenId, first: limit, page } 
         })
       });
 
@@ -156,7 +174,7 @@ Deno.serve(async (req) => {
         return json({ error: result.errors[0]?.message || 'TradeSafe error' }, 400);
       }
 
-      const statement = result.data?.profileStatement;
+      const statement = result.data?.tokenStatement;
       return json({
         transactions: statement?.data || [],
         pagination: statement?.paginatorInfo || {
