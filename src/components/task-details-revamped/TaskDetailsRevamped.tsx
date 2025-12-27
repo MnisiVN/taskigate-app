@@ -45,6 +45,7 @@ import { useStartTask } from "@/hooks/useStartTask";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useTaskStatusHistory } from "@/hooks/useTaskStatusHistory";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { getEffectivePlatformFeePercent, type TierRequirements } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -150,7 +151,9 @@ export const TaskDetailsRevamped = ({
   const [bidSubmissionLoading, setBidSubmissionLoading] = useState({ isLoading: false, message: '' });
   const [completionLoading, setCompletionLoading] = useState({ isLoading: false, message: '' });
 
-  // Hooks
+  // Hooks - useServiceCategories populates the DB image cache for category images
+  useServiceCategories();
+  
   const {
     data: bids,
     isLoading: bidsLoading
