@@ -60,6 +60,19 @@ const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const UsersManagement = lazy(() => import("./pages/admin/UsersManagement"));
 const KYCVerification = lazy(() => import("./pages/admin/KYCVerification"));
 const StrikesManagement = lazy(() => import("./pages/admin/StrikesManagement"));
+const TasksManagement = lazy(() => import("./pages/admin/TasksManagement"));
+const DisputesManagement = lazy(() => import("./pages/admin/DisputesManagement"));
+const AmendmentsManagement = lazy(() => import("./pages/admin/AmendmentsManagement"));
+const TaskTemplatesManagement = lazy(() => import("./pages/admin/TaskTemplatesManagement"));
+const EscrowsManagement = lazy(() => import("./pages/admin/EscrowsManagement"));
+const WalletsManagement = lazy(() => import("./pages/admin/WalletsManagement"));
+const ReferralsManagement = lazy(() => import("./pages/admin/ReferralsManagement"));
+const CategoriesManagement = lazy(() => import("./pages/admin/CategoriesManagement"));
+const SubcategoriesManagement = lazy(() => import("./pages/admin/SubcategoriesManagement"));
+const PriceHintsManagement = lazy(() => import("./pages/admin/PriceHintsManagement"));
+const PlatformSettings = lazy(() => import("./pages/admin/PlatformSettings"));
+const AuditLog = lazy(() => import("./pages/admin/AuditLog"));
+const PlatformAnalytics = lazy(() => import("./pages/admin/PlatformAnalytics"));
 
 // Page loading fallback component
 const PageLoadingFallback = () => (
@@ -165,6 +178,19 @@ const App: React.FC = () => (
                     <Route path="/admin/users" element={<ProtectedRoute requiredRole="admin"><UsersManagement /></ProtectedRoute>} />
                     <Route path="/admin/users/kyc" element={<ProtectedRoute requiredRole="admin"><KYCVerification /></ProtectedRoute>} />
                     <Route path="/admin/users/strikes" element={<ProtectedRoute requiredRole="admin"><StrikesManagement /></ProtectedRoute>} />
+                    <Route path="/admin/tasks" element={<ProtectedRoute requiredRole="admin"><TasksManagement /></ProtectedRoute>} />
+                    <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
+                    <Route path="/admin/tasks/amendments" element={<ProtectedRoute requiredRole="admin"><AmendmentsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />
+                    <Route path="/admin/finance/escrows" element={<ProtectedRoute requiredRole="admin"><EscrowsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/finance/wallets" element={<ProtectedRoute requiredRole="admin"><WalletsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/finance/referrals" element={<ProtectedRoute requiredRole="admin"><ReferralsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/catalog/categories" element={<ProtectedRoute requiredRole="admin"><CategoriesManagement /></ProtectedRoute>} />
+                    <Route path="/admin/catalog/subcategories" element={<ProtectedRoute requiredRole="admin"><SubcategoriesManagement /></ProtectedRoute>} />
+                    <Route path="/admin/catalog/price-hints" element={<ProtectedRoute requiredRole="admin"><PriceHintsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/settings" element={<ProtectedRoute requiredRole="admin"><PlatformSettings /></ProtectedRoute>} />
+                    <Route path="/admin/settings/audit" element={<ProtectedRoute requiredRole="admin"><AuditLog /></ProtectedRoute>} />
+                    <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><PlatformAnalytics /></ProtectedRoute>} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
