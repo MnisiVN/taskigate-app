@@ -127,7 +127,7 @@ export const TaskStatusBanner = ({
         textColor: "text-warning",
         title: "Awaiting Review",
         subtitle: <>
-            <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
+            
             <span>Your work has been submitted and is being reviewed — payment will be released upon approval.</span>
           </>
       };
