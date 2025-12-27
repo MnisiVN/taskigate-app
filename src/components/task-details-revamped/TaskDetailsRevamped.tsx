@@ -1382,15 +1382,15 @@ export const TaskDetailsRevamped = ({
                       {/* Client Profile - For taskers */}
                       {isAssignedTasker && <div className="flex items-center space-x-3 p-3 bg-primary/5 border border-primary/20 rounded-xl">
                           <Avatar className="w-12 h-12">
-                            <AvatarImage src={task.postedBy.avatar || ''} />
+                            <AvatarImage src={task.postedBy?.avatar || ''} />
                             <AvatarFallback>
-                              {task.postedBy.name.split(" ").map(n => n[0]).join("")}
+                              {(task.postedBy?.name || 'User').split(" ").map(n => n[0]).join("")}
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-muted-foreground mb-0.5">Posted by</p>
                             <p className="text-base font-medium text-foreground">
-                              {task.postedBy.name}
+                              {task.postedBy?.name || 'User'}
                             </p>
                             {task.postedBy.rating && <div className="flex items-center text-xs text-muted-foreground">
                               <Star className="h-3 w-3 text-warning mr-1 fill-warning" />
