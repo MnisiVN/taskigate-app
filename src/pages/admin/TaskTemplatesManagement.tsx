@@ -93,7 +93,7 @@ const TaskTemplatesManagement = () => {
   const columns = [
     {
       key: 'title',
-      label: 'Template',
+      header: 'Template',
       render: (template: any) => (
         <div>
           <p className="font-medium">{template.title}</p>
@@ -103,14 +103,14 @@ const TaskTemplatesManagement = () => {
     },
     {
       key: 'subcategory_slug',
-      label: 'Subcategory',
+      header: 'Subcategory',
       render: (template: any) => (
         <Badge variant="outline">{template.subcategory_slug}</Badge>
       ),
     },
     {
       key: 'budget',
-      label: 'Budget Range',
+      header: 'Budget Range',
       render: (template: any) => (
         <span className="text-sm">
           R{template.min_budget} - R{template.max_budget}
@@ -119,14 +119,14 @@ const TaskTemplatesManagement = () => {
     },
     {
       key: 'sort_order',
-      label: 'Order',
+      header: 'Order',
       render: (template: any) => (
         <span className="text-sm">{template.sort_order}</span>
       ),
     },
     {
       key: 'is_active',
-      label: 'Status',
+      header: 'Status',
       render: (template: any) => (
         <Badge className={template.is_active ? 'bg-green-500/20 text-green-500' : 'bg-muted text-muted-foreground'}>
           {template.is_active ? 'Active' : 'Inactive'}
@@ -135,7 +135,7 @@ const TaskTemplatesManagement = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      header: 'Actions',
       render: (template: any) => (
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => openEditForm(template)}>
