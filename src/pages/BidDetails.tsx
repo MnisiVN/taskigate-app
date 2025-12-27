@@ -694,6 +694,7 @@ export default function BidDetails() {
                     </Badge>
                   }
                 >
+                  <p className="text-xs text-muted-foreground mb-2">Attached Work Samples:</p>
                   <div className="grid grid-cols-3 gap-3">
                     {bid.attachments.map((photo, idx) => (
                       <div 
@@ -830,6 +831,7 @@ export default function BidDetails() {
                   </Badge>
                 }
               >
+                <p className="text-xs text-muted-foreground mb-2">Attached Work Samples:</p>
                 <div className="grid grid-cols-3 gap-3">
                   {bid.attachments.map((photo, idx) => (
                     <div 
