@@ -18,7 +18,7 @@ const formatCurrency = (value: number) => {
     style: 'currency',
     currency: 'ZAR',
     minimumFractionDigits: 2,
-  }).format(value / 100); // TradeSafe returns cents
+  }).format(value); // TradeSafe returns ZAR, not cents
 };
 
 export function PlatformWalletCard() {
