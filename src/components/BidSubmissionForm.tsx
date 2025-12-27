@@ -23,6 +23,34 @@ import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { format } from "date-fns";
 import { useLiveRating } from "@/hooks/useLiveRating";
 import { useBidStats } from "@/hooks/useBidStats";
+import imageCompression from "browser-image-compression";
+
+const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+const compressImage = async (file: File): Promise<File> => {
+  if (!IMAGE_TYPES.includes(file.type)) {
+    return file;
+  }
+
+  try {
+    console.log(`Original image size: ${(file.size / 1024 / 1024).toFixed(2)} MB`);
+    
+    const options = {
+      maxSizeMB: 1,
+      maxWidthOrHeight: 1920,
+      useWebWorker: true,
+      fileType: file.type,
+    };
+
+    const compressedFile = await imageCompression(file, options);
+    console.log(`Compressed image size: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
+    
+    return compressedFile;
+  } catch (error) {
+    console.error('Error compressing image:', error);
+    return file;
+  }
+};
 interface BidSubmissionFormProps {
   taskId: string;
   taskBudget: string;
@@ -101,23 +129,31 @@ export const BidSubmissionForm = ({
     // Convert FileList to Array immediately
     const fileArray = Array.from(files);
 
-    // Convert files to base64 for immediate preview
-    const filePromises = fileArray.map(async file => {
-      return new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    });
     try {
+      // Compress images first
+      console.log('📸 Compressing images...');
+      const compressedFiles = await Promise.all(
+        fileArray.map(file => compressImage(file))
+      );
+      console.log('📸 Compression complete');
+
+      // Convert compressed files to base64 for immediate preview
+      const filePromises = compressedFiles.map(async file => {
+        return new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      });
+
       const base64Files = await Promise.all(filePromises);
       console.log('📸 Base64 URLs generated:', base64Files.length);
-      console.log('📸 File array length:', fileArray.length);
+      console.log('📸 File array length:', compressedFiles.length);
 
-      // Update both states - IMPORTANT: Update files first
+      // Update both states - IMPORTANT: Update files first (use compressed files)
       setUploadedFiles(prev => {
-        const newFiles = [...prev, ...fileArray];
+        const newFiles = [...prev, ...compressedFiles];
         console.log('📸 Updated uploadedFiles count:', newFiles.length);
         return newFiles;
       });
