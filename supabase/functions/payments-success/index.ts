@@ -12,50 +12,40 @@ Deno.serve(async (req) => {
 
   try {
     const url = new URL(req.url);
-    const transactionId = url.searchParams.get("transactionId"); // TradeSafe id (e.g. 31EeiDRv...)
-    const reference = url.searchParams.get("reference"); // May be short code like TSDZS6CJ OR your own string
-    const returnTab = url.searchParams.get("returnTab") || "active";
+    const transactionId = url.searchParams.get("transactionId");
     const appOrigin = Deno.env.get("APP_ORIGIN") || "https://preview--taskigate-v1.lovable.app";
 
-    // Use SERVICE ROLE because TradeSafe won't pass Authorization headers
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", // REQUIRED here
-    );
-
-    let taskId = null;
     let isWalletDeposit = false;
 
-    // 1) Prefer mapping via transactionId -> escrows.provider_ref
+    // Check if this is a wallet deposit or task payment via escrow lookup
     if (transactionId) {
+      const supabase = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      );
+
       const { data: escrow, error } = await supabase
         .from("escrows")
-        .select("ref_type, ref_id")
+        .select("ref_type")
         .eq("provider_ref", transactionId)
         .maybeSingle();
 
-      if (!error && escrow?.ref_type === "task" && escrow?.ref_id) {
-        taskId = String(escrow.ref_id);
-      } else if (!error && !escrow) {
-        // No escrow found = wallet deposit
+      // No escrow found = wallet deposit
+      if (!error && !escrow) {
         isWalletDeposit = true;
       }
-    }
-
-    // 2) Fallback: if your reference was "task-<uuid>", derive task id
-    if (!taskId && reference && reference.startsWith("task-")) {
-      taskId = reference.slice(5);
-    } else if (!taskId && !isWalletDeposit) {
-      // No task reference found = likely wallet deposit
+    } else {
+      // No transactionId = assume wallet deposit
       isWalletDeposit = true;
     }
 
-    // 3) Redirect based on payment type
-    const redirectUrl = isWalletDeposit ? `${appOrigin}/payments` : `${appOrigin}/my-tasks?tab=${returnTab}`;
+    // Redirect: wallet -> /payments, task -> /my-tasks?tab=active
+    const redirectUrl = isWalletDeposit 
+      ? `${appOrigin}/payments` 
+      : `${appOrigin}/my-tasks?tab=active`;
 
-    console.log("✅ Redirecting user to:", redirectUrl);
+    console.log("✅ Payment successful. Redirecting to:", redirectUrl);
 
-    // Return a 302 with Location (explicit)
     return new Response(null, {
       status: 302,
       headers: {
