@@ -690,6 +690,7 @@ export type Database = {
           created_at: string
           icon: string
           id: number
+          image_url: string | null
           is_active: boolean | null
           name: string
           slug: string
@@ -700,6 +701,7 @@ export type Database = {
           created_at?: string
           icon: string
           id: number
+          image_url?: string | null
           is_active?: boolean | null
           name: string
           slug: string
@@ -710,6 +712,7 @@ export type Database = {
           created_at?: string
           icon?: string
           id?: number
+          image_url?: string | null
           is_active?: boolean | null
           name?: string
           slug?: string

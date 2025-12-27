@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CACHE_STATIC, CACHE_PROFILE } from "@/lib/cacheConfig";
+import { setDbImageCache } from "@/lib/categoryImages";
 
 export interface ServiceCategory {
   id: number;
@@ -9,6 +11,7 @@ export interface ServiceCategory {
   icon: string;
   sort_order: number;
   is_active: boolean;
+  image_url: string | null;
 }
 
 export interface ServiceSubcategory {
@@ -43,7 +46,7 @@ export interface ServicePriceHint {
 }
 
 export const useServiceCategories = () => {
-  return useQuery({
+  const query = useQuery({
     queryKey: ['service-categories'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -57,6 +60,21 @@ export const useServiceCategories = () => {
     },
     ...CACHE_STATIC,
   });
+
+  // Populate the category image cache when data is loaded
+  useEffect(() => {
+    if (query.data) {
+      const cache: Record<string, string> = {};
+      query.data.forEach((cat) => {
+        if (cat.image_url) {
+          cache[cat.slug] = cat.image_url;
+        }
+      });
+      setDbImageCache(cache);
+    }
+  }, [query.data]);
+
+  return query;
 };
 
 export const useServiceSubcategories = (categoryId?: number) => {
