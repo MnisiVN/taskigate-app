@@ -169,36 +169,24 @@ export const CompletionEvidenceModal = ({
           />
         </div>
 
-        <div className="space-y-2">
-          <Label>Upload Photos ({uploadedPhotos.length}/4)</Label>
-          <div className="border-2 border-dashed rounded-lg p-4">
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              onChange={handlePhotoUpload}
-              className="hidden"
-              id="photo-upload"
-              accept="image/*"
-            />
-            <label
-              htmlFor="photo-upload"
-              className="flex flex-col items-center cursor-pointer"
-            >
-              <ImageIcon className="h-8 w-8 text-muted-foreground mb-2" />
-              <span className="text-sm text-muted-foreground">
-                Click to upload photos (max 4)
-              </span>
-            </label>
-          </div>
+        <div className="space-y-3">
+          <Label className="text-sm font-medium flex items-center gap-2">
+            <ImageIcon className="h-4 w-4" />
+            Add photos (Optional)
+          </Label>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={handlePhotoUpload}
+            className="hidden"
+          />
 
           {uploadedPhotos.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 mt-2">
+            <div className="grid grid-cols-3 gap-2">
               {uploadedPhotos.map((photo, index) => (
-                <div
-                  key={index}
-                  className="relative aspect-square rounded overflow-hidden bg-muted"
-                >
+                <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
                   <img 
                     src={photo} 
                     alt={`Evidence ${index + 1}`}
@@ -208,15 +196,38 @@ export const CompletionEvidenceModal = ({
                     type="button"
                     variant="destructive"
                     size="icon"
-                    className="absolute top-1 right-1 h-6 w-6"
+                    className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => removePhoto(photo)}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3 w-3" />
                   </Button>
                 </div>
               ))}
             </div>
           )}
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading || uploadedPhotos.length >= 4}
+            className="w-full h-11 border-2 border-dashed text-sm rounded-xl"
+          >
+            {uploading ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload className="h-4 w-4 mr-2" />
+                {uploadedPhotos.length > 0 ? `Add more (${uploadedPhotos.length}/4)` : "Upload photos"}
+              </>
+            )}
+          </Button>
+          <p className="text-xs text-muted-foreground text-center">
+            Photos help verify your completed work
+          </p>
         </div>
       </div>
 
