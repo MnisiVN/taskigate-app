@@ -150,7 +150,8 @@ export const CompletionEvidenceModal = ({
       setUploading(false);
 
       const evidence = [
-        { type: 'notes', content: notes },
+        // Only include notes if there's actual content
+        ...(notes.trim() ? [{ type: 'notes', description: notes.trim(), content: notes.trim() }] : []),
         ...uploadedUrls.map(url => ({ type: 'file', url }))
       ];
 
