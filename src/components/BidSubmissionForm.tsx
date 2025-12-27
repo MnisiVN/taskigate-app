@@ -384,6 +384,29 @@ export const BidSubmissionForm = ({
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="px-4 py-6">
 
+            {/* Task Summary Card - Always at top for visibility */}
+            {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10 mb-4">
+                <div className="flex items-start space-x-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-foreground mb-1 line-clamp-2">{taskTitle}</h3>
+                    <div className="flex items-center flex-wrap gap-3 text-sm text-muted-foreground">
+                      {taskLocation && <span className="flex items-center space-x-1">
+                          <MapPin className="h-3 w-3" />
+                          <span>{taskLocation}</span>
+                        </span>}
+                      {taskDeadline && <span className="flex items-center space-x-1">
+                          <Calendar className="h-3 w-3" />
+                          <span>{taskDeadline}</span>
+                        </span>}
+                    </div>
+                    <div className="mt-2 text-sm">
+                      <span className="text-muted-foreground">Budget:</span>
+                      <span className="font-bold text-primary ml-1">{taskBudget}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>}
+
             {/* Two Column Layout for Desktop */}
             <div className="lg:grid lg:grid-cols-2 lg:gap-0 space-y-4 lg:space-y-0">
               
@@ -519,28 +542,6 @@ export const BidSubmissionForm = ({
 
               {/* Right Column - Profile & Breakdown (Desktop) */}
               <div className="space-y-4 lg:pl-6">
-                {/* Task Summary Card */}
-                {taskTitle && <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl p-4 border border-primary/10">
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-foreground mb-1 line-clamp-2">{taskTitle}</h3>
-                        <div className="flex items-center flex-wrap gap-3 text-sm text-muted-foreground">
-                          {taskLocation && <span className="flex items-center space-x-1">
-                              <MapPin className="h-3 w-3" />
-                              <span>{taskLocation}</span>
-                            </span>}
-                          {taskDeadline && <span className="flex items-center space-x-1">
-                              <Calendar className="h-3 w-3" />
-                              <span>{taskDeadline}</span>
-                            </span>}
-                        </div>
-                        <div className="mt-2 text-sm">
-                          <span className="text-muted-foreground">Budget:</span>
-                          <span className="font-bold text-primary ml-1">{taskBudget}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>}
                 {/* Your Profile Preview */}
                 {profile && (
                   <div className="bg-muted/30 border-2 border-border rounded-xl p-4">
