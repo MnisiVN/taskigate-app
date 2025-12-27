@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useWallet } from "@/hooks/useWallet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Zap } from "lucide-react";
 import { tradeSafeClient, TokenData } from "@/lib/tradeSafeClient";
@@ -19,6 +20,7 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
   const [amount, setAmount] = useState('');
   const [useRTC, setUseRTC] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { heldBalance } = useWallet();
 
   const hasBankAccount = tokenData.bankAccount !== undefined && tokenData.bankAccount !== null;
 
@@ -90,12 +92,29 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
 
   return (
     <div className="space-y-6">
-      {/* Available Balance */}
-      <div className="p-4 bg-muted rounded-lg">
-        <p className="text-sm text-muted-foreground mb-1">Available Balance</p>
-        <p className="text-2xl font-bold">
-          R {tokenData.balance.toFixed(2)}
-        </p>
+      {/* Balance Display */}
+      <div className="space-y-3">
+        <div className="p-4 bg-muted rounded-lg">
+          <p className="text-sm text-muted-foreground mb-1">Available Balance</p>
+          <p className="text-2xl font-bold">
+            R {tokenData.balance.toFixed(2)}
+          </p>
+        </div>
+        
+        {/* Held Balance Info */}
+        {(heldBalance || 0) > 0 && (
+          <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center gap-3">
+            <div className="p-1.5 bg-amber-500/20 rounded">
+              <svg className="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-muted-foreground">In Escrow (not withdrawable)</p>
+              <p className="text-sm font-semibold text-amber-600">R {(heldBalance || 0).toFixed(2)}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Amount Input */}

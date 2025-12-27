@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Wallet, Plus, ArrowDownToLine, Settings, TrendingUp, Calendar, DollarSign } from "lucide-react";
+import { Wallet, Plus, ArrowDownToLine, Settings, TrendingUp, Calendar, DollarSign, Lock } from "lucide-react";
 import { TokenData } from "@/lib/tradeSafeClient";
+import { useWallet } from "@/hooks/useWallet";
 import {
   Dialog,
   DialogContent,
@@ -52,6 +53,7 @@ export const WalletOverview = ({
   }, []);
 
   const { data: analytics, isLoading: analyticsLoading } = useWalletAnalytics(userId, role);
+  const { heldBalance } = useWallet();
 
   // Calculate current tier based on 90-day earnings
   useEffect(() => {
@@ -112,6 +114,18 @@ export const WalletOverview = ({
                 <h2 className="text-3xl lg:text-4xl font-bold text-white">
                   {formatCurrency(tokenData.balance)}
                 </h2>
+                
+                {/* Held Balance Display */}
+                {(heldBalance || 0) > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20">
+                    <Lock className="h-4 w-4 text-amber-300" />
+                    <div>
+                      <p className="text-xs text-white/70">In Escrow</p>
+                      <p className="text-sm font-semibold text-amber-300">{formatCurrency(heldBalance || 0)}</p>
+                    </div>
+                  </div>
+                )}
+                
                 <div className="flex items-center gap-3 text-sm flex-wrap">
                   <div className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20">
                     <span className="text-white/70">Token: </span>
