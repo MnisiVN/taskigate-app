@@ -10,10 +10,11 @@ import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
-import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, ChevronLeft, ChevronRight, LayoutGrid, AlertTriangle } from "lucide-react";
+import { TaskSection } from "@/components/task-details-revamped/TaskSection";
+import { TaskClientCard } from "@/components/task-details-revamped/TaskClientCard";
+import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, Tag, AlertTriangle, MapPin } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { useState, useCallback, useEffect } from "react";
-import useEmblaCarousel from "embla-carousel-react";
+import { useState } from "react";
 import { cn, formatName } from "@/lib/utils";
 import { useUpdateBidStatus } from "@/hooks/useBids";
 import { useToast } from "@/hooks/use-toast";
@@ -24,120 +25,11 @@ import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useLiveRatings } from "@/hooks/useLiveRatings";
 import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useEscrow } from "@/hooks/useEscrow";
-import { getEffectivePlatformFeePercent, getTierInfo, type TierRequirements } from "@/lib/tierUtils";
+import { getEffectivePlatformFeePercent, type TierRequirements } from "@/lib/tierUtils";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { isSafeImageUrl } from "@/lib/urlValidation";
 
-// Portfolio Carousel Component
-const PortfolioCarousel = ({ photos, onPhotoClick, onOpenGrid }: { photos: string[]; onPhotoClick: (index: number) => void; onOpenGrid?: () => void }) => {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-  
-  const [emblaRef, emblaApi] = useEmblaCarousel({ 
-    loop: false,
-    align: "start",
-  });
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setSelectedIndex(emblaApi.selectedScrollSnap());
-    setCanScrollPrev(emblaApi.canScrollPrev());
-    setCanScrollNext(emblaApi.canScrollNext());
-  }, [emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    emblaApi.on("select", onSelect);
-    emblaApi.on("reInit", onSelect);
-    return () => {
-      emblaApi.off("select", onSelect);
-      emblaApi.off("reInit", onSelect);
-    };
-  }, [emblaApi, onSelect]);
-
-  const scrollPrev = useCallback(() => {
-    if (emblaApi) emblaApi.scrollPrev();
-  }, [emblaApi]);
-
-  const scrollNext = useCallback(() => {
-    if (emblaApi) emblaApi.scrollNext();
-  }, [emblaApi]);
-
-  return (
-    <div className="relative w-full bg-muted/30">
-      {/* Carousel */}
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-          {photos.map((photo, index) => (
-            <div 
-              key={index} 
-              className="flex-[0_0_100%] min-w-0 cursor-pointer"
-              onClick={() => onPhotoClick(index)}
-            >
-              <div className="aspect-[4/3] w-full">
-                {isSafeImageUrl(photo) ? (
-                  <img
-                    src={photo}
-                    alt={`Portfolio photo ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
-                    <AlertTriangle className="h-8 w-8 text-destructive" />
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Left Arrow */}
-      {photos.length > 1 && canScrollPrev && (
-        <button
-          onClick={(e) => { e.stopPropagation(); scrollPrev(); }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
-          aria-label="Previous image"
-        >
-          <ChevronLeft className="w-8 h-8" />
-        </button>
-      )}
-
-      {/* Right Arrow */}
-      {photos.length > 1 && canScrollNext && (
-        <button
-          onClick={(e) => { e.stopPropagation(); scrollNext(); }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-white drop-shadow-lg hover:scale-110 transition-transform"
-          aria-label="Next image"
-        >
-          <ChevronRight className="w-8 h-8" />
-        </button>
-      )}
-
-      {/* Image Count Label - Bottom Left */}
-      {photos.length > 1 && (
-        <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-sm font-medium px-2.5 py-1 rounded">
-          {selectedIndex + 1} / {photos.length}
-        </div>
-      )}
-
-      {/* Grid Button - Bottom Right */}
-      {photos.length > 1 && onOpenGrid && (
-        <button
-          onClick={(e) => { e.stopPropagation(); onOpenGrid(); }}
-          className="absolute bottom-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform"
-          aria-label="View as grid"
-        >
-          <LayoutGrid className="w-6 h-6" />
-        </button>
-      )}
-    </div>
-  );
-};
 export default function BidDetails() {
   const { bidId } = useParams();
   const navigate = useNavigate();
@@ -172,7 +64,7 @@ export default function BidDetails() {
         if (!profile) {
           const { data: prof } = await supabase
             .from('profiles')
-            .select('first_name, last_name, avatar_url, rating, total_reviews, kyc_status')
+            .select('first_name, last_name, avatar_url, rating, total_reviews, kyc_status, location, created_at')
             .eq('user_id', match.tasker_id)
             .maybeSingle();
           profile = prof || null;
@@ -222,7 +114,7 @@ export default function BidDetails() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('first_name, last_name, avatar_url, rating, total_reviews, kyc_status')
+        .select('first_name, last_name, avatar_url, rating, total_reviews, kyc_status, location, created_at')
         .eq('user_id', bidData.tasker_id)
         .maybeSingle();
 
@@ -399,43 +291,181 @@ export default function BidDetails() {
     );
   }
 
-  // Desktop sidebar content (pricing, actions, tasker)
+  // Get subcategory and category info
+  const subcategory = bid.tasks?.service_subcategories as any;
+  const category = subcategory?.service_categories;
+  const CategoryIcon = getCategoryIcon(category?.icon || 'Hammer');
+
+  // Status Banner Component
+  const StatusBanner = () => {
+    if (bid.status === 'accepted') {
+      return (
+        <div className="flex items-center gap-2 p-3 bg-success/10 rounded-xl border border-success/20">
+          <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-success">Bid Accepted</p>
+            {isTasker && (
+              <p className="text-xs text-muted-foreground mt-0.5">
+                You'll earn R{taskerEarnings.toFixed(0)} after {platformFeePercent}% platform fee
+              </p>
+            )}
+          </div>
+        </div>
+      );
+    }
+    
+    if (bid.status === 'pending') {
+      return (
+        <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-xl border border-primary/20">
+          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-primary">Awaiting Review</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Bid submitted and awaiting client decision</p>
+          </div>
+        </div>
+      );
+    }
+
+    if (bid.status === 'rejected') {
+      return (
+        <div className="flex items-center gap-2 p-3 bg-destructive/10 rounded-xl border border-destructive/20">
+          <div className="w-2 h-2 rounded-full bg-destructive" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-destructive">Bid Declined</p>
+            <p className="text-xs text-muted-foreground mt-0.5">This bid was not accepted</p>
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  // Title Section Component (matches TaskTitleSection pattern)
+  const BidTitleSection = () => (
+    <div>
+      {/* Task Title */}
+      <h1 className="text-lg font-bold text-foreground leading-tight">
+        {bid.tasks?.title}
+      </h1>
+      
+      {/* Category Link */}
+      {subcategory?.name && (
+        <button 
+          onClick={() => navigate(`/categories/${bid.tasks?.category_slug}`)}
+          className="mt-1 text-sm font-medium text-primary hover:underline flex items-center gap-1"
+        >
+          <Tag className="h-3 w-3" />
+          {subcategory.name}
+        </button>
+      )}
+
+      {/* Stats Row */}
+      <div className="flex items-end justify-between text-sm mt-3 p-3 bg-muted/50 rounded-xl">
+        {/* Left Column - Submitted Time */}
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1 text-muted-foreground">
+            <Calendar className="h-4 w-4" />
+            <span className="text-sm">Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}</span>
+          </div>
+          {bid.eta_days && (
+            <div className="flex items-center gap-1 text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span className="text-sm">{bid.eta_days} day delivery</span>
+            </div>
+          )}
+        </div>
+
+        {/* Right Column - Budget vs Bid */}
+        <div className="text-right">
+          {bid.tasks?.budget && parseFloat(bid.amount.toString()) !== parseFloat(bid.tasks.budget.toString()) ? (
+            <div className="flex flex-col items-end gap-0.5">
+              <span className="text-xs text-muted-foreground line-through">R{bid.tasks.budget}</span>
+              <span className={cn(
+                "text-xl font-bold",
+                parseFloat(bid.amount.toString()) <= parseFloat(bid.tasks.budget.toString())
+                  ? "text-success"
+                  : "text-warning"
+              )}>R{bid.amount}</span>
+              <span className="text-[10px] text-muted-foreground font-medium">Bid Amount</span>
+            </div>
+          ) : (
+            <span className="text-xl font-bold text-foreground">R{bid.amount}</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Tasker Profile Card (matches TaskClientCard pattern)
+  const TaskerProfileCard = () => (
+    <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-xl p-3 md:p-4 border border-primary/20">
+      <div 
+        className="flex items-center space-x-3 cursor-pointer"
+        onClick={() => navigate(`/taskers/${bid.tasker_id}`)}
+      >
+        <div className="relative">
+          <Avatar className="w-12 h-12 md:w-14 md:h-14">
+            <AvatarImage src={bid.profiles?.avatar_url || ''} alt={taskerName} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+              {bid.profiles?.first_name?.[0]}{bid.profiles?.last_name?.[0]}
+            </AvatarFallback>
+          </Avatar>
+          {bid.profiles?.kyc_status === "verified" && (
+            <div className="absolute -bottom-0.5 -right-0.5 bg-success rounded-full p-0.5">
+              <CheckCircle className="h-3 w-3 text-white" />
+            </div>
+          )}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-base md:text-xl font-medium text-foreground">
+            {taskerName}
+          </p>
+
+          {/* Rating */}
+          {(taskerLiveRating?.totalReviews ?? 0) > 0 ? (
+            <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground mt-0.5">
+              <Star className="h-3 w-3 md:h-4 md:w-4 text-warning fill-warning" />
+              <span className="font-medium">{taskerLiveRating?.rating?.toFixed(1)}</span>
+              <span>({taskerLiveRating?.totalReviews} reviews)</span>
+            </div>
+          ) : (
+            <span className="text-xs md:text-sm text-muted-foreground">New tasker</span>
+          )}
+          
+          {/* Location */}
+          {bid.profiles?.location && (
+            <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground mt-0.5">
+              <MapPin className="h-3 w-3 md:h-4 md:w-4" />
+              <span>{bid.profiles.location}</span>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* Badges */}
+      <div className="flex flex-wrap gap-1.5 mt-3">
+        {bid.profiles?.kyc_status === 'verified' && (
+          <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full bg-success/10 text-success border-success/20">
+            <Shield className="h-3 w-3 mr-1" />
+            Verified
+          </Badge>
+        )}
+        {(taskerLiveRating?.totalReviews ?? 0) > 50 && (
+          <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full bg-warning/10 text-warning border-warning/20">
+            <Award className="h-3 w-3 mr-1" />
+            Top Rated
+          </Badge>
+        )}
+      </div>
+    </div>
+  );
+
+  // Desktop Sidebar Content
   const SidebarContent = () => (
     <div className="space-y-4">
       {/* Status Banner */}
-      {bid.status === 'accepted' && (
-        <div className="bg-success/10 border border-success/20 rounded-2xl px-4 py-3">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-success flex-shrink-0" />
-            <div>
-              <p className="text-sm font-medium text-success">Bid Accepted</p>
-              {isTasker && (
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  You'll earn R{taskerEarnings.toFixed(0)} after {platformFeePercent}% platform fee
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-      
-      {bid.status === 'pending' && (
-        <div className="bg-primary/10 border border-primary/20 rounded-2xl px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-primary flex-shrink-0" />
-            <p className="text-sm text-muted-foreground">Bid submitted and awaiting review</p>
-          </div>
-        </div>
-      )}
-
-      {bid.status === 'rejected' && (
-        <div className="bg-destructive/10 border border-destructive/20 rounded-2xl px-4 py-3">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
-            <p className="text-sm text-muted-foreground">This bid was declined</p>
-          </div>
-        </div>
-      )}
+      <StatusBanner />
 
       {/* Pricing Card */}
       <div className="bg-white dark:bg-card rounded-2xl border border-border p-4">
@@ -468,7 +498,7 @@ export default function BidDetails() {
 
         {/* Action Buttons */}
         {canAcceptBid && !(updateBidStatus.isPending || isProcessing) && (
-          <div className="border-t border-border pt-4 space-y-3">
+          <div className="border-t border-border pt-4 mt-4 space-y-3">
             <Button
               onClick={handleAcceptBid}
               className="w-full h-12 text-base font-semibold rounded-full"
@@ -500,59 +530,8 @@ export default function BidDetails() {
           <User className="h-4 w-4 text-primary" />
           <span className="font-semibold text-foreground">Tasker</span>
         </div>
-        
-        <div className="px-4 py-4">
-          <div className="flex items-start gap-3">
-            <div className="relative shrink-0">
-              <Avatar className="h-12 w-12 border-2 border-background shadow-sm">
-                <AvatarImage src={bid.profiles?.avatar_url || ""} />
-                <AvatarFallback className="text-sm">
-                  {bid.profiles?.first_name?.[0]}{bid.profiles?.last_name?.[0]}
-                </AvatarFallback>
-              </Avatar>
-              {bid.profiles?.kyc_status === "verified" && (
-                <div className="absolute -bottom-0.5 -right-0.5 bg-primary rounded-full p-0.5">
-                  <CheckCircle className="h-3 w-3 text-white" />
-                </div>
-              )}
-            </div>
-            
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-foreground">{taskerName}</p>
-              <div className="flex items-center gap-2 mt-0.5">
-                {(taskerLiveRating?.totalReviews ?? 0) > 0 ? (
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Star className="h-3 w-3 text-warning fill-warning" />
-                    <span className="font-medium">{taskerLiveRating?.rating?.toFixed(1) ?? '0.0'}</span>
-                    <span className="text-muted-foreground/60">({taskerLiveRating?.totalReviews ?? 0})</span>
-                  </div>
-                ) : (
-                  <span className="text-xs text-muted-foreground">New tasker</span>
-                )}
-              </div>
-            </div>
-          </div>
-          
-          {/* Badges */}
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {bid.profiles?.kyc_status === 'verified' && (
-              <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-primary/10 text-primary border-primary/20">
-                <CheckCircle className="h-2.5 w-2.5 mr-0.5" />
-                Verified
-              </Badge>
-            )}
-            {(taskerLiveRating?.totalReviews ?? 0) > 50 && (
-              <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-warning/10 text-warning border-warning/20">
-                <Award className="h-2.5 w-2.5 mr-0.5" />
-                Top Rated
-              </Badge>
-            )}
-            {(taskerLiveRating?.totalReviews ?? 0) > 0 && (
-              <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-5 rounded-full">
-                {taskerLiveRating?.totalReviews} reviews
-              </Badge>
-            )}
-          </div>
+        <div className="p-4">
+          <TaskerProfileCard />
         </div>
       </div>
 
@@ -636,379 +615,41 @@ export default function BidDetails() {
         </div>
 
         {/* Desktop 2-column layout */}
-        <div className="hidden lg:flex flex-1 gap-6 px-6 py-6">
+        <div className="hidden lg:flex flex-1 max-w-7xl mx-auto w-full gap-6 px-6 py-6">
           {/* Main Content */}
           <main className="flex-1 min-w-0 space-y-4">
             {/* Task Info Card */}
-                <div className="bg-white dark:bg-card rounded-2xl border border-border p-6">
-                  <h2 className="text-lg font-bold text-foreground">{bid.tasks?.title}</h2>
-                  
-                  {/* Subcategory */}
-                  {bid.tasks?.service_subcategories && (
-                    <div className="flex items-center gap-1.5 mt-2">
-                      {(() => {
-                        const subcategory = bid.tasks.service_subcategories as any;
-                        const category = subcategory?.service_categories;
-                        const CategoryIcon = getCategoryIcon(category?.icon || 'Hammer');
-                        return (
-                          <>
-                            <div className="w-5 h-5 rounded bg-violet-500/10 flex items-center justify-center">
-                              <CategoryIcon className="h-3 w-3 text-violet-600" />
-                            </div>
-                            <span className="text-sm text-violet-600 font-medium">
-                              {subcategory?.name || 'Service'}
-                            </span>
-                          </>
-                        );
-                      })()}
-                    </div>
-                  )}
-                  
-                  <p className="text-sm text-muted-foreground mt-2 flex items-center gap-1">
-                    <Calendar className="h-4 w-4" />
-                    Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
+            <div className="bg-white dark:bg-card rounded-2xl border border-border p-6">
+              <BidTitleSection />
+            </div>
+
+            {/* Proposal Card */}
+            <div className="bg-white dark:bg-card rounded-2xl border border-border">
+              <TaskSection title="Proposal" icon={<FileText className="h-5 w-5" />}>
+                {bid.message ? (
+                  <p className="text-sm text-foreground leading-relaxed italic">
+                    "{bid.message}"
                   </p>
-                </div>
-
-                {/* Proposal Card */}
-                <div className="bg-white dark:bg-card rounded-2xl border border-border">
-                  <div className="flex items-center gap-3 px-6 py-4 border-b border-border">
-                    <FileText className="h-4 w-4 text-primary" />
-                    <span className="font-semibold text-foreground">Proposal</span>
-                  </div>
-                  
-                  <div className="px-6 py-4">
-                    {bid.message ? (
-                      <p className="text-sm text-foreground leading-relaxed italic">
-                        "{bid.message}"
-                      </p>
-                    ) : (
-                      <p className="text-sm text-muted-foreground italic">
-                        No proposal message provided
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Portfolio Card */}
-                <div className="bg-white dark:bg-card rounded-2xl border border-border">
-                  <div className="flex items-center gap-3 px-6 py-4 border-b border-border">
-                    <Briefcase className="h-4 w-4 text-primary" />
-                    <span className="font-semibold text-foreground">Portfolio</span>
-                    {bid.attachments && bid.attachments.length > 0 && (
-                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full ml-auto">
-                        {bid.attachments.length}
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <div className="px-6 py-4">
-                    {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 ? (
-                      <div className="grid grid-cols-3 gap-3">
-                        {bid.attachments.map((photo, idx) => (
-                          <div 
-                            key={idx} 
-                            className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                            onClick={() => {
-                              setPhotoGalleryInitialIndex(idx);
-                              setPhotoGalleryInitialView("fullscreen");
-                              setIsPhotoGalleryOpen(true);
-                            }}
-                          >
-                            {isSafeImageUrl(photo) ? (
-                              <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
-                            ) : (
-                              <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
-                                <AlertTriangle className="h-6 w-6 text-destructive" />
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="py-8 text-center">
-                        <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
-                          <ImageIcon className="h-6 w-6 text-muted-foreground" />
-                        </div>
-                        <p className="text-sm text-muted-foreground">No portfolio images attached</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Progress Timeline - Only for accepted bids */}
-                {bid.status === 'accepted' && (
-                  <div className="bg-white dark:bg-card rounded-2xl border border-border">
-                    <div className="flex items-center gap-3 px-6 py-4 border-b border-border">
-                      <ClipboardList className="h-4 w-4 text-primary" />
-                      <span className="font-semibold text-foreground">Progress</span>
-                    </div>
-                    
-                    <div className="px-6 py-4">
-                      <div className="flex items-center gap-8">
-                        {/* Bid Accepted */}
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-success flex items-center justify-center">
-                            <CheckCircle className="h-4 w-4 text-white" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-foreground">Bid Accepted</p>
-                            <p className="text-xs text-muted-foreground">{new Date(bid.created_at).toLocaleDateString()}</p>
-                          </div>
-                        </div>
-                        
-                        <div className="h-0.5 flex-1 bg-success" />
-                        
-                        {/* Awaiting Payment */}
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-warning flex items-center justify-center animate-pulse">
-                            <Clock className="h-4 w-4 text-white" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-foreground">Awaiting Payment</p>
-                          </div>
-                        </div>
-                        
-                        <div className="h-0.5 flex-1 bg-muted" />
-                        
-                        {/* In Progress */}
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                            <span className="text-sm text-muted-foreground font-medium">3</span>
-                          </div>
-                          <p className="text-sm text-muted-foreground">In Progress</p>
-                        </div>
-                        
-                        <div className="h-0.5 flex-1 bg-muted" />
-                        
-                        {/* Completed */}
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                            <span className="text-sm text-muted-foreground font-medium">4</span>
-                          </div>
-                          <p className="text-sm text-muted-foreground">Complete</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-          </main>
-
-          {/* Sidebar */}
-          <aside className="lg:w-80 xl:w-96 lg:flex-shrink-0">
-            <div className="lg:sticky lg:top-6">
-              <SidebarContent />
-            </div>
-          </aside>
-        </div>
-
-        {/* Mobile Layout */}
-        <div className={cn(
-          "lg:hidden flex-1 overflow-y-auto",
-          canAcceptBid ? "pb-32" : "pb-6"
-        )}>
-          {/* Status Banner */}
-          {bid.status === 'accepted' && (
-            <div className="bg-success/10 border-b border-success/20 px-4 py-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-success flex-shrink-0" />
-                <div>
-                  <p className="text-sm font-medium text-success">Bid Accepted</p>
-                  {isTasker && (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      You'll earn R{taskerEarnings.toFixed(0)} after {platformFeePercent}% platform fee
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-          
-          {bid.status === 'pending' && (
-            <div className="bg-primary/10 border-b border-primary/20 px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-primary flex-shrink-0" />
-                <p className="text-sm text-muted-foreground">Bid submitted and awaiting review</p>
-              </div>
-            </div>
-          )}
-
-          {bid.status === 'rejected' && (
-            <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-3">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
-                <p className="text-sm text-muted-foreground">This bid was declined</p>
-              </div>
-            </div>
-          )}
-
-          {/* Task & Bid Amount Section */}
-          <div className="bg-white dark:bg-card">
-            <div className="px-4 py-4">
-              <h1 className="text-lg font-bold text-foreground">{bid.tasks?.title}</h1>
-              
-              {/* Subcategory with icon */}
-              {bid.tasks?.service_subcategories && (
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  {(() => {
-                    const subcategory = bid.tasks.service_subcategories as any;
-                    const category = subcategory?.service_categories;
-                    const CategoryIcon = getCategoryIcon(category?.icon || 'Hammer');
-                    return (
-                      <>
-                        <div className="w-4 h-4 rounded bg-violet-500/10 flex items-center justify-center">
-                          <CategoryIcon className="h-2.5 w-2.5 text-violet-600" />
-                        </div>
-                        <span className="text-xs text-violet-600 font-medium">
-                          {subcategory?.name || 'Service'}
-                        </span>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {bid.tasks?.description && (
-                <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 italic">
-                  "{bid.tasks.description}"
-                </p>
-              )}
-              
-              <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                Submitted {formatDistanceToNow(new Date(bid.created_at), { addSuffix: true })}
-              </p>
-              
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
-                <div>
-                  <p className="text-xs text-muted-foreground">Task Budget</p>
-                  <p className="text-sm font-medium text-foreground">R{bid.tasks?.budget || 0}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Bid Amount</p>
-                  <p className={cn(
-                    "text-xl font-bold",
-                    bid.tasks?.budget && parseFloat(bid.amount.toString()) <= parseFloat(bid.tasks.budget.toString())
-                      ? "text-success"
-                      : "text-warning"
-                  )}>
-                    R{bid.amount}
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">
+                    No proposal message provided
                   </p>
-                </div>
-              </div>
-
-              {bid.eta_days && (
-                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">
-                    Estimated completion: <span className="font-medium text-foreground">{bid.eta_days} days</span>
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div className="h-2 bg-background" />
-
-          {/* Tasker Profile Section */}
-          <div className="bg-white dark:bg-card">
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <span className="font-semibold text-foreground">Tasker</span>
-            </div>
-            
-            <div className="px-4 py-4">
-              <div className="flex items-start gap-3">
-                <div className="relative shrink-0">
-                  <Avatar className="h-12 w-12 border-2 border-background shadow-sm">
-                    <AvatarImage src={bid.profiles?.avatar_url || ""} />
-                    <AvatarFallback className="text-sm">
-                      {bid.profiles?.first_name?.[0]}{bid.profiles?.last_name?.[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  {bid.profiles?.kyc_status === "verified" && (
-                    <div className="absolute -bottom-0.5 -right-0.5 bg-primary rounded-full p-0.5">
-                      <CheckCircle className="h-3 w-3 text-white" />
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-foreground">{taskerName}</p>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    {(taskerLiveRating?.totalReviews ?? 0) > 0 ? (
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Star className="h-3 w-3 text-warning fill-warning" />
-                        <span className="font-medium">{taskerLiveRating?.rating?.toFixed(1) ?? '0.0'}</span>
-                        <span className="text-muted-foreground/60">({taskerLiveRating?.totalReviews ?? 0})</span>
-                      </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">New tasker</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              
-              {/* Badges */}
-              <div className="flex flex-wrap gap-1.5 mt-3">
-                {bid.profiles?.kyc_status === 'verified' && (
-                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-primary/10 text-primary border-primary/20">
-                    <CheckCircle className="h-2.5 w-2.5 mr-0.5" />
-                    Verified
-                  </Badge>
                 )}
-                {(taskerLiveRating?.totalReviews ?? 0) > 50 && (
-                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 rounded-full bg-warning/10 text-warning border-warning/20">
-                    <Award className="h-2.5 w-2.5 mr-0.5" />
-                    Top Rated
-                  </Badge>
-                )}
-                {(taskerLiveRating?.totalReviews ?? 0) > 0 && (
-                  <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-5 rounded-full">
-                    {taskerLiveRating?.totalReviews} reviews
-                  </Badge>
-                )}
-              </div>
+              </TaskSection>
             </div>
-          </div>
 
-          {/* Divider */}
-          <div className="h-2 bg-background" />
-
-          {/* Proposal Section */}
-          <div className="bg-white dark:bg-card">
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <span className="font-semibold text-foreground">Proposal</span>
-            </div>
-            
-            <div className="px-4 py-4">
-              {bid.message ? (
-                <p className="text-sm text-foreground leading-relaxed italic">
-                  "{bid.message}"
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground italic">
-                  No proposal message provided
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Portfolio Section - Only render if there are attachments */}
-          {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 && (
-            <>
-              {/* Divider */}
-              <div className="h-2 bg-background" />
-
-              <div className="bg-white dark:bg-card">
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-                  <span className="font-semibold text-foreground">Portfolio</span>
-                  <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full ml-auto">
-                    {bid.attachments.length}
-                  </Badge>
-                </div>
-                
-                <div className="px-4 py-4">
+            {/* Portfolio Card */}
+            {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 && (
+              <div className="bg-white dark:bg-card rounded-2xl border border-border">
+                <TaskSection 
+                  title="Portfolio" 
+                  icon={<Briefcase className="h-5 w-5" />}
+                  badge={
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full">
+                      {bid.attachments.length}
+                    </Badge>
+                  }
+                >
                   <div className="grid grid-cols-3 gap-3">
                     {bid.attachments.map((photo, idx) => (
                       <div 
@@ -1030,8 +671,143 @@ export default function BidDetails() {
                       </div>
                     ))}
                   </div>
-                </div>
+                </TaskSection>
               </div>
+            )}
+
+            {/* Progress Timeline - Only for accepted bids */}
+            {bid.status === 'accepted' && (
+              <div className="bg-white dark:bg-card rounded-2xl border border-border">
+                <TaskSection title="Progress" icon={<ClipboardList className="h-5 w-5" />}>
+                  <div className="flex items-center gap-8">
+                    {/* Bid Accepted */}
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-success flex items-center justify-center">
+                        <CheckCircle className="h-4 w-4 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">Bid Accepted</p>
+                        <p className="text-xs text-muted-foreground">{new Date(bid.created_at).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="h-0.5 flex-1 bg-success" />
+                    
+                    {/* Awaiting Payment */}
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-warning flex items-center justify-center animate-pulse">
+                        <Clock className="h-4 w-4 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">Awaiting Payment</p>
+                      </div>
+                    </div>
+                    
+                    <div className="h-0.5 flex-1 bg-muted" />
+                    
+                    {/* In Progress */}
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                        <span className="text-sm text-muted-foreground font-medium">3</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground">In Progress</p>
+                    </div>
+                    
+                    <div className="h-0.5 flex-1 bg-muted" />
+                    
+                    {/* Completed */}
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                        <span className="text-sm text-muted-foreground font-medium">4</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground">Complete</p>
+                    </div>
+                  </div>
+                </TaskSection>
+              </div>
+            )}
+          </main>
+
+          {/* Sidebar */}
+          <aside className="lg:w-80 xl:w-96 lg:flex-shrink-0">
+            <div className="lg:sticky lg:top-6">
+              <SidebarContent />
+            </div>
+          </aside>
+        </div>
+
+        {/* Mobile Layout */}
+        <div className={cn(
+          "lg:hidden flex-1 overflow-y-auto",
+          canAcceptBid ? "pb-32" : "pb-6"
+        )}>
+          {/* Mobile Title & Status Section */}
+          <div className="bg-white dark:bg-card px-4 py-4 space-y-4">
+            <BidTitleSection />
+            <div className="-mx-4 border-t border-border" />
+            <StatusBanner />
+          </div>
+
+          {/* Gray Divider */}
+          <div className="h-2 bg-background" />
+
+          {/* Tasker Section */}
+          <TaskSection title="Tasker">
+            <TaskerProfileCard />
+          </TaskSection>
+
+          {/* Gray Divider */}
+          <div className="h-2 bg-background" />
+
+          {/* Proposal Section */}
+          <TaskSection title="Proposal">
+            {bid.message ? (
+              <p className="text-sm text-foreground leading-relaxed italic">
+                "{bid.message}"
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground italic">
+                No proposal message provided
+              </p>
+            )}
+          </TaskSection>
+
+          {/* Portfolio Section */}
+          {bid.attachments && Array.isArray(bid.attachments) && bid.attachments.length > 0 && (
+            <>
+              {/* Gray Divider */}
+              <div className="h-2 bg-background" />
+
+              <TaskSection 
+                title="Portfolio" 
+                badge={
+                  <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5 rounded-full">
+                    {bid.attachments.length}
+                  </Badge>
+                }
+              >
+                <div className="grid grid-cols-3 gap-3">
+                  {bid.attachments.map((photo, idx) => (
+                    <div 
+                      key={idx} 
+                      className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                      onClick={() => {
+                        setPhotoGalleryInitialIndex(idx);
+                        setPhotoGalleryInitialView("fullscreen");
+                        setIsPhotoGalleryOpen(true);
+                      }}
+                    >
+                      {isSafeImageUrl(photo) ? (
+                        <img className="w-full h-full object-cover" src={photo} alt={`Portfolio photo ${idx + 1}`} loading="lazy" />
+                      ) : (
+                        <div className="w-full h-full bg-destructive/10 flex items-center justify-center">
+                          <AlertTriangle className="h-6 w-6 text-destructive" />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </TaskSection>
             </>
           )}
 
@@ -1040,13 +816,8 @@ export default function BidDetails() {
             <>
               <div className="h-2 bg-background" />
               
-              <div className="bg-white dark:bg-card">
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-                  <CreditCard className="h-4 w-4 text-primary" />
-                  <span className="font-semibold text-foreground">Payment</span>
-                </div>
-                
-                <div className="px-4 py-4 space-y-3">
+              <TaskSection title="Payment" icon={<CreditCard className="h-5 w-5" />}>
+                <div className="space-y-3">
                   <div className="flex items-start gap-2">
                     <CheckCircle className="h-4 w-4 text-success flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-muted-foreground">Funds held securely in escrow until task completion</p>
@@ -1060,7 +831,7 @@ export default function BidDetails() {
                     <p className="text-sm text-muted-foreground">You'll be notified once the tasker begins work</p>
                   </div>
                 </div>
-              </div>
+              </TaskSection>
             </>
           )}
 
@@ -1069,67 +840,60 @@ export default function BidDetails() {
             <>
               <div className="h-2 bg-background" />
               
-              <div className="bg-white dark:bg-card">
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-                  <ClipboardList className="h-4 w-4 text-primary" />
-                  <span className="font-semibold text-foreground">Progress</span>
-                </div>
-                
-                <div className="px-4 py-4">
-                  <div className="space-y-0">
-                    {/* Bid Accepted */}
-                    <div className="flex items-start gap-3">
-                      <div className="flex flex-col items-center">
-                        <div className="w-6 h-6 rounded-full bg-success flex items-center justify-center">
-                          <CheckCircle className="h-3 w-3 text-white" />
-                        </div>
-                        <div className="w-0.5 h-8 bg-success" />
+              <TaskSection title="Progress" icon={<ClipboardList className="h-5 w-5" />}>
+                <div className="space-y-0">
+                  {/* Bid Accepted */}
+                  <div className="flex items-start gap-3">
+                    <div className="flex flex-col items-center">
+                      <div className="w-6 h-6 rounded-full bg-success flex items-center justify-center">
+                        <CheckCircle className="h-3 w-3 text-white" />
                       </div>
-                      <div className="pt-0.5">
-                        <p className="text-sm font-medium text-foreground">Bid Accepted</p>
-                        <p className="text-xs text-muted-foreground">{new Date(bid.created_at).toLocaleDateString()}</p>
-                      </div>
+                      <div className="w-0.5 h-8 bg-success" />
                     </div>
-                    
-                    {/* Awaiting Payment */}
-                    <div className="flex items-start gap-3">
-                      <div className="flex flex-col items-center">
-                        <div className="w-6 h-6 rounded-full bg-warning flex items-center justify-center animate-pulse">
-                          <Clock className="h-3 w-3 text-white" />
-                        </div>
-                        <div className="w-0.5 h-8 bg-muted" />
-                      </div>
-                      <div className="pt-0.5">
-                        <p className="text-sm font-medium text-foreground">Awaiting Payment</p>
-                        <p className="text-xs text-muted-foreground">Complete escrow payment</p>
-                      </div>
+                    <div className="pt-0.5">
+                      <p className="text-sm font-medium text-foreground">Bid Accepted</p>
+                      <p className="text-xs text-muted-foreground">{new Date(bid.created_at).toLocaleDateString()}</p>
                     </div>
-                    
-                    {/* In Progress */}
-                    <div className="flex items-start gap-3">
-                      <div className="flex flex-col items-center">
-                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-                          <span className="text-[10px] text-muted-foreground font-medium">3</span>
-                        </div>
-                        <div className="w-0.5 h-8 bg-muted" />
+                  </div>
+                  
+                  {/* Awaiting Payment */}
+                  <div className="flex items-start gap-3">
+                    <div className="flex flex-col items-center">
+                      <div className="w-6 h-6 rounded-full bg-warning flex items-center justify-center animate-pulse">
+                        <Clock className="h-3 w-3 text-white" />
                       </div>
-                      <div className="pt-0.5">
-                        <p className="text-sm text-muted-foreground">Task in Progress</p>
-                      </div>
+                      <div className="w-0.5 h-8 bg-muted" />
                     </div>
-                    
-                    {/* Completed */}
-                    <div className="flex items-start gap-3">
+                    <div className="pt-0.5">
+                      <p className="text-sm font-medium text-foreground">Awaiting Payment</p>
+                      <p className="text-xs text-muted-foreground">Complete escrow payment</p>
+                    </div>
+                  </div>
+                  
+                  {/* In Progress */}
+                  <div className="flex items-start gap-3">
+                    <div className="flex flex-col items-center">
                       <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-                        <span className="text-[10px] text-muted-foreground font-medium">4</span>
+                        <span className="text-[10px] text-muted-foreground font-medium">3</span>
                       </div>
-                      <div className="pt-0.5">
-                        <p className="text-sm text-muted-foreground">Completed</p>
-                      </div>
+                      <div className="w-0.5 h-8 bg-muted" />
+                    </div>
+                    <div className="pt-0.5">
+                      <p className="text-sm text-muted-foreground">Task in Progress</p>
+                    </div>
+                  </div>
+                  
+                  {/* Completed */}
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
+                      <span className="text-[10px] text-muted-foreground font-medium">4</span>
+                    </div>
+                    <div className="pt-0.5">
+                      <p className="text-sm text-muted-foreground">Completed</p>
                     </div>
                   </div>
                 </div>
-              </div>
+              </TaskSection>
             </>
           )}
         </div>
@@ -1146,7 +910,7 @@ export default function BidDetails() {
                     className="h-11 flex-1 rounded-full"
                   >
                     <MessageCircle className="h-5 w-5 mr-2" />
-                    Message {taskerName}
+                    Message
                   </Button>
                 )}
                 <Button
