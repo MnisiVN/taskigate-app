@@ -296,49 +296,94 @@ export default function BidDetails() {
   const category = subcategory?.service_categories;
   const CategoryIcon = getCategoryIcon(category?.icon || 'Hammer');
 
-  // Status Banner Component
+  // Status Banner Component (matches TaskStatusBanner pattern)
   const StatusBanner = () => {
-    if (bid.status === 'accepted') {
-      return (
-        <div className="flex items-center gap-2 p-3 bg-success/10 rounded-xl border border-success/20">
-          <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-success">Bid Accepted</p>
-            {isTasker && (
-              <p className="text-xs text-muted-foreground mt-0.5">
-                You'll earn R{taskerEarnings.toFixed(0)} after {platformFeePercent}% platform fee
-              </p>
-            )}
-          </div>
-        </div>
-      );
-    }
-    
-    if (bid.status === 'pending') {
-      return (
-        <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-xl border border-primary/20">
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-primary">Awaiting Review</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Bid submitted and awaiting client decision</p>
-          </div>
-        </div>
-      );
-    }
+    const getStatusConfig = () => {
+      if (bid.status === 'accepted') {
+        return {
+          dotColor: "bg-success",
+          textColor: "text-success",
+          title: "Bid Accepted",
+          subtitle: isTasker ? (
+            <>
+              <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-success" />
+              <span>You'll earn R{taskerEarnings.toFixed(0)} after {platformFeePercent}% platform fee — Payment secured in escrow.</span>
+            </>
+          ) : (
+            <>
+              <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-success" />
+              <span>You've accepted this bid. Complete payment to start the task — funds are protected in escrow.</span>
+            </>
+          )
+        };
+      }
+      
+      if (bid.status === 'pending') {
+        return {
+          dotColor: "bg-primary",
+          textColor: "text-primary",
+          title: "Awaiting Review",
+          subtitle: isTasker ? (
+            <>
+              <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              <span>Your bid has been submitted — The client is reviewing your proposal and will respond soon.</span>
+            </>
+          ) : (
+            <>
+              <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              <span>Review this bid and accept to proceed — You can also message the tasker for more details.</span>
+            </>
+          )
+        };
+      }
 
-    if (bid.status === 'rejected') {
-      return (
-        <div className="flex items-center gap-2 p-3 bg-destructive/10 rounded-xl border border-destructive/20">
-          <div className="w-2 h-2 rounded-full bg-destructive" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-destructive">Bid Declined</p>
-            <p className="text-xs text-muted-foreground mt-0.5">This bid was not accepted</p>
-          </div>
-        </div>
-      );
-    }
+      if (bid.status === 'rejected') {
+        return {
+          dotColor: "bg-muted-foreground",
+          textColor: "text-muted-foreground",
+          title: "Bid Declined",
+          subtitle: (
+            <>
+              <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              <span>This bid was not accepted by the client. You can submit bids on other available tasks.</span>
+            </>
+          )
+        };
+      }
 
-    return null;
+      if (bid.status === 'withdrawn') {
+        return {
+          dotColor: "bg-muted-foreground",
+          textColor: "text-muted-foreground",
+          title: "Bid Withdrawn",
+          subtitle: (
+            <>
+              <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              <span>This bid has been withdrawn and is no longer active.</span>
+            </>
+          )
+        };
+      }
+
+      return null;
+    };
+
+    const config = getStatusConfig();
+    if (!config) return null;
+
+    return (
+      <div>
+        <div className="flex items-center space-x-2">
+          <div className={`w-2 h-2 ${config.dotColor} rounded-full animate-pulse`} />
+          <span className={`text-sm font-bold ${config.textColor}`}>{config.title}</span>
+        </div>
+        {config.subtitle && (
+          <div className="mt-1 text-xs text-muted-foreground flex items-start space-x-2">
+            {config.subtitle}
+          </div>
+        )}
+      </div>
+    );
   };
 
   // Title Section Component (matches TaskTitleSection pattern)
