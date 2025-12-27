@@ -1,18 +1,19 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2 } from 'lucide-react';
+import { Loader2, RefreshCw, LogOut } from 'lucide-react';
 import { SidebarNav } from '@/components/layout/SidebarNav';
 import { TaskerHomeSkeleton, ClientHomeSkeleton } from '@/components/skeletons/HomePageSkeleton';
 import { OnboardingWalkthrough } from '@/components/OnboardingWalkthrough';
 import { useOnboarding } from '@/hooks/useOnboarding';
+import { Button } from '@/components/ui/button';
 
 // Lazy load home components to reduce initial bundle
 const ClientHome = lazy(() => import('./ClientHome'));
 const TaskerHome = lazy(() => import('./TaskerHome'));
 
 const Index = () => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, profileStatus, profileError, retryProfileLoad, signOut } = useAuth();
   const navigate = useNavigate();
   const { showOnboarding, isLoading: onboardingLoading, completeOnboarding } = useOnboarding(user?.created_at);
 
@@ -22,8 +23,8 @@ const Index = () => {
     }
   }, [user, loading, navigate]);
 
-  // Show loading while authenticating or loading profile
-  if (loading || (user && !profile) || onboardingLoading) {
+  // Show loading while authenticating
+  if (loading || onboardingLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -34,6 +35,42 @@ const Index = () => {
   // Redirect to auth if no user
   if (!user) {
     return null;
+  }
+
+  // Show loading while profile is being fetched
+  if (profileStatus === 'loading') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // Show recovery UI if profile failed to load
+  if (profileStatus === 'error' || (user && !profile)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4 p-6 max-w-sm">
+          <div className="w-16 h-16 mx-auto rounded-full bg-destructive/10 flex items-center justify-center">
+            <RefreshCw className="h-8 w-8 text-destructive" />
+          </div>
+          <h2 className="text-xl font-semibold">Unable to load profile</h2>
+          <p className="text-muted-foreground text-sm">
+            {profileError || 'There was a problem loading your profile. Please try again.'}
+          </p>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button onClick={retryProfileLoad} className="w-full">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Retry
+            </Button>
+            <Button variant="outline" onClick={signOut} className="w-full">
+              <LogOut className="h-4 w-4 mr-2" />
+              Sign out
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // Render with sidebar on desktop
