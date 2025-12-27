@@ -74,6 +74,7 @@ const PlatformSettings = lazy(() => import("./pages/admin/PlatformSettings"));
 const AuditLog = lazy(() => import("./pages/admin/AuditLog"));
 const PlatformAnalytics = lazy(() => import("./pages/admin/PlatformAnalytics"));
 const PlatformWalletHistory = lazy(() => import("./pages/admin/PlatformWalletHistory"));
+const PlatformFinance = lazy(() => import("./pages/admin/PlatformFinance"));
 
 // Page loading fallback component
 const PageLoadingFallback = () => (
@@ -183,6 +184,7 @@ const App: React.FC = () => (
                     <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/amendments" element={<ProtectedRoute requiredRole="admin"><AmendmentsManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />
+                    <Route path="/admin/finance/platform" element={<ProtectedRoute requiredRole="admin"><PlatformFinance /></ProtectedRoute>} />
                     <Route path="/admin/finance/escrows" element={<ProtectedRoute requiredRole="admin"><EscrowsManagement /></ProtectedRoute>} />
                     <Route path="/admin/finance/wallets" element={<ProtectedRoute requiredRole="admin"><WalletsManagement /></ProtectedRoute>} />
                     <Route path="/admin/finance/referrals" element={<ProtectedRoute requiredRole="admin"><ReferralsManagement /></ProtectedRoute>} />

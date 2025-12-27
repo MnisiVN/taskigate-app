@@ -67,8 +67,9 @@ const navSections: NavSection[] = [
     title: 'Finance',
     icon: Wallet,
     items: [
+      { to: '/admin/finance/platform', icon: Wallet, label: 'Platform Finance' },
       { to: '/admin/finance/escrows', icon: CreditCard, label: 'Escrows' },
-      { to: '/admin/finance/wallets', icon: Wallet, label: 'Wallets' },
+      { to: '/admin/finance/wallets', icon: Wallet, label: 'User Wallets' },
       { to: '/admin/finance/referrals', icon: Gift, label: 'Referrals' },
     ],
   },
