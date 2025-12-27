@@ -10,6 +10,34 @@ import { toast } from "sonner";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { useIsMobile } from "@/hooks/use-mobile";
 import confetti from "canvas-confetti";
+import imageCompression from "browser-image-compression";
+
+const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+const compressImage = async (file: File): Promise<File> => {
+  if (!IMAGE_TYPES.includes(file.type)) {
+    return file;
+  }
+
+  try {
+    console.log(`Original image size: ${(file.size / 1024 / 1024).toFixed(2)} MB`);
+    
+    const options = {
+      maxSizeMB: 1,
+      maxWidthOrHeight: 1920,
+      useWebWorker: true,
+      fileType: file.type,
+    };
+
+    const compressedFile = await imageCompression(file, options);
+    console.log(`Compressed image size: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
+    
+    return compressedFile;
+  } catch (error) {
+    console.error('Error compressing image:', error);
+    return file;
+  }
+};
 
 interface CompletionEvidenceModalProps {
   open: boolean;
@@ -57,13 +85,16 @@ export const CompletionEvidenceModal = ({
 
     setUploading(true);
     try {
-      // Convert files to base64 for preview
+      // Compress and convert files to base64 for preview
       const filePromises = Array.from(files).map(async (file) => {
+        // Compress image first
+        const compressedFile = await compressImage(file);
+        
         return new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onloadend = () => resolve(reader.result as string);
           reader.onerror = reject;
-          reader.readAsDataURL(file);
+          reader.readAsDataURL(compressedFile);
         });
       });
 
