@@ -80,3 +80,9 @@ verify_jwt = false
 
 [functions.upload-category-images]
 verify_jwt = false
+
+[functions.reconcile-tradesafe]
+verify_jwt = false
+
+[functions.get-platform-wallet-info]
+verify_jwt = true
