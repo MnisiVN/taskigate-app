@@ -1115,16 +1115,16 @@ export const TaskDetailsRevamped = ({
                       >
                         <div className="space-y-2">
                           {/* Completion Notes */}
-                          {task.completion_evidence.some((e: any) => e.type === "notes" && e.content) && <div>
+                          {task.completion_evidence.some((e: any) => e.type === "notes" && (e.content || e.description)) && <div>
                               <p className="text-xs text-muted-foreground mb-1">Completion Notes:</p>
-                              {task.completion_evidence.filter((e: any) => e.type === "notes" && e.content).map((evidence: any, idx: number) => <p key={idx} className="text-sm text-foreground italic">"{evidence.content}"</p>)}
+                              {task.completion_evidence.filter((e: any) => e.type === "notes" && (e.content || e.description)).map((evidence: any, idx: number) => <p key={idx} className="text-sm text-foreground italic">"{evidence.content ?? evidence.description}"</p>)}
                             </div>}
 
                           {/* Evidence Photos */}
                           {(() => {
                         const photos = task.completion_evidence!.filter((e: any) => e.type === "file" && e.url).map((e: any) => e.url);
                         if (photos.length === 0) return null;
-                        const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && e.content);
+                        const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && (e.content || e.description));
                         return <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
                                 <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
                                 <div className="grid grid-cols-3 gap-3">

@@ -6,14 +6,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Input validation schema
+// Input validation schema - using passthrough to allow extra fields like 'content'
 const requestCompletionSchema = z.object({
   taskId: z.string().uuid('Invalid task ID format'),
   evidence: z.array(z.object({
     url: z.string().url('Invalid URL format').optional(),
     type: z.string().max(50, 'Type must be less than 50 characters').optional(),
     description: z.string().max(500, 'Description must be less than 500 characters').optional(),
-  })).max(20, 'Maximum 20 evidence items allowed').optional().default([]),
+    content: z.string().max(500, 'Content must be less than 500 characters').optional(),
+  }).passthrough()).max(20, 'Maximum 20 evidence items allowed').optional().default([]),
 });
 
 Deno.serve(async (req) => {
