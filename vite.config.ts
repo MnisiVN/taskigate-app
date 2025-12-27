@@ -53,21 +53,10 @@ export default defineConfig(({ mode }) => ({
               },
             },
           },
-          // Supabase API calls - Network first with fallback
+          // Supabase API calls - Network only to prevent stale user data between sessions
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "supabase-api-cache",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24, // 24 hours
-              },
-              networkTimeoutSeconds: 10,
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
+            handler: "NetworkOnly",
           },
           // Supabase Auth - Network only (don't cache auth)
           {
