@@ -330,7 +330,6 @@ export default function BidDetails() {
             </>
           ) : (
             <>
-              <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
               <span>Review this bid and accept to proceed — You can also message the tasker for more details.</span>
             </>
           )
