@@ -1139,7 +1139,7 @@ export const TaskDetailsRevamped = ({
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />}>
+                      <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />} badge={<span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning capitalize">{pendingAmendment.status}</span>}>
                         <div className="space-y-3">
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category:</p>
