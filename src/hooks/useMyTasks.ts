@@ -371,6 +371,10 @@ export const useMyTasks = (userId?: string | null) => {
         task.status === 'disputed'
       );
 
+      const clientAmendmentRequested = postedWithNames.filter((task: any) =>
+        task.status === 'amendment_requested'
+      );
+
       const clientCompleted = postedWithNames.filter((task: any) =>
         task.status === 'completed'
       );
@@ -424,6 +428,7 @@ export const useMyTasks = (userId?: string | null) => {
         clientAwaitingStart,
         clientInProgress,
         clientDisputed,
+        clientAmendmentRequested,
         clientCompleted,
         // Tasker tabs
         taskerRecommended: recommendedTasks || [],
