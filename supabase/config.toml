@@ -89,3 +89,6 @@ verify_jwt = true
 
 [functions.sync-wallet-balance]
 verify_jwt = true
+
+[functions.sync-wallet-history]
+verify_jwt = true
