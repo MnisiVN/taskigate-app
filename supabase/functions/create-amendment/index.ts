@@ -106,10 +106,17 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // NOTE: Client “decline completion” must work even if TradeSafe allocation is still INITIATED.
-    // We cannot (and should not) force-start delivery here because TradeSafe may only allow the tasker to initiate.
-    if (allocationState === 'INITIATED') {
-      console.log('Allocation is in INITIATED state - skipping delivery start; attempting amendment creation directly.');
+    // If allocation hasn't started delivery yet, start it first (same pattern as complete-task)
+    // This ensures the allocation is ready for amendment creation
+    if (allocationState !== 'DELIVERY_STARTED' && allocationState !== 'DELIVERED') {
+      console.log(`Starting delivery first (current state: ${allocationState})`);
+      const startResult = await initiateDelivery(accessToken, allocationId);
+      if (!startResult.success) {
+        console.error('Failed to start delivery:', startResult.error);
+        // Don't fail - continue anyway (same pattern as complete-task)
+      } else {
+        console.log('Delivery started successfully');
+      }
     }
 
     // Attempt TradeSafe amendment creation (non-blocking). We still create the local amendment record even if this fails,
@@ -117,30 +124,22 @@ Deno.serve(async (req) => {
     let tradeSafeAmendmentCreated = false;
     let tradeSafeAmendmentError: string | null = null;
 
-    if (['INITIATED', 'IN_PROGRESS', 'COMPLETE'].includes(allocationState)) {
-      // Calculate new value - if refund requested, subtract it; otherwise keep current amount
-      const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
+    // Calculate new value - if refund requested, subtract it; otherwise keep current amount
+    const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
 
-      const amendmentResult = await createTradeSafeAmendment(
-        accessToken,
-        allocationId,
-        newValue,
-        `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
-      );
+    const amendmentResult = await createTradeSafeAmendment(
+      accessToken,
+      allocationId,
+      newValue,
+      `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
+    );
 
-      if (!amendmentResult.success) {
-        tradeSafeAmendmentError = amendmentResult.error || 'Failed to create amendment on TradeSafe';
-        console.error('TradeSafe amendment creation failed (non-blocking):', tradeSafeAmendmentError);
-      } else {
-        tradeSafeAmendmentCreated = true;
-        console.log('TradeSafe amendment created successfully');
-      }
+    if (!amendmentResult.success) {
+      tradeSafeAmendmentError = amendmentResult.error || 'Failed to create amendment on TradeSafe';
+      console.error('TradeSafe amendment creation failed (non-blocking):', tradeSafeAmendmentError);
     } else {
-      console.log(`Allocation is in ${allocationState} state - unexpected state for amendment`);
-      return new Response(
-        JSON.stringify({ error: `Cannot create amendment: TradeSafe allocation is in ${allocationState} state` }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      tradeSafeAmendmentCreated = true;
+      console.log('TradeSafe amendment created successfully');
     }
 
     // Upload attachments to storage if provided (base64 images)
@@ -351,52 +350,6 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
   console.log('Allocation state:', allocation.state);
 
   return { allocationId: allocation.id, allocationState: allocation.state };
-}
-
-async function contestDelivery(accessToken: string, allocationId: string, reason: string): Promise<{ success: boolean; error?: string }> {
-  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-  const graphqlUrl = isProduction
-    ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api-developer.tradesafe.dev/graphql';
-
-  // Use allocationDeclineDelivery to reject the delivery and put allocation back in IN_PROGRESS
-  const mutation = `
-    mutation AllocationDeclineDelivery($id: ID!, $comment: String) {
-      allocationDeclineDelivery(id: $id, comment: $comment) {
-        id
-        state
-      }
-    }
-  `;
-
-  console.log('Declining delivery for allocation:', allocationId);
-
-  const response = await fetch(graphqlUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({
-      query: mutation,
-      variables: { id: allocationId, comment: reason },
-    }),
-  });
-
-  if (!response.ok) {
-    return { success: false, error: 'Failed to decline delivery' };
-  }
-
-  const data = await response.json();
-  
-  if (data.errors) {
-    console.error('GraphQL errors declining delivery:', data.errors);
-    return { success: false, error: data.errors[0]?.message || 'Unknown error' };
-  }
-
-  const result = data.data?.allocationDeclineDelivery;
-  console.log('Decline delivery result:', result);
-  return { success: !!result?.id };
 }
 
 async function initiateDelivery(accessToken: string, allocationId: string): Promise<{ success: boolean; error?: string }> {
