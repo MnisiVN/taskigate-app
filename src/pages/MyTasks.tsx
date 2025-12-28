@@ -156,23 +156,30 @@ export default function MyTasks() {
       return;
     }
 
-    // Skip if we've already processed params (prevents race condition)
-    if (hasProcessedParams.current) return;
-
     // Handle tab param (e.g., from completion navigation or bid submission)
     if (tabParam && tabs.some(t => t.key === tabParam)) {
       setActiveTab(tabParam);
-      hasProcessedParams.current = true;
+      // Clear params after setting tab
       setTimeout(() => {
-        setSearchParams({}, { replace: true });
+        const newParams = new URLSearchParams(searchParams);
+        newParams.delete("tab");
+        setSearchParams(newParams, { replace: true });
       }, 0);
     } else if (tabParam === "completed") {
       setActiveTab("completed");
-      hasProcessedParams.current = true;
       setTimeout(() => {
-        setSearchParams({}, { replace: true });
+        const newParams = new URLSearchParams(searchParams);
+        newParams.delete("tab");
+        setSearchParams(newParams, { replace: true });
       }, 0);
-    } else if (filterParam) {
+    } else if (tabParam === "amendments") {
+      setActiveTab("amendments");
+      setTimeout(() => {
+        const newParams = new URLSearchParams(searchParams);
+        newParams.delete("tab");
+        setSearchParams(newParams, { replace: true });
+      }, 0);
+    } else if (filterParam && !hasProcessedParams.current) {
       const mappedTab = filterToTabMap[filterParam];
       if (mappedTab) {
         setActiveTab(mappedTab);
