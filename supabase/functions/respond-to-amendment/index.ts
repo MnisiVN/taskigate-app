@@ -396,13 +396,16 @@ async function acceptTradeSafeAmendment(accessToken: string, allocationId: strin
 /**
  * Cancel an amendment in TradeSafe:
  * 1) Resolve current amendment ID for the allocation.
- * 2) Call amendmentCancel(allocationId, comment).
+ * 2) Call amendmentCancel(id: <amendmentId>, comment).
  */
 async function cancelTradeSafeAmendment(accessToken: string, allocationId: string, comment: string) {
   try {
+    // First get the current amendment ID (same as acceptTradeSafeAmendment)
+    const amendmentId = await getCurrentAmendmentId(accessToken, allocationId);
+
     const mutation = `
-      mutation AmendmentCancel($allocationId: ID!, $comment: String) {
-        amendmentCancel(allocationId: $allocationId, comment: $comment) {
+      mutation AmendmentCancel($id: ID!, $comment: String!) {
+        amendmentCancel(id: $id, comment: $comment) {
           id
           state
         }
@@ -411,7 +414,7 @@ async function cancelTradeSafeAmendment(accessToken: string, allocationId: strin
 
     const { data, errors } = await graphqlFetch<{
       amendmentCancel?: { id?: string | null } | null;
-    }>(accessToken, mutation, { allocationId, comment });
+    }>(accessToken, mutation, { id: amendmentId, comment: comment || 'Amendment declined by tasker' });
 
     if (errors?.length) {
       console.error('TradeSafe amendmentCancel GraphQL errors:', errors);
