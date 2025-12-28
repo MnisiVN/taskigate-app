@@ -35,16 +35,17 @@ const AmendmentsManagement = () => {
   };
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30">Pending</Badge>;
-      case 'approved':
-        return <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">Approved</Badge>;
-      case 'rejected':
-        return <Badge className="bg-rose-500/20 text-rose-600 border-rose-500/30">Rejected</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
+    const normalizedStatus = status?.toLowerCase();
+    if (normalizedStatus === 'pending' || normalizedStatus === 'amendment_requested') {
+      return <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30">Pending</Badge>;
     }
+    if (normalizedStatus === 'approved' || normalizedStatus === 'amendment_approved') {
+      return <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">Approved</Badge>;
+    }
+    if (normalizedStatus === 'rejected' || normalizedStatus === 'amendment_rejected') {
+      return <Badge className="bg-rose-500/20 text-rose-600 border-rose-500/30">Rejected</Badge>;
+    }
+    return <Badge variant="outline">{status}</Badge>;
   };
 
   const formatCategory = (category: string) => {
