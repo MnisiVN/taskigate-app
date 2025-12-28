@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, Bell, Send, Users } from 'lucide-react';
+import { RefreshCw, Bell, Send, Users, Smartphone } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   Dialog,
@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 
 const NotificationsManagement = () => {
@@ -28,6 +29,8 @@ const NotificationsManagement = () => {
     message: '',
     type: 'task_status_changed' as const,
     targetType: 'all',
+    sendPush: true,
+    sendInApp: true,
   });
 
   const { data: notifications, isLoading, refetch } = useQuery({
@@ -62,6 +65,11 @@ const NotificationsManagement = () => {
       return;
     }
 
+    if (!formData.sendPush && !formData.sendInApp) {
+      toast.error('Select at least one notification type');
+      return;
+    }
+
     setSending(true);
     try {
       // Get target users based on selection
@@ -86,26 +94,73 @@ const NotificationsManagement = () => {
         targetUsers = profiles?.map(p => p.user_id) || [];
       }
 
-      // Create notifications for all target users
-      const notifications = targetUsers.map(userId => ({
-        user_id: userId,
-        title: formData.title,
-        message: formData.message,
-        type: formData.type,
-        read: false,
-      }));
+      let inAppCount = 0;
+      let pushSuccessCount = 0;
+      let pushFailCount = 0;
 
-      if (notifications.length > 0) {
-        const { error } = await supabase
-          .from('notifications')
-          .insert(notifications);
+      // Create in-app notifications
+      if (formData.sendInApp) {
+        const notifications = targetUsers.map(userId => ({
+          user_id: userId,
+          title: formData.title,
+          message: formData.message,
+          type: formData.type,
+          read: false,
+        }));
 
-        if (error) throw error;
+        if (notifications.length > 0) {
+          const { error } = await supabase
+            .from('notifications')
+            .insert(notifications);
+
+          if (error) throw error;
+          inAppCount = notifications.length;
+        }
       }
 
-      toast.success(`Sent to ${notifications.length} users`);
+      // Send push notifications
+      if (formData.sendPush) {
+        for (const userId of targetUsers) {
+          try {
+            const { data, error } = await supabase.functions.invoke('send-push-notification', {
+              body: {
+                userId,
+                title: formData.title,
+                body: formData.message,
+                type: formData.type,
+              },
+            });
+
+            if (!error && data?.success && data.sent > 0) {
+              pushSuccessCount++;
+            } else if (data?.message === 'No subscriptions found') {
+              // User has no push subscription, don't count as failure
+            } else {
+              pushFailCount++;
+            }
+          } catch {
+            pushFailCount++;
+          }
+        }
+      }
+
+      // Build success message
+      const messages: string[] = [];
+      if (formData.sendInApp && inAppCount > 0) {
+        messages.push(`${inAppCount} in-app`);
+      }
+      if (formData.sendPush && pushSuccessCount > 0) {
+        messages.push(`${pushSuccessCount} push`);
+      }
+      
+      if (messages.length > 0) {
+        toast.success(`Sent: ${messages.join(', ')} notifications`);
+      } else {
+        toast.info('No notifications sent (users may not have push enabled)');
+      }
+
       setShowSendDialog(false);
-      setFormData({ title: '', message: '', type: 'task_status_changed', targetType: 'all' });
+      setFormData({ title: '', message: '', type: 'task_status_changed', targetType: 'all', sendPush: true, sendInApp: true });
       refetch();
     } catch (err: any) {
       toast.error(err.message || 'Failed to send notifications');
@@ -226,6 +281,32 @@ const NotificationsManagement = () => {
                   placeholder="Notification message"
                   rows={3}
                 />
+              </div>
+              <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
+                <Label className="text-sm font-medium">Delivery Method</Label>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">In-App Notification</span>
+                  </div>
+                  <Switch
+                    checked={formData.sendInApp}
+                    onCheckedChange={(checked) => setFormData({ ...formData, sendInApp: checked })}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Smartphone className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">Push Notification</span>
+                  </div>
+                  <Switch
+                    checked={formData.sendPush}
+                    onCheckedChange={(checked) => setFormData({ ...formData, sendPush: checked })}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Push notifications are sent to users who have enabled them on their devices.
+                </p>
               </div>
             </div>
             <DialogFooter>
