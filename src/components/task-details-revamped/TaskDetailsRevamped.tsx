@@ -488,6 +488,11 @@ export const TaskDetailsRevamped = ({
       toast.error("Please provide a response");
       return;
     }
+    setIsAmendmentSheetOpen(false);
+    setAmendmentLoading({
+      isLoading: true,
+      message: accepted ? 'Accepting amendment...' : 'Declining amendment...'
+    });
     try {
       await respondToAmendment.mutateAsync({
         amendmentId,
@@ -497,9 +502,20 @@ export const TaskDetailsRevamped = ({
       });
       setAmendmentResponse("");
       setSelectedAmendmentId(null);
-      setIsAmendmentSheetOpen(false);
+      // Show success and redirect
+      setAmendmentLoading({
+        isLoading: true,
+        message: accepted ? 'Amendment accepted! Redirecting...' : 'Amendment declined! Redirecting...'
+      });
+      await new Promise(resolve => setTimeout(resolve, 600));
+      navigate('/my-tasks?tab=amendments');
     } catch (error) {
       // Error handled in hook
+    } finally {
+      setAmendmentLoading({
+        isLoading: false,
+        message: ''
+      });
     }
   };
   const handlePayNow = async () => {
