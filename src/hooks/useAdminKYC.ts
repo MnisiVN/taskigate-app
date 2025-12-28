@@ -9,8 +9,10 @@ export interface KYCDocument {
   document_type: string;
   file_name: string;
   file_path: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'revision_requested';
   rejection_reason: string | null;
+  revision_notes: string | null;
+  revision_requested_at: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
@@ -19,10 +21,14 @@ export interface KYCDocument {
     first_name: string | null;
     last_name: string | null;
     avatar_url: string | null;
+    location: string | null;
+    phone: string | null;
+    id_number: string | null;
+    created_at: string | null;
   };
 }
 
-export const useAdminKYC = (status?: 'pending' | 'approved' | 'rejected' | 'all') => {
+export const useAdminKYC = (status?: 'pending' | 'approved' | 'rejected' | 'revision_requested' | 'all') => {
   return useQuery({
     queryKey: ['admin-kyc', status],
     queryFn: async () => {
@@ -41,7 +47,9 @@ export const useAdminKYC = (status?: 'pending' | 'approved' | 'rejected' | 'all'
       // Fetch profile data for each document
       const userIds = [...new Set((data || []).map(d => d.user_id))];
       const { data: profiles } = await supabase
-        .rpc('get_public_profiles', { profile_user_ids: userIds });
+        .from('profiles')
+        .select('user_id, first_name, last_name, avatar_url, location, phone, id_number, created_at')
+        .in('user_id', userIds);
 
       const profileMap = new Map(
         (profiles || []).map(p => [p.user_id, p])
@@ -51,6 +59,24 @@ export const useAdminKYC = (status?: 'pending' | 'approved' | 'rejected' | 'all'
         ...doc,
         profile: profileMap.get(doc.user_id),
       })) as KYCDocument[];
+    },
+  });
+};
+
+// Fetch all documents for a specific user
+export const useUserKYCDocuments = (userId: string | null) => {
+  return useQuery({
+    queryKey: ['user-kyc-documents', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('kyc_documents')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data as KYCDocument[];
     },
   });
 };
@@ -161,6 +187,62 @@ export const useRejectKYC = () => {
     },
     onError: (error: any) => {
       toast({ title: 'Failed to reject KYC', description: error.message, variant: 'destructive' });
+    },
+  });
+};
+
+export const useRequestRevision = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ documentId, notes }: { documentId: string; notes: string }) => {
+      const { data: doc, error: fetchError } = await supabase
+        .from('kyc_documents')
+        .select('user_id')
+        .eq('id', documentId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      const { error } = await supabase
+        .from('kyc_documents')
+        .update({
+          status: 'revision_requested',
+          revision_notes: notes,
+          revision_requested_at: new Date().toISOString(),
+          reviewed_by: user?.id,
+        })
+        .eq('id', documentId);
+
+      if (error) throw error;
+
+      // Update profile KYC status back to pending
+      await supabase
+        .from('profiles')
+        .update({ kyc_status: 'pending' })
+        .eq('user_id', doc.user_id);
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'revision_requested',
+          entity_type: 'kyc',
+          entity_id: documentId,
+          diff_json: { user_id: doc.user_id, status: 'revision_requested', notes },
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-kyc'] });
+      queryClient.invalidateQueries({ queryKey: ['user-kyc-documents'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
+      toast({ title: 'Revision requested - user will be notified' });
+    },
+    onError: (error: any) => {
+      toast({ title: 'Failed to request revision', description: error.message, variant: 'destructive' });
     },
   });
 };
