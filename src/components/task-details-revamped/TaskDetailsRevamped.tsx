@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -1139,7 +1140,7 @@ export const TaskDetailsRevamped = ({
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Amendment Request" icon={<AlertCircle className="h-5 w-5 text-warning" />} badge={<span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning capitalize">{pendingAmendment.status}</span>}>
+                      <TaskSection title={<>Amendment Request <span className="text-muted-foreground font-normal">({format(new Date(pendingAmendment.created_at), "dd MMM, HH:mm")})</span></>} icon={<AlertCircle className="h-5 w-5 text-warning" />} badge={<span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning capitalize">{pendingAmendment.status}</span>}>
                         <div className="space-y-3">
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category:</p>
