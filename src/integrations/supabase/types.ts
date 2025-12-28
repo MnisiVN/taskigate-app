@@ -241,6 +241,45 @@ export type Database = {
         }
         Relationships: []
       }
+      job_runs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_details: string | null
+          errors_count: number | null
+          id: string
+          items_processed: number | null
+          job_name: string
+          result_summary: Json | null
+          started_at: string
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_details?: string | null
+          errors_count?: number | null
+          id?: string
+          items_processed?: number | null
+          job_name: string
+          result_summary?: Json | null
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_details?: string | null
+          errors_count?: number | null
+          id?: string
+          items_processed?: number | null
+          job_name?: string
+          result_summary?: Json | null
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       kyc_documents: {
         Row: {
           created_at: string | null

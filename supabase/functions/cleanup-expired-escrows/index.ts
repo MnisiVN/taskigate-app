@@ -5,17 +5,36 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const JOB_NAME = 'cleanup-expired-escrows';
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    );
+  const supabaseClient = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  );
 
+  // Create job run record
+  const { data: jobRun, error: jobRunError } = await supabaseClient
+    .from('job_runs')
+    .insert({
+      job_name: JOB_NAME,
+      status: 'running',
+      started_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (jobRunError) {
+    console.error('Failed to create job run record:', jobRunError);
+  }
+
+  const jobRunId = jobRun?.id;
+
+  try {
     console.log('Starting cleanup of expired escrows...');
 
     // Find escrows that have been in pending_deposit for more than 48 hours
@@ -52,6 +71,20 @@ Deno.serve(async (req) => {
     console.log(`Found ${expiredEscrows?.length || 0} expired escrows`);
 
     if (!expiredEscrows || expiredEscrows.length === 0) {
+      // Update job run as completed with no items
+      if (jobRunId) {
+        await supabaseClient
+          .from('job_runs')
+          .update({
+            status: 'completed',
+            completed_at: new Date().toISOString(),
+            items_processed: 0,
+            errors_count: 0,
+            result_summary: { message: 'No expired escrows found' },
+          })
+          .eq('id', jobRunId);
+      }
+
       return new Response(
         JSON.stringify({ 
           success: true, 
@@ -173,6 +206,24 @@ Deno.serve(async (req) => {
 
     console.log(`Cleanup complete: ${successCount} succeeded, ${errorCount} failed`);
 
+    // Update job run as completed
+    if (jobRunId) {
+      await supabaseClient
+        .from('job_runs')
+        .update({
+          status: errorCount > 0 ? 'completed_with_errors' : 'completed',
+          completed_at: new Date().toISOString(),
+          items_processed: successCount,
+          errors_count: errorCount,
+          result_summary: { 
+            cleaned: successCount, 
+            errors: errorCount, 
+            results: cleanupResults 
+          },
+        })
+        .eq('id', jobRunId);
+    }
+
     return new Response(
       JSON.stringify({ 
         success: true, 
@@ -186,6 +237,19 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('Error in cleanup-expired-escrows:', error);
     const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+    
+    // Update job run as failed
+    if (jobRunId) {
+      await supabaseClient
+        .from('job_runs')
+        .update({
+          status: 'failed',
+          completed_at: new Date().toISOString(),
+          error_details: errorMessage,
+        })
+        .eq('id', jobRunId);
+    }
+
     return new Response(
       JSON.stringify({ error: errorMessage }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
