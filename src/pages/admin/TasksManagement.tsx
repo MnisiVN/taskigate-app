@@ -80,7 +80,7 @@ const TasksManagement = () => {
       key: 'bids',
       header: 'Bids',
       render: (task: any) => (
-        <span className="text-sm">{task.bids?.[0]?.count || 0}</span>
+        <span className="text-sm">{task.bid_count || 0}</span>
       ),
     },
     {
