@@ -99,10 +99,10 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        // Update escrow status to expired
+        // Update escrow status to failed (expired is not a valid enum value)
         const { error: escrowError } = await supabaseClient
           .from('escrows')
-          .update({ status: 'expired', updated_at: new Date().toISOString() })
+          .update({ status: 'failed', updated_at: new Date().toISOString() })
           .eq('id', escrow.id);
 
         if (escrowError) {
