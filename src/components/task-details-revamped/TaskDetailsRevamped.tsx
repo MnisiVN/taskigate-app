@@ -1143,8 +1143,8 @@ export const TaskDetailsRevamped = ({
                         <div className="space-y-3">
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category:</p>
-                            <p className="text-sm text-foreground">
-                              {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                            <p className="text-sm text-foreground italic">
+                              "{pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}"
                             </p>
                           </div>
                           <div className="p-3 bg-muted/30 rounded-xl">
@@ -1153,12 +1153,12 @@ export const TaskDetailsRevamped = ({
                           </div>
                           {pendingAmendment.proposed_changes && <div className="p-3 bg-muted/30 rounded-xl">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes:</p>
-                              <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap italic">"{pendingAmendment.proposed_changes}"</p>
                             </div>}
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <p className="text-xs font-medium text-muted-foreground mb-1">Proposed Refund:</p>
-                            <p className="text-sm text-foreground font-medium">
-                              {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 ? `R${pendingAmendment.proposed_refund}` : 'None requested'}
+                            <p className="text-sm text-foreground font-medium italic">
+                              "{pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 ? `R${pendingAmendment.proposed_refund}` : 'None requested'}"
                             </p>
                           </div>
                         </div>
