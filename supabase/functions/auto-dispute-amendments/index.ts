@@ -345,8 +345,15 @@ async function disputeDelivery(
   const data = await response.json();
   
   if (data.errors) {
+    const msg = String(data.errors?.[0]?.message ?? 'Unknown error');
+    // TradeSafe returns this when a dispute already exists; treat as idempotent success
+    if (msg.toLowerCase().includes('already') && msg.toLowerCase().includes('disput')) {
+      console.log(`ℹ️ TradeSafe allocation already disputed; continuing. msg=${msg}`);
+      return { success: true };
+    }
+
     console.error('GraphQL errors:', data.errors);
-    return { success: false, error: data.errors[0]?.message || 'Unknown error' };
+    return { success: false, error: msg };
   }
 
   const result = data.data?.allocationDisputeDelivery;
