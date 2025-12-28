@@ -1209,13 +1209,40 @@ export const TaskDetailsRevamped = ({
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection 
-                        title={`Amendment${amendments.filter(a => a.status !== 'pending').length > 1 ? 's' : ''} ${amendments.some(a => a.status === 'approved' || a.status === 'amendment_approved') ? '✓' : ''}`} 
+                        title={(() => {
+                          const resolvedAmendments = amendments.filter(a => a.status !== 'pending');
+                          const latestAmendment = resolvedAmendments[0];
+                          const timeAgo = latestAmendment?.responded_at 
+                            ? formatDistanceToNow(new Date(latestAmendment.responded_at), { addSuffix: true }).replace('about ', '')
+                            : '';
+                          return <>
+                            Amendment{resolvedAmendments.length > 1 ? 's' : ''} 
+                            {timeAgo && <span className="text-xs text-muted-foreground font-normal ml-1">({timeAgo})</span>}
+                          </>;
+                        })()} 
                         icon={<AlertCircle className={cn(
                           "h-5 w-5",
                           amendments.some(a => a.status === 'approved' || a.status === 'amendment_approved') 
                             ? "text-success" 
                             : "text-muted-foreground"
                         )} />}
+                        badge={(() => {
+                          const resolvedAmendments = amendments.filter(a => a.status !== 'pending');
+                          const latestAmendment = resolvedAmendments[0];
+                          const isApproved = latestAmendment?.status === 'approved' || latestAmendment?.status === 'amendment_approved';
+                          const isRejected = latestAmendment?.status === 'rejected' || latestAmendment?.status === 'amendment_rejected';
+                          const isExpired = latestAmendment?.status === 'expired';
+                          return (
+                            <span className={cn(
+                              "text-xs font-medium px-2 py-1 rounded-full capitalize",
+                              isApproved && "bg-success/10 text-success",
+                              isRejected && "bg-destructive/10 text-destructive",
+                              isExpired && "bg-muted text-muted-foreground"
+                            )}>
+                              {isApproved ? 'Approved' : isRejected ? 'Declined' : isExpired ? 'Expired' : latestAmendment?.status?.replace(/_/g, ' ')}
+                            </span>
+                          );
+                        })()}
                       >
                         <div className="space-y-4">
                           {amendments.filter(a => a.status !== 'pending').map((amendment, idx) => {
@@ -1225,27 +1252,6 @@ export const TaskDetailsRevamped = ({
                             
                             return (
                               <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="text-sm font-medium text-foreground">
-                                    Amendment Request
-                                    {amendment.responded_at && (
-                                      <span className="text-xs text-muted-foreground font-normal ml-1">
-                                        ({formatDistanceToNow(new Date(amendment.responded_at), { addSuffix: true }).replace('about ', '')})
-                                      </span>
-                                    )}
-                                  </p>
-                                  <Badge 
-                                    variant="outline" 
-                                    className={cn(
-                                      "text-xs",
-                                      isApproved && "bg-success/10 text-success border-success/20",
-                                      isRejected && "bg-destructive/10 text-destructive border-destructive/20",
-                                      isExpired && "bg-muted text-muted-foreground border-border"
-                                    )}
-                                  >
-                                    {isApproved ? 'Approved' : isRejected ? 'Declined' : isExpired ? 'Expired' : amendment.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                                  </Badge>
-                                </div>
                                 
                                 {/* Reason Category */}
                                 <div className={cn(
