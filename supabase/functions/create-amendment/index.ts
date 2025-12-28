@@ -91,64 +91,12 @@ Deno.serve(async (req) => {
     const { allocationId, allocationState } = await getTransactionAllocationId(accessToken, escrow.provider_ref);
     
     // Check if we can create an amendment based on allocation state
-    // Amendments can only be created when allocation is IN_PROGRESS
-    // If DELIVERED, we need to use a different approach or show error
+    // DELIVERED is a legacy state - these tasks should be cancelled
     if (allocationState === 'DELIVERED') {
-      console.log('Allocation is in DELIVERED state - need to contest delivery');
-      // For delivered allocations, we can still contest the delivery
-      // This effectively rejects the completion and allows for negotiation
-      const contestResult = await contestDelivery(accessToken, allocationId, 
-        `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
-      );
-      
-      if (!contestResult.success) {
-        console.error('Failed to contest delivery:', contestResult.error);
-        return new Response(
-          JSON.stringify({ error: contestResult.error || 'Unable to request changes after delivery. Please try again or open a dispute.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      console.log('Delivery contested successfully');
-      
-      // Create amendment record in database
-      const { data: amendment, error: amendmentError } = await supabaseClient
-        .from('amendments')
-        .insert({
-          task_id: taskId,
-          requester_id: user.id,
-          reason_category: reasonCategory,
-          reason_details: reasonDetails,
-          proposed_changes: proposedChanges,
-          proposed_refund: proposedRefund,
-          deadline: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-        })
-        .select()
-        .single();
-
-      if (amendmentError) {
-        console.error('Failed to create amendment:', amendmentError);
-        return new Response(
-          JSON.stringify({ error: 'Failed to create amendment record' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      // Use service role to update task status
-      const supabaseAdmin = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-      );
-
-      await supabaseAdmin
-        .from('tasks')
-        .update({ status: 'amendment_requested' })
-        .eq('id', taskId);
-
-      console.log('Amendment created successfully (via contest):', amendment.id);
-
+      console.log('Allocation is in DELIVERED state (legacy) - cannot process amendment');
       return new Response(
-        JSON.stringify({ success: true, amendment }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'This task has a legacy payment status and cannot be amended. Please cancel this task and create a new one.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
     
