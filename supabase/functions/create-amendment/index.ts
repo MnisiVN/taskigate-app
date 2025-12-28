@@ -88,16 +88,78 @@ Deno.serve(async (req) => {
     const accessToken = await getTradeSafeAccessToken();
     
     // Get transaction allocation ID and check if delivery has been initiated
-    const { allocationId, deliveryInitiated } = await getTransactionAllocationId(accessToken, escrow.provider_ref);
+    const { allocationId, allocationState } = await getTransactionAllocationId(accessToken, escrow.provider_ref);
     
-    // If delivery not initiated, we need to initiate it first
-    if (!deliveryInitiated) {
+    // Check if we can create an amendment based on allocation state
+    // Amendments can only be created when allocation is IN_PROGRESS
+    // If DELIVERED, we need to use a different approach or show error
+    if (allocationState === 'DELIVERED') {
+      console.log('Allocation is in DELIVERED state - need to contest delivery');
+      // For delivered allocations, we can still contest the delivery
+      // This effectively rejects the completion and allows for negotiation
+      const contestResult = await contestDelivery(accessToken, allocationId, 
+        `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
+      );
+      
+      if (!contestResult.success) {
+        console.error('Failed to contest delivery:', contestResult.error);
+        return new Response(
+          JSON.stringify({ error: contestResult.error || 'Unable to request changes after delivery. Please try again or open a dispute.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      console.log('Delivery contested successfully');
+      
+      // Create amendment record in database
+      const { data: amendment, error: amendmentError } = await supabaseClient
+        .from('amendments')
+        .insert({
+          task_id: taskId,
+          requester_id: user.id,
+          reason_category: reasonCategory,
+          reason_details: reasonDetails,
+          proposed_changes: proposedChanges,
+          proposed_refund: proposedRefund,
+          deadline: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+        })
+        .select()
+        .single();
+
+      if (amendmentError) {
+        console.error('Failed to create amendment:', amendmentError);
+        return new Response(
+          JSON.stringify({ error: 'Failed to create amendment record' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Use service role to update task status
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      );
+
+      await supabaseAdmin
+        .from('tasks')
+        .update({ status: 'amendment_requested' })
+        .eq('id', taskId);
+
+      console.log('Amendment created successfully (via contest):', amendment.id);
+
+      return new Response(
+        JSON.stringify({ success: true, amendment }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    // If not in progress yet, we need to initiate delivery first
+    if (!['IN_PROGRESS'].includes(allocationState)) {
       console.log('Delivery not initiated, initiating delivery first...');
       const deliveryResult = await initiateDelivery(accessToken, allocationId);
       if (!deliveryResult.success) {
         console.error('Failed to initiate delivery:', deliveryResult.error);
         return new Response(
-          JSON.stringify({ error: 'Unable to process amendment: Task work must be started first. Please ensure the tasker has started the task.' }),
+          JSON.stringify({ error: 'Unable to process amendment: Task work must be started first.' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -218,7 +280,7 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<{ allocationId: string; deliveryInitiated: boolean }> {
+async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<{ allocationId: string; allocationState: string }> {
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
   const graphqlUrl = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
@@ -265,12 +327,55 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
   }
 
   const allocation = allocations[0];
-  // Delivery is initiated when state is IN_PROGRESS or beyond
-  const deliveryInitiated = ['IN_PROGRESS', 'DELIVERED', 'DISPUTED', 'COMPLETED'].includes(allocation.state);
-  
-  console.log('Allocation state:', allocation.state, 'Delivery initiated:', deliveryInitiated);
+  console.log('Allocation state:', allocation.state);
 
-  return { allocationId: allocation.id, deliveryInitiated };
+  return { allocationId: allocation.id, allocationState: allocation.state };
+}
+
+async function contestDelivery(accessToken: string, allocationId: string, reason: string): Promise<{ success: boolean; error?: string }> {
+  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+  const graphqlUrl = isProduction
+    ? 'https://api.tradesafe.co.za/graphql'
+    : 'https://api-developer.tradesafe.dev/graphql';
+
+  // Use allocationDeclineDelivery to reject the delivery and put allocation back in IN_PROGRESS
+  const mutation = `
+    mutation AllocationDeclineDelivery($id: ID!, $comment: String) {
+      allocationDeclineDelivery(id: $id, comment: $comment) {
+        id
+        state
+      }
+    }
+  `;
+
+  console.log('Declining delivery for allocation:', allocationId);
+
+  const response = await fetch(graphqlUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      query: mutation,
+      variables: { id: allocationId, comment: reason },
+    }),
+  });
+
+  if (!response.ok) {
+    return { success: false, error: 'Failed to decline delivery' };
+  }
+
+  const data = await response.json();
+  
+  if (data.errors) {
+    console.error('GraphQL errors declining delivery:', data.errors);
+    return { success: false, error: data.errors[0]?.message || 'Unknown error' };
+  }
+
+  const result = data.data?.allocationDeclineDelivery;
+  console.log('Decline delivery result:', result);
+  return { success: !!result?.id };
 }
 
 async function initiateDelivery(accessToken: string, allocationId: string): Promise<{ success: boolean; error?: string }> {
