@@ -23,6 +23,13 @@ const Index = () => {
     }
   }, [user, loading, navigate]);
 
+  // Redirect admins to admin dashboard
+  useEffect(() => {
+    if (!loading && profile?.role === 'admin') {
+      navigate('/admin');
+    }
+  }, [profile, loading, navigate]);
+
   // Show loading while authenticating
   if (loading || onboardingLoading) {
     return (
