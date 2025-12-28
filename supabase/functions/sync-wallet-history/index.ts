@@ -161,24 +161,27 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      // Insert ledger entry
-      const { error: insertError } = await supabase.rpc('insert_ledger_entry', {
-        p_wallet_id: wallet.id,
-        p_type: mapping.type,
-        p_amount: Math.abs(tx.amount),
-        p_direction: mapping.direction,
-        p_external_provider: 'tradesafe',
-        p_external_event_id: tx.id,
-        p_external_reference: refKey,
-        p_occurred_at: tx.createdAt,
-        p_meta: JSON.stringify({
-          original_type: tx.type,
-          reference: tx.reference,
-          status: tx.status,
-          imported_at: new Date().toISOString(),
-          imported_by: user.id
-        })
-      });
+      // Insert directly into wallet_ledger to avoid RPC type casting issues
+      const { error: insertError } = await supabase
+        .from('wallet_ledger')
+        .insert({
+          wallet_id: wallet.id,
+          type: mapping.type,
+          amount: Math.abs(tx.amount),
+          direction: mapping.direction,
+          status: 'posted',
+          external_provider: 'tradesafe',
+          external_event_id: tx.id,
+          external_reference: refKey,
+          occurred_at: tx.createdAt,
+          meta: {
+            original_type: tx.type,
+            reference: tx.reference,
+            status: tx.status,
+            imported_at: new Date().toISOString(),
+            imported_by: user.id
+          }
+        });
 
       if (insertError) {
         console.error(`Failed to insert transaction ${tx.id}:`, insertError);
@@ -265,21 +268,17 @@ async function fetchTradeSafeStatement(tokenId: string, accessToken: string): Pr
     ? 'https://api.tradesafe.co.za/graphql' 
     : 'https://api-developer.tradesafe.dev/graphql';
   
+  // Use tokenStatement query (not nested under token)
   const query = `
     query GetTokenStatement($id: ID!, $first: Int) {
-      token(id: $id) {
-        id
-        statement(first: $first) {
-          edges {
-            node {
-              id
-              type
-              amount
-              reference
-              createdAt
-              status
-            }
-          }
+      tokenStatement(id: $id, first: $first) {
+        data {
+          id
+          type
+          amount
+          reference
+          createdAt
+          status
         }
       }
     }
@@ -307,11 +306,12 @@ async function fetchTradeSafeStatement(tokenId: string, accessToken: string): Pr
 
   const data = await response.json();
   
-  if (data.errors || !data.data?.token) {
-    console.error('TradeSafe API error:', data.errors || 'Token not found');
+  if (data.errors) {
+    console.error('TradeSafe API error:', data.errors);
     return null;
   }
 
-  const edges = data.data.token.statement?.edges || [];
-  return edges.map((edge: any) => edge.node);
+  const entries = data.data?.tokenStatement?.data || [];
+  console.log(`Fetched ${entries.length} transactions from TradeSafe`);
+  return entries;
 }
