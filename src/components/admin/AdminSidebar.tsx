@@ -27,6 +27,7 @@ import {
   LogOut,
   Webhook,
   RefreshCw,
+  Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -100,6 +101,7 @@ const navSections: NavSection[] = [
       { to: '/admin/settings', icon: Settings, label: 'Platform Settings' },
       { to: '/admin/settings/audit', icon: ScrollText, label: 'Audit Log' },
       { to: '/admin/system/webhooks', icon: Webhook, label: 'Webhook Inbox' },
+      { to: '/admin/system/jobs', icon: Clock, label: 'Scheduled Jobs' },
     ],
   },
 ];

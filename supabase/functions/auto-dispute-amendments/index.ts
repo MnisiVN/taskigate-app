@@ -5,17 +5,36 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const JOB_NAME = 'auto-dispute-amendments';
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    );
+  const supabaseClient = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  );
 
+  // Create job run record
+  const { data: jobRun, error: jobRunError } = await supabaseClient
+    .from('job_runs')
+    .insert({
+      job_name: JOB_NAME,
+      status: 'running',
+      started_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (jobRunError) {
+    console.error('Failed to create job run record:', jobRunError);
+  }
+
+  const jobRunId = jobRun?.id;
+
+  try {
     console.log('🕐 Checking for expired amendments...');
 
     // Find amendments that are pending and past their deadline (48 hours from creation)
@@ -35,6 +54,20 @@ Deno.serve(async (req) => {
     console.log(`📋 Found ${expiredAmendments?.length || 0} expired amendments`);
 
     if (!expiredAmendments || expiredAmendments.length === 0) {
+      // Update job run as completed with no items
+      if (jobRunId) {
+        await supabaseClient
+          .from('job_runs')
+          .update({
+            status: 'completed',
+            completed_at: new Date().toISOString(),
+            items_processed: 0,
+            errors_count: 0,
+            result_summary: { message: 'No expired amendments found' },
+          })
+          .eq('id', jobRunId);
+      }
+
       return new Response(
         JSON.stringify({ message: 'No expired amendments found' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -126,7 +159,27 @@ Deno.serve(async (req) => {
     }
 
     const successCount = results.filter(r => r.success).length;
+    const errorCount = results.filter(r => !r.success).length;
     console.log(`✅ Auto-disputed ${successCount}/${expiredAmendments.length} amendments`);
+
+    // Update job run as completed
+    if (jobRunId) {
+      await supabaseClient
+        .from('job_runs')
+        .update({
+          status: errorCount > 0 ? 'completed_with_errors' : 'completed',
+          completed_at: new Date().toISOString(),
+          items_processed: successCount,
+          errors_count: errorCount,
+          result_summary: { 
+            processed: expiredAmendments.length,
+            successful: successCount,
+            errors: errorCount,
+            results 
+          },
+        })
+        .eq('id', jobRunId);
+    }
 
     return new Response(
       JSON.stringify({ 
@@ -139,6 +192,19 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('Error in auto-dispute-amendments:', error);
     const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+    
+    // Update job run as failed
+    if (jobRunId) {
+      await supabaseClient
+        .from('job_runs')
+        .update({
+          status: 'failed',
+          completed_at: new Date().toISOString(),
+          error_details: errorMessage,
+        })
+        .eq('id', jobRunId);
+    }
+
     return new Response(
       JSON.stringify({ error: errorMessage }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

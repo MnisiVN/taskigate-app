@@ -5,15 +5,34 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
 };
 
+const JOB_NAME = 'auto-approve-completions';
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+  );
 
+  // Create job run record
+  const { data: jobRun, error: jobRunError } = await supabase
+    .from('job_runs')
+    .insert({
+      job_name: JOB_NAME,
+      status: 'running',
+      started_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (jobRunError) {
+    console.error('Failed to create job run record:', jobRunError);
+  }
+
+  const jobRunId = jobRun?.id;
+
+  try {
     console.log("🕐 Checking for tasks to auto-approve...");
 
     // Find tasks in awaiting_review that have passed the 24-hour window
@@ -37,6 +56,21 @@ Deno.serve(async (req) => {
 
     if (!tasksToApprove?.length) {
       console.log("✅ No tasks to auto-approve");
+      
+      // Update job run as completed with no items
+      if (jobRunId) {
+        await supabase
+          .from('job_runs')
+          .update({
+            status: 'completed',
+            completed_at: new Date().toISOString(),
+            items_processed: 0,
+            errors_count: 0,
+            result_summary: { message: 'No tasks to auto-approve' },
+          })
+          .eq('id', jobRunId);
+      }
+
       return json({
         success: true,
         message: "No tasks to auto-approve",
@@ -124,8 +158,30 @@ Deno.serve(async (req) => {
       }
     }
 
-    const successCount = results.filter((r) => r.success).length;
+    const successCount = results.filter((r) => r.success && !r.error).length;
+    const errorCount = results.filter((r) => !r.success).length;
+    const skippedCount = results.filter((r) => r.success && r.error).length;
     console.log(`✅ Auto-approved ${successCount}/${tasksToApprove.length} tasks`);
+
+    // Update job run as completed
+    if (jobRunId) {
+      await supabase
+        .from('job_runs')
+        .update({
+          status: errorCount > 0 ? 'completed_with_errors' : 'completed',
+          completed_at: new Date().toISOString(),
+          items_processed: successCount,
+          errors_count: errorCount,
+          result_summary: { 
+            processed: tasksToApprove.length,
+            successful: successCount,
+            skipped: skippedCount,
+            errors: errorCount,
+            results 
+          },
+        })
+        .eq('id', jobRunId);
+    }
 
     return json({
       success: true,
@@ -135,6 +191,19 @@ Deno.serve(async (req) => {
     });
   } catch (error: any) {
     console.error("❌ Auto-approval error:", error);
+    
+    // Update job run as failed
+    if (jobRunId) {
+      await supabase
+        .from('job_runs')
+        .update({
+          status: 'failed',
+          completed_at: new Date().toISOString(),
+          error_details: String(error?.message ?? error),
+        })
+        .eq('id', jobRunId);
+    }
+
     return json({ success: false, error: String(error?.message ?? error) }, 500);
   }
 });
