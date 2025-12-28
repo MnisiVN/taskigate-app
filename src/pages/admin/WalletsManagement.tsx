@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History, CloudDownload } from 'lucide-react';
+import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History, CloudDownload, KeyRound, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,6 +26,7 @@ const WalletsManagement = () => {
   const [syncingHistoryUserId, setSyncingHistoryUserId] = useState<string | null>(null);
   const [bulkSyncing, setBulkSyncing] = useState(false);
   const [bulkSyncResults, setBulkSyncResults] = useState<any>(null);
+  const [creatingTokenUserId, setCreatingTokenUserId] = useState<string | null>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -227,6 +228,54 @@ const WalletsManagement = () => {
     }
   };
 
+  const handleCreateToken = async (userId: string) => {
+    setCreatingTokenUserId(userId);
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-create-tradesafe-token', {
+        body: { userId }
+      });
+
+      if (data && !data.success) {
+        toast({
+          title: "Token Creation Failed",
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (error) {
+        throw error;
+      }
+
+      if (data?.success) {
+        toast({
+          title: "Token Created",
+          description: data.message || "TradeSafe token created successfully",
+        });
+        
+        // Update cache with new token
+        queryClient.setQueryData(['admin-wallets', search], (oldData: any[] | undefined) => {
+          if (!oldData) return oldData;
+          return oldData.map(w => 
+            w.user_id === userId 
+              ? { ...w, tradesafe_token_id: data.tokenId }
+              : w
+          );
+        });
+      }
+    } catch (err: any) {
+      const errorMsg = getInvokeErrorMessage(err, 'Failed to create token');
+      toast({
+        title: "Token Creation Error",
+        description: errorMsg,
+        variant: "destructive",
+      });
+    } finally {
+      setCreatingTokenUserId(null);
+    }
+  };
+
   const handleAdjust = () => {
     if (adjustModal && adjustAmount && adjustReason) {
       adjustBalance.mutate({
@@ -283,6 +332,22 @@ const WalletsManagement = () => {
       ),
     },
     {
+      key: 'token_status',
+      header: 'Token',
+      render: (wallet: any) => (
+        wallet.tradesafe_token_id ? (
+          <Badge variant="default" className="bg-green-600 hover:bg-green-600">
+            <KeyRound className="h-3 w-3 mr-1" />
+            Active
+          </Badge>
+        ) : (
+          <Badge variant="secondary" className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+            No Token
+          </Badge>
+        )
+      ),
+    },
+    {
       key: 'updated_at',
       header: 'Last Updated',
       render: (wallet: any) => (
@@ -296,35 +361,57 @@ const WalletsManagement = () => {
       header: 'Actions',
       render: (wallet: any) => (
         <div className="flex gap-2">
-      <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>
+          <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            onClick={() => handleSync(wallet.user_id)}
-            disabled={syncingUserId === wallet.user_id}
-            title="Sync Balance with TradeSafe"
-          >
-            {syncingUserId === wallet.user_id ? (
-              <RefreshCcw className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCcw className="h-4 w-4" />
-            )}
-          </Button>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            onClick={() => handleSyncHistory(wallet.user_id)}
-            disabled={syncingHistoryUserId === wallet.user_id}
-            title="Sync Transaction History"
-          >
-            {syncingHistoryUserId === wallet.user_id ? (
-              <History className="h-4 w-4 animate-spin" />
-            ) : (
-              <History className="h-4 w-4" />
-            )}
-          </Button>
+          
+          {wallet.tradesafe_token_id ? (
+            // User HAS token - show sync buttons
+            <>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={() => handleSync(wallet.user_id)}
+                disabled={syncingUserId === wallet.user_id}
+                title="Sync Balance with TradeSafe"
+              >
+                {syncingUserId === wallet.user_id ? (
+                  <RefreshCcw className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCcw className="h-4 w-4" />
+                )}
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={() => handleSyncHistory(wallet.user_id)}
+                disabled={syncingHistoryUserId === wallet.user_id}
+                title="Sync Transaction History"
+              >
+                {syncingHistoryUserId === wallet.user_id ? (
+                  <History className="h-4 w-4 animate-spin" />
+                ) : (
+                  <History className="h-4 w-4" />
+                )}
+              </Button>
+            </>
+          ) : (
+            // User has NO token - show create token button
+            <Button 
+              size="sm" 
+              variant="default"
+              onClick={() => handleCreateToken(wallet.user_id)}
+              disabled={creatingTokenUserId === wallet.user_id}
+              title="Create TradeSafe Token"
+            >
+              {creatingTokenUserId === wallet.user_id ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-1" />
+              ) : (
+                <KeyRound className="h-4 w-4 mr-1" />
+              )}
+              Create Token
+            </Button>
+          )}
         </div>
       ),
     },

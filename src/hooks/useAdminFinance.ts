@@ -88,9 +88,16 @@ export const useAdminWallets = (search?: string) => {
       const { data: profiles } = await supabase
         .rpc('get_public_profiles', { profile_user_ids: userIds });
 
+      // Also fetch tradesafe_token_id from profiles table (not included in get_public_profiles)
+      const { data: tokenInfo } = await supabase
+        .from('profiles')
+        .select('user_id, tradesafe_token_id')
+        .in('user_id', userIds);
+
       return wallets.map(wallet => ({
         ...wallet,
         profile: profiles?.find(p => p.user_id === wallet.user_id),
+        tradesafe_token_id: tokenInfo?.find(t => t.user_id === wallet.user_id)?.tradesafe_token_id,
       }));
     },
   });
