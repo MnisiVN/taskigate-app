@@ -1233,8 +1233,18 @@ export const TaskDetailsRevamped = ({
                                 </div>
                                 
                                 {/* Reason Category */}
-                                <div className="p-3 bg-muted/30 rounded-xl">
-                                  <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
+                                <div className={cn(
+                                  "p-4 rounded-xl border-l-4",
+                                  isApproved 
+                                    ? "bg-success/5 border-success" 
+                                    : isRejected 
+                                      ? "bg-destructive/5 border-destructive" 
+                                      : "bg-warning/5 border-warning"
+                                )}>
+                                  <p className={cn(
+                                    "text-xs font-semibold mb-1",
+                                    isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
+                                  )}>Reason</p>
                                   <p className="text-sm text-foreground">
                                     {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
                                   </p>
@@ -1242,24 +1252,54 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Issue Details */}
                                 {amendment.reason_details && (
-                                  <div className="p-3 bg-muted/30 rounded-xl">
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details</p>
+                                  <div className={cn(
+                                    "p-4 rounded-xl border-l-4",
+                                    isApproved 
+                                      ? "bg-success/5 border-success" 
+                                      : isRejected 
+                                        ? "bg-destructive/5 border-destructive" 
+                                        : "bg-warning/5 border-warning"
+                                  )}>
+                                    <p className={cn(
+                                      "text-xs font-semibold mb-1",
+                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
+                                    )}>Issue Details</p>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
                                   </div>
                                 )}
                                 
                                 {/* Proposed Changes */}
                                 {amendment.proposed_changes && (
-                                  <div className="p-3 bg-muted/30 rounded-xl">
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
+                                  <div className={cn(
+                                    "p-4 rounded-xl border-l-4",
+                                    isApproved 
+                                      ? "bg-success/5 border-success" 
+                                      : isRejected 
+                                        ? "bg-destructive/5 border-destructive" 
+                                        : "bg-warning/5 border-warning"
+                                  )}>
+                                    <p className={cn(
+                                      "text-xs font-semibold mb-1",
+                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
+                                    )}>Requested Changes</p>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
                                   </div>
                                 )}
                                 
                                 {/* Proposed Refund */}
                                 {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
-                                  <div className="p-3 bg-muted/30 rounded-xl">
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Proposed Refund</p>
+                                  <div className={cn(
+                                    "p-4 rounded-xl border-l-4",
+                                    isApproved 
+                                      ? "bg-success/5 border-success" 
+                                      : isRejected 
+                                        ? "bg-destructive/5 border-destructive" 
+                                        : "bg-warning/5 border-warning"
+                                  )}>
+                                    <p className={cn(
+                                      "text-xs font-semibold mb-1",
+                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
+                                    )}>Proposed Refund</p>
                                     <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
                                   </div>
                                 )}
