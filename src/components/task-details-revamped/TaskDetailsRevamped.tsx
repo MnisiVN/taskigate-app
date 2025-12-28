@@ -1266,19 +1266,9 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Tasker Response */}
                                 {amendment.tasker_response && (
-                                  <div className={cn(
-                                    "p-4 rounded-xl border-l-4",
-                                    isApproved 
-                                      ? "bg-success/5 border-success" 
-                                      : isRejected 
-                                        ? "bg-destructive/5 border-destructive" 
-                                        : "bg-primary/5 border-primary"
-                                  )}>
-                                    <p className={cn(
-                                      "text-xs font-semibold mb-2",
-                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-primary"
-                                    )}>Tasker Response</p>
-                                    <p className="text-sm text-foreground whitespace-pre-wrap italic">"{amendment.tasker_response}"</p>
+                                  <div className="p-3 bg-muted/30 rounded-xl">
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Tasker Response</p>
+                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
                                   </div>
                                 )}
                               </div>
