@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface AdminUser {
   id: string;
@@ -89,6 +90,7 @@ export const useAdminUser = (userId: string) => {
 export const useSuspendUser = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ userId, days }: { userId: string; days: number }) => {
@@ -101,9 +103,21 @@ export const useSuspendUser = () => {
         .eq('user_id', userId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'suspend',
+          entity_type: 'user',
+          entity_id: userId,
+          diff_json: { days, suspended_until: suspendUntil.toISOString() },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast({ title: 'User suspended successfully' });
     },
     onError: (error: any) => {
@@ -115,6 +129,7 @@ export const useSuspendUser = () => {
 export const useUnsuspendUser = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async (userId: string) => {
@@ -124,9 +139,20 @@ export const useUnsuspendUser = () => {
         .eq('user_id', userId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'unsuspend',
+          entity_type: 'user',
+          entity_id: userId,
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast({ title: 'User unsuspended successfully' });
     },
     onError: (error: any) => {
