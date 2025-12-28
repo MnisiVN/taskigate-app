@@ -1165,24 +1165,26 @@ export const TaskDetailsRevamped = ({
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title={<>Amendment Request <span className="text-xs text-muted-foreground font-normal">({formatDistanceToNow(new Date(pendingAmendment.created_at), { addSuffix: true }).replace('about ', '')})</span></>} icon={<AlertCircle className="h-5 w-5 text-warning" />} badge={<span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning capitalize">{pendingAmendment.status}</span>}>
                         <div className="space-y-3">
-                          <div className="p-3 bg-muted/30 rounded-xl">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Reason Category:</p>
-                            <p className="text-sm text-foreground italic">
-                              "{pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}"
+                          <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
+                            <p className="text-xs font-semibold text-warning mb-1">Reason</p>
+                            <p className="text-sm text-foreground">
+                              {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
                             </p>
                           </div>
-                          <div className="p-3 bg-muted/30 rounded-xl">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details:</p>
-                            <p className="text-sm text-foreground whitespace-pre-wrap italic">"{pendingAmendment.reason_details}"</p>
+                          <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
+                            <p className="text-xs font-semibold text-warning mb-1">Issue Details</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
                           </div>
-                          {pendingAmendment.proposed_changes && <div className="p-3 bg-muted/30 rounded-xl">
-                              <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes:</p>
-                              <p className="text-sm text-foreground whitespace-pre-wrap italic">"{pendingAmendment.proposed_changes}"</p>
-                            </div>}
-                          <div className="p-3 bg-muted/30 rounded-xl">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Proposed Refund:</p>
-                            <p className="text-sm text-foreground font-medium italic">
-                              "{pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 ? `R${pendingAmendment.proposed_refund}` : 'None requested'}"
+                          {pendingAmendment.proposed_changes && (
+                            <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
+                              <p className="text-xs font-semibold text-warning mb-1">Requested Changes</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
+                            </div>
+                          )}
+                          <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
+                            <p className="text-xs font-semibold text-warning mb-1">Proposed Refund</p>
+                            <p className="text-sm text-foreground font-medium">
+                              {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 ? `R${pendingAmendment.proposed_refund.toFixed(2)}` : 'None requested'}
                             </p>
                           </div>
                         </div>
