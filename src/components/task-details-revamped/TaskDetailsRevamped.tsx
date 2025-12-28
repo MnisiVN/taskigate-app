@@ -1225,7 +1225,7 @@ export const TaskDetailsRevamped = ({
                             
                             return (
                               <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 flex-wrap">
                                   <Badge 
                                     variant="outline" 
                                     className={cn(
@@ -1235,7 +1235,7 @@ export const TaskDetailsRevamped = ({
                                       isExpired && "bg-muted text-muted-foreground border-border"
                                     )}
                                   >
-                                    {isApproved ? 'Approved' : isRejected ? 'Rejected' : isExpired ? 'Expired' : amendment.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                                    {isApproved ? 'Approved' : isRejected ? 'Declined' : isExpired ? 'Expired' : amendment.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                                   </Badge>
                                   {amendment.responded_at && (
                                     <span className="text-xs text-muted-foreground">
