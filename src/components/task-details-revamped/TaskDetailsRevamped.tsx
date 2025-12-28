@@ -187,7 +187,9 @@ export const TaskDetailsRevamped = ({
   const createAmendment = useCreateAmendment({
     onStatusChange: (message) => setAmendmentLoading({ isLoading: true, message }),
   });
-  const respondToAmendment = useRespondToAmendment();
+  const respondToAmendment = useRespondToAmendment({
+    onStatusChange: (message) => setAmendmentLoading({ isLoading: true, message }),
+  });
   const cancelTask = useCancelTask();
   const {
     loadingStage,
@@ -489,10 +491,6 @@ export const TaskDetailsRevamped = ({
       return;
     }
     setIsAmendmentSheetOpen(false);
-    setAmendmentLoading({
-      isLoading: true,
-      message: accepted ? 'Accepting amendment...' : 'Declining amendment...'
-    });
     try {
       await respondToAmendment.mutateAsync({
         amendmentId,
@@ -502,11 +500,7 @@ export const TaskDetailsRevamped = ({
       });
       setAmendmentResponse("");
       setSelectedAmendmentId(null);
-      // Show success and redirect
-      setAmendmentLoading({
-        isLoading: true,
-        message: accepted ? 'Amendment accepted! Redirecting...' : 'Amendment declined! Redirecting...'
-      });
+      // Brief delay to show success message before navigation
       await new Promise(resolve => setTimeout(resolve, 600));
       navigate('/my-tasks?tab=amendments');
     } catch (error) {

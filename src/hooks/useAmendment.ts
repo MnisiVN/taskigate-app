@@ -121,7 +121,9 @@ export const useCreateAmendment = (options?: {
   });
 };
 
-export const useRespondToAmendment = () => {
+export const useRespondToAmendment = (options?: {
+  onStatusChange?: (message: string) => void;
+}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -191,16 +193,14 @@ export const useRespondToAmendment = () => {
         };
       });
 
-      toast.success(accepted ? "Accepting amendment..." : "Declining amendment...", { duration: 1500 });
+      options?.onStatusChange?.(accepted ? "Accepting amendment..." : "Declining amendment...");
 
       return { previousAmendments, previousTask, previousMyTasks, taskId };
     },
     onSuccess: async (data) => {
-      toast.success(data.accepted ? "Amendment accepted" : "Amendment declined", {
-        description: data.accepted 
-          ? "The task terms have been updated."
-          : "The original terms remain in effect.",
-      });
+      options?.onStatusChange?.(data.accepted 
+        ? "Amendment accepted! Redirecting..." 
+        : "Amendment declined! Redirecting...");
       
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['amendments', data.taskId] }),
