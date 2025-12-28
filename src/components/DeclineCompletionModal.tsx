@@ -187,9 +187,17 @@ export const DeclineCompletionModal = ({
                 placeholder="0.00"
                 value={proposedRefund}
                 onChange={(e) => {
-                  const value = parseFloat(e.target.value) || 0;
-                  if (value <= maxRefundAmount) {
-                    setProposedRefund(e.target.value);
+                  let value = e.target.value;
+                  // Limit to 2 decimal places
+                  if (value.includes('.')) {
+                    const [whole, decimal] = value.split('.');
+                    if (decimal && decimal.length > 2) {
+                      value = `${whole}.${decimal.slice(0, 2)}`;
+                    }
+                  }
+                  const numValue = parseFloat(value) || 0;
+                  if (numValue <= maxRefundAmount) {
+                    setProposedRefund(value);
                   } else {
                     setProposedRefund(maxRefundAmount.toFixed(2));
                   }
