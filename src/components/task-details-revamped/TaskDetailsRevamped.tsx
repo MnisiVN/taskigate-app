@@ -1175,24 +1175,14 @@ export const TaskDetailsRevamped = ({
                               <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
                             </div>}
-                          {pendingAmendment.proposed_refund && acceptedBid && <div className="p-3 bg-warning/5 rounded-xl border border-warning/20">
-                              <p className="text-xs font-medium text-muted-foreground mb-2">Payment Adjustment</p>
-                              <div className="space-y-1 text-sm">
-                                <div className="flex justify-between">
-                                  <span className="text-muted-foreground">Original Amount</span>
-                                  <span className="font-medium">R{acceptedBid.amount}</span>
-                                </div>
-                                <div className="flex justify-between text-warning">
-                                  <span>Proposed Refund</span>
-                                  <span>-R{pendingAmendment.proposed_refund}</span>
-                                </div>
-                                <Separator className="my-2" />
-                                <div className="flex justify-between font-semibold">
-                                  <span>New Amount</span>
-                                  <span>R{(acceptedBid.amount - pendingAmendment.proposed_refund).toFixed(2)}</span>
-                                </div>
-                              </div>
-                            </div>}
+                          <div className="p-3 bg-muted/30 rounded-xl">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Proposed Refund</p>
+                            <p className="text-sm text-foreground font-medium">
+                              {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 
+                                ? `R${pendingAmendment.proposed_refund}` 
+                                : 'None requested'}
+                            </p>
+                          </div>
                         </div>
                       </TaskSection>
                     </div>
