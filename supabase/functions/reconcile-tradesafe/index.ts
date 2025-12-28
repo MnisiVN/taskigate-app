@@ -23,6 +23,7 @@ interface ReconciliationResult {
   errors: string[];
   startedAt: string;
   completedAt: string;
+  runId?: string | null;
 }
 
 Deno.serve(async (req) => {
@@ -39,30 +40,68 @@ Deno.serve(async (req) => {
     completedAt: ''
   };
 
+  // Use service role for full access
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  );
+
+  // Parse optional filters from request
+  let filters: { userId?: string; limit?: number; source?: string } = {};
+  let triggeredBy: string | null = null;
+  
   try {
-    // Use service role for full access
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    // Parse optional filters from request
-    let filters: { userId?: string; limit?: number } = {};
-    try {
-      if (req.method === 'POST') {
-        const body = await req.json();
-        filters = body || {};
-      }
-    } catch {
-      // No body or invalid JSON, use defaults
+    if (req.method === 'POST') {
+      const body = await req.json();
+      filters = body || {};
     }
+  } catch {
+    // No body or invalid JSON, use defaults
+  }
 
-    console.log('Starting TradeSafe reconciliation...', filters);
+  // Get triggering user from auth header if manual
+  const authHeader = req.headers.get('Authorization');
+  if (authHeader && filters.source === 'manual') {
+    try {
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user } } = await supabase.auth.getUser(token);
+      triggeredBy = user?.id || null;
+    } catch {
+      // Ignore auth errors
+    }
+  }
+
+  const source = filters.source || 'manual';
+  let runId: string | null = null;
+
+  try {
+    console.log('Starting TradeSafe reconciliation...', { ...filters, source });
+
+    // Create a run record
+    const { data: runData, error: runError } = await supabase
+      .from('reconciliation_runs')
+      .insert({
+        source,
+        triggered_by: triggeredBy,
+        started_at: startedAt,
+        status: 'running',
+        filters: filters.userId || filters.limit ? { userId: filters.userId, limit: filters.limit } : null
+      })
+      .select('id')
+      .single();
+
+    if (runError) {
+      console.error('Failed to create run record:', runError);
+    } else {
+      runId = runData.id;
+      result.runId = runId;
+      console.log('Created reconciliation run:', runId);
+    }
 
     // Get all wallets with TradeSafe tokens
     let query = supabase
       .from('profiles')
-      .select('user_id, tradesafe_token_id')
+      .select('user_id, tradesafe_token_id, first_name, last_name')
       .not('tradesafe_token_id', 'is', null);
 
     if (filters.userId) {
@@ -95,26 +134,33 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        // Get TradeSafe token balance
-        const tokenData = await fetchTradeSafeToken(profile.tradesafe_token_id, accessToken);
+        // Get TradeSafe token balance with better error handling
+        const tokenResult = await fetchTradeSafeToken(profile.tradesafe_token_id, accessToken);
 
-        if (!tokenData) {
-          result.discrepancies.push({
-            userId: profile.user_id,
-            walletId: wallet.id,
-            tokenId: profile.tradesafe_token_id,
-            localBalance: wallet.balance,
-            localHeldBalance: wallet.held_balance || 0,
-            tradeSafeBalance: 0,
-            difference: wallet.balance + (wallet.held_balance || 0),
-            type: 'token_not_found',
-            details: 'TradeSafe token not found or inaccessible'
-          });
+        if (tokenResult.error) {
+          // Check if it's a real "not found" vs API error
+          if (tokenResult.error === 'not_found') {
+            result.discrepancies.push({
+              userId: profile.user_id,
+              walletId: wallet.id,
+              tokenId: profile.tradesafe_token_id,
+              localBalance: wallet.balance,
+              localHeldBalance: wallet.held_balance || 0,
+              tradeSafeBalance: 0,
+              difference: wallet.balance + (wallet.held_balance || 0),
+              type: 'token_not_found',
+              details: `Token ${profile.tradesafe_token_id} not found in TradeSafe. User: ${profile.first_name || ''} ${profile.last_name || ''}`
+            });
+          } else {
+            // API error - log but don't mark as discrepancy
+            result.errors.push(`API error for user ${profile.user_id}: ${tokenResult.error}`);
+          }
           continue;
         }
 
+        const tokenData = tokenResult.data;
         const localTotal = Number(wallet.balance) + Number(wallet.held_balance || 0);
-        const tradeSafeBalance = Number(tokenData.balance || 0);
+        const tradeSafeBalance = Number(tokenData?.balance || 0);
         const difference = Math.abs(localTotal - tradeSafeBalance);
 
         // Allow for small rounding differences (1 cent)
@@ -151,8 +197,29 @@ Deno.serve(async (req) => {
 
     result.completedAt = new Date().toISOString();
 
+    // Update the run record with results
+    if (runId) {
+      const { error: updateError } = await supabase
+        .from('reconciliation_runs')
+        .update({
+          completed_at: result.completedAt,
+          status: 'completed',
+          reconciled: result.reconciled,
+          discrepancies_count: result.discrepancies.length,
+          errors_count: result.errors.length,
+          discrepancies: result.discrepancies,
+          errors: result.errors
+        })
+        .eq('id', runId);
+
+      if (updateError) {
+        console.error('Failed to update run record:', updateError);
+      }
+    }
+
     // Log summary
     console.log('Reconciliation complete:', {
+      runId,
       reconciled: result.reconciled,
       discrepancies: result.discrepancies.length,
       errors: result.errors.length
@@ -178,6 +245,22 @@ Deno.serve(async (req) => {
     
     result.errors.push(errorMsg);
     result.completedAt = new Date().toISOString();
+
+    // Update the run record as failed
+    if (runId) {
+      await supabase
+        .from('reconciliation_runs')
+        .update({
+          completed_at: result.completedAt,
+          status: 'failed',
+          reconciled: result.reconciled,
+          discrepancies_count: result.discrepancies.length,
+          errors_count: result.errors.length,
+          discrepancies: result.discrepancies,
+          errors: result.errors
+        })
+        .eq('id', runId);
+    }
 
     return new Response(JSON.stringify(result), {
       status: 500,
@@ -216,7 +299,12 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function fetchTradeSafeToken(tokenId: string, accessToken: string): Promise<{ balance: number } | null> {
+interface TokenFetchResult {
+  data?: { balance: number; name?: string };
+  error?: string;
+}
+
+async function fetchTradeSafeToken(tokenId: string, accessToken: string): Promise<TokenFetchResult> {
   // Always use production TradeSafe API
   const graphqlEndpoint = 'https://api.tradesafe.co.za/graphql';
 
@@ -241,21 +329,44 @@ async function fetchTradeSafeToken(tokenId: string, accessToken: string): Promis
     });
 
     if (!response.ok) {
-      console.error('TradeSafe API error:', await response.text());
-      return null;
+      const errorText = await response.text();
+      console.error('TradeSafe API error:', response.status, errorText);
+      // Return as API error, not token_not_found
+      return { error: `API error ${response.status}: ${errorText.slice(0, 100)}` };
     }
 
     const result = await response.json();
 
+    // Check for GraphQL errors
     if (result.errors?.length) {
-      console.error('TradeSafe GraphQL errors:', result.errors);
-      return null;
+      const errorMessages = result.errors.map((e: { message: string }) => e.message).join(', ');
+      console.error('TradeSafe GraphQL errors for token', tokenId, ':', result.errors);
+      
+      // Check if it's specifically a "not found" type error
+      const isNotFound = result.errors.some((e: { message: string }) => 
+        e.message.toLowerCase().includes('not found') || 
+        e.message.toLowerCase().includes('does not exist') ||
+        e.message.toLowerCase().includes('invalid')
+      );
+      
+      if (isNotFound) {
+        return { error: 'not_found' };
+      }
+      
+      return { error: `GraphQL error: ${errorMessages}` };
     }
 
-    return result.data?.token || null;
+    // Token data is null - token doesn't exist
+    if (!result.data?.token) {
+      console.log('Token not found in TradeSafe:', tokenId);
+      return { error: 'not_found' };
+    }
+
+    return { data: result.data.token };
   } catch (error) {
-    console.error('Error fetching TradeSafe token:', error);
-    return null;
+    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Error fetching TradeSafe token:', tokenId, errorMsg);
+    return { error: `Network error: ${errorMsg}` };
   }
 }
 
@@ -319,11 +430,11 @@ async function compareRecentTransactions(
     const tradeSafeEntries = statementResult.data?.tokenStatement?.data || [];
 
     // Compare counts and look for missing transactions
-    const localRefs = new Set(localEntries?.map((e: any) => e.external_reference).filter(Boolean));
-    const tradeSafeRefs = new Set(tradeSafeEntries.map((e: any) => e.reference).filter(Boolean));
+    const localRefs = new Set(localEntries?.map((e: { external_reference: string }) => e.external_reference).filter(Boolean));
+    const tradeSafeRefs = new Set(tradeSafeEntries.map((e: { reference: string }) => e.reference).filter(Boolean));
 
     // Find transactions in TradeSafe but not in local ledger
-    const missingLocally = tradeSafeEntries.filter((e: any) => 
+    const missingLocally = tradeSafeEntries.filter((e: { reference: string }) => 
       e.reference && !localRefs.has(e.reference)
     );
 
