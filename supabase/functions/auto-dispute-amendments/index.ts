@@ -349,6 +349,6 @@ async function disputeDelivery(
     return { success: false, error: data.errors[0]?.message || 'Unknown error' };
   }
 
-  const result = data.data?.deliveryDispute;
+  const result = data.data?.allocationDisputeDelivery;
   return { success: !!result?.id };
 }
