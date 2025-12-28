@@ -1488,7 +1488,7 @@ export const TaskDetailsRevamped = ({
         message: message || ''
       })} />
 
-        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} />
+        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} maxRefundAmount={taskerEarnings} />
 
         {/* Amendment Response Sheet */}
         {pendingAmendment && <AmendmentResponseSheet open={isAmendmentSheetOpen} onOpenChange={setIsAmendmentSheetOpen} response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""} onResponseChange={value => {

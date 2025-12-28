@@ -22,6 +22,7 @@ interface DeclineCompletionModalProps {
   }) => void;
   onDispute: (data: { reason: string }) => void;
   isSubmitting: boolean;
+  maxRefundAmount?: number;
 }
 
 // Reason categories with their primary actions
@@ -76,6 +77,7 @@ export const DeclineCompletionModal = ({
   onAmendment,
   onDispute,
   isSubmitting,
+  maxRefundAmount = 0,
 }: DeclineCompletionModalProps) => {
   const isMobile = useIsMobile();
   const [reasonCategory, setReasonCategory] = useState(REASON_CATEGORIES[0].value);
@@ -180,12 +182,23 @@ export const DeclineCompletionModal = ({
                 id="refund"
                 type="number"
                 step="0.01"
+                min="0"
+                max={maxRefundAmount}
                 placeholder="0.00"
                 value={proposedRefund}
-                onChange={(e) => setProposedRefund(e.target.value)}
+                onChange={(e) => {
+                  const value = parseFloat(e.target.value) || 0;
+                  if (value <= maxRefundAmount) {
+                    setProposedRefund(e.target.value);
+                  } else {
+                    setProposedRefund(maxRefundAmount.toFixed(2));
+                  }
+                }}
               />
               <p className="text-xs text-muted-foreground">
-                Leave blank if no refund is needed
+                {maxRefundAmount > 0 
+                  ? `Maximum refund: R${maxRefundAmount.toFixed(2)} (after platform fees)`
+                  : "Leave blank if no refund is needed"}
               </p>
             </div>
 
