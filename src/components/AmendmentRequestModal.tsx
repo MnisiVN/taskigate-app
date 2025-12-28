@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useState, useRef } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,7 +8,32 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Upload, X, Image as ImageIcon } from "lucide-react";
+import { toast } from "sonner";
+import imageCompression from "browser-image-compression";
+
+const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+const compressImage = async (file: File): Promise<File> => {
+  if (!IMAGE_TYPES.includes(file.type)) {
+    return file;
+  }
+
+  try {
+    const options = {
+      maxSizeMB: 1,
+      maxWidthOrHeight: 1920,
+      useWebWorker: true,
+      fileType: file.type,
+    };
+
+    const compressedFile = await imageCompression(file, options);
+    return compressedFile;
+  } catch (error) {
+    console.error('Error compressing image:', error);
+    return file;
+  }
+};
 
 interface AmendmentRequestModalProps {
   open: boolean;
@@ -18,8 +43,10 @@ interface AmendmentRequestModalProps {
     reasonDetails: string;
     proposedChanges?: string;
     proposedRefund?: number;
+    attachments?: string[];
   }) => void;
   isSubmitting: boolean;
+  taskId: string;
 }
 
 const REASON_CATEGORIES = [
@@ -36,12 +63,66 @@ export const AmendmentRequestModal = ({
   onOpenChange,
   onSubmit,
   isSubmitting,
+  taskId,
 }: AmendmentRequestModalProps) => {
   const isMobile = useIsMobile();
   const [reasonCategory, setReasonCategory] = useState("");
   const [reasonDetails, setReasonDetails] = useState("");
   const [proposedChanges, setProposedChanges] = useState("");
   const [proposedRefund, setProposedRefund] = useState("");
+  const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    // Check if adding these files would exceed the 4 image limit
+    const totalImages = uploadedPhotos.length + files.length;
+    if (totalImages > 4) {
+      const remaining = 4 - uploadedPhotos.length;
+      toast.error(
+        remaining > 0 
+          ? `You can only upload ${remaining} more photo${remaining === 1 ? '' : 's'}. Maximum 4 photos allowed.`
+          : "Maximum 4 photos allowed. Please remove some photos before adding more."
+      );
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    setUploading(true);
+    try {
+      // Compress and convert files to base64 for preview
+      const filePromises = Array.from(files).map(async (file) => {
+        const compressedFile = await compressImage(file);
+        
+        return new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(compressedFile);
+        });
+      });
+
+      const base64Files = await Promise.all(filePromises);
+      setUploadedPhotos([...uploadedPhotos, ...base64Files]);
+    } catch (error: any) {
+      console.error('Upload error:', error);
+      toast.error("Failed to add photos. Please try again.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const removePhoto = (urlToRemove: string) => {
+    setUploadedPhotos(uploadedPhotos.filter(url => url !== urlToRemove));
+  };
 
   const handleSubmit = () => {
     onSubmit({
@@ -49,6 +130,7 @@ export const AmendmentRequestModal = ({
       reasonDetails,
       proposedChanges: proposedChanges || undefined,
       proposedRefund: proposedRefund ? parseFloat(proposedRefund) : undefined,
+      attachments: uploadedPhotos.length > 0 ? uploadedPhotos : undefined,
     });
     
     // Reset form
@@ -56,6 +138,7 @@ export const AmendmentRequestModal = ({
     setReasonDetails("");
     setProposedChanges("");
     setProposedRefund("");
+    setUploadedPhotos([]);
   };
 
   const content = (
@@ -118,6 +201,68 @@ export const AmendmentRequestModal = ({
             value={proposedRefund}
             onChange={(e) => setProposedRefund(e.target.value)}
           />
+        </div>
+
+        {/* Photo Upload Section */}
+        <div className="space-y-3">
+          <Label className="text-sm font-medium flex items-center gap-2">
+            <ImageIcon className="h-4 w-4" />
+            Add Evidence Photos (Optional)
+          </Label>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={handlePhotoUpload}
+            className="hidden"
+          />
+
+          {uploadedPhotos.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {uploadedPhotos.map((photo, index) => (
+                <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                  <img 
+                    src={photo} 
+                    alt={`Evidence ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => removePhoto(photo)}
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading || uploadedPhotos.length >= 4}
+            className="w-full h-11 border-2 border-dashed text-sm rounded-xl"
+          >
+            {uploading ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent mr-2" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <Upload className="h-4 w-4 mr-2" />
+                {uploadedPhotos.length > 0 ? `Add more (${uploadedPhotos.length}/4)` : "Upload photos"}
+              </>
+            )}
+          </Button>
+          <p className="text-xs text-muted-foreground text-center">
+            Photos help support your amendment request
+          </p>
         </div>
       </div>
 

@@ -46,6 +46,7 @@ export type Database = {
       }
       amendments: {
         Row: {
+          attachments: Json | null
           created_at: string
           deadline: string | null
           id: string
@@ -61,6 +62,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          attachments?: Json | null
           created_at?: string
           deadline?: string | null
           id?: string
@@ -76,6 +78,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: Json | null
           created_at?: string
           deadline?: string | null
           id?: string

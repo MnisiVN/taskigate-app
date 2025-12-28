@@ -2842,7 +2842,7 @@ export const TaskDetails = ({
           const reviewDeadline = (task as any).completion_requested_at ? new Date(new Date((task as any).completion_requested_at).getTime() + 24 * 60 * 60 * 1000) : null;
           const completionEvidence = Array.isArray((task as any).completion_evidence) ? (task as any).completion_evidence : [];
           return <>
-                <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} />
+                <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} taskId={task.id} />
 
                 <CompletionEvidenceModal open={isEvidenceModalOpen} onOpenChange={setIsEvidenceModalOpen} taskId={task.id} onSubmit={handleRequestCompletion} isSubmitting={requestCompletion.isPending} />
 
@@ -4728,7 +4728,7 @@ export const TaskDetails = ({
         {/* Modals */}
         <CompletionEvidenceModal open={isEvidenceModalOpen} onOpenChange={setIsEvidenceModalOpen} taskId={task.id} onSubmit={handleRequestCompletion} isSubmitting={requestCompletion.isPending} />
 
-        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} />
+        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} taskId={task.id} />
 
         {/* Photo Viewer Dialog */}
         <Dialog open={!!selectedImageUrl} onOpenChange={open => !open && setSelectedImageUrl(null)}>
