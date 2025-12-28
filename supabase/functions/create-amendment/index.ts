@@ -87,8 +87,22 @@ Deno.serve(async (req) => {
     // Get TradeSafe access token
     const accessToken = await getTradeSafeAccessToken();
     
-    // Get transaction allocation ID
-    const allocationId = await getTransactionAllocationId(accessToken, escrow.provider_ref);
+    // Get transaction allocation ID and check if delivery has been initiated
+    const { allocationId, deliveryInitiated } = await getTransactionAllocationId(accessToken, escrow.provider_ref);
+    
+    // If delivery not initiated, we need to initiate it first
+    if (!deliveryInitiated) {
+      console.log('Delivery not initiated, initiating delivery first...');
+      const deliveryResult = await initiateDelivery(accessToken, allocationId);
+      if (!deliveryResult.success) {
+        console.error('Failed to initiate delivery:', deliveryResult.error);
+        return new Response(
+          JSON.stringify({ error: 'Unable to process amendment: Task work must be started first. Please ensure the tasker has started the task.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      console.log('Delivery initiated successfully');
+    }
     
     // Calculate new value - if refund requested, subtract it; otherwise keep current amount
     const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
@@ -104,7 +118,7 @@ Deno.serve(async (req) => {
     if (!amendmentResult.success) {
       console.error('Failed to create amendment on TradeSafe:', amendmentResult.error);
       return new Response(
-        JSON.stringify({ error: 'Failed to create amendment on TradeSafe' }),
+        JSON.stringify({ error: amendmentResult.error || 'Failed to create amendment on TradeSafe' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -204,7 +218,7 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<string> {
+async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<{ allocationId: string; deliveryInitiated: boolean }> {
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
   const graphqlUrl = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
@@ -216,6 +230,7 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
         id
         allocations {
           id
+          state
         }
       }
     }
@@ -249,7 +264,58 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
     throw new Error('No allocations found for transaction');
   }
 
-  return allocations[0].id;
+  const allocation = allocations[0];
+  // Delivery is initiated when state is IN_PROGRESS or beyond
+  const deliveryInitiated = ['IN_PROGRESS', 'DELIVERED', 'DISPUTED', 'COMPLETED'].includes(allocation.state);
+  
+  console.log('Allocation state:', allocation.state, 'Delivery initiated:', deliveryInitiated);
+
+  return { allocationId: allocation.id, deliveryInitiated };
+}
+
+async function initiateDelivery(accessToken: string, allocationId: string): Promise<{ success: boolean; error?: string }> {
+  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+  const graphqlUrl = isProduction
+    ? 'https://api.tradesafe.co.za/graphql'
+    : 'https://api-developer.tradesafe.dev/graphql';
+
+  const mutation = `
+    mutation AllocationStartDelivery($id: ID!) {
+      allocationStartDelivery(id: $id) {
+        id
+        state
+      }
+    }
+  `;
+
+  console.log('Initiating delivery for allocation:', allocationId);
+
+  const response = await fetch(graphqlUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      query: mutation,
+      variables: { id: allocationId },
+    }),
+  });
+
+  if (!response.ok) {
+    return { success: false, error: 'Failed to initiate delivery' };
+  }
+
+  const data = await response.json();
+  
+  if (data.errors) {
+    console.error('GraphQL errors initiating delivery:', data.errors);
+    return { success: false, error: data.errors[0]?.message || 'Unknown error' };
+  }
+
+  const result = data.data?.allocationStartDelivery;
+  console.log('Delivery initiation result:', result);
+  return { success: !!result?.id };
 }
 
 async function createTradeSafeAmendment(
