@@ -9,9 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, RefreshCw, Eye, PlusCircle, MinusCircle } from 'lucide-react';
+import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw } from 'lucide-react';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 const WalletsManagement = () => {
   const [search, setSearch] = useState('');
@@ -19,10 +21,50 @@ const WalletsManagement = () => {
   const [adjustModal, setAdjustModal] = useState<any>(null);
   const [adjustAmount, setAdjustAmount] = useState('');
   const [adjustReason, setAdjustReason] = useState('');
+  const [syncingUserId, setSyncingUserId] = useState<string | null>(null);
 
+  const { toast } = useToast();
   const { data: wallets, isLoading, refetch } = useAdminWallets(search);
   const { data: ledger } = useWalletLedger(selectedWallet?.id);
   const adjustBalance = useAdjustWalletBalance();
+
+  const handleSync = async (userId: string) => {
+    setSyncingUserId(userId);
+    try {
+      const { data, error } = await supabase.functions.invoke('sync-wallet-balance', {
+        body: { userId }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        const diff = data.difference;
+        const diffText = diff !== 0 
+          ? ` (${diff > 0 ? '+' : ''}R${diff.toLocaleString()})` 
+          : '';
+        toast({
+          title: "Wallet Synced",
+          description: `${data.message}${diffText}`,
+        });
+      } else {
+        toast({
+          title: "Sync Failed",
+          description: data.error || "Unknown error occurred",
+          variant: "destructive"
+        });
+      }
+
+      refetch();
+    } catch (err: any) {
+      toast({
+        title: "Sync Error",
+        description: err.message || "Failed to sync wallet",
+        variant: "destructive"
+      });
+    } finally {
+      setSyncingUserId(null);
+    }
+  };
 
   const handleAdjust = () => {
     if (adjustModal && adjustAmount && adjustReason) {
@@ -96,6 +138,19 @@ const WalletsManagement = () => {
           <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>
             <Eye className="h-4 w-4" />
           </Button>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={() => handleSync(wallet.user_id)}
+            disabled={syncingUserId === wallet.user_id}
+            title="Sync with TradeSafe"
+          >
+            {syncingUserId === wallet.user_id ? (
+              <RefreshCcw className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCcw className="h-4 w-4" />
+            )}
+          </Button>
           <Button size="sm" variant="outline" onClick={() => setAdjustModal(wallet)}>
             Adjust
           </Button>
@@ -147,9 +202,24 @@ const WalletsManagement = () => {
               </DialogTitle>
             </DialogHeader>
             <div className="py-4">
-              <div className="bg-muted p-4 rounded-lg mb-4">
-                <p className="text-sm text-muted-foreground">Current Balance</p>
-                <p className="text-3xl font-bold">R{selectedWallet?.balance?.toLocaleString()}</p>
+              <div className="bg-muted p-4 rounded-lg mb-4 flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Current Balance</p>
+                  <p className="text-3xl font-bold">R{selectedWallet?.balance?.toLocaleString()}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => selectedWallet && handleSync(selectedWallet.user_id)}
+                  disabled={syncingUserId === selectedWallet?.user_id}
+                >
+                  {syncingUserId === selectedWallet?.user_id ? (
+                    <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
+                  ) : (
+                    <RefreshCcw className="h-4 w-4 mr-2" />
+                  )}
+                  Sync with TradeSafe
+                </Button>
               </div>
               <ScrollArea className="h-[400px]">
                 <div className="space-y-2">
