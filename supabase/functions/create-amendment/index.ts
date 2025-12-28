@@ -106,51 +106,24 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
     
-    // If allocation is in INITIATED state, work hasn't started yet
-    // Move task back to 'funded' status so tasker can properly start it
+    // If allocation is in INITIATED state, start delivery first (same as complete-task does)
+    // This ensures the allocation is in IN_PROGRESS before we create the amendment
     if (allocationState === 'INITIATED') {
-      console.log('Allocation is in INITIATED state - work not started. Moving task back to funded status.');
-      
-      // Update task status back to funded
-      const { error: revertError } = await supabaseAdmin
-        .from('tasks')
-        .update({ 
-          status: 'funded',
-          completion_requested_at: null,
-          completion_evidence: []
-        })
-        .eq('id', taskId);
-      
-      if (revertError) {
-        console.error('Failed to revert task status:', revertError);
+      console.log('Allocation is in INITIATED state - starting delivery first...');
+      const startResult = await initiateDelivery(accessToken, allocationId);
+      if (!startResult.success) {
+        console.error('Failed to start delivery:', startResult.error);
         return new Response(
-          JSON.stringify({ error: 'Failed to update task status' }),
+          JSON.stringify({ error: 'Failed to start the work process. Please try again.' }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
-      
-      // Update escrow status back to escrow_funded
-      await supabaseAdmin
-        .from('escrows')
-        .update({ status: 'escrow_funded' })
-        .eq('id', escrow.id);
-      
-      console.log('Task reverted to funded status - tasker needs to start the work first');
-      
-      return new Response(
-        JSON.stringify({ 
-          success: true, 
-          reverted: true,
-          message: 'The tasker has not started work yet. The task has been moved back so the tasker can properly start it. Please ask the tasker to click "Start Work" first.'
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      console.log('Delivery started successfully, proceeding with amendment');
+      // Allocation is now IN_PROGRESS, continue with amendment creation below
     }
     
-    // Only create TradeSafe amendment if the allocation is in IN_PROGRESS or COMPLETE state
-    let tradeSafeAmendmentCreated = false;
-    
-    if (['IN_PROGRESS', 'COMPLETE'].includes(allocationState)) {
+    // Create TradeSafe amendment - allocation is now IN_PROGRESS or COMPLETE
+    if (['INITIATED', 'IN_PROGRESS', 'COMPLETE'].includes(allocationState)) {
       // Calculate new value - if refund requested, subtract it; otherwise keep current amount
       const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
       
@@ -169,7 +142,6 @@ Deno.serve(async (req) => {
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
-      tradeSafeAmendmentCreated = true;
       console.log('TradeSafe amendment created successfully');
     } else {
       console.log(`Allocation is in ${allocationState} state - unexpected state for amendment`);
