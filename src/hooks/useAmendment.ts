@@ -9,6 +9,7 @@ interface AmendmentRequest {
   reasonDetails: string;
   proposedChanges?: string;
   proposedRefund?: number;
+  attachments?: string[];
 }
 
 export const useCreateAmendment = (options?: {
@@ -26,6 +27,7 @@ export const useCreateAmendment = (options?: {
           reasonDetails: params.reasonDetails,
           proposedChanges: params.proposedChanges,
           proposedRefund: params.proposedRefund,
+          attachments: params.attachments,
         },
       });
 

@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { taskId, reasonCategory, reasonDetails, proposedChanges, proposedRefund } = await req.json();
+    const { taskId, reasonCategory, reasonDetails, proposedChanges, proposedRefund, attachments } = await req.json();
 
     console.log('Creating amendment for task:', taskId);
 
@@ -133,6 +133,67 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Upload attachments to storage if provided (base64 images)
+    let uploadedUrls: string[] = [];
+    if (attachments && Array.isArray(attachments) && attachments.length > 0) {
+      console.log(`Uploading ${attachments.length} attachment(s)...`);
+      
+      for (const base64Photo of attachments) {
+        try {
+          // Check if it's a base64 data URL
+          if (!base64Photo.startsWith('data:')) {
+            // Already a URL, keep it
+            uploadedUrls.push(base64Photo);
+            continue;
+          }
+          
+          // Extract base64 data and content type
+          const matches = base64Photo.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+          if (!matches || matches.length !== 3) {
+            console.error('Invalid base64 format');
+            continue;
+          }
+          
+          const contentType = matches[1];
+          const base64Data = matches[2];
+          
+          // Convert base64 to Uint8Array
+          const binaryString = atob(base64Data);
+          const bytes = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+          
+          // Generate filename
+          const fileExt = contentType.split('/')[1] || 'jpg';
+          const fileName = `amendments/${taskId}/${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+          
+          // Upload to storage
+          const { data: uploadData, error: uploadError } = await supabaseClient.storage
+            .from('task-attachments')
+            .upload(fileName, bytes, {
+              contentType,
+              upsert: false
+            });
+          
+          if (uploadError) {
+            console.error('Failed to upload attachment:', uploadError);
+            continue;
+          }
+          
+          // Get public URL
+          const { data: { publicUrl } } = supabaseClient.storage
+            .from('task-attachments')
+            .getPublicUrl(fileName);
+          
+          uploadedUrls.push(publicUrl);
+          console.log('Uploaded attachment:', publicUrl);
+        } catch (err) {
+          console.error('Error processing attachment:', err);
+        }
+      }
+    }
+
     // Create amendment record in database
     const { data: amendment, error: amendmentError } = await supabaseClient
       .from('amendments')
@@ -143,6 +204,7 @@ Deno.serve(async (req) => {
         reason_details: reasonDetails,
         proposed_changes: proposedChanges,
         proposed_refund: proposedRefund,
+        attachments: uploadedUrls,
         deadline: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(), // 48 hours
       })
       .select()

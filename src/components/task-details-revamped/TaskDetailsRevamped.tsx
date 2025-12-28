@@ -1197,6 +1197,28 @@ export const TaskDetailsRevamped = ({
                               {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 ? `R${pendingAmendment.proposed_refund.toFixed(2)}` : 'None requested'}
                             </p>
                           </div>
+                          {/* Amendment Attachments */}
+                          {pendingAmendment.attachments && Array.isArray(pendingAmendment.attachments) && pendingAmendment.attachments.length > 0 && (
+                            <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
+                              <p className="text-xs font-semibold text-warning mb-2">Evidence Photos</p>
+                              <div className="grid grid-cols-3 gap-2">
+                                {(pendingAmendment.attachments as string[]).map((photo: string, idx: number) => (
+                                  <div 
+                                    key={idx} 
+                                    className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-lg"
+                                    onClick={() => {
+                                      setPhotoGalleryPhotos(pendingAmendment.attachments as string[]);
+                                      setPhotoGalleryInitialIndex(idx);
+                                      setPhotoGalleryInitialView("fullscreen");
+                                      setIsPhotoGalleryOpen(true);
+                                    }}
+                                  >
+                                    <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </TaskSection>
                     </div>
@@ -1322,6 +1344,39 @@ export const TaskDetailsRevamped = ({
                                       isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
                                     )}>Proposed Refund</p>
                                     <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
+                                  </div>
+                                )}
+                                
+                                {/* Amendment Attachments */}
+                                {amendment.attachments && Array.isArray(amendment.attachments) && amendment.attachments.length > 0 && (
+                                  <div className={cn(
+                                    "p-4 rounded-xl border-l-4",
+                                    isApproved 
+                                      ? "bg-success/5 border-success" 
+                                      : isRejected 
+                                        ? "bg-destructive/5 border-destructive" 
+                                        : "bg-warning/5 border-warning"
+                                  )}>
+                                    <p className={cn(
+                                      "text-xs font-semibold mb-2",
+                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
+                                    )}>Evidence Photos</p>
+                                    <div className="grid grid-cols-3 gap-2">
+                                      {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
+                                        <div 
+                                          key={photoIdx} 
+                                          className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-lg"
+                                          onClick={() => {
+                                            setPhotoGalleryPhotos(amendment.attachments as string[]);
+                                            setPhotoGalleryInitialIndex(photoIdx);
+                                            setPhotoGalleryInitialView("fullscreen");
+                                            setIsPhotoGalleryOpen(true);
+                                          }}
+                                        >
+                                          <img src={photo} alt={`Evidence ${photoIdx + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                                        </div>
+                                      ))}
+                                    </div>
                                   </div>
                                 )}
                                 
@@ -1606,7 +1661,7 @@ export const TaskDetailsRevamped = ({
         message: message || ''
       })} />
 
-        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} maxRefundAmount={taskerEarnings} />
+        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} maxRefundAmount={taskerEarnings} taskId={task.id} />
 
         {/* Amendment Response Sheet */}
         {pendingAmendment && <AmendmentResponseSheet open={isAmendmentSheetOpen} onOpenChange={setIsAmendmentSheetOpen} response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""} onResponseChange={value => {
