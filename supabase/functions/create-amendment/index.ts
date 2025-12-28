@@ -100,37 +100,33 @@ Deno.serve(async (req) => {
       );
     }
     
-    // If not in progress yet, we need to initiate delivery first
-    if (!['IN_PROGRESS'].includes(allocationState)) {
-      console.log('Delivery not initiated, initiating delivery first...');
-      const deliveryResult = await initiateDelivery(accessToken, allocationId);
-      if (!deliveryResult.success) {
-        console.error('Failed to initiate delivery:', deliveryResult.error);
+    // Only create TradeSafe amendment if the allocation is in IN_PROGRESS or COMPLETE state
+    // For INITIATED state, work hasn't started yet so we just create a local amendment record
+    let tradeSafeAmendmentCreated = false;
+    
+    if (['IN_PROGRESS', 'COMPLETE'].includes(allocationState)) {
+      // Calculate new value - if refund requested, subtract it; otherwise keep current amount
+      const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
+      
+      // Create amendment on TradeSafe (value must always be provided)
+      const amendmentResult = await createTradeSafeAmendment(
+        accessToken, 
+        allocationId,
+        newValue,
+        `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
+      );
+      
+      if (!amendmentResult.success) {
+        console.error('Failed to create amendment on TradeSafe:', amendmentResult.error);
         return new Response(
-          JSON.stringify({ error: 'Unable to process amendment: Task work must be started first.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({ error: amendmentResult.error || 'Failed to create amendment on TradeSafe' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
-      console.log('Delivery initiated successfully');
-    }
-    
-    // Calculate new value - if refund requested, subtract it; otherwise keep current amount
-    const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
-    
-    // Create amendment on TradeSafe (value must always be provided)
-    const amendmentResult = await createTradeSafeAmendment(
-      accessToken, 
-      allocationId,
-      newValue,
-      `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
-    );
-    
-    if (!amendmentResult.success) {
-      console.error('Failed to create amendment on TradeSafe:', amendmentResult.error);
-      return new Response(
-        JSON.stringify({ error: amendmentResult.error || 'Failed to create amendment on TradeSafe' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      tradeSafeAmendmentCreated = true;
+      console.log('TradeSafe amendment created successfully');
+    } else {
+      console.log(`Allocation is in ${allocationState} state - creating local amendment only (work not started yet)`);
     }
 
     // Upload attachments to storage if provided (base64 images)
