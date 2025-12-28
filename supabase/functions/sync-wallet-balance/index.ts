@@ -255,8 +255,8 @@ async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Prom
     return null;
   }
 
-  console.log('TradeSafe balance fetched:', data.data.token.balance);
+  console.log('TradeSafe balance fetched (ZAR):', data.data.token.balance);
   
-  // TradeSafe returns balance in cents
-  return (data.data.token.balance || 0) / 100;
+  // TradeSafe returns balance in ZAR (not cents)
+  return data.data.token.balance || 0;
 }

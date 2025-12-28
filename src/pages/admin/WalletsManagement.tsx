@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
 
 const WalletsManagement = () => {
   const [search, setSearch] = useState('');
@@ -24,6 +25,7 @@ const WalletsManagement = () => {
   const [syncingUserId, setSyncingUserId] = useState<string | null>(null);
 
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { data: wallets, isLoading, refetch } = useAdminWallets(search);
   const { data: ledger } = useWalletLedger(selectedWallet?.id);
   const adjustBalance = useAdjustWalletBalance();
@@ -46,6 +48,21 @@ const WalletsManagement = () => {
           title: "Wallet Synced",
           description: `${data.message}${diffText}`,
         });
+        
+        // Immediately update the cache with new balance
+        queryClient.setQueryData(['admin-wallets', search], (oldData: any[] | undefined) => {
+          if (!oldData) return oldData;
+          return oldData.map(w => 
+            w.user_id === userId 
+              ? { ...w, balance: data.newBalance, updated_at: new Date().toISOString() }
+              : w
+          );
+        });
+        
+        // Update selectedWallet if it's the one being synced
+        if (selectedWallet?.user_id === userId) {
+          setSelectedWallet((prev: any) => prev ? { ...prev, balance: data.newBalance } : prev);
+        }
       } else {
         toast({
           title: "Sync Failed",
@@ -53,8 +70,6 @@ const WalletsManagement = () => {
           variant: "destructive"
         });
       }
-
-      refetch();
     } catch (err: any) {
       toast({
         title: "Sync Error",
