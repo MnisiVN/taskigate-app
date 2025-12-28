@@ -132,7 +132,16 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        // Accept delivery (manual auto-accept path)
+        // If allocation isn't ready for acceptance, start delivery first
+        if (!["DELIVERY_STARTED", "DELIVERED"].includes(allocation.state ?? "")) {
+          console.log(`⚙️ Allocation ${allocation.id} state is ${allocation.state}, starting delivery first...`);
+          await allocationStartDelivery(graphqlEndpoint, accessToken, allocation.id);
+          // Small delay to let state propagate
+          await new Promise(r => setTimeout(r, 500));
+        }
+
+        // Accept delivery (auto-approve path)
+        console.log(`📤 Accepting delivery for allocation ${allocation.id}...`);
         await allocationAcceptDelivery(graphqlEndpoint, accessToken, allocation.id);
 
         // Update task status to completed
@@ -301,6 +310,17 @@ async function getTransactionFirstAllocation(endpoint: string, accessToken: stri
   const data = await gql<{ transaction: { allocations?: { id: string; state?: string }[] } }>(endpoint, accessToken, Q, { id: transactionId });
   const list = data.transaction?.allocations ?? [];
   return list.length ? list[0] : null;
+}
+
+// Start delivery (required before accept if not already started)
+async function allocationStartDelivery(endpoint: string, accessToken: string, allocationId: string): Promise<boolean> {
+  const M = `
+    mutation ($id: ID!) {
+      allocationStartDelivery(id: $id) { id state }
+    }
+  `;
+  await gql(endpoint, accessToken, M, { id: allocationId });
+  return true;
 }
 
 // Accept delivery (instant release)
