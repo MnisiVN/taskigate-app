@@ -616,6 +616,54 @@ export type Database = {
         }
         Relationships: []
       }
+      reconciliation_runs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          discrepancies: Json
+          discrepancies_count: number
+          errors: Json
+          errors_count: number
+          filters: Json | null
+          id: string
+          reconciled: number
+          source: string
+          started_at: string
+          status: string
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          discrepancies?: Json
+          discrepancies_count?: number
+          errors?: Json
+          errors_count?: number
+          filters?: Json | null
+          id?: string
+          reconciled?: number
+          source?: string
+          started_at?: string
+          status?: string
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          discrepancies?: Json
+          discrepancies_count?: number
+          errors?: Json
+          errors_count?: number
+          filters?: Json | null
+          id?: string
+          reconciled?: number
+          source?: string
+          started_at?: string
+          status?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           converted_at: string | null

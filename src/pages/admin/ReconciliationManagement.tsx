@@ -1,0 +1,422 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
+import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, Play, History, Calendar } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { format, formatDistanceToNow } from 'date-fns';
+
+interface Discrepancy {
+  userId: string;
+  walletId: string;
+  tokenId: string;
+  localBalance: number;
+  localHeldBalance: number;
+  tradeSafeBalance: number;
+  difference: number;
+  type: 'balance_mismatch' | 'token_not_found' | 'missing_transactions';
+  details?: string;
+}
+
+interface ReconciliationRun {
+  id: string;
+  source: string;
+  triggered_by: string | null;
+  started_at: string;
+  completed_at: string | null;
+  status: string;
+  reconciled: number;
+  discrepancies_count: number;
+  errors_count: number;
+  discrepancies: Discrepancy[];
+  errors: string[];
+  filters: Record<string, unknown> | null;
+  created_at: string;
+}
+
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+    minimumFractionDigits: 2,
+  }).format(value);
+};
+
+const ReconciliationManagement = () => {
+  const queryClient = useQueryClient();
+  const [selectedRun, setSelectedRun] = useState<ReconciliationRun | null>(null);
+
+  // Fetch reconciliation history
+  const { data: runs, isLoading: runsLoading } = useQuery({
+    queryKey: ['reconciliation-runs'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reconciliation_runs')
+        .select('*')
+        .order('started_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+      return data as ReconciliationRun[];
+    },
+  });
+
+  // Run reconciliation mutation
+  const runReconciliation = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke('reconcile-tradesafe', {
+        body: { limit: 100, source: 'manual' },
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
+      
+      if (data.discrepancies?.length === 0 && data.errors?.length === 0) {
+        toast.success(`Reconciliation complete: ${data.reconciled} wallets matched`);
+      } else if (data.discrepancies?.length > 0) {
+        toast.warning(`Found ${data.discrepancies.length} discrepancies`);
+      }
+    },
+    onError: (error) => {
+      console.error('Reconciliation failed:', error);
+      toast.error('Failed to run reconciliation');
+    },
+  });
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return <Badge variant="default" className="bg-green-500">Completed</Badge>;
+      case 'running':
+        return <Badge variant="secondary">Running</Badge>;
+      case 'failed':
+        return <Badge variant="destructive">Failed</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const getSourceBadge = (source: string) => {
+    switch (source) {
+      case 'manual':
+        return <Badge variant="outline">Manual</Badge>;
+      case 'scheduled':
+        return <Badge variant="secondary">Scheduled</Badge>;
+      default:
+        return <Badge variant="outline">{source}</Badge>;
+    }
+  };
+
+  const getTypeBadge = (type: string) => {
+    switch (type) {
+      case 'balance_mismatch':
+        return <Badge variant="destructive">Mismatch</Badge>;
+      case 'token_not_found':
+        return <Badge variant="secondary">Token Not Found</Badge>;
+      case 'missing_transactions':
+        return <Badge variant="outline">Missing Txns</Badge>;
+      default:
+        return <Badge>{type}</Badge>;
+    }
+  };
+
+  const columns: Column<ReconciliationRun>[] = [
+    {
+      key: 'started_at',
+      header: 'Run Time',
+      sortable: true,
+      render: (run) => (
+        <div className="space-y-1">
+          <div className="font-medium text-sm">
+            {format(new Date(run.started_at), 'MMM d, HH:mm')}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {formatDistanceToNow(new Date(run.started_at), { addSuffix: true })}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'source',
+      header: 'Source',
+      render: (run) => getSourceBadge(run.source),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (run) => getStatusBadge(run.status),
+    },
+    {
+      key: 'reconciled',
+      header: 'Matched',
+      sortable: true,
+      render: (run) => (
+        <div className="flex items-center gap-1">
+          <CheckCircle2 className="h-4 w-4 text-green-500" />
+          <span>{run.reconciled}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'discrepancies_count',
+      header: 'Discrepancies',
+      sortable: true,
+      render: (run) => (
+        <div className="flex items-center gap-1">
+          <AlertTriangle className={`h-4 w-4 ${run.discrepancies_count > 0 ? 'text-amber-500' : 'text-muted-foreground'}`} />
+          <span className={run.discrepancies_count > 0 ? 'text-amber-500 font-medium' : ''}>
+            {run.discrepancies_count}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'errors_count',
+      header: 'Errors',
+      sortable: true,
+      render: (run) => (
+        <div className="flex items-center gap-1">
+          <XCircle className={`h-4 w-4 ${run.errors_count > 0 ? 'text-red-500' : 'text-muted-foreground'}`} />
+          <span className={run.errors_count > 0 ? 'text-red-500 font-medium' : ''}>
+            {run.errors_count}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'duration',
+      header: 'Duration',
+      render: (run) => {
+        if (!run.completed_at) return <span className="text-muted-foreground">-</span>;
+        const duration = (new Date(run.completed_at).getTime() - new Date(run.started_at).getTime()) / 1000;
+        return <span>{duration.toFixed(1)}s</span>;
+      },
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (run) => (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedRun(run);
+          }}
+        >
+          View Details
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">TradeSafe Reconciliation</h1>
+            <p className="text-muted-foreground">
+              Compare local wallet balances with TradeSafe and track discrepancies
+            </p>
+          </div>
+          <Button
+            onClick={() => runReconciliation.mutate()}
+            disabled={runReconciliation.isPending}
+            size="lg"
+          >
+            {runReconciliation.isPending ? (
+              <>
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                Running...
+              </>
+            ) : (
+              <>
+                <Play className="h-4 w-4 mr-2" />
+                Run Reconciliation
+              </>
+            )}
+          </Button>
+        </div>
+
+        {/* Latest Run Summary */}
+        {runs && runs.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Latest Run
+              </CardTitle>
+              <CardDescription>
+                {format(new Date(runs[0].started_at), 'PPp')} via {runs[0].source}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-4 gap-4">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-green-500/10 border border-green-500/20">
+                  <CheckCircle2 className="h-8 w-8 text-green-500" />
+                  <div>
+                    <p className="text-2xl font-bold">{runs[0].reconciled}</p>
+                    <p className="text-xs text-muted-foreground">Matched</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <AlertTriangle className="h-8 w-8 text-amber-500" />
+                  <div>
+                    <p className="text-2xl font-bold">{runs[0].discrepancies_count}</p>
+                    <p className="text-xs text-muted-foreground">Discrepancies</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-red-500/10 border border-red-500/20">
+                  <XCircle className="h-8 w-8 text-red-500" />
+                  <div>
+                    <p className="text-2xl font-bold">{runs[0].errors_count}</p>
+                    <p className="text-xs text-muted-foreground">Errors</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted border">
+                  <Calendar className="h-8 w-8 text-muted-foreground" />
+                  <div>
+                    <p className="text-2xl font-bold">{runs.length}</p>
+                    <p className="text-xs text-muted-foreground">Total Runs</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Run History */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <History className="h-5 w-5" />
+              Reconciliation History
+            </CardTitle>
+            <CardDescription>
+              All reconciliation runs including manual and scheduled jobs
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {runsLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : (
+              <AdminDataTable
+                columns={columns}
+                data={runs || []}
+                searchPlaceholder="Search runs..."
+                searchKey="status"
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Selected Run Details Modal */}
+        {selectedRun && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Run Details</CardTitle>
+                  <CardDescription>
+                    {format(new Date(selectedRun.started_at), 'PPp')}
+                  </CardDescription>
+                </div>
+                <Button variant="ghost" onClick={() => setSelectedRun(null)}>
+                  Close
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Discrepancies */}
+              {selectedRun.discrepancies && selectedRun.discrepancies.length > 0 && (
+                <div>
+                  <h4 className="font-medium mb-2">Discrepancies ({selectedRun.discrepancies.length})</h4>
+                  <ScrollArea className="h-[300px] rounded-md border">
+                    <div className="p-3 space-y-2">
+                      {selectedRun.discrepancies.map((d, i) => (
+                        <div
+                          key={i}
+                          className="p-3 rounded-lg bg-muted/50 border text-sm space-y-1"
+                        >
+                          <div className="flex items-center justify-between">
+                            <code className="text-xs bg-muted px-2 py-0.5 rounded">
+                              {d.userId.slice(0, 8)}...
+                            </code>
+                            {getTypeBadge(d.type)}
+                          </div>
+                          {d.type === 'balance_mismatch' && (
+                            <div className="grid grid-cols-3 gap-2 text-xs">
+                              <div>
+                                <span className="text-muted-foreground">Local:</span>{' '}
+                                {formatCurrency(d.localBalance + d.localHeldBalance)}
+                              </div>
+                              <div>
+                                <span className="text-muted-foreground">TradeSafe:</span>{' '}
+                                {formatCurrency(d.tradeSafeBalance)}
+                              </div>
+                              <div className="text-amber-600 font-medium">
+                                Diff: {formatCurrency(d.difference)}
+                              </div>
+                            </div>
+                          )}
+                          {d.type === 'token_not_found' && (
+                            <div className="text-xs text-muted-foreground">
+                              Token ID: {d.tokenId}
+                            </div>
+                          )}
+                          {d.details && (
+                            <p className="text-xs text-muted-foreground">{d.details}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </div>
+              )}
+
+              {/* Errors */}
+              {selectedRun.errors && selectedRun.errors.length > 0 && (
+                <div>
+                  <h4 className="font-medium mb-2 text-red-500">Errors ({selectedRun.errors.length})</h4>
+                  <ScrollArea className="h-[150px] rounded-md border border-red-500/20">
+                    <div className="p-3 space-y-1">
+                      {selectedRun.errors.map((err, i) => (
+                        <p key={i} className="text-xs text-red-500">
+                          {err}
+                        </p>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </div>
+              )}
+
+              {selectedRun.discrepancies?.length === 0 && selectedRun.errors?.length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
+                  <p>All wallets matched successfully!</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default ReconciliationManagement;

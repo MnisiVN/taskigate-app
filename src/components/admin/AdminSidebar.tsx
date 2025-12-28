@@ -26,6 +26,7 @@ import {
   Shield,
   LogOut,
   Webhook,
+  RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -71,6 +72,7 @@ const navSections: NavSection[] = [
       { to: '/admin/finance/platform', icon: Wallet, label: 'Platform Finance' },
       { to: '/admin/finance/escrows', icon: CreditCard, label: 'Escrows' },
       { to: '/admin/finance/wallets', icon: Wallet, label: 'User Wallets' },
+      { to: '/admin/finance/reconciliation', icon: RefreshCw, label: 'Reconciliation' },
       { to: '/admin/finance/referrals', icon: Gift, label: 'Referrals' },
     ],
   },
