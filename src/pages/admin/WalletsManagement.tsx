@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw } from 'lucide-react';
+import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History } from 'lucide-react';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,6 +23,7 @@ const WalletsManagement = () => {
   const [adjustAmount, setAdjustAmount] = useState('');
   const [adjustReason, setAdjustReason] = useState('');
   const [syncingUserId, setSyncingUserId] = useState<string | null>(null);
+  const [syncingHistoryUserId, setSyncingHistoryUserId] = useState<string | null>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -78,6 +79,57 @@ const WalletsManagement = () => {
       });
     } finally {
       setSyncingUserId(null);
+    }
+  };
+
+  const handleSyncHistory = async (userId: string) => {
+    setSyncingHistoryUserId(userId);
+    try {
+      const { data, error } = await supabase.functions.invoke('sync-wallet-history', {
+        body: { userId }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast({
+          title: "History Synced",
+          description: data.message,
+        });
+        
+        // Update cache with new balance if provided
+        if (data.newBalance !== undefined) {
+          queryClient.setQueryData(['admin-wallets', search], (oldData: any[] | undefined) => {
+            if (!oldData) return oldData;
+            return oldData.map(w => 
+              w.user_id === userId 
+                ? { ...w, balance: data.newBalance, updated_at: new Date().toISOString() }
+                : w
+            );
+          });
+          
+          if (selectedWallet?.user_id === userId) {
+            setSelectedWallet((prev: any) => prev ? { ...prev, balance: data.newBalance } : prev);
+          }
+        }
+        
+        // Refresh ledger to show new entries
+        queryClient.invalidateQueries({ queryKey: ['wallet-ledger', selectedWallet?.id] });
+      } else {
+        toast({
+          title: "Sync Failed",
+          description: data.error || "Unknown error occurred",
+          variant: "destructive"
+        });
+      }
+    } catch (err: any) {
+      toast({
+        title: "Sync Error",
+        description: err.message || "Failed to sync history",
+        variant: "destructive"
+      });
+    } finally {
+      setSyncingHistoryUserId(null);
     }
   };
 
@@ -150,7 +202,7 @@ const WalletsManagement = () => {
       header: 'Actions',
       render: (wallet: any) => (
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>
+      <Button size="sm" variant="ghost" onClick={() => setSelectedWallet(wallet)}>
             <Eye className="h-4 w-4" />
           </Button>
           <Button 
@@ -158,12 +210,25 @@ const WalletsManagement = () => {
             variant="outline" 
             onClick={() => handleSync(wallet.user_id)}
             disabled={syncingUserId === wallet.user_id}
-            title="Sync with TradeSafe"
+            title="Sync Balance with TradeSafe"
           >
             {syncingUserId === wallet.user_id ? (
               <RefreshCcw className="h-4 w-4 animate-spin" />
             ) : (
               <RefreshCcw className="h-4 w-4" />
+            )}
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={() => handleSyncHistory(wallet.user_id)}
+            disabled={syncingHistoryUserId === wallet.user_id}
+            title="Sync Transaction History"
+          >
+            {syncingHistoryUserId === wallet.user_id ? (
+              <History className="h-4 w-4 animate-spin" />
+            ) : (
+              <History className="h-4 w-4" />
             )}
           </Button>
           <Button size="sm" variant="outline" onClick={() => setAdjustModal(wallet)}>
@@ -222,19 +287,34 @@ const WalletsManagement = () => {
                   <p className="text-sm text-muted-foreground">Current Balance</p>
                   <p className="text-3xl font-bold">R{selectedWallet?.balance?.toLocaleString()}</p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => selectedWallet && handleSync(selectedWallet.user_id)}
-                  disabled={syncingUserId === selectedWallet?.user_id}
-                >
-                  {syncingUserId === selectedWallet?.user_id ? (
-                    <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
-                  ) : (
-                    <RefreshCcw className="h-4 w-4 mr-2" />
-                  )}
-                  Sync with TradeSafe
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => selectedWallet && handleSync(selectedWallet.user_id)}
+                    disabled={syncingUserId === selectedWallet?.user_id}
+                  >
+                    {syncingUserId === selectedWallet?.user_id ? (
+                      <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <RefreshCcw className="h-4 w-4 mr-2" />
+                    )}
+                    Sync Balance
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => selectedWallet && handleSyncHistory(selectedWallet.user_id)}
+                    disabled={syncingHistoryUserId === selectedWallet?.user_id}
+                  >
+                    {syncingHistoryUserId === selectedWallet?.user_id ? (
+                      <History className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <History className="h-4 w-4 mr-2" />
+                    )}
+                    Sync History
+                  </Button>
+                </div>
               </div>
               <ScrollArea className="h-[400px]">
                 <div className="space-y-2">
