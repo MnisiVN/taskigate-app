@@ -82,7 +82,7 @@ const navSections: NavSection[] = [
     items: [
       { to: '/admin/catalog/categories', icon: FolderTree, label: 'Categories' },
       { to: '/admin/catalog/subcategories', icon: Layers, label: 'Subcategories' },
-      { to: '/admin/catalog/pricing', icon: DollarSign, label: 'Price Hints' },
+      { to: '/admin/catalog/price-hints', icon: DollarSign, label: 'Price Hints' },
     ],
   },
   {

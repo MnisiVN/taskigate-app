@@ -77,6 +77,8 @@ const PlatformWalletHistory = lazy(() => import("./pages/admin/PlatformWalletHis
 const PlatformFinance = lazy(() => import("./pages/admin/PlatformFinance"));
 const WebhookInbox = lazy(() => import("./pages/admin/WebhookInbox"));
 const ReconciliationManagement = lazy(() => import("./pages/admin/ReconciliationManagement"));
+const NotificationsManagement = lazy(() => import("./pages/admin/NotificationsManagement"));
+const ReviewsManagement = lazy(() => import("./pages/admin/ReviewsManagement"));
 
 // Page loading fallback component
 const PageLoadingFallback = () => (
@@ -199,6 +201,8 @@ const App: React.FC = () => (
                     <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
                     <Route path="/admin/finance/reconciliation" element={<ProtectedRoute requiredRole="admin"><ReconciliationManagement /></ProtectedRoute>} />
                     <Route path="/admin/system/webhooks" element={<ProtectedRoute requiredRole="admin"><WebhookInbox /></ProtectedRoute>} />
+                    <Route path="/admin/content/notifications" element={<ProtectedRoute requiredRole="admin"><NotificationsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/content/reviews" element={<ProtectedRoute requiredRole="admin"><ReviewsManagement /></ProtectedRoute>} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
