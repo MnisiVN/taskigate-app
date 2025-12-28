@@ -307,7 +307,8 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
 
 async function disputeDelivery(
   accessToken: string, 
-  allocationId: string
+  allocationId: string,
+  reason: string = 'Amendment expired - tasker did not respond within 48 hours'
 ): Promise<{ success: boolean; error?: string }> {
   const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
   const graphqlUrl = env === 'production'
@@ -315,8 +316,8 @@ async function disputeDelivery(
     : 'https://api-developer.tradesafe.dev/graphql';
 
   const mutation = `
-    mutation ($id: ID!) {
-      allocationDisputeDelivery(id: $id) {
+    mutation ($id: ID!, $comment: String!) {
+      allocationDisputeDelivery(id: $id, comment: $comment) {
         id
         state
       }
@@ -333,7 +334,7 @@ async function disputeDelivery(
     },
     body: JSON.stringify({
       query: mutation,
-      variables: { id: allocationId },
+      variables: { id: allocationId, comment: reason },
     }),
   });
 
