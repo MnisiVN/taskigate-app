@@ -315,8 +315,8 @@ async function disputeDelivery(
     : 'https://api-developer.tradesafe.dev/graphql';
 
   const mutation = `
-    mutation DeliveryDispute($allocationId: ID!) {
-      deliveryDispute(allocationId: $allocationId) {
+    mutation ($id: ID!) {
+      allocationDisputeDelivery(id: $id) {
         id
         state
       }
@@ -333,7 +333,7 @@ async function disputeDelivery(
     },
     body: JSON.stringify({
       query: mutation,
-      variables: { allocationId },
+      variables: { id: allocationId },
     }),
   });
 
