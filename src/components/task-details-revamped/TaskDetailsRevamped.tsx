@@ -1191,35 +1191,89 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Historical Amendment - Shows resolved amendments on completed/disputed tasks */}
-              {['completed', 'disputed'].includes(task.status) && amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && <>
+              {/* Resolved Amendments - Shows for any resolved amendments regardless of task status */}
+              {amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title={`Amendment${amendments.filter(a => a.status !== 'pending').length > 1 ? 's' : ''} ✓`} icon={<AlertCircle className="h-5 w-5 text-muted-foreground" />}>
+                      <TaskSection 
+                        title={`Amendment${amendments.filter(a => a.status !== 'pending').length > 1 ? 's' : ''} ${amendments.some(a => a.status === 'approved' || a.status === 'amendment_approved') ? '✓' : ''}`} 
+                        icon={<AlertCircle className={cn(
+                          "h-5 w-5",
+                          amendments.some(a => a.status === 'approved' || a.status === 'amendment_approved') 
+                            ? "text-success" 
+                            : "text-muted-foreground"
+                        )} />}
+                      >
                         <div className="space-y-4">
-                          {amendments.filter(a => a.status !== 'pending').map((amendment, idx) => <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
-                              <div className="flex items-center justify-between">
-                                <Badge variant="outline" className={cn("text-xs", amendment.status === 'approved' && "bg-success/10 text-success border-success/20", amendment.status === 'rejected' && "bg-destructive/10 text-destructive border-destructive/20")}>
-                                  {amendment.status === 'approved' ? 'Approved' : amendment.status === 'rejected' ? 'Rejected' : amendment.status}
-                                </Badge>
-                                {amendment.responded_at && <span className="text-xs text-muted-foreground">
-                                    {formatDistanceToNow(new Date(amendment.responded_at), {
-                              addSuffix: true
-                            })}
-                                  </span>}
+                          {amendments.filter(a => a.status !== 'pending').map((amendment, idx) => {
+                            const isApproved = amendment.status === 'approved' || amendment.status === 'amendment_approved';
+                            const isRejected = amendment.status === 'rejected' || amendment.status === 'amendment_rejected';
+                            const isExpired = amendment.status === 'expired';
+                            
+                            return (
+                              <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
+                                <div className="flex items-center justify-between">
+                                  <Badge 
+                                    variant="outline" 
+                                    className={cn(
+                                      "text-xs",
+                                      isApproved && "bg-success/10 text-success border-success/20",
+                                      isRejected && "bg-destructive/10 text-destructive border-destructive/20",
+                                      isExpired && "bg-muted text-muted-foreground border-border"
+                                    )}
+                                  >
+                                    {isApproved ? 'Approved' : isRejected ? 'Rejected' : isExpired ? 'Expired' : amendment.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                                  </Badge>
+                                  {amendment.responded_at && (
+                                    <span className="text-xs text-muted-foreground">
+                                      {formatDistanceToNow(new Date(amendment.responded_at), { addSuffix: true })}
+                                    </span>
+                                  )}
+                                </div>
+                                
+                                {/* Reason Category */}
+                                <div className="p-3 bg-muted/30 rounded-xl">
+                                  <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
+                                  <p className="text-sm text-foreground">
+                                    {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                                  </p>
+                                </div>
+                                
+                                {/* Issue Details */}
+                                {amendment.reason_details && (
+                                  <div className="p-3 bg-muted/30 rounded-xl">
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details</p>
+                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
+                                  </div>
+                                )}
+                                
+                                {/* Proposed Changes */}
+                                {amendment.proposed_changes && (
+                                  <div className="p-3 bg-muted/30 rounded-xl">
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes</p>
+                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
+                                  </div>
+                                )}
+                                
+                                {/* Proposed Refund */}
+                                {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
+                                  <div className="p-3 bg-muted/30 rounded-xl">
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Proposed Refund</p>
+                                    <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
+                                  </div>
+                                )}
+                                
+                                {/* Tasker Response */}
+                                {amendment.tasker_response && (
+                                  <div className="p-3 bg-muted/30 rounded-xl">
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Tasker Response</p>
+                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
+                                  </div>
+                                )}
                               </div>
-                              <div className="p-3 bg-muted/30 rounded-xl">
-                                <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
-                                <p className="text-sm text-foreground">
-                                  {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                                </p>
-                              </div>
-                              {amendment.tasker_response && <div className="p-3 bg-muted/30 rounded-xl">
-                                  <p className="text-xs font-medium text-muted-foreground mb-1">Tasker Response</p>
-                                  <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
-                                </div>}
-                            </div>)}
+                            );
+                          })}
                         </div>
                       </TaskSection>
                     </div>
