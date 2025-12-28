@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, Bell, Send, Users, Smartphone } from 'lucide-react';
+import { RefreshCw, Bell, Send, Users, Smartphone, User, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   Dialog,
@@ -29,9 +29,33 @@ const NotificationsManagement = () => {
     message: '',
     type: 'task_status_changed' as const,
     targetType: 'all',
+    specificUserId: '',
     sendPush: true,
     sendInApp: true,
   });
+  const [userSearch, setUserSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<Array<{ user_id: string; first_name: string | null; last_name: string | null; role: string }>>([]);
+  const [searching, setSearching] = useState(false);
+
+  const searchUsers = async (query: string) => {
+    if (!query || query.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    setSearching(true);
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('user_id, first_name, last_name, role')
+        .or(`first_name.ilike.%${query}%,last_name.ilike.%${query}%,user_id.ilike.%${query}%`)
+        .limit(10);
+      setSearchResults(data || []);
+    } catch {
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
 
   const { data: notifications, isLoading, refetch } = useQuery({
     queryKey: ['admin-notifications'],
@@ -70,12 +94,19 @@ const NotificationsManagement = () => {
       return;
     }
 
+    if (formData.targetType === 'specific' && !formData.specificUserId) {
+      toast.error('Please select a user');
+      return;
+    }
+
     setSending(true);
     try {
       // Get target users based on selection
       let targetUsers: string[] = [];
       
-      if (formData.targetType === 'all') {
+      if (formData.targetType === 'specific') {
+        targetUsers = [formData.specificUserId];
+      } else if (formData.targetType === 'all') {
         const { data: profiles } = await supabase
           .from('profiles')
           .select('user_id');
@@ -92,6 +123,12 @@ const NotificationsManagement = () => {
           .select('user_id')
           .eq('role', 'client');
         targetUsers = profiles?.map(p => p.user_id) || [];
+      } else if (formData.targetType === 'admins') {
+        const { data: roles } = await supabase
+          .from('user_roles')
+          .select('user_id')
+          .eq('role', 'admin');
+        targetUsers = roles?.map(r => r.user_id) || [];
       }
 
       let inAppCount = 0;
@@ -160,7 +197,9 @@ const NotificationsManagement = () => {
       }
 
       setShowSendDialog(false);
-      setFormData({ title: '', message: '', type: 'task_status_changed', targetType: 'all', sendPush: true, sendInApp: true });
+      setFormData({ title: '', message: '', type: 'task_status_changed', targetType: 'all', specificUserId: '', sendPush: true, sendInApp: true });
+      setUserSearch('');
+      setSearchResults([]);
       refetch();
     } catch (err: any) {
       toast.error(err.message || 'Failed to send notifications');
@@ -260,9 +299,58 @@ const NotificationsManagement = () => {
                     <SelectItem value="all">All Users</SelectItem>
                     <SelectItem value="taskers">Taskers Only</SelectItem>
                     <SelectItem value="clients">Clients Only</SelectItem>
+                    <SelectItem value="admins">Admins Only</SelectItem>
+                    <SelectItem value="specific">Specific User</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+              {formData.targetType === 'specific' && (
+                <div className="space-y-2">
+                  <Label>Find User</Label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      value={userSearch}
+                      onChange={(e) => {
+                        setUserSearch(e.target.value);
+                        searchUsers(e.target.value);
+                      }}
+                      className="pl-9"
+                      placeholder="Search by name or user ID..."
+                    />
+                  </div>
+                  {searching && <p className="text-xs text-muted-foreground">Searching...</p>}
+                  {searchResults.length > 0 && (
+                    <div className="border rounded-md max-h-40 overflow-y-auto">
+                      {searchResults.map((user) => (
+                        <button
+                          key={user.user_id}
+                          type="button"
+                          onClick={() => {
+                            setFormData({ ...formData, specificUserId: user.user_id });
+                            setUserSearch(`${user.first_name || ''} ${user.last_name || ''}`.trim() || user.user_id);
+                            setSearchResults([]);
+                          }}
+                          className={`w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center justify-between ${
+                            formData.specificUserId === user.user_id ? 'bg-muted' : ''
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-muted-foreground" />
+                            <span>{user.first_name} {user.last_name}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-xs">{user.role}</Badge>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {formData.specificUserId && (
+                    <p className="text-xs text-muted-foreground">
+                      Selected: <span className="font-mono">{formData.specificUserId.slice(0, 8)}...</span>
+                    </p>
+                  )}
+                </div>
+              )}
               <div>
                 <Label>Title</Label>
                 <Input
@@ -312,7 +400,7 @@ const NotificationsManagement = () => {
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowSendDialog(false)}>Cancel</Button>
               <Button onClick={handleSendNotification} disabled={sending}>
-                {sending ? 'Sending...' : 'Send to All'}
+                {sending ? 'Sending...' : formData.targetType === 'specific' ? 'Send to User' : 'Send to All'}
               </Button>
             </DialogFooter>
           </DialogContent>
