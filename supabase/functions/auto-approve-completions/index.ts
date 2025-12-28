@@ -125,24 +125,88 @@ Deno.serve(async (req) => {
           continue;
         }
 
+        let allocationState = allocation.state ?? "";
+        console.log(`🔎 Transaction ${transactionId}: allocation=${allocation.id} state=${allocationState}`);
+
         // Optional: skip if already accepted/disputed/cancelled
-        if (["ACCEPTED", "DISPUTED", "CANCELLED"].includes(allocation.state ?? "")) {
-          console.log(`ℹ️ Allocation ${allocation.id} state=${allocation.state}, skipping.`);
+        if (["ACCEPTED", "DISPUTED", "CANCELLED"].includes(allocationState)) {
+          console.log(`ℹ️ Allocation ${allocation.id} state=${allocationState}, skipping.`);
           results.push({ taskId: task.id, success: true });
           continue;
         }
 
+        const refreshState = async () => {
+          try {
+            const refreshed = await getTransactionAllocationById(
+              graphqlEndpoint,
+              accessToken,
+              transactionId,
+              allocation.id,
+            );
+            if (refreshed?.state) allocationState = refreshed.state;
+            console.log(`🔁 Refreshed allocation ${allocation.id} state=${allocationState}`);
+          } catch (e) {
+            console.error(`⚠️ Failed to refresh allocation state for ${allocation.id}:`, e);
+          }
+        };
+
+        const tryStartDelivery = async () => {
+          try {
+            console.log(`🚚 Starting delivery for allocation ${allocation.id} (state=${allocationState})...`);
+            await allocationStartDelivery(graphqlEndpoint, accessToken, allocation.id);
+            return true;
+          } catch (e) {
+            console.error(`⚠️ allocationStartDelivery failed for ${allocation.id}:`, e);
+            return false;
+          }
+        };
+
         // If allocation isn't ready for acceptance, start delivery first
-        if (!["DELIVERY_STARTED", "DELIVERED"].includes(allocation.state ?? "")) {
-          console.log(`⚙️ Allocation ${allocation.id} state is ${allocation.state}, starting delivery first...`);
-          await allocationStartDelivery(graphqlEndpoint, accessToken, allocation.id);
-          // Small delay to let state propagate
-          await new Promise(r => setTimeout(r, 500));
+        if (!["DELIVERY_STARTED", "DELIVERED"].includes(allocationState)) {
+          await tryStartDelivery();
+          // Let state propagate
+          await new Promise((r) => setTimeout(r, 1500));
+          await refreshState();
         }
 
         // Accept delivery (auto-approve path)
-        console.log(`📤 Accepting delivery for allocation ${allocation.id}...`);
-        await allocationAcceptDelivery(graphqlEndpoint, accessToken, allocation.id);
+        let accepted = false;
+        let lastAcceptError: string | undefined;
+
+        try {
+          console.log(`📤 Accepting delivery for allocation ${allocation.id} (state=${allocationState})...`);
+          await allocationAcceptDelivery(graphqlEndpoint, accessToken, allocation.id);
+          accepted = true;
+        } catch (e: any) {
+          lastAcceptError = String(e?.message ?? e);
+          console.error(`⚠️ allocationAcceptDelivery failed for ${allocation.id}:`, e);
+        }
+
+        // Retry once after attempting startDelivery (some allocations reject accept until delivery is started)
+        if (!accepted) {
+          console.log(`🔁 Retrying accept after allocationStartDelivery for ${allocation.id}...`);
+          await tryStartDelivery();
+          await new Promise((r) => setTimeout(r, 1500));
+          await refreshState();
+
+          try {
+            console.log(`📤 Accepting delivery (retry) for allocation ${allocation.id} (state=${allocationState})...`);
+            await allocationAcceptDelivery(graphqlEndpoint, accessToken, allocation.id);
+            accepted = true;
+          } catch (e: any) {
+            lastAcceptError = String(e?.message ?? e);
+            console.error(`❌ allocationAcceptDelivery retry failed for ${allocation.id}:`, e);
+          }
+        }
+
+        if (!accepted) {
+          results.push({
+            taskId: task.id,
+            success: false,
+            error: `${lastAcceptError ?? "Failed to accept delivery"} (allocation_state=${allocationState})`,
+          });
+          continue;
+        }
 
         // Update task status to completed
         const { error: taskUpdateError } = await supabase
@@ -310,6 +374,25 @@ async function getTransactionFirstAllocation(endpoint: string, accessToken: stri
   const data = await gql<{ transaction: { allocations?: { id: string; state?: string }[] } }>(endpoint, accessToken, Q, { id: transactionId });
   const list = data.transaction?.allocations ?? [];
   return list.length ? list[0] : null;
+}
+
+async function getTransactionAllocationById(
+  endpoint: string,
+  accessToken: string,
+  transactionId: string,
+  allocationId: string,
+): Promise<{ id: string; state?: string } | null> {
+  const Q = `
+    query ($id: ID!) {
+      transaction(id: $id) {
+        id
+        allocations { id state }
+      }
+    }
+  `;
+  const data = await gql<{ transaction: { allocations?: { id: string; state?: string }[] } }>(endpoint, accessToken, Q, { id: transactionId });
+  const list = data.transaction?.allocations ?? [];
+  return list.find((a) => a.id === allocationId) ?? null;
 }
 
 // Start delivery (required before accept if not already started)
