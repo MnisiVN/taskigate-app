@@ -68,16 +68,19 @@ const WalletsManagement = () => {
         }
       } else {
         toast({
-          title: "Sync Failed",
-          description: data.error || "Unknown error occurred",
-          variant: "destructive"
+          title: "Balance Sync Failed",
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+          duration: 8000,
         });
       }
     } catch (err: any) {
+      const errorMsg = err?.context?.body?.error || err?.message || "Failed to sync wallet";
       toast({
-        title: "Sync Error",
-        description: err.message || "Failed to sync wallet",
-        variant: "destructive"
+        title: "Balance Sync Error",
+        description: errorMsg,
+        variant: "destructive",
+        duration: 8000,
       });
     } finally {
       setSyncingUserId(null);
@@ -119,16 +122,19 @@ const WalletsManagement = () => {
         queryClient.invalidateQueries({ queryKey: ['wallet-ledger', selectedWallet?.id] });
       } else {
         toast({
-          title: "Sync Failed",
-          description: data.error || "Unknown error occurred",
-          variant: "destructive"
+          title: "History Sync Failed",
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+          duration: 8000,
         });
       }
     } catch (err: any) {
+      const errorMsg = err?.context?.body?.error || err?.message || "Failed to sync history";
       toast({
-        title: "Sync Error",
-        description: err.message || "Failed to sync history",
-        variant: "destructive"
+        title: "History Sync Error",
+        description: errorMsg,
+        variant: "destructive",
+        duration: 8000,
       });
     } finally {
       setSyncingHistoryUserId(null);
@@ -157,15 +163,18 @@ const WalletsManagement = () => {
       } else {
         toast({
           title: "Bulk Sync Failed",
-          description: data.error || "Unknown error occurred",
-          variant: "destructive"
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+          duration: 8000,
         });
       }
     } catch (err: any) {
+      const errorMsg = err?.context?.body?.error || err?.message || "Failed to sync wallets";
       toast({
         title: "Bulk Sync Error",
-        description: err.message || "Failed to sync wallets",
-        variant: "destructive"
+        description: errorMsg,
+        variant: "destructive",
+        duration: 8000,
       });
     } finally {
       setBulkSyncing(false);
@@ -319,7 +328,7 @@ const WalletsManagement = () => {
                 ✕
               </Button>
             </div>
-            <div className="grid grid-cols-4 gap-4 text-sm">
+            <div className="grid grid-cols-4 gap-4 text-sm mb-4">
               <div>
                 <p className="text-muted-foreground">Total Wallets</p>
                 <p className="text-2xl font-bold">{bulkSyncResults.summary?.total || 0}</p>
@@ -337,6 +346,28 @@ const WalletsManagement = () => {
                 <p className="text-2xl font-bold">{bulkSyncResults.summary?.transactionsImported || 0}</p>
               </div>
             </div>
+            
+            {/* Show failed wallets with error details */}
+            {bulkSyncResults.results?.filter((r: any) => r.error).length > 0 && (
+              <div className="border-t pt-3 mt-3">
+                <p className="text-sm font-medium text-destructive mb-2">Failed Wallets:</p>
+                <ScrollArea className="max-h-[200px]">
+                  <div className="space-y-2">
+                    {bulkSyncResults.results
+                      .filter((r: any) => r.error)
+                      .map((result: any) => (
+                        <div key={result.userId} className="bg-destructive/10 border border-destructive/20 rounded p-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{result.userName || result.userId?.slice(0, 8)}</span>
+                            <Badge variant="destructive" className="text-xs">Failed</Badge>
+                          </div>
+                          <p className="text-destructive text-xs mt-1">{result.error}</p>
+                        </div>
+                      ))}
+                  </div>
+                </ScrollArea>
+              </div>
+            )}
           </div>
         )}
 
