@@ -37,6 +37,9 @@ const WalletsManagement = () => {
     const status = err?.context?.response?.status || err?.context?.status;
     const body = err?.context?.body;
 
+    const isEmptyObject =
+      body && typeof body === 'object' && !Array.isArray(body) && Object.keys(body).length === 0;
+
     let detail = '';
     if (typeof body === 'string') {
       try {
@@ -45,11 +48,13 @@ const WalletsManagement = () => {
       } catch {
         detail = body;
       }
-    } else if (body && typeof body === 'object') {
+    } else if (body && typeof body === 'object' && !isEmptyObject) {
       detail = body.error || body.message || JSON.stringify(body);
     }
 
-    const msg = detail || err?.message || fallback;
+    // Avoid showing "{}" as the message
+    const cleanedDetail = detail && detail !== '{}' && detail !== '[]' ? detail : '';
+    const msg = cleanedDetail || err?.message || fallback;
     return status ? `${msg} (HTTP ${status})` : msg;
   };
 
