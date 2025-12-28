@@ -54,6 +54,8 @@ const ReconciliationManagement = () => {
   const [selectedRun, setSelectedRun] = useState<ReconciliationRun | null>(null);
   const [syncingUserId, setSyncingUserId] = useState<string | null>(null);
   const [creatingTokenUserId, setCreatingTokenUserId] = useState<string | null>(null);
+  const [syncingAll, setSyncingAll] = useState(false);
+  const [syncAllProgress, setSyncAllProgress] = useState({ current: 0, total: 0, success: 0, failed: 0 });
 
   // Fetch reconciliation history
   const { data: runs, isLoading: runsLoading } = useQuery({
@@ -115,6 +117,55 @@ const ReconciliationManagement = () => {
       toast.error(err.message || 'Failed to sync wallet');
     } finally {
       setSyncingUserId(null);
+    }
+  };
+
+  // Sync all balance mismatches
+  const handleSyncAll = async (discrepancies: Discrepancy[]) => {
+    const syncableDiscrepancies = discrepancies.filter(
+      d => d.type === 'balance_mismatch' || d.type === 'missing_transactions'
+    );
+
+    if (syncableDiscrepancies.length === 0) {
+      toast.info('No balance discrepancies to sync');
+      return;
+    }
+
+    setSyncingAll(true);
+    setSyncAllProgress({ current: 0, total: syncableDiscrepancies.length, success: 0, failed: 0 });
+
+    let success = 0;
+    let failed = 0;
+
+    for (let i = 0; i < syncableDiscrepancies.length; i++) {
+      const d = syncableDiscrepancies[i];
+      setSyncAllProgress(prev => ({ ...prev, current: i + 1 }));
+
+      try {
+        const { data, error } = await supabase.functions.invoke('sync-wallet-balance', {
+          body: { userId: d.userId }
+        });
+
+        if (error || !data?.success) {
+          failed++;
+        } else {
+          success++;
+        }
+      } catch {
+        failed++;
+      }
+
+      setSyncAllProgress(prev => ({ ...prev, success, failed }));
+    }
+
+    setSyncingAll(false);
+    queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-wallets'] });
+
+    if (failed === 0) {
+      toast.success(`All ${success} wallets synced successfully`);
+    } else {
+      toast.warning(`Synced ${success} wallets, ${failed} failed`);
     }
   };
 
@@ -456,7 +507,36 @@ const ReconciliationManagement = () => {
               {/* Discrepancies */}
               {selectedRun.discrepancies && selectedRun.discrepancies.length > 0 && (
                 <div>
-                  <h4 className="font-medium mb-2">Discrepancies ({selectedRun.discrepancies.length})</h4>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-medium">Discrepancies ({selectedRun.discrepancies.length})</h4>
+                    {selectedRun.discrepancies.some(d => d.type === 'balance_mismatch' || d.type === 'missing_transactions') && (
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={() => handleSyncAll(selectedRun.discrepancies)}
+                        disabled={syncingAll}
+                      >
+                        {syncingAll ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                            Syncing {syncAllProgress.current}/{syncAllProgress.total}...
+                          </>
+                        ) : (
+                          <>
+                            <RefreshCcw className="h-4 w-4 mr-2" />
+                            Sync All Mismatches
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                  {syncingAll && (
+                    <div className="mb-2 p-2 rounded bg-muted text-xs">
+                      Progress: {syncAllProgress.current}/{syncAllProgress.total} | 
+                      <span className="text-green-600 ml-1">✓ {syncAllProgress.success}</span> | 
+                      <span className="text-red-600 ml-1">✗ {syncAllProgress.failed}</span>
+                    </div>
+                  )}
                   <ScrollArea className="h-[300px] rounded-md border">
                     <div className="p-3 space-y-2">
                       {selectedRun.discrepancies.map((d, i) => (
