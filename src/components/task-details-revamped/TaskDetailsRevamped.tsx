@@ -1134,8 +1134,8 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Pending Amendment - For tasker (active request) */}
-              {isAssignedTasker && task.status === "amendment_requested" && pendingAmendment && <>
+              {/* Pending Amendment - For both tasker and client (active request) */}
+              {(isAssignedTasker || isTaskOwner) && task.status === "amendment_requested" && pendingAmendment && <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
