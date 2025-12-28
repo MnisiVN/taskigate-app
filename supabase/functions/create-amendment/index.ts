@@ -100,8 +100,54 @@ Deno.serve(async (req) => {
       );
     }
     
+    // Use service role for status updates
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+    
+    // If allocation is in INITIATED state, work hasn't started yet
+    // Move task back to 'funded' status so tasker can properly start it
+    if (allocationState === 'INITIATED') {
+      console.log('Allocation is in INITIATED state - work not started. Moving task back to funded status.');
+      
+      // Update task status back to funded
+      const { error: revertError } = await supabaseAdmin
+        .from('tasks')
+        .update({ 
+          status: 'funded',
+          completion_requested_at: null,
+          completion_evidence: []
+        })
+        .eq('id', taskId);
+      
+      if (revertError) {
+        console.error('Failed to revert task status:', revertError);
+        return new Response(
+          JSON.stringify({ error: 'Failed to update task status' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      // Update escrow status back to escrow_funded
+      await supabaseAdmin
+        .from('escrows')
+        .update({ status: 'escrow_funded' })
+        .eq('id', escrow.id);
+      
+      console.log('Task reverted to funded status - tasker needs to start the work first');
+      
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          reverted: true,
+          message: 'The tasker has not started work yet. The task has been moved back so the tasker can properly start it. Please ask the tasker to click "Start Work" first.'
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
     // Only create TradeSafe amendment if the allocation is in IN_PROGRESS or COMPLETE state
-    // For INITIATED state, work hasn't started yet so we just create a local amendment record
     let tradeSafeAmendmentCreated = false;
     
     if (['IN_PROGRESS', 'COMPLETE'].includes(allocationState)) {
@@ -126,7 +172,11 @@ Deno.serve(async (req) => {
       tradeSafeAmendmentCreated = true;
       console.log('TradeSafe amendment created successfully');
     } else {
-      console.log(`Allocation is in ${allocationState} state - creating local amendment only (work not started yet)`);
+      console.log(`Allocation is in ${allocationState} state - unexpected state for amendment`);
+      return new Response(
+        JSON.stringify({ error: `Cannot create amendment: TradeSafe allocation is in ${allocationState} state` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Upload attachments to storage if provided (base64 images)
@@ -215,17 +265,17 @@ Deno.serve(async (req) => {
     }
 
 
-    // Use service role to ensure task status update bypasses RLS
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
     // Update task status to amendment_requested
     const { error: statusUpdateError } = await supabaseAdmin
       .from('tasks')
       .update({ status: 'amendment_requested' })
       .eq('id', taskId);
+
+    if (statusUpdateError) {
+      console.error('Failed to update task status with service role:', statusUpdateError);
+    } else {
+      console.log('Task status updated to amendment_requested');
+    }
 
     if (statusUpdateError) {
       console.error('Failed to update task status with service role:', statusUpdateError);
