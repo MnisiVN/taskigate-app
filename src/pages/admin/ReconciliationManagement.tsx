@@ -7,20 +7,21 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
-import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, Play, History, Calendar } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, Play, History, Calendar, RefreshCcw, KeyRound, Loader2, User } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, formatDistanceToNow } from 'date-fns';
 
 interface Discrepancy {
   userId: string;
+  userName?: string;
   walletId: string;
   tokenId: string;
   localBalance: number;
   localHeldBalance: number;
   tradeSafeBalance: number;
   difference: number;
-  type: 'balance_mismatch' | 'token_not_found' | 'missing_transactions';
+  type: 'balance_mismatch' | 'token_not_found' | 'missing_transactions' | 'missing_token';
   details?: string;
 }
 
@@ -51,6 +52,8 @@ const formatCurrency = (value: number) => {
 const ReconciliationManagement = () => {
   const queryClient = useQueryClient();
   const [selectedRun, setSelectedRun] = useState<ReconciliationRun | null>(null);
+  const [syncingUserId, setSyncingUserId] = useState<string | null>(null);
+  const [creatingTokenUserId, setCreatingTokenUserId] = useState<string | null>(null);
 
   // Fetch reconciliation history
   const { data: runs, isLoading: runsLoading } = useQuery({
@@ -92,6 +95,52 @@ const ReconciliationManagement = () => {
     },
   });
 
+  // Sync wallet balance
+  const handleSyncWallet = async (userId: string) => {
+    setSyncingUserId(userId);
+    try {
+      const { data, error } = await supabase.functions.invoke('sync-wallet-balance', {
+        body: { userId }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        toast.success(`Wallet synced: ${data.message}`);
+        queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
+      } else {
+        toast.error(data?.error || 'Sync failed');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to sync wallet');
+    } finally {
+      setSyncingUserId(null);
+    }
+  };
+
+  // Create TradeSafe token
+  const handleCreateToken = async (userId: string) => {
+    setCreatingTokenUserId(userId);
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-create-tradesafe-token', {
+        body: { userId }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        toast.success('TradeSafe token created successfully');
+        queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
+      } else {
+        toast.error(data?.error || 'Token creation failed');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to create token');
+    } finally {
+      setCreatingTokenUserId(null);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'completed':
@@ -124,8 +173,70 @@ const ReconciliationManagement = () => {
         return <Badge variant="secondary">Token Not Found</Badge>;
       case 'missing_transactions':
         return <Badge variant="outline">Missing Txns</Badge>;
+      case 'missing_token':
+        return <Badge className="bg-orange-500 hover:bg-orange-500">No Token</Badge>;
       default:
         return <Badge>{type}</Badge>;
+    }
+  };
+
+  // Get action button for discrepancy type
+  const getDiscrepancyAction = (d: Discrepancy) => {
+    switch (d.type) {
+      case 'balance_mismatch':
+      case 'missing_transactions':
+        return (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleSyncWallet(d.userId)}
+            disabled={syncingUserId === d.userId}
+            title="Sync wallet balance with TradeSafe"
+          >
+            {syncingUserId === d.userId ? (
+              <Loader2 className="h-3 w-3 animate-spin mr-1" />
+            ) : (
+              <RefreshCcw className="h-3 w-3 mr-1" />
+            )}
+            Sync
+          </Button>
+        );
+      case 'missing_token':
+        return (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleCreateToken(d.userId)}
+            disabled={creatingTokenUserId === d.userId}
+            title="Create TradeSafe token"
+          >
+            {creatingTokenUserId === d.userId ? (
+              <Loader2 className="h-3 w-3 animate-spin mr-1" />
+            ) : (
+              <KeyRound className="h-3 w-3 mr-1" />
+            )}
+            Create Token
+          </Button>
+        );
+      case 'token_not_found':
+        return (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleCreateToken(d.userId)}
+            disabled={creatingTokenUserId === d.userId}
+            title="Recreate TradeSafe token"
+          >
+            {creatingTokenUserId === d.userId ? (
+              <Loader2 className="h-3 w-3 animate-spin mr-1" />
+            ) : (
+              <KeyRound className="h-3 w-3 mr-1" />
+            )}
+            Recreate Token
+          </Button>
+        );
+      default:
+        return null;
     }
   };
 
@@ -351,13 +462,23 @@ const ReconciliationManagement = () => {
                       {selectedRun.discrepancies.map((d, i) => (
                         <div
                           key={i}
-                          className="p-3 rounded-lg bg-muted/50 border text-sm space-y-1"
+                          className="p-3 rounded-lg bg-muted/50 border text-sm space-y-2"
                         >
                           <div className="flex items-center justify-between">
-                            <code className="text-xs bg-muted px-2 py-0.5 rounded">
-                              {d.userId.slice(0, 8)}...
-                            </code>
-                            {getTypeBadge(d.type)}
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              {d.userName ? (
+                                <span className="font-medium">{d.userName}</span>
+                              ) : (
+                                <code className="text-xs bg-muted px-2 py-0.5 rounded">
+                                  {d.userId.slice(0, 8)}...
+                                </code>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {getTypeBadge(d.type)}
+                              {getDiscrepancyAction(d)}
+                            </div>
                           </div>
                           {d.type === 'balance_mismatch' && (
                             <div className="grid grid-cols-3 gap-2 text-xs">
@@ -372,6 +493,11 @@ const ReconciliationManagement = () => {
                               <div className="text-amber-600 font-medium">
                                 Diff: {formatCurrency(d.difference)}
                               </div>
+                            </div>
+                          )}
+                          {d.type === 'missing_token' && (
+                            <div className="text-xs text-muted-foreground">
+                              User has a wallet but no TradeSafe token configured
                             </div>
                           )}
                           {d.type === 'token_not_found' && (
