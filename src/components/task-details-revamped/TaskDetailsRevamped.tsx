@@ -157,6 +157,10 @@ export const TaskDetailsRevamped = ({
     isLoading: false,
     message: ''
   });
+  const [amendmentLoading, setAmendmentLoading] = useState({
+    isLoading: false,
+    message: ''
+  });
 
   // Hooks - useServiceCategories populates the DB image cache for category images
   useServiceCategories();
@@ -405,14 +409,30 @@ export const TaskDetailsRevamped = ({
     }
   };
   const handleDeclineAmendment = async (data: any) => {
+    setIsDeclineModalOpen(false);
+    setAmendmentLoading({
+      isLoading: true,
+      message: 'Submitting amendment request...'
+    });
     try {
       await createAmendment.mutateAsync({
         ...data,
         taskId: task.id
       });
-      setIsDeclineModalOpen(false);
+      setAmendmentLoading({
+        isLoading: true,
+        message: 'Redirecting to amendments...'
+      });
+      // Brief delay to show success message before navigation
+      await new Promise(resolve => setTimeout(resolve, 500));
+      navigate('/my-tasks?tab=amendments');
     } catch (error) {
       // Error handled in hook
+    } finally {
+      setAmendmentLoading({
+        isLoading: false,
+        message: ''
+      });
     }
   };
   const handleDeclineDispute = async (data: {
@@ -1556,6 +1576,9 @@ export const TaskDetailsRevamped = ({
 
         {/* Completion Submission Loading Overlay - Rendered at parent level */}
         <LoadingOverlay isOpen={completionLoading.isLoading} message={completionLoading.message} />
+
+        {/* Amendment Submission Loading Overlay - Rendered at parent level */}
+        <LoadingOverlay isOpen={amendmentLoading.isLoading} message={amendmentLoading.message} />
 
         {/* Bid Form - Drawer on mobile, Dialog on desktop */}
         {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
