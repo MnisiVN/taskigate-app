@@ -12,7 +12,7 @@ import { WithdrawTab } from "@/components/profile/WithdrawTab";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
-import { useAuth } from "@/contexts/AuthContext";
+
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
@@ -23,15 +23,15 @@ import { WalletPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 const Wallet = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
+  
   const [tokenId, setTokenId] = useState<string>("");
   const [tokenData, setTokenData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [addFundsOpen, setAddFundsOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   
-  const balance = tokenData?.balance || 0;
-  const { heldBalance } = useWallet();
+  const { availableBalance, heldBalance } = useWallet();
+  const balance = tokenData?.balance ?? availableBalance ?? 0;
 
   // Fetch referral rewards from wallet_ledger
   const { data: ledgerEntries = [] } = useWalletLedger(50);
@@ -111,13 +111,19 @@ const Wallet = () => {
 
       if (profile?.tradesafe_token_id) {
         setTokenId(profile.tradesafe_token_id);
+
+        // TradeSafe may temporarily fail or the token may be missing on the provider;
+        // we still want to show the in-app wallet balance instead of zeroing the UI.
         const tokenInfo = await tradeSafeClient.getToken(profile.tradesafe_token_id);
-        
-        if (!tokenInfo) {
-          throw new Error('Failed to fetch token data from TradeSafe');
+        if (tokenInfo) {
+          setTokenData(tokenInfo);
+        } else {
+          setTokenData(null);
+          toast({
+            title: "TradeSafe unavailable",
+            description: "Showing your in-app wallet balance while we reconnect TradeSafe.",
+          });
         }
-        
-        setTokenData(tokenInfo);
       }
     } catch (error) {
       console.error('Error fetching wallet:', error);
