@@ -296,21 +296,17 @@ async function syncWalletHistory(
     ? 'https://api.tradesafe.co.za/graphql' 
     : 'https://api-developer.tradesafe.dev/graphql';
   
+  // Use tokenStatement query (not nested under token)
   const query = `
     query GetTokenStatement($id: ID!, $first: Int) {
-      token(id: $id) {
-        id
-        statement(first: $first) {
-          edges {
-            node {
-              id
-              type
-              amount
-              reference
-              createdAt
-              status
-            }
-          }
+      tokenStatement(id: $id, first: $first) {
+        data {
+          id
+          type
+          amount
+          reference
+          createdAt
+          status
         }
       }
     }
@@ -331,10 +327,12 @@ async function syncWalletHistory(
   if (!response.ok) return 0;
 
   const data = await response.json();
-  if (data.errors || !data.data?.token) return 0;
+  if (data.errors) {
+    console.error('TradeSafe API error:', data.errors);
+    return 0;
+  }
 
-  const edges = data.data.token.statement?.edges || [];
-  const transactions = edges.map((edge: any) => edge.node);
+  const transactions = data.data?.tokenStatement?.data || [];
 
   // Get existing references
   const { data: existingEntries } = await supabase
@@ -354,24 +352,28 @@ async function syncWalletHistory(
     const mapping = typeMapping[tx.type];
     if (!mapping) continue;
 
-    const { error } = await supabase.rpc('insert_ledger_entry', {
-      p_wallet_id: walletId,
-      p_type: mapping.type,
-      p_amount: Math.abs(tx.amount),
-      p_direction: mapping.direction,
-      p_external_provider: 'tradesafe',
-      p_external_event_id: tx.id,
-      p_external_reference: refKey,
-      p_occurred_at: tx.createdAt,
-      p_meta: JSON.stringify({
-        original_type: tx.type,
-        reference: tx.reference,
-        status: tx.status,
-        imported_at: new Date().toISOString(),
-        imported_by: adminId,
-        bulk_sync: true
-      })
-    });
+    // Insert directly into wallet_ledger to avoid RPC type casting issues
+    const { error } = await supabase
+      .from('wallet_ledger')
+      .insert({
+        wallet_id: walletId,
+        type: mapping.type,
+        amount: Math.abs(tx.amount),
+        direction: mapping.direction,
+        status: 'posted',
+        external_provider: 'tradesafe',
+        external_event_id: tx.id,
+        external_reference: refKey,
+        occurred_at: tx.createdAt,
+        meta: {
+          original_type: tx.type,
+          reference: tx.reference,
+          status: tx.status,
+          imported_at: new Date().toISOString(),
+          imported_by: adminId,
+          bulk_sync: true
+        }
+      });
 
     if (!error) imported++;
   }
