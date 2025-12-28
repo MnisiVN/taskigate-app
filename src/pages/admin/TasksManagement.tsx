@@ -7,19 +7,53 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Eye, RefreshCw } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Eye, RefreshCw, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const TasksManagement = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [newStatus, setNewStatus] = useState('');
+  const [bidsModalTask, setBidsModalTask] = useState<any>(null);
 
   const { data: tasks, isLoading, refetch } = useAdminTasks({ 
     status: statusFilter 
   });
   const updateStatus = useUpdateTaskStatus();
+
+  // Fetch bids for selected task
+  const { data: taskBids, isLoading: bidsLoading } = useQuery({
+    queryKey: ['admin-task-bids', bidsModalTask?.id],
+    queryFn: async () => {
+      if (!bidsModalTask?.id) return [];
+      
+      const { data: bids, error } = await supabase
+        .from('bids')
+        .select('*')
+        .eq('task_id', bidsModalTask.id)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      if (!bids || bids.length === 0) return [];
+
+      // Get tasker profiles
+      const taskerIds = bids.map(b => b.tasker_id);
+      const { data: profiles } = await supabase.rpc('get_public_profiles', {
+        profile_user_ids: taskerIds
+      });
+
+      return bids.map(bid => ({
+        ...bid,
+        tasker: profiles?.find((p: any) => p.user_id === bid.tasker_id)
+      }));
+    },
+    enabled: !!bidsModalTask?.id,
+  });
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
@@ -31,6 +65,16 @@ const TasksManagement = () => {
       disputed: 'bg-orange-500/20 text-orange-500',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status.replace('_', ' ')}</Badge>;
+  };
+
+  const getBidStatusBadge = (status: string) => {
+    const variants: Record<string, string> = {
+      pending: 'bg-yellow-500/20 text-yellow-500',
+      accepted: 'bg-green-500/20 text-green-500',
+      rejected: 'bg-red-500/20 text-red-500',
+      withdrawn: 'bg-muted text-muted-foreground',
+    };
+    return <Badge className={variants[status] || 'bg-muted'}>{status}</Badge>;
   };
 
   const handleUpdateStatus = () => {
@@ -80,7 +124,15 @@ const TasksManagement = () => {
       key: 'bids',
       header: 'Bids',
       render: (task: any) => (
-        <span className="text-sm">{task.bid_count || 0}</span>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="gap-1.5 text-sm hover:bg-primary/10"
+          onClick={() => setBidsModalTask(task)}
+        >
+          <Users className="h-3.5 w-3.5" />
+          {task.bid_count || 0}
+        </Button>
       ),
     },
     {
@@ -146,6 +198,7 @@ const TasksManagement = () => {
           isLoading={isLoading}
         />
 
+        {/* Update Status Modal */}
         <Dialog open={!!selectedTask} onOpenChange={() => setSelectedTask(null)}>
           <DialogContent>
             <DialogHeader>
@@ -182,6 +235,69 @@ const TasksManagement = () => {
                 Update Status
               </Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Bids Modal */}
+        <Dialog open={!!bidsModalTask} onOpenChange={() => setBidsModalTask(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Bids for "{bidsModalTask?.title}"</DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              {bidsLoading ? (
+                <div className="flex justify-center py-8">
+                  <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+              ) : !taskBids || taskBids.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No bids received yet
+                </div>
+              ) : (
+                <ScrollArea className="max-h-[400px]">
+                  <div className="space-y-3">
+                    {taskBids.map((bid: any) => (
+                      <div 
+                        key={bid.id} 
+                        className="flex items-start gap-4 p-4 border rounded-lg bg-card"
+                      >
+                        <Avatar className="h-10 w-10">
+                          <AvatarImage src={bid.tasker?.avatar_url} />
+                          <AvatarFallback>
+                            {bid.tasker?.first_name?.[0]}{bid.tasker?.last_name?.[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="font-medium">
+                              {bid.tasker?.first_name} {bid.tasker?.last_name}
+                            </p>
+                            {getBidStatusBadge(bid.status)}
+                          </div>
+                          <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+                            <span className="font-semibold text-foreground">
+                              R{bid.amount?.toLocaleString()}
+                            </span>
+                            <span>{bid.eta_days} day{bid.eta_days !== 1 ? 's' : ''}</span>
+                            <span>{format(new Date(bid.created_at), 'dd MMM yyyy')}</span>
+                          </div>
+                          {bid.message && (
+                            <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                              {bid.message}
+                            </p>
+                          )}
+                        </div>
+                        <Link to={`/tasks/${bid.task_id}/bids/${bid.id}`}>
+                          <Button size="sm" variant="outline">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       </div>
