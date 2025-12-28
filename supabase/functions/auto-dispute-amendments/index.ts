@@ -215,37 +215,53 @@ Deno.serve(async (req) => {
 async function getTradeSafeAccessToken(): Promise<string> {
   const clientId = Deno.env.get('TRADESAFE_CLIENT_ID');
   const clientSecret = Deno.env.get('TRADESAFE_CLIENT_SECRET');
-  const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
-
-  const authUrl = environment === 'sandbox'
-    ? 'https://sandbox-auth.tradesafe.co.za/oauth2/token'
-    : 'https://auth.tradesafe.co.za/oauth2/token';
-
-  const response = await fetch(authUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      grant_type: 'client_credentials',
-      client_id: clientId!,
-      client_secret: clientSecret!,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error('Failed to get TradeSafe access token');
+  
+  if (!clientId || !clientSecret) {
+    throw new Error('TradeSafe credentials not configured');
   }
 
-  const data = await response.json();
-  return data.access_token;
+  const tokenUrl = 'https://auth.tradesafe.co.za/oauth/token';
+  const body = new URLSearchParams({
+    grant_type: 'client_credentials',
+    client_id: clientId,
+    client_secret: clientSecret,
+    scope: '*',
+  });
+
+  let lastErr: unknown;
+  for (const delay of [0, 300, 1000]) {
+    try {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+      const res = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/x-www-form-urlencoded', 
+          'Accept': 'application/json' 
+        },
+        body: body.toString(),
+      });
+      const text = await res.text();
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        throw new Error(`OAuth expected JSON but got ${ct || 'unknown'} (HTTP ${res.status}). Body: ${text.slice(0, 200)}`);
+      }
+      const json = JSON.parse(text);
+      if (!res.ok || !json?.access_token) {
+        throw new Error(`OAuth error (HTTP ${res.status}): ${text}`);
+      }
+      return json.access_token;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw new Error(`TradeSafe OAuth failed: ${String(lastErr)}`);
 }
 
 async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<string> {
-  const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
-  const graphqlUrl = environment === 'sandbox'
-    ? 'https://sandbox-api-gateway.tradesafe.co.za/graphql'
-    : 'https://api-gateway.tradesafe.co.za/graphql';
+  const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
+  const graphqlUrl = env === 'production'
+    ? 'https://api.tradesafe.co.za/graphql'
+    : 'https://api-developer.tradesafe.dev/graphql';
 
   const query = `
     query GetTransaction($id: ID!) {
@@ -293,10 +309,10 @@ async function disputeDelivery(
   accessToken: string, 
   allocationId: string
 ): Promise<{ success: boolean; error?: string }> {
-  const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
-  const graphqlUrl = environment === 'sandbox'
-    ? 'https://sandbox-api-gateway.tradesafe.co.za/graphql'
-    : 'https://api-gateway.tradesafe.co.za/graphql';
+  const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
+  const graphqlUrl = env === 'production'
+    ? 'https://api.tradesafe.co.za/graphql'
+    : 'https://api-developer.tradesafe.dev/graphql';
 
   const mutation = `
     mutation DeliveryDispute($allocationId: ID!) {
