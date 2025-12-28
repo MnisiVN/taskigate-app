@@ -60,9 +60,22 @@ const WalletsManagement = () => {
         body: { userId }
       });
 
-      if (error) throw error;
+      // Check data first - even on error, the body may contain the real message
+      if (data && !data.success) {
+        toast({
+          title: "Balance Sync Failed",
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+          duration: 12000,
+        });
+        return;
+      }
 
-      if (data.success) {
+      if (error) {
+        throw error;
+      }
+
+      if (data?.success) {
         const diff = data.difference;
         const diffText = diff !== 0 
           ? ` (${diff > 0 ? '+' : ''}R${diff.toLocaleString()})` 
@@ -86,13 +99,6 @@ const WalletsManagement = () => {
         if (selectedWallet?.user_id === userId) {
           setSelectedWallet((prev: any) => prev ? { ...prev, balance: data.newBalance } : prev);
         }
-      } else {
-        toast({
-          title: "Balance Sync Failed",
-          description: data.error || data.message || "Unknown error occurred",
-          variant: "destructive",
-          duration: 8000,
-        });
       }
     } catch (err: any) {
       const errorMsg = getInvokeErrorMessage(err, 'Failed to sync wallet');
@@ -114,9 +120,22 @@ const WalletsManagement = () => {
         body: { userId }
       });
 
-      if (error) throw error;
+      // Check data first - even on error, the body may contain the real message
+      if (data && !data.success) {
+        toast({
+          title: "History Sync Failed",
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+          duration: 12000,
+        });
+        return;
+      }
 
-      if (data.success) {
+      if (error) {
+        throw error;
+      }
+
+      if (data?.success) {
         toast({
           title: "History Synced",
           description: data.message,
@@ -140,13 +159,6 @@ const WalletsManagement = () => {
         
         // Refresh ledger to show new entries
         queryClient.invalidateQueries({ queryKey: ['wallet-ledger', selectedWallet?.id] });
-      } else {
-        toast({
-          title: "History Sync Failed",
-          description: data.error || data.message || "Unknown error occurred",
-          variant: "destructive",
-          duration: 8000,
-        });
       }
     } catch (err: any) {
       const errorMsg = getInvokeErrorMessage(err, 'Failed to sync history');
@@ -169,9 +181,25 @@ const WalletsManagement = () => {
         body: { syncBalance: true, syncHistory: true }
       });
 
-      if (error) throw error;
+      // Check data first - even on error, the body may contain the real message
+      if (data && !data.success) {
+        toast({
+          title: "Bulk Sync Failed",
+          description: data.error || data.message || "Unknown error occurred",
+          variant: "destructive",
+          duration: 12000,
+        });
+        if (data.results) {
+          setBulkSyncResults(data);
+        }
+        return;
+      }
 
-      if (data.success) {
+      if (error) {
+        throw error;
+      }
+
+      if (data?.success) {
         toast({
           title: "Bulk Sync Complete",
           description: data.message,
@@ -180,13 +208,6 @@ const WalletsManagement = () => {
         
         // Refresh all wallet data
         queryClient.invalidateQueries({ queryKey: ['admin-wallets'] });
-      } else {
-        toast({
-          title: "Bulk Sync Failed",
-          description: data.error || data.message || "Unknown error occurred",
-          variant: "destructive",
-          duration: 8000,
-        });
       }
     } catch (err: any) {
       const errorMsg = getInvokeErrorMessage(err, 'Failed to sync wallets');
