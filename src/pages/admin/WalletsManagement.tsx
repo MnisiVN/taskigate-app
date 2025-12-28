@@ -325,9 +325,6 @@ const WalletsManagement = () => {
               <History className="h-4 w-4" />
             )}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setAdjustModal(wallet)}>
-            Adjust
-          </Button>
         </div>
       ),
     },
@@ -417,15 +414,6 @@ const WalletsManagement = () => {
           </div>
         )}
 
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search by name or ID..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
 
         <AdminDataTable
           columns={columns}
