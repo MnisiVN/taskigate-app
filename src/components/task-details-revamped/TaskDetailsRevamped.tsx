@@ -1149,7 +1149,7 @@ export const TaskDetailsRevamped = ({
                           </div>
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <p className="text-xs font-medium text-muted-foreground mb-1">Issue Details:</p>
-                            <p className="text-sm text-foreground whitespace-pre-wrap">"{pendingAmendment.reason_details}"</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap italic">"{pendingAmendment.reason_details}"</p>
                           </div>
                           {pendingAmendment.proposed_changes && <div className="p-3 bg-muted/30 rounded-xl">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Requested Changes:</p>
