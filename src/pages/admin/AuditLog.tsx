@@ -25,6 +25,13 @@ const AuditLog = () => {
       approve: 'bg-green-500/20 text-green-500',
       reject: 'bg-orange-500/20 text-orange-500',
       suspend: 'bg-red-500/20 text-red-500',
+      unsuspend: 'bg-green-500/20 text-green-500',
+      resolve: 'bg-purple-500/20 text-purple-500',
+      revoke: 'bg-yellow-500/20 text-yellow-500',
+      release: 'bg-emerald-500/20 text-emerald-500',
+      refund: 'bg-cyan-500/20 text-cyan-500',
+      adjust: 'bg-indigo-500/20 text-indigo-500',
+      process: 'bg-teal-500/20 text-teal-500',
     };
     return <Badge className={variants[action] || 'bg-muted'}>{action}</Badge>;
   };
@@ -125,6 +132,13 @@ const AuditLog = () => {
               <SelectItem value="approve">Approve</SelectItem>
               <SelectItem value="reject">Reject</SelectItem>
               <SelectItem value="suspend">Suspend</SelectItem>
+              <SelectItem value="unsuspend">Unsuspend</SelectItem>
+              <SelectItem value="resolve">Resolve</SelectItem>
+              <SelectItem value="revoke">Revoke</SelectItem>
+              <SelectItem value="release">Release</SelectItem>
+              <SelectItem value="refund">Refund</SelectItem>
+              <SelectItem value="adjust">Adjust</SelectItem>
+              <SelectItem value="process">Process</SelectItem>
             </SelectContent>
           </Select>
 
@@ -140,6 +154,10 @@ const AuditLog = () => {
               <SelectItem value="dispute">Dispute</SelectItem>
               <SelectItem value="strike">Strike</SelectItem>
               <SelectItem value="kyc">KYC</SelectItem>
+              <SelectItem value="wallet">Wallet</SelectItem>
+              <SelectItem value="amendment">Amendment</SelectItem>
+              <SelectItem value="template">Template</SelectItem>
+              <SelectItem value="referral">Referral</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface Strike {
   id: string;
@@ -77,6 +78,7 @@ export const useUserStrikes = (userId: string) => {
 export const useIssueStrike = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({
@@ -98,20 +100,33 @@ export const useIssueStrike = () => {
         ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000).toISOString()
         : null;
 
-      const { error } = await supabase.from('strikes').insert({
+      const { data: strike, error } = await supabase.from('strikes').insert({
         user_id: userId,
         reason,
         severity,
         notes,
         task_id: taskId,
         expires_at: expiresAt,
-      });
+        issued_by: user?.id,
+      }).select('id').single();
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id && strike?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'create',
+          entity_type: 'strike',
+          entity_id: strike.id,
+          diff_json: { user_id: userId, severity, reason },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-strikes'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast({ title: 'Strike issued successfully' });
     },
     onError: (error: any) => {
@@ -123,6 +138,7 @@ export const useIssueStrike = () => {
 export const useRevokeStrike = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ strikeId, reason }: { strikeId: string; reason: string }) => {
@@ -131,14 +147,27 @@ export const useRevokeStrike = () => {
         .update({
           revoked_at: new Date().toISOString(),
           revoke_reason: reason,
+          revoked_by: user?.id,
         })
         .eq('id', strikeId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'revoke',
+          entity_type: 'strike',
+          entity_id: strikeId,
+          diff_json: { revoke_reason: reason },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-strikes'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast({ title: 'Strike revoked successfully' });
     },
     onError: (error: any) => {

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 export const useAdminEscrows = (status?: string) => {
   return useQuery({
@@ -45,6 +46,7 @@ export const useAdminEscrows = (status?: string) => {
 
 export const useUpdateEscrowStatus = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ 
@@ -60,9 +62,21 @@ export const useUpdateEscrowStatus = () => {
         .eq('id', escrowId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: status === 'released' ? 'release' : 'refund',
+          entity_type: 'escrow',
+          entity_id: escrowId,
+          diff_json: { status },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-escrows'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Escrow status updated');
     },
     onError: (error) => {
@@ -125,6 +139,7 @@ export const useWalletLedger = (walletId?: string) => {
 
 export const useAdjustWalletBalance = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ 
@@ -165,9 +180,21 @@ export const useAdjustWalletBalance = () => {
         });
 
       if (ledgerError) throw ledgerError;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'adjust',
+          entity_type: 'wallet',
+          entity_id: wallets.id,
+          diff_json: { user_id: userId, amount, reason, new_balance: newBalance },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-wallets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Wallet balance adjusted');
     },
     onError: (error) => {
@@ -214,6 +241,7 @@ export const useAdminReferrals = () => {
 
 export const useProcessReferralReward = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async (referralId: string) => {
@@ -226,9 +254,21 @@ export const useProcessReferralReward = () => {
         .eq('id', referralId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'process',
+          entity_type: 'referral',
+          entity_id: referralId,
+          diff_json: { reward_claimed: true, status: 'completed' },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-referrals'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Referral reward processed');
     },
     onError: (error) => {

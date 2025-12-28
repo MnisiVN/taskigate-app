@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 export const useAdminTasks = (filters?: {
   status?: string;
@@ -87,6 +88,7 @@ export const useAdminDisputes = (status?: string) => {
 
 export const useResolveDispute = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ 
@@ -102,8 +104,6 @@ export const useResolveDispute = () => {
       strikeUserId?: string;
       strikeReason?: string;
     }) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      
       const { error } = await supabase
         .from('disputes')
         .update({
@@ -130,10 +130,22 @@ export const useResolveDispute = () => {
 
         if (strikeError) throw strikeError;
       }
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'resolve',
+          entity_type: 'dispute',
+          entity_id: disputeId,
+          diff_json: { resolution, issueStrike, strikeUserId },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-disputes'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Dispute resolved successfully');
     },
     onError: (error) => {
@@ -188,6 +200,7 @@ export const useAdminAmendments = (status?: string) => {
 
 export const useResolveAmendment = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ 
@@ -209,9 +222,21 @@ export const useResolveAmendment = () => {
         .eq('id', amendmentId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: status === 'approved' ? 'approve' : 'reject',
+          entity_type: 'amendment',
+          entity_id: amendmentId,
+          diff_json: { status, response },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-amendments'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Amendment resolved');
     },
     onError: (error) => {
@@ -237,6 +262,7 @@ export const useAdminTaskTemplates = () => {
 
 export const useCreateTaskTemplate = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async (template: {
@@ -250,14 +276,28 @@ export const useCreateTaskTemplate = () => {
       is_active?: boolean;
       sort_order?: number;
     }) => {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('task_templates')
-        .insert(template);
+        .insert(template)
+        .select('id')
+        .single();
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id && data?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'create',
+          entity_type: 'template',
+          entity_id: data.id,
+          diff_json: { title: template.title },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-task-templates'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Template created');
     },
     onError: (error) => {
@@ -268,6 +308,7 @@ export const useCreateTaskTemplate = () => {
 
 export const useUpdateTaskTemplate = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ id, updates }: { 
@@ -290,9 +331,21 @@ export const useUpdateTaskTemplate = () => {
         .eq('id', id);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'update',
+          entity_type: 'template',
+          entity_id: id,
+          diff_json: updates,
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-task-templates'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Template updated');
     },
     onError: (error) => {
@@ -303,6 +356,7 @@ export const useUpdateTaskTemplate = () => {
 
 export const useDeleteTaskTemplate = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async (id: string) => {
@@ -312,9 +366,20 @@ export const useDeleteTaskTemplate = () => {
         .eq('id', id);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'delete',
+          entity_type: 'template',
+          entity_id: id,
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-task-templates'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Template deleted');
     },
     onError: (error) => {
@@ -325,6 +390,7 @@ export const useDeleteTaskTemplate = () => {
 
 export const useUpdateTaskStatus = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ taskId, status }: { taskId: string; status: string }) => {
@@ -334,9 +400,21 @@ export const useUpdateTaskStatus = () => {
         .eq('id', taskId);
 
       if (error) throw error;
+
+      // Log to audit
+      if (user?.id) {
+        await supabase.from('admin_audit').insert({
+          admin_id: user.id,
+          action: 'update',
+          entity_type: 'task',
+          entity_id: taskId,
+          diff_json: { status },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-audit-log'] });
       toast.success('Task status updated');
     },
     onError: (error) => {
