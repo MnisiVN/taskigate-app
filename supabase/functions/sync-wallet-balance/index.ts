@@ -191,20 +191,33 @@ async function getTradeSafeAccessToken(): Promise<string> {
   
   const response = await fetch(authEndpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
       grant_type: 'client_credentials',
-      client_id: Deno.env.get('TRADESAFE_CLIENT_ID') ?? '',
-      client_secret: Deno.env.get('TRADESAFE_CLIENT_SECRET') ?? '',
-    }),
+      client_id: Deno.env.get('TRADESAFE_CLIENT_ID'),
+      client_secret: Deno.env.get('TRADESAFE_CLIENT_SECRET'),
+      scope: '*'
+    })
   });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Failed to get TradeSafe access token:', errorText);
+    throw new Error('Failed to get TradeSafe access token');
+  }
 
   const data = await response.json();
   return data.access_token;
 }
 
 async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Promise<number | null> {
-  const graphqlEndpoint = 'https://api.tradesafe.co.za/graphql';
+  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+  const graphqlEndpoint = isProduction 
+    ? 'https://api.tradesafe.co.za/graphql' 
+    : 'https://api-developer.tradesafe.dev/graphql';
   
   const query = `
     query GetToken($id: ID!) {
@@ -215,17 +228,25 @@ async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Prom
     }
   `;
 
+  console.log('Fetching TradeSafe balance for token:', tokenId);
+
   const response = await fetch(graphqlEndpoint, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
       'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
     },
     body: JSON.stringify({
       query,
-      variables: { id: tokenId },
-    }),
+      variables: { id: tokenId }
+    })
   });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('TradeSafe API request failed:', errorText);
+    return null;
+  }
 
   const data = await response.json();
   
@@ -234,6 +255,8 @@ async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Prom
     return null;
   }
 
+  console.log('TradeSafe balance fetched:', data.data.token.balance);
+  
   // TradeSafe returns balance in cents
   return (data.data.token.balance || 0) / 100;
 }
