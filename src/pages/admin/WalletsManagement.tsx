@@ -396,20 +396,19 @@ const WalletsManagement = () => {
               </Button>
             </>
           ) : (
-            // User has NO token - show create token button
+            // User has NO token - show create token button (icon only, like sync buttons)
             <Button 
               size="sm" 
-              variant="default"
+              variant="outline"
               onClick={() => handleCreateToken(wallet.user_id)}
               disabled={creatingTokenUserId === wallet.user_id}
               title="Create TradeSafe Token"
             >
               {creatingTokenUserId === wallet.user_id ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <KeyRound className="h-4 w-4 mr-1" />
+                <KeyRound className="h-4 w-4" />
               )}
-              Create Token
             </Button>
           )}
         </div>
