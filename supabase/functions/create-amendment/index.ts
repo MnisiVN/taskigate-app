@@ -105,44 +105,36 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
-    
-    // If allocation is in INITIATED state, start delivery first (same as complete-task does)
-    // This ensures the allocation is in IN_PROGRESS before we create the amendment
+
+    // NOTE: Client “decline completion” must work even if TradeSafe allocation is still INITIATED.
+    // We cannot (and should not) force-start delivery here because TradeSafe may only allow the tasker to initiate.
     if (allocationState === 'INITIATED') {
-      console.log('Allocation is in INITIATED state - starting delivery first...');
-      const startResult = await initiateDelivery(accessToken, allocationId);
-      if (!startResult.success) {
-        console.error('Failed to start delivery:', startResult.error);
-        return new Response(
-          JSON.stringify({ error: 'Failed to start the work process. Please try again.' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      console.log('Delivery started successfully, proceeding with amendment');
-      // Allocation is now IN_PROGRESS, continue with amendment creation below
+      console.log('Allocation is in INITIATED state - skipping delivery start; attempting amendment creation directly.');
     }
-    
-    // Create TradeSafe amendment - allocation is now IN_PROGRESS or COMPLETE
+
+    // Attempt TradeSafe amendment creation (non-blocking). We still create the local amendment record even if this fails,
+    // so the in-app amendment workflow is not blocked.
+    let tradeSafeAmendmentCreated = false;
+    let tradeSafeAmendmentError: string | null = null;
+
     if (['INITIATED', 'IN_PROGRESS', 'COMPLETE'].includes(allocationState)) {
       // Calculate new value - if refund requested, subtract it; otherwise keep current amount
       const newValue = proposedRefund ? Number(escrow.amount) - Number(proposedRefund) : Number(escrow.amount);
-      
-      // Create amendment on TradeSafe (value must always be provided)
+
       const amendmentResult = await createTradeSafeAmendment(
-        accessToken, 
+        accessToken,
         allocationId,
         newValue,
         `${reasonCategory}: ${reasonDetails}${proposedChanges ? '\nProposed changes: ' + proposedChanges : ''}`
       );
-      
+
       if (!amendmentResult.success) {
-        console.error('Failed to create amendment on TradeSafe:', amendmentResult.error);
-        return new Response(
-          JSON.stringify({ error: amendmentResult.error || 'Failed to create amendment on TradeSafe' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        tradeSafeAmendmentError = amendmentResult.error || 'Failed to create amendment on TradeSafe';
+        console.error('TradeSafe amendment creation failed (non-blocking):', tradeSafeAmendmentError);
+      } else {
+        tradeSafeAmendmentCreated = true;
+        console.log('TradeSafe amendment created successfully');
       }
-      console.log('TradeSafe amendment created successfully');
     } else {
       console.log(`Allocation is in ${allocationState} state - unexpected state for amendment`);
       return new Response(
@@ -249,16 +241,17 @@ Deno.serve(async (req) => {
       console.log('Task status updated to amendment_requested');
     }
 
-    if (statusUpdateError) {
-      console.error('Failed to update task status with service role:', statusUpdateError);
-    } else {
-      console.log('Task status updated to amendment_requested');
-    }
-
     console.log('Amendment created successfully:', amendment.id);
 
     return new Response(
-      JSON.stringify({ success: true, amendment }),
+      JSON.stringify({
+        success: true,
+        amendment,
+        tradesafe: {
+          amendmentCreated: tradeSafeAmendmentCreated,
+          error: tradeSafeAmendmentError,
+        },
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
