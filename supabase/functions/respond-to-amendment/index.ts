@@ -164,16 +164,25 @@ Deno.serve(async (req) => {
       console.log('Tasker declined amendment, canceling amendment (TradeSafe amendmentCancel)');
       const cancelResult = await cancelTradeSafeAmendment(accessToken, allocationId, response || '');
 
+      // Handle "already cancelled" as idempotent success
       if (!cancelResult.success) {
-        console.error('Failed to cancel amendment on TradeSafe:', cancelResult.error);
-        return json({ error: `Failed to cancel amendment on TradeSafe: ${cancelResult.error ?? 'Unknown error'}` }, 500);
+        const errorMsg = cancelResult.error || '';
+        const isAlreadyCancelled = errorMsg.includes('This allocation is already been disputed') 
+          || errorMsg.toLowerCase().includes('already cancelled')
+          || errorMsg.toLowerCase().includes('already canceled');
+        
+        if (!isAlreadyCancelled) {
+          console.error('Failed to cancel amendment on TradeSafe:', cancelResult.error);
+          return json({ error: `Failed to cancel amendment on TradeSafe: ${cancelResult.error ?? 'Unknown error'}` }, 500);
+        }
+        console.log('Amendment already cancelled on TradeSafe, proceeding with local update');
       }
 
-      // Update amendment status to amendment_rejected (use admin to bypass RLS)
+      // Update amendment status to declined (use admin to bypass RLS)
       const { data: updatedAmendment, error: amendmentUpdateError } = await supabaseAdmin
         .from('amendments')
         .update({
-          status: 'amendment_rejected',
+          status: 'declined',
           tasker_response: response,
           responded_at: new Date().toISOString()
         })
@@ -197,7 +206,7 @@ Deno.serve(async (req) => {
         return json({ error: 'Failed to update task status' }, 500);
       }
 
-      console.log('Amendment rejected:', updatedAmendment.id);
+      console.log('Amendment declined:', updatedAmendment.id);
       return json({ success: true, amendment: updatedAmendment });
     }
   } catch (error) {

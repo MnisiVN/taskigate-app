@@ -154,8 +154,8 @@ export const useRespondToAmendment = () => {
       const previousTask = queryClient.getQueryData(['tasks', taskId]);
       const previousMyTasks = queryClient.getQueryData(['my-tasks']);
 
-      const newStatus = accepted ? 'approved' : 'rejected';
-      const newTaskStatus = accepted ? 'amendment_approved' : 'in_progress';
+      const newStatus = accepted ? 'approved' : 'declined';
+      const newTaskStatus = accepted ? 'amendment_approved' : 'awaiting_review';
 
       // Optimistically update amendment
       queryClient.setQueryData(['amendments', taskId], (old: any[] = []) =>
