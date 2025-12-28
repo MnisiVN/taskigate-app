@@ -37,11 +37,11 @@ const AmendmentsManagement = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
-        return <Badge className="bg-yellow-500/20 text-yellow-500"><Clock className="h-3 w-3 mr-1" /> Pending</Badge>;
+        return <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30">Pending</Badge>;
       case 'approved':
-        return <Badge className="bg-green-500/20 text-green-500"><CheckCircle className="h-3 w-3 mr-1" /> Approved</Badge>;
+        return <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">Approved</Badge>;
       case 'rejected':
-        return <Badge className="bg-red-500/20 text-red-500"><XCircle className="h-3 w-3 mr-1" /> Rejected</Badge>;
+        return <Badge className="bg-rose-500/20 text-rose-600 border-rose-500/30">Rejected</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
