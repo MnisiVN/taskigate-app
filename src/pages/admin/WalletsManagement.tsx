@@ -33,6 +33,26 @@ const WalletsManagement = () => {
   const { data: ledger } = useWalletLedger(selectedWallet?.id);
   const adjustBalance = useAdjustWalletBalance();
 
+  const getInvokeErrorMessage = (err: any, fallback: string) => {
+    const status = err?.context?.response?.status || err?.context?.status;
+    const body = err?.context?.body;
+
+    let detail = '';
+    if (typeof body === 'string') {
+      try {
+        const parsed = JSON.parse(body);
+        detail = parsed?.error || parsed?.message || body;
+      } catch {
+        detail = body;
+      }
+    } else if (body && typeof body === 'object') {
+      detail = body.error || body.message || JSON.stringify(body);
+    }
+
+    const msg = detail || err?.message || fallback;
+    return status ? `${msg} (HTTP ${status})` : msg;
+  };
+
   const handleSync = async (userId: string) => {
     setSyncingUserId(userId);
     try {
@@ -75,12 +95,12 @@ const WalletsManagement = () => {
         });
       }
     } catch (err: any) {
-      const errorMsg = err?.context?.body?.error || err?.message || "Failed to sync wallet";
+      const errorMsg = getInvokeErrorMessage(err, 'Failed to sync wallet');
       toast({
         title: "Balance Sync Error",
         description: errorMsg,
         variant: "destructive",
-        duration: 8000,
+        duration: 12000,
       });
     } finally {
       setSyncingUserId(null);
@@ -129,12 +149,12 @@ const WalletsManagement = () => {
         });
       }
     } catch (err: any) {
-      const errorMsg = err?.context?.body?.error || err?.message || "Failed to sync history";
+      const errorMsg = getInvokeErrorMessage(err, 'Failed to sync history');
       toast({
         title: "History Sync Error",
         description: errorMsg,
         variant: "destructive",
-        duration: 8000,
+        duration: 12000,
       });
     } finally {
       setSyncingHistoryUserId(null);
@@ -169,12 +189,12 @@ const WalletsManagement = () => {
         });
       }
     } catch (err: any) {
-      const errorMsg = err?.context?.body?.error || err?.message || "Failed to sync wallets";
+      const errorMsg = getInvokeErrorMessage(err, 'Failed to sync wallets');
       toast({
         title: "Bulk Sync Error",
         description: errorMsg,
         variant: "destructive",
-        duration: 8000,
+        duration: 12000,
       });
     } finally {
       setBulkSyncing(false);

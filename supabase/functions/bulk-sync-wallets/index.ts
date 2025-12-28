@@ -138,20 +138,18 @@ Deno.serve(async (req) => {
         // Sync balance
         if (syncBalance) {
           const tradeSafeBalance = await fetchTradeSafeBalance(profile.tradesafe_token_id, accessToken);
-          
-          if (tradeSafeBalance !== null) {
-            await supabase
-              .from('wallets')
-              .update({
-                balance: tradeSafeBalance,
-                held_balance: 0,
-                version: wallet.version + 1,
-                updated_at: new Date().toISOString()
-              })
-              .eq('id', wallet.id);
-            
-            newBalance = tradeSafeBalance;
-          }
+
+          await supabase
+            .from('wallets')
+            .update({
+              balance: tradeSafeBalance,
+              held_balance: 0,
+              version: wallet.version + 1,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', wallet.id);
+
+          newBalance = tradeSafeBalance;
         }
 
         // Sync history
@@ -226,7 +224,7 @@ Deno.serve(async (req) => {
 
 async function getTradeSafeAccessToken(): Promise<string> {
   const authEndpoint = 'https://auth.tradesafe.co.za/oauth/token';
-  
+
   const response = await fetch(authEndpoint, {
     method: 'POST',
     headers: {
@@ -242,19 +240,23 @@ async function getTradeSafeAccessToken(): Promise<string> {
   });
 
   if (!response.ok) {
-    throw new Error('Failed to get TradeSafe access token');
+    const errorText = await response.text();
+    throw new Error(`Failed to get TradeSafe access token (HTTP ${response.status}): ${errorText.slice(0, 300)}`);
   }
 
   const data = await response.json();
+  if (!data?.access_token) {
+    throw new Error('TradeSafe auth response missing access_token');
+  }
   return data.access_token;
 }
 
-async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Promise<number | null> {
+async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Promise<number> {
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-  const graphqlEndpoint = isProduction 
-    ? 'https://api.tradesafe.co.za/graphql' 
+  const graphqlEndpoint = isProduction
+    ? 'https://api.tradesafe.co.za/graphql'
     : 'https://api-developer.tradesafe.dev/graphql';
-  
+
   const query = `
     query GetToken($id: ID!) {
       token(id: $id) {
@@ -276,10 +278,21 @@ async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Prom
     })
   });
 
-  if (!response.ok) return null;
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`TradeSafe balance request failed (HTTP ${response.status}): ${errorText.slice(0, 300)}`);
+  }
 
   const data = await response.json();
-  if (data.errors || !data.data?.token) return null;
+
+  if (data?.errors?.length) {
+    const msg = data.errors.map((e: any) => e?.message).filter(Boolean).join(' | ');
+    throw new Error(`TradeSafe balance query error: ${msg || 'Unknown error'}`);
+  }
+
+  if (!data?.data?.token) {
+    throw new Error('TradeSafe token not found or inaccessible');
+  }
 
   return data.data.token.balance || 0;
 }
@@ -324,12 +337,15 @@ async function syncWalletHistory(
     })
   });
 
-  if (!response.ok) return 0;
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`TradeSafe statement request failed (HTTP ${response.status}): ${errorText.slice(0, 300)}`);
+  }
 
   const data = await response.json();
-  if (data.errors) {
-    console.error('TradeSafe API error:', data.errors);
-    return 0;
+  if (data?.errors?.length) {
+    const msg = data.errors.map((e: any) => e?.message).filter(Boolean).join(' | ');
+    throw new Error(`TradeSafe statement query error: ${msg || 'Unknown error'}`);
   }
 
   const transactions = data.data?.tokenStatement?.data || [];

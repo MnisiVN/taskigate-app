@@ -127,14 +127,17 @@ Deno.serve(async (req) => {
 
     // Fetch TradeSafe statement
     const accessToken = await getTradeSafeAccessToken();
-    const transactions = await fetchTradeSafeStatement(profile.tradesafe_token_id, accessToken);
 
-    if (transactions === null) {
+    let transactions: TradeSafeTransaction[];
+    try {
+      transactions = await fetchTradeSafeStatement(profile.tradesafe_token_id, accessToken);
+    } catch (e: any) {
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Could not fetch TradeSafe statement',
-          userId: targetUserId 
+        JSON.stringify({
+          success: false,
+          error: e?.message || 'Could not fetch TradeSafe statement',
+          userId: targetUserId,
+          tokenId: profile.tradesafe_token_id
         }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
@@ -262,12 +265,12 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function fetchTradeSafeStatement(tokenId: string, accessToken: string): Promise<TradeSafeTransaction[] | null> {
+async function fetchTradeSafeStatement(tokenId: string, accessToken: string): Promise<TradeSafeTransaction[]> {
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-  const graphqlEndpoint = isProduction 
-    ? 'https://api.tradesafe.co.za/graphql' 
+  const graphqlEndpoint = isProduction
+    ? 'https://api.tradesafe.co.za/graphql'
     : 'https://api-developer.tradesafe.dev/graphql';
-  
+
   // Use tokenStatement query (not nested under token)
   const query = `
     query GetTokenStatement($id: ID!, $first: Int) {
@@ -300,15 +303,14 @@ async function fetchTradeSafeStatement(tokenId: string, accessToken: string): Pr
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error('TradeSafe API request failed:', errorText);
-    return null;
+    throw new Error(`TradeSafe statement request failed (HTTP ${response.status}): ${errorText.slice(0, 300)}`);
   }
 
   const data = await response.json();
-  
-  if (data.errors) {
-    console.error('TradeSafe API error:', data.errors);
-    return null;
+
+  if (data?.errors?.length) {
+    const msg = data.errors.map((e: any) => e?.message).filter(Boolean).join(' | ');
+    throw new Error(`TradeSafe statement query error: ${msg || 'Unknown error'}`);
   }
 
   const entries = data.data?.tokenStatement?.data || [];

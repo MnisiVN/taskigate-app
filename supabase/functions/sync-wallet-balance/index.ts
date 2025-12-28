@@ -98,13 +98,15 @@ Deno.serve(async (req) => {
 
     // Fetch TradeSafe balance
     const accessToken = await getTradeSafeAccessToken();
-    const tradeSafeBalance = await fetchTradeSafeBalance(profile.tradesafe_token_id, accessToken);
 
-    if (tradeSafeBalance === null) {
+    let tradeSafeBalance: number;
+    try {
+      tradeSafeBalance = await fetchTradeSafeBalance(profile.tradesafe_token_id, accessToken);
+    } catch (e: any) {
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Could not fetch TradeSafe balance - token may not exist',
+        JSON.stringify({
+          success: false,
+          error: e?.message || 'Could not fetch TradeSafe balance',
           userId: targetUserId,
           tokenId: profile.tradesafe_token_id
         }),
@@ -213,12 +215,12 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Promise<number | null> {
+async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Promise<number> {
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-  const graphqlEndpoint = isProduction 
-    ? 'https://api.tradesafe.co.za/graphql' 
+  const graphqlEndpoint = isProduction
+    ? 'https://api.tradesafe.co.za/graphql'
     : 'https://api-developer.tradesafe.dev/graphql';
-  
+
   const query = `
     query GetToken($id: ID!) {
       token(id: $id) {
@@ -244,19 +246,22 @@ async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Prom
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error('TradeSafe API request failed:', errorText);
-    return null;
+    throw new Error(`TradeSafe balance request failed (HTTP ${response.status}): ${errorText.slice(0, 300)}`);
   }
 
   const data = await response.json();
-  
-  if (data.errors || !data.data?.token) {
-    console.error('TradeSafe API error:', data.errors || 'Token not found');
-    return null;
+
+  if (data?.errors?.length) {
+    const msg = data.errors.map((e: any) => e?.message).filter(Boolean).join(' | ');
+    throw new Error(`TradeSafe balance query error: ${msg || 'Unknown error'}`);
+  }
+
+  if (!data?.data?.token) {
+    throw new Error('TradeSafe token not found or inaccessible');
   }
 
   console.log('TradeSafe balance fetched (ZAR):', data.data.token.balance);
-  
+
   // TradeSafe returns balance in ZAR (not cents)
   return data.data.token.balance || 0;
 }
