@@ -60,8 +60,8 @@ const AuditLog = () => {
           {getEntityIcon(log.entity_type)}
           <div>
             <Badge variant="outline">{log.entity_type}</Badge>
-            <p className="text-xs text-muted-foreground font-mono mt-1">
-              {log.entity_id.slice(0, 8)}...
+            <p className="text-sm font-medium mt-1">
+              {log.entity_name || <span className="text-muted-foreground font-mono text-xs">{log.entity_id.slice(0, 8)}...</span>}
             </p>
           </div>
         </div>
@@ -76,8 +76,8 @@ const AuditLog = () => {
       key: 'admin_id',
       header: 'Admin',
       render: (log: any) => (
-        <span className="text-xs font-mono text-muted-foreground">
-          {log.admin_id.slice(0, 8)}...
+        <span className="text-sm font-medium">
+          {log.admin_name || <span className="text-muted-foreground font-mono text-xs">{log.admin_id.slice(0, 8)}...</span>}
         </span>
       ),
     },

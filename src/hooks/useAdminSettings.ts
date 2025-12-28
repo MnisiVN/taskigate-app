@@ -86,7 +86,107 @@ export const useAdminAuditLog = (filters?: {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+
+      // Collect unique IDs to resolve
+      const adminIds = new Set<string>();
+      const userIds = new Set<string>();
+      const taskIds = new Set<string>();
+      const templateIds = new Set<string>();
+
+      data?.forEach(log => {
+        adminIds.add(log.admin_id);
+        
+        switch (log.entity_type) {
+          case 'user':
+          case 'kyc':
+          case 'wallet':
+          case 'strike':
+            userIds.add(log.entity_id);
+            break;
+          case 'task':
+          case 'dispute':
+          case 'amendment':
+          case 'escrow':
+            taskIds.add(log.entity_id);
+            break;
+          case 'template':
+            templateIds.add(log.entity_id);
+            break;
+        }
+      });
+
+      // Fetch admin profiles
+      const { data: adminProfiles } = await supabase
+        .from('profiles')
+        .select('user_id, first_name, last_name')
+        .in('user_id', Array.from(adminIds));
+
+      // Fetch user profiles for user entities
+      const { data: userProfiles } = userIds.size > 0 
+        ? await supabase
+            .from('profiles')
+            .select('user_id, first_name, last_name')
+            .in('user_id', Array.from(userIds))
+        : { data: [] };
+
+      // Fetch tasks for task entities
+      const { data: tasks } = taskIds.size > 0
+        ? await supabase
+            .from('tasks')
+            .select('id, title')
+            .in('id', Array.from(taskIds))
+        : { data: [] };
+
+      // Fetch templates
+      const { data: templates } = templateIds.size > 0
+        ? await supabase
+            .from('task_templates')
+            .select('id, title')
+            .in('id', Array.from(templateIds))
+        : { data: [] };
+
+      // Create lookup maps
+      const adminMap = new Map<string, string>(
+        adminProfiles?.map(p => [p.user_id, `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Admin'] as [string, string]) || []
+      );
+      const userMap = new Map<string, string>(
+        userProfiles?.map(p => [p.user_id, `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'User'] as [string, string]) || []
+      );
+      const taskMap = new Map<string, string>(
+        tasks?.map(t => [t.id, t.title] as [string, string]) || []
+      );
+      const templateMap = new Map<string, string>(
+        templates?.map(t => [t.id, t.title] as [string, string]) || []
+      );
+
+      // Enrich audit logs with names
+      return data?.map(log => {
+        let entityName: string | undefined;
+        
+        switch (log.entity_type) {
+          case 'user':
+          case 'kyc':
+          case 'wallet':
+          case 'strike':
+            entityName = userMap.get(log.entity_id);
+            break;
+          case 'task':
+          case 'dispute':
+          case 'amendment':
+          case 'escrow':
+            entityName = taskMap.get(log.entity_id);
+            break;
+          case 'template':
+            entityName = templateMap.get(log.entity_id);
+            break;
+        }
+
+        return {
+          ...log,
+          admin_name: adminMap.get(log.admin_id) || 'Unknown',
+          entity_name: entityName,
+        };
+      });
     },
   });
 };
