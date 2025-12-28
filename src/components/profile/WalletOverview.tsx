@@ -53,7 +53,7 @@ export const WalletOverview = ({
   }, []);
 
   const { data: analytics, isLoading: analyticsLoading } = useWalletAnalytics(userId, role);
-  const { heldBalance } = useWallet();
+  const { availableBalance, heldBalance } = useWallet();
 
   // Calculate current tier based on 90-day earnings
   useEffect(() => {
@@ -78,19 +78,7 @@ export const WalletOverview = ({
     );
   }
 
-  if (!tokenData) {
-    return (
-      <Card className="p-6">
-        <div className="text-center py-8">
-          <Wallet className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">Wallet Not Available</h3>
-          <p className="text-sm text-muted-foreground">
-            Unable to load wallet information. Please contact support.
-          </p>
-        </div>
-      </Card>
-    );
-  }
+  const displayBalance = tokenData?.balance ?? availableBalance ?? 0;
 
 
   return (
@@ -112,7 +100,7 @@ export const WalletOverview = ({
                   <p className="text-sm font-medium text-white/80 uppercase tracking-wide">Available Balance</p>
                 </div>
                 <h2 className="text-3xl lg:text-4xl font-bold text-white">
-                  {formatCurrency(tokenData.balance)}
+                  {formatCurrency(displayBalance)}
                 </h2>
                 
                 {/* Held Balance Display */}
@@ -126,18 +114,26 @@ export const WalletOverview = ({
                   </div>
                 )}
                 
-                <div className="flex items-center gap-3 text-sm flex-wrap">
-                  <div className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20">
-                    <span className="text-white/70">Token: </span>
-                    <span className="font-medium text-white">{tokenData.name}</span>
-                  </div>
-                  {tokenData.reference && (
+                {tokenData && (
+                  <div className="flex items-center gap-3 text-sm flex-wrap">
                     <div className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20">
-                      <span className="text-white/70">Ref: </span>
-                      <span className="font-medium text-white">{tokenData.reference}</span>
+                      <span className="text-white/70">Token: </span>
+                      <span className="font-medium text-white">{tokenData.name || tokenData.id}</span>
                     </div>
-                  )}
-                </div>
+                    {tokenData.reference && (
+                      <div className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20">
+                        <span className="text-white/70">Ref: </span>
+                        <span className="font-medium text-white">{tokenData.reference}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!tokenData && (
+                  <div className="mt-2">
+                    <Badge variant="secondary">TradeSafe disconnected</Badge>
+                  </div>
+                )}
               </div>
               
               {/* Quick Actions - Desktop */}
@@ -145,7 +141,8 @@ export const WalletOverview = ({
                 <Button 
                   onClick={() => setAddFundsOpen(true)}
                   size="lg"
-                  className="bg-white text-primary hover:bg-white/90 shadow-card hover:shadow-elevated transition-all min-w-[160px] font-semibold"
+                  disabled={!tokenData}
+                  className="bg-white text-primary hover:bg-white/90 shadow-card hover:shadow-elevated transition-all min-w-[160px] font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
                   data-add-funds
                 >
                   <Plus className="h-5 w-5 mr-2" />
@@ -155,7 +152,8 @@ export const WalletOverview = ({
                   onClick={() => setWithdrawOpen(true)}
                   variant="outline"
                   size="lg"
-                  className="bg-white/10 border-2 border-white text-white hover:bg-white/20 transition-all min-w-[160px] font-semibold backdrop-blur-sm"
+                  disabled={!tokenData}
+                  className="bg-white/10 border-2 border-white text-white hover:bg-white/20 transition-all min-w-[160px] font-semibold backdrop-blur-sm disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <ArrowDownToLine className="h-5 w-5 mr-2" />
                   Withdraw
@@ -168,7 +166,8 @@ export const WalletOverview = ({
               <Button 
                 onClick={() => setAddFundsOpen(true)}
                 size="lg"
-                className="flex-1 bg-white text-primary hover:bg-white/90 shadow-card font-semibold"
+                disabled={!tokenData}
+                className="flex-1 bg-white text-primary hover:bg-white/90 shadow-card font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
                 data-add-funds
               >
                 <Plus className="h-5 w-5 mr-2" />
@@ -178,7 +177,8 @@ export const WalletOverview = ({
                 onClick={() => setWithdrawOpen(true)}
                 variant="outline"
                 size="lg"
-                className="flex-1 bg-white/10 border-2 border-white text-white hover:bg-white/20 font-semibold backdrop-blur-sm"
+                disabled={!tokenData}
+                className="flex-1 bg-white/10 border-2 border-white text-white hover:bg-white/20 font-semibold backdrop-blur-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <ArrowDownToLine className="h-5 w-5 mr-2" />
                 Withdraw
@@ -264,9 +264,16 @@ export const WalletOverview = ({
               Securely deposit funds to your wallet for seamless transactions
             </DialogDescription>
           </DialogHeader>
-          {tokenData && <AddFundsTab tokenId={tokenData.id} />}
+          {tokenData ? (
+            <AddFundsTab tokenId={tokenData.id} />
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              TradeSafe is currently unavailable for this wallet.
+            </div>
+          )}
         </DialogContent>
       </Dialog>
+
 
       {/* Withdraw Modal */}
       <Dialog open={withdrawOpen} onOpenChange={setWithdrawOpen}>
@@ -277,7 +284,7 @@ export const WalletOverview = ({
               Request a withdrawal from your wallet balance
             </DialogDescription>
           </DialogHeader>
-          {tokenData && (
+          {tokenData ? (
             <WithdrawTab 
               tokenId={tokenData.id}
               tokenData={tokenData}
@@ -286,6 +293,10 @@ export const WalletOverview = ({
                 await onRefresh();
               }}
             />
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              TradeSafe is currently unavailable for this wallet.
+            </div>
           )}
         </DialogContent>
       </Dialog>
