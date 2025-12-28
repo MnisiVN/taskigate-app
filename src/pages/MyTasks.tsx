@@ -267,11 +267,13 @@ export default function MyTasks() {
   useMemo(() => {
     setDisplayCount(20);
   }, [filteredTasks.length, activeTab]);
-  const getTaskCount = (tabKey: TabKey | "all") => {
+  const getTaskCount = useCallback((tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
     switch (tabKey) {
       case "all":
         return tasksData.all?.length || 0;
+      case "active":
+        return tasksData.clientInProgress?.length || 0;
       case "awaiting_payment":
         return tasksData.clientPendingPayment?.length || 0;
       case "review_bids":
@@ -287,7 +289,19 @@ export default function MyTasks() {
       default:
         return 0;
     }
-  };
+  }, [tasksData]);
+
+  // Filter tabs to only show those with tasks
+  const visibleTabs = useMemo(() => {
+    return tabs.filter(tab => getTaskCount(tab.key) > 0);
+  }, [getTaskCount]);
+
+  // Redirect to "all" if current tab becomes empty
+  useEffect(() => {
+    if (!isLoading && activeTab !== "all" && getTaskCount(activeTab) === 0) {
+      setActiveTab("all");
+    }
+  }, [activeTab, isLoading, getTaskCount]);
 
   // Intersection observer for infinite scroll
   useEffect(() => {
@@ -349,7 +363,7 @@ export default function MyTasks() {
             <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
               All ({getTaskCount("all")})
             </Badge>
-            {tabs.map(tab => {
+            {visibleTabs.map(tab => {
             const count = getTaskCount(tab.key);
             const Icon = tab.icon;
             return <Badge 
@@ -359,7 +373,7 @@ export default function MyTasks() {
               onClick={() => setActiveTab(tab.key)}
             >
                   <Icon className="w-3.5 h-3.5 mr-1.5" />
-                  {tab.label} {count > 0 && `(${count})`}
+                  {tab.label} ({count})
                 </Badge>;
           })}
           </div>
