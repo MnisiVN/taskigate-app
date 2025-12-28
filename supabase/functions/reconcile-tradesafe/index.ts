@@ -5,6 +5,12 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
 };
 
+function getTradeSafeGraphqlEndpoint(): string {
+  const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
+  const isProduction = env === 'production' || env === 'prod';
+  return isProduction ? 'https://api.tradesafe.co.za/graphql' : 'https://api-developer.tradesafe.dev/graphql';
+}
+
 interface Discrepancy {
   userId: string;
   walletId: string;
@@ -305,8 +311,7 @@ interface TokenFetchResult {
 }
 
 async function fetchTradeSafeToken(tokenId: string, accessToken: string): Promise<TokenFetchResult> {
-  // Always use production TradeSafe API
-  const graphqlEndpoint = 'https://api.tradesafe.co.za/graphql';
+  const graphqlEndpoint = getTradeSafeGraphqlEndpoint();
 
   const query = `
     query GetToken($id: ID!) {
@@ -395,8 +400,8 @@ async function compareRecentTransactions(
       return;
     }
 
-    // Fetch TradeSafe statement - always use production
-    const graphqlEndpoint = 'https://api.tradesafe.co.za/graphql';
+    // Fetch TradeSafe statement
+    const graphqlEndpoint = getTradeSafeGraphqlEndpoint();
 
     const query = `
       query GetTokenStatement($id: ID!, $first: Int) {
