@@ -128,7 +128,14 @@ Deno.serve(async (req) => {
         let allocationState = allocation.state ?? "";
         console.log(`🔎 Transaction ${transactionId}: allocation=${allocation.id} state=${allocationState}`);
 
-        // Optional: skip if already accepted/disputed/cancelled
+        // Skip DELIVERED state - this is from the legacy email acceptance flow (no longer in use)
+        if (allocationState === "DELIVERED") {
+          console.log(`⏭️ Skipping task ${task.id} - allocation in DELIVERED state (legacy flow)`);
+          results.push({ taskId: task.id, success: true, error: "Skipped - legacy DELIVERED state" });
+          continue;
+        }
+
+        // Skip if already accepted/disputed/cancelled
         if (["ACCEPTED", "DISPUTED", "CANCELLED"].includes(allocationState)) {
           console.log(`ℹ️ Allocation ${allocation.id} state=${allocationState}, skipping.`);
           results.push({ taskId: task.id, success: true });
@@ -162,7 +169,7 @@ Deno.serve(async (req) => {
         };
 
         // If allocation isn't ready for acceptance, start delivery first
-        if (!["DELIVERY_STARTED", "DELIVERED"].includes(allocationState)) {
+        if (allocationState !== "DELIVERY_STARTED") {
           await tryStartDelivery();
           // Let state propagate
           await new Promise((r) => setTimeout(r, 1500));
