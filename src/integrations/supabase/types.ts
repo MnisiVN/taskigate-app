@@ -251,6 +251,8 @@ export type Database = {
           rejection_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          revision_notes: string | null
+          revision_requested_at: string | null
           status: string
           updated_at: string | null
           user_id: string
@@ -264,6 +266,8 @@ export type Database = {
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          revision_notes?: string | null
+          revision_requested_at?: string | null
           status?: string
           updated_at?: string | null
           user_id: string
@@ -277,6 +281,8 @@ export type Database = {
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          revision_notes?: string | null
+          revision_requested_at?: string | null
           status?: string
           updated_at?: string | null
           user_id?: string
