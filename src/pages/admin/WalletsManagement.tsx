@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History } from 'lucide-react';
+import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History, CloudDownload } from 'lucide-react';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +24,8 @@ const WalletsManagement = () => {
   const [adjustReason, setAdjustReason] = useState('');
   const [syncingUserId, setSyncingUserId] = useState<string | null>(null);
   const [syncingHistoryUserId, setSyncingHistoryUserId] = useState<string | null>(null);
+  const [bulkSyncing, setBulkSyncing] = useState(false);
+  const [bulkSyncResults, setBulkSyncResults] = useState<any>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -130,6 +132,43 @@ const WalletsManagement = () => {
       });
     } finally {
       setSyncingHistoryUserId(null);
+    }
+  };
+
+  const handleBulkSync = async () => {
+    setBulkSyncing(true);
+    setBulkSyncResults(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('bulk-sync-wallets', {
+        body: { syncBalance: true, syncHistory: true }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast({
+          title: "Bulk Sync Complete",
+          description: data.message,
+        });
+        setBulkSyncResults(data);
+        
+        // Refresh all wallet data
+        queryClient.invalidateQueries({ queryKey: ['admin-wallets'] });
+      } else {
+        toast({
+          title: "Bulk Sync Failed",
+          description: data.error || "Unknown error occurred",
+          variant: "destructive"
+        });
+      }
+    } catch (err: any) {
+      toast({
+        title: "Bulk Sync Error",
+        description: err.message || "Failed to sync wallets",
+        variant: "destructive"
+      });
+    } finally {
+      setBulkSyncing(false);
     }
   };
 
@@ -251,11 +290,55 @@ const WalletsManagement = () => {
               Total platform balance: R{totalBalance.toLocaleString()}
             </p>
           </div>
-          <Button variant="outline" onClick={() => refetch()}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              variant="default" 
+              onClick={handleBulkSync}
+              disabled={bulkSyncing}
+            >
+              {bulkSyncing ? (
+                <CloudDownload className="h-4 w-4 mr-2 animate-pulse" />
+              ) : (
+                <CloudDownload className="h-4 w-4 mr-2" />
+              )}
+              {bulkSyncing ? 'Syncing All...' : 'Sync All Wallets'}
+            </Button>
+            <Button variant="outline" onClick={() => refetch()}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
         </div>
+
+        {/* Bulk Sync Results */}
+        {bulkSyncResults && (
+          <div className="bg-muted p-4 rounded-lg border">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-semibold">Bulk Sync Results</h3>
+              <Button variant="ghost" size="sm" onClick={() => setBulkSyncResults(null)}>
+                ✕
+              </Button>
+            </div>
+            <div className="grid grid-cols-4 gap-4 text-sm">
+              <div>
+                <p className="text-muted-foreground">Total Wallets</p>
+                <p className="text-2xl font-bold">{bulkSyncResults.summary?.total || 0}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Successful</p>
+                <p className="text-2xl font-bold text-green-600">{bulkSyncResults.summary?.success || 0}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Failed</p>
+                <p className="text-2xl font-bold text-red-600">{bulkSyncResults.summary?.failed || 0}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Transactions Imported</p>
+                <p className="text-2xl font-bold">{bulkSyncResults.summary?.transactionsImported || 0}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
