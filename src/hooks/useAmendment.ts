@@ -11,7 +11,9 @@ interface AmendmentRequest {
   proposedRefund?: number;
 }
 
-export const useCreateAmendment = () => {
+export const useCreateAmendment = (options?: {
+  onStatusChange?: (message: string) => void;
+}) => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
@@ -86,14 +88,12 @@ export const useCreateAmendment = () => {
         };
       });
 
-      toast.success("Submitting amendment request...", { duration: 1500 });
+      options?.onStatusChange?.("Submitting amendment request...");
 
       return { previousAmendments, previousTask, previousMyTasks, taskId };
     },
     onSuccess: async (data, variables) => {
-      toast.success("Amendment request submitted", {
-        description: "The tasker has 48 hours to respond.",
-      });
+      options?.onStatusChange?.("Amendment request submitted!");
       
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['amendments', variables.taskId] }),

@@ -184,7 +184,9 @@ export const TaskDetailsRevamped = ({
   const completeTask = useCompleteTask();
   const requestCompletion = useRequestCompletion();
   const createDispute = useDispute();
-  const createAmendment = useCreateAmendment();
+  const createAmendment = useCreateAmendment({
+    onStatusChange: (message) => setAmendmentLoading({ isLoading: true, message }),
+  });
   const respondToAmendment = useRespondToAmendment();
   const cancelTask = useCancelTask();
   const {
@@ -419,15 +421,16 @@ export const TaskDetailsRevamped = ({
         ...data,
         taskId: task.id
       });
+      // Hook callback will update message to "Amendment request submitted!"
       setAmendmentLoading({
         isLoading: true,
         message: 'Redirecting to amendments...'
       });
       // Brief delay to show success message before navigation
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 600));
       navigate('/my-tasks?tab=amendments');
     } catch (error) {
-      // Error handled in hook
+      // Error handled in hook with toast
     } finally {
       setAmendmentLoading({
         isLoading: false,
