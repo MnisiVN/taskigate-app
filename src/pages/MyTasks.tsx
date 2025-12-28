@@ -363,13 +363,14 @@ export default function MyTasks() {
             <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
               All ({getTaskCount("all")})
             </Badge>
-            {visibleTabs.map(tab => {
+            {visibleTabs.map((tab, index) => {
             const count = getTaskCount(tab.key);
             const Icon = tab.icon;
             return <Badge 
               key={tab.key} 
               variant={activeTab === tab.key ? "default" : "outline"} 
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
+              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors animate-scale-in"
+              style={{ animationDelay: `${index * 50}ms` }}
               onClick={() => setActiveTab(tab.key)}
             >
                   <Icon className="w-3.5 h-3.5 mr-1.5" />
