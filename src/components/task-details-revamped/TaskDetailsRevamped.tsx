@@ -1225,7 +1225,15 @@ export const TaskDetailsRevamped = ({
                             
                             return (
                               <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
-                                <div className="flex items-center gap-2 flex-wrap">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm font-medium text-foreground">
+                                    Amendment Request
+                                    {amendment.responded_at && (
+                                      <span className="text-xs text-muted-foreground font-normal ml-1">
+                                        ({formatDistanceToNow(new Date(amendment.responded_at), { addSuffix: true }).replace('about ', '')})
+                                      </span>
+                                    )}
+                                  </p>
                                   <Badge 
                                     variant="outline" 
                                     className={cn(
@@ -1237,11 +1245,6 @@ export const TaskDetailsRevamped = ({
                                   >
                                     {isApproved ? 'Approved' : isRejected ? 'Declined' : isExpired ? 'Expired' : amendment.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                                   </Badge>
-                                  {amendment.responded_at && (
-                                    <span className="text-xs text-muted-foreground">
-                                      {formatDistanceToNow(new Date(amendment.responded_at), { addSuffix: true })}
-                                    </span>
-                                  )}
                                 </div>
                                 
                                 {/* Reason Category */}
