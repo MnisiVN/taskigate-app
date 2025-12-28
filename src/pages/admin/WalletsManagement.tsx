@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History, CloudDownload, KeyRound, Loader2 } from 'lucide-react';
+import { RefreshCw, Eye, PlusCircle, MinusCircle, RefreshCcw, History, CloudDownload, KeyRound, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,7 +17,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
 const WalletsManagement = () => {
-  const [search, setSearch] = useState('');
   const [selectedWallet, setSelectedWallet] = useState<any>(null);
   const [adjustModal, setAdjustModal] = useState<any>(null);
   const [adjustAmount, setAdjustAmount] = useState('');
@@ -30,7 +29,7 @@ const WalletsManagement = () => {
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { data: wallets, isLoading, refetch } = useAdminWallets(search);
+  const { data: wallets, isLoading, refetch } = useAdminWallets();
   const { data: ledger } = useWalletLedger(selectedWallet?.id);
   const adjustBalance = useAdjustWalletBalance();
 
@@ -92,7 +91,7 @@ const WalletsManagement = () => {
         });
         
         // Immediately update the cache with new balance
-        queryClient.setQueryData(['admin-wallets', search], (oldData: any[] | undefined) => {
+        queryClient.setQueryData(['admin-wallets', undefined], (oldData: any[] | undefined) => {
           if (!oldData) return oldData;
           return oldData.map(w => 
             w.user_id === userId 
@@ -149,7 +148,7 @@ const WalletsManagement = () => {
         
         // Update cache with new balance if provided
         if (data.newBalance !== undefined) {
-          queryClient.setQueryData(['admin-wallets', search], (oldData: any[] | undefined) => {
+          queryClient.setQueryData(['admin-wallets', undefined], (oldData: any[] | undefined) => {
             if (!oldData) return oldData;
             return oldData.map(w => 
               w.user_id === userId 
@@ -255,7 +254,7 @@ const WalletsManagement = () => {
         });
         
         // Update cache with new token
-        queryClient.setQueryData(['admin-wallets', search], (oldData: any[] | undefined) => {
+        queryClient.setQueryData(['admin-wallets', undefined], (oldData: any[] | undefined) => {
           if (!oldData) return oldData;
           return oldData.map(w => 
             w.user_id === userId 
@@ -505,6 +504,8 @@ const WalletsManagement = () => {
           columns={columns}
           data={wallets || []}
           isLoading={isLoading}
+          searchPlaceholder="Search by user name..."
+          searchKey="profile.first_name"
         />
 
         {/* Ledger View Modal */}
