@@ -41,24 +41,10 @@ Deno.serve(async (req) => {
     const expirationTime = new Date();
     expirationTime.setHours(expirationTime.getHours() - 48);
 
+    // Note: We can't use join syntax since there's no FK between escrows and tasks
     const { data: expiredEscrows, error: fetchError } = await supabaseClient
       .from('escrows')
-      .select(`
-        id,
-        ref_id,
-        ref_type,
-        payer_id,
-        payee_id,
-        amount,
-        created_at,
-        tasks!inner(
-          id,
-          title,
-          client_id,
-          accepted_bid_id,
-          status
-        )
-      `)
+      .select('id, ref_id, ref_type, payer_id, payee_id, amount, created_at')
       .eq('status', 'pending_deposit')
       .eq('ref_type', 'task')
       .lt('created_at', expirationTime.toISOString());
@@ -101,9 +87,14 @@ Deno.serve(async (req) => {
       try {
         console.log(`Processing expired escrow ${escrow.id} for task ${escrow.ref_id}`);
         
-        const task = Array.isArray(escrow.tasks) ? escrow.tasks[0] : escrow.tasks;
+        // Fetch the related task separately (no FK relationship exists)
+        const { data: task, error: taskFetchError } = await supabaseClient
+          .from('tasks')
+          .select('id, title, client_id, accepted_bid_id, status')
+          .eq('id', escrow.ref_id)
+          .single();
         
-        if (!task) {
+        if (taskFetchError || !task) {
           console.log(`No task found for escrow ${escrow.id}, skipping`);
           continue;
         }
