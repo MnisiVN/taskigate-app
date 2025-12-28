@@ -271,7 +271,7 @@ export default function TaskerMyTasks() {
 
     return () => observer.disconnect();
   }, [hasMore]);
-  const getTaskCount = (tabKey: TabKey | "all") => {
+  const getTaskCount = useCallback((tabKey: TabKey | "all") => {
     if (!tasksData) return 0;
     switch (tabKey) {
       case "all":
@@ -295,7 +295,19 @@ export default function TaskerMyTasks() {
       default:
         return 0;
     }
-  };
+  }, [tasksData]);
+
+  // Filter tabs to only show those with tasks
+  const visibleTabs = useMemo(() => {
+    return tabs.filter(tab => getTaskCount(tab.key) > 0);
+  }, [getTaskCount]);
+
+  // Redirect to "all" if current tab becomes empty
+  useEffect(() => {
+    if (!isLoading && activeTab !== "all" && getTaskCount(activeTab) === 0) {
+      setActiveTab("all");
+    }
+  }, [activeTab, isLoading, getTaskCount]);
   const getMyBidForTask = (task: any) => {
     if (!task.bids || !Array.isArray(task.bids) || !user?.id) return null;
     return task.bids.find((bid: any) => bid?.tasker_id === user.id);
@@ -364,7 +376,7 @@ export default function TaskerMyTasks() {
             >
               All ({getTaskCount("all")})
             </Badge>
-            {tabs.map((tab) => {
+            {visibleTabs.map((tab) => {
               const count = getTaskCount(tab.key);
               const Icon = tab.icon;
               return (
@@ -375,7 +387,7 @@ export default function TaskerMyTasks() {
                   onClick={() => setActiveTab(tab.key)}
                 >
                   <Icon className="w-3.5 h-3.5 mr-1.5" />
-                  {tab.label} {count > 0 && `(${count})`}
+                  {tab.label} ({count})
                 </Badge>
               );
             })}
