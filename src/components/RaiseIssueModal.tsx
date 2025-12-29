@@ -275,14 +275,14 @@ export const RaiseIssueModal = ({
                   type="button"
                   onClick={() => handleIssueTypeChange(type.value)}
                   className={cn(
-                    "flex items-start gap-3 p-3 rounded-lg border text-left transition-all",
+                    "flex items-start gap-3 p-3 rounded-xl border text-left transition-all",
                     isSelected 
                       ? "border-primary bg-primary/5 ring-1 ring-primary" 
                       : "border-border hover:border-muted-foreground/30"
                   )}
                 >
                   <div className={cn(
-                    "p-2 rounded-lg",
+                    "p-2 rounded-xl",
                     isSelected ? "bg-primary text-primary-foreground" : "bg-muted"
                   )}>
                     <Icon className="h-4 w-4" />
