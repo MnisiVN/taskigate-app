@@ -58,11 +58,14 @@ export function WorkflowActionButtons({
         );
 
       case 'in_progress':
+      case 'amendment_approved':
         return (
           <Card>
             <CardContent className="p-3">
               <p className="text-sm text-muted-foreground">
-                Task is in progress. You'll be notified when the tasker submits completion.
+                {taskStatus === 'amendment_approved' 
+                  ? "Tasker is making the requested changes. You'll be notified when they resubmit."
+                  : "Task is in progress. You'll be notified when the tasker submits completion."}
               </p>
             </CardContent>
           </Card>
@@ -140,16 +143,22 @@ export function WorkflowActionButtons({
         );
 
       case 'in_progress':
+      case 'amendment_approved':
         return (
           <Card>
             <CardContent className="p-3">
+              {taskStatus === 'amendment_approved' && (
+                <p className="text-sm text-muted-foreground mb-3">
+                  Amendment approved. Please make the requested changes and resubmit.
+                </p>
+              )}
               <Button
                 className="w-full"
                 onClick={onSubmitCompletion}
                 disabled={loading}
               >
                 <CheckCircle className="w-4 h-4 mr-2" />
-                Submit Completion
+                {taskStatus === 'amendment_approved' ? 'Resubmit Completion' : 'Submit Completion'}
               </Button>
             </CardContent>
           </Card>
