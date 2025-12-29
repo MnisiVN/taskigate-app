@@ -58,13 +58,13 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
         readyToStartCount = (fundedCount || 0) + assignedWithEscrowCount;
       }
 
-      // Count tasks in progress (need to complete)
+      // Count tasks in progress or amendment approved (need to complete/resubmit)
       let inProgressCount = 0;
       if (acceptedBidIds.length > 0) {
         const { count } = await supabase
           .from("tasks")
           .select("id", { count: "exact", head: true })
-          .eq("status", "in_progress")
+          .in("status", ["in_progress", "amendment_approved"])
           .in("accepted_bid_id", acceptedBidIds);
         inProgressCount = count || 0;
       }

@@ -43,9 +43,9 @@ export const useTaskerMetrics = (
     // Active tasks count (tasks in progress)
     const activeTasksCount = taskerActiveWork.length;
 
-    // Pending actions count (awaiting approval after completion request)
+    // Pending actions count (awaiting approval or needs resubmission)
     const pendingActionsCount = taskerActiveWork.filter(task => 
-      task.status === 'awaiting_review'
+      task.status === 'awaiting_review' || task.status === 'amendment_approved'
     ).length;
 
     // Completed this month
