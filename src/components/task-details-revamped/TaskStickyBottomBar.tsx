@@ -27,6 +27,7 @@ interface TaskStickyBottomBarProps {
     label?: string;
     onClick: () => void;
     disabled?: boolean;
+    variant?: "default" | "success" | "warning" | "destructive" | "outline";
   };
   tertiaryAction?: {
     icon: React.ReactNode;
@@ -154,8 +155,11 @@ export const TaskStickyBottomBar = ({
 
           {secondaryAction && (
             <Button
-              variant="outline"
-              className="flex-1 h-11 rounded-full min-w-0 truncate text-xs sm:text-sm"
+              variant={getButtonVariant(secondaryAction.variant)}
+              className={cn(
+                "flex-1 h-11 rounded-full min-w-0 truncate text-xs sm:text-sm",
+                getButtonClasses(secondaryAction.variant)
+              )}
               onClick={secondaryAction.onClick}
               disabled={secondaryAction.disabled}
             >

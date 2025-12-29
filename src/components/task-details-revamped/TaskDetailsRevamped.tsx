@@ -742,7 +742,8 @@ export const TaskDetailsRevamped = ({
         secondaryAction: {
           icon: <AlertCircle className="h-5 w-5" />,
           label: "Raise Issue",
-          onClick: () => setIsRaiseIssueModalOpen(true)
+          onClick: () => setIsRaiseIssueModalOpen(true),
+          variant: "destructive" as const
         },
         tertiaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
@@ -1514,7 +1515,7 @@ export const TaskDetailsRevamped = ({
                           {bottomBarConfig.primaryAction.loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : bottomBarConfig.primaryAction.icon && <span className="mr-2">{bottomBarConfig.primaryAction.icon}</span>}
                           {bottomBarConfig.primaryAction.label}
                         </Button>}
-                      {bottomBarConfig.secondaryAction && <Button variant="outline" onClick={bottomBarConfig.secondaryAction.onClick} className="w-full h-10 rounded-xl">
+                      {bottomBarConfig.secondaryAction && <Button variant={bottomBarConfig.secondaryAction.variant === "destructive" ? "destructive" : "outline"} onClick={bottomBarConfig.secondaryAction.onClick} className="w-full h-10 rounded-xl">
                           {bottomBarConfig.secondaryAction.icon}
                           <span className="ml-2">{bottomBarConfig.secondaryAction.label || "Message"}</span>
                         </Button>}
