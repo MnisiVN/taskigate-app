@@ -54,7 +54,7 @@ const tabs: TabConfig[] = [{
   icon: AlertTriangle
 }, {
   key: "amendments",
-  label: "Amendments",
+  label: "Issues",
   icon: FileEdit
 }, {
   key: "completed",

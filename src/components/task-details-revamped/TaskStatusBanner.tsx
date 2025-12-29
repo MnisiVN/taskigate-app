@@ -101,10 +101,10 @@ export const TaskStatusBanner = ({
         return {
           dotColor: "bg-warning",
           textColor: "text-warning",
-          title: "Amendment Requested",
+          title: "Issue Raised",
           subtitle: <>
               <FileText className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>Your change request has been sent. The tasker will review and respond shortly.</span>
+              <span>Your issue has been sent. The tasker will review and respond shortly.</span>
             </>
         };
       }
@@ -133,39 +133,39 @@ export const TaskStatusBanner = ({
       };
     }
 
-    // AMENDMENT REQUESTED
+    // ISSUE RAISED (amendment_requested)
     if (status === "amendment_requested") {
       if (isAssignedTasker) {
         return {
           dotColor: "bg-warning",
           textColor: "text-warning",
-          title: "Amendment Requested",
+          title: "Issue Raised",
           subtitle: <>
               <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>Some changes have been requested. Review the feedback and respond to continue.</span>
+              <span>The client has raised an issue. Review the details and respond to continue.</span>
             </>
         };
       }
       return {
         dotColor: "bg-warning",
         textColor: "text-warning",
-        title: "Amendment Requested",
+        title: "Issue Raised",
         subtitle: <>
             <FileText className="h-3 w-3 flex-shrink-0 mt-0.5" />
-            <span>Your change request has been sent to the tasker. They will review and respond shortly.</span>
+            <span>Your issue has been sent to the tasker. They will review and respond shortly.</span>
           </>
       };
     }
 
-    // AMENDMENT APPROVED
+    // ISSUE APPROVED (amendment_approved)
     if (status === "amendment_approved") {
       return {
         dotColor: "bg-success",
         textColor: "text-success",
-        title: "Amendment Approved",
+        title: "Issue Resolved",
         subtitle: <>
             <CheckCircle2 className="h-3 w-3 flex-shrink-0 mt-0.5" />
-            <span>Changes have been agreed upon. The tasker is now making the requested adjustments.</span>
+            <span>The issue has been resolved. The tasker is now making the agreed adjustments.</span>
           </>
       };
     }

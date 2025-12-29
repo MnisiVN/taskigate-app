@@ -511,8 +511,8 @@ const TaskerHome = () => {
                             <AlertTriangle className="w-5 h-5 text-rose-600" />
                           </div>
                           <div className="flex-1 text-left">
-                            <div className="text-sm font-semibold text-foreground">Amendment Requests</div>
-                            <div className="text-xs text-muted-foreground">{pendingActions.amendmentsToRespond} request{pendingActions.amendmentsToRespond !== 1 ? 's' : ''} need your response</div>
+                            <div className="text-sm font-semibold text-foreground">Issue Requests</div>
+                            <div className="text-xs text-muted-foreground">{pendingActions.amendmentsToRespond} issue{pendingActions.amendmentsToRespond !== 1 ? 's' : ''} need your response</div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
                         </button>}

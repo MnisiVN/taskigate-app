@@ -219,7 +219,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
       completion_requested: { label: "Review Pending", color: "text-orange-600 dark:text-orange-400" },
       awaiting_review: { label: "Awaiting Review", color: "text-orange-600 dark:text-orange-400" },
       completed: { label: "Completed", color: "text-green-600 dark:text-green-400" },
-      amendment_requested: { label: "Amendment Requested", color: "text-orange-600 dark:text-orange-400" },
+      amendment_requested: { label: "Issue Raised", color: "text-orange-600 dark:text-orange-400" },
       disputed: { label: "Disputed", color: "text-red-600 dark:text-red-400" },
       cancelled: { label: "Cancelled", color: "text-red-600 dark:text-red-400" },
     };
