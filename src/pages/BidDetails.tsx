@@ -320,9 +320,9 @@ export default function BidDetails() {
       
       if (bid.status === 'pending') {
         return {
-          dotColor: "bg-primary",
-          textColor: "text-primary",
-          title: "Awaiting Review",
+          dotColor: "bg-blue-500",
+          textColor: "text-blue-600 dark:text-blue-400",
+          title: "Bid Pending Review",
           subtitle: isTasker ? (
             <>
               <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />

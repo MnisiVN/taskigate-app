@@ -20,6 +20,7 @@ import { useTypingIndicator } from "@/hooks/usePresence";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { isSafeImageUrl } from "@/lib/urlValidation";
+import { getStatusConfig } from "@/lib/taskStatusUtils";
 
 interface TaskMessageThreadProps {
   taskId: string;
@@ -211,19 +212,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
   };
 
   const getStatusDisplay = (status: string) => {
-    const statusMap: Record<string, { label: string; color: string }> = {
-      open: { label: "Open", color: "text-foreground" },
-      assigned: { label: "Assigned", color: "text-blue-600 dark:text-blue-400" },
-      in_escrow: { label: "In Escrow", color: "text-orange-600 dark:text-orange-400" },
-      in_progress: { label: "In Progress", color: "text-muted-foreground" },
-      completion_requested: { label: "Awaiting Client Review", color: "text-orange-600 dark:text-orange-400" },
-      awaiting_review: { label: "Awaiting Client Review", color: "text-orange-600 dark:text-orange-400" },
-      completed: { label: "Completed", color: "text-green-600 dark:text-green-400" },
-      amendment_requested: { label: "Issue Raised", color: "text-orange-600 dark:text-orange-400" },
-      disputed: { label: "Disputed", color: "text-red-600 dark:text-red-400" },
-      cancelled: { label: "Cancelled", color: "text-red-600 dark:text-red-400" },
-    };
-    return statusMap[status] || { label: status, color: "text-muted-foreground" };
+    const config = getStatusConfig(status);
+    return { label: config.label, color: config.textColorClass };
   };
 
   const isTaskOwner = taskDetails?.client_id === currentUserId;

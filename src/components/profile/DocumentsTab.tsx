@@ -74,13 +74,15 @@ export const DocumentsTab = () => {
   const getStatusColor = (status?: string) => {
     switch (status) {
       case "approved":
-        return "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400";
+        return "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400";
       case "pending":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400";
+        return "bg-orange-500/10 text-orange-600 border-orange-500/20 dark:text-orange-400";
       case "rejected":
-        return "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400";
+        return "bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400";
+      case "revision_requested":
+        return "bg-rose-500/10 text-rose-600 border-rose-500/20 dark:text-rose-400";
       default:
-        return "bg-muted text-muted-foreground";
+        return "bg-muted text-muted-foreground border-border";
     }
   };
 
