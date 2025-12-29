@@ -733,7 +733,7 @@ export const TaskDetailsRevamped = ({
         budget: task.budget,
         budgetLabel: "Task Amount",
         primaryAction: {
-          label: "Approve",
+          label: "Approve Completion",
           icon: <CheckCircle className="h-5 w-5" />,
           onClick: handleCompleteTask,
           loading: completeTask.isPending,
