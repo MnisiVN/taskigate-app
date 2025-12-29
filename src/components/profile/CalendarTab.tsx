@@ -6,6 +6,7 @@ import { Calendar, Clock, MapPin, User } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatName } from "@/lib/utils";
+import { getStatusColorClasses, getStatusLabel } from "@/lib/taskStatusUtils";
 
 interface ScheduledTask {
   id: string;
@@ -102,21 +103,6 @@ export const CalendarTab = () => {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "open":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400";
-      case "assigned":
-      case "funded":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400";
-      case "in_progress":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400";
-      case "completed":
-        return "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400";
-      default:
-        return "bg-muted text-muted-foreground";
-    }
-  };
 
   if (loading) {
     return (
@@ -172,8 +158,8 @@ export const CalendarTab = () => {
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold mb-2">{task.title}</h3>
-                  <Badge className={getStatusColor(task.status)}>
-                    {task.status}
+                  <Badge className={getStatusColorClasses(task.status)}>
+                    {getStatusLabel(task.status)}
                   </Badge>
                 </div>
               </div>

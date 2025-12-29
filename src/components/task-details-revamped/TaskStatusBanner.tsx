@@ -35,8 +35,8 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        dotColor: "bg-primary",
-        textColor: "text-primary",
+        dotColor: "bg-blue-500",
+        textColor: "text-blue-600 dark:text-blue-400",
         title: "Open for Bids",
         subtitle: <>
             <Eye className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -49,8 +49,8 @@ export const TaskStatusBanner = ({
     if (status === "assigned" && escrowStatus === "pending_deposit") {
       if (isTaskOwner) {
         return {
-          dotColor: "bg-warning",
-          textColor: "text-warning",
+          dotColor: "bg-orange-500",
+          textColor: "text-orange-600 dark:text-orange-400",
           title: "Awaiting Your Payment",
           subtitle: <>
               <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -59,8 +59,8 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        dotColor: "bg-warning",
-        textColor: "text-warning",
+        dotColor: "bg-orange-500",
+        textColor: "text-orange-600 dark:text-orange-400",
         title: "Awaiting Payment",
         subtitle: <>
             <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -72,11 +72,11 @@ export const TaskStatusBanner = ({
     // FUNDED / READY TO START
     if (status === "funded" || status === "assigned" && escrowStatus === "escrow_funded") {
       return {
-        dotColor: "bg-success",
-        textColor: "text-success",
+        dotColor: "bg-indigo-500",
+        textColor: "text-indigo-600 dark:text-indigo-400",
         title: "Ready to Start",
         subtitle: <>
-            <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-success" />
+            <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-emerald-500" />
             <span>Payment secured in escrow — Your funds are protected and will only be released when work is approved.</span>
           </>
       };
@@ -85,11 +85,11 @@ export const TaskStatusBanner = ({
     // IN PROGRESS
     if (status === "in_progress") {
       return {
-        dotColor: "bg-primary",
-        textColor: "text-primary",
+        dotColor: "bg-indigo-500",
+        textColor: "text-indigo-600 dark:text-indigo-400",
         title: "In Progress",
         subtitle: <>
-            <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-success" />
+            <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-emerald-500" />
             <span>Work is underway. Payment remains safely held in escrow until job completion is confirmed.</span>
           </>
       };
@@ -99,8 +99,8 @@ export const TaskStatusBanner = ({
     if (status === "awaiting_review" || status === "completion_requested") {
       if (hasPendingAmendment) {
         return {
-          dotColor: "bg-warning",
-          textColor: "text-warning",
+          dotColor: "bg-rose-500",
+          textColor: "text-rose-600 dark:text-rose-400",
           title: "Issue Raised",
           subtitle: <>
               <FileText className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -110,22 +110,22 @@ export const TaskStatusBanner = ({
       }
       if (isTaskOwner) {
         return {
-          dotColor: "bg-warning",
-          textColor: "text-warning",
+          dotColor: "bg-orange-500",
+          textColor: "text-orange-600 dark:text-orange-400",
           title: "Awaiting Your Review",
           subtitle: autoApprovalTimer ? <>
               
               <span>Review completed work before auto-approval in {autoApprovalTimer}. You can approve, request changes, or raise a concern.</span>
             </> : <>
               <CheckCircle2 className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>The tasker has submitted their work. Please review and approve if satisfied, or request amendments.</span>
+              <span>The tasker has submitted their work. Please review and approve if satisfied, or raise an issue.</span>
             </>
         };
       }
       return {
-        dotColor: "bg-warning",
-        textColor: "text-warning",
-        title: "Awaiting Review",
+        dotColor: "bg-orange-500",
+        textColor: "text-orange-600 dark:text-orange-400",
+        title: "Awaiting Client Review",
         subtitle: <>
             
             <span>Your work has been submitted and is being reviewed — payment will be released upon approval.</span>
@@ -137,8 +137,8 @@ export const TaskStatusBanner = ({
     if (status === "amendment_requested") {
       if (isAssignedTasker) {
         return {
-          dotColor: "bg-warning",
-          textColor: "text-warning",
+          dotColor: "bg-rose-500",
+          textColor: "text-rose-600 dark:text-rose-400",
           title: "Issue Raised",
           subtitle: <>
               <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -147,8 +147,8 @@ export const TaskStatusBanner = ({
         };
       }
       return {
-        dotColor: "bg-warning",
-        textColor: "text-warning",
+        dotColor: "bg-rose-500",
+        textColor: "text-rose-600 dark:text-rose-400",
         title: "Issue Raised",
         subtitle: <>
             <FileText className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -160,8 +160,8 @@ export const TaskStatusBanner = ({
     // ISSUE APPROVED (amendment_approved)
     if (status === "amendment_approved") {
       return {
-        dotColor: "bg-success",
-        textColor: "text-success",
+        dotColor: "bg-teal-500",
+        textColor: "text-teal-600 dark:text-teal-400",
         title: "Issue Resolved",
         subtitle: <>
             <CheckCircle2 className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -173,8 +173,8 @@ export const TaskStatusBanner = ({
     // DISPUTED
     if (status === "disputed") {
       return {
-        dotColor: "bg-destructive",
-        textColor: "text-destructive",
+        dotColor: "bg-red-500",
+        textColor: "text-red-600 dark:text-red-400",
         title: "Dispute Opened",
         subtitle: <>
             <Gavel className="h-3 w-3 flex-shrink-0 mt-0.5" />
@@ -186,8 +186,8 @@ export const TaskStatusBanner = ({
     // COMPLETED
     if (status === "completed") {
       return {
-        dotColor: "bg-muted-foreground",
-        textColor: "text-muted-foreground",
+        dotColor: "bg-emerald-500",
+        textColor: "text-emerald-600 dark:text-emerald-400",
         title: "Task Completed",
         subtitle: <>
             

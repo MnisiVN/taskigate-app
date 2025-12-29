@@ -23,6 +23,7 @@ import { Label } from "./ui/label";
 import { TaskMessageThread } from "./TaskMessageThread";
 import { cn } from "@/lib/utils";
 import { isSafeImageUrl } from "@/lib/urlValidation";
+import { getStatusColorClasses, getStatusLabel } from "@/lib/taskStatusUtils";
 import { useBids, useUpdateBidStatus } from "@/hooks/useBids";
 import { useCompleteTask } from "@/hooks/useCompleteTask";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
@@ -547,16 +548,7 @@ export const TaskDetails = ({
     }
   };
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case "open":
-        return "bg-success/10 text-success border-success/20";
-      case "assigned":
-        return "bg-primary/10 text-primary border-primary/20";
-      case "completed":
-        return "bg-muted text-muted-foreground border-border";
-      default:
-        return "bg-muted text-muted-foreground border-border";
-    }
+    return getStatusColorClasses(status);
   };
   const getBidStatusColor = (status: string) => {
     switch (status) {

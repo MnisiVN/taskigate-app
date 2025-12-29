@@ -28,36 +28,8 @@ interface TaskCardProps {
   isInvited?: boolean;
   hasUserBid?: boolean;
 }
-const getStatusColor = (status: string): string => {
-  const statusLower = status.toLowerCase().replace(/\s+/g, "_");
+import { getStatusColorClasses, getStatusLabel } from "@/lib/taskStatusUtils";
 
-  // Color mapping for each status
-  const colorMap: Record<string, string> = {
-    // Blue - open/available
-    open: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-    // Indigo - assigned/in progress states
-    assigned: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
-    funded: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
-    in_escrow: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
-    in_progress: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
-    // Orange - awaiting client action
-    completion_requested: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-    awaiting_review: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-    // Green - completed successfully
-    completed: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
-    // Red - disputes/escalated
-    disputed: "bg-red-500/10 text-red-600 border-red-500/20",
-    escalated: "bg-red-500/10 text-red-600 border-red-500/20",
-    // Gray - cancelled/inactive
-    cancelled: "bg-gray-500/10 text-gray-600 border-gray-500/20",
-    cancelled_pending_refund: "bg-gray-500/10 text-gray-600 border-gray-500/20",
-    // Rose - issue raised
-    amendment_requested: "bg-rose-500/10 text-rose-600 border-rose-500/20",
-    // Teal - issue resolved
-    amendment_approved: "bg-teal-500/10 text-teal-600 border-teal-500/20",
-  };
-  return colorMap[statusLower] || "bg-muted text-muted-foreground border-border";
-};
 export const TaskCard = ({
   title,
   description,
@@ -185,9 +157,9 @@ export const TaskCard = ({
             
             <Badge
               variant="outline"
-              className={cn("rounded-full text-[10px] lg:text-base px-2 lg:px-4 py-0.5 lg:py-1 border font-medium", getStatusColor(status))}
+              className={cn("rounded-full text-[10px] lg:text-base px-2 lg:px-4 py-0.5 lg:py-1 border font-medium", getStatusColorClasses(status))}
             >
-              {status}
+              {getStatusLabel(status)}
             </Badge>
           </div>
 
