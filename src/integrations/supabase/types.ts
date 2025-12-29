@@ -49,51 +49,91 @@ export type Database = {
           attachments: Json | null
           created_at: string
           deadline: string | null
+          escalated_at: string | null
+          escalated_reason: string | null
           id: string
+          issue_type: string | null
+          marketplace_decided_at: string | null
+          marketplace_decided_by: string | null
+          marketplace_decision: string | null
+          parent_amendment_id: string | null
           proposed_changes: string | null
+          proposed_days_to_deliver: number | null
+          proposed_days_to_inspect: number | null
           proposed_refund: number | null
           reason_category: string
           reason_details: string
           requester_id: string
           responded_at: string | null
+          revision_count: number | null
           status: string
           task_id: string
           tasker_response: string | null
+          tradesafe_amendment_id: string | null
           updated_at: string
         }
         Insert: {
           attachments?: Json | null
           created_at?: string
           deadline?: string | null
+          escalated_at?: string | null
+          escalated_reason?: string | null
           id?: string
+          issue_type?: string | null
+          marketplace_decided_at?: string | null
+          marketplace_decided_by?: string | null
+          marketplace_decision?: string | null
+          parent_amendment_id?: string | null
           proposed_changes?: string | null
+          proposed_days_to_deliver?: number | null
+          proposed_days_to_inspect?: number | null
           proposed_refund?: number | null
           reason_category: string
           reason_details: string
           requester_id: string
           responded_at?: string | null
+          revision_count?: number | null
           status?: string
           task_id: string
           tasker_response?: string | null
+          tradesafe_amendment_id?: string | null
           updated_at?: string
         }
         Update: {
           attachments?: Json | null
           created_at?: string
           deadline?: string | null
+          escalated_at?: string | null
+          escalated_reason?: string | null
           id?: string
+          issue_type?: string | null
+          marketplace_decided_at?: string | null
+          marketplace_decided_by?: string | null
+          marketplace_decision?: string | null
+          parent_amendment_id?: string | null
           proposed_changes?: string | null
+          proposed_days_to_deliver?: number | null
+          proposed_days_to_inspect?: number | null
           proposed_refund?: number | null
           reason_category?: string
           reason_details?: string
           requester_id?: string
           responded_at?: string | null
+          revision_count?: number | null
           status?: string
           task_id?: string
           tasker_response?: string | null
+          tradesafe_amendment_id?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "amendments_parent_amendment_id_fkey"
+            columns: ["parent_amendment_id"]
+            isOneToOne: false
+            referencedRelation: "amendments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "amendments_task_id_fkey"
             columns: ["task_id"]
@@ -1919,6 +1959,7 @@ export type Database = {
         | "cancelled"
         | "amendment_requested"
         | "amendment_approved"
+        | "escalated"
       wallet_entry_type:
         | "top_up"
         | "deposit"
@@ -2107,6 +2148,7 @@ export const Constants = {
         "cancelled",
         "amendment_requested",
         "amendment_approved",
+        "escalated",
       ],
       wallet_entry_type: [
         "top_up",

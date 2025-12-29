@@ -32,8 +32,10 @@ import { BidSubmissionForm } from "@/components/BidSubmissionForm";
 import { BecomeTaskerInvite } from "@/components/BecomeTaskerInvite";
 import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
 import { CompletionEvidenceModal } from "@/components/CompletionEvidenceModal";
-import { DeclineCompletionModal } from "@/components/DeclineCompletionModal";
-import { AmendmentResponseSheet } from "@/components/AmendmentResponseSheet";
+import { RaiseIssueModal } from "@/components/RaiseIssueModal";
+import { IssueResponseSheet } from "@/components/IssueResponseSheet";
+import { EscalationConfirmModal } from "@/components/EscalationConfirmModal";
+import { useEscalateIssue } from "@/hooks/useEscalation";
 import { useBids, useUpdateBidStatus } from "@/hooks/useBids";
 import { useEscrow } from "@/hooks/useEscrow";
 import { useCompleteTask } from "@/hooks/useCompleteTask";
@@ -147,7 +149,8 @@ export const TaskDetailsRevamped = ({
   const [bidsExpanded, setBidsExpanded] = useState(false);
   const [isMessageSheetOpen, setIsMessageSheetOpen] = useState(false);
   const [isEvidenceModalOpen, setIsEvidenceModalOpen] = useState(false);
-  const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
+  const [isRaiseIssueModalOpen, setIsRaiseIssueModalOpen] = useState(false);
+  const [isEscalationModalOpen, setIsEscalationModalOpen] = useState(false);
   const [locationDistance, setLocationDistance] = useState<number | null>(null);
   const [bidSubmissionLoading, setBidSubmissionLoading] = useState({
     isLoading: false,
@@ -412,8 +415,8 @@ export const TaskDetailsRevamped = ({
       setCompleteTaskStage('idle');
     }
   };
-  const handleDeclineAmendment = async (data: any) => {
-    setIsDeclineModalOpen(false);
+  const handleRaiseIssue = async (data: any) => {
+    setIsRaiseIssueModalOpen(false);
     setAmendmentLoading({
       isLoading: true,
       message: 'Submitting amendment request...'
@@ -448,7 +451,7 @@ export const TaskDetailsRevamped = ({
         taskId: task.id,
         reason: data.reason
       });
-      setIsDeclineModalOpen(false);
+      setIsRaiseIssueModalOpen(false);
     } catch (error) {
       // Error handled in hook
     }
@@ -738,8 +741,8 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <AlertCircle className="h-5 w-5" />,
-          label: "Decline",
-          onClick: () => setIsDeclineModalOpen(true)
+          label: "Raise Issue",
+          onClick: () => setIsRaiseIssueModalOpen(true)
         },
         tertiaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
@@ -1700,13 +1703,22 @@ export const TaskDetailsRevamped = ({
         message: message || ''
       })} />
 
-        <DeclineCompletionModal open={isDeclineModalOpen} onOpenChange={setIsDeclineModalOpen} onAmendment={handleDeclineAmendment} onDispute={handleDeclineDispute} isSubmitting={createAmendment.isPending || createDispute.isPending} maxRefundAmount={taskerEarnings} taskId={task.id} />
+        <RaiseIssueModal open={isRaiseIssueModalOpen} onOpenChange={setIsRaiseIssueModalOpen} onSubmit={handleRaiseIssue} isSubmitting={createAmendment.isPending} maxRefundAmount={taskerEarnings} taskId={task.id} />
 
-        {/* Amendment Response Sheet */}
-        {pendingAmendment && <AmendmentResponseSheet open={isAmendmentSheetOpen} onOpenChange={setIsAmendmentSheetOpen} response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""} onResponseChange={value => {
+        {/* Issue Response Sheet */}
+        {pendingAmendment && <IssueResponseSheet open={isAmendmentSheetOpen} onOpenChange={setIsAmendmentSheetOpen} response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""} onResponseChange={value => {
         setSelectedAmendmentId(pendingAmendment.id);
         setAmendmentResponse(value);
-      }} onAccept={() => handleRespondToAmendment(pendingAmendment.id, true)} onDecline={() => handleRespondToAmendment(pendingAmendment.id, false)} isSubmitting={respondToAmendment.isPending} />}
+      }} onAccept={() => handleRespondToAmendment(pendingAmendment.id, true)} onDecline={() => handleRespondToAmendment(pendingAmendment.id, false)} isSubmitting={respondToAmendment.isPending} issue={{
+        issueType: pendingAmendment.issue_type,
+        reasonCategory: pendingAmendment.reason_category,
+        reasonDetails: pendingAmendment.reason_details,
+        proposedRefund: pendingAmendment.proposed_refund,
+        proposedDaysToDeliver: pendingAmendment.proposed_days_to_deliver,
+        proposedDaysToInspect: pendingAmendment.proposed_days_to_inspect,
+        proposedChanges: pendingAmendment.proposed_changes,
+        attachments: pendingAmendment.attachments as string[] | undefined,
+      }} />}
 
         {/* Cancel Task - Drawer on mobile, Dialog on desktop */}
         {isMobile ? <Drawer open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
