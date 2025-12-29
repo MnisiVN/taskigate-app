@@ -136,17 +136,25 @@ export const useRespondToAmendment = (options?: {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ amendmentId, taskId, accepted, response }: { 
+    mutationFn: async ({ amendmentId, taskId, accepted, response, counterOffer }: { 
       amendmentId: string; 
       taskId: string;
       accepted: boolean; 
-      response: string 
+      response: string;
+      counterOffer?: {
+        type: 'discount' | 'rework' | 'extend_inspection';
+        proposedRefund?: number;
+        proposedDaysToDeliver?: number;
+        proposedDaysToInspect?: number;
+        message?: string;
+      };
     }) => {
       const { data, error } = await supabase.functions.invoke('respond-to-amendment', {
         body: {
           amendmentId,
           accepted,
           response,
+          counterOffer,
         },
       });
 

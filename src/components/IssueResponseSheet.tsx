@@ -1,11 +1,22 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, X, DollarSign, RefreshCw, Clock, AlertCircle } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Check, X, DollarSign, RefreshCw, Clock, AlertCircle, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+interface CounterOffer {
+  type: 'discount' | 'rework' | 'extend_inspection';
+  proposedRefund?: number;
+  proposedDaysToDeliver?: number;
+  proposedDaysToInspect?: number;
+  message: string;
+}
 
 interface IssueResponseSheetProps {
   open: boolean;
@@ -13,7 +24,7 @@ interface IssueResponseSheetProps {
   response: string;
   onResponseChange: (response: string) => void;
   onAccept: () => void;
-  onDecline: () => void;
+  onDecline: (counterOffer?: CounterOffer) => void;
   isSubmitting: boolean;
   issue?: {
     issueType?: string;
@@ -25,6 +36,7 @@ interface IssueResponseSheetProps {
     proposedChanges?: string;
     attachments?: string[];
   } | null;
+  maxAmount?: number;
 }
 
 const ISSUE_TYPE_LABELS: Record<string, { label: string; icon: React.ElementType; color: string }> = {
@@ -34,12 +46,17 @@ const ISSUE_TYPE_LABELS: Record<string, { label: string; icon: React.ElementType
 };
 
 const REASON_LABELS: Record<string, string> = {
+  // Work issue categories
   quality_issues: "Quality Issues",
   incomplete_work: "Incomplete Work",
   scope_mismatch: "Scope Mismatch",
   missed_deadline: "Missed Deadline",
   missing_documentation: "Missing Documentation",
   other: "Other",
+  // Inspection extension categories
+  complex_deliverables: "Complex Deliverables",
+  third_party_verification: "Awaiting Third-Party Verification",
+  personal_circumstances: "Personal Circumstances",
   // Legacy reason categories
   missing_deliverables: "Missing or Low-Quality Deliverables",
   no_proof: "No Proof / Can't Access Files",
@@ -55,9 +72,52 @@ export const IssueResponseSheet = ({
   onDecline,
   isSubmitting,
   issue,
+  maxAmount = 0,
 }: IssueResponseSheetProps) => {
+  const [showCounterOffer, setShowCounterOffer] = useState(false);
+  const [counterOfferType, setCounterOfferType] = useState<'discount' | 'rework' | 'extend_inspection'>('discount');
+  const [counterRefund, setCounterRefund] = useState("0");
+  const [counterDaysToDeliver, setCounterDaysToDeliver] = useState("3");
+  const [counterDaysToInspect, setCounterDaysToInspect] = useState("2");
+
   const issueTypeInfo = issue?.issueType ? ISSUE_TYPE_LABELS[issue.issueType] : null;
   const IssueIcon = issueTypeInfo?.icon || AlertCircle;
+
+  const handleDecline = () => {
+    if (showCounterOffer) {
+      const counterOffer: CounterOffer = {
+        type: counterOfferType,
+        message: response,
+      };
+
+      if (counterOfferType === 'discount') {
+        counterOffer.proposedRefund = parseFloat(counterRefund) || 0;
+      } else if (counterOfferType === 'rework') {
+        counterOffer.proposedDaysToDeliver = parseInt(counterDaysToDeliver) || 3;
+        counterOffer.proposedDaysToInspect = parseInt(counterDaysToInspect) || 2;
+      } else if (counterOfferType === 'extend_inspection') {
+        counterOffer.proposedDaysToInspect = parseInt(counterDaysToInspect) || 2;
+      }
+
+      onDecline(counterOffer);
+    } else {
+      onDecline();
+    }
+  };
+
+  const resetCounterOffer = () => {
+    setCounterRefund("0");
+    setCounterDaysToDeliver("3");
+    setCounterDaysToInspect("2");
+    setCounterOfferType('discount');
+  };
+
+  const handleToggleCounterOffer = (checked: boolean) => {
+    setShowCounterOffer(checked);
+    if (!checked) {
+      resetCounterOffer();
+    }
+  };
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -102,7 +162,7 @@ export const IssueResponseSheet = ({
 
               {/* Proposed Resolution */}
               <div>
-                <p className="text-xs text-muted-foreground mb-2">Proposed Resolution</p>
+                <p className="text-xs text-muted-foreground mb-2">Client's Proposed Resolution</p>
                 
                 {issue.issueType === 'discount' && issue.proposedRefund !== undefined && (
                   <div className="flex items-center gap-2 text-sm">
@@ -181,21 +241,154 @@ export const IssueResponseSheet = ({
               placeholder="Explain how you'll address the issue or why you disagree..."
               value={response}
               onChange={(e) => onResponseChange(e.target.value)}
-              rows={4}
+              rows={3}
               className="resize-none"
             />
           </div>
+
+          {/* Counter-Offer Toggle */}
+          <div className="flex items-center justify-between py-2 px-3 bg-muted/50 rounded-lg">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-muted-foreground" />
+              <Label htmlFor="counter-offer-toggle" className="text-sm cursor-pointer">
+                Make a counter-offer
+              </Label>
+            </div>
+            <Switch
+              id="counter-offer-toggle"
+              checked={showCounterOffer}
+              onCheckedChange={handleToggleCounterOffer}
+            />
+          </div>
+
+          {/* Counter-Offer Form */}
+          {showCounterOffer && (
+            <div className="space-y-4 p-4 border border-border rounded-lg bg-background">
+              <p className="text-sm font-medium">Your Counter-Offer</p>
+              
+              {/* Counter-offer type selection */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCounterOfferType('discount')}
+                  className={cn(
+                    "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all",
+                    counterOfferType === 'discount' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <DollarSign className={cn("h-4 w-4", counterOfferType === 'discount' && "text-primary")} />
+                  <span className="text-xs">Discount</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCounterOfferType('rework')}
+                  className={cn(
+                    "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all",
+                    counterOfferType === 'rework' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <RefreshCw className={cn("h-4 w-4", counterOfferType === 'rework' && "text-primary")} />
+                  <span className="text-xs">Rework</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCounterOfferType('extend_inspection')}
+                  className={cn(
+                    "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all",
+                    counterOfferType === 'extend_inspection' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <Clock className={cn("h-4 w-4", counterOfferType === 'extend_inspection' && "text-primary")} />
+                  <span className="text-xs">Extend</span>
+                </button>
+              </div>
+
+              {/* Counter-offer fields based on type */}
+              {counterOfferType === 'discount' && (
+                <div className="space-y-2">
+                  <Label htmlFor="counter-refund">Counter discount amount (R)</Label>
+                  <Input
+                    id="counter-refund"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max={maxAmount}
+                    placeholder="0.00"
+                    value={counterRefund}
+                    onChange={(e) => {
+                      const value = parseFloat(e.target.value) || 0;
+                      if (value <= maxAmount) {
+                        setCounterRefund(e.target.value);
+                      } else {
+                        setCounterRefund(maxAmount.toFixed(2));
+                      }
+                    }}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Offer a smaller discount than what the client requested
+                  </p>
+                </div>
+              )}
+
+              {counterOfferType === 'rework' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="counter-days-deliver">Days to fix</Label>
+                    <Input
+                      id="counter-days-deliver"
+                      type="number"
+                      min="1"
+                      max="14"
+                      value={counterDaysToDeliver}
+                      onChange={(e) => setCounterDaysToDeliver(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="counter-days-inspect">Days to review</Label>
+                    <Input
+                      id="counter-days-inspect"
+                      type="number"
+                      min="1"
+                      max="7"
+                      value={counterDaysToInspect}
+                      onChange={(e) => setCounterDaysToInspect(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {counterOfferType === 'extend_inspection' && (
+                <div className="space-y-2">
+                  <Label htmlFor="counter-days-inspect-ext">Days to extend inspection</Label>
+                  <Input
+                    id="counter-days-inspect-ext"
+                    type="number"
+                    min="1"
+                    max="7"
+                    value={counterDaysToInspect}
+                    onChange={(e) => setCounterDaysToInspect(e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+          )}
           
           {/* Action Buttons */}
           <div className="flex gap-3">
             <Button
               variant="outline"
               className="flex-1"
-              onClick={onDecline}
+              onClick={handleDecline}
               disabled={!response.trim() || isSubmitting}
             >
               <X className="h-4 w-4 mr-2" />
-              Decline
+              {showCounterOffer ? "Send Counter-Offer" : "Decline"}
             </Button>
             <Button
               className="flex-1"
@@ -208,7 +401,9 @@ export const IssueResponseSheet = ({
           </div>
 
           <p className="text-xs text-muted-foreground text-center">
-            If you decline, the client can revise their request or escalate to marketplace review.
+            {showCounterOffer 
+              ? "Your counter-offer will be sent to the client for their consideration."
+              : "If you decline, the client can revise their request or escalate to marketplace review."}
           </p>
         </div>
       </DrawerContent>
