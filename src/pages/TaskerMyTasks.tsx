@@ -89,7 +89,7 @@ const tabs: TabConfig[] = [
   },
   {
     key: "amendment_requested",
-    label: "Amendments",
+    label: "Issues",
     icon: AlertTriangle,
   },
   {

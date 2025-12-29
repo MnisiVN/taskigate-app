@@ -111,9 +111,9 @@ const getProgressMessage = (status: TaskStatus, escrowStatus?: string): string =
     case 'awaiting_review':
       return 'Please review the completed work and approve or request changes.';
     case 'amendment_requested':
-      return 'You requested changes. Waiting for the tasker to respond.';
+      return 'You raised an issue. Waiting for the tasker to respond.';
     case 'amendment_approved':
-      return 'Changes approved. The tasker is making the requested adjustments.';
+      return 'Issue resolved. The tasker is making the requested adjustments.';
     case 'completed':
       return 'Task successfully completed! Thank you for using Taskigate.';
     case 'cancelled':

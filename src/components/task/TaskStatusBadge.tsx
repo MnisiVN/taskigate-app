@@ -31,9 +31,9 @@ export function TaskStatusBadge({ status, size = 'md' }: TaskStatusBadgeProps) {
       case 'cancelled_pending_refund':
         return { label: 'Cancelled', variant: 'outline' as const };
       case 'amendment_requested':
-        return { label: 'Amendment Requested', variant: 'warning' as const };
+        return { label: 'Issue Raised', variant: 'warning' as const };
       case 'amendment_approved':
-        return { label: 'Amendment Approved', variant: 'default' as const };
+        return { label: 'Issue Approved', variant: 'default' as const };
       default:
         return { label: status, variant: 'outline' as const };
     }
