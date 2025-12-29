@@ -33,18 +33,27 @@ const getStatusColor = (status: string): string => {
 
   // Color mapping for each status
   const colorMap: Record<string, string> = {
+    // Blue - open/available
     open: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-    in_escrow: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-    in_progress: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    // Indigo - assigned/in progress states
     assigned: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
-    funded: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+    funded: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
+    in_escrow: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
+    in_progress: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
+    // Orange - awaiting client action
     completion_requested: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-    awaiting_review: "bg-yellow-500/10 text-yellow-700 border-yellow-500/20",
-    completed: "bg-green-500/10 text-green-600 border-green-500/20",
+    awaiting_review: "bg-orange-500/10 text-orange-600 border-orange-500/20",
+    // Green - completed successfully
+    completed: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+    // Red - disputes/escalated
     disputed: "bg-red-500/10 text-red-600 border-red-500/20",
+    escalated: "bg-red-500/10 text-red-600 border-red-500/20",
+    // Gray - cancelled/inactive
     cancelled: "bg-gray-500/10 text-gray-600 border-gray-500/20",
-    cancelled_pending_refund: "bg-slate-500/10 text-slate-600 border-slate-500/20",
-    amendment_requested: "bg-pink-500/10 text-pink-600 border-pink-500/20",
+    cancelled_pending_refund: "bg-gray-500/10 text-gray-600 border-gray-500/20",
+    // Rose - issue raised
+    amendment_requested: "bg-rose-500/10 text-rose-600 border-rose-500/20",
+    // Teal - issue resolved
     amendment_approved: "bg-teal-500/10 text-teal-600 border-teal-500/20",
   };
   return colorMap[statusLower] || "bg-muted text-muted-foreground border-border";

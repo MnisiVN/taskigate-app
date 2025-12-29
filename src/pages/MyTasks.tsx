@@ -46,7 +46,7 @@ const tabs: TabConfig[] = [{
   icon: ClipboardList
 }, {
   key: "awaiting_review",
-  label: "Awaiting Review",
+  label: "Awaiting Client Review",
   icon: Clock
 }, {
   key: "disputed",
