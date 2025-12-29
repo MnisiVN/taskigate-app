@@ -98,3 +98,9 @@ verify_jwt = true
 
 [functions.reconcile-task-statuses]
 verify_jwt = false
+
+[functions.escalate-issue]
+verify_jwt = true
+
+[functions.resolve-escalation]
+verify_jwt = true
