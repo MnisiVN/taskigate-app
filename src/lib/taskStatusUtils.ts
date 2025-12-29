@@ -58,7 +58,7 @@ export const getStatusConfig = (status: TaskStatus | string): StatusConfig => {
     case 'completion_requested':
     case 'awaiting_review':
       return {
-        label: 'Awaiting Client Review',
+        label: 'Client Review',
         variant: 'pending',
         colorClasses: 'bg-orange-500/10 text-orange-600 border-orange-500/20 dark:text-orange-400',
         textColorClass: 'text-orange-600 dark:text-orange-400',
