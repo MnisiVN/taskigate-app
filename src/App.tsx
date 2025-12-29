@@ -63,6 +63,7 @@ const StrikesManagement = lazy(() => import("./pages/admin/StrikesManagement"));
 const TasksManagement = lazy(() => import("./pages/admin/TasksManagement"));
 const DisputesManagement = lazy(() => import("./pages/admin/DisputesManagement"));
 const AmendmentsManagement = lazy(() => import("./pages/admin/AmendmentsManagement"));
+const EscalationsManagement = lazy(() => import("./pages/admin/EscalationsManagement"));
 const TaskTemplatesManagement = lazy(() => import("./pages/admin/TaskTemplatesManagement"));
 const EscrowsManagement = lazy(() => import("./pages/admin/EscrowsManagement"));
 const WalletsManagement = lazy(() => import("./pages/admin/WalletsManagement"));
@@ -186,6 +187,7 @@ const App: React.FC = () => (
                     <Route path="/admin/users/kyc" element={<ProtectedRoute requiredRole="admin"><KYCVerification /></ProtectedRoute>} />
                     <Route path="/admin/users/strikes" element={<ProtectedRoute requiredRole="admin"><StrikesManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks" element={<ProtectedRoute requiredRole="admin"><TasksManagement /></ProtectedRoute>} />
+                    <Route path="/admin/tasks/escalations" element={<ProtectedRoute requiredRole="admin"><EscalationsManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/amendments" element={<ProtectedRoute requiredRole="admin"><AmendmentsManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />

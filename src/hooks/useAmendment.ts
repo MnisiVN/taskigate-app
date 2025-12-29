@@ -10,6 +10,10 @@ interface AmendmentRequest {
   proposedChanges?: string;
   proposedRefund?: number;
   attachments?: string[];
+  // New issue type fields
+  issueType?: 'discount' | 'rework' | 'extend_inspection';
+  proposedDaysToDeliver?: number;
+  proposedDaysToInspect?: number;
 }
 
 export const useCreateAmendment = (options?: {
@@ -28,6 +32,9 @@ export const useCreateAmendment = (options?: {
           proposedChanges: params.proposedChanges,
           proposedRefund: params.proposedRefund,
           attachments: params.attachments,
+          issueType: params.issueType,
+          proposedDaysToDeliver: params.proposedDaysToDeliver,
+          proposedDaysToInspect: params.proposedDaysToInspect,
         },
       });
 

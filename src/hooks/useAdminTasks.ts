@@ -66,6 +66,84 @@ export const useAdminTasks = (filters?: {
   });
 };
 
+// Hook to fetch escalated tasks for admin review
+export const useAdminEscalations = () => {
+  return useQuery({
+    queryKey: ['admin-escalations'],
+    queryFn: async () => {
+      // Fetch tasks with status 'escalated'
+      const { data: tasks, error: tasksError } = await supabase
+        .from('tasks')
+        .select('*')
+        .eq('status', 'escalated')
+        .order('updated_at', { ascending: false });
+
+      if (tasksError) throw tasksError;
+      if (!tasks || tasks.length === 0) return [];
+
+      // Get unique IDs
+      const clientIds = [...new Set(tasks.map(t => t.client_id))];
+      const taskIds = tasks.map(t => t.id);
+      const acceptedBidIds = tasks.filter(t => t.accepted_bid_id).map(t => t.accepted_bid_id);
+
+      // Fetch related data in parallel
+      const [profilesResult, amendmentsResult, bidsResult] = await Promise.all([
+        supabase.rpc('get_public_profiles', { profile_user_ids: clientIds }),
+        supabase.from('amendments')
+          .select('*')
+          .in('task_id', taskIds)
+          .eq('status', 'escalated')
+          .order('escalated_at', { ascending: false }),
+        acceptedBidIds.length > 0
+          ? supabase.from('bids').select('id, tasker_id').in('id', acceptedBidIds)
+          : Promise.resolve({ data: [] }),
+      ]);
+
+      type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
+      const profileMap = new Map<string, ProfileData>(
+        (profilesResult.data as ProfileData[] || []).map(p => [p.user_id, p])
+      );
+
+      // Get tasker IDs and fetch their profiles
+      const taskerIds = [...new Set((bidsResult.data || []).map(b => b.tasker_id))];
+      let taskerProfileMap = new Map<string, ProfileData>();
+      
+      if (taskerIds.length > 0) {
+        const { data: taskerProfiles } = await supabase.rpc('get_public_profiles', { 
+          profile_user_ids: taskerIds 
+        });
+        taskerProfileMap = new Map(
+          (taskerProfiles as ProfileData[] || []).map(p => [p.user_id, p])
+        );
+      }
+
+      // Map bids to task for easy lookup
+      const bidMap = new Map((bidsResult.data || []).map(b => [b.id, b]));
+
+      // Group amendments by task
+      const amendmentsByTask = (amendmentsResult.data || []).reduce((acc, amendment) => {
+        if (!acc[amendment.task_id]) {
+          acc[amendment.task_id] = [];
+        }
+        acc[amendment.task_id].push(amendment);
+        return acc;
+      }, {} as Record<string, any[]>);
+
+      return tasks.map(task => {
+        const bid = task.accepted_bid_id ? bidMap.get(task.accepted_bid_id) : null;
+        const taskerId = bid?.tasker_id;
+        
+        return {
+          ...task,
+          client: profileMap.get(task.client_id),
+          tasker: taskerId ? taskerProfileMap.get(taskerId) : null,
+          amendments: amendmentsByTask[task.id] || [],
+        };
+      });
+    },
+  });
+};
+
 export const useAdminDisputes = (status?: string) => {
   return useQuery({
     queryKey: ['admin-disputes', status],
