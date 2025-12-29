@@ -70,8 +70,8 @@ export const useResolveEscalation = (options?: {
     mutationFn: async (params: { 
       amendmentId: string;
       decision: string;
-      decisionType: 'discount' | 'rework' | 'accept_as_is';
-      discountAmount?: number;
+      decisionType: 'discount' | 'rework' | 'extend_inspection' | 'accept_as_is';
+      discount?: number;
       daysToDeliver?: number;
       daysToInspect?: number;
       notes?: string;
@@ -88,6 +88,7 @@ export const useResolveEscalation = (options?: {
       options?.onStatusChange?.("Escalation resolved!");
       toast.success("Escalation resolved");
       
+      await queryClient.invalidateQueries({ queryKey: ['admin-escalations'] });
       await queryClient.invalidateQueries({ queryKey: ['amendments'] });
       await queryClient.invalidateQueries({ queryKey: ['tasks'] });
       await queryClient.invalidateQueries({ queryKey: ['my-tasks'] });

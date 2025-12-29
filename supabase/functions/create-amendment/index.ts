@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { taskId, reasonCategory, reasonDetails, proposedChanges, proposedRefund, attachments } = await req.json();
+    const { taskId, reasonCategory, reasonDetails, proposedChanges, proposedRefund, attachments, issueType, proposedDaysToDeliver, proposedDaysToInspect } = await req.json();
 
     console.log('Creating amendment for task:', taskId);
 
@@ -215,6 +215,9 @@ Deno.serve(async (req) => {
         proposed_refund: proposedRefund,
         attachments: uploadedUrls,
         deadline: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(), // 48 hours
+        issue_type: issueType || null,
+        proposed_days_to_deliver: proposedDaysToDeliver || null,
+        proposed_days_to_inspect: proposedDaysToInspect || null,
       })
       .select()
       .single();
