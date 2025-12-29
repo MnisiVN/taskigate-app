@@ -70,11 +70,17 @@ export const TaskCard = ({
     ? formatTaskBudget(budgetData, acceptedBidAmount)
     : budget || 'Budget TBD';
   
+  // Check if task is in a terminal state
+  const terminalStatuses = ['completed', 'cancelled', 'cancelled_pending_refund'];
+  const isTerminal = terminalStatuses.includes(status.toLowerCase());
+  
   return (
     <div
       className={cn(
         "bg-card rounded-xl border transition-smooth hover:shadow-card active:scale-[0.99] cursor-pointer shadow-card relative",
-        showInvited ? "border-violet-500/50 ring-1 ring-violet-500/20" : urgency === "urgent" ? "border-warning/50" : isNew ? "border-green-500/50" : "border-border",
+        !isTerminal && showInvited ? "border-violet-500/50 ring-1 ring-violet-500/20" : 
+        !isTerminal && urgency === "urgent" ? "border-warning/50" : 
+        !isTerminal && isNew ? "border-green-500/50" : "border-border",
         className,
       )}
       {...hoverHandlers}
@@ -82,8 +88,6 @@ export const TaskCard = ({
       {/* Priority badge - top right corner: Invited > Urgent > (New is top left) */}
       {/* Hide urgent/new badges for terminal statuses */}
       {(() => {
-        const terminalStatuses = ['completed', 'cancelled', 'cancelled_pending_refund'];
-        const isTerminal = terminalStatuses.includes(status.toLowerCase());
         
         if (showInvited && !isTerminal) {
           return (
