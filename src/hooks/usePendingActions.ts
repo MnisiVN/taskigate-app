@@ -32,13 +32,13 @@ export const usePendingActions = (): number => {
         }
       }
 
-      // For taskers: count tasks awaiting review
+      // For taskers: count tasks awaiting review or needing resubmission
       // @ts-ignore - Supabase type inference issue
       const taskerResult = await supabase
         .from('tasks')
         .select('id', { count: 'exact', head: true })
         .eq('tasker_id', user.id)
-        .in('status', ['awaiting_review', 'amendment_requested']);
+        .in('status', ['awaiting_review', 'amendment_requested', 'amendment_approved']);
 
       total += taskerResult.count || 0;
       return total;
