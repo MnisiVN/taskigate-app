@@ -80,35 +80,50 @@ export const TaskCard = ({
       {...hoverHandlers}
     >
       {/* Priority badge - top right corner: Invited > Urgent > (New is top left) */}
-      {showInvited ? (
-        <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
-          <Badge
-            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-500 hover:to-purple-600 text-white border-0"
-          >
-            <Mail className="h-2.5 w-2.5" />
-            Invited
-          </Badge>
-        </div>
-      ) : urgency === "urgent" ? (
-        <div className="absolute -top-3 -right-1 z-10">
-          <Badge
-            variant="destructive"
-            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
-          >
-            <AlertCircle className="h-2.5 w-2.5" />
-            Urgent
-          </Badge>
-        </div>
-      ) : isNew ? (
-        <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
-          <Badge
-            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border"
-          >
-            <Sparkles className="h-2.5 w-2.5" />
-            New
-          </Badge>
-        </div>
-      ) : null}
+      {/* Hide urgent/new badges for terminal statuses */}
+      {(() => {
+        const terminalStatuses = ['completed', 'cancelled', 'cancelled_pending_refund'];
+        const isTerminal = terminalStatuses.includes(status.toLowerCase());
+        
+        if (showInvited && !isTerminal) {
+          return (
+            <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+              <Badge
+                className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-500 hover:to-purple-600 text-white border-0"
+              >
+                <Mail className="h-2.5 w-2.5" />
+                Invited
+              </Badge>
+            </div>
+          );
+        }
+        if (urgency === "urgent" && !isTerminal) {
+          return (
+            <div className="absolute -top-3 -right-1 z-10">
+              <Badge
+                variant="destructive"
+                className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
+              >
+                <AlertCircle className="h-2.5 w-2.5" />
+                Urgent
+              </Badge>
+            </div>
+          );
+        }
+        if (isNew && !isTerminal) {
+          return (
+            <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+              <Badge
+                className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border"
+              >
+                <Sparkles className="h-2.5 w-2.5" />
+                New
+              </Badge>
+            </div>
+          );
+        }
+        return null;
+      })()}
 
       <div className="flex h-24 lg:h-auto lg:flex-col">
         {/* Image - Left Side Full Height attached to edges (top on desktop) */}
