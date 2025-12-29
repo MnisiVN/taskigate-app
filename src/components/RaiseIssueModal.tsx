@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -59,8 +59,8 @@ const ISSUE_TYPES = [
   }
 ];
 
-// Reason categories
-const REASON_CATEGORIES = [
+// Reason categories for discount and rework
+const WORK_ISSUE_CATEGORIES = [
   { 
     value: "quality_issues", 
     label: "Quality Issues",
@@ -93,6 +93,30 @@ const REASON_CATEGORIES = [
   },
 ];
 
+// Reason categories for extending inspection time
+const INSPECTION_EXTENSION_CATEGORIES = [
+  { 
+    value: "complex_deliverables", 
+    label: "Complex Deliverables",
+    description: "Need more time to thoroughly check the work"
+  },
+  { 
+    value: "third_party_verification", 
+    label: "Awaiting Third-Party Verification",
+    description: "Need external expert to review the work"
+  },
+  { 
+    value: "personal_circumstances", 
+    label: "Personal Circumstances",
+    description: "Temporarily unavailable to review properly"
+  },
+  { 
+    value: "other", 
+    label: "Other",
+    description: "Other reason for needing more time"
+  },
+];
+
 interface RaiseIssueModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -121,7 +145,7 @@ export const RaiseIssueModal = ({
 }: RaiseIssueModalProps) => {
   const isMobile = useIsMobile();
   const [issueType, setIssueType] = useState<string>("discount");
-  const [reasonCategory, setReasonCategory] = useState(REASON_CATEGORIES[0].value);
+  const [reasonCategory, setReasonCategory] = useState("");
   const [reasonDetails, setReasonDetails] = useState("");
   const [proposedChanges, setProposedChanges] = useState("");
   const [proposedRefund, setProposedRefund] = useState("0");
@@ -132,6 +156,20 @@ export const RaiseIssueModal = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const selectedIssueType = ISSUE_TYPES.find(t => t.value === issueType);
+
+  // Get appropriate reason categories based on issue type
+  const reasonCategories = useMemo(() => {
+    if (issueType === 'extend_inspection') {
+      return INSPECTION_EXTENSION_CATEGORIES;
+    }
+    return WORK_ISSUE_CATEGORIES;
+  }, [issueType]);
+
+  // Reset reason category when issue type changes
+  const handleIssueTypeChange = (newType: string) => {
+    setIssueType(newType);
+    setReasonCategory(""); // Reset to force user to select appropriate reason
+  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -192,7 +230,7 @@ export const RaiseIssueModal = ({
     // Add type-specific fields
     if (issueType === 'discount') {
       data.proposedRefund = proposedRefund ? parseFloat(proposedRefund) : undefined;
-      data.proposedChanges = proposedChanges || undefined;
+      // No proposedChanges for discount - client wants money, not fixes
     } else if (issueType === 'rework') {
       data.proposedDaysToDeliver = parseInt(proposedDaysToDeliver) || 3;
       data.proposedDaysToInspect = parseInt(proposedDaysToInspect) || 2;
@@ -205,7 +243,7 @@ export const RaiseIssueModal = ({
     
     // Reset form
     setIssueType("discount");
-    setReasonCategory(REASON_CATEGORIES[0].value);
+    setReasonCategory("");
     setReasonDetails("");
     setProposedChanges("");
     setProposedRefund("0");
@@ -235,7 +273,7 @@ export const RaiseIssueModal = ({
                 <button
                   key={type.value}
                   type="button"
-                  onClick={() => setIssueType(type.value)}
+                  onClick={() => handleIssueTypeChange(type.value)}
                   className={cn(
                     "flex items-start gap-3 p-3 rounded-lg border text-left transition-all",
                     isSelected 
@@ -262,15 +300,17 @@ export const RaiseIssueModal = ({
           </div>
         </div>
 
-        {/* Reason Category */}
+        {/* Reason Category - Dynamic based on issue type */}
         <div className="space-y-2">
-          <Label htmlFor="category">What's the issue?</Label>
+          <Label htmlFor="category">
+            {issueType === 'extend_inspection' ? "Why do you need more time?" : "What's the issue?"}
+          </Label>
           <Select value={reasonCategory} onValueChange={setReasonCategory}>
             <SelectTrigger>
               <SelectValue placeholder="Select a reason" />
             </SelectTrigger>
             <SelectContent className="z-[9999] bg-popover border border-border">
-              {REASON_CATEGORIES.map((cat) => (
+              {reasonCategories.map((cat) => (
                 <SelectItem key={cat.value} value={cat.value}>
                   <div className="flex flex-col">
                     <span>{cat.label}</span>
@@ -284,10 +324,14 @@ export const RaiseIssueModal = ({
 
         {/* Details */}
         <div className="space-y-2">
-          <Label htmlFor="details">Describe the issue *</Label>
+          <Label htmlFor="details">
+            {issueType === 'extend_inspection' ? "Explain why you need more time *" : "Describe the issue *"}
+          </Label>
           <Textarea
             id="details"
-            placeholder="Explain what's wrong and what you expected..."
+            placeholder={issueType === 'extend_inspection' 
+              ? "Explain why you need additional time to review..." 
+              : "Explain what's wrong and what you expected..."}
             value={reasonDetails}
             onChange={(e) => setReasonDetails(e.target.value)}
             rows={3}
@@ -296,51 +340,38 @@ export const RaiseIssueModal = ({
 
         {/* Type-specific fields */}
         {issueType === 'discount' && (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="refund">Proposed discount amount (R)</Label>
-              <Input
-                id="refund"
-                type="number"
-                step="0.01"
-                min="0"
-                max={maxRefundAmount}
-                placeholder="0.00"
-                value={proposedRefund}
-                onChange={(e) => {
-                  let value = e.target.value;
-                  if (value.includes('.')) {
-                    const [whole, decimal] = value.split('.');
-                    if (decimal && decimal.length > 2) {
-                      value = `${whole}.${decimal.slice(0, 2)}`;
-                    }
+          <div className="space-y-2">
+            <Label htmlFor="refund">Proposed discount amount (R)</Label>
+            <Input
+              id="refund"
+              type="number"
+              step="0.01"
+              min="0"
+              max={maxRefundAmount}
+              placeholder="0.00"
+              value={proposedRefund}
+              onChange={(e) => {
+                let value = e.target.value;
+                if (value.includes('.')) {
+                  const [whole, decimal] = value.split('.');
+                  if (decimal && decimal.length > 2) {
+                    value = `${whole}.${decimal.slice(0, 2)}`;
                   }
-                  const numValue = parseFloat(value) || 0;
-                  if (numValue <= maxRefundAmount) {
-                    setProposedRefund(value);
-                  } else {
-                    setProposedRefund(maxRefundAmount.toFixed(2));
-                  }
-                }}
-              />
-              <p className="text-xs text-muted-foreground">
-                {maxRefundAmount > 0 
-                  ? `Maximum: R${maxRefundAmount.toFixed(2)}`
-                  : "Enter the discount you're proposing"}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="changes">What needs to be fixed? (Optional)</Label>
-              <Textarea
-                id="changes"
-                placeholder="Describe specific changes needed if tasker wants to fix instead..."
-                value={proposedChanges}
-                onChange={(e) => setProposedChanges(e.target.value)}
-                rows={2}
-              />
-            </div>
-          </>
+                }
+                const numValue = parseFloat(value) || 0;
+                if (numValue <= maxRefundAmount) {
+                  setProposedRefund(value);
+                } else {
+                  setProposedRefund(maxRefundAmount.toFixed(2));
+                }
+              }}
+            />
+            <p className="text-xs text-muted-foreground">
+              {maxRefundAmount > 0 
+                ? `Maximum: R${maxRefundAmount.toFixed(2)}`
+                : "Enter the discount you're proposing"}
+            </p>
+          </div>
         )}
 
         {issueType === 'rework' && (
@@ -404,7 +435,7 @@ export const RaiseIssueModal = ({
         <div className="space-y-3">
           <Label className="text-sm font-medium flex items-center gap-2">
             <ImageIcon className="h-4 w-4" />
-            Add Evidence Photos (Optional)
+            Add Issue Evidence Photos (Optional)
           </Label>
           <input
             ref={fileInputRef}
@@ -500,9 +531,7 @@ export const RaiseIssueModal = ({
         <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle>Raise an Issue</DialogTitle>
-            <DialogDescription>
-              Report a problem with the completed work and propose a resolution.
-            </DialogDescription>
+            <DialogDescription>Report a problem with the completed work</DialogDescription>
           </DialogHeader>
           {content}
         </DialogContent>

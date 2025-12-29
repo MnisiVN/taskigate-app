@@ -6,6 +6,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
 };
 
+// Counter-offer schema
+const counterOfferSchema = z.object({
+  type: z.enum(['discount', 'rework', 'extend_inspection']),
+  proposedRefund: z.number().optional(),
+  proposedDaysToDeliver: z.number().optional(),
+  proposedDaysToInspect: z.number().optional(),
+  message: z.string().optional(),
+});
+
 // Input validation schema
 const respondToAmendmentSchema = z.object({
   amendmentId: z.string().uuid('Invalid amendment ID format'),
@@ -13,6 +22,7 @@ const respondToAmendmentSchema = z.object({
   response: z.string()
     .max(2000, 'Response must be less than 2000 characters')
     .optional(),
+  counterOffer: counterOfferSchema.optional(),
 });
 
 Deno.serve(async (req) => {
@@ -66,8 +76,8 @@ Deno.serve(async (req) => {
       return json({ error: `Validation failed: ${errorMessages}` }, 400);
     }
 
-    const { amendmentId, accepted, response } = parseResult.data;
-    console.log('Responding to amendment:', { amendmentId, accepted });
+    const { amendmentId, accepted, response, counterOffer } = parseResult.data;
+    console.log('Responding to amendment:', { amendmentId, accepted, hasCounterOffer: !!counterOffer });
 
     // Fetch amendment details (joined with task)
     const { data: amendment, error: amendmentError } = await supabaseAuth
@@ -157,11 +167,23 @@ Deno.serve(async (req) => {
         return json({ error: 'Failed to update task status' }, 500);
       }
 
+      // Create notification for client
+      await supabaseAdmin.from('notifications').insert({
+        user_id: task.client_id,
+        type: 'task_status_changed',
+        title: 'Issue Accepted',
+        message: `The tasker has accepted your issue for "${task.title}". They will address the concerns.`,
+        task_id: task.id,
+        metadata: { amendmentId, accepted: true }
+      });
+
       console.log('Amendment accepted and applied:', updatedAmendment.id);
       return json({ success: true, amendment: updatedAmendment });
     } else {
-      // If tasker declines, cancel the amendment in TradeSafe
-      console.log('Tasker declined amendment, canceling amendment (TradeSafe amendmentCancel)');
+      // If tasker declines, check if there's a counter-offer
+      console.log('Tasker declined amendment', counterOffer ? 'with counter-offer' : 'without counter-offer');
+      
+      // Cancel the original amendment in TradeSafe
       const cancelResult = await cancelTradeSafeAmendment(accessToken, allocationId, response || '');
 
       // Handle "already cancelled" as idempotent success
@@ -178,7 +200,7 @@ Deno.serve(async (req) => {
         console.log('Amendment already cancelled on TradeSafe, proceeding with local update');
       }
 
-      // Update amendment status to declined (use admin to bypass RLS)
+      // Update original amendment status to declined (use admin to bypass RLS)
       const { data: updatedAmendment, error: amendmentUpdateError } = await supabaseAdmin
         .from('amendments')
         .update({
@@ -195,19 +217,88 @@ Deno.serve(async (req) => {
         return json({ error: 'Failed to update amendment record' }, 500);
       }
 
-      // Update task status back to awaiting_review so client can decide next action (use admin to bypass RLS)
-      const { error: taskUpdateError } = await supabaseAdmin
-        .from('tasks')
-        .update({ status: 'awaiting_review' })
-        .eq('id', task.id);
+      let counterOfferAmendment = null;
 
-      if (taskUpdateError) {
-        console.error('Failed to update task status:', taskUpdateError);
-        return json({ error: 'Failed to update task status' }, 500);
+      // If there's a counter-offer, create a new amendment as a counter-proposal
+      if (counterOffer) {
+        const counterOfferData = {
+          task_id: task.id,
+          requester_id: user.id, // Tasker is now the requester
+          reason_category: 'counter_offer',
+          reason_details: counterOffer.message || response || 'Counter-offer from tasker',
+          issue_type: counterOffer.type,
+          proposed_refund: counterOffer.type === 'discount' ? counterOffer.proposedRefund : null,
+          proposed_days_to_deliver: counterOffer.type === 'rework' ? counterOffer.proposedDaysToDeliver : null,
+          proposed_days_to_inspect: counterOffer.type === 'rework' || counterOffer.type === 'extend_inspection' 
+            ? counterOffer.proposedDaysToInspect : null,
+          parent_amendment_id: amendmentId, // Link to original amendment
+          status: 'pending',
+          deadline: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(), // 48 hours
+        };
+
+        const { data: newAmendment, error: counterOfferError } = await supabaseAdmin
+          .from('amendments')
+          .insert(counterOfferData)
+          .select()
+          .single();
+
+        if (counterOfferError) {
+          console.error('Failed to create counter-offer amendment:', counterOfferError);
+          // Don't fail the whole request, just log it
+        } else {
+          counterOfferAmendment = newAmendment;
+          console.log('Counter-offer amendment created:', newAmendment.id);
+        }
+
+        // Update task status to show counter-offer pending
+        await supabaseAdmin
+          .from('tasks')
+          .update({ status: 'amendment_requested' })
+          .eq('id', task.id);
+
+        // Create notification for client about counter-offer
+        await supabaseAdmin.from('notifications').insert({
+          user_id: task.client_id,
+          type: 'task_status_changed',
+          title: 'Counter-Offer Received',
+          message: `The tasker has made a counter-offer for "${task.title}". Please review and respond.`,
+          task_id: task.id,
+          metadata: { 
+            amendmentId: counterOfferAmendment?.id, 
+            originalAmendmentId: amendmentId,
+            isCounterOffer: true,
+            counterOfferType: counterOffer.type
+          }
+        });
+      } else {
+        // No counter-offer, just decline - update task status back to awaiting_review
+        const { error: taskUpdateError } = await supabaseAdmin
+          .from('tasks')
+          .update({ status: 'awaiting_review' })
+          .eq('id', task.id);
+
+        if (taskUpdateError) {
+          console.error('Failed to update task status:', taskUpdateError);
+          return json({ error: 'Failed to update task status' }, 500);
+        }
+
+        // Create notification for client about decline
+        await supabaseAdmin.from('notifications').insert({
+          user_id: task.client_id,
+          type: 'task_status_changed',
+          title: 'Issue Declined',
+          message: `The tasker has declined your issue for "${task.title}". You can revise your request or escalate to marketplace review.`,
+          task_id: task.id,
+          metadata: { amendmentId, accepted: false }
+        });
       }
 
       console.log('Amendment declined:', updatedAmendment.id);
-      return json({ success: true, amendment: updatedAmendment });
+      return json({ 
+        success: true, 
+        amendment: updatedAmendment,
+        counterOfferAmendment
+      });
     }
   } catch (error) {
     console.error('Error responding to amendment:', error);
