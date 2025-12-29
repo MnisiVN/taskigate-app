@@ -810,7 +810,46 @@ export const TaskDetailsRevamped = ({
       };
     }
 
-    // ----- COMPLETED -----
+    // ----- AMENDMENT APPROVED -----
+    // Tasker - Amendment approved (can resubmit completion)
+    if (isAssignedTasker && task.status === "amendment_approved") {
+      return {
+        budget: `R${taskerEarnings.toFixed(0)}`,
+        budgetLabel: "You'll earn",
+        primaryAction: {
+          label: "Resubmit Completion",
+          icon: <CheckCircle className="h-5 w-5" />,
+          onClick: () => setIsEvidenceModalOpen(true),
+          variant: "success" as const
+        },
+        secondaryAction: {
+          icon: <MessageCircle className="h-5 w-5" />,
+          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
+          onClick: () => setIsMessageSheetOpen(true)
+        }
+      };
+    }
+
+    // Client - Amendment approved (waiting for tasker to resubmit)
+    if (isTaskOwner && task.status === "amendment_approved") {
+      return {
+        budget: task.budget,
+        budgetLabel: "Task Amount",
+        primaryAction: {
+          label: "Awaiting Resubmission",
+          icon: <Timer className="h-5 w-5" />,
+          onClick: () => {},
+          disabled: true,
+          variant: "warning" as const
+        },
+        secondaryAction: {
+          icon: <MessageCircle className="h-5 w-5" />,
+          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
+          onClick: () => setIsMessageSheetOpen(true)
+        }
+      };
+    }
+
     // Completed tasks - no primary action needed
     if (task.status === "completed") {
       return null; // No sticky bottom bar for completed tasks
