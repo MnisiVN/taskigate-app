@@ -1311,7 +1311,7 @@ export const TaskDetailsRevamped = ({
                                       setIsPhotoGalleryOpen(true);
                                     }}
                                   >
-                                    <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover rounded-lg border border-border" loading="lazy" />
+                                    <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover rounded-xl border border-border" loading="lazy" />
                                   </div>
                                 ))}
                               </div>
