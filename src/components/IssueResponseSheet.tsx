@@ -129,7 +129,7 @@ export const IssueResponseSheet = ({
         <div className="px-4 pb-6 space-y-4 overflow-y-auto">
           {/* Issue Summary */}
           {issue && (
-            <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+            <div className="bg-muted/50 rounded-xl p-4 space-y-3">
               {/* Issue Type Badge */}
               {issueTypeInfo && (
                 <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export const IssueResponseSheet = ({
           </div>
 
           {/* Counter-Offer Toggle */}
-          <div className="flex items-center justify-between py-2 px-3 bg-muted/50 rounded-lg">
+          <div className="flex items-center justify-between py-2 px-3 bg-muted/50 rounded-xl">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-muted-foreground" />
               <Label htmlFor="counter-offer-toggle" className="text-sm cursor-pointer">
