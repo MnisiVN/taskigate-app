@@ -61,7 +61,8 @@ export const TaskStickyBottomBar = ({
       case "destructive":
         return "bg-destructive hover:bg-destructive/90 text-destructive-foreground";
       default:
-        return "";
+        // Default buttons use success (green) instead of primary (teal)
+        return "bg-success hover:bg-success/90 text-white";
     }
   };
 
