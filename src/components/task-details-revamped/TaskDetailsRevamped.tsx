@@ -1236,7 +1236,7 @@ export const TaskDetailsRevamped = ({
                       >
                         <div className="space-y-3">
                           {/* Issue Category */}
-                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                          <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
                             <div className="flex items-center gap-2 mb-1">
                               <AlertCircle className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                               <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Issue</p>
@@ -1247,7 +1247,7 @@ export const TaskDetailsRevamped = ({
                           </div>
                           
                           {/* Client's Description */}
-                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                          <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
                             <div className="flex items-center gap-2 mb-1">
                               <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                               <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Client's Description</p>
@@ -1257,7 +1257,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Changes Requested - for rework */}
                           {pendingAmendment.proposed_changes && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <RefreshCw className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Changes Requested</p>
@@ -1268,7 +1268,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Timeline - for rework requests */}
                           {(pendingAmendment.proposed_days_to_deliver || pendingAmendment.proposed_days_to_inspect) && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <Calendar className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Timeline</p>
@@ -1283,7 +1283,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Proposed Discount - for discount requests */}
                           {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <DollarSign className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Proposed Discount</p>
@@ -1294,7 +1294,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Evidence Photos */}
                           {pendingAmendment.attachments && Array.isArray(pendingAmendment.attachments) && pendingAmendment.attachments.length > 0 && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
                               <div className="flex items-center gap-2 mb-2">
                                 <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Evidence Photos</p>
