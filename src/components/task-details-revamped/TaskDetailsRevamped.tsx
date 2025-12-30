@@ -1321,8 +1321,8 @@ export const TaskDetailsRevamped = ({
                         badge={
                           <span className={cn(
                             "text-xs font-medium px-2 py-1 rounded-full capitalize",
-                            isLatestApproved && "bg-success/7 text-success",
-                            isLatestRejected && "bg-destructive/7 text-destructive",
+                            isLatestApproved && "bg-success/[0.08] text-success",
+                            isLatestRejected && "bg-destructive/[0.08] text-destructive",
                             !isLatestApproved && !isLatestRejected && "bg-muted text-muted-foreground"
                           )}>
                             {isLatestApproved ? 'Approved' : isLatestRejected ? 'Declined' : latestAmendment?.status?.replace(/_/g, ' ')}
@@ -1339,7 +1339,7 @@ export const TaskDetailsRevamped = ({
                             
                             // Use status-based colors for resolved items
                             const colorClass = isApproved ? "text-success" : isRejected ? "text-destructive" : issueConfig.colorClass;
-                            const bgClass = isApproved ? "bg-success/7" : isRejected ? "bg-destructive/7" : issueConfig.bgClass;
+                            const bgClass = isApproved ? "bg-success/[0.08]" : isRejected ? "bg-destructive/[0.08]" : issueConfig.bgClass;
                             const borderClass = isApproved ? "border-success" : isRejected ? "border-destructive" : issueConfig.borderClass;
                             
                             return (
@@ -1432,7 +1432,7 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Tasker Response */}
                                 {amendment.tasker_response && (
-                                  <div className="p-4 rounded-xl bg-primary/7">
+                                  <div className="p-4 rounded-xl bg-primary/[0.08]">
                                     <div className="flex items-center gap-2 mb-1">
                                       <MessageCircle className="h-3.5 w-3.5 text-primary" />
                                       <p className="text-xs font-semibold text-primary">Tasker Response</p>
@@ -1467,7 +1467,7 @@ export const TaskDetailsRevamped = ({
                           <div className="p-3 bg-muted/30 rounded-xl">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-sm font-medium">Status</span>
-                              <Badge className={taskDispute.status === 'open' ? 'bg-destructive/7 text-destructive' : 'bg-success/7 text-success'}>
+                              <Badge className={taskDispute.status === 'open' ? 'bg-destructive/[0.08] text-destructive' : 'bg-success/[0.08] text-success'}>
                                 {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
                               </Badge>
                             </div>
@@ -1476,11 +1476,11 @@ export const TaskDetailsRevamped = ({
                             <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                           </div>
-                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/7 rounded-xl border border-success/20">
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/[0.08] rounded-xl border border-success/20">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Resolution</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.resolution}</p>
                             </div>}
-                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/7 rounded-xl border border-warning/20">
+                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/[0.08] rounded-xl border border-warning/20">
                               <div className="flex items-center gap-2 text-warning mb-1">
                                 <Clock className="h-4 w-4" />
                                 <span className="text-sm font-medium">Under Review</span>
