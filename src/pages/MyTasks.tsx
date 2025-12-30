@@ -444,34 +444,10 @@ export default function MyTasks() {
                     className={shouldVirtualize ? "pb-3" : ""}
                   >
                     <div 
-                      className={cn(
-                        "p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", 
-                        task.is_urgent && "border-warning/50", 
-                        isNew && !task.is_urgent && "border-green-500/50"
-                      )} 
+                      className="p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border" 
                       onClick={() => navigate(`/tasks/${task.id}`)} 
                       {...prefetchOnHover(task.id)}
                     >
-                      {isNew && !task.is_urgent && (
-                        <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
-                          <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
-                            <Sparkles className="h-2.5 w-2.5" />
-                            New
-                          </Badge>
-                        </div>
-                      )}
-
-                      {task.is_urgent && (
-                        <div className="absolute -top-3 -right-1 z-10">
-                          <Badge
-                            variant="destructive"
-                            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
-                          >
-                            <AlertCircle className="h-2.5 w-2.5" />
-                            Urgent
-                          </Badge>
-                        </div>
-                      )}
 
                       <div className="space-y-1.5 lg:space-y-2">
                         <div className="flex items-start justify-between gap-2">
