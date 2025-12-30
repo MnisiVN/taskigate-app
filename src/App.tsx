@@ -54,6 +54,7 @@ const TierProgress = lazy(() => import("./pages/TierProgress"));
 const Categories = lazy(() => import("./pages/Categories"));
 const Referrals = lazy(() => import("./pages/Referrals"));
 const BrowseTaskers = lazy(() => import("./pages/BrowseTaskers"));
+const IdentityVerification = lazy(() => import("./pages/IdentityVerification"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -175,6 +176,7 @@ const App: React.FC = () => (
                     <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
                     <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
                     <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
+                    <Route path="/kyc" element={<ProtectedRoute><IdentityVerification /></ProtectedRoute>} />
                     <Route path="/install" element={<Install />} />
                     {/* Admin Routes */}
                     <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
