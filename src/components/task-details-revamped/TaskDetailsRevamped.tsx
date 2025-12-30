@@ -1315,7 +1315,7 @@ export const TaskDetailsRevamped = ({
                             
                             // Use status-based colors for resolved items
                             const colorClass = isApproved ? "text-success" : isRejected ? "text-destructive" : issueConfig.colorClass;
-                            const bgClass = isApproved ? "bg-success/5" : isRejected ? "bg-destructive/5" : issueConfig.bgClass.replace('/10', '/5');
+                            const bgClass = isApproved ? "bg-success/10" : isRejected ? "bg-destructive/10" : issueConfig.bgClass;
                             const borderClass = isApproved ? "border-success" : isRejected ? "border-destructive" : issueConfig.borderClass;
                             
                             return (
