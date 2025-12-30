@@ -1378,18 +1378,27 @@ export const TaskDetailsRevamped = ({
                                   </div>
                                 )}
                                 
-                                {/* Timeline - for rework requests */}
+                                {/* Timeline - for rework requests - split into two panels like pending amendments */}
                                 {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
-                                  <div className="p-4 rounded-xl bg-success/5 border border-success/20">
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <Calendar className="h-3.5 w-3.5 text-success" />
-                                      <p className="text-xs font-semibold text-success">Timeline</p>
-                                    </div>
-                                    <p className="text-sm text-foreground">
-                                      {amendment.proposed_days_to_deliver && `${amendment.proposed_days_to_deliver} day${amendment.proposed_days_to_deliver > 1 ? 's' : ''} to fix`}
-                                      {amendment.proposed_days_to_deliver && amendment.proposed_days_to_inspect && ', '}
-                                      {amendment.proposed_days_to_inspect && `${amendment.proposed_days_to_inspect} day${amendment.proposed_days_to_inspect > 1 ? 's' : ''} to review`}
-                                    </p>
+                                  <div className="grid grid-cols-2 gap-3">
+                                    {amendment.proposed_days_to_deliver != null && (
+                                      <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                        <div className="flex items-center gap-2 mb-1">
+                                          <Calendar className="h-3.5 w-3.5 text-success" />
+                                          <p className="text-xs font-semibold text-success">Days to fix</p>
+                                        </div>
+                                        <p className="text-sm text-foreground font-medium">{amendment.proposed_days_to_deliver} day{amendment.proposed_days_to_deliver > 1 ? 's' : ''}</p>
+                                      </div>
+                                    )}
+                                    {amendment.proposed_days_to_inspect != null && (
+                                      <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                        <div className="flex items-center gap-2 mb-1">
+                                          <Clock className="h-3.5 w-3.5 text-success" />
+                                          <p className="text-xs font-semibold text-success">Days to review</p>
+                                        </div>
+                                        <p className="text-sm text-foreground font-medium">{amendment.proposed_days_to_inspect} day{amendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
+                                      </div>
+                                    )}
                                   </div>
                                 )}
                                 
