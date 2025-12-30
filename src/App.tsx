@@ -11,7 +11,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
 import { useRoutePreload } from "./hooks/useRoutePreload";
 import { useDataPrefetch } from "./hooks/useDataPrefetch";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { Loader2 } from "lucide-react";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { CACHE_DEFAULT } from "@/lib/cacheConfig";
 
@@ -82,10 +82,10 @@ const NotificationsManagement = lazy(() => import("./pages/admin/NotificationsMa
 const ReviewsManagement = lazy(() => import("./pages/admin/ReviewsManagement"));
 const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 
-// Page loading fallback component - uses spinner to match initial app load
+// Page loading fallback component - matches ProtectedRoute spinner exactly
 const PageLoadingFallback = () => (
-  <div className="min-h-screen bg-background flex items-center justify-center">
-    <LoadingSpinner size="xs" />
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <Loader2 className="h-8 w-8 animate-spin text-primary" />
   </div>
 );
 
