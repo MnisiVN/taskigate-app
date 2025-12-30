@@ -659,7 +659,7 @@ export const TaskDetailsRevamped = ({
           label: "Cancel Task",
           icon: <X className="h-4 w-4" />,
           onClick: () => setIsCancelDialogOpen(true),
-          variant: "outline" as const
+          variant: "destructive" as const
         }
       };
     }
