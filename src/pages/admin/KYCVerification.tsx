@@ -185,11 +185,45 @@ const KYCVerification = () => {
     <AdminLayout>
       <div className="flex flex-col h-[calc(100vh-120px)]">
         {/* Header */}
-        <div className="flex-shrink-0 pb-4">
-          <h1 className="text-3xl font-bold">KYC Verification</h1>
-          <p className="text-muted-foreground">
-            Review and verify identity documents - One case per user
-          </p>
+        <div className="flex-shrink-0 pb-4 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">KYC Verification</h1>
+            <p className="text-muted-foreground">
+              Review and verify identity documents - One case per user
+            </p>
+          </div>
+          <Select value={tab} onValueChange={(v) => { setTab(v as KYCStatus); setSelectedCase(null); }}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3 h-3 text-blue-500" />
+                  Pending
+                </div>
+              </SelectItem>
+              <SelectItem value="revision_requested">
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="w-3 h-3 text-amber-500" />
+                  Revision
+                </div>
+              </SelectItem>
+              <SelectItem value="approved">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="w-3 h-3 text-green-500" />
+                  Approved
+                </div>
+              </SelectItem>
+              <SelectItem value="rejected">
+                <div className="flex items-center gap-2">
+                  <XCircle className="w-3 h-3 text-red-500" />
+                  Rejected
+                </div>
+              </SelectItem>
+              <SelectItem value="all">All Cases</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Main Content - Split View */}
@@ -197,42 +231,7 @@ const KYCVerification = () => {
           {/* Left Panel - Case Queue */}
           <div className="w-1/3 flex flex-col min-h-0">
             <Card className="flex-1 flex flex-col min-h-0">
-              <CardHeader className="flex-shrink-0 pb-2 space-y-3">
-                <div className="flex items-center gap-3">
-                  <CardTitle className="text-lg">Cases</CardTitle>
-                  <Select value={tab} onValueChange={(v) => { setTab(v as KYCStatus); setSelectedCase(null); }}>
-                    <SelectTrigger className="w-[130px] h-8">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-3 h-3 text-blue-500" />
-                          Pending
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="revision_requested">
-                        <div className="flex items-center gap-2">
-                          <RotateCcw className="w-3 h-3 text-amber-500" />
-                          Revision
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="approved">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-3 h-3 text-green-500" />
-                          Approved
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="rejected">
-                        <div className="flex items-center gap-2">
-                          <XCircle className="w-3 h-3 text-red-500" />
-                          Rejected
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="all">All Cases</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <CardHeader className="flex-shrink-0 pb-2">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
