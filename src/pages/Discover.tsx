@@ -214,12 +214,20 @@ export default function Discover() {
   const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
 
   // Determine which tasks to display - use recommended tasks when that filter is active
+  // Also filter out the user's own tasks - they should only appear in "My Tasks"
   const displayedTasks = useMemo(() => {
+    let tasks: any[];
     if (activeQuickFilter === 'recommended' && profile?.role === 'tasker' && recommendedTasks) {
-      return recommendedTasks as any[];
+      tasks = recommendedTasks as any[];
+    } else {
+      tasks = filteredTasks;
     }
-    return filteredTasks;
-  }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks]);
+    // Filter out user's own tasks
+    if (user?.id) {
+      tasks = tasks.filter(task => task.client_id !== user.id);
+    }
+    return tasks;
+  }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks, user?.id]);
 
   // Get visible tasks with simple slicing (no virtual scrolling)
   const visibleTasks = useMemo(() => {

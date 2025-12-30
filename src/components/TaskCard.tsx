@@ -27,6 +27,7 @@ interface TaskCardProps {
   isNew?: boolean;
   isInvited?: boolean;
   hasUserBid?: boolean;
+  isOwner?: boolean; // Hide priority badges for task owner
 }
 import { getStatusColorClasses, getStatusLabel } from "@/lib/taskStatusUtils";
 
@@ -50,6 +51,7 @@ export const TaskCard = ({
   isNew = false,
   isInvited = false,
   hasUserBid = false,
+  isOwner = false,
 }: TaskCardProps) => {
   const { prefetchOnHover } = usePrefetchTaskDetails();
   
@@ -86,8 +88,10 @@ export const TaskCard = ({
       {...hoverHandlers}
     >
       {/* Priority badge - top right corner: Invited > Urgent > (New is top left) */}
-      {/* Hide urgent/new badges for terminal statuses */}
+      {/* Hide urgent/new badges for terminal statuses and for task owner */}
       {(() => {
+        // Don't show priority badges to the task owner
+        if (isOwner) return null;
         
         if (showInvited && !isTerminal) {
           return (
