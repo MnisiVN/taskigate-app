@@ -21,7 +21,7 @@ export const ISSUE_TYPE_CONFIG: Record<IssueType, IssueTypeConfig> = {
     description: "Reduce payment due to incomplete or poor quality work",
     icon: DollarSign,
     colorClass: "text-amber-500",
-    bgClass: "bg-amber-500/10",
+    bgClass: "bg-amber-500/7",
     borderClass: "border-amber-500",
   },
   rework: {
@@ -31,7 +31,7 @@ export const ISSUE_TYPE_CONFIG: Record<IssueType, IssueTypeConfig> = {
     description: "Ask tasker to fix issues within a new timeframe",
     icon: RefreshCw,
     colorClass: "text-blue-500",
-    bgClass: "bg-blue-500/10",
+    bgClass: "bg-blue-500/7",
     borderClass: "border-blue-500",
   },
   extend_inspection: {
@@ -41,7 +41,7 @@ export const ISSUE_TYPE_CONFIG: Record<IssueType, IssueTypeConfig> = {
     description: "Need more time to review the deliverables",
     icon: Clock,
     colorClass: "text-purple-500",
-    bgClass: "bg-purple-500/10",
+    bgClass: "bg-purple-500/7",
     borderClass: "border-purple-500",
   },
 };
@@ -54,7 +54,7 @@ export const FALLBACK_ISSUE_CONFIG: IssueTypeConfig = {
   description: "An issue was raised with this task",
   icon: AlertCircle,
   colorClass: "text-warning",
-  bgClass: "bg-warning/10",
+  bgClass: "bg-warning/7",
   borderClass: "border-warning",
 };
 
