@@ -571,11 +571,6 @@ export const TaskDetailsRevamped = ({
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setIsBidDialogOpen(true)
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -591,11 +586,6 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "success" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -626,11 +616,6 @@ export const TaskDetailsRevamped = ({
           loading: processingBid,
           variant: "success" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -646,11 +631,6 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -667,11 +647,6 @@ export const TaskDetailsRevamped = ({
           loading: loadingStage !== "idle",
           variant: "success" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -680,16 +655,11 @@ export const TaskDetailsRevamped = ({
       return {
         budget: task.budget,
         budgetLabel: "In Escrow",
-        leftAction: {
+        primaryAction: {
           label: "Cancel Task",
           icon: <X className="h-4 w-4" />,
           onClick: () => setIsCancelDialogOpen(true),
           variant: "outline" as const
-        },
-        rightAction: {
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          icon: <MessageCircle className="h-4 w-4" />,
-          onClick: () => setIsMessageSheetOpen(true)
         }
       };
     }
@@ -706,11 +676,6 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsEvidenceModalOpen(true),
           variant: "success" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -720,9 +685,11 @@ export const TaskDetailsRevamped = ({
         budget: task.budget,
         budgetLabel: "In Escrow",
         primaryAction: {
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          icon: <MessageCircle className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true)
+          label: "Awaiting Completion",
+          icon: <Timer className="h-5 w-5" />,
+          onClick: () => {},
+          disabled: true,
+          variant: "warning" as const
         }
       };
     }
@@ -746,10 +713,6 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsRaiseIssueModalOpen(true),
           variant: "destructive" as const
         },
-        tertiaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -765,11 +728,6 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -789,12 +747,6 @@ export const TaskDetailsRevamped = ({
           },
           variant: "warning" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${clientFirstName}`,
-          onClick: () => setIsMessageSheetOpen(true),
-          variant: "outline" as const
-        }
       };
     }
 
@@ -810,11 +762,6 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -830,11 +777,6 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsEvidenceModalOpen(true),
           variant: "success" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
@@ -850,11 +792,6 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
-        secondaryAction: {
-          icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${acceptedBid?.profiles?.first_name || "Tasker"}`,
-          onClick: () => setIsMessageSheetOpen(true)
-        }
       };
     }
 
