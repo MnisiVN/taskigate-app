@@ -913,9 +913,12 @@ export const TaskDetailsRevamped = ({
               <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9 text-foreground hover:bg-muted">
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <h1 className="text-base font-semibold text-foreground truncate">
+              <h1 className="text-base font-semibold text-foreground truncate flex-1">
                 Task Details
               </h1>
+              <Button variant="ghost" size="icon" onClick={() => setIsMessageSheetOpen(true)} className="h-9 w-9 text-foreground hover:bg-muted">
+                <MessageCircle className="h-5 w-5" />
+              </Button>
             </div>
           </div>}
 
