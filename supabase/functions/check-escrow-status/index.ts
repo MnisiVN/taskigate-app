@@ -39,8 +39,8 @@ Deno.serve(async (req) => {
 
     console.log('📋 Current escrow:', { id: escrow.id, status: escrow.status, provider_ref: escrow.provider_ref });
 
-    // If already funded or released, no need to check
-    if (escrow.status === 'escrow_funded' || escrow.status === 'released') {
+    // If already released, no need to check
+    if (escrow.status === 'released') {
       return json({ success: true, status: escrow.status, updated: false });
     }
 

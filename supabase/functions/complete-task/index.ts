@@ -146,29 +146,32 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Get TradeSafe access token and allocation info
+    // Get TradeSafe access token and transaction/allocation info
     const accessToken = await getTradeSafeAccessToken();
-    
-    // Get allocation ID and state from transaction
-    const allocationInfo = await getTransactionAllocationInfo(accessToken, escrow.provider_ref);
-    if (!allocationInfo) {
+
+    const txInfo = await getTransactionAllocationInfo(accessToken, escrow.provider_ref);
+    if (!txInfo) {
       return new Response(
-        JSON.stringify({ error: 'Failed to get allocation info from transaction' }),
+        JSON.stringify({ error: 'Failed to get transaction info from TradeSafe' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log(`Allocation state: ${allocationInfo.state}, ID: ${allocationInfo.id}`);
+    console.log(
+      `TradeSafe tx state: ${txInfo.transactionState}, allocation state: ${txInfo.allocationState}, allocation id: ${txInfo.allocationId}`
+    );
 
-    // === IDEMPOTENCY: Check if TradeSafe has already released funds ===
-    const releasedStates = ['ACCEPTED', 'FUNDS_RELEASED', 'RELEASED', 'COMPLETED'];
-    if (releasedStates.includes(allocationInfo.state.toUpperCase())) {
-      console.log(`TradeSafe allocation already in ${allocationInfo.state} state, syncing local DB`);
+    // === PRIMARY FIX: If TradeSafe already shows release, sync local DB immediately ===
+    const releasedTxStates = ['FUNDS_RELEASED', 'RELEASED', 'COMPLETED'];
+    const isReleasedOnTradeSafe =
+      releasedTxStates.includes((txInfo.transactionState || '').toUpperCase()) ||
+      (txInfo.allocationState || '').toUpperCase() === 'ACCEPTED';
+
+    if (isReleasedOnTradeSafe) {
+      console.log('TradeSafe indicates funds are released; syncing local DB now (no webhook dependency)');
       await updateLocalDatabase(serviceClient, taskId);
-      
-      // Trigger referral reward check
       await triggerReferralReward(serviceClient, task.client_id);
-      
+
       return new Response(
         JSON.stringify({
           success: true,
@@ -180,9 +183,9 @@ Deno.serve(async (req) => {
     }
 
     // If allocation hasn't started delivery yet, start it first
-    if (allocationInfo.state !== 'DELIVERY_STARTED' && allocationInfo.state !== 'DELIVERED') {
-      console.log(`Starting delivery first (current state: ${allocationInfo.state})`);
-      const startResult = await startDelivery(accessToken, allocationInfo.id);
+    if (txInfo.allocationState !== 'DELIVERY_STARTED' && txInfo.allocationState !== 'DELIVERED') {
+      console.log(`Starting delivery first (current state: ${txInfo.allocationState})`);
+      const startResult = await startDelivery(accessToken, txInfo.allocationId);
       if (!startResult.success) {
         console.error('Failed to start delivery:', startResult.error);
         // Don't fail - try to accept anyway in case the state just wasn't updated
@@ -192,23 +195,27 @@ Deno.serve(async (req) => {
     }
 
     // Release funds via TradeSafe
-    const releaseResult = await releaseFunds(accessToken, allocationInfo.id);
+    const releaseResult = await releaseFunds(accessToken, txInfo.allocationId);
 
     if (!releaseResult.success) {
       console.error('Failed to release funds:', releaseResult.error);
-      
-      // Check if the error indicates funds were already released
-      const errorStr = releaseResult.error?.toLowerCase() || '';
-      if (errorStr.includes('cannot accept') || errorStr.includes('already')) {
-        console.log('Release failed but may already be released, checking TradeSafe status...');
-        
-        // Re-check TradeSafe state
-        const recheckInfo = await getTransactionAllocationInfo(accessToken, escrow.provider_ref);
-        if (recheckInfo && releasedStates.includes(recheckInfo.state.toUpperCase())) {
-          console.log(`Confirmed: TradeSafe allocation is now ${recheckInfo.state}, syncing local DB`);
+
+      // IMPORTANT: Sometimes the "Approve" action succeeded, but we didn't receive the webhook.
+      // If TradeSafe indicates release (even after a mutation error), we sync local DB and return success.
+      const recheckInfo = await getTransactionAllocationInfo(accessToken, escrow.provider_ref);
+      if (recheckInfo) {
+        const releasedTxStates = ['FUNDS_RELEASED', 'RELEASED', 'COMPLETED'];
+        const isReleasedOnTradeSafe =
+          releasedTxStates.includes((recheckInfo.transactionState || '').toUpperCase()) ||
+          (recheckInfo.allocationState || '').toUpperCase() === 'ACCEPTED';
+
+        if (isReleasedOnTradeSafe) {
+          console.log(
+            `TradeSafe indicates released after mutation error (tx=${recheckInfo.transactionState}, allocation=${recheckInfo.allocationState}). Syncing local DB.`
+          );
           await updateLocalDatabase(serviceClient, taskId);
           await triggerReferralReward(serviceClient, task.client_id);
-          
+
           return new Response(
             JSON.stringify({
               success: true,
@@ -219,7 +226,7 @@ Deno.serve(async (req) => {
           );
         }
       }
-      
+
       return new Response(
         JSON.stringify({ error: 'Failed to release funds', details: releaseResult.error }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -330,11 +337,14 @@ async function getTradeSafeAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function getTransactionAllocationInfo(accessToken: string, transactionId: string): Promise<{ id: string; state: string } | null> {
+async function getTransactionAllocationInfo(
+  accessToken: string,
+  transactionId: string
+): Promise<{ allocationId: string; allocationState: string; transactionState: string } | null> {
   try {
     const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
-    const graphqlEndpoint = isProduction 
-      ? 'https://api.tradesafe.co.za/graphql' 
+    const graphqlEndpoint = isProduction
+      ? 'https://api.tradesafe.co.za/graphql'
       : 'https://api-developer.tradesafe.dev/graphql';
 
     const graphqlQuery = {
@@ -351,17 +361,17 @@ async function getTransactionAllocationInfo(accessToken: string, transactionId: 
         }
       `,
       variables: {
-        id: transactionId
-      }
+        id: transactionId,
+      },
     };
 
     const response = await fetch(graphqlEndpoint, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(graphqlQuery)
+      body: JSON.stringify(graphqlQuery),
     });
 
     if (!response.ok) {
@@ -371,22 +381,26 @@ async function getTransactionAllocationInfo(accessToken: string, transactionId: 
     }
 
     const result = await response.json();
-    
+
     if (result.errors) {
       console.error('GraphQL errors:', result.errors);
       return null;
     }
 
-    const allocations = result.data?.transaction?.allocations;
-    if (!allocations || allocations.length === 0) {
-      console.error('No allocations found for transaction');
+    const tx = result.data?.transaction;
+    const allocations = tx?.allocations;
+    if (!tx || !allocations || allocations.length === 0) {
+      console.error('No transaction or allocations found for transaction');
       return null;
     }
 
-    // Return the first allocation ID and state
-    return { id: allocations[0].id, state: allocations[0].state };
+    return {
+      allocationId: allocations[0].id,
+      allocationState: allocations[0].state,
+      transactionState: tx.state,
+    };
   } catch (error) {
-    console.error('Error getting allocation info:', error);
+    console.error('Error getting transaction/allocation info:', error);
     return null;
   }
 }

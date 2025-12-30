@@ -98,7 +98,7 @@ export const useCompleteTask = () => {
       // Navigate to completed tab with review param to trigger review sheet
       navigate(`/my-tasks?tab=completed&review=${taskId}`);
     },
-    onError: (error: Error, taskId: string, context: any) => {
+    onError: async (error: Error, taskId: string, context: any) => {
       // Rollback to previous values on error
       if (context?.previousTask) {
         queryClient.setQueryData(['tasks', taskId], context.previousTask);
@@ -109,18 +109,40 @@ export const useCompleteTask = () => {
       if (context?.previousEscrow) {
         queryClient.setQueryData(['escrow', taskId], context.previousEscrow);
       }
-      
+
+      // Fallback: sync from TradeSafe (covers webhook delays/misses)
+      try {
+        await supabase.functions.invoke('check-escrow-status', { body: { taskId } });
+        await Promise.all([
+          queryClient.refetchQueries({ queryKey: ['tasks', taskId] }),
+          queryClient.refetchQueries({ queryKey: ['task-details', taskId] }),
+          queryClient.refetchQueries({ queryKey: ['escrow', taskId] }),
+          queryClient.refetchQueries({ queryKey: ['my-tasks'] }),
+        ]);
+
+        const task = queryClient.getQueryData(['tasks', taskId]) as any;
+        if (task?.status === 'completed') {
+          toast.success('Payment was already released. Status synced.');
+          navigate(`/my-tasks?tab=completed&review=${taskId}`);
+          return;
+        }
+      } catch {
+        // ignore; we'll show normal error below
+      }
+
       const errorMsg = error?.message?.toLowerCase() || '';
       let description = "We couldn't release the funds. Please try again.";
-      
-      if (errorMsg.includes('window') || errorMsg.includes('24')) {
+
+      if (errorMsg.includes('cannot accept')) {
+        description = 'This payment may already be released. We attempted to sync your status.';
+      } else if (errorMsg.includes('window') || errorMsg.includes('24')) {
         description = "Please wait for the 24-hour dispute window to pass before completing.";
       } else if (errorMsg.includes('payment') || errorMsg.includes('escrow')) {
         description = "Payment processing issue. Please contact support for assistance.";
       } else if (errorMsg.includes('permission') || errorMsg.includes('auth')) {
         description = "You don't have permission to complete this task.";
       }
-      
+
       toast.error("Couldn't complete task", {
         description,
       });
