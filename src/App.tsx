@@ -85,7 +85,7 @@ const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 // Page loading fallback component - uses spinner to match initial app load
 const PageLoadingFallback = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
-    <LoadingSpinner size="md" />
+    <LoadingSpinner size="sm" />
   </div>
 );
 
