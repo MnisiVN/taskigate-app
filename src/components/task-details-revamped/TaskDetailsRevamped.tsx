@@ -746,7 +746,7 @@ export const TaskDetailsRevamped = ({
             setSelectedAmendmentId(pendingAmendment.id);
             setIsAmendmentSheetOpen(true);
           },
-          variant: "warning" as const
+          variant: "success" as const
         },
       };
     }
