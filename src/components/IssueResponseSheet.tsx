@@ -263,7 +263,7 @@ export const IssueResponseSheet = ({
 
           {/* Counter-Offer Form */}
           {showCounterOffer && (
-            <div className="space-y-4 p-4 border border-border rounded-lg bg-background">
+            <div className="space-y-4 p-4 border border-border rounded-xl bg-background">
               <p className="text-sm font-medium">Your Counter-Offer</p>
               
               {/* Counter-offer type selection */}
@@ -272,7 +272,7 @@ export const IssueResponseSheet = ({
                   type="button"
                   onClick={() => setCounterOfferType('discount')}
                   className={cn(
-                    "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all",
+                    "flex flex-col items-center gap-1 p-2 rounded-xl border text-center transition-all",
                     counterOfferType === 'discount' 
                       ? "border-primary bg-primary/5 ring-1 ring-primary" 
                       : "border-border hover:border-muted-foreground/30"
@@ -285,7 +285,7 @@ export const IssueResponseSheet = ({
                   type="button"
                   onClick={() => setCounterOfferType('rework')}
                   className={cn(
-                    "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all",
+                    "flex flex-col items-center gap-1 p-2 rounded-xl border text-center transition-all",
                     counterOfferType === 'rework' 
                       ? "border-primary bg-primary/5 ring-1 ring-primary" 
                       : "border-border hover:border-muted-foreground/30"
@@ -298,7 +298,7 @@ export const IssueResponseSheet = ({
                   type="button"
                   onClick={() => setCounterOfferType('extend_inspection')}
                   className={cn(
-                    "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all",
+                    "flex flex-col items-center gap-1 p-2 rounded-xl border text-center transition-all",
                     counterOfferType === 'extend_inspection' 
                       ? "border-primary bg-primary/5 ring-1 ring-primary" 
                       : "border-border hover:border-muted-foreground/30"
