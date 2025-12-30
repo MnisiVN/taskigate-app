@@ -1197,7 +1197,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Changes Requested - for rework */}
                           {pendingAmendment.proposed_changes && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <RefreshCw className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Changes Requested</p>
@@ -1208,7 +1208,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Timeline - for rework requests */}
                           {(pendingAmendment.proposed_days_to_deliver || pendingAmendment.proposed_days_to_inspect) && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <Calendar className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Timeline</p>
@@ -1223,7 +1223,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Proposed Discount - for discount requests */}
                           {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <DollarSign className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Proposed Discount</p>
@@ -1234,7 +1234,7 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Evidence Photos */}
                           {pendingAmendment.attachments && Array.isArray(pendingAmendment.attachments) && pendingAmendment.attachments.length > 0 && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                               <div className="flex items-center gap-2 mb-2">
                                 <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                                 <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Evidence Photos</p>
@@ -1452,11 +1452,11 @@ export const TaskDetailsRevamped = ({
                             <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                           </div>
-                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/5 rounded-xl border border-success/20">
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/10 rounded-xl border border-success/20">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Resolution</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.resolution}</p>
                             </div>}
-                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/5 rounded-xl border border-warning/20">
+                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/10 rounded-xl border border-warning/20">
                               <div className="flex items-center gap-2 text-warning mb-1">
                                 <Clock className="h-4 w-4" />
                                 <span className="text-sm font-medium">Under Review</span>
