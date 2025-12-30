@@ -11,7 +11,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
 import { useRoutePreload } from "./hooks/useRoutePreload";
 import { useDataPrefetch } from "./hooks/useDataPrefetch";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { CACHE_DEFAULT } from "@/lib/cacheConfig";
 
@@ -82,15 +82,10 @@ const NotificationsManagement = lazy(() => import("./pages/admin/NotificationsMa
 const ReviewsManagement = lazy(() => import("./pages/admin/ReviewsManagement"));
 const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 
-// Page loading fallback component
+// Page loading fallback component - uses spinner to match initial app load
 const PageLoadingFallback = () => (
-  <div className="min-h-screen bg-background p-4 space-y-4">
-    <Skeleton className="h-14 w-full" />
-    <div className="space-y-3">
-      <Skeleton className="h-32 w-full rounded-xl" />
-      <Skeleton className="h-24 w-full rounded-xl" />
-      <Skeleton className="h-48 w-full rounded-xl" />
-    </div>
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <LoadingSpinner size="md" />
   </div>
 );
 
