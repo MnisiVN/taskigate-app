@@ -6,7 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { User, Wallet, Settings, Bell, FileText, HelpCircle, Shield, Star, LogOut, ChevronRight, Award, DollarSign, Heart, Calendar, AlertCircle, Loader2, TrendingUp } from "lucide-react";
+import { User, Wallet, Settings, Bell, FileText, HelpCircle, Shield, Star, LogOut, ChevronRight, Award, DollarSign, Heart, Calendar, AlertCircle, Loader2, TrendingUp, BadgeCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -139,6 +139,11 @@ const Profile = () => {
     label: "Account Settings",
     path: "/settings",
     description: "Update preferences"
+  }, {
+    icon: BadgeCheck,
+    label: "KYC Verification",
+    path: "/kyc",
+    description: "Verify your identity"
   }, {
     icon: FileText,
     label: "Documents",
