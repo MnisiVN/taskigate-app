@@ -545,21 +545,10 @@ export default function BidDetails() {
           <div className="border-t border-border pt-4 mt-4 space-y-3">
             <Button
               onClick={handleAcceptBid}
-              className="w-full h-12 text-base font-semibold rounded-full"
+              className="w-full h-12 text-base font-semibold rounded-full bg-success hover:bg-success/90 text-white"
             >
-              <CheckCircle className="h-5 w-5 mr-2 flex-shrink-0" />
               Accept & Pay R{bid.amount}
             </Button>
-            {taskId && (
-              <Button
-                variant="outline"
-                onClick={() => setIsMessageSheetOpen(true)}
-                className="w-full h-10 rounded-full"
-              >
-                <MessageCircle className="h-5 w-5 mr-2" />
-                Message {taskerName}
-              </Button>
-            )}
             <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
               <Shield className="h-3 w-3 flex-shrink-0" />
               <span>Secure escrow • Funds released after approval</span>
@@ -625,25 +614,47 @@ export default function BidDetails() {
               </Button>
               <h1 className="text-base font-semibold">Bid Details</h1>
             </div>
+            {taskId && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsMessageSheetOpen(true)}
+                className="shrink-0 h-9 w-9"
+              >
+                <MessageCircle className="h-5 w-5" />
+              </Button>
+            )}
           </div>
         </div>
 
         {/* Desktop Header */}
         <div className="hidden lg:block bg-card border-b border-border">
           <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => navigate(-1)}
-                className="shrink-0 h-9 w-9"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <div>
-                <h1 className="text-xl font-bold">Bid Details</h1>
-                <p className="text-sm text-muted-foreground">{bid.tasks?.title}</p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => navigate(-1)}
+                  className="shrink-0 h-9 w-9"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+                <div>
+                  <h1 className="text-xl font-bold">Bid Details</h1>
+                  <p className="text-sm text-muted-foreground">{bid.tasks?.title}</p>
+                </div>
               </div>
+              {taskId && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsMessageSheetOpen(true)}
+                  className="shrink-0 h-9 w-9"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -938,24 +949,13 @@ export default function BidDetails() {
         {canAcceptBid && !(updateBidStatus.isPending || isProcessing) && (
           <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom">
             <div className="max-w-2xl mx-auto space-y-2">
-              <div className="flex gap-2">
-                {taskId && (
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsMessageSheetOpen(true)}
-                    className="h-11 flex-1 rounded-full whitespace-nowrap"
-                  >
-                    Message {bid.first_name} {bid.last_name?.charAt(0)}.
-                  </Button>
-                )}
-                <Button
-                  size="lg"
-                  onClick={handleAcceptBid}
-                  className="h-11 flex-1 rounded-full whitespace-nowrap"
-                >
-                  Accept & Pay R{bid.amount}
-                </Button>
-              </div>
+              <Button
+                size="lg"
+                onClick={handleAcceptBid}
+                className="w-full h-11 rounded-full whitespace-nowrap bg-success hover:bg-success/90 text-white font-semibold"
+              >
+                Accept & Pay R{bid.amount}
+              </Button>
 
               <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
                 <Shield className="h-3 w-3 flex-shrink-0" />
