@@ -1176,7 +1176,7 @@ export const TaskDetailsRevamped = ({
                       >
                         <div className="space-y-3">
                           {/* Issue Category */}
-                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                             <div className="flex items-center gap-2 mb-1">
                               <AlertCircle className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                               <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Issue</p>
@@ -1187,7 +1187,7 @@ export const TaskDetailsRevamped = ({
                           </div>
                           
                           {/* Client's Description */}
-                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass.replace('/10', '/5'))}>
+                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                             <div className="flex items-center gap-2 mb-1">
                               <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
                               <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Client's Description</p>
