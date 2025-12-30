@@ -792,7 +792,8 @@ export const TaskDetailsRevamped = ({
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
           label: `Message ${clientFirstName}`,
-          onClick: () => setIsMessageSheetOpen(true)
+          onClick: () => setIsMessageSheetOpen(true),
+          variant: "outline" as const
         }
       };
     }
