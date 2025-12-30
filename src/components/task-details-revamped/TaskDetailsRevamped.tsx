@@ -1354,7 +1354,9 @@ export const TaskDetailsRevamped = ({
                         }
                       >
                         <div className="space-y-4">
-                          {resolvedAmendments.map((amendment, idx) => {
+                          {/* Only show the latest resolved amendment */}
+                          {(() => {
+                            const amendment = resolvedAmendments[0];
                             const issueConfig = getIssueTypeConfig(amendment);
                             const isApproved = amendment.status === 'approved' || amendment.status === 'amendment_approved';
                             const isRejected = amendment.status === 'rejected' || amendment.status === 'amendment_rejected';
@@ -1365,17 +1367,7 @@ export const TaskDetailsRevamped = ({
                             const borderClass = isApproved ? "border-success" : isRejected ? "border-destructive" : issueConfig.borderClass;
                             
                             return (
-                              <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
-                                {/* Issue Type Badge for multiple amendments */}
-                                {resolvedAmendments.length > 1 && (
-                                  <div className="flex items-center gap-2 mb-2">
-                                    {(() => {
-                                      const IssueIcon = issueConfig.icon;
-                                      return <IssueIcon className={cn("h-4 w-4", colorClass)} />;
-                                    })()}
-                                    <span className={cn("text-sm font-medium", colorClass)}>{issueConfig.label}</span>
-                                  </div>
-                                )}
+                              <div key={amendment.id} className="space-y-3">
                                 
                                 {/* Issue Category */}
                                 <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
@@ -1474,7 +1466,7 @@ export const TaskDetailsRevamped = ({
                                 )}
                               </div>
                             );
-                          })}
+                          })()}
                         </div>
                       </TaskSection>
                     </div>
