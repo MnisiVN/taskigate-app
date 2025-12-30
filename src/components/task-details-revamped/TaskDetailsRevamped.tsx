@@ -1138,8 +1138,8 @@ export const TaskDetailsRevamped = ({
                         const hasNotes = task.completion_evidence.some((e: any) => e.type === "notes" && (e.content || e.description));
                         return <div className={hasNotes ? "pt-2 border-t border-border" : ""}>
                                 <p className="text-xs text-muted-foreground mb-2">Attached Evidence:</p>
-                                <div className="grid grid-cols-3 gap-3">
-                                  {photos.map((photo: string, idx: number) => <div key={idx} className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl" onClick={() => {
+                                <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2">
+                                  {photos.map((photo: string, idx: number) => <div key={idx} className="flex-shrink-0 w-20 h-20 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl snap-start" onClick={() => {
                               setPhotoGalleryPhotos(photos);
                               setPhotoGalleryInitialIndex(idx);
                               setPhotoGalleryInitialView("fullscreen");
@@ -1264,11 +1264,11 @@ export const TaskDetailsRevamped = ({
                                 <FileText className="h-3.5 w-3.5 text-success" />
                                 <p className="text-xs font-semibold text-success">Evidence Photos</p>
                               </div>
-                              <div className="grid grid-cols-3 gap-2">
+                              <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2">
                                 {(pendingAmendment.attachments as string[]).map((photo: string, idx: number) => (
                                   <div 
                                     key={idx} 
-                                    className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                                    className="flex-shrink-0 w-20 h-20 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl snap-start"
                                     onClick={() => {
                                       setPhotoGalleryPhotos(pendingAmendment.attachments as string[]);
                                       setPhotoGalleryInitialIndex(idx);
@@ -1421,11 +1421,11 @@ export const TaskDetailsRevamped = ({
                                       <FileText className="h-3.5 w-3.5 text-success" />
                                       <p className="text-xs font-semibold text-success">Evidence Photos</p>
                                     </div>
-                                    <div className="grid grid-cols-3 gap-2">
+                                    <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2">
                                       {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
                                         <div 
                                           key={photoIdx} 
-                                          className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                                          className="flex-shrink-0 w-20 h-20 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl snap-start"
                                           onClick={() => {
                                             setPhotoGalleryPhotos(amendment.attachments as string[]);
                                             setPhotoGalleryInitialIndex(photoIdx);

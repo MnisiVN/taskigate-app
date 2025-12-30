@@ -216,13 +216,13 @@ export const IssueResponseSheet = ({
               {issue.attachments && issue.attachments.length > 0 && (
                 <div>
                   <p className="text-xs text-muted-foreground mb-2">Evidence</p>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2">
                     {issue.attachments.map((url, index) => (
                       <img 
                         key={index}
                         src={url} 
                         alt={`Evidence ${index + 1}`}
-                        className="w-full aspect-square object-cover rounded-xl"
+                        className="flex-shrink-0 w-20 h-20 object-cover rounded-xl snap-start"
                       />
                     ))}
                   </div>
