@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar } from "lucide-react";
+import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar, DollarSign, RefreshCw } from "lucide-react";
+import { getIssueTypeConfig, type IssueTypeConfig } from "@/lib/issueTypes";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1212,38 +1213,83 @@ export const TaskDetailsRevamped = ({
                 </>}
 
               {/* Pending Amendment - For both tasker and client (active request) */}
-              {(isAssignedTasker || isTaskOwner) && task.status === "amendment_requested" && pendingAmendment && <>
+              {(isAssignedTasker || isTaskOwner) && task.status === "amendment_requested" && pendingAmendment && (() => {
+                const issueConfig = getIssueTypeConfig(pendingAmendment);
+                const IssueIcon = issueConfig.icon;
+                return <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title={<>Amendment Request <span className="text-xs text-muted-foreground font-normal">({formatDistanceToNow(new Date(pendingAmendment.created_at), { addSuffix: true }).replace('about ', '')})</span></>} icon={<AlertCircle className="h-5 w-5 text-warning" />} badge={<span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning capitalize">{pendingAmendment.status}</span>}>
+                      <TaskSection 
+                        title={<>{issueConfig.label} <span className="text-xs text-muted-foreground font-normal">({formatDistanceToNow(new Date(pendingAmendment.created_at), { addSuffix: true }).replace('about ', '')})</span></>} 
+                        icon={<IssueIcon className={cn("h-5 w-5", issueConfig.colorClass)} />} 
+                        badge={<span className={cn("text-xs font-medium px-2 py-1 rounded-full capitalize", issueConfig.bgClass, issueConfig.colorClass)}>Pending</span>}
+                      >
                         <div className="space-y-3">
-                          <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
-                            <p className="text-xs font-semibold text-warning mb-1">Reason</p>
+                          {/* Issue Category */}
+                          <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
+                            <div className="flex items-center gap-2 mb-1">
+                              <AlertCircle className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Issue</p>
+                            </div>
                             <p className="text-sm text-foreground">
                               {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
                             </p>
                           </div>
-                          <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
-                            <p className="text-xs font-semibold text-warning mb-1">Issue Details</p>
+                          
+                          {/* Client's Description */}
+                          <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
+                            <div className="flex items-center gap-2 mb-1">
+                              <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Client's Description</p>
+                            </div>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
                           </div>
+                          
+                          {/* Changes Requested - for rework */}
                           {pendingAmendment.proposed_changes && (
-                            <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
-                              <p className="text-xs font-semibold text-warning mb-1">Requested Changes</p>
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
+                              <div className="flex items-center gap-2 mb-1">
+                                <RefreshCw className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Changes Requested</p>
+                              </div>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
                             </div>
                           )}
-                          <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
-                            <p className="text-xs font-semibold text-warning mb-1">Proposed Refund</p>
-                            <p className="text-sm text-foreground font-medium">
-                              {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 ? `R${pendingAmendment.proposed_refund.toFixed(2)}` : 'None requested'}
-                            </p>
-                          </div>
-                          {/* Amendment Attachments */}
+                          
+                          {/* Timeline - for rework requests */}
+                          {(pendingAmendment.proposed_days_to_deliver || pendingAmendment.proposed_days_to_inspect) && (
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
+                              <div className="flex items-center gap-2 mb-1">
+                                <Calendar className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Timeline</p>
+                              </div>
+                              <p className="text-sm text-foreground">
+                                {pendingAmendment.proposed_days_to_deliver && `${pendingAmendment.proposed_days_to_deliver} day${pendingAmendment.proposed_days_to_deliver > 1 ? 's' : ''} to fix`}
+                                {pendingAmendment.proposed_days_to_deliver && pendingAmendment.proposed_days_to_inspect && ', '}
+                                {pendingAmendment.proposed_days_to_inspect && `${pendingAmendment.proposed_days_to_inspect} day${pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''} to review`}
+                              </p>
+                            </div>
+                          )}
+                          
+                          {/* Proposed Discount - for discount requests */}
+                          {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 && (
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
+                              <div className="flex items-center gap-2 mb-1">
+                                <DollarSign className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Proposed Discount</p>
+                              </div>
+                              <p className="text-sm text-foreground font-medium">R{pendingAmendment.proposed_refund.toFixed(2)}</p>
+                            </div>
+                          )}
+                          
+                          {/* Evidence Photos */}
                           {pendingAmendment.attachments && Array.isArray(pendingAmendment.attachments) && pendingAmendment.attachments.length > 0 && (
-                            <div className="p-4 rounded-xl border-l-4 bg-warning/5 border-warning">
-                              <p className="text-xs font-semibold text-warning mb-2">Evidence Photos</p>
+                            <div className={cn("p-4 rounded-xl border-l-4", issueConfig.bgClass.replace('/10', '/5'), issueConfig.borderClass)}>
+                              <div className="flex items-center gap-2 mb-2">
+                                <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Evidence Photos</p>
+                              </div>
                               <div className="grid grid-cols-3 gap-2">
                                 {(pendingAmendment.attachments as string[]).map((photo: string, idx: number) => (
                                   <div 
@@ -1266,144 +1312,137 @@ export const TaskDetailsRevamped = ({
                       </TaskSection>
                     </div>
                   </div>
-                </>}
+                </>;
+              })()}
 
               {/* Resolved Amendments - Shows for any resolved amendments regardless of task status */}
-              {amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && <>
+              {amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && (() => {
+                const resolvedAmendments = amendments.filter(a => a.status !== 'pending');
+                const latestAmendment = resolvedAmendments[0];
+                const latestIssueConfig = latestAmendment ? getIssueTypeConfig(latestAmendment) : null;
+                const LatestIssueIcon = latestIssueConfig?.icon || AlertCircle;
+                const isLatestApproved = latestAmendment?.status === 'approved' || latestAmendment?.status === 'amendment_approved';
+                const isLatestRejected = latestAmendment?.status === 'rejected' || latestAmendment?.status === 'amendment_rejected';
+                
+                return <>
                   <div className="h-2 bg-background lg:hidden" />
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection 
                         title={(() => {
-                          const resolvedAmendments = amendments.filter(a => a.status !== 'pending');
-                          const latestAmendment = resolvedAmendments[0];
                           const timeAgo = latestAmendment?.responded_at 
                             ? formatDistanceToNow(new Date(latestAmendment.responded_at), { addSuffix: true }).replace('about ', '')
                             : '';
                           return <>
-                            Amendment{resolvedAmendments.length > 1 ? 's' : ''} 
+                            {latestIssueConfig?.label || 'Issue'}{resolvedAmendments.length > 1 ? 's' : ''} 
                             {timeAgo && <span className="text-xs text-muted-foreground font-normal ml-1">({timeAgo})</span>}
                           </>;
                         })()} 
-                        icon={<AlertCircle className={cn(
+                        icon={<LatestIssueIcon className={cn(
                           "h-5 w-5",
-                          amendments.some(a => a.status === 'approved' || a.status === 'amendment_approved') 
-                            ? "text-success" 
-                            : "text-muted-foreground"
+                          isLatestApproved ? "text-success" : isLatestRejected ? "text-destructive" : latestIssueConfig?.colorClass || "text-muted-foreground"
                         )} />}
-                        badge={(() => {
-                          const resolvedAmendments = amendments.filter(a => a.status !== 'pending');
-                          const latestAmendment = resolvedAmendments[0];
-                          const isApproved = latestAmendment?.status === 'approved' || latestAmendment?.status === 'amendment_approved';
-                          const isRejected = latestAmendment?.status === 'rejected' || latestAmendment?.status === 'amendment_rejected';
-                          const isExpired = latestAmendment?.status === 'expired';
-                          return (
-                            <span className={cn(
-                              "text-xs font-medium px-2 py-1 rounded-full capitalize",
-                              isApproved && "bg-success/10 text-success",
-                              isRejected && "bg-destructive/10 text-destructive",
-                              isExpired && "bg-muted text-muted-foreground"
-                            )}>
-                              {isApproved ? 'Approved' : isRejected ? 'Declined' : isExpired ? 'Expired' : latestAmendment?.status?.replace(/_/g, ' ')}
-                            </span>
-                          );
-                        })()}
+                        badge={
+                          <span className={cn(
+                            "text-xs font-medium px-2 py-1 rounded-full capitalize",
+                            isLatestApproved && "bg-success/10 text-success",
+                            isLatestRejected && "bg-destructive/10 text-destructive",
+                            !isLatestApproved && !isLatestRejected && "bg-muted text-muted-foreground"
+                          )}>
+                            {isLatestApproved ? 'Approved' : isLatestRejected ? 'Declined' : latestAmendment?.status?.replace(/_/g, ' ')}
+                          </span>
+                        }
                       >
                         <div className="space-y-4">
-                          {amendments.filter(a => a.status !== 'pending').map((amendment, idx) => {
+                          {resolvedAmendments.map((amendment, idx) => {
+                            const issueConfig = getIssueTypeConfig(amendment);
                             const isApproved = amendment.status === 'approved' || amendment.status === 'amendment_approved';
                             const isRejected = amendment.status === 'rejected' || amendment.status === 'amendment_rejected';
-                            const isExpired = amendment.status === 'expired';
+                            
+                            // Use status-based colors for resolved items
+                            const colorClass = isApproved ? "text-success" : isRejected ? "text-destructive" : issueConfig.colorClass;
+                            const bgClass = isApproved ? "bg-success/5" : isRejected ? "bg-destructive/5" : issueConfig.bgClass.replace('/10', '/5');
+                            const borderClass = isApproved ? "border-success" : isRejected ? "border-destructive" : issueConfig.borderClass;
                             
                             return (
                               <div key={amendment.id} className={cn("space-y-3", idx > 0 && "pt-4 border-t border-border")}>
+                                {/* Issue Type Badge for multiple amendments */}
+                                {resolvedAmendments.length > 1 && (
+                                  <div className="flex items-center gap-2 mb-2">
+                                    {(() => {
+                                      const IssueIcon = issueConfig.icon;
+                                      return <IssueIcon className={cn("h-4 w-4", colorClass)} />;
+                                    })()}
+                                    <span className={cn("text-sm font-medium", colorClass)}>{issueConfig.label}</span>
+                                  </div>
+                                )}
                                 
-                                {/* Reason Category */}
-                                <div className={cn(
-                                  "p-4 rounded-xl border-l-4",
-                                  isApproved 
-                                    ? "bg-success/5 border-success" 
-                                    : isRejected 
-                                      ? "bg-destructive/5 border-destructive" 
-                                      : "bg-warning/5 border-warning"
-                                )}>
-                                  <p className={cn(
-                                    "text-xs font-semibold mb-1",
-                                    isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
-                                  )}>Reason</p>
+                                {/* Issue Category */}
+                                <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <AlertCircle className={cn("h-3.5 w-3.5", colorClass)} />
+                                    <p className={cn("text-xs font-semibold", colorClass)}>Issue</p>
+                                  </div>
                                   <p className="text-sm text-foreground">
                                     {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
                                   </p>
                                 </div>
                                 
-                                {/* Issue Details */}
+                                {/* Client's Description */}
                                 {amendment.reason_details && (
-                                  <div className={cn(
-                                    "p-4 rounded-xl border-l-4",
-                                    isApproved 
-                                      ? "bg-success/5 border-success" 
-                                      : isRejected 
-                                        ? "bg-destructive/5 border-destructive" 
-                                        : "bg-warning/5 border-warning"
-                                  )}>
-                                    <p className={cn(
-                                      "text-xs font-semibold mb-1",
-                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
-                                    )}>Issue Details</p>
+                                  <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <FileText className={cn("h-3.5 w-3.5", colorClass)} />
+                                      <p className={cn("text-xs font-semibold", colorClass)}>Client's Description</p>
+                                    </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
                                   </div>
                                 )}
                                 
-                                {/* Proposed Changes */}
+                                {/* Changes Requested - for rework */}
                                 {amendment.proposed_changes && (
-                                  <div className={cn(
-                                    "p-4 rounded-xl border-l-4",
-                                    isApproved 
-                                      ? "bg-success/5 border-success" 
-                                      : isRejected 
-                                        ? "bg-destructive/5 border-destructive" 
-                                        : "bg-warning/5 border-warning"
-                                  )}>
-                                    <p className={cn(
-                                      "text-xs font-semibold mb-1",
-                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
-                                    )}>Requested Changes</p>
+                                  <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <RefreshCw className={cn("h-3.5 w-3.5", colorClass)} />
+                                      <p className={cn("text-xs font-semibold", colorClass)}>Changes Requested</p>
+                                    </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
                                   </div>
                                 )}
                                 
-                                {/* Proposed Refund */}
+                                {/* Timeline - for rework requests */}
+                                {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
+                                  <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <Calendar className={cn("h-3.5 w-3.5", colorClass)} />
+                                      <p className={cn("text-xs font-semibold", colorClass)}>Timeline</p>
+                                    </div>
+                                    <p className="text-sm text-foreground">
+                                      {amendment.proposed_days_to_deliver && `${amendment.proposed_days_to_deliver} day${amendment.proposed_days_to_deliver > 1 ? 's' : ''} to fix`}
+                                      {amendment.proposed_days_to_deliver && amendment.proposed_days_to_inspect && ', '}
+                                      {amendment.proposed_days_to_inspect && `${amendment.proposed_days_to_inspect} day${amendment.proposed_days_to_inspect > 1 ? 's' : ''} to review`}
+                                    </p>
+                                  </div>
+                                )}
+                                
+                                {/* Proposed Discount - for discount requests */}
                                 {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
-                                  <div className={cn(
-                                    "p-4 rounded-xl border-l-4",
-                                    isApproved 
-                                      ? "bg-success/5 border-success" 
-                                      : isRejected 
-                                        ? "bg-destructive/5 border-destructive" 
-                                        : "bg-warning/5 border-warning"
-                                  )}>
-                                    <p className={cn(
-                                      "text-xs font-semibold mb-1",
-                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
-                                    )}>Proposed Refund</p>
+                                  <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <DollarSign className={cn("h-3.5 w-3.5", colorClass)} />
+                                      <p className={cn("text-xs font-semibold", colorClass)}>Proposed Discount</p>
+                                    </div>
                                     <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
                                   </div>
                                 )}
                                 
-                                {/* Amendment Attachments */}
+                                {/* Evidence Photos */}
                                 {amendment.attachments && Array.isArray(amendment.attachments) && amendment.attachments.length > 0 && (
-                                  <div className={cn(
-                                    "p-4 rounded-xl border-l-4",
-                                    isApproved 
-                                      ? "bg-success/5 border-success" 
-                                      : isRejected 
-                                        ? "bg-destructive/5 border-destructive" 
-                                        : "bg-warning/5 border-warning"
-                                  )}>
-                                    <p className={cn(
-                                      "text-xs font-semibold mb-2",
-                                      isApproved ? "text-success" : isRejected ? "text-destructive" : "text-warning"
-                                    )}>Evidence Photos</p>
+                                  <div className={cn("p-4 rounded-xl border-l-4", bgClass, borderClass)}>
+                                    <div className="flex items-center gap-2 mb-2">
+                                      <FileText className={cn("h-3.5 w-3.5", colorClass)} />
+                                      <p className={cn("text-xs font-semibold", colorClass)}>Evidence Photos</p>
+                                    </div>
                                     <div className="grid grid-cols-3 gap-2">
                                       {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
                                         <div 
@@ -1426,7 +1465,10 @@ export const TaskDetailsRevamped = ({
                                 {/* Tasker Response */}
                                 {amendment.tasker_response && (
                                   <div className="p-4 rounded-xl border-l-4 bg-primary/5 border-primary">
-                                    <p className="text-xs font-semibold text-primary mb-1">Tasker Response</p>
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <MessageCircle className="h-3.5 w-3.5 text-primary" />
+                                      <p className="text-xs font-semibold text-primary">Tasker Response</p>
+                                    </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
                                   </div>
                                 )}
@@ -1437,7 +1479,8 @@ export const TaskDetailsRevamped = ({
                       </TaskSection>
                     </div>
                   </div>
-                </>}
+                </>;
+              })()}
 
               {/* Dispute Info - Shows for disputed tasks OR completed tasks that had a dispute */}
               {taskDispute && (task.status === "disputed" || task.status === "completed" && taskDispute.status === 'resolved') && <>
