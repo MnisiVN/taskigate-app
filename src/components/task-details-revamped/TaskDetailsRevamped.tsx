@@ -776,20 +776,22 @@ export const TaskDetailsRevamped = ({
     // ----- AMENDMENT REQUESTED -----
     // Tasker - Amendment requested (needs to respond)
     if (isAssignedTasker && task.status === "amendment_requested" && pendingAmendment) {
+      const clientFirstName = task.postedBy?.name?.split(" ")[0] || "Client";
       return {
         budget: `R${taskerEarnings.toFixed(0)}`,
         budgetLabel: "Your Earnings",
         primaryAction: {
-          label: "Respond to Amendment",
-          icon: <FileText className="h-5 w-5" />,
+          label: "Respond to Issue",
+          icon: <AlertCircle className="h-5 w-5" />,
           onClick: () => {
             setSelectedAmendmentId(pendingAmendment.id);
             setIsAmendmentSheetOpen(true);
-          }
+          },
+          variant: "warning" as const
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
-          label: `Message ${(task.postedBy?.name || 'User').split(" ")[0]}`,
+          label: `Message ${clientFirstName}`,
           onClick: () => setIsMessageSheetOpen(true)
         }
       };

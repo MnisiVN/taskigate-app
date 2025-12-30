@@ -123,7 +123,7 @@ export const IssueResponseSheet = ({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[90vh]">
         <DrawerHeader className="pb-2">
-          <DrawerTitle>Respond to Issue</DrawerTitle>
+          <DrawerTitle>Respond to Client's Issue</DrawerTitle>
         </DrawerHeader>
         
         <div className="px-4 pb-6 space-y-4 overflow-y-auto">
@@ -383,15 +383,15 @@ export const IssueResponseSheet = ({
           <div className="flex gap-3">
             <Button
               variant="outline"
-              className="flex-1"
+              className="flex-1 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={handleDecline}
               disabled={!response.trim() || isSubmitting}
             >
               <X className="h-4 w-4 mr-2" />
-              {showCounterOffer ? "Send Counter-Offer" : "Decline"}
+              {showCounterOffer ? "Counter-Offer" : "Decline"}
             </Button>
             <Button
-              className="flex-1"
+              className="flex-1 bg-success text-success-foreground hover:bg-success/90"
               onClick={onAccept}
               disabled={!response.trim() || isSubmitting}
             >
