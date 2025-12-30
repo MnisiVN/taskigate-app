@@ -1408,7 +1408,7 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Tasker Response */}
                                 {amendment.tasker_response && (
-                                  <div className="p-4 rounded-xl bg-primary/5">
+                                  <div className="p-4 rounded-xl bg-primary/10">
                                     <div className="flex items-center gap-2 mb-1">
                                       <MessageCircle className="h-3.5 w-3.5 text-primary" />
                                       <p className="text-xs font-semibold text-primary">Tasker Response</p>
