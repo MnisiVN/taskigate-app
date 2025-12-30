@@ -786,8 +786,7 @@ export const TaskDetailsRevamped = ({
           onClick: () => {
             setSelectedAmendmentId(pendingAmendment.id);
             setIsAmendmentSheetOpen(true);
-          },
-          variant: "warning" as const
+          }
         },
         secondaryAction: {
           icon: <MessageCircle className="h-5 w-5" />,
