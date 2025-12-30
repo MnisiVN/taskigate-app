@@ -1175,49 +1175,73 @@ export const TaskDetailsRevamped = ({
                         badge={<span className={cn("text-xs font-medium px-2 py-1 rounded-full capitalize", issueConfig.bgClass, issueConfig.colorClass)}>Pending</span>}
                       >
                         <div className="space-y-3">
-                          {/* Issue Category */}
+                          {/* Issue Category - matches "What's the issue?" / "Why do you need more time?" from modal */}
                           <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                             <div className="flex items-center gap-2 mb-1">
                               <AlertCircle className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Issue</p>
+                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>
+                                {pendingAmendment.issue_type === 'extend_inspection' ? "Why more time is needed" : "What's the issue?"}
+                              </p>
                             </div>
                             <p className="text-sm text-foreground">
                               {pendingAmendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
                             </p>
                           </div>
                           
-                          {/* Client's Description */}
+                          {/* Client's Description - matches "Describe the issue" / "Explain why you need more time" from modal */}
                           <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                             <div className="flex items-center gap-2 mb-1">
                               <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Client's Description</p>
+                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>
+                                {pendingAmendment.issue_type === 'extend_inspection' ? "Explanation" : "Issue Description"}
+                              </p>
                             </div>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.reason_details}</p>
                           </div>
                           
-                          {/* Changes Requested - for rework */}
+                          {/* What needs to be fixed? - for rework only */}
                           {pendingAmendment.proposed_changes && (
                             <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                               <div className="flex items-center gap-2 mb-1">
                                 <RefreshCw className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Changes Requested</p>
+                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>What needs to be fixed?</p>
                               </div>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
                             </div>
                           )}
                           
-                          {/* Timeline - for rework requests */}
-                          {(pendingAmendment.proposed_days_to_deliver || pendingAmendment.proposed_days_to_inspect) && (
+                          {/* Days to fix & Days to review - for rework requests */}
+                          {pendingAmendment.issue_type === 'rework' && (pendingAmendment.proposed_days_to_deliver || pendingAmendment.proposed_days_to_inspect) && (
+                            <div className="grid grid-cols-2 gap-3">
+                              {pendingAmendment.proposed_days_to_deliver != null && (
+                                <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <Calendar className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                    <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Days to fix</p>
+                                  </div>
+                                  <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_deliver} day{pendingAmendment.proposed_days_to_deliver > 1 ? 's' : ''}</p>
+                                </div>
+                              )}
+                              {pendingAmendment.proposed_days_to_inspect != null && (
+                                <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <Clock className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                    <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Days to review</p>
+                                  </div>
+                                  <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_inspect} day{pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          
+                          {/* Additional days needed - for extend_inspection only */}
+                          {pendingAmendment.issue_type === 'extend_inspection' && pendingAmendment.proposed_days_to_inspect != null && (
                             <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
                               <div className="flex items-center gap-2 mb-1">
-                                <Calendar className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Timeline</p>
+                                <Clock className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
+                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Additional days needed</p>
                               </div>
-                              <p className="text-sm text-foreground">
-                                {pendingAmendment.proposed_days_to_deliver && `${pendingAmendment.proposed_days_to_deliver} day${pendingAmendment.proposed_days_to_deliver > 1 ? 's' : ''} to fix`}
-                                {pendingAmendment.proposed_days_to_deliver && pendingAmendment.proposed_days_to_inspect && ', '}
-                                {pendingAmendment.proposed_days_to_inspect && `${pendingAmendment.proposed_days_to_inspect} day${pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''} to review`}
-                              </p>
+                              <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_inspect} day{pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
                             </div>
                           )}
                           
