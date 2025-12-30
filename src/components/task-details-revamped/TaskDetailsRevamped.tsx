@@ -1176,10 +1176,10 @@ export const TaskDetailsRevamped = ({
                       >
                         <div className="space-y-3">
                           {/* Issue Category - matches "What's the issue?" / "Why do you need more time?" from modal */}
-                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                          <div className="p-4 rounded-xl bg-muted/50">
                             <div className="flex items-center gap-2 mb-1">
-                              <AlertCircle className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>
+                              <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
+                              <p className="text-xs font-semibold text-muted-foreground">
                                 {pendingAmendment.issue_type === 'extend_inspection' ? "Why more time is needed" : "What's the issue?"}
                               </p>
                             </div>
@@ -1189,10 +1189,10 @@ export const TaskDetailsRevamped = ({
                           </div>
                           
                           {/* Client's Description - matches "Describe the issue" / "Explain why you need more time" from modal */}
-                          <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                          <div className="p-4 rounded-xl bg-muted/50">
                             <div className="flex items-center gap-2 mb-1">
-                              <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                              <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>
+                              <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                              <p className="text-xs font-semibold text-muted-foreground">
                                 {pendingAmendment.issue_type === 'extend_inspection' ? "Explanation" : "Issue Description"}
                               </p>
                             </div>
@@ -1201,10 +1201,10 @@ export const TaskDetailsRevamped = ({
                           
                           {/* What needs to be fixed? - for rework only */}
                           {pendingAmendment.proposed_changes && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                            <div className="p-4 rounded-xl bg-muted/50">
                               <div className="flex items-center gap-2 mb-1">
-                                <RefreshCw className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>What needs to be fixed?</p>
+                                <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
+                                <p className="text-xs font-semibold text-muted-foreground">What needs to be fixed?</p>
                               </div>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
                             </div>
@@ -1214,19 +1214,19 @@ export const TaskDetailsRevamped = ({
                           {pendingAmendment.issue_type === 'rework' && (pendingAmendment.proposed_days_to_deliver || pendingAmendment.proposed_days_to_inspect) && (
                             <div className="grid grid-cols-2 gap-3">
                               {pendingAmendment.proposed_days_to_deliver != null && (
-                                <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                                <div className="p-4 rounded-xl bg-muted/50">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <Calendar className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                    <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Days to fix</p>
+                                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                                    <p className="text-xs font-semibold text-muted-foreground">Days to fix</p>
                                   </div>
                                   <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_deliver} day{pendingAmendment.proposed_days_to_deliver > 1 ? 's' : ''}</p>
                                 </div>
                               )}
                               {pendingAmendment.proposed_days_to_inspect != null && (
-                                <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                                <div className="p-4 rounded-xl bg-muted/50">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <Clock className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                    <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Days to review</p>
+                                    <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                                    <p className="text-xs font-semibold text-muted-foreground">Days to review</p>
                                   </div>
                                   <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_inspect} day{pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
                                 </div>
@@ -1236,10 +1236,10 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Additional days needed - for extend_inspection only */}
                           {pendingAmendment.issue_type === 'extend_inspection' && pendingAmendment.proposed_days_to_inspect != null && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                            <div className="p-4 rounded-xl bg-muted/50">
                               <div className="flex items-center gap-2 mb-1">
-                                <Clock className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Additional days needed</p>
+                                <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                                <p className="text-xs font-semibold text-muted-foreground">Additional days needed</p>
                               </div>
                               <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_inspect} day{pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
                             </div>
@@ -1247,10 +1247,10 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Proposed Discount - for discount requests */}
                           {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                            <div className="p-4 rounded-xl bg-muted/50">
                               <div className="flex items-center gap-2 mb-1">
-                                <DollarSign className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Proposed Discount</p>
+                                <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
+                                <p className="text-xs font-semibold text-muted-foreground">Proposed Discount</p>
                               </div>
                               <p className="text-sm text-foreground font-medium">R{pendingAmendment.proposed_refund.toFixed(2)}</p>
                             </div>
@@ -1258,10 +1258,10 @@ export const TaskDetailsRevamped = ({
                           
                           {/* Evidence Photos */}
                           {pendingAmendment.attachments && Array.isArray(pendingAmendment.attachments) && pendingAmendment.attachments.length > 0 && (
-                            <div className={cn("p-4 rounded-xl", issueConfig.bgClass)}>
+                            <div className="p-4 rounded-xl bg-muted/50">
                               <div className="flex items-center gap-2 mb-2">
-                                <FileText className={cn("h-3.5 w-3.5", issueConfig.colorClass)} />
-                                <p className={cn("text-xs font-semibold", issueConfig.colorClass)}>Evidence Photos</p>
+                                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                                <p className="text-xs font-semibold text-muted-foreground">Evidence Photos</p>
                               </div>
                               <div className="grid grid-cols-3 gap-2">
                                 {(pendingAmendment.attachments as string[]).map((photo: string, idx: number) => (
@@ -1346,10 +1346,10 @@ export const TaskDetailsRevamped = ({
                               <div key={amendment.id} className="space-y-3">
                                 
                                 {/* Issue Category */}
-                                <div className={cn("p-4 rounded-xl", bgClass)}>
+                                <div className="p-4 rounded-xl bg-muted/50">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <AlertCircle className={cn("h-3.5 w-3.5", colorClass)} />
-                                    <p className={cn("text-xs font-semibold", colorClass)}>Issue</p>
+                                    <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
+                                    <p className="text-xs font-semibold text-muted-foreground">Issue</p>
                                   </div>
                                   <p className="text-sm text-foreground">
                                     {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
@@ -1358,10 +1358,10 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Client's Description */}
                                 {amendment.reason_details && (
-                                  <div className={cn("p-4 rounded-xl", bgClass)}>
+                                  <div className="p-4 rounded-xl bg-muted/50">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <FileText className={cn("h-3.5 w-3.5", colorClass)} />
-                                      <p className={cn("text-xs font-semibold", colorClass)}>Client's Description</p>
+                                      <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                                      <p className="text-xs font-semibold text-muted-foreground">Client's Description</p>
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
                                   </div>
@@ -1369,10 +1369,10 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Changes Requested - for rework */}
                                 {amendment.proposed_changes && (
-                                  <div className={cn("p-4 rounded-xl", bgClass)}>
+                                  <div className="p-4 rounded-xl bg-muted/50">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <RefreshCw className={cn("h-3.5 w-3.5", colorClass)} />
-                                      <p className={cn("text-xs font-semibold", colorClass)}>Changes Requested</p>
+                                      <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
+                                      <p className="text-xs font-semibold text-muted-foreground">Changes Requested</p>
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
                                   </div>
@@ -1380,10 +1380,10 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Timeline - for rework requests */}
                                 {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
-                                  <div className={cn("p-4 rounded-xl", bgClass)}>
+                                  <div className="p-4 rounded-xl bg-muted/50">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <Calendar className={cn("h-3.5 w-3.5", colorClass)} />
-                                      <p className={cn("text-xs font-semibold", colorClass)}>Timeline</p>
+                                      <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                                      <p className="text-xs font-semibold text-muted-foreground">Timeline</p>
                                     </div>
                                     <p className="text-sm text-foreground">
                                       {amendment.proposed_days_to_deliver && `${amendment.proposed_days_to_deliver} day${amendment.proposed_days_to_deliver > 1 ? 's' : ''} to fix`}
@@ -1395,10 +1395,10 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Proposed Discount - for discount requests */}
                                 {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
-                                  <div className={cn("p-4 rounded-xl", bgClass)}>
+                                  <div className="p-4 rounded-xl bg-muted/50">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <DollarSign className={cn("h-3.5 w-3.5", colorClass)} />
-                                      <p className={cn("text-xs font-semibold", colorClass)}>Proposed Discount</p>
+                                      <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
+                                      <p className="text-xs font-semibold text-muted-foreground">Proposed Discount</p>
                                     </div>
                                     <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
                                   </div>
@@ -1406,10 +1406,10 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Evidence Photos */}
                                 {amendment.attachments && Array.isArray(amendment.attachments) && amendment.attachments.length > 0 && (
-                                  <div className={cn("p-4 rounded-xl", bgClass)}>
+                                  <div className="p-4 rounded-xl bg-muted/50">
                                     <div className="flex items-center gap-2 mb-2">
-                                      <FileText className={cn("h-3.5 w-3.5", colorClass)} />
-                                      <p className={cn("text-xs font-semibold", colorClass)}>Evidence Photos</p>
+                                      <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                                      <p className="text-xs font-semibold text-muted-foreground">Evidence Photos</p>
                                     </div>
                                     <div className="grid grid-cols-3 gap-2">
                                       {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
@@ -1432,10 +1432,10 @@ export const TaskDetailsRevamped = ({
                                 
                                 {/* Tasker Response */}
                                 {amendment.tasker_response && (
-                                  <div className="p-4 rounded-xl bg-primary/[0.08]">
+                                  <div className="p-4 rounded-xl bg-muted/50">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <MessageCircle className="h-3.5 w-3.5 text-primary" />
-                                      <p className="text-xs font-semibold text-primary">Tasker Response</p>
+                                      <MessageCircle className="h-3.5 w-3.5 text-muted-foreground" />
+                                      <p className="text-xs font-semibold text-muted-foreground">Tasker Response</p>
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
                                   </div>
@@ -1464,23 +1464,23 @@ export const TaskDetailsRevamped = ({
                               </span>}
                           </div>} icon={<AlertCircle className={cn("h-5 w-5", taskDispute.status === 'resolved' ? "text-muted-foreground" : "text-destructive")} />}>
                         <div className="space-y-3">
-                          <div className="p-3 bg-muted/30 rounded-xl">
+                          <div className="p-4 rounded-xl bg-muted/50">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-sm font-medium">Status</span>
+                              <span className="text-sm font-medium text-muted-foreground">Status</span>
                               <Badge className={taskDispute.status === 'open' ? 'bg-destructive/[0.08] text-destructive' : 'bg-success/[0.08] text-success'}>
                                 {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
                               </Badge>
                             </div>
                           </div>
-                          <div className="p-3 bg-muted/30 rounded-xl">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Reason</p>
+                          <div className="p-4 rounded-xl bg-muted/50">
+                            <p className="text-xs font-semibold text-muted-foreground mb-1">Reason</p>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                           </div>
-                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-3 bg-success/[0.08] rounded-xl border border-success/20">
-                              <p className="text-xs font-medium text-muted-foreground mb-1">Resolution</p>
+                          {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-4 rounded-xl bg-muted/50">
+                              <p className="text-xs font-semibold text-muted-foreground mb-1">Resolution</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.resolution}</p>
                             </div>}
-                          {taskDispute.status === 'open' && <div className="p-3 bg-warning/[0.08] rounded-xl border border-warning/20">
+                          {taskDispute.status === 'open' && <div className="p-4 rounded-xl bg-muted/50">
                               <div className="flex items-center gap-2 text-warning mb-1">
                                 <Clock className="h-4 w-4" />
                                 <span className="text-sm font-medium">Under Review</span>
