@@ -606,11 +606,12 @@ export const TaskDetailsRevamped = ({
     // ----- ASSIGNED STATUS - AWAITING PAYMENT -----
     // Client - Assigned, awaiting payment (escrow pending)
     if (isTaskOwner && task.status === "assigned" && escrowDetails?.status === "pending_deposit") {
+      const amountDue = escrowDetails?.amount || acceptedBid?.amount || 0;
       return {
-        budget: `R${escrowDetails?.amount || acceptedBid?.amount || 0}`,
+        budget: `R${amountDue}`,
         budgetLabel: "Amount Due",
         primaryAction: {
-          label: "Pay Now",
+          label: `Pay Now R${amountDue}`,
           icon: <CreditCard className="h-5 w-5" />,
           onClick: handlePayNow,
           loading: processingBid,
