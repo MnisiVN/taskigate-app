@@ -17,6 +17,12 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Create service client early for DB updates
+    const serviceClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -88,6 +94,19 @@ Deno.serve(async (req) => {
       );
     }
 
+    // === IDEMPOTENCY: Check if task is already completed ===
+    if (task.status === 'completed') {
+      console.log(`Task ${taskId} is already completed, returning success`);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'Task already completed',
+          data: { taskId },
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Verify task is in awaiting_review status
     if (task.status !== 'awaiting_review') {
       return new Response(
@@ -112,6 +131,21 @@ Deno.serve(async (req) => {
       );
     }
 
+    // === IDEMPOTENCY: Check if escrow is already released ===
+    if (escrow.status === 'released') {
+      console.log(`Escrow for task ${taskId} is already released, updating task status and returning success`);
+      // Ensure task is also marked completed
+      await updateLocalDatabase(serviceClient, taskId);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'Payment already released',
+          data: { taskId, escrowId: escrow.provider_ref },
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Get TradeSafe access token and allocation info
     const accessToken = await getTradeSafeAccessToken();
     
@@ -125,6 +159,25 @@ Deno.serve(async (req) => {
     }
 
     console.log(`Allocation state: ${allocationInfo.state}, ID: ${allocationInfo.id}`);
+
+    // === IDEMPOTENCY: Check if TradeSafe has already released funds ===
+    const releasedStates = ['ACCEPTED', 'FUNDS_RELEASED', 'RELEASED', 'COMPLETED'];
+    if (releasedStates.includes(allocationInfo.state.toUpperCase())) {
+      console.log(`TradeSafe allocation already in ${allocationInfo.state} state, syncing local DB`);
+      await updateLocalDatabase(serviceClient, taskId);
+      
+      // Trigger referral reward check
+      await triggerReferralReward(serviceClient, task.client_id);
+      
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'Payment already released, local status synced',
+          data: { taskId, escrowId: escrow.provider_ref },
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // If allocation hasn't started delivery yet, start it first
     if (allocationInfo.state !== 'DELIVERY_STARTED' && allocationInfo.state !== 'DELIVERED') {
@@ -143,35 +196,50 @@ Deno.serve(async (req) => {
 
     if (!releaseResult.success) {
       console.error('Failed to release funds:', releaseResult.error);
+      
+      // Check if the error indicates funds were already released
+      const errorStr = releaseResult.error?.toLowerCase() || '';
+      if (errorStr.includes('cannot accept') || errorStr.includes('already')) {
+        console.log('Release failed but may already be released, checking TradeSafe status...');
+        
+        // Re-check TradeSafe state
+        const recheckInfo = await getTransactionAllocationInfo(accessToken, escrow.provider_ref);
+        if (recheckInfo && releasedStates.includes(recheckInfo.state.toUpperCase())) {
+          console.log(`Confirmed: TradeSafe allocation is now ${recheckInfo.state}, syncing local DB`);
+          await updateLocalDatabase(serviceClient, taskId);
+          await triggerReferralReward(serviceClient, task.client_id);
+          
+          return new Response(
+            JSON.stringify({
+              success: true,
+              message: 'Payment confirmed released, local status synced',
+              data: { taskId, escrowId: escrow.provider_ref },
+            }),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      }
+      
       return new Response(
-        JSON.stringify({ error: 'Failed to release funds' }),
+        JSON.stringify({ error: 'Failed to release funds', details: releaseResult.error }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     console.log(`Funds release initiated for escrow ${escrow.provider_ref}`);
-    console.log(`TradeSafe webhook will update task and escrow status to completed when funds are released`);
+
+    // === IMMEDIATELY UPDATE LOCAL DATABASE ===
+    // Don't wait for webhook - update status right now
+    await updateLocalDatabase(serviceClient, taskId);
+    console.log(`Local database updated: task ${taskId} marked as completed, escrow marked as released`);
 
     // Trigger referral reward check for the task client
-    try {
-      const serviceClient = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-      );
-      
-      await serviceClient.functions.invoke('process-referral-reward', {
-        body: { userId: task.client_id }
-      });
-      console.log('Referral reward check triggered for user:', task.client_id);
-    } catch (referralError) {
-      // Don't fail the task completion if referral reward fails
-      console.error('Referral reward check failed (non-blocking):', referralError);
-    }
+    await triggerReferralReward(serviceClient, task.client_id);
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: 'Funds release initiated successfully',
+        message: 'Task completed and funds released successfully',
         data: { taskId, escrowId: escrow.provider_ref },
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -185,6 +253,57 @@ Deno.serve(async (req) => {
     );
   }
 });
+
+// Helper function to update local database immediately
+// deno-lint-ignore no-explicit-any
+async function updateLocalDatabase(serviceClient: any, taskId: string): Promise<void> {
+  const now = new Date().toISOString();
+  
+  // Update task status to completed
+  const { error: taskUpdateError } = await serviceClient
+    .from('tasks')
+    .update({ 
+      status: 'completed',
+      updated_at: now
+    })
+    .eq('id', taskId);
+
+  if (taskUpdateError) {
+    console.error('Failed to update task status:', taskUpdateError);
+  } else {
+    console.log(`Task ${taskId} status updated to completed`);
+  }
+
+  // Update escrow status to released
+  const { error: escrowUpdateError } = await serviceClient
+    .from('escrows')
+    .update({ 
+      status: 'released',
+      updated_at: now
+    })
+    .eq('ref_id', taskId)
+    .eq('ref_type', 'task');
+
+  if (escrowUpdateError) {
+    console.error('Failed to update escrow status:', escrowUpdateError);
+  } else {
+    console.log(`Escrow for task ${taskId} status updated to released`);
+  }
+}
+
+// Helper function to trigger referral reward
+// deno-lint-ignore no-explicit-any
+async function triggerReferralReward(serviceClient: any, clientId: string): Promise<void> {
+  try {
+    await serviceClient.functions.invoke('process-referral-reward', {
+      body: { userId: clientId }
+    });
+    console.log('Referral reward check triggered for user:', clientId);
+  } catch (referralError) {
+    // Don't fail the task completion if referral reward fails
+    console.error('Referral reward check failed (non-blocking):', referralError);
+  }
+}
 
 async function getTradeSafeAccessToken(): Promise<string> {
   const clientId = Deno.env.get('TRADESAFE_CLIENT_ID');
@@ -223,6 +342,7 @@ async function getTransactionAllocationInfo(accessToken: string, transactionId: 
         query getTransaction($id: ID!) {
           transaction(id: $id) {
             id
+            state
             allocations {
               id
               state
