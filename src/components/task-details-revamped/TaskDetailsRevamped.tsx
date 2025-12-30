@@ -1321,8 +1321,8 @@ export const TaskDetailsRevamped = ({
                 </>;
               })()}
 
-              {/* Resolved Amendments - Shows for any resolved amendments regardless of task status */}
-              {amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && (() => {
+              {/* Resolved Amendments - Only show if there's NO pending amendment (show only latest issue) */}
+              {!pendingAmendment && amendments && amendments.length > 0 && amendments.some(a => a.status !== 'pending') && (() => {
                 const resolvedAmendments = amendments.filter(a => a.status !== 'pending');
                 const latestAmendment = resolvedAmendments[0];
                 const latestIssueConfig = latestAmendment ? getIssueTypeConfig(latestAmendment) : null;
