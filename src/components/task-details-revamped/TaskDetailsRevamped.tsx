@@ -1145,7 +1145,7 @@ export const TaskDetailsRevamped = ({
                               setPhotoGalleryInitialView("fullscreen");
                               setIsPhotoGalleryOpen(true);
                             }}>
-                                      <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                                      <img src={photo} alt={`Evidence ${idx + 1}`} className="w-full h-full object-cover rounded-xl" loading="lazy" />
                                     </div>)}
                                 </div>
                               </div>;
@@ -1268,7 +1268,7 @@ export const TaskDetailsRevamped = ({
                                 {(pendingAmendment.attachments as string[]).map((photo: string, idx: number) => (
                                   <div 
                                     key={idx} 
-                                    className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-lg"
+                                    className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
                                     onClick={() => {
                                       setPhotoGalleryPhotos(pendingAmendment.attachments as string[]);
                                       setPhotoGalleryInitialIndex(idx);
@@ -1425,7 +1425,7 @@ export const TaskDetailsRevamped = ({
                                       {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
                                         <div 
                                           key={photoIdx} 
-                                          className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-lg"
+                                          className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
                                           onClick={() => {
                                             setPhotoGalleryPhotos(amendment.attachments as string[]);
                                             setPhotoGalleryInitialIndex(photoIdx);
@@ -1433,7 +1433,7 @@ export const TaskDetailsRevamped = ({
                                             setIsPhotoGalleryOpen(true);
                                           }}
                                         >
-                                          <img src={photo} alt={`Evidence ${photoIdx + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                                          <img src={photo} alt={`Evidence ${photoIdx + 1}`} className="w-full h-full object-cover rounded-xl" loading="lazy" />
                                         </div>
                                       ))}
                                     </div>
