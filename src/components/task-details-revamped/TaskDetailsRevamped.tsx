@@ -1178,8 +1178,8 @@ export const TaskDetailsRevamped = ({
                           {/* Issue Category - matches "What's the issue?" / "Why do you need more time?" from modal */}
                           <div className="p-4 rounded-xl bg-success/5">
                             <div className="flex items-center gap-2 mb-1">
-                              <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                              <p className="text-xs font-semibold text-muted-foreground">
+                              <AlertCircle className="h-3.5 w-3.5 text-success" />
+                              <p className="text-xs font-semibold text-success">
                                 {pendingAmendment.issue_type === 'extend_inspection' ? "Why more time is needed" : "What's the issue?"}
                               </p>
                             </div>
@@ -1191,8 +1191,8 @@ export const TaskDetailsRevamped = ({
                           {/* Client's Description - matches "Describe the issue" / "Explain why you need more time" from modal */}
                           <div className="p-4 rounded-xl bg-success/5">
                             <div className="flex items-center gap-2 mb-1">
-                              <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                              <p className="text-xs font-semibold text-muted-foreground">
+                              <FileText className="h-3.5 w-3.5 text-success" />
+                              <p className="text-xs font-semibold text-success">
                                 {pendingAmendment.issue_type === 'extend_inspection' ? "Explanation" : "Issue Description"}
                               </p>
                             </div>
@@ -1203,8 +1203,8 @@ export const TaskDetailsRevamped = ({
                           {pendingAmendment.proposed_changes && (
                             <div className="p-4 rounded-xl bg-success/5">
                               <div className="flex items-center gap-2 mb-1">
-                                <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
-                                <p className="text-xs font-semibold text-muted-foreground">What needs to be fixed?</p>
+                                <RefreshCw className="h-3.5 w-3.5 text-success" />
+                                <p className="text-xs font-semibold text-success">What needs to be fixed?</p>
                               </div>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{pendingAmendment.proposed_changes}</p>
                             </div>
@@ -1216,8 +1216,8 @@ export const TaskDetailsRevamped = ({
                               {pendingAmendment.proposed_days_to_deliver != null && (
                                 <div className="p-4 rounded-xl bg-success/5">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <p className="text-xs font-semibold text-muted-foreground">Days to fix</p>
+                                    <Calendar className="h-3.5 w-3.5 text-success" />
+                                    <p className="text-xs font-semibold text-success">Days to fix</p>
                                   </div>
                                   <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_deliver} day{pendingAmendment.proposed_days_to_deliver > 1 ? 's' : ''}</p>
                                 </div>
@@ -1225,8 +1225,8 @@ export const TaskDetailsRevamped = ({
                               {pendingAmendment.proposed_days_to_inspect != null && (
                                 <div className="p-4 rounded-xl bg-success/5">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <p className="text-xs font-semibold text-muted-foreground">Days to review</p>
+                                    <Clock className="h-3.5 w-3.5 text-success" />
+                                    <p className="text-xs font-semibold text-success">Days to review</p>
                                   </div>
                                   <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_inspect} day{pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
                                 </div>
@@ -1238,8 +1238,8 @@ export const TaskDetailsRevamped = ({
                           {pendingAmendment.issue_type === 'extend_inspection' && pendingAmendment.proposed_days_to_inspect != null && (
                             <div className="p-4 rounded-xl bg-success/5">
                               <div className="flex items-center gap-2 mb-1">
-                                <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                                <p className="text-xs font-semibold text-muted-foreground">Additional days needed</p>
+                                <Clock className="h-3.5 w-3.5 text-success" />
+                                <p className="text-xs font-semibold text-success">Additional days needed</p>
                               </div>
                               <p className="text-sm text-foreground font-medium">{pendingAmendment.proposed_days_to_inspect} day{pendingAmendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
                             </div>
@@ -1249,8 +1249,8 @@ export const TaskDetailsRevamped = ({
                           {pendingAmendment.proposed_refund != null && pendingAmendment.proposed_refund > 0 && (
                             <div className="p-4 rounded-xl bg-success/5">
                               <div className="flex items-center gap-2 mb-1">
-                                <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
-                                <p className="text-xs font-semibold text-muted-foreground">Proposed Discount</p>
+                                <DollarSign className="h-3.5 w-3.5 text-success" />
+                                <p className="text-xs font-semibold text-success">Proposed Discount</p>
                               </div>
                               <p className="text-sm text-foreground font-medium">R{pendingAmendment.proposed_refund.toFixed(2)}</p>
                             </div>
@@ -1260,8 +1260,8 @@ export const TaskDetailsRevamped = ({
                           {pendingAmendment.attachments && Array.isArray(pendingAmendment.attachments) && pendingAmendment.attachments.length > 0 && (
                             <div className="p-4 rounded-xl bg-success/5">
                               <div className="flex items-center gap-2 mb-2">
-                                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                                <p className="text-xs font-semibold text-muted-foreground">Evidence Photos</p>
+                                <FileText className="h-3.5 w-3.5 text-success" />
+                                <p className="text-xs font-semibold text-success">Evidence Photos</p>
                               </div>
                               <div className="grid grid-cols-3 gap-2">
                                 {(pendingAmendment.attachments as string[]).map((photo: string, idx: number) => (
@@ -1348,8 +1348,8 @@ export const TaskDetailsRevamped = ({
                                 {/* Issue Category */}
                                 <div className="p-4 rounded-xl bg-success/5">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <p className="text-xs font-semibold text-muted-foreground">Issue</p>
+                                    <AlertCircle className="h-3.5 w-3.5 text-success" />
+                                    <p className="text-xs font-semibold text-success">Issue</p>
                                   </div>
                                   <p className="text-sm text-foreground">
                                     {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
@@ -1360,8 +1360,8 @@ export const TaskDetailsRevamped = ({
                                 {amendment.reason_details && (
                                   <div className="p-4 rounded-xl bg-success/5">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                                      <p className="text-xs font-semibold text-muted-foreground">Client's Description</p>
+                                      <FileText className="h-3.5 w-3.5 text-success" />
+                                      <p className="text-xs font-semibold text-success">Client's Description</p>
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
                                   </div>
@@ -1371,8 +1371,8 @@ export const TaskDetailsRevamped = ({
                                 {amendment.proposed_changes && (
                                   <div className="p-4 rounded-xl bg-success/5">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
-                                      <p className="text-xs font-semibold text-muted-foreground">Changes Requested</p>
+                                      <RefreshCw className="h-3.5 w-3.5 text-success" />
+                                      <p className="text-xs font-semibold text-success">Changes Requested</p>
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
                                   </div>
@@ -1382,8 +1382,8 @@ export const TaskDetailsRevamped = ({
                                 {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
                                   <div className="p-4 rounded-xl bg-success/5">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                                      <p className="text-xs font-semibold text-muted-foreground">Timeline</p>
+                                      <Calendar className="h-3.5 w-3.5 text-success" />
+                                      <p className="text-xs font-semibold text-success">Timeline</p>
                                     </div>
                                     <p className="text-sm text-foreground">
                                       {amendment.proposed_days_to_deliver && `${amendment.proposed_days_to_deliver} day${amendment.proposed_days_to_deliver > 1 ? 's' : ''} to fix`}
@@ -1397,8 +1397,8 @@ export const TaskDetailsRevamped = ({
                                 {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
                                   <div className="p-4 rounded-xl bg-success/5">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
-                                      <p className="text-xs font-semibold text-muted-foreground">Proposed Discount</p>
+                                      <DollarSign className="h-3.5 w-3.5 text-success" />
+                                      <p className="text-xs font-semibold text-success">Proposed Discount</p>
                                     </div>
                                     <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
                                   </div>
@@ -1408,8 +1408,8 @@ export const TaskDetailsRevamped = ({
                                 {amendment.attachments && Array.isArray(amendment.attachments) && amendment.attachments.length > 0 && (
                                   <div className="p-4 rounded-xl bg-success/5">
                                     <div className="flex items-center gap-2 mb-2">
-                                      <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                                      <p className="text-xs font-semibold text-muted-foreground">Evidence Photos</p>
+                                      <FileText className="h-3.5 w-3.5 text-success" />
+                                      <p className="text-xs font-semibold text-success">Evidence Photos</p>
                                     </div>
                                     <div className="grid grid-cols-3 gap-2">
                                       {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
@@ -1434,8 +1434,8 @@ export const TaskDetailsRevamped = ({
                                 {amendment.tasker_response && (
                                   <div className="p-4 rounded-xl bg-success/5">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <MessageCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                                      <p className="text-xs font-semibold text-muted-foreground">Tasker Response</p>
+                                      <MessageCircle className="h-3.5 w-3.5 text-success" />
+                                      <p className="text-xs font-semibold text-success">Tasker Response</p>
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
                                   </div>
@@ -1466,18 +1466,18 @@ export const TaskDetailsRevamped = ({
                         <div className="space-y-3">
                           <div className="p-4 rounded-xl bg-success/5">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-sm font-medium text-muted-foreground">Status</span>
+                              <span className="text-sm font-medium text-success">Status</span>
                               <Badge className={taskDispute.status === 'open' ? 'bg-destructive/[0.08] text-destructive' : 'bg-success/[0.08] text-success'}>
                                 {taskDispute.status === 'open' ? 'Under Review' : 'Resolved'}
                               </Badge>
                             </div>
                           </div>
                           <div className="p-4 rounded-xl bg-success/5">
-                            <p className="text-xs font-semibold text-muted-foreground mb-1">Reason</p>
+                            <p className="text-xs font-semibold text-success mb-1">Reason</p>
                             <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.reason}</p>
                           </div>
                           {taskDispute.status === 'resolved' && taskDispute.resolution && <div className="p-4 rounded-xl bg-success/5">
-                              <p className="text-xs font-semibold text-muted-foreground mb-1">Resolution</p>
+                              <p className="text-xs font-semibold text-success mb-1">Resolution</p>
                               <p className="text-sm text-foreground whitespace-pre-wrap">{taskDispute.resolution}</p>
                             </div>}
                           {taskDispute.status === 'open' && <div className="p-4 rounded-xl bg-success/5">
