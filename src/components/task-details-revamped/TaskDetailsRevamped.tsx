@@ -1221,7 +1221,13 @@ export const TaskDetailsRevamped = ({
                   <div className="lg:mt-4">
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection 
-                        title={<>{issueConfig.label} <span className="text-xs text-muted-foreground font-normal">({formatDistanceToNow(new Date(pendingAmendment.created_at), { addSuffix: true }).replace('about ', '')})</span></>} 
+                        title={<>
+                          {issueConfig.label}
+                          {pendingAmendment.revision_count != null && pendingAmendment.revision_count > 0 && (
+                            <span className="text-xs text-muted-foreground font-normal ml-1">(Revision {pendingAmendment.revision_count})</span>
+                          )}
+                          <span className="text-xs text-muted-foreground font-normal ml-1">• {formatDistanceToNow(new Date(pendingAmendment.created_at), { addSuffix: true }).replace('about ', '')}</span>
+                        </>} 
                         icon={<IssueIcon className={cn("h-5 w-5", issueConfig.colorClass)} />} 
                         badge={<span className={cn("text-xs font-medium px-2 py-1 rounded-full capitalize", issueConfig.bgClass, issueConfig.colorClass)}>Pending</span>}
                       >
@@ -1334,10 +1340,13 @@ export const TaskDetailsRevamped = ({
                             ? formatDistanceToNow(new Date(latestAmendment.responded_at), { addSuffix: true }).replace('about ', '')
                             : '';
                           return <>
-                            {latestIssueConfig?.label || 'Issue'}{resolvedAmendments.length > 1 ? 's' : ''} 
-                            {timeAgo && <span className="text-xs text-muted-foreground font-normal ml-1">({timeAgo})</span>}
+                            {latestIssueConfig?.label || 'Issue'}
+                            {latestAmendment?.revision_count != null && latestAmendment.revision_count > 0 && (
+                              <span className="text-xs text-muted-foreground font-normal ml-1">(Revision {latestAmendment.revision_count})</span>
+                            )}
+                            {timeAgo && <span className="text-xs text-muted-foreground font-normal ml-1">• {timeAgo}</span>}
                           </>;
-                        })()} 
+                        })()}
                         icon={<LatestIssueIcon className={cn(
                           "h-5 w-5",
                           isLatestApproved ? "text-success" : isLatestRejected ? "text-destructive" : latestIssueConfig?.colorClass || "text-muted-foreground"
