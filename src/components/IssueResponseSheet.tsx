@@ -222,7 +222,7 @@ export const IssueResponseSheet = ({
                         key={index}
                         src={url} 
                         alt={`Evidence ${index + 1}`}
-                        className="w-full aspect-square object-cover rounded-md"
+                        className="w-full aspect-square object-cover rounded-xl"
                       />
                     ))}
                   </div>
