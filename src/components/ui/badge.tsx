@@ -13,7 +13,7 @@ const badgeVariants = cva(
         secondary: "border-border bg-secondary text-secondary-foreground",
         success: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
         warning: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-        destructive: "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400",
+        destructive: "border-red-500 bg-red-500 text-white",
         accent: "border-accent bg-accent text-accent-foreground",
         outline: "border-border bg-transparent text-muted-foreground",
         // Semantic status variants
