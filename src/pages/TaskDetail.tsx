@@ -23,15 +23,6 @@ export default function TaskDetailsPage() {
         .from("tasks")
         .select(`
           *,
-          profiles:client_id (
-            first_name,
-            last_name,
-            avatar_url,
-            rating,
-            total_reviews,
-            location,
-            created_at
-          ),
           service_subcategories:category_slug (
             name
           )
@@ -41,6 +32,12 @@ export default function TaskDetailsPage() {
 
       if (error) throw error;
       if (!data) throw new Error("Task not found");
+
+      // Fetch client profile separately using RPC to avoid RLS join issues
+      const { data: clientProfileData } = await supabase
+        .rpc('get_public_profile', { profile_user_id: data.client_id });
+      
+      const clientProfile = clientProfileData?.[0] || null;
 
       // Get bid count
       const { data: bidData } = await supabase
@@ -80,11 +77,6 @@ export default function TaskDetailsPage() {
 
       // Get requirements from database
       const requirements = data.requirements || [];
-      
-      // Extract client profile data
-      const clientProfile = data.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)
-        ? data.profiles as any
-        : null;
 
       return {
         id: data.id,
