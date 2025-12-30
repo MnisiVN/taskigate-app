@@ -16,7 +16,7 @@ export interface IssueTypeConfig {
 export const ISSUE_TYPE_CONFIG: Record<IssueType, IssueTypeConfig> = {
   discount: {
     value: "discount",
-    label: "Discount Request",
+    label: "Discount Requested",
     shortLabel: "Discount",
     description: "Reduce payment due to incomplete or poor quality work",
     icon: DollarSign,
@@ -26,7 +26,7 @@ export const ISSUE_TYPE_CONFIG: Record<IssueType, IssueTypeConfig> = {
   },
   rework: {
     value: "rework",
-    label: "Rework Request",
+    label: "Rework Requested",
     shortLabel: "Rework",
     description: "Ask tasker to fix issues within a new timeframe",
     icon: RefreshCw,
@@ -36,7 +36,7 @@ export const ISSUE_TYPE_CONFIG: Record<IssueType, IssueTypeConfig> = {
   },
   extend_inspection: {
     value: "extend_inspection",
-    label: "Inspection Extension",
+    label: "Extension Requested",
     shortLabel: "Extend Time",
     description: "Need more time to review the deliverables",
     icon: Clock,
