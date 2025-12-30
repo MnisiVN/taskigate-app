@@ -183,7 +183,7 @@ const KYCVerification = () => {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-[calc(100vh-120px)]">
+      <div className="flex flex-col h-[calc(100vh-80px)]">
         {/* Header */}
         <div className="flex-shrink-0 pb-4 flex items-start justify-between">
           <div>
@@ -227,7 +227,7 @@ const KYCVerification = () => {
         </div>
 
         {/* Main Content - Split View */}
-        <div className="flex-1 flex gap-4 min-h-0 pb-4">
+        <div className="flex-1 flex gap-4 min-h-0">
           {/* Left Panel - Case Queue */}
           <div className="w-1/3 flex flex-col min-h-0">
             <Card className="flex-1 flex flex-col min-h-0">
