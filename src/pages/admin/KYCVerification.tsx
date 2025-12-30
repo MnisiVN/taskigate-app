@@ -52,8 +52,10 @@ import {
   X,
   Image as ImageIcon,
   ZoomIn,
-  Files
+  Files,
+  Search
 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
@@ -70,6 +72,7 @@ const KYCVerification = () => {
   const [actionReason, setActionReason] = useState('');
   const [documentPreviewUrl, setDocumentPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const { data: cases, isLoading } = useAdminKYCCases(tab);
   const approveCase = useApproveCase();
@@ -190,15 +193,15 @@ const KYCVerification = () => {
         </div>
 
         {/* Main Content - Split View */}
-        <div className="flex-1 flex gap-4 min-h-0">
+        <div className="flex-1 flex gap-4 min-h-0 pb-4">
           {/* Left Panel - Case Queue */}
           <div className="w-1/3 flex flex-col min-h-0">
             <Card className="flex-1 flex flex-col min-h-0">
-              <CardHeader className="flex-shrink-0 pb-2">
-                <div className="flex items-center justify-between">
+              <CardHeader className="flex-shrink-0 pb-2 space-y-3">
+                <div className="flex items-center gap-3">
                   <CardTitle className="text-lg">Cases</CardTitle>
                   <Select value={tab} onValueChange={(v) => { setTab(v as KYCStatus); setSelectedCase(null); }}>
-                    <SelectTrigger className="w-[150px]">
+                    <SelectTrigger className="w-[130px] h-8">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -230,6 +233,15 @@ const KYCVerification = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search cases..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9 h-9"
+                  />
+                </div>
               </CardHeader>
 
               <CardContent className="flex-1 p-0 min-h-0">
@@ -246,14 +258,22 @@ const KYCVerification = () => {
                         </div>
                       ))}
                     </div>
-                  ) : cases?.length === 0 ? (
+                  ) : (() => {
+                    const filteredCases = cases?.filter((kycCase) => {
+                      if (!searchQuery.trim()) return true;
+                      const query = searchQuery.toLowerCase();
+                      const fullName = `${kycCase.profile?.first_name || ''} ${kycCase.profile?.last_name || ''}`.toLowerCase();
+                      const email = kycCase.profile?.id_number?.toLowerCase() || '';
+                      return fullName.includes(query) || email.includes(query);
+                    });
+                    return filteredCases?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
                       <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-                      <p className="text-muted-foreground">No {tab === 'all' ? '' : tab} cases found</p>
+                      <p className="text-muted-foreground">{searchQuery ? 'No matching cases' : `No ${tab === 'all' ? '' : tab} cases found`}</p>
                     </div>
                   ) : (
                     <div className="divide-y">
-                      {cases?.map((kycCase) => (
+                      {filteredCases?.map((kycCase) => (
                         <button
                           key={kycCase.user_id}
                           onClick={() => setSelectedCase(kycCase)}
@@ -286,7 +306,8 @@ const KYCVerification = () => {
                         </button>
                       ))}
                     </div>
-                  )}
+                  );
+                  })()}
                 </ScrollArea>
               </CardContent>
             </Card>
