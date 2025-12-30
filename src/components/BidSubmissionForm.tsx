@@ -647,12 +647,11 @@ export const BidSubmissionForm = ({
 
         {/* Sheet Footer - sticky to prevent keyboard pushing it */}
         <div className="sticky bottom-0 px-6 py-4 border-t border-border bg-background flex items-center gap-3">
-          <Button type="button" variant="outline" onClick={onClose} className="flex-1 h-11 font-medium rounded-full">
+          <Button type="button" variant="outline" onClick={onClose} className="flex-1 h-11 font-medium rounded-full border-destructive text-destructive hover:bg-destructive hover:text-white">
             Cancel
           </Button>
-          <Button type="submit" disabled={createBid.isPending || uploading} className="flex-1 h-11 font-medium rounded-full flex items-center justify-center space-x-2">
-            <Send className="h-3.5 w-3.5" />
-            <span>{uploading ? "Uploading..." : createBid.isPending ? "Submitting..." : "Submit Bid"}</span>
+          <Button type="submit" disabled={createBid.isPending || uploading} className="flex-1 h-11 font-medium rounded-full bg-success hover:bg-success/90 text-white">
+            {uploading ? "Uploading..." : createBid.isPending ? "Submitting..." : "Submit Bid"}
           </Button>
         </div>
       </form>
