@@ -156,10 +156,58 @@ Deno.serve(async (req) => {
         return json({ error: 'Failed to update amendment record' }, 500);
       }
 
-      // Update task status to amendment_approved (use admin to bypass RLS)
+      // Determine the correct next task status based on issue_type
+      const issueType = amendment.issue_type;
+      let nextTaskStatus: string;
+      const taskUpdateFields: Record<string, unknown> = {};
+      let notificationTitle = 'Issue Accepted';
+      let notificationMessage = `The tasker has accepted your issue for "${task.title}".`;
+
+      switch (issueType) {
+        case 'rework':
+          // Tasker goes back to work on the task
+          nextTaskStatus = 'in_progress';
+          notificationTitle = 'Rework Accepted';
+          notificationMessage = `The tasker has accepted to redo the work for "${task.title}". They will start working on the required changes.`;
+          break;
+        case 'discount':
+          // Stay in awaiting_review, just the price changed
+          nextTaskStatus = 'awaiting_review';
+          notificationTitle = 'Discount Accepted';
+          const discountAmount = amendment.proposed_refund || 0;
+          notificationMessage = `The tasker has accepted a discount of R${discountAmount.toFixed(2)} for "${task.title}". You can now approve the task.`;
+          // Update escrow amount to reflect the discount
+          if (discountAmount > 0) {
+            const newEscrowAmount = Math.max(0, escrow.amount - discountAmount);
+            await supabaseAdmin.from('escrows')
+              .update({ amount: newEscrowAmount })
+              .eq('id', escrow.id);
+            console.log(`Updated escrow amount from ${escrow.amount} to ${newEscrowAmount}`);
+          }
+          break;
+        case 'extend_inspection':
+          // Stay in awaiting_review, but extend the review_deadline
+          nextTaskStatus = 'awaiting_review';
+          const extensionDays = amendment.proposed_days_to_inspect || 3;
+          const newDeadline = new Date();
+          newDeadline.setDate(newDeadline.getDate() + extensionDays);
+          taskUpdateFields.review_deadline = newDeadline.toISOString();
+          notificationTitle = 'Extended Review Time Accepted';
+          notificationMessage = `The tasker has granted you ${extensionDays} more day(s) to review "${task.title}".`;
+          console.log(`Extended review deadline by ${extensionDays} days to ${newDeadline.toISOString()}`);
+          break;
+        default:
+          // Fallback for legacy amendments without issue_type
+          nextTaskStatus = 'amendment_approved';
+          console.log('No issue_type found, using fallback status: amendment_approved');
+      }
+
+      taskUpdateFields.status = nextTaskStatus;
+
+      // Update task with correct status and any additional fields
       const { error: taskUpdateError } = await supabaseAdmin
         .from('tasks')
-        .update({ status: 'amendment_approved' })
+        .update(taskUpdateFields)
         .eq('id', task.id);
 
       if (taskUpdateError) {
@@ -167,18 +215,20 @@ Deno.serve(async (req) => {
         return json({ error: 'Failed to update task status' }, 500);
       }
 
-      // Create notification for client
+      console.log(`Task status updated to ${nextTaskStatus} for issue_type: ${issueType}`);
+
+      // Create notification for client with issue-type-specific message
       await supabaseAdmin.from('notifications').insert({
         user_id: task.client_id,
         type: 'task_status_changed',
-        title: 'Issue Accepted',
-        message: `The tasker has accepted your issue for "${task.title}". They will address the concerns.`,
+        title: notificationTitle,
+        message: notificationMessage,
         task_id: task.id,
-        metadata: { amendmentId, accepted: true }
+        metadata: { amendmentId, accepted: true, issueType }
       });
 
       console.log('Amendment accepted and applied:', updatedAmendment.id);
-      return json({ success: true, amendment: updatedAmendment });
+      return json({ success: true, amendment: updatedAmendment, nextStatus: nextTaskStatus });
     } else {
       // If tasker declines, check if there's a counter-offer
       console.log('Tasker declined amendment', counterOffer ? 'with counter-offer' : 'without counter-offer');
