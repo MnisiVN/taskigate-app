@@ -459,7 +459,7 @@ const TaskerHome = () => {
                     </div>
                     <p className="text-xs text-muted-foreground mb-3">Complete your profile to get more visibility and higher recommendation scores.</p>
                     <div className="flex flex-col gap-2">
-                      {incompleteItems.map(item => <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors">
+                      {incompleteItems.map(item => <button key={item.label} onClick={() => navigate(item.action || '/profile-page')} className="flex items-center gap-3 p-3 rounded-xl bg-background hover:bg-muted transition-colors">
                           <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
                             <Circle className="w-4 h-4 text-blue-600" />
                           </div>
