@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 type DocumentType = 'id_card' | 'drivers_license' | 'passport' | 'id_book';
 type Step = 'status' | 'welcome' | 'select_document' | 'capture_front' | 'review_front' | 'capture_back' | 'review_back' | 'selfie_intro' | 'capture_selfie' | 'review_selfie' | 'proof_address_intro' | 'capture_proof' | 'review_proof' | 'processing' | 'complete';
+type ResubmitDocType = 'id_front' | 'id_back' | 'selfie' | 'proof_of_address' | null;
 
 interface CapturedImage {
   dataUrl: string;
@@ -398,6 +399,9 @@ const IdentityVerification = () => {
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  
+  // Track which single document is being resubmitted (null = full flow)
+  const [resubmitDocType, setResubmitDocType] = useState<ResubmitDocType>(null);
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceInFrame, setFaceInFrame] = useState(false);
   const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -892,6 +896,13 @@ const IdentityVerification = () => {
   };
 
   const handleBack = () => {
+    // If in resubmit mode, going back should cancel the resubmit and return to status
+    if (resubmitDocType) {
+      setResubmitDocType(null);
+      setStep('status');
+      return;
+    }
+    
     switch (step) {
       case 'select_document':
         setStep('welcome');
@@ -1072,6 +1083,55 @@ const IdentityVerification = () => {
     }
   };
 
+  // Handle single document resubmission
+  const handleSubmitSingleDocument = async () => {
+    if (!user?.id || !resubmitDocType) return;
+
+    setStep('processing');
+    setIsUploading(true);
+
+    try {
+      let success = false;
+      
+      if (resubmitDocType === 'id_front' && frontImage) {
+        success = await uploadImage(frontImage, 'id_front');
+      } else if (resubmitDocType === 'id_back' && backImage) {
+        success = await uploadImage(backImage, 'id_back');
+      } else if (resubmitDocType === 'selfie' && selfieImage) {
+        success = await uploadImage(selfieImage, 'selfie');
+      } else if (resubmitDocType === 'proof_of_address' && proofImage) {
+        success = await uploadImage(proofImage, 'proof_of_address');
+      }
+
+      if (success) {
+        toast({
+          title: "Document resubmitted",
+          description: "Your document has been submitted for review.",
+        });
+        // Reset resubmit mode and go back to status page
+        setResubmitDocType(null);
+        await refetchKYC();
+        setStep('status');
+      } else {
+        throw new Error('Upload failed');
+      }
+    } catch (error) {
+      console.error('Single document submit error:', error);
+      toast({
+        title: "Upload failed",
+        description: "There was an error uploading your document. Please try again.",
+        variant: "destructive"
+      });
+      // Go back to review step based on document type
+      if (resubmitDocType === 'id_front') setStep('review_front');
+      else if (resubmitDocType === 'id_back') setStep('review_back');
+      else if (resubmitDocType === 'selfie') setStep('review_selfie');
+      else if (resubmitDocType === 'proof_of_address') setStep('review_proof');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>, 
     setter: (img: CapturedImage) => void, 
@@ -1151,10 +1211,40 @@ const IdentityVerification = () => {
     // Show status page for pending/approved/rejected/partial states
     return (
       <KYCStatusPage 
-        onStartVerification={() => setStep('welcome')}
-        onResubmitDocument={(docType) => {
-          // Could be enhanced to jump directly to specific document capture
+        onStartVerification={() => {
+          setResubmitDocType(null);
           setStep('welcome');
+        }}
+        onResubmitDocument={(docType) => {
+          // Set the resubmit mode and jump to appropriate capture step
+          const resubmitType = docType as ResubmitDocType;
+          setResubmitDocType(resubmitType);
+          
+          // Clear the specific image being recaptured
+          if (docType === 'id_front') {
+            setFrontImage(null);
+            setFrontQuality(null);
+            // For ID documents, we need a document type - default to id_card if not set
+            if (!selectedDocType) {
+              setSelectedDocType('id_card');
+            }
+            setStep('capture_front');
+          } else if (docType === 'id_back') {
+            setBackImage(null);
+            setBackQuality(null);
+            if (!selectedDocType) {
+              setSelectedDocType('id_card');
+            }
+            setStep('capture_back');
+          } else if (docType === 'selfie') {
+            setSelfieImage(null);
+            setSelfieQuality(null);
+            setStep('selfie_intro');
+          } else if (docType === 'proof_of_address') {
+            setProofImage(null);
+            setProofQuality(null);
+            setStep('proof_address_intro');
+          }
         }}
       />
     );
@@ -1500,7 +1590,10 @@ const IdentityVerification = () => {
                 size="lg"
                 className="flex-1 h-14"
                 onClick={() => {
-                  if (selectedDocInfo?.hasBack) {
+                  if (resubmitDocType === 'id_front') {
+                    // Single document resubmit mode - submit just this document
+                    handleSubmitSingleDocument();
+                  } else if (selectedDocInfo?.hasBack) {
                     setStep('capture_back');
                   } else {
                     setStep('selfie_intro');
@@ -1508,7 +1601,9 @@ const IdentityVerification = () => {
                 }}
                 disabled={isAnalyzingQuality}
               >
-                {frontQuality?.overallQuality === 'poor' ? 'Continue anyway' : 'Looks good'}
+                {resubmitDocType === 'id_front' 
+                  ? 'Submit Document' 
+                  : (frontQuality?.overallQuality === 'poor' ? 'Continue anyway' : 'Looks good')}
               </Button>
             </div>
           </motion.div>
@@ -1708,10 +1803,18 @@ const IdentityVerification = () => {
               <Button
                 size="lg"
                 className="flex-1 h-14"
-                onClick={() => setStep('selfie_intro')}
+                onClick={() => {
+                  if (resubmitDocType === 'id_back') {
+                    handleSubmitSingleDocument();
+                  } else {
+                    setStep('selfie_intro');
+                  }
+                }}
                 disabled={isAnalyzingQuality}
               >
-                {backQuality?.overallQuality === 'poor' ? 'Continue anyway' : 'Looks good'}
+                {resubmitDocType === 'id_back' 
+                  ? 'Submit Document' 
+                  : (backQuality?.overallQuality === 'poor' ? 'Continue anyway' : 'Looks good')}
               </Button>
             </div>
           </motion.div>
@@ -2088,10 +2191,18 @@ const IdentityVerification = () => {
               <Button
                 size="lg"
                 className="flex-1 h-14"
-                onClick={() => setStep('proof_address_intro')}
+                onClick={() => {
+                  if (resubmitDocType === 'selfie') {
+                    handleSubmitSingleDocument();
+                  } else {
+                    setStep('proof_address_intro');
+                  }
+                }}
                 disabled={selfieQuality?.overallQuality === 'poor'}
               >
-                {selfieQuality?.overallQuality === 'poor' ? 'Retake required' : 'Looks good'}
+                {resubmitDocType === 'selfie' 
+                  ? 'Submit Selfie' 
+                  : (selfieQuality?.overallQuality === 'poor' ? 'Retake required' : 'Looks good')}
               </Button>
             </div>
           </motion.div>
@@ -2321,7 +2432,7 @@ const IdentityVerification = () => {
               <Button
                 size="lg"
                 className="flex-1 h-14"
-                onClick={handleSubmitAll}
+                onClick={resubmitDocType === 'proof_of_address' ? handleSubmitSingleDocument : handleSubmitAll}
                 disabled={isAnalyzingQuality}
               >
                 {proofQuality?.overallQuality === 'poor' ? 'Submit anyway' : 'Submit'}
