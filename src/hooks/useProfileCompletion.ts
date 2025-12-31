@@ -72,11 +72,14 @@ export const useProfileCompletion = (userId?: string) => {
       const hasPortfolio = portfolioCount >= 1;
       const hasAvailability = availabilityCount >= 1;
       
-      // KYC is complete only if profile kyc_status is 'verified'
-      const isKycVerified = profile?.kyc_status === 'verified';
+      // KYC is verified only if the user has submitted docs AND all are approved.
+      // This avoids false-positives when profiles.kyc_status is accidentally marked verified.
+      const hasKycDocs = kycDocs.length > 0;
+      const allKycDocsApproved = hasKycDocs && kycDocs.every((d) => d.status === 'approved');
+      const isKycVerified = allKycDocsApproved;
       
       // Determine KYC status for display
-      const kycPending = kycDocs.some(d => d.status === 'pending') || profile?.kyc_status === 'pending';
+      const kycPending = kycDocs.some((d) => d.status === 'pending') || profile?.kyc_status === 'pending';
 
       const items: ProfileCompletionItem[] = [
         { label: 'Basic info (name, phone, location)', completed: hasBasicInfo, weight: 15, action: '/profile-page' },
