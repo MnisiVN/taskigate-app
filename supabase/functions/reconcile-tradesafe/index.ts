@@ -50,12 +50,13 @@ interface ReconciliationResult {
 }
 
 // Map TradeSafe transaction states to our escrow statuses
+// TradeSafe lifecycle: CREATED -> AWAITING_FUNDS -> FUNDS_RECEIVED/DEPOSITED -> INITIATED -> IN_PROGRESS -> DELIVERED -> FUNDS_RELEASED/COMPLETED
 const TRADESAFE_STATE_TO_ESCROW_STATUS: Record<string, string> = {
   'CREATED': 'pending_deposit',
-  'INITIATED': 'pending_deposit',
   'AWAITING_FUNDS': 'pending_deposit',
   'FUNDS_RECEIVED': 'escrow_funded',
   'FUNDS_DEPOSITED': 'escrow_funded',
+  'INITIATED': 'started',           // INITIATED = delivery started (funds already received)
   'IN_PROGRESS': 'started',
   'DELIVERED': 'releasable',
   'FUNDS_RELEASED': 'released',
