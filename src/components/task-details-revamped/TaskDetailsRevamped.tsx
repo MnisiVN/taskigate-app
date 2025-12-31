@@ -38,7 +38,7 @@ import { IssueResponseSheet } from "@/components/IssueResponseSheet";
 import { EscalationConfirmModal } from "@/components/EscalationConfirmModal";
 import { useEscalateIssue } from "@/hooks/useEscalation";
 import { useBids, useUpdateBidStatus } from "@/hooks/useBids";
-import { useEscrow } from "@/hooks/useEscrow";
+import { useEscrow, useSyncEscrowStatus } from "@/hooks/useEscrow";
 import { useCompleteTask } from "@/hooks/useCompleteTask";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
 import { useDispute } from "@/hooks/useDispute";
@@ -176,6 +176,9 @@ export const TaskDetailsRevamped = ({
   const {
     escrow: escrowDetails
   } = useEscrow(task.id);
+  
+  // Auto-sync escrow status when pending_deposit (in case webhook is delayed)
+  useSyncEscrowStatus(task.id, escrowDetails?.status);
   const {
     data: amendments
   } = useAmendments(task.id);

@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useCallback } from 'react';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
@@ -116,5 +116,101 @@ export const useEscrow = (taskId?: string) => {
   return {
     escrow: query.data ?? null,
     loading: query.isLoading,
+  };
+};
+
+/**
+ * Hook to sync escrow status with TradeSafe when stuck in pending_deposit.
+ * Automatically polls when escrow is pending_deposit to detect when payment completes.
+ */
+export const useSyncEscrowStatus = (taskId?: string, escrowStatus?: string) => {
+  const queryClient = useQueryClient();
+  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSyncRef = useRef<number>(0);
+
+  const syncMutation = useMutation({
+    mutationFn: async () => {
+      if (!taskId) throw new Error('Task ID required');
+
+      console.log('🔄 Syncing escrow status with TradeSafe for task:', taskId);
+
+      const { data, error } = await supabase.functions.invoke('check-escrow-status', {
+        body: { taskId }
+      });
+
+      if (error) {
+        console.error('❌ Escrow sync error:', error);
+        throw new Error(error.message || 'Failed to sync escrow status');
+      }
+
+      console.log('✅ Escrow sync result:', data);
+      return data;
+    },
+    onSuccess: (data) => {
+      if (data?.updated) {
+        console.log('🎉 Escrow status updated, invalidating queries');
+        // Invalidate relevant queries to reflect new status
+        queryClient.invalidateQueries({ queryKey: ['escrow', taskId] });
+        queryClient.invalidateQueries({ queryKey: ['tasks', taskId] });
+        queryClient.invalidateQueries({ queryKey: ['task', taskId] });
+        queryClient.invalidateQueries({ queryKey: ['my-tasks'] });
+      }
+    },
+  });
+
+  // Manual sync function with rate limiting
+  const sync = useCallback(() => {
+    const now = Date.now();
+    // Rate limit: don't sync more than once every 5 seconds
+    if (now - lastSyncRef.current < 5000) {
+      console.log('⏳ Rate limiting escrow sync, skipping...');
+      return;
+    }
+    lastSyncRef.current = now;
+    syncMutation.mutate();
+  }, [syncMutation]);
+
+  // Auto-sync effect for pending_deposit escrows
+  useEffect(() => {
+    // Only run if escrow is pending_deposit
+    if (escrowStatus !== 'pending_deposit' || !taskId) {
+      // Clear any existing interval
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+      return;
+    }
+
+    console.log('🔍 Escrow is pending_deposit, starting auto-sync...');
+
+    // Initial sync on mount (with small delay to avoid immediate call)
+    const initialTimeout = setTimeout(() => {
+      if (!syncMutation.isPending) {
+        sync();
+      }
+    }, 1000);
+
+    // Poll every 15 seconds while pending
+    pollIntervalRef.current = setInterval(() => {
+      if (!syncMutation.isPending) {
+        sync();
+      }
+    }, 15000);
+
+    return () => {
+      clearTimeout(initialTimeout);
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+  }, [escrowStatus, taskId, sync, syncMutation.isPending]);
+
+  return {
+    sync,
+    isSyncing: syncMutation.isPending,
+    lastSyncResult: syncMutation.data,
+    error: syncMutation.error,
   };
 };
