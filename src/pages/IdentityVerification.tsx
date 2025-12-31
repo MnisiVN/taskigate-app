@@ -485,15 +485,8 @@ const IdentityVerification = () => {
           const normalizedX = result.normalizedPosition.centerX;
           const normalizedY = result.normalizedPosition.centerY;
 
-          // Face must be inside the oval (vertical constraint relaxed)
-          // Accept face anywhere between 15% and 75% of frame height
-          const isCenteredY = normalizedY > 0.15 && normalizedY < 0.75;
-          setFaceInFrame(isCenteredY);
-
-          if (!isCenteredY) {
-            setChallengeProgress(0);
-            return;
-          }
+          // Face detected in the frame; we rely on the liveness steps (center/turn) for alignment.
+          setFaceInFrame(true);
 
           // Liveness challenge logic
           const now = Date.now();
@@ -1532,7 +1525,7 @@ const IdentityVerification = () => {
                       strokeWidth="4"
                     />
                     {/* Progress oval */}
-                    {isTFReady && !livenessCompleted && faceInFrame && (
+                    {isTFReady && !livenessCompleted && faceDetected && (
                       <ellipse
                         cx="144"
                         cy="192"
@@ -1609,13 +1602,11 @@ const IdentityVerification = () => {
                             ? "Loading..."
                             : !faceDetected
                               ? "No face detected"
-                              : !faceInFrame
-                                ? "Move into the oval"
-                                : livenessChallenge === 'center'
-                                  ? "Hold still..."
-                                  : livenessChallenge === 'turn_left'
-                                    ? "Turn left..."
-                                    : "Turn right..."}
+                              : livenessChallenge === 'center'
+                                ? "Hold still..."
+                                : livenessChallenge === 'turn_left'
+                                  ? "Turn left..."
+                                  : "Turn right..."}
                       </span>
                     </div>
                   )}
