@@ -38,6 +38,9 @@ interface TaskStickyBottomBarProps {
 
   // State
   isVisible?: boolean;
+  
+  // Profile incomplete flag
+  profileIncomplete?: boolean;
 }
 
 export const TaskStickyBottomBar = ({
@@ -48,7 +51,8 @@ export const TaskStickyBottomBar = ({
   primaryAction,
   secondaryAction,
   tertiaryAction,
-  isVisible = true
+  isVisible = true,
+  profileIncomplete = false
 }: TaskStickyBottomBarProps) => {
   if (!isVisible) return null;
 
@@ -193,6 +197,11 @@ export const TaskStickyBottomBar = ({
             </Button>
           )}
         </div>
+        {profileIncomplete && (
+          <p className="text-xs text-center text-muted-foreground mt-2">
+            <a href="/tasker-onboarding" className="text-primary hover:underline">Complete your profile</a> to submit bids
+          </p>
+        )}
       </div>
     </div>
   );
