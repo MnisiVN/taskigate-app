@@ -9,15 +9,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Eye, RefreshCw, Users } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import { Eye, RefreshCw, Users, MapPin, Calendar, Clock, DollarSign, FileText, Image } from 'lucide-react';
 import { format } from 'date-fns';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 const TasksManagement = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedTask, setSelectedTask] = useState<any>(null);
+  const [viewTask, setViewTask] = useState<any>(null);
   const [newStatus, setNewStatus] = useState('');
   const [bidsModalTask, setBidsModalTask] = useState<any>(null);
 
@@ -26,16 +27,17 @@ const TasksManagement = () => {
   });
   const updateStatus = useUpdateTaskStatus();
 
-  // Fetch bids for selected task
+  // Fetch bids for selected task (for bids modal or view modal)
   const { data: taskBids, isLoading: bidsLoading } = useQuery({
-    queryKey: ['admin-task-bids', bidsModalTask?.id],
+    queryKey: ['admin-task-bids', bidsModalTask?.id || viewTask?.id],
     queryFn: async () => {
-      if (!bidsModalTask?.id) return [];
+      const taskId = bidsModalTask?.id || viewTask?.id;
+      if (!taskId) return [];
       
       const { data: bids, error } = await supabase
         .from('bids')
         .select('*')
-        .eq('task_id', bidsModalTask.id)
+        .eq('task_id', taskId)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
@@ -52,7 +54,26 @@ const TasksManagement = () => {
         tasker: profiles?.find((p: any) => p.user_id === bid.tasker_id)
       }));
     },
-    enabled: !!bidsModalTask?.id,
+    enabled: !!(bidsModalTask?.id || viewTask?.id),
+  });
+
+  // Fetch escrow for viewed task
+  const { data: escrowData } = useQuery({
+    queryKey: ['admin-task-escrow', viewTask?.id],
+    queryFn: async () => {
+      if (!viewTask?.id) return null;
+      
+      const { data, error } = await supabase
+        .from('escrows')
+        .select('*')
+        .eq('ref_id', viewTask.id)
+        .eq('ref_type', 'task')
+        .maybeSingle();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!viewTask?.id,
   });
 
   const getStatusBadge = (status: string) => {
@@ -60,11 +81,31 @@ const TasksManagement = () => {
       open: 'bg-blue-500/20 text-blue-500',
       assigned: 'bg-yellow-500/20 text-yellow-500',
       in_progress: 'bg-purple-500/20 text-purple-500',
+      in_escrow: 'bg-cyan-500/20 text-cyan-500',
+      funded: 'bg-teal-500/20 text-teal-500',
+      completion_requested: 'bg-indigo-500/20 text-indigo-500',
+      awaiting_review: 'bg-pink-500/20 text-pink-500',
       completed: 'bg-green-500/20 text-green-500',
       cancelled: 'bg-red-500/20 text-red-500',
+      cancelled_pending_refund: 'bg-red-500/20 text-red-500',
       disputed: 'bg-orange-500/20 text-orange-500',
+      escalated: 'bg-rose-500/20 text-rose-500',
+      amendment_requested: 'bg-amber-500/20 text-amber-500',
     };
-    return <Badge className={variants[status] || 'bg-muted'}>{status.replace('_', ' ')}</Badge>;
+    return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
+  };
+
+  const getEscrowStatusBadge = (status: string) => {
+    const variants: Record<string, string> = {
+      pending_deposit: 'bg-yellow-500/20 text-yellow-500',
+      escrow_funded: 'bg-green-500/20 text-green-500',
+      started: 'bg-purple-500/20 text-purple-500',
+      releasable: 'bg-cyan-500/20 text-cyan-500',
+      released: 'bg-green-500/20 text-green-500',
+      refunded: 'bg-orange-500/20 text-orange-500',
+      disputed: 'bg-red-500/20 text-red-500',
+    };
+    return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
   };
 
   const getBidStatusBadge = (status: string) => {
@@ -149,11 +190,9 @@ const TasksManagement = () => {
       header: 'Actions',
       render: (task: any) => (
         <div className="flex gap-2">
-          <Link to={`/tasks/${task.id}`}>
-            <Button size="sm" variant="ghost">
-              <Eye className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button size="sm" variant="ghost" onClick={() => setViewTask(task)}>
+            <Eye className="h-4 w-4" />
+          </Button>
           <Button size="sm" variant="outline" onClick={() => setSelectedTask(task)}>
             Change Status
           </Button>
@@ -161,6 +200,8 @@ const TasksManagement = () => {
       ),
     },
   ];
+
+  const acceptedBid = taskBids?.find((b: any) => b.status === 'accepted');
 
   return (
     <AdminLayout>
@@ -200,6 +241,224 @@ const TasksManagement = () => {
           searchKeys={['title', 'description', 'client'] as any}
         />
 
+        {/* View Task Details Modal */}
+        <Dialog open={!!viewTask} onOpenChange={() => setViewTask(null)}>
+          <DialogContent className="max-w-3xl max-h-[90vh]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-3">
+                <span>Task Details</span>
+                {viewTask && getStatusBadge(viewTask.status)}
+              </DialogTitle>
+            </DialogHeader>
+            {viewTask && (
+              <ScrollArea className="max-h-[70vh] pr-4">
+                <div className="space-y-6">
+                  {/* Basic Info */}
+                  <div>
+                    <h3 className="text-lg font-semibold">{viewTask.title}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">{viewTask.description}</p>
+                  </div>
+
+                  <Separator />
+
+                  {/* Task Meta */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div className="flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Budget</p>
+                        <p className="font-semibold">R{viewTask.budget?.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Location</p>
+                        <p className="font-medium">{viewTask.location || 'Remote'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Created</p>
+                        <p className="font-medium">{format(new Date(viewTask.created_at), 'dd MMM yyyy')}</p>
+                      </div>
+                    </div>
+                    {viewTask.specific_date && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                        <div>
+                          <p className="text-xs text-muted-foreground">Scheduled</p>
+                          <p className="font-medium">{format(new Date(viewTask.specific_date), 'dd MMM yyyy')}</p>
+                        </div>
+                      </div>
+                    )}
+                    {viewTask.category_slug && (
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-muted-foreground" />
+                        <div>
+                          <p className="text-xs text-muted-foreground">Category</p>
+                          <p className="font-medium">{viewTask.category_slug.replace(/-/g, ' ')}</p>
+                        </div>
+                      </div>
+                    )}
+                    {viewTask.is_urgent && (
+                      <Badge variant="destructive">Urgent</Badge>
+                    )}
+                  </div>
+
+                  <Separator />
+
+                  {/* Client Info */}
+                  <div>
+                    <h4 className="text-sm font-semibold mb-3">Client</h4>
+                    <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={viewTask.client?.avatar_url} />
+                        <AvatarFallback>
+                          {viewTask.client?.first_name?.[0]}{viewTask.client?.last_name?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium">{viewTask.client?.first_name} {viewTask.client?.last_name}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{viewTask.client_id.slice(0, 8)}...</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Escrow Info */}
+                  {escrowData && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3">Escrow</h4>
+                        <div className="p-3 bg-muted rounded-lg space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm">Status</span>
+                            {getEscrowStatusBadge(escrowData.status)}
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm">Amount</span>
+                            <span className="font-semibold">R{escrowData.amount?.toLocaleString()}</span>
+                          </div>
+                          {escrowData.provider_ref && (
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm">TradeSafe Ref</span>
+                              <span className="text-xs font-mono text-muted-foreground">{escrowData.provider_ref.slice(0, 16)}...</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Accepted Tasker */}
+                  {acceptedBid && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3">Assigned Tasker</h4>
+                        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={acceptedBid.tasker?.avatar_url} />
+                            <AvatarFallback>
+                              {acceptedBid.tasker?.first_name?.[0]}{acceptedBid.tasker?.last_name?.[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <p className="font-medium">{acceptedBid.tasker?.first_name} {acceptedBid.tasker?.last_name}</p>
+                            <p className="text-xs text-muted-foreground">Accepted bid: R{acceptedBid.amount?.toLocaleString()}</p>
+                          </div>
+                          <Badge className="bg-green-500/20 text-green-500">Accepted</Badge>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Attachments */}
+                  {viewTask.attachments && viewTask.attachments.length > 0 && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                          <Image className="h-4 w-4" />
+                          Attachments ({viewTask.attachments.length})
+                        </h4>
+                        <div className="grid grid-cols-3 gap-2">
+                          {viewTask.attachments.slice(0, 6).map((url: string, i: number) => (
+                            <a 
+                              key={i} 
+                              href={url} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="aspect-square rounded-lg overflow-hidden bg-muted hover:opacity-80 transition-opacity"
+                            >
+                              <img src={url} alt={`Attachment ${i + 1}`} className="w-full h-full object-cover" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* All Bids */}
+                  {taskBids && taskBids.length > 0 && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3">All Bids ({taskBids.length})</h4>
+                        <div className="space-y-2">
+                          {taskBids.map((bid: any) => (
+                            <div 
+                              key={bid.id} 
+                              className="flex items-center gap-3 p-3 border rounded-lg"
+                            >
+                              <Avatar className="h-8 w-8">
+                                <AvatarImage src={bid.tasker?.avatar_url} />
+                                <AvatarFallback>
+                                  {bid.tasker?.first_name?.[0]}{bid.tasker?.last_name?.[0]}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1">
+                                <p className="text-sm font-medium">
+                                  {bid.tasker?.first_name} {bid.tasker?.last_name}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  R{bid.amount?.toLocaleString()} • {bid.eta_days} days
+                                </p>
+                              </div>
+                              {getBidStatusBadge(bid.status)}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* IDs for debugging */}
+                  <Separator />
+                  <div className="text-xs text-muted-foreground space-y-1">
+                    <p><strong>Task ID:</strong> <span className="font-mono">{viewTask.id}</span></p>
+                    <p><strong>Client ID:</strong> <span className="font-mono">{viewTask.client_id}</span></p>
+                    {viewTask.accepted_bid_id && (
+                      <p><strong>Accepted Bid ID:</strong> <span className="font-mono">{viewTask.accepted_bid_id}</span></p>
+                    )}
+                  </div>
+                </div>
+              </ScrollArea>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setViewTask(null)}>Close</Button>
+              <Button onClick={() => {
+                setSelectedTask(viewTask);
+                setViewTask(null);
+              }}>
+                Change Status
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         {/* Update Status Modal */}
         <Dialog open={!!selectedTask} onOpenChange={() => setSelectedTask(null)}>
           <DialogContent>
@@ -225,8 +484,10 @@ const TasksManagement = () => {
                     <SelectItem value="open">Open</SelectItem>
                     <SelectItem value="assigned">Assigned</SelectItem>
                     <SelectItem value="in_progress">In Progress</SelectItem>
+                    <SelectItem value="completion_requested">Completion Requested</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
                     <SelectItem value="cancelled">Cancelled</SelectItem>
+                    <SelectItem value="disputed">Disputed</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -289,11 +550,6 @@ const TasksManagement = () => {
                             </p>
                           )}
                         </div>
-                        <Link to={`/tasks/${bid.task_id}/bids/${bid.id}`}>
-                          <Button size="sm" variant="outline">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </Link>
                       </div>
                     ))}
                   </div>
