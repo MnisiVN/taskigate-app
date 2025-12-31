@@ -568,14 +568,15 @@ const IdentityVerification = () => {
           }
 
           // Smooth position to avoid micro jitter constantly resetting the timer.
+          // Use a slightly faster smoothing factor so feedback feels responsive.
           smoothedFaceXRef.current =
             smoothedFaceXRef.current == null
               ? normalizedX
-              : smoothedFaceXRef.current * 0.9 + normalizedX * 0.1;
+              : smoothedFaceXRef.current * 0.85 + normalizedX * 0.15;
           smoothedFaceYRef.current =
             smoothedFaceYRef.current == null
               ? normalizedY
-              : smoothedFaceYRef.current * 0.9 + normalizedY * 0.1;
+              : smoothedFaceYRef.current * 0.85 + normalizedY * 0.15;
 
           const smoothX = smoothedFaceXRef.current;
           const smoothY = smoothedFaceYRef.current;
@@ -589,13 +590,13 @@ const IdentityVerification = () => {
           // Track micro-movement to ensure the "hold still" step actually measures stillness.
           const prev = lastFacePositionRef.current;
           const movement = prev ? Math.hypot(smoothX - prev.x, smoothY - prev.y) : 0;
-            const isStable = prev ? movement < 0.05 : true;
+            const isStable = prev ? movement < 0.1 : true;
             lastFacePositionRef.current = { x: smoothX, y: smoothY, timestamp: now };
 
           if (currentChallenge === 'center') {
             // Wider center band + include Y so the user isn't stuck when X is fine but Y is off.
-            const isCenteredX = Math.abs(smoothX - 0.5) < 0.36;
-            const isCenteredY = smoothY > 0.22 && smoothY < 0.72;
+            const isCenteredX = Math.abs(smoothX - 0.5) < 0.48;
+            const isCenteredY = smoothY > 0.12 && smoothY < 0.88;
             const canProgress = isCenteredX && isCenteredY && isStable;
 
             if (canProgress) {
@@ -620,14 +621,14 @@ const IdentityVerification = () => {
             } else {
               // Give a little grace so brief detector jitter doesn't restart endlessly.
               centerMissesRef.current += 1;
-              if (centerMissesRef.current >= 5) {
+              if (centerMissesRef.current >= 8) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
             }
           } else if (currentChallenge === 'turn_left') {
             // In mirrored view, turning left makes the face center move right.
-            const isTurned = smoothX > 0.62;
+            const isTurned = smoothX > 0.56;
             const canProgress = isTurned && isStable;
 
             if (canProgress) {
@@ -654,7 +655,7 @@ const IdentityVerification = () => {
             }
           } else if (currentChallenge === 'turn_right') {
             // In mirrored view, turning right makes the face center move left.
-            const isTurned = smoothX < 0.38;
+            const isTurned = smoothX < 0.44;
             const canProgress = isTurned && isStable;
 
             if (canProgress) {
