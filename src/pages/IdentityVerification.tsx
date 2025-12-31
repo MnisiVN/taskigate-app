@@ -39,6 +39,14 @@ interface DocumentQualityResult {
   issues: string[];
 }
 
+interface SelfieQualityResult {
+  hasFace: boolean;
+  isBright: boolean;
+  isBlurry: boolean;
+  overallQuality: 'good' | 'warning' | 'poor';
+  issues: string[];
+}
+
 // Document quality detection utilities
 const analyzeDocumentQuality = (imageData: ImageData): DocumentQualityResult => {
   const { data, width, height } = imageData;
@@ -186,6 +194,96 @@ const detectCroppedEdges = (data: Uint8ClampedArray, width: number, height: numb
   );
 };
 
+// Selfie quality analysis - checks for face-like region, brightness, and blur
+const analyzeSelfieQuality = (imageData: ImageData): SelfieQualityResult => {
+  const { data, width, height } = imageData;
+  const issues: string[] = [];
+  
+  // 1. Check for face-like region (skin tone detection in center area)
+  const hasFace = detectFaceRegion(data, width, height);
+  if (!hasFace) {
+    issues.push('No face detected. Please ensure your face is centered and clearly visible.');
+  }
+  
+  // 2. Check brightness - selfie should be well-lit
+  const avgBrightness = calculateAverageBrightness(data, width, height);
+  const isBright = avgBrightness > 60 && avgBrightness < 220;
+  if (avgBrightness <= 60) {
+    issues.push('Image is too dark. Please move to a better lit area.');
+  } else if (avgBrightness >= 220) {
+    issues.push('Image is too bright. Please avoid direct light on your face.');
+  }
+  
+  // 3. Check blur using Laplacian variance
+  const blurScore = detectBlur(data, width, height);
+  const isBlurry = blurScore < 300; // Lower threshold for selfies
+  if (isBlurry) {
+    issues.push('Image appears blurry. Please hold your phone steady.');
+  }
+  
+  let overallQuality: 'good' | 'warning' | 'poor' = 'good';
+  if (issues.length === 1) overallQuality = 'warning';
+  if (issues.length >= 2 || !hasFace) overallQuality = 'poor';
+  
+  return { hasFace, isBright, isBlurry, overallQuality, issues };
+};
+
+const detectFaceRegion = (data: Uint8ClampedArray, width: number, height: number): boolean => {
+  // Check center region for skin-tone-like colors
+  const centerX = Math.floor(width * 0.3);
+  const centerEndX = Math.floor(width * 0.7);
+  const centerY = Math.floor(height * 0.15);
+  const centerEndY = Math.floor(height * 0.65);
+  
+  let skinTonePixels = 0;
+  let totalPixels = 0;
+  
+  for (let y = centerY; y < centerEndY; y++) {
+    for (let x = centerX; x < centerEndX; x++) {
+      const idx = (y * width + x) * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      
+      // Simple skin tone detection (works for various skin tones)
+      const isSkinTone = 
+        r > 50 && g > 30 && b > 15 &&
+        r > g && g > b &&
+        r - g > 10 &&
+        Math.max(r, g, b) - Math.min(r, g, b) > 15 &&
+        Math.abs(r - g) <= 100;
+      
+      if (isSkinTone) skinTonePixels++;
+      totalPixels++;
+    }
+  }
+  
+  // At least 15% of center region should be skin-tone
+  return totalPixels > 0 && (skinTonePixels / totalPixels) > 0.15;
+};
+
+const calculateAverageBrightness = (data: Uint8ClampedArray, width: number, height: number): number => {
+  let totalBrightness = 0;
+  let count = 0;
+  
+  // Sample center region
+  const startX = Math.floor(width * 0.2);
+  const endX = Math.floor(width * 0.8);
+  const startY = Math.floor(height * 0.2);
+  const endY = Math.floor(height * 0.8);
+  
+  for (let y = startY; y < endY; y += 2) {
+    for (let x = startX; x < endX; x += 2) {
+      const idx = (y * width + x) * 4;
+      const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+      totalBrightness += brightness;
+      count++;
+    }
+  }
+  
+  return count > 0 ? totalBrightness / count : 128;
+};
+
 const DOCUMENT_TYPES = [
   { 
     id: 'id_card' as DocumentType, 
@@ -251,6 +349,7 @@ const IdentityVerification = () => {
   const [frontQuality, setFrontQuality] = useState<DocumentQualityResult | null>(null);
   const [backQuality, setBackQuality] = useState<DocumentQualityResult | null>(null);
   const [proofQuality, setProofQuality] = useState<DocumentQualityResult | null>(null);
+  const [selfieQuality, setSelfieQuality] = useState<SelfieQualityResult | null>(null);
   const [isAnalyzingQuality, setIsAnalyzingQuality] = useState(false);
 
   const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
@@ -285,12 +384,43 @@ const IdentityVerification = () => {
     });
   }, []);
 
+  // Analyze selfie quality from image
+  const analyzeSelfieImageQuality = useCallback(async (imageDataUrl: string): Promise<SelfieQualityResult> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve({ hasFace: true, isBright: true, isBlurry: false, overallQuality: 'good', issues: [] });
+          return;
+        }
+        
+        // Use smaller size for faster analysis
+        const maxSize = 600;
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const quality = analyzeSelfieQuality(imageData);
+        resolve(quality);
+      };
+      img.onerror = () => {
+        resolve({ hasFace: true, isBright: true, isBlurry: false, overallQuality: 'good', issues: [] });
+      };
+      img.src = imageDataUrl;
+    });
+  }, []);
+
   // Reset liveness when entering selfie capture
   useEffect(() => {
     if (step === 'capture_selfie') {
       setLivenessChallenge('center');
       setLivenessCompleted(false);
       setChallengeProgress(0);
+      setSelfieQuality(null);
       lastFacePositionRef.current = null;
       challengeStartTimeRef.current = null;
     }
@@ -315,14 +445,16 @@ const IdentityVerification = () => {
     initFaceDetector();
   }, []);
 
-  // Face detection and liveness loop for selfie step
+  // Face detection and liveness loop for selfie step (with FaceDetector API)
   useEffect(() => {
     if (step !== 'capture_selfie' || !isCameraActive || !faceDetectorRef.current) {
       if (faceDetectionIntervalRef.current) {
         clearInterval(faceDetectionIntervalRef.current);
         faceDetectionIntervalRef.current = null;
       }
-      setFaceDetected(false);
+      if (faceDetectorRef.current) {
+        setFaceDetected(false);
+      }
       return;
     }
 
@@ -388,7 +520,6 @@ const IdentityVerification = () => {
             }
           } else if (livenessChallenge === 'turn_left') {
             // Detect if face moved significantly to the left (which appears right in mirrored view)
-            // In front camera (mirrored), turning head left moves face center to the right in the video
             if (normalizedX > 0.6) {
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
@@ -404,7 +535,7 @@ const IdentityVerification = () => {
               }
             } else {
               challengeStartTimeRef.current = null;
-              setChallengeProgress(Math.max(0, (normalizedX - 0.5) * 10)); // Show progress as they turn
+              setChallengeProgress(Math.max(0, (normalizedX - 0.5) * 10));
             }
           } else if (livenessChallenge === 'turn_right') {
             // Detect if face moved significantly to the right (which appears left in mirrored view)
@@ -444,6 +575,113 @@ const IdentityVerification = () => {
       }
     };
   }, [step, isCameraActive, livenessChallenge]);
+
+  // Motion-based liveness fallback when FaceDetector API is not available
+  const previousFrameRef = useRef<ImageData | null>(null);
+  const motionScoreRef = useRef<number>(0);
+  const motionHistoryRef = useRef<number[]>([]);
+  
+  useEffect(() => {
+    if (step !== 'capture_selfie' || !isCameraActive || faceDetectionSupported) {
+      previousFrameRef.current = null;
+      motionScoreRef.current = 0;
+      motionHistoryRef.current = [];
+      return;
+    }
+
+    // Fallback: Motion-based liveness detection
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    const detectMotion = () => {
+      if (!videoRef.current || videoRef.current.readyState !== 4 || !ctx) return;
+      
+      const video = videoRef.current;
+      canvas.width = 160; // Low resolution for performance
+      canvas.height = 120;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      const currentFrame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      
+      if (previousFrameRef.current) {
+        // Calculate motion between frames
+        let motionPixels = 0;
+        const threshold = 30; // Brightness difference threshold
+        
+        for (let i = 0; i < currentFrame.data.length; i += 4) {
+          const rDiff = Math.abs(currentFrame.data[i] - previousFrameRef.current.data[i]);
+          const gDiff = Math.abs(currentFrame.data[i + 1] - previousFrameRef.current.data[i + 1]);
+          const bDiff = Math.abs(currentFrame.data[i + 2] - previousFrameRef.current.data[i + 2]);
+          
+          if (rDiff > threshold || gDiff > threshold || bDiff > threshold) {
+            motionPixels++;
+          }
+        }
+        
+        const motionRatio = motionPixels / (canvas.width * canvas.height);
+        motionHistoryRef.current.push(motionRatio);
+        
+        // Keep last 20 frames (about 3 seconds at 150ms interval)
+        if (motionHistoryRef.current.length > 20) {
+          motionHistoryRef.current.shift();
+        }
+        
+        const now = Date.now();
+        
+        if (livenessChallenge === 'center') {
+          // Wait for user to be still (low motion)
+          const avgMotion = motionHistoryRef.current.reduce((a, b) => a + b, 0) / motionHistoryRef.current.length;
+          const isStill = avgMotion < 0.05;
+          
+          setFaceDetected(true); // Assume face is present for fallback
+          
+          if (isStill && motionHistoryRef.current.length >= 5) {
+            if (!challengeStartTimeRef.current) {
+              challengeStartTimeRef.current = now;
+            }
+            const holdTime = now - challengeStartTimeRef.current;
+            const progress = Math.min(holdTime / 1500, 1); // 1.5 seconds to hold still
+            setChallengeProgress(progress);
+            
+            if (holdTime >= 1500) {
+              const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
+              setLivenessChallenge(nextChallenge);
+              challengeStartTimeRef.current = null;
+              setChallengeProgress(0);
+              motionHistoryRef.current = [];
+            }
+          } else {
+            challengeStartTimeRef.current = null;
+            setChallengeProgress(0);
+          }
+        } else if (livenessChallenge === 'turn_left' || livenessChallenge === 'turn_right') {
+          // Detect significant motion (head turn)
+          const hasSignificantMotion = motionRatio > 0.08;
+          
+          if (hasSignificantMotion) {
+            motionScoreRef.current += motionRatio;
+            const progress = Math.min(motionScoreRef.current / 0.5, 1);
+            setChallengeProgress(progress);
+            
+            if (motionScoreRef.current >= 0.5) {
+              setLivenessChallenge('completed');
+              setLivenessCompleted(true);
+              setChallengeProgress(1);
+            }
+          }
+        }
+      }
+      
+      previousFrameRef.current = currentFrame;
+    };
+
+    const interval = setInterval(detectMotion, 150);
+
+    return () => {
+      clearInterval(interval);
+      previousFrameRef.current = null;
+    };
+  }, [step, isCameraActive, faceDetectionSupported, livenessChallenge]);
 
   const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
     setCameraError(null);
@@ -545,6 +783,10 @@ const IdentityVerification = () => {
       setStep('review_back');
     } else if (step === 'capture_selfie') {
       setSelfieImage(captured);
+      setIsAnalyzingQuality(true);
+      const quality = await analyzeSelfieImageQuality(captured.dataUrl);
+      setSelfieQuality(quality);
+      setIsAnalyzingQuality(false);
       setStep('review_selfie');
     } else if (step === 'capture_proof') {
       setProofImage(captured);
@@ -1296,17 +1538,17 @@ const IdentityVerification = () => {
             <div className="py-6">
               <h1 className="text-xl font-bold text-white text-center">Selfie Verification</h1>
               <p className="text-white/80 text-center px-6 mt-2">
-                {!faceDetectionSupported 
-                  ? "Place your face inside the frame and take a picture."
-                  : livenessCompleted
-                    ? "Liveness verified! You can take the photo now."
-                    : livenessChallenge === 'center'
+                {livenessCompleted
+                  ? "Liveness verified! You can take the photo now."
+                  : livenessChallenge === 'center'
+                    ? faceDetectionSupported 
                       ? "Position your face in the center of the frame"
-                      : livenessChallenge === 'turn_left'
-                        ? "Slowly turn your head to the LEFT"
-                        : livenessChallenge === 'turn_right'
-                          ? "Slowly turn your head to the RIGHT"
-                          : "Verification complete!"}
+                      : "Hold still for a moment"
+                    : livenessChallenge === 'turn_left'
+                      ? "Slowly turn your head to the LEFT"
+                      : livenessChallenge === 'turn_right'
+                        ? "Slowly turn your head to the RIGHT"
+                        : "Verification complete!"}
               </p>
             </div>
             
@@ -1332,8 +1574,8 @@ const IdentityVerification = () => {
                 </div>
               ) : (
                 <div className="relative w-72 h-96">
-                  {/* Direction indicators */}
-                  {faceDetectionSupported && !livenessCompleted && (
+                  {/* Direction indicators - show for both API and fallback modes */}
+                  {!livenessCompleted && (
                     <>
                       {/* Left arrow indicator */}
                       <motion.div
@@ -1409,14 +1651,14 @@ const IdentityVerification = () => {
                     )}
                   </svg>
                   
-                  {/* Liveness status indicator */}
-                  {faceDetectionSupported && (
+                  {/* Liveness status indicator - show for all modes */}
+                  {(
                     <div 
                       className={cn(
                         "absolute -bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 px-4 py-3 rounded-xl transition-all duration-300",
                         livenessCompleted 
                           ? "bg-green-500/20" 
-                          : faceDetected 
+                          : (faceDetected || !faceDetectionSupported)
                             ? "bg-blue-500/20" 
                             : "bg-white/10"
                       )}
@@ -1459,13 +1701,13 @@ const IdentityVerification = () => {
                         "text-sm font-medium",
                         livenessCompleted 
                           ? "text-green-400" 
-                          : faceDetected 
+                          : (faceDetected || !faceDetectionSupported)
                             ? "text-blue-400" 
                             : "text-white/60"
                       )}>
                         {livenessCompleted 
                           ? "✓ Liveness verified" 
-                          : !faceDetected 
+                          : (faceDetectionSupported && !faceDetected)
                             ? "No face detected"
                             : livenessChallenge === 'center'
                               ? "Hold still..."
@@ -1483,10 +1725,10 @@ const IdentityVerification = () => {
               {!cameraError && (
                 <button
                   onClick={handleCapture}
-                  disabled={!isCameraActive || (faceDetectionSupported && !livenessCompleted)}
+                  disabled={!isCameraActive || !livenessCompleted}
                   className={cn(
                     "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all duration-300",
-                    faceDetectionSupported && !livenessCompleted
+                    !livenessCompleted
                       ? "border-white/30 opacity-50 cursor-not-allowed"
                       : "border-white"
                   )}
@@ -1494,7 +1736,7 @@ const IdentityVerification = () => {
                   <div 
                     className={cn(
                       "w-16 h-16 rounded-full transition-colors",
-                      faceDetectionSupported && !livenessCompleted
+                      !livenessCompleted
                         ? "bg-white/10"
                         : "bg-white/20 hover:bg-white/30"
                     )} 
@@ -1517,16 +1759,71 @@ const IdentityVerification = () => {
           >
             <Header title="Review picture" />
             
-            <p className="text-muted-foreground text-center px-6 mb-6">
+            <p className="text-muted-foreground text-center px-6 mb-4">
               Make sure your face is clearly visible and fits inside the frame.
             </p>
 
+            {/* Selfie quality feedback */}
+            {isAnalyzingQuality ? (
+              <div className="flex items-center justify-center gap-2 mb-4 px-6">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                <span className="text-sm text-muted-foreground">Analyzing image quality...</span>
+              </div>
+            ) : selfieQuality && selfieQuality.issues.length > 0 && (
+              <div className={cn(
+                "mx-6 mb-4 p-4 rounded-xl border",
+                selfieQuality.overallQuality === 'poor' 
+                  ? "bg-destructive/10 border-destructive/20" 
+                  : "bg-yellow-500/10 border-yellow-500/20"
+              )}>
+                <div className="flex items-start gap-3">
+                  {selfieQuality.overallQuality === 'poor' ? (
+                    <XCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <p className={cn(
+                      "font-medium text-sm mb-1",
+                      selfieQuality.overallQuality === 'poor' ? "text-destructive" : "text-yellow-600 dark:text-yellow-400"
+                    )}>
+                      {selfieQuality.overallQuality === 'poor' ? "Please retake your photo" : "Photo quality could be better"}
+                    </p>
+                    <ul className="text-sm text-muted-foreground space-y-1">
+                      {selfieQuality.issues.map((issue, i) => (
+                        <li key={i}>• {issue}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Quality checkmarks when good */}
+            {selfieQuality && selfieQuality.overallQuality === 'good' && (
+              <div className="mx-6 mb-4 p-3 rounded-xl bg-green-500/10 border border-green-500/20">
+                <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                  <CheckCircle2 className="h-5 w-5" />
+                  <span className="text-sm font-medium">Photo quality looks good!</span>
+                </div>
+              </div>
+            )}
+
             <div className="flex-1 flex items-center justify-center px-6">
-              <img
-                src={selfieImage.dataUrl}
-                alt="Selfie"
-                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
-              />
+              <div className="relative">
+                <img
+                  src={selfieImage.dataUrl}
+                  alt="Selfie"
+                  className="max-w-full max-h-[45vh] rounded-2xl shadow-lg"
+                />
+                {/* Liveness verified badge */}
+                {livenessCompleted && (
+                  <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-green-500 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-lg">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Liveness verified
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="p-6 flex gap-4">
@@ -1536,6 +1833,7 @@ const IdentityVerification = () => {
                 className="flex-1 h-14"
                 onClick={() => {
                   setSelfieImage(null);
+                  setSelfieQuality(null);
                   setStep('capture_selfie');
                 }}
               >
@@ -1545,8 +1843,9 @@ const IdentityVerification = () => {
                 size="lg"
                 className="flex-1 h-14"
                 onClick={() => setStep('proof_address_intro')}
+                disabled={selfieQuality?.overallQuality === 'poor'}
               >
-                Looks good
+                {selfieQuality?.overallQuality === 'poor' ? 'Retake required' : 'Looks good'}
               </Button>
             </div>
           </motion.div>
