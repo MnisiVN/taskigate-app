@@ -213,7 +213,7 @@ const DOCUMENT_TYPES = [
     title: 'ID Book', 
     description: 'Green barcoded ID book (being phased out).',
     icon: BookOpen,
-    hasBack: true
+    hasBack: false
   },
 ];
 
