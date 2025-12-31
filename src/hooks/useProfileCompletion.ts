@@ -93,7 +93,7 @@ export const useProfileCompletion = (userId?: string) => {
           label: isKycVerified ? 'Identity verified' : (kycPending ? 'Identity verification (pending)' : 'Identity verification'), 
           completed: isKycVerified, 
           weight: 15, 
-          action: '/identity-verification' 
+          action: '/kyc' 
         },
       ];
 
