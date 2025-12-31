@@ -605,9 +605,9 @@ const IdentityVerification = () => {
               }
 
               const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 650, 1));
+              setChallengeProgress(Math.min(holdTime / 300, 1));
 
-              if (holdTime >= 650) {
+              if (holdTime >= 300) {
                 const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
                 setLivenessChallenge(nextChallenge);
                 livenessChallengeRef.current = nextChallenge;
@@ -637,9 +637,9 @@ const IdentityVerification = () => {
               }
 
               const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 450, 1));
+              setChallengeProgress(Math.min(holdTime / 250, 1));
 
-              if (holdTime >= 450) {
+              if (holdTime >= 250) {
                 setLivenessChallenge('completed');
                 livenessChallengeRef.current = 'completed';
                 setLivenessCompleted(true);
@@ -664,9 +664,9 @@ const IdentityVerification = () => {
               }
 
               const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 450, 1));
+              setChallengeProgress(Math.min(holdTime / 250, 1));
 
-              if (holdTime >= 450) {
+              if (holdTime >= 250) {
                 setLivenessChallenge('completed');
                 livenessChallengeRef.current = 'completed';
                 setLivenessCompleted(true);
