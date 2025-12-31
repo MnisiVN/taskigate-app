@@ -16,7 +16,9 @@ import {
   Camera,
   RotateCcw,
   User,
-  FileText
+  FileText,
+  AlertTriangle,
+  XCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -28,6 +30,161 @@ interface CapturedImage {
   dataUrl: string;
   blob: Blob;
 }
+
+interface DocumentQualityResult {
+  isBlurry: boolean;
+  hasGlare: boolean;
+  isCropped: boolean;
+  overallQuality: 'good' | 'warning' | 'poor';
+  issues: string[];
+}
+
+// Document quality detection utilities
+const analyzeDocumentQuality = (imageData: ImageData): DocumentQualityResult => {
+  const { data, width, height } = imageData;
+  const issues: string[] = [];
+  
+  // 1. Blur Detection using Laplacian variance
+  const blurScore = detectBlur(data, width, height);
+  const isBlurry = blurScore < 500; // Threshold for blur detection
+  if (isBlurry) {
+    issues.push('Image appears blurry. Please ensure the document is in focus.');
+  }
+  
+  // 2. Glare Detection - look for overexposed regions
+  const glareScore = detectGlare(data, width, height);
+  const hasGlare = glareScore > 0.15; // More than 15% bright pixels indicates glare
+  if (hasGlare) {
+    issues.push('Glare detected. Please avoid direct light on the document.');
+  }
+  
+  // 3. Cropped Edges Detection - check border pixels
+  const isCropped = detectCroppedEdges(data, width, height);
+  if (isCropped) {
+    issues.push('Document edges may be cut off. Please ensure entire document is visible.');
+  }
+  
+  // Determine overall quality
+  let overallQuality: 'good' | 'warning' | 'poor' = 'good';
+  if (issues.length === 1) overallQuality = 'warning';
+  if (issues.length >= 2) overallQuality = 'poor';
+  
+  return { isBlurry, hasGlare, isCropped, overallQuality, issues };
+};
+
+const detectBlur = (data: Uint8ClampedArray, width: number, height: number): number => {
+  // Convert to grayscale and apply Laplacian operator
+  const grayscale: number[] = [];
+  for (let i = 0; i < data.length; i += 4) {
+    grayscale.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+  }
+  
+  // Sample the center region (more reliable)
+  const startX = Math.floor(width * 0.2);
+  const endX = Math.floor(width * 0.8);
+  const startY = Math.floor(height * 0.2);
+  const endY = Math.floor(height * 0.8);
+  
+  let varianceSum = 0;
+  let count = 0;
+  
+  // Apply Laplacian kernel: [0, 1, 0], [1, -4, 1], [0, 1, 0]
+  for (let y = startY + 1; y < endY - 1; y++) {
+    for (let x = startX + 1; x < endX - 1; x++) {
+      const idx = y * width + x;
+      const laplacian = 
+        grayscale[idx - width] + 
+        grayscale[idx - 1] + 
+        grayscale[idx + 1] + 
+        grayscale[idx + width] - 
+        4 * grayscale[idx];
+      varianceSum += laplacian * laplacian;
+      count++;
+    }
+  }
+  
+  return count > 0 ? varianceSum / count : 0;
+};
+
+const detectGlare = (data: Uint8ClampedArray, width: number, height: number): number => {
+  let brightPixels = 0;
+  const totalPixels = width * height;
+  const brightnessThreshold = 250; // Near white
+  
+  // Sample center region where document should be
+  const startX = Math.floor(width * 0.1);
+  const endX = Math.floor(width * 0.9);
+  const startY = Math.floor(height * 0.1);
+  const endY = Math.floor(height * 0.9);
+  
+  let sampledPixels = 0;
+  
+  for (let y = startY; y < endY; y++) {
+    for (let x = startX; x < endX; x++) {
+      const idx = (y * width + x) * 4;
+      const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+      if (brightness > brightnessThreshold) {
+        brightPixels++;
+      }
+      sampledPixels++;
+    }
+  }
+  
+  return sampledPixels > 0 ? brightPixels / sampledPixels : 0;
+};
+
+const detectCroppedEdges = (data: Uint8ClampedArray, width: number, height: number): boolean => {
+  // Check if document content extends to edges (indicating cropping)
+  const edgeThreshold = 0.05; // 5% of edge
+  const contentThreshold = 100; // Brightness difference from pure black/white
+  
+  let topEdgeContent = 0;
+  let bottomEdgeContent = 0;
+  let leftEdgeContent = 0;
+  let rightEdgeContent = 0;
+  
+  const sampleSize = Math.floor(width * edgeThreshold);
+  
+  // Check top edge
+  for (let x = Math.floor(width * 0.2); x < Math.floor(width * 0.8); x++) {
+    const idx = x * 4;
+    const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+    if (brightness > 30 && brightness < 220) topEdgeContent++;
+  }
+  
+  // Check bottom edge
+  for (let x = Math.floor(width * 0.2); x < Math.floor(width * 0.8); x++) {
+    const idx = ((height - 1) * width + x) * 4;
+    const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+    if (brightness > 30 && brightness < 220) bottomEdgeContent++;
+  }
+  
+  // Check left edge
+  for (let y = Math.floor(height * 0.2); y < Math.floor(height * 0.8); y++) {
+    const idx = (y * width) * 4;
+    const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+    if (brightness > 30 && brightness < 220) leftEdgeContent++;
+  }
+  
+  // Check right edge
+  for (let y = Math.floor(height * 0.2); y < Math.floor(height * 0.8); y++) {
+    const idx = (y * width + width - 1) * 4;
+    const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+    if (brightness > 30 && brightness < 220) rightEdgeContent++;
+  }
+  
+  const edgeSampleWidth = Math.floor(width * 0.6);
+  const edgeSampleHeight = Math.floor(height * 0.6);
+  const cropThreshold = 0.6; // 60% of edge has content
+  
+  // If significant content at edges, document might be cropped
+  return (
+    topEdgeContent / edgeSampleWidth > cropThreshold ||
+    bottomEdgeContent / edgeSampleWidth > cropThreshold ||
+    leftEdgeContent / edgeSampleHeight > cropThreshold ||
+    rightEdgeContent / edgeSampleHeight > cropThreshold
+  );
+};
 
 const DOCUMENT_TYPES = [
   { 
@@ -90,7 +247,43 @@ const IdentityVerification = () => {
   const lastFacePositionRef = useRef<{ x: number; timestamp: number } | null>(null);
   const challengeStartTimeRef = useRef<number | null>(null);
 
+  // Document quality state
+  const [frontQuality, setFrontQuality] = useState<DocumentQualityResult | null>(null);
+  const [backQuality, setBackQuality] = useState<DocumentQualityResult | null>(null);
+  const [proofQuality, setProofQuality] = useState<DocumentQualityResult | null>(null);
+  const [isAnalyzingQuality, setIsAnalyzingQuality] = useState(false);
+
   const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
+
+  // Analyze document quality from image
+  const analyzeImageQuality = useCallback(async (imageDataUrl: string): Promise<DocumentQualityResult> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve({ isBlurry: false, hasGlare: false, isCropped: false, overallQuality: 'good', issues: [] });
+          return;
+        }
+        
+        // Use smaller size for faster analysis
+        const maxSize = 800;
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const quality = analyzeDocumentQuality(imageData);
+        resolve(quality);
+      };
+      img.onerror = () => {
+        resolve({ isBlurry: false, hasGlare: false, isCropped: false, overallQuality: 'good', issues: [] });
+      };
+      img.src = imageDataUrl;
+    });
+  }, []);
 
   // Reset liveness when entering selfie capture
   useEffect(() => {
@@ -332,21 +525,33 @@ const IdentityVerification = () => {
     return { dataUrl, blob };
   };
 
-  const handleCapture = () => {
+  const handleCapture = async () => {
     const captured = capturePhoto();
     if (!captured) return;
 
     if (step === 'capture_front') {
       setFrontImage(captured);
+      setIsAnalyzingQuality(true);
+      const quality = await analyzeImageQuality(captured.dataUrl);
+      setFrontQuality(quality);
+      setIsAnalyzingQuality(false);
       setStep('review_front');
     } else if (step === 'capture_back') {
       setBackImage(captured);
+      setIsAnalyzingQuality(true);
+      const quality = await analyzeImageQuality(captured.dataUrl);
+      setBackQuality(quality);
+      setIsAnalyzingQuality(false);
       setStep('review_back');
     } else if (step === 'capture_selfie') {
       setSelfieImage(captured);
       setStep('review_selfie');
     } else if (step === 'capture_proof') {
       setProofImage(captured);
+      setIsAnalyzingQuality(true);
+      const quality = await analyzeImageQuality(captured.dataUrl);
+      setProofQuality(quality);
+      setIsAnalyzingQuality(false);
       setStep('review_proof');
     }
   };
@@ -498,14 +703,27 @@ const IdentityVerification = () => {
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, setter: (img: CapturedImage) => void, nextStep: Step) => {
+  const handleFileUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>, 
+    setter: (img: CapturedImage) => void, 
+    qualitySetter: ((q: DocumentQualityResult) => void) | null,
+    nextStep: Step
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const dataUrl = event.target?.result as string;
       setter({ dataUrl, blob: file });
+      
+      if (qualitySetter) {
+        setIsAnalyzingQuality(true);
+        const quality = await analyzeImageQuality(dataUrl);
+        qualitySetter(quality);
+        setIsAnalyzingQuality(false);
+      }
+      
       setStep(nextStep);
     };
     reader.readAsDataURL(file);
@@ -680,7 +898,7 @@ const IdentityVerification = () => {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => handleFileUpload(e, setFrontImage, 'review_front')}
+                      onChange={(e) => handleFileUpload(e, setFrontImage, setFrontQuality, 'review_front')}
                     />
                   </label>
                 </div>
@@ -715,7 +933,7 @@ const IdentityVerification = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleFileUpload(e, setFrontImage, 'review_front')}
+                  onChange={(e) => handleFileUpload(e, setFrontImage, setFrontQuality, 'review_front')}
                 />
               </label>
             </div>
@@ -734,16 +952,71 @@ const IdentityVerification = () => {
           >
             <Header title="Review picture" />
             
-            <p className="text-muted-foreground text-center px-6 mb-6">
+            <p className="text-muted-foreground text-center px-6 mb-4">
               Make sure the information is seen clearly, with no blur or glare.
             </p>
 
+            {/* Quality Analysis Results */}
+            {isAnalyzingQuality ? (
+              <div className="mx-6 mb-4 p-4 bg-muted rounded-xl flex items-center justify-center gap-3">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span className="text-sm text-muted-foreground">Analyzing document quality...</span>
+              </div>
+            ) : frontQuality && frontQuality.issues.length > 0 ? (
+              <div className={cn(
+                "mx-6 mb-4 p-4 rounded-xl border",
+                frontQuality.overallQuality === 'poor' 
+                  ? "bg-destructive/10 border-destructive/30" 
+                  : "bg-yellow-500/10 border-yellow-500/30"
+              )}>
+                <div className="flex items-center gap-2 mb-2">
+                  {frontQuality.overallQuality === 'poor' ? (
+                    <XCircle className="h-5 w-5 text-destructive" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                  )}
+                  <span className={cn(
+                    "font-semibold",
+                    frontQuality.overallQuality === 'poor' ? "text-destructive" : "text-yellow-600 dark:text-yellow-400"
+                  )}>
+                    {frontQuality.overallQuality === 'poor' ? 'Quality Issues Detected' : 'Quality Warning'}
+                  </span>
+                </div>
+                <ul className="space-y-1">
+                  {frontQuality.issues.map((issue, idx) => (
+                    <li key={idx} className="text-sm text-muted-foreground flex items-start gap-2">
+                      <span className="mt-1">•</span>
+                      <span>{issue}</span>
+                    </li>
+                  ))}
+                </ul>
+                {frontQuality.overallQuality === 'poor' && (
+                  <p className="text-sm text-muted-foreground mt-3">
+                    We recommend retaking the photo for better verification results.
+                  </p>
+                )}
+              </div>
+            ) : frontQuality && frontQuality.overallQuality === 'good' ? (
+              <div className="mx-6 mb-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <span className="font-semibold text-green-600 dark:text-green-400">Good Quality</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">Document appears clear and readable.</p>
+              </div>
+            ) : null}
+
             <div className="flex-1 flex items-center justify-center px-6">
-              <img
-                src={frontImage.dataUrl}
-                alt="Document front"
-                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
-              />
+              <div className="relative">
+                <img
+                  src={frontImage.dataUrl}
+                  alt="Document front"
+                  className={cn(
+                    "max-w-full max-h-[40vh] rounded-2xl shadow-lg",
+                    frontQuality?.overallQuality === 'poor' && "ring-2 ring-destructive/50"
+                  )}
+                />
+              </div>
             </div>
 
             <div className="p-6 flex gap-4">
@@ -753,6 +1026,7 @@ const IdentityVerification = () => {
                 className="flex-1 h-14"
                 onClick={() => {
                   setFrontImage(null);
+                  setFrontQuality(null);
                   setStep('capture_front');
                 }}
               >
@@ -768,8 +1042,9 @@ const IdentityVerification = () => {
                     setStep('selfie_intro');
                   }
                 }}
+                disabled={isAnalyzingQuality}
               >
-                Looks good
+                {frontQuality?.overallQuality === 'poor' ? 'Continue anyway' : 'Looks good'}
               </Button>
             </div>
           </motion.div>
@@ -804,7 +1079,7 @@ const IdentityVerification = () => {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => handleFileUpload(e, setBackImage, 'review_back')}
+                      onChange={(e) => handleFileUpload(e, setBackImage, setBackQuality, 'review_back')}
                     />
                   </label>
                 </div>
@@ -838,7 +1113,7 @@ const IdentityVerification = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleFileUpload(e, setBackImage, 'review_back')}
+                  onChange={(e) => handleFileUpload(e, setBackImage, setBackQuality, 'review_back')}
                 />
               </label>
             </div>
@@ -857,16 +1132,71 @@ const IdentityVerification = () => {
           >
             <Header title="Review picture" />
             
-            <p className="text-muted-foreground text-center px-6 mb-6">
+            <p className="text-muted-foreground text-center px-6 mb-4">
               Make sure the information is seen clearly, with no blur or glare.
             </p>
 
+            {/* Quality Analysis Results */}
+            {isAnalyzingQuality ? (
+              <div className="mx-6 mb-4 p-4 bg-muted rounded-xl flex items-center justify-center gap-3">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span className="text-sm text-muted-foreground">Analyzing document quality...</span>
+              </div>
+            ) : backQuality && backQuality.issues.length > 0 ? (
+              <div className={cn(
+                "mx-6 mb-4 p-4 rounded-xl border",
+                backQuality.overallQuality === 'poor' 
+                  ? "bg-destructive/10 border-destructive/30" 
+                  : "bg-yellow-500/10 border-yellow-500/30"
+              )}>
+                <div className="flex items-center gap-2 mb-2">
+                  {backQuality.overallQuality === 'poor' ? (
+                    <XCircle className="h-5 w-5 text-destructive" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                  )}
+                  <span className={cn(
+                    "font-semibold",
+                    backQuality.overallQuality === 'poor' ? "text-destructive" : "text-yellow-600 dark:text-yellow-400"
+                  )}>
+                    {backQuality.overallQuality === 'poor' ? 'Quality Issues Detected' : 'Quality Warning'}
+                  </span>
+                </div>
+                <ul className="space-y-1">
+                  {backQuality.issues.map((issue, idx) => (
+                    <li key={idx} className="text-sm text-muted-foreground flex items-start gap-2">
+                      <span className="mt-1">•</span>
+                      <span>{issue}</span>
+                    </li>
+                  ))}
+                </ul>
+                {backQuality.overallQuality === 'poor' && (
+                  <p className="text-sm text-muted-foreground mt-3">
+                    We recommend retaking the photo for better verification results.
+                  </p>
+                )}
+              </div>
+            ) : backQuality && backQuality.overallQuality === 'good' ? (
+              <div className="mx-6 mb-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <span className="font-semibold text-green-600 dark:text-green-400">Good Quality</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">Document appears clear and readable.</p>
+              </div>
+            ) : null}
+
             <div className="flex-1 flex items-center justify-center px-6">
-              <img
-                src={backImage.dataUrl}
-                alt="Document back"
-                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
-              />
+              <div className="relative">
+                <img
+                  src={backImage.dataUrl}
+                  alt="Document back"
+                  className={cn(
+                    "max-w-full max-h-[40vh] rounded-2xl shadow-lg",
+                    backQuality?.overallQuality === 'poor' && "ring-2 ring-destructive/50"
+                  )}
+                />
+              </div>
             </div>
 
             <div className="p-6 flex gap-4">
@@ -876,6 +1206,7 @@ const IdentityVerification = () => {
                 className="flex-1 h-14"
                 onClick={() => {
                   setBackImage(null);
+                  setBackQuality(null);
                   setStep('capture_back');
                 }}
               >
@@ -885,8 +1216,9 @@ const IdentityVerification = () => {
                 size="lg"
                 className="flex-1 h-14"
                 onClick={() => setStep('selfie_intro')}
+                disabled={isAnalyzingQuality}
               >
-                Looks good
+                {backQuality?.overallQuality === 'poor' ? 'Continue anyway' : 'Looks good'}
               </Button>
             </div>
           </motion.div>
@@ -982,7 +1314,7 @@ const IdentityVerification = () => {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => handleFileUpload(e, setSelfieImage, 'review_selfie')}
+                      onChange={(e) => handleFileUpload(e, setSelfieImage, null, 'review_selfie')}
                     />
                   </label>
                 </div>
@@ -1164,7 +1496,7 @@ const IdentityVerification = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleFileUpload(e, setSelfieImage, 'review_selfie')}
+                  onChange={(e) => handleFileUpload(e, setSelfieImage, null, 'review_selfie')}
                 />
               </label>
             </div>
@@ -1290,7 +1622,7 @@ const IdentityVerification = () => {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => handleFileUpload(e, setProofImage, 'review_proof')}
+                      onChange={(e) => handleFileUpload(e, setProofImage, setProofQuality, 'review_proof')}
                     />
                   </label>
                 </div>
@@ -1324,7 +1656,7 @@ const IdentityVerification = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleFileUpload(e, setProofImage, 'review_proof')}
+                  onChange={(e) => handleFileUpload(e, setProofImage, setProofQuality, 'review_proof')}
                 />
               </label>
             </div>
@@ -1343,16 +1675,71 @@ const IdentityVerification = () => {
           >
             <Header title="Review document" />
             
-            <p className="text-muted-foreground text-center px-6 mb-6">
+            <p className="text-muted-foreground text-center px-6 mb-4">
               Make sure the document is clearly readable with your name and address visible.
             </p>
 
+            {/* Quality Analysis Results */}
+            {isAnalyzingQuality ? (
+              <div className="mx-6 mb-4 p-4 bg-muted rounded-xl flex items-center justify-center gap-3">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span className="text-sm text-muted-foreground">Analyzing document quality...</span>
+              </div>
+            ) : proofQuality && proofQuality.issues.length > 0 ? (
+              <div className={cn(
+                "mx-6 mb-4 p-4 rounded-xl border",
+                proofQuality.overallQuality === 'poor' 
+                  ? "bg-destructive/10 border-destructive/30" 
+                  : "bg-yellow-500/10 border-yellow-500/30"
+              )}>
+                <div className="flex items-center gap-2 mb-2">
+                  {proofQuality.overallQuality === 'poor' ? (
+                    <XCircle className="h-5 w-5 text-destructive" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                  )}
+                  <span className={cn(
+                    "font-semibold",
+                    proofQuality.overallQuality === 'poor' ? "text-destructive" : "text-yellow-600 dark:text-yellow-400"
+                  )}>
+                    {proofQuality.overallQuality === 'poor' ? 'Quality Issues Detected' : 'Quality Warning'}
+                  </span>
+                </div>
+                <ul className="space-y-1">
+                  {proofQuality.issues.map((issue, idx) => (
+                    <li key={idx} className="text-sm text-muted-foreground flex items-start gap-2">
+                      <span className="mt-1">•</span>
+                      <span>{issue}</span>
+                    </li>
+                  ))}
+                </ul>
+                {proofQuality.overallQuality === 'poor' && (
+                  <p className="text-sm text-muted-foreground mt-3">
+                    We recommend retaking the photo for better verification results.
+                  </p>
+                )}
+              </div>
+            ) : proofQuality && proofQuality.overallQuality === 'good' ? (
+              <div className="mx-6 mb-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <span className="font-semibold text-green-600 dark:text-green-400">Good Quality</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">Document appears clear and readable.</p>
+              </div>
+            ) : null}
+
             <div className="flex-1 flex items-center justify-center px-6">
-              <img
-                src={proofImage.dataUrl}
-                alt="Proof of address"
-                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
-              />
+              <div className="relative">
+                <img
+                  src={proofImage.dataUrl}
+                  alt="Proof of address"
+                  className={cn(
+                    "max-w-full max-h-[40vh] rounded-2xl shadow-lg",
+                    proofQuality?.overallQuality === 'poor' && "ring-2 ring-destructive/50"
+                  )}
+                />
+              </div>
             </div>
 
             <div className="p-6 flex gap-4">
@@ -1362,6 +1749,7 @@ const IdentityVerification = () => {
                 className="flex-1 h-14"
                 onClick={() => {
                   setProofImage(null);
+                  setProofQuality(null);
                   setStep('capture_proof');
                 }}
               >
@@ -1371,8 +1759,9 @@ const IdentityVerification = () => {
                 size="lg"
                 className="flex-1 h-14"
                 onClick={handleSubmitAll}
+                disabled={isAnalyzingQuality}
               >
-                Submit
+                {proofQuality?.overallQuality === 'poor' ? 'Submit anyway' : 'Submit'}
               </Button>
             </div>
           </motion.div>
