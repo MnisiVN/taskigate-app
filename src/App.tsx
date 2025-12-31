@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -177,6 +177,8 @@ const App: React.FC = () => (
                     <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
                     <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
                     <Route path="/kyc" element={<ProtectedRoute><IdentityVerification /></ProtectedRoute>} />
+                    {/* Redirect old route to new one */}
+                    <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
                     <Route path="/install" element={<Install />} />
                     {/* Admin Routes */}
                     <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
