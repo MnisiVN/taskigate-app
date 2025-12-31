@@ -210,13 +210,13 @@ const KYCVerification = () => {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-[calc(100vh-8px)]">
+      <div className="flex flex-col h-full overflow-hidden">
         {/* Header */}
-        <div className="flex-shrink-0 pb-4 flex items-start justify-between">
+        <div className="flex-shrink-0 pb-2 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">KYC Verification</h1>
-            <p className="text-muted-foreground">
-              Review and verify identity documents - One case per user
+            <h1 className="text-2xl font-bold">KYC Verification</h1>
+            <p className="text-sm text-muted-foreground">
+              Review and verify identity documents
             </p>
           </div>
           <Select value={tab} onValueChange={(v) => { setTab(v as KYCStatus); setSelectedCase(null); }}>
@@ -477,12 +477,12 @@ const KYCVerification = () => {
                             
                             <div className="bg-muted rounded-lg overflow-hidden">
                               {previewLoading ? (
-                                <div className="aspect-[4/3] flex items-center justify-center">
+                                <div className="h-40 flex items-center justify-center">
                                   <Skeleton className="w-full h-full" />
                                 </div>
                               ) : documentPreviewUrl ? (
                                 <div 
-                                  className="aspect-[4/3] cursor-pointer relative group"
+                                  className="h-40 cursor-pointer relative group"
                                   onClick={() => openInNewTab(selectedDocument.file_path)}
                                 >
                                   <img 
@@ -496,7 +496,7 @@ const KYCVerification = () => {
                                   </div>
                                 </div>
                               ) : (
-                                <div className="aspect-[4/3] flex items-center justify-center">
+                                <div className="h-40 flex items-center justify-center">
                                   <div className="text-center text-muted-foreground">
                                     <ImageIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
                                     <p className="text-sm">Preview unavailable</p>
