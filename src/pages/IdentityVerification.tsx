@@ -648,12 +648,30 @@ const IdentityVerification = () => {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
 
-      // For landscape documents (cards), request wider video
+      // Enhanced video constraints for better document capture
       const videoConstraints: MediaTrackConstraints = {
         facingMode,
-        width: isLandscape ? { ideal: 1920 } : { ideal: 1280 },
-        height: isLandscape ? { ideal: 1080 } : { ideal: 720 }
+        // Request higher resolution for clearer images
+        width: isLandscape ? { ideal: 1920, min: 1280 } : { ideal: 1920, min: 1080 },
+        height: isLandscape ? { ideal: 1080, min: 720 } : { ideal: 1080, min: 720 },
+        // Enable advanced focus settings for document scanning
+        // @ts-ignore - These are valid constraints but not in all TS definitions
+        focusMode: { ideal: 'continuous' },
+        // @ts-ignore
+        focusDistance: { ideal: 0 }, // 0 = infinity/auto, let camera decide
+        // Higher frame rate for smoother preview
+        frameRate: { ideal: 30, min: 15 },
       };
+
+      // For document capture (environment camera), add extra quality settings
+      if (facingMode === 'environment') {
+        // @ts-ignore - Extended constraint for better document scanning
+        videoConstraints.resizeMode = 'none'; // Prevent downscaling
+        // @ts-ignore
+        videoConstraints.exposureMode = { ideal: 'continuous' };
+        // @ts-ignore  
+        videoConstraints.whiteBalanceMode = { ideal: 'continuous' };
+      }
 
       const stream = await navigator.mediaDevices.getUserMedia({
         video: videoConstraints,
@@ -661,6 +679,38 @@ const IdentityVerification = () => {
       });
       
       streamRef.current = stream;
+      
+      // Apply additional focus constraints if supported
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) {
+        const capabilities = videoTrack.getCapabilities?.();
+        const settings: MediaTrackConstraintSet = {};
+        
+        // @ts-ignore - focusMode may not be in type definitions
+        if (capabilities?.focusMode?.includes('continuous')) {
+          // @ts-ignore
+          settings.focusMode = 'continuous';
+        }
+        // @ts-ignore
+        if (capabilities?.exposureMode?.includes('continuous')) {
+          // @ts-ignore
+          settings.exposureMode = 'continuous';
+        }
+        // @ts-ignore
+        if (capabilities?.whiteBalanceMode?.includes('continuous')) {
+          // @ts-ignore
+          settings.whiteBalanceMode = 'continuous';
+        }
+        
+        if (Object.keys(settings).length > 0) {
+          try {
+            await videoTrack.applyConstraints(settings);
+          } catch (e) {
+            console.log('Could not apply advanced focus settings:', e);
+          }
+        }
+      }
+      
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
