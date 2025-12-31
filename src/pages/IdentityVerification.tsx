@@ -1234,8 +1234,43 @@ const IdentityVerification = () => {
                     playsInline
                     muted
                   />
-                  {/* Simple frame guide */}
-                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  {/* Crop preview overlay - darkened edges with clear center */}
+                  <div className="absolute inset-0 pointer-events-none">
+                    {/* Dark overlay */}
+                    <div className="absolute inset-0 bg-black/60" />
+                    {/* Clear crop window */}
+                    <div 
+                      className={cn(
+                        "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-transparent border-2 border-white rounded-lg",
+                        selectedDocInfo?.isCard 
+                          ? "w-[90%] aspect-[1.586/1]" // Card aspect ratio
+                          : "h-[85%] aspect-[0.714/1]" // Portrait document
+                      )}
+                      style={{
+                        boxShadow: '0 0 0 9999px rgba(0,0,0,0.6)',
+                      }}
+                    />
+                    {/* Corner markers */}
+                    <div className={cn(
+                      "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none",
+                      selectedDocInfo?.isCard 
+                        ? "w-[90%] aspect-[1.586/1]"
+                        : "h-[85%] aspect-[0.714/1]"
+                    )}>
+                      {/* Top-left corner */}
+                      <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-white rounded-tl-lg" />
+                      {/* Top-right corner */}
+                      <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-white rounded-tr-lg" />
+                      {/* Bottom-left corner */}
+                      <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-white rounded-bl-lg" />
+                      {/* Bottom-right corner */}
+                      <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-white rounded-br-lg" />
+                    </div>
+                  </div>
+                  {/* Hint text */}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full">
+                    Align document within frame
+                  </div>
                 </div>
               )}
             </div>
@@ -1418,8 +1453,33 @@ const IdentityVerification = () => {
                     playsInline
                     muted
                   />
-                  {/* Simple frame guide */}
-                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  {/* Crop preview overlay */}
+                  <div className="absolute inset-0 pointer-events-none">
+                    <div className="absolute inset-0 bg-black/60" />
+                    <div 
+                      className={cn(
+                        "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-transparent border-2 border-white rounded-lg",
+                        selectedDocInfo?.isCard 
+                          ? "w-[90%] aspect-[1.586/1]"
+                          : "h-[85%] aspect-[0.714/1]"
+                      )}
+                      style={{ boxShadow: '0 0 0 9999px rgba(0,0,0,0.6)' }}
+                    />
+                    <div className={cn(
+                      "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none",
+                      selectedDocInfo?.isCard 
+                        ? "w-[90%] aspect-[1.586/1]"
+                        : "h-[85%] aspect-[0.714/1]"
+                    )}>
+                      <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-white rounded-tl-lg" />
+                      <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-white rounded-tr-lg" />
+                      <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-white rounded-bl-lg" />
+                      <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-white rounded-br-lg" />
+                    </div>
+                  </div>
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full">
+                    Align document within frame
+                  </div>
                 </div>
               )}
             </div>
@@ -2007,7 +2067,23 @@ const IdentityVerification = () => {
                     playsInline
                     muted
                   />
-                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  {/* Proof of address - full frame capture, just show guide */}
+                  <div className="absolute inset-0 pointer-events-none">
+                    <div className="absolute inset-0 bg-black/40" />
+                    <div 
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] h-[92%] bg-transparent border-2 border-white rounded-lg"
+                      style={{ boxShadow: '0 0 0 9999px rgba(0,0,0,0.4)' }}
+                    />
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] h-[92%] pointer-events-none">
+                      <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-white rounded-tl-lg" />
+                      <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-white rounded-tr-lg" />
+                      <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-white rounded-bl-lg" />
+                      <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-white rounded-br-lg" />
+                    </div>
+                  </div>
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full">
+                    Align document within frame
+                  </div>
                 </div>
               )}
             </div>
