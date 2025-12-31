@@ -548,27 +548,20 @@ const KYCVerification = () => {
 
                             {/* Individual Document Actions */}
                             {selectedDocument.status === 'pending' && (
-                              <div className="flex gap-2 pt-2">
+                              <div className="flex gap-2 pt-2 justify-end">
                                 <Button 
                                   size="sm" 
-                                  className="flex-1"
+                                  className="w-32"
                                   onClick={handleApproveDocument}
                                   disabled={approveKYC.isPending}
                                 >
                                   <CheckCircle className="h-4 w-4 mr-1" />
-                                  Approve Document
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => setActionDialog({ type: 'revision', target: 'document' })}
-                                >
-                                  <RotateCcw className="h-4 w-4 mr-1" />
-                                  Request Revision
+                                  Approve
                                 </Button>
                                 <Button 
                                   variant="destructive" 
                                   size="sm"
+                                  className="w-32"
                                   onClick={() => setActionDialog({ type: 'reject', target: 'document' })}
                                 >
                                   <XCircle className="h-4 w-4 mr-1" />
