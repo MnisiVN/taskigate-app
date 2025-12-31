@@ -210,7 +210,7 @@ const KYCVerification = () => {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-[calc(100vh-80px)]">
+      <div className="flex flex-col h-[calc(100vh-48px)]">
         {/* Header */}
         <div className="flex-shrink-0 pb-4 flex items-start justify-between">
           <div>
