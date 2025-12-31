@@ -1,189 +1,260 @@
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { SidebarNav } from "@/components/layout/SidebarNav";
-import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 import { 
-  Shield, 
-  Upload, 
+  ArrowLeft, 
   CheckCircle2, 
-  Clock, 
-  XCircle, 
-  Camera, 
-  FileText, 
+  CreditCard,
+  Car,
+  BookOpen,
+  Vote,
   Home,
-  ChevronRight,
-  AlertCircle,
   Loader2,
-  X,
-  Image as ImageIcon
+  Camera,
+  RotateCcw,
+  User,
+  FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
 
-interface DocumentUpload {
-  file: File | null;
-  preview: string | null;
-  status: 'empty' | 'selected' | 'uploading' | 'uploaded' | 'error';
+type DocumentType = 'id_card' | 'drivers_license' | 'passport' | 'voter_id';
+type Step = 'welcome' | 'select_document' | 'capture_front' | 'review_front' | 'capture_back' | 'review_back' | 'selfie_intro' | 'capture_selfie' | 'review_selfie' | 'proof_address_intro' | 'capture_proof' | 'review_proof' | 'processing' | 'complete';
+
+interface CapturedImage {
+  dataUrl: string;
+  blob: Blob;
 }
 
-interface DocumentSection {
-  id: string;
-  title: string;
-  description: string;
-  icon: React.ElementType;
-  documentTypes: string[];
-  required: boolean;
-}
-
-const DOCUMENT_SECTIONS: DocumentSection[] = [
-  {
-    id: 'id_front',
-    title: 'ID Document (Front)',
-    description: 'Upload the front of your ID card, passport, or driver\'s license',
-    icon: FileText,
-    documentTypes: ['id_front'],
-    required: true,
+const DOCUMENT_TYPES = [
+  { 
+    id: 'id_card' as DocumentType, 
+    title: 'ID Card', 
+    description: 'Government-issued personal ID.',
+    icon: CreditCard,
+    hasBack: true
   },
-  {
-    id: 'id_back',
-    title: 'ID Document (Back)',
-    description: 'Upload the back of your ID card or driver\'s license',
-    icon: FileText,
-    documentTypes: ['id_back'],
-    required: true,
+  { 
+    id: 'drivers_license' as DocumentType, 
+    title: "Driver's License", 
+    description: "Government-issued Driver's license.",
+    icon: Car,
+    hasBack: true
   },
-  {
-    id: 'selfie',
-    title: 'Selfie with ID',
-    description: 'Take a selfie while holding your ID document next to your face',
-    icon: Camera,
-    documentTypes: ['selfie'],
-    required: true,
+  { 
+    id: 'passport' as DocumentType, 
+    title: 'Passport', 
+    description: 'Your official travel document.',
+    icon: BookOpen,
+    hasBack: false
   },
-  {
-    id: 'proof_of_address',
-    title: 'Proof of Address',
-    description: 'Upload a utility bill, bank statement, or official letter (not older than 3 months)',
-    icon: Home,
-    documentTypes: ['proof_of_address'],
-    required: true,
+  { 
+    id: 'voter_id' as DocumentType, 
+    title: 'Voter ID', 
+    description: 'Government-issued Voter ID.',
+    icon: Vote,
+    hasBack: true
   },
 ];
 
-const KYCVerification = () => {
-  const { user, profile } = useAuth();
+const IdentityVerification = () => {
+  const { user } = useAuth();
   const { toast } = useToast();
-  const [documents, setDocuments] = useState<Record<string, DocumentUpload>>({});
-  const [existingDocs, setExistingDocs] = useState<Record<string, { status: string; file_path: string }>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
-  // Initialize document states
-  useEffect(() => {
-    const initialDocs: Record<string, DocumentUpload> = {};
-    DOCUMENT_SECTIONS.forEach(section => {
-      initialDocs[section.id] = { file: null, preview: null, status: 'empty' };
-    });
-    setDocuments(initialDocs);
+  const [step, setStep] = useState<Step>('welcome');
+  const [selectedDocType, setSelectedDocType] = useState<DocumentType | null>(null);
+  const [frontImage, setFrontImage] = useState<CapturedImage | null>(null);
+  const [backImage, setBackImage] = useState<CapturedImage | null>(null);
+  const [selfieImage, setSelfieImage] = useState<CapturedImage | null>(null);
+  const [proofImage, setProofImage] = useState<CapturedImage | null>(null);
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
+  const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
+
+  const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
+    setCameraError(null);
+    try {
+      // Stop any existing stream first
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setIsCameraActive(true);
+    } catch (error) {
+      console.error('Camera error:', error);
+      setCameraError('Unable to access camera. Please ensure you have granted camera permissions.');
+      setIsCameraActive(false);
+    }
   }, []);
 
-  // Load existing documents
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    setIsCameraActive(false);
+  }, []);
+
+  // Cleanup camera on unmount
   useEffect(() => {
-    const loadExistingDocs = async () => {
-      if (!user?.id) return;
-
-      try {
-        const { data, error } = await supabase
-          .from('kyc_documents')
-          .select('document_type, status, file_path')
-          .eq('user_id', user.id);
-
-        if (error) throw error;
-
-        const docsMap: Record<string, { status: string; file_path: string }> = {};
-        data?.forEach(doc => {
-          docsMap[doc.document_type] = { status: doc.status, file_path: doc.file_path };
-        });
-        setExistingDocs(docsMap);
-
-        // Find first incomplete step
-        const firstIncomplete = DOCUMENT_SECTIONS.findIndex(
-          section => !docsMap[section.id] || docsMap[section.id].status === 'rejected'
-        );
-        setCurrentStep(firstIncomplete === -1 ? DOCUMENT_SECTIONS.length : firstIncomplete);
-      } catch (error) {
-        console.error('Error loading KYC documents:', error);
-      } finally {
-        setIsLoading(false);
-      }
+    return () => {
+      stopCamera();
     };
+  }, [stopCamera]);
 
-    loadExistingDocs();
-  }, [user?.id]);
+  // Start camera when entering capture steps
+  useEffect(() => {
+    if (step === 'capture_front' || step === 'capture_back' || step === 'capture_proof') {
+      startCamera('environment');
+    } else if (step === 'capture_selfie') {
+      startCamera('user');
+    } else {
+      stopCamera();
+    }
+  }, [step, startCamera, stopCamera]);
 
-  const handleFileSelect = (sectionId: string, file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setDocuments(prev => ({
-        ...prev,
-        [sectionId]: {
-          file,
-          preview: e.target?.result as string,
-          status: 'selected'
+  const capturePhoto = (): CapturedImage | null => {
+    if (!videoRef.current || !canvasRef.current) return null;
+
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    
+    if (!ctx) return null;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    
+    // Convert data URL to Blob
+    const byteString = atob(dataUrl.split(',')[1]);
+    const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    const blob = new Blob([ab], { type: mimeString });
+
+    return { dataUrl, blob };
+  };
+
+  const handleCapture = () => {
+    const captured = capturePhoto();
+    if (!captured) return;
+
+    if (step === 'capture_front') {
+      setFrontImage(captured);
+      setStep('review_front');
+    } else if (step === 'capture_back') {
+      setBackImage(captured);
+      setStep('review_back');
+    } else if (step === 'capture_selfie') {
+      setSelfieImage(captured);
+      setStep('review_selfie');
+    } else if (step === 'capture_proof') {
+      setProofImage(captured);
+      setStep('review_proof');
+    }
+  };
+
+  const handleBack = () => {
+    switch (step) {
+      case 'select_document':
+        setStep('welcome');
+        break;
+      case 'capture_front':
+        setStep('select_document');
+        break;
+      case 'review_front':
+        setStep('capture_front');
+        setFrontImage(null);
+        break;
+      case 'capture_back':
+        setStep('review_front');
+        break;
+      case 'review_back':
+        setStep('capture_back');
+        setBackImage(null);
+        break;
+      case 'selfie_intro':
+        if (selectedDocInfo?.hasBack) {
+          setStep('review_back');
+        } else {
+          setStep('review_front');
         }
-      }));
-    };
-    reader.readAsDataURL(file);
+        break;
+      case 'capture_selfie':
+        setStep('selfie_intro');
+        break;
+      case 'review_selfie':
+        setStep('capture_selfie');
+        setSelfieImage(null);
+        break;
+      case 'proof_address_intro':
+        setStep('review_selfie');
+        break;
+      case 'capture_proof':
+        setStep('proof_address_intro');
+        break;
+      case 'review_proof':
+        setStep('capture_proof');
+        setProofImage(null);
+        break;
+      default:
+        navigate(-1);
+    }
   };
 
-  const handleRemoveFile = (sectionId: string) => {
-    setDocuments(prev => ({
-      ...prev,
-      [sectionId]: { file: null, preview: null, status: 'empty' }
-    }));
-  };
-
-  const uploadDocument = async (sectionId: string, file: File) => {
+  const uploadImage = async (image: CapturedImage, documentType: string): Promise<boolean> => {
     if (!user?.id) return false;
 
-    setDocuments(prev => ({
-      ...prev,
-      [sectionId]: { ...prev[sectionId], status: 'uploading' }
-    }));
-
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${sectionId}_${Date.now()}.${fileExt}`;
+      const fileName = `${documentType}_${Date.now()}.jpg`;
       const filePath = `${user.id}/${fileName}`;
 
       // Upload to storage
       const { error: uploadError } = await supabase.storage
         .from('kyc-documents')
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, image.blob, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      // Check if document already exists for this type
+      // Check if document already exists
       const { data: existingDoc } = await supabase
         .from('kyc_documents')
         .select('id')
         .eq('user_id', user.id)
-        .eq('document_type', sectionId)
+        .eq('document_type', documentType)
         .single();
 
       if (existingDoc) {
-        // Update existing
         const { error: updateError } = await supabase
           .from('kyc_documents')
           .update({
             file_path: filePath,
-            file_name: file.name,
+            file_name: fileName,
             status: 'pending',
             updated_at: new Date().toISOString()
           })
@@ -191,366 +262,844 @@ const KYCVerification = () => {
 
         if (updateError) throw updateError;
       } else {
-        // Insert new
         const { error: insertError } = await supabase
           .from('kyc_documents')
           .insert({
             user_id: user.id,
-            document_type: sectionId,
+            document_type: documentType,
             file_path: filePath,
-            file_name: file.name,
+            file_name: fileName,
             status: 'pending'
           });
 
         if (insertError) throw insertError;
       }
 
-      setDocuments(prev => ({
-        ...prev,
-        [sectionId]: { ...prev[sectionId], status: 'uploaded' }
-      }));
-
-      setExistingDocs(prev => ({
-        ...prev,
-        [sectionId]: { status: 'pending', file_path: filePath }
-      }));
-
       return true;
     } catch (error) {
-      console.error('Error uploading document:', error);
-      setDocuments(prev => ({
-        ...prev,
-        [sectionId]: { ...prev[sectionId], status: 'error' }
-      }));
+      console.error('Upload error:', error);
       return false;
     }
   };
 
-  const handleUploadAndContinue = async () => {
-    const section = DOCUMENT_SECTIONS[currentStep];
-    if (!section) return;
+  const handleSubmitAll = async () => {
+    if (!user?.id || !frontImage || !selfieImage || !proofImage) return;
 
-    const doc = documents[section.id];
-    if (!doc?.file) {
-      toast({
-        title: "No file selected",
-        description: "Please select a file to upload",
-        variant: "destructive"
-      });
-      return;
-    }
+    setStep('processing');
+    setIsUploading(true);
 
-    setIsSubmitting(true);
-    const success = await uploadDocument(section.id, doc.file);
-    setIsSubmitting(false);
+    try {
+      // Upload all images
+      const uploads = [
+        uploadImage(frontImage, 'id_front'),
+        uploadImage(selfieImage, 'selfie'),
+        uploadImage(proofImage, 'proof_of_address'),
+      ];
 
-    if (success) {
-      toast({
-        title: "Document uploaded",
-        description: "Your document has been submitted for verification"
-      });
-      
-      if (currentStep < DOCUMENT_SECTIONS.length - 1) {
-        setCurrentStep(currentStep + 1);
+      if (selectedDocInfo?.hasBack && backImage) {
+        uploads.push(uploadImage(backImage, 'id_back'));
       }
-    } else {
+
+      const results = await Promise.all(uploads);
+
+      if (results.every(r => r)) {
+        // Update profile KYC status
+        await supabase
+          .from('profiles')
+          .update({ kyc_status: 'pending' })
+          .eq('user_id', user.id);
+
+        setStep('complete');
+      } else {
+        throw new Error('Some uploads failed');
+      }
+    } catch (error) {
+      console.error('Submit error:', error);
       toast({
         title: "Upload failed",
-        description: "There was an error uploading your document. Please try again.",
+        description: "There was an error uploading your documents. Please try again.",
         variant: "destructive"
       });
+      setStep('review_proof');
+    } finally {
+      setIsUploading(false);
     }
   };
 
-  const handleSubmitAll = async () => {
-    if (!user?.id) return;
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, setter: (img: CapturedImage) => void, nextStep: Step) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    // Update profile to pending KYC
-    const { error } = await supabase
-      .from('profiles')
-      .update({ kyc_status: 'pending' })
-      .eq('user_id', user.id);
-
-    if (error) {
-      toast({
-        title: "Error",
-        description: "Failed to submit verification. Please try again.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    toast({
-      title: "Verification Submitted",
-      description: "Your documents are being reviewed. This usually takes 1-2 business days."
-    });
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      setter({ dataUrl, blob: file });
+      setStep(nextStep);
+    };
+    reader.readAsDataURL(file);
   };
 
-  const getStatusBadge = (sectionId: string) => {
-    const existing = existingDocs[sectionId];
-    if (!existing) return null;
-
-    switch (existing.status) {
-      case 'approved':
-        return <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20"><CheckCircle2 className="w-3 h-3 mr-1" /> Verified</Badge>;
-      case 'pending':
-        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20"><Clock className="w-3 h-3 mr-1" /> Pending Review</Badge>;
-      case 'rejected':
-        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20"><XCircle className="w-3 h-3 mr-1" /> Rejected</Badge>;
-      case 'revision_requested':
-        return <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/20"><AlertCircle className="w-3 h-3 mr-1" /> Revision Needed</Badge>;
-      default:
-        return null;
-    }
-  };
-
-  const completedCount = DOCUMENT_SECTIONS.filter(
-    section => existingDocs[section.id] && existingDocs[section.id].status !== 'rejected'
-  ).length;
-
-  const progressPercent = (completedCount / DOCUMENT_SECTIONS.length) * 100;
-
-  const allApproved = DOCUMENT_SECTIONS.every(
-    section => existingDocs[section.id]?.status === 'approved'
+  // Common header with back button
+  const Header = ({ title, light = false }: { title: string; light?: boolean }) => (
+    <div className="relative flex items-center justify-center py-4 px-4">
+      <button
+        onClick={handleBack}
+        className={cn(
+          "absolute left-4 p-2 rounded-full transition-colors",
+          light ? "text-white hover:bg-white/10" : "text-foreground hover:bg-muted"
+        )}
+      >
+        <ArrowLeft className="h-6 w-6" />
+      </button>
+      <h1 className={cn(
+        "text-xl font-bold",
+        light ? "text-white" : "text-foreground"
+      )}>
+        {title}
+      </h1>
+    </div>
   );
 
-  const allSubmitted = DOCUMENT_SECTIONS.every(
-    section => existingDocs[section.id] && existingDocs[section.id].status !== 'rejected'
-  );
-
-  if (isLoading) {
-    return (
-      <>
-        <SidebarNav />
-        <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-        <BottomNav />
-      </>
-    );
-  }
+  // Animation variants
+  const pageVariants = {
+    initial: { opacity: 0, x: 20 },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: -20 }
+  };
 
   return (
-    <>
-      <SidebarNav />
-      <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64">
-        <div className="max-w-2xl mx-auto px-4 py-6">
-          {/* Header */}
-          <div className="mb-6">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Shield className="h-6 w-6 text-primary" />
+    <div className="min-h-screen bg-background">
+      <canvas ref={canvasRef} className="hidden" />
+      
+      <AnimatePresence mode="wait">
+        {/* Welcome Screen */}
+        {step === 'welcome' && (
+          <motion.div
+            key="welcome"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
+              <h1 className="text-2xl font-bold text-foreground mb-3">
+                Verify your identity
+              </h1>
+              <p className="text-muted-foreground text-center mb-12">
+                We need some information to help us confirm your identity.
+              </p>
+
+              {/* Illustration */}
+              <div className="relative w-64 h-48 mb-12">
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-primary/10 to-transparent rounded-full blur-3xl" />
+                <div className="relative flex items-center justify-center gap-4">
+                  {/* Passport illustration */}
+                  <div className="w-24 h-32 bg-primary/20 rounded-xl flex items-center justify-center border-2 border-primary/30 shadow-lg transform -rotate-6">
+                    <div className="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center">
+                      <svg className="w-8 h-8 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                      </svg>
+                    </div>
+                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg">
+                      <CheckCircle2 className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                  </div>
+                  
+                  {/* ID Card illustration */}
+                  <div className="w-32 h-20 bg-card rounded-xl flex items-center p-3 border-2 border-border shadow-lg transform rotate-6">
+                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                      <User className="w-6 h-6 text-primary" />
+                    </div>
+                    <div className="ml-3 flex-1 space-y-1.5">
+                      <div className="h-2 w-full bg-muted rounded" />
+                      <div className="h-2 w-3/4 bg-muted rounded" />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <h1 className="text-2xl font-bold">Identity Verification</h1>
-                <p className="text-muted-foreground text-sm">
-                  Complete your KYC to unlock all features
-                </p>
+
+              <Button 
+                size="lg" 
+                className="w-full max-w-sm h-14 text-lg font-semibold"
+                onClick={() => setStep('select_document')}
+              >
+                Choose document type
+              </Button>
+
+              <p className="text-sm text-muted-foreground mt-6">
+                Verifying usually takes a few seconds.
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Document Type Selection */}
+        {step === 'select_document' && (
+          <motion.div
+            key="select_document"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Upload ID" />
+            
+            <div className="flex-1 px-4 pb-6">
+              <p className="text-center text-muted-foreground mb-6">
+                Choose the document type you would like to identify with
+              </p>
+
+              <div className="space-y-3 max-w-md mx-auto">
+                {DOCUMENT_TYPES.map((docType) => {
+                  const Icon = docType.icon;
+                  return (
+                    <button
+                      key={docType.id}
+                      onClick={() => {
+                        setSelectedDocType(docType.id);
+                        setStep('capture_front');
+                      }}
+                      className="w-full flex items-center gap-4 p-4 bg-card rounded-2xl border border-border hover:border-primary/50 hover:bg-accent/50 transition-all group"
+                    >
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                        <Icon className="h-6 w-6 text-primary" />
+                      </div>
+                      <div className="text-left">
+                        <p className="font-semibold text-foreground">{docType.title}</p>
+                        <p className="text-sm text-muted-foreground">{docType.description}</p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </div>
+          </motion.div>
+        )}
 
-          {/* Overall Status */}
-          {profile?.kyc_status === 'verified' ? (
-            <Card className="mb-6 border-emerald-500/30 bg-emerald-500/5">
-              <CardContent className="py-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-emerald-500/10 rounded-full">
-                    <CheckCircle2 className="h-8 w-8 text-emerald-500" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-semibold text-emerald-600 dark:text-emerald-400">Fully Verified</h2>
-                    <p className="text-sm text-muted-foreground">Your identity has been verified. You have full access to all features.</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : profile?.kyc_status === 'pending' ? (
-            <Card className="mb-6 border-amber-500/30 bg-amber-500/5">
-              <CardContent className="py-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-amber-500/10 rounded-full">
-                    <Clock className="h-8 w-8 text-amber-500" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-semibold text-amber-600 dark:text-amber-400">Verification in Progress</h2>
-                    <p className="text-sm text-muted-foreground">Your documents are being reviewed. This usually takes 1-2 business days.</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="mb-6">
-              <CardContent className="py-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">Verification Progress</span>
-                  <span className="text-sm text-muted-foreground">{completedCount} of {DOCUMENT_SECTIONS.length} completed</span>
-                </div>
-                <Progress value={progressPercent} className="h-2" />
-              </CardContent>
-            </Card>
-          )}
+        {/* Capture Front */}
+        {step === 'capture_front' && (
+          <motion.div
+            key="capture_front"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen bg-black flex flex-col"
+          >
+            <Header title={selectedDocInfo?.title || 'Document'} light />
+            
+            <p className="text-white/80 text-center px-6 mb-4">
+              Place your {selectedDocInfo?.title.toLowerCase()} inside the frame and take a picture. Make sure it is not cut or has any glare.
+            </p>
 
-          {/* Document Sections - Stepper Style */}
-          <div className="space-y-3">
-            {DOCUMENT_SECTIONS.map((section, index) => {
-              const Icon = section.icon;
-              const isCompleted = existingDocs[section.id] && existingDocs[section.id].status !== 'rejected';
-              const isActive = index === currentStep && !allApproved;
-              const doc = documents[section.id];
+            <div className="flex-1 flex flex-col items-center justify-center px-6">
+              {cameraError ? (
+                <div className="text-center text-white">
+                  <p className="text-red-400 mb-4">{cameraError}</p>
+                  <label className="inline-block">
+                    <Button variant="secondary">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Upload from gallery
+                    </Button>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, setFrontImage, 'review_front')}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <div className="relative w-full max-w-md aspect-[4/3] rounded-2xl overflow-hidden bg-black/50">
+                  <video
+                    ref={videoRef}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    playsInline
+                    muted
+                  />
+                  {/* Frame overlay */}
+                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                </div>
+              )}
+            </div>
 
-              return (
-                <Card 
-                  key={section.id} 
-                  className={cn(
-                    "transition-all duration-200",
-                    isActive && "ring-2 ring-primary shadow-lg",
-                    isCompleted && !isActive && "opacity-80"
-                  )}
+            <div className="pb-12 flex flex-col items-center gap-4">
+              {!cameraError && (
+                <button
+                  onClick={handleCapture}
+                  disabled={!isCameraActive}
+                  className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center disabled:opacity-50"
                 >
-                  <CardHeader 
-                    className="cursor-pointer" 
-                    onClick={() => !allApproved && setCurrentStep(index)}
-                  >
-                    <div className="flex items-center gap-4">
-                      {/* Step Number */}
-                      <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0",
-                        isCompleted 
-                          ? "bg-emerald-500 text-white" 
-                          : isActive 
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground"
-                      )}>
-                        {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : index + 1}
-                      </div>
+                  <div className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/30 transition-colors" />
+                </button>
+              )}
+              
+              <label className="text-white/60 text-sm underline cursor-pointer">
+                Or upload from gallery
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e, setFrontImage, 'review_front')}
+                />
+              </label>
+            </div>
+          </motion.div>
+        )}
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <CardTitle className="text-base">{section.title}</CardTitle>
-                          {getStatusBadge(section.id)}
-                        </div>
-                        <CardDescription className="text-sm mt-0.5">
-                          {section.description}
-                        </CardDescription>
-                      </div>
+        {/* Review Front */}
+        {step === 'review_front' && frontImage && (
+          <motion.div
+            key="review_front"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Review picture" />
+            
+            <p className="text-muted-foreground text-center px-6 mb-6">
+              Make sure the information is seen clearly, with no blur or glare.
+            </p>
 
-                      <ChevronRight className={cn(
-                        "h-5 w-5 text-muted-foreground transition-transform",
-                        isActive && "rotate-90"
-                      )} />
-                    </div>
-                  </CardHeader>
+            <div className="flex-1 flex items-center justify-center px-6">
+              <img
+                src={frontImage.dataUrl}
+                alt="Document front"
+                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
+              />
+            </div>
 
-                  {/* Expanded Content */}
-                  {isActive && (
-                    <CardContent className="pt-0 pb-6">
-                      <div className="pl-14">
-                        {/* Upload Area */}
-                        {doc?.preview ? (
-                          <div className="relative">
-                            <div className="relative aspect-video bg-muted rounded-lg overflow-hidden border-2 border-dashed border-border">
-                              <img 
-                                src={doc.preview} 
-                                alt="Preview" 
-                                className="w-full h-full object-contain"
-                              />
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleRemoveFile(section.id);
-                                }}
-                                className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-background rounded-full shadow"
-                              >
-                                <X className="h-4 w-4" />
-                              </button>
-                            </div>
+            <div className="p-6 flex gap-4">
+              <Button
+                variant="outline"
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => {
+                  setFrontImage(null);
+                  setStep('capture_front');
+                }}
+              >
+                Take again
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => {
+                  if (selectedDocInfo?.hasBack) {
+                    setStep('capture_back');
+                  } else {
+                    setStep('selfie_intro');
+                  }
+                }}
+              >
+                Looks good
+              </Button>
+            </div>
+          </motion.div>
+        )}
 
-                            <Button 
-                              className="w-full mt-4"
-                              onClick={handleUploadAndContinue}
-                              disabled={isSubmitting || doc.status === 'uploading'}
-                            >
-                              {isSubmitting || doc.status === 'uploading' ? (
-                                <>
-                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                  Uploading...
-                                </>
-                              ) : (
-                                <>
-                                  <Upload className="h-4 w-4 mr-2" />
-                                  Upload & Continue
-                                </>
-                              )}
-                            </Button>
-                          </div>
-                        ) : (
-                          <label className="block">
-                            <div className="relative aspect-video bg-muted/50 rounded-lg border-2 border-dashed border-border hover:border-primary/50 hover:bg-muted/80 transition-colors cursor-pointer flex flex-col items-center justify-center gap-3">
-                              <div className="p-4 bg-background rounded-full shadow-sm">
-                                <Icon className="h-8 w-8 text-muted-foreground" />
-                              </div>
-                              <div className="text-center">
-                                <p className="font-medium text-sm">Click to upload</p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  PNG, JPG or PDF up to 10MB
-                                </p>
-                              </div>
-                              <input
-                                type="file"
-                                className="absolute inset-0 opacity-0 cursor-pointer"
-                                accept="image/*,.pdf"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) handleFileSelect(section.id, file);
-                                }}
-                              />
-                            </div>
-                          </label>
-                        )}
+        {/* Capture Back */}
+        {step === 'capture_back' && (
+          <motion.div
+            key="capture_back"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen bg-black flex flex-col"
+          >
+            <Header title={`${selectedDocInfo?.title} back side`} light />
+            
+            <p className="text-white/80 text-center px-6 mb-4">
+              Place the back side of your {selectedDocInfo?.title.toLowerCase()} inside the frame and take a picture. Make sure it is not cut or has any glare.
+            </p>
 
-                        {/* Tips */}
-                        <div className="mt-4 p-3 bg-muted/50 rounded-lg">
-                          <p className="text-xs text-muted-foreground">
-                            <strong className="text-foreground">Tips:</strong>
-                            {section.id === 'selfie' 
-                              ? " Ensure good lighting and hold your ID clearly next to your face. Both your face and ID should be fully visible."
-                              : section.id === 'proof_of_address'
-                              ? " Document must show your full name, address, and be dated within the last 3 months."
-                              : " Ensure all text is clearly visible and the entire document is in frame."}
-                          </p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
-
-          {/* Submit All Button */}
-          {allSubmitted && !allApproved && profile?.kyc_status !== 'pending' && (
-            <Card className="mt-6">
-              <CardContent className="py-6">
-                <div className="text-center">
-                  <ImageIcon className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                  <h3 className="font-semibold mb-1">All Documents Uploaded</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    You've uploaded all required documents. Submit for verification to complete the process.
-                  </p>
-                  <Button onClick={handleSubmitAll} size="lg" className="w-full sm:w-auto">
-                    <Shield className="h-4 w-4 mr-2" />
-                    Submit for Verification
-                  </Button>
+            <div className="flex-1 flex flex-col items-center justify-center px-6">
+              {cameraError ? (
+                <div className="text-center text-white">
+                  <p className="text-red-400 mb-4">{cameraError}</p>
+                  <label className="inline-block">
+                    <Button variant="secondary">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Upload from gallery
+                    </Button>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, setBackImage, 'review_back')}
+                    />
+                  </label>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
-      <BottomNav />
-    </>
+              ) : (
+                <div className="relative w-full max-w-md aspect-[4/3] rounded-2xl overflow-hidden bg-black/50">
+                  <video
+                    ref={videoRef}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    playsInline
+                    muted
+                  />
+                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                </div>
+              )}
+            </div>
+
+            <div className="pb-12 flex flex-col items-center gap-4">
+              {!cameraError && (
+                <button
+                  onClick={handleCapture}
+                  disabled={!isCameraActive}
+                  className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center disabled:opacity-50"
+                >
+                  <div className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/30 transition-colors" />
+                </button>
+              )}
+              
+              <label className="text-white/60 text-sm underline cursor-pointer">
+                Or upload from gallery
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e, setBackImage, 'review_back')}
+                />
+              </label>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Review Back */}
+        {step === 'review_back' && backImage && (
+          <motion.div
+            key="review_back"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Review picture" />
+            
+            <p className="text-muted-foreground text-center px-6 mb-6">
+              Make sure the information is seen clearly, with no blur or glare.
+            </p>
+
+            <div className="flex-1 flex items-center justify-center px-6">
+              <img
+                src={backImage.dataUrl}
+                alt="Document back"
+                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
+              />
+            </div>
+
+            <div className="p-6 flex gap-4">
+              <Button
+                variant="outline"
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => {
+                  setBackImage(null);
+                  setStep('capture_back');
+                }}
+              >
+                Take again
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => setStep('selfie_intro')}
+              >
+                Looks good
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Selfie Intro */}
+        {step === 'selfie_intro' && (
+          <motion.div
+            key="selfie_intro"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Selfie" />
+            
+            <div className="flex-1 flex flex-col items-center justify-center px-6">
+              <p className="text-muted-foreground text-center mb-12">
+                Make sure your face is clear and is fully inside the frame.
+              </p>
+
+              {/* Selfie illustration */}
+              <div className="relative w-48 h-64 mb-12">
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-primary/10 to-transparent rounded-full blur-3xl" />
+                <div className="relative w-full h-full bg-primary/10 rounded-[3rem] border-4 border-primary/30 flex flex-col items-center justify-center shadow-lg">
+                  <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mb-2">
+                    <div className="w-10 h-10 rounded-full bg-primary/30 flex items-center justify-center">
+                      <span className="text-2xl">😊</span>
+                    </div>
+                  </div>
+                  <div className="w-16 h-12 bg-primary/20 rounded-t-3xl" />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <Button 
+                size="lg" 
+                className="w-full h-14 text-lg font-semibold"
+                onClick={() => setStep('capture_selfie')}
+              >
+                Take a selfie
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Capture Selfie */}
+        {step === 'capture_selfie' && (
+          <motion.div
+            key="capture_selfie"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen bg-black flex flex-col"
+          >
+            <div className="py-6">
+              <h1 className="text-xl font-bold text-white text-center">Selfie</h1>
+              <p className="text-white/80 text-center px-6 mt-2">
+                Place your face inside the frame and take a picture. Make sure it is clearly visible.
+              </p>
+            </div>
+            
+            <button
+              onClick={handleBack}
+              className="absolute top-4 left-4 p-2 rounded-full text-white hover:bg-white/10"
+            >
+              <ArrowLeft className="h-6 w-6" />
+            </button>
+
+            <div className="flex-1 flex flex-col items-center justify-center px-6">
+              {cameraError ? (
+                <div className="text-center text-white">
+                  <p className="text-red-400 mb-4">{cameraError}</p>
+                  <label className="inline-block">
+                    <Button variant="secondary">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Upload from gallery
+                    </Button>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, setSelfieImage, 'review_selfie')}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <div className="relative w-72 h-96">
+                  {/* Oval frame */}
+                  <div className="absolute inset-0 rounded-[50%] overflow-hidden bg-black/50">
+                    <video
+                      ref={videoRef}
+                      className="absolute inset-[-20%] w-[140%] h-[140%] object-cover"
+                      playsInline
+                      muted
+                    />
+                  </div>
+                  {/* Oval border */}
+                  <div className="absolute inset-0 rounded-[50%] border-4 border-white/50 pointer-events-none" />
+                </div>
+              )}
+            </div>
+
+            <div className="pb-12 flex flex-col items-center gap-4">
+              {!cameraError && (
+                <button
+                  onClick={handleCapture}
+                  disabled={!isCameraActive}
+                  className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center disabled:opacity-50"
+                >
+                  <div className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/30 transition-colors" />
+                </button>
+              )}
+              
+              <label className="text-white/60 text-sm underline cursor-pointer">
+                Or upload from gallery
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e, setSelfieImage, 'review_selfie')}
+                />
+              </label>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Review Selfie */}
+        {step === 'review_selfie' && selfieImage && (
+          <motion.div
+            key="review_selfie"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Review picture" />
+            
+            <p className="text-muted-foreground text-center px-6 mb-6">
+              Make sure your face is clearly visible and fits inside the frame.
+            </p>
+
+            <div className="flex-1 flex items-center justify-center px-6">
+              <img
+                src={selfieImage.dataUrl}
+                alt="Selfie"
+                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
+              />
+            </div>
+
+            <div className="p-6 flex gap-4">
+              <Button
+                variant="outline"
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => {
+                  setSelfieImage(null);
+                  setStep('capture_selfie');
+                }}
+              >
+                Take again
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => setStep('proof_address_intro')}
+              >
+                Looks good
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Proof of Address Intro */}
+        {step === 'proof_address_intro' && (
+          <motion.div
+            key="proof_address_intro"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Proof of Address" />
+            
+            <div className="flex-1 flex flex-col items-center justify-center px-6">
+              <p className="text-muted-foreground text-center mb-12">
+                Take a photo of a utility bill, bank statement, or official letter showing your address (not older than 3 months).
+              </p>
+
+              {/* Document illustration */}
+              <div className="relative w-48 h-48 mb-12">
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-primary/10 to-transparent rounded-full blur-3xl" />
+                <div className="relative w-full h-full bg-card rounded-xl border-2 border-border shadow-lg flex flex-col items-center justify-center p-6">
+                  <Home className="w-16 h-16 text-primary mb-4" />
+                  <div className="space-y-2 w-full">
+                    <div className="h-2 w-full bg-muted rounded" />
+                    <div className="h-2 w-3/4 bg-muted rounded" />
+                    <div className="h-2 w-1/2 bg-muted rounded" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <Button 
+                size="lg" 
+                className="w-full h-14 text-lg font-semibold"
+                onClick={() => setStep('capture_proof')}
+              >
+                Take photo
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Capture Proof of Address */}
+        {step === 'capture_proof' && (
+          <motion.div
+            key="capture_proof"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen bg-black flex flex-col"
+          >
+            <Header title="Proof of Address" light />
+            
+            <p className="text-white/80 text-center px-6 mb-4">
+              Place your document inside the frame. Make sure it is clearly visible and not cut off.
+            </p>
+
+            <div className="flex-1 flex flex-col items-center justify-center px-6">
+              {cameraError ? (
+                <div className="text-center text-white">
+                  <p className="text-red-400 mb-4">{cameraError}</p>
+                  <label className="inline-block">
+                    <Button variant="secondary">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Upload from gallery
+                    </Button>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, setProofImage, 'review_proof')}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <div className="relative w-full max-w-md aspect-[3/4] rounded-2xl overflow-hidden bg-black/50">
+                  <video
+                    ref={videoRef}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    playsInline
+                    muted
+                  />
+                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                </div>
+              )}
+            </div>
+
+            <div className="pb-12 flex flex-col items-center gap-4">
+              {!cameraError && (
+                <button
+                  onClick={handleCapture}
+                  disabled={!isCameraActive}
+                  className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center disabled:opacity-50"
+                >
+                  <div className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/30 transition-colors" />
+                </button>
+              )}
+              
+              <label className="text-white/60 text-sm underline cursor-pointer">
+                Or upload from gallery
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e, setProofImage, 'review_proof')}
+                />
+              </label>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Review Proof of Address */}
+        {step === 'review_proof' && proofImage && (
+          <motion.div
+            key="review_proof"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col"
+          >
+            <Header title="Review document" />
+            
+            <p className="text-muted-foreground text-center px-6 mb-6">
+              Make sure the document is clearly readable with your name and address visible.
+            </p>
+
+            <div className="flex-1 flex items-center justify-center px-6">
+              <img
+                src={proofImage.dataUrl}
+                alt="Proof of address"
+                className="max-w-full max-h-[50vh] rounded-2xl shadow-lg"
+              />
+            </div>
+
+            <div className="p-6 flex gap-4">
+              <Button
+                variant="outline"
+                size="lg"
+                className="flex-1 h-14"
+                onClick={() => {
+                  setProofImage(null);
+                  setStep('capture_proof');
+                }}
+              >
+                Take again
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1 h-14"
+                onClick={handleSubmitAll}
+              >
+                Submit
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Processing Screen */}
+        {step === 'processing' && (
+          <motion.div
+            key="processing"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col items-center justify-center"
+          >
+            <p className="text-lg font-medium text-foreground mb-6">
+              This may take a few seconds
+            </p>
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          </motion.div>
+        )}
+
+        {/* Complete Screen */}
+        {step === 'complete' && (
+          <motion.div
+            key="complete"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-h-screen flex flex-col items-center justify-center px-6"
+          >
+            <div className="w-20 h-20 rounded-full bg-emerald-500/10 flex items-center justify-center mb-6">
+              <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-3">
+              Verification Submitted!
+            </h1>
+            <p className="text-muted-foreground text-center mb-8">
+              Your documents are being reviewed. This usually takes 1-2 business days.
+            </p>
+            <Button 
+              size="lg" 
+              className="w-full max-w-sm h-14"
+              onClick={() => navigate('/profile')}
+            >
+              Back to Profile
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };
 
-export default KYCVerification;
+export default IdentityVerification;
