@@ -492,17 +492,17 @@ const IdentityVerification = () => {
           const now = Date.now();
 
           if (livenessChallenge === 'center') {
-            // Check if face is centered horizontally
-            const isCenteredX = Math.abs(normalizedX - 0.5) < 0.15;
+            // Check if face is roughly centered horizontally (relaxed threshold)
+            const isCenteredX = Math.abs(normalizedX - 0.5) < 0.25;
             if (isCenteredX) {
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
               const holdTime = now - challengeStartTimeRef.current;
-              const progress = Math.min(holdTime / 1000, 1); // 1 second to hold center
+              const progress = Math.min(holdTime / 800, 1); // 0.8 second to hold center
               setChallengeProgress(progress);
 
-              if (holdTime >= 1000) {
+              if (holdTime >= 800) {
                 // Randomly choose next challenge
                 const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
                 setLivenessChallenge(nextChallenge);
