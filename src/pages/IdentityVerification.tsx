@@ -772,6 +772,16 @@ const IdentityVerification = () => {
             exit="exit"
             className="min-h-screen flex flex-col"
           >
+            {/* Back button header */}
+            <div className="relative flex items-center justify-center py-4 px-4">
+              <button
+                onClick={() => navigate(-1)}
+                className="absolute left-4 p-2 rounded-full text-foreground hover:bg-muted transition-colors"
+              >
+                <ArrowLeft className="h-6 w-6" />
+              </button>
+            </div>
+            
             <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
               <h1 className="text-2xl font-bold text-foreground mb-3">
                 Verify your identity
