@@ -485,8 +485,9 @@ const IdentityVerification = () => {
           const normalizedX = result.normalizedPosition.centerX;
           const normalizedY = result.normalizedPosition.centerY;
 
-          // Face must be inside the oval (vertical constraint)
-          const isCenteredY = Math.abs(normalizedY - 0.4) < 0.25; // Face should be in upper-center
+          // Face must be inside the oval (vertical constraint relaxed)
+          // Accept face anywhere between 15% and 75% of frame height
+          const isCenteredY = normalizedY > 0.15 && normalizedY < 0.75;
           setFaceInFrame(isCenteredY);
 
           if (!isCenteredY) {
