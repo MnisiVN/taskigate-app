@@ -2212,12 +2212,12 @@ const IdentityVerification = () => {
             ) : null}
 
             <div className="flex-1 flex items-center justify-center px-6">
-              <div className="relative">
+              <div className="relative w-full max-w-sm aspect-[3/4] rounded-2xl overflow-hidden shadow-lg">
                 <img
                   src={proofImage.dataUrl}
                   alt="Proof of address"
                   className={cn(
-                    "max-w-full max-h-[40vh] rounded-2xl shadow-lg",
+                    "absolute inset-0 w-full h-full object-cover",
                     proofQuality?.overallQuality === 'poor' && "ring-2 ring-destructive/50"
                   )}
                 />
