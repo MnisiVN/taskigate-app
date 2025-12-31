@@ -410,6 +410,7 @@ const IdentityVerification = () => {
   const smoothedFaceYRef = useRef<number | null>(null);
   const centerMissesRef = useRef(0);
   const turnMissesRef = useRef(0);
+  const livenessCompletedRef = useRef(false);
 
   const lastFacePositionRef = useRef<{ x: number; y: number; timestamp: number } | null>(null);
   const challengeStartTimeRef = useRef<number | null>(null);
@@ -533,6 +534,7 @@ const IdentityVerification = () => {
       smoothedFaceYRef.current = null;
       centerMissesRef.current = 0;
       turnMissesRef.current = 0;
+      livenessCompletedRef.current = false;
     }
   }, [step]);
 
@@ -557,129 +559,26 @@ const IdentityVerification = () => {
       try {
         const result = await detectFaceFromVideo(videoRef.current);
 
-        if (result.hasFace && result.normalizedPosition) {
+        if (result.hasFace) {
           setFaceDetected(true);
-
-          const normalizedX = result.normalizedPosition.centerX;
-          const normalizedY = result.normalizedPosition.centerY;
-
-          if (!Number.isFinite(normalizedX) || !Number.isFinite(normalizedY)) {
-            return;
-          }
-
-          // Smooth position to avoid micro jitter constantly resetting the timer.
-          // Use a slightly faster smoothing factor so feedback feels responsive.
-          smoothedFaceXRef.current =
-            smoothedFaceXRef.current == null
-              ? normalizedX
-              : smoothedFaceXRef.current * 0.85 + normalizedX * 0.15;
-          smoothedFaceYRef.current =
-            smoothedFaceYRef.current == null
-              ? normalizedY
-              : smoothedFaceYRef.current * 0.85 + normalizedY * 0.15;
-
-          const smoothX = smoothedFaceXRef.current;
-          const smoothY = smoothedFaceYRef.current;
-
-          // Face detected in the frame; we rely on the liveness steps (center/turn) for alignment.
           setFaceInFrame(true);
 
           const now = Date.now();
-          const currentChallenge = livenessChallengeRef.current;
 
-          // Track micro-movement to ensure the "hold still" step actually measures stillness.
-          const prev = lastFacePositionRef.current;
-          const movement = prev ? Math.hypot(smoothX - prev.x, smoothY - prev.y) : 0;
-            const isStable = prev ? movement < 0.1 : true;
-            lastFacePositionRef.current = { x: smoothX, y: smoothY, timestamp: now };
+          // Passive liveness: just require face detected for 300ms total to auto-complete.
+          if (!challengeStartTimeRef.current) {
+            challengeStartTimeRef.current = now;
+          }
 
-          if (currentChallenge === 'center') {
-            // Wider center band + include Y so the user isn't stuck when X is fine but Y is off.
-            const isCenteredX = Math.abs(smoothX - 0.5) < 0.48;
-            const isCenteredY = smoothY > 0.12 && smoothY < 0.88;
-            const canProgress = isCenteredX && isCenteredY && isStable;
+          const holdTime = now - challengeStartTimeRef.current;
+          setChallengeProgress(Math.min(holdTime / 300, 1));
 
-            if (canProgress) {
-              centerMissesRef.current = 0;
-              if (!challengeStartTimeRef.current) {
-                challengeStartTimeRef.current = now;
-              }
-
-              const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 300, 1));
-
-              if (holdTime >= 300) {
-                const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
-                setLivenessChallenge(nextChallenge);
-                livenessChallengeRef.current = nextChallenge;
-
-                challengeStartTimeRef.current = null;
-                setChallengeProgress(0);
-
-                turnMissesRef.current = 0;
-              }
-            } else {
-              // Give a little grace so brief detector jitter doesn't restart endlessly.
-              centerMissesRef.current += 1;
-              if (centerMissesRef.current >= 8) {
-                challengeStartTimeRef.current = null;
-                setChallengeProgress(0);
-              }
-            }
-          } else if (currentChallenge === 'turn_left') {
-            // In mirrored view, turning left makes the face center move right.
-            const isTurned = smoothX > 0.56;
-            const canProgress = isTurned && isStable;
-
-            if (canProgress) {
-              turnMissesRef.current = 0;
-              if (!challengeStartTimeRef.current) {
-                challengeStartTimeRef.current = now;
-              }
-
-              const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 250, 1));
-
-              if (holdTime >= 250) {
-                setLivenessChallenge('completed');
-                livenessChallengeRef.current = 'completed';
-                setLivenessCompleted(true);
-                setChallengeProgress(1);
-              }
-            } else {
-              turnMissesRef.current += 1;
-              if (turnMissesRef.current >= 5) {
-                challengeStartTimeRef.current = null;
-                setChallengeProgress(0);
-              }
-            }
-          } else if (currentChallenge === 'turn_right') {
-            // In mirrored view, turning right makes the face center move left.
-            const isTurned = smoothX < 0.44;
-            const canProgress = isTurned && isStable;
-
-            if (canProgress) {
-              turnMissesRef.current = 0;
-              if (!challengeStartTimeRef.current) {
-                challengeStartTimeRef.current = now;
-              }
-
-              const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 250, 1));
-
-              if (holdTime >= 250) {
-                setLivenessChallenge('completed');
-                livenessChallengeRef.current = 'completed';
-                setLivenessCompleted(true);
-                setChallengeProgress(1);
-              }
-            } else {
-              turnMissesRef.current += 1;
-              if (turnMissesRef.current >= 5) {
-                challengeStartTimeRef.current = null;
-                setChallengeProgress(0);
-              }
-            }
+          if (holdTime >= 300 && !livenessCompletedRef.current) {
+            livenessCompletedRef.current = true;
+            setLivenessChallenge('completed');
+            livenessChallengeRef.current = 'completed';
+            setLivenessCompleted(true);
+            setChallengeProgress(1);
           }
         } else {
           setFaceDetected(false);
