@@ -144,13 +144,13 @@ const KYCVerification = () => {
     const baseClass = size === 'sm' ? 'text-xs px-2 py-0.5' : '';
     switch (status) {
       case 'approved':
-        return <Badge className={cn('bg-green-500/10 text-green-500 border-green-500/20', baseClass)}><CheckCircle className="w-3 h-3 mr-1" />Approved</Badge>;
+        return <Badge className={cn('bg-green-500 text-white border-green-600', baseClass)}><CheckCircle className="w-3 h-3 mr-1" />Approved</Badge>;
       case 'rejected':
         return <Badge variant="destructive" className={baseClass}><XCircle className="w-3 h-3 mr-1" />Rejected</Badge>;
       case 'revision_requested':
-        return <Badge className={cn('bg-amber-500/10 text-amber-500 border-amber-500/20', baseClass)}><RotateCcw className="w-3 h-3 mr-1" />Revision</Badge>;
+        return <Badge className={cn('bg-amber-500 text-white border-amber-600', baseClass)}><RotateCcw className="w-3 h-3 mr-1" />Revision</Badge>;
       default:
-        return <Badge className={cn('bg-blue-500/10 text-blue-500 border-blue-500/20', baseClass)}><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
+        return <Badge className={cn('bg-blue-500 text-white border-blue-600', baseClass)}><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
     }
   };
 
