@@ -182,6 +182,8 @@ const ReviewsManagement = () => {
           columns={columns}
           data={reviews || []}
           isLoading={isLoading}
+          searchPlaceholder="Search reviews..."
+          searchKeys={['comment', 'context_id'] as any}
           emptyMessage="No reviews found"
         />
 

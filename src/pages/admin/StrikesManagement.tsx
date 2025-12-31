@@ -31,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
-import { MoreHorizontal, Plus, Undo2, AlertTriangle, AlertCircle, AlertOctagon } from 'lucide-react';
+import { MoreHorizontal, Plus, Undo2, AlertTriangle, AlertCircle, AlertOctagon, RefreshCw } from 'lucide-react';
 
 const StrikesManagement = () => {
   const [includeRevoked, setIncludeRevoked] = useState(false);
@@ -49,7 +49,7 @@ const StrikesManagement = () => {
     expiresInDays: '',
   });
 
-  const { data: strikes, isLoading } = useAdminStrikes(includeRevoked);
+  const { data: strikes, isLoading, refetch } = useAdminStrikes(includeRevoked);
   const issueStrike = useIssueStrike();
   const revokeStrike = useRevokeStrike();
 
@@ -180,10 +180,16 @@ const StrikesManagement = () => {
               View and manage user strikes
             </p>
           </div>
-          <Button onClick={() => setIssueDialog(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Issue Strike
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => refetch()}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+            <Button onClick={() => setIssueDialog(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Issue Strike
+            </Button>
+          </div>
         </div>
 
         {/* Filters */}
@@ -203,8 +209,8 @@ const StrikesManagement = () => {
           data={strikes || []}
           columns={columns}
           isLoading={isLoading}
-          searchPlaceholder="Search by reason..."
-          searchKey="reason"
+          searchPlaceholder="Search strikes..."
+          searchKeys={['reason', 'user_id'] as any}
         />
 
         {/* Issue Strike Dialog */}

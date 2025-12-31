@@ -504,8 +504,8 @@ const WalletsManagement = () => {
           columns={columns}
           data={wallets || []}
           isLoading={isLoading}
-          searchPlaceholder="Search by user name..."
-          searchKey="profile.first_name"
+          searchPlaceholder="Search wallets..."
+          searchKeys={['user_id', 'profile'] as any}
         />
 
         {/* Ledger View Modal */}

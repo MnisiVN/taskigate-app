@@ -170,6 +170,8 @@ const EscrowsManagement = () => {
           columns={columns}
           data={escrows || []}
           isLoading={isLoading}
+          searchPlaceholder="Search escrows..."
+          searchKeys={['ref_id', 'provider_ref', 'status'] as any}
         />
 
         <Dialog open={!!selectedEscrow && !!actionType} onOpenChange={() => {

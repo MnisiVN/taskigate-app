@@ -24,6 +24,7 @@ export interface Column<T> {
   header: string;
   render?: (item: T) => ReactNode;
   sortable?: boolean;
+  searchable?: boolean;
 }
 
 interface AdminDataTableProps<T> {
@@ -32,6 +33,7 @@ interface AdminDataTableProps<T> {
   isLoading?: boolean;
   searchPlaceholder?: string;
   searchKey?: keyof T;
+  searchKeys?: (keyof T)[];
   onRowClick?: (item: T) => void;
   pageSize?: number;
   showExport?: boolean;
@@ -45,6 +47,7 @@ export function AdminDataTable<T extends { id?: string }>({
   isLoading,
   searchPlaceholder = 'Search...',
   searchKey,
+  searchKeys,
   onRowClick,
   pageSize: initialPageSize = 10,
   showExport,
@@ -57,14 +60,29 @@ export function AdminDataTable<T extends { id?: string }>({
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
-  // Filter data by search
-  const filteredData = searchKey
+  // Filter data by search - supports multiple keys
+  const filteredData = (searchKey || searchKeys)
     ? data.filter((item) => {
-        const value = item[searchKey];
-        if (typeof value === 'string') {
-          return value.toLowerCase().includes(search.toLowerCase());
-        }
-        return true;
+        if (!search) return true;
+        const searchLower = search.toLowerCase();
+        const keys = searchKeys || (searchKey ? [searchKey] : []);
+        
+        return keys.some(key => {
+          const value = item[key];
+          if (typeof value === 'string') {
+            return value.toLowerCase().includes(searchLower);
+          }
+          if (typeof value === 'number') {
+            return String(value).includes(searchLower);
+          }
+          // Handle nested objects (e.g., client.first_name)
+          if (value && typeof value === 'object') {
+            return Object.values(value).some(v => 
+              typeof v === 'string' && v.toLowerCase().includes(searchLower)
+            );
+          }
+          return false;
+        });
       })
     : data;
 

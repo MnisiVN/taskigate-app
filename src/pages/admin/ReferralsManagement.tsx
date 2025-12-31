@@ -190,6 +190,8 @@ const ReferralsManagement = () => {
           columns={columns}
           data={referrals || []}
           isLoading={isLoading}
+          searchPlaceholder="Search referrals..."
+          searchKeys={['referral_code', 'referrer_id', 'referred_id'] as any}
         />
       </div>
     </AdminLayout>
