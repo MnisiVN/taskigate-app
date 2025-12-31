@@ -345,6 +345,14 @@ const IdentityVerification = () => {
   const [livenessChallenge, setLivenessChallenge] = useState<LivenessChallenge>('center');
   const [livenessCompleted, setLivenessCompleted] = useState(false);
   const [challengeProgress, setChallengeProgress] = useState(0);
+
+  // Refs to make the liveness loop resilient to async timing + minor detector jitter
+  const livenessChallengeRef = useRef<LivenessChallenge>('center');
+  const livenessInFlightRef = useRef(false);
+  const smoothedFaceXRef = useRef<number | null>(null);
+  const centerMissesRef = useRef(0);
+  const turnMissesRef = useRef(0);
+
   const lastFacePositionRef = useRef<{ x: number; timestamp: number } | null>(null);
   const challengeStartTimeRef = useRef<number | null>(null);
 
@@ -368,14 +376,14 @@ const IdentityVerification = () => {
           resolve({ isBlurry: false, hasGlare: false, isCropped: false, overallQuality: 'good', issues: [] });
           return;
         }
-        
+
         // Use smaller size for faster analysis
         const maxSize = 800;
         const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        
+
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const quality = analyzeDocumentQuality(imageData);
         resolve(quality);
@@ -390,15 +398,15 @@ const IdentityVerification = () => {
   // Analyze selfie quality from image using TensorFlow.js face detection
   const analyzeSelfieImageQuality = useCallback(async (imageDataUrl: string): Promise<SelfieQualityResult> => {
     const issues: string[] = [];
-    
+
     // Use TensorFlow.js for face detection
     const faceResult = await detectFaceFromImage(imageDataUrl);
     const hasFace = faceResult.hasFace;
-    
+
     if (!hasFace) {
       issues.push('No face detected. Please ensure your face is centered and clearly visible.');
     }
-    
+
     // Also check brightness and blur from image data
     const brightnessAndBlur = await new Promise<{ isBright: boolean; isBlurry: boolean }>((resolve) => {
       const img = new Image();
@@ -409,17 +417,17 @@ const IdentityVerification = () => {
           resolve({ isBright: true, isBlurry: false });
           return;
         }
-        
+
         const maxSize = 600;
         const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        
+
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const avgBrightness = calculateAverageBrightness(imageData.data, canvas.width, canvas.height);
         const blurScore = detectBlur(imageData.data, canvas.width, canvas.height);
-        
+
         resolve({
           isBright: avgBrightness > 60 && avgBrightness < 220,
           isBlurry: blurScore < 300
@@ -428,18 +436,18 @@ const IdentityVerification = () => {
       img.onerror = () => resolve({ isBright: true, isBlurry: false });
       img.src = imageDataUrl;
     });
-    
+
     if (!brightnessAndBlur.isBright) {
       issues.push('Image lighting is not optimal. Please move to a better lit area.');
     }
     if (brightnessAndBlur.isBlurry) {
       issues.push('Image appears blurry. Please hold your phone steady.');
     }
-    
+
     let overallQuality: 'good' | 'warning' | 'poor' = 'good';
     if (issues.length === 1) overallQuality = 'warning';
     if (issues.length >= 2 || !hasFace) overallQuality = 'poor';
-    
+
     return {
       hasFace,
       isBright: brightnessAndBlur.isBright,
@@ -449,6 +457,10 @@ const IdentityVerification = () => {
     };
   }, [detectFaceFromImage]);
 
+  useEffect(() => {
+    livenessChallengeRef.current = livenessChallenge;
+  }, [livenessChallenge]);
+
   // Reset liveness when entering selfie capture
   useEffect(() => {
     if (step === 'capture_selfie') {
@@ -456,8 +468,12 @@ const IdentityVerification = () => {
       setLivenessCompleted(false);
       setChallengeProgress(0);
       setSelfieQuality(null);
+
       lastFacePositionRef.current = null;
       challengeStartTimeRef.current = null;
+      smoothedFaceXRef.current = null;
+      centerMissesRef.current = 0;
+      turnMissesRef.current = 0;
     }
   }, [step]);
 
@@ -470,12 +486,15 @@ const IdentityVerification = () => {
       }
       setFaceDetected(false);
       setFaceInFrame(false);
+      setChallengeProgress(0);
       return;
     }
 
     const detectFaceAndLiveness = async () => {
+      if (livenessInFlightRef.current) return;
       if (!videoRef.current || videoRef.current.readyState < 2) return;
 
+      livenessInFlightRef.current = true;
       try {
         const result = await detectFaceFromVideo(videoRef.current);
 
@@ -483,88 +502,124 @@ const IdentityVerification = () => {
           setFaceDetected(true);
 
           const normalizedX = result.normalizedPosition.centerX;
-          const normalizedY = result.normalizedPosition.centerY;
+
+          // Smooth X to avoid tiny jitter constantly resetting the timer.
+          smoothedFaceXRef.current =
+            smoothedFaceXRef.current == null
+              ? normalizedX
+              : smoothedFaceXRef.current * 0.8 + normalizedX * 0.2;
+          const smoothX = smoothedFaceXRef.current;
 
           // Face detected in the frame; we rely on the liveness steps (center/turn) for alignment.
           setFaceInFrame(true);
 
-          // Liveness challenge logic
           const now = Date.now();
+          const currentChallenge = livenessChallengeRef.current;
 
-          if (livenessChallenge === 'center') {
-            // Check if face is roughly centered horizontally (relaxed threshold)
-            const isCenteredX = Math.abs(normalizedX - 0.5) < 0.25;
+          if (currentChallenge === 'center') {
+            // Slightly wider band, but use the smoothed center.
+            const isCenteredX = Math.abs(smoothX - 0.5) < 0.28;
+
             if (isCenteredX) {
+              centerMissesRef.current = 0;
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
+
               const holdTime = now - challengeStartTimeRef.current;
-              const progress = Math.min(holdTime / 800, 1); // 0.8 second to hold center
-              setChallengeProgress(progress);
+              setChallengeProgress(Math.min(holdTime / 800, 1));
 
               if (holdTime >= 800) {
-                // Randomly choose next challenge
                 const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
                 setLivenessChallenge(nextChallenge);
+                livenessChallengeRef.current = nextChallenge;
+
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
-                lastFacePositionRef.current = { x: normalizedX, timestamp: now };
+
+                turnMissesRef.current = 0;
+                lastFacePositionRef.current = { x: smoothX, timestamp: now };
               }
             } else {
-              challengeStartTimeRef.current = null;
-              setChallengeProgress(0);
+              // Give a couple frames of grace so micro-jitter doesn't restart the timer endlessly.
+              centerMissesRef.current += 1;
+              if (centerMissesRef.current >= 3) {
+                challengeStartTimeRef.current = null;
+                setChallengeProgress(0);
+              }
             }
-          } else if (livenessChallenge === 'turn_left') {
-            // Detect if face moved to the left (in mirrored view, face center moves right)
-            if (normalizedX > 0.6) {
+          } else if (currentChallenge === 'turn_left') {
+            // In mirrored view, turning left makes the face center move right.
+            const isTurned = smoothX > 0.6;
+
+            if (isTurned) {
+              turnMissesRef.current = 0;
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
+
               const holdTime = now - challengeStartTimeRef.current;
-              const progress = Math.min(holdTime / 500, 1); // 0.5 second hold
-              setChallengeProgress(progress);
+              setChallengeProgress(Math.min(holdTime / 500, 1));
 
               if (holdTime >= 500) {
                 setLivenessChallenge('completed');
+                livenessChallengeRef.current = 'completed';
                 setLivenessCompleted(true);
                 setChallengeProgress(1);
               }
             } else {
-              challengeStartTimeRef.current = null;
-              setChallengeProgress(Math.max(0, (normalizedX - 0.5) * 10));
+              turnMissesRef.current += 1;
+              if (turnMissesRef.current >= 3) {
+                challengeStartTimeRef.current = null;
+                setChallengeProgress(0);
+              }
             }
-          } else if (livenessChallenge === 'turn_right') {
-            // Detect if face moved to the right (in mirrored view, face center moves left)
-            if (normalizedX < 0.4) {
+          } else if (currentChallenge === 'turn_right') {
+            // In mirrored view, turning right makes the face center move left.
+            const isTurned = smoothX < 0.4;
+
+            if (isTurned) {
+              turnMissesRef.current = 0;
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
+
               const holdTime = now - challengeStartTimeRef.current;
-              const progress = Math.min(holdTime / 500, 1);
-              setChallengeProgress(progress);
+              setChallengeProgress(Math.min(holdTime / 500, 1));
 
               if (holdTime >= 500) {
                 setLivenessChallenge('completed');
+                livenessChallengeRef.current = 'completed';
                 setLivenessCompleted(true);
                 setChallengeProgress(1);
               }
             } else {
-              challengeStartTimeRef.current = null;
-              setChallengeProgress(Math.max(0, (0.5 - normalizedX) * 10));
+              turnMissesRef.current += 1;
+              if (turnMissesRef.current >= 3) {
+                challengeStartTimeRef.current = null;
+                setChallengeProgress(0);
+              }
             }
           }
         } else {
           setFaceDetected(false);
           setFaceInFrame(false);
           setChallengeProgress(0);
+
+          challengeStartTimeRef.current = null;
+          smoothedFaceXRef.current = null;
+          centerMissesRef.current = 0;
+          turnMissesRef.current = 0;
         }
       } catch (e) {
         console.log('Face detection error:', e);
+      } finally {
+        livenessInFlightRef.current = false;
       }
     };
 
     detectFaceAndLiveness();
-    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 200);
+    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 250);
 
     return () => {
       if (faceDetectionIntervalRef.current) {
@@ -572,7 +627,7 @@ const IdentityVerification = () => {
         faceDetectionIntervalRef.current = null;
       }
     };
-  }, [step, isCameraActive, isTFReady, detectFaceFromVideo, livenessChallenge]);
+  }, [step, isCameraActive, isTFReady, detectFaceFromVideo]);
 
   const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
     setCameraError(null);
