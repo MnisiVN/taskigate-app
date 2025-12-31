@@ -96,12 +96,14 @@ export const useFaceDetection = () => {
   }, []);
 
   const detectFaceFromVideo = useCallback(async (video: HTMLVideoElement): Promise<FaceDetectionResult> => {
-    if (!detectorRef.current || video.readyState !== 4) {
+    // Some mobile browsers rarely reach readyState === 4; >= 2 is enough to read frames.
+    if (!detectorRef.current || video.readyState < 2) {
       return { hasFace: false, faceCount: 0 };
     }
 
     try {
-      const faces = await detectorRef.current.estimateFaces(video, { flipHorizontal: false });
+      // Selfie camera often benefits from horizontal flip.
+      const faces = await detectorRef.current.estimateFaces(video, { flipHorizontal: true });
       if (faces.length > 0) {
         const face = faces[0];
         const box = face.box;

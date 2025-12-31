@@ -337,6 +337,7 @@ const IdentityVerification = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [faceDetected, setFaceDetected] = useState(false);
+  const [faceInFrame, setFaceInFrame] = useState(false);
   const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
   // Liveness detection state
@@ -468,23 +469,26 @@ const IdentityVerification = () => {
         faceDetectionIntervalRef.current = null;
       }
       setFaceDetected(false);
+      setFaceInFrame(false);
       return;
     }
 
     const detectFaceAndLiveness = async () => {
-      if (!videoRef.current || videoRef.current.readyState !== 4) return;
+      if (!videoRef.current || videoRef.current.readyState < 2) return;
 
       try {
         const result = await detectFaceFromVideo(videoRef.current);
-        
+
         if (result.hasFace && result.normalizedPosition) {
+          setFaceDetected(true);
+
           const normalizedX = result.normalizedPosition.centerX;
           const normalizedY = result.normalizedPosition.centerY;
-          
-          // Check if face is properly centered vertically
+
+          // Face must be inside the oval (vertical constraint)
           const isCenteredY = Math.abs(normalizedY - 0.4) < 0.25; // Face should be in upper-center
-          setFaceDetected(isCenteredY);
-          
+          setFaceInFrame(isCenteredY);
+
           if (!isCenteredY) {
             setChallengeProgress(0);
             return;
@@ -492,7 +496,7 @@ const IdentityVerification = () => {
 
           // Liveness challenge logic
           const now = Date.now();
-          
+
           if (livenessChallenge === 'center') {
             // Check if face is centered horizontally
             const isCenteredX = Math.abs(normalizedX - 0.5) < 0.15;
@@ -503,7 +507,7 @@ const IdentityVerification = () => {
               const holdTime = now - challengeStartTimeRef.current;
               const progress = Math.min(holdTime / 1000, 1); // 1 second to hold center
               setChallengeProgress(progress);
-              
+
               if (holdTime >= 1000) {
                 // Randomly choose next challenge
                 const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
@@ -525,7 +529,7 @@ const IdentityVerification = () => {
               const holdTime = now - challengeStartTimeRef.current;
               const progress = Math.min(holdTime / 500, 1); // 0.5 second hold
               setChallengeProgress(progress);
-              
+
               if (holdTime >= 500) {
                 setLivenessChallenge('completed');
                 setLivenessCompleted(true);
@@ -544,7 +548,7 @@ const IdentityVerification = () => {
               const holdTime = now - challengeStartTimeRef.current;
               const progress = Math.min(holdTime / 500, 1);
               setChallengeProgress(progress);
-              
+
               if (holdTime >= 500) {
                 setLivenessChallenge('completed');
                 setLivenessCompleted(true);
@@ -557,6 +561,7 @@ const IdentityVerification = () => {
           }
         } else {
           setFaceDetected(false);
+          setFaceInFrame(false);
           setChallengeProgress(0);
         }
       } catch (e) {
@@ -564,6 +569,7 @@ const IdentityVerification = () => {
       }
     };
 
+    detectFaceAndLiveness();
     faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 200);
 
     return () => {
@@ -1525,7 +1531,7 @@ const IdentityVerification = () => {
                       strokeWidth="4"
                     />
                     {/* Progress oval */}
-                    {isTFReady && !livenessCompleted && faceDetected && (
+                    {isTFReady && !livenessCompleted && faceInFrame && (
                       <ellipse
                         cx="144"
                         cy="192"
@@ -1602,11 +1608,13 @@ const IdentityVerification = () => {
                             ? "Loading..."
                             : !faceDetected
                               ? "No face detected"
-                              : livenessChallenge === 'center'
-                                ? "Hold still..."
-                                : livenessChallenge === 'turn_left'
-                                  ? "Turn left..."
-                                  : "Turn right..."}
+                              : !faceInFrame
+                                ? "Move into the oval"
+                                : livenessChallenge === 'center'
+                                  ? "Hold still..."
+                                  : livenessChallenge === 'turn_left'
+                                    ? "Turn left..."
+                                    : "Turn right..."}
                       </span>
                     </div>
                   )}
