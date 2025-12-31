@@ -71,10 +71,12 @@ Deno.serve(async (req) => {
 
     console.log('🔄 Transaction details:', { state, allocationState });
 
-    // Map TradeSafe state to local status (same logic as webhook)
+    // Map TradeSafe state to local status
+    // Note: When funds are received, only update escrow status - task stays 'assigned' 
+    // until tasker explicitly starts work
     if (state === 'FUNDS_RECEIVED' || state === 'IN_PROGRESS') {
       newEscrowStatus = 'escrow_funded';
-      newTaskStatus = 'in_progress';
+      // Task status remains 'assigned' - don't change it here
     } else if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED' || allocationState === 'ACCEPTED') {
       newEscrowStatus = 'released';
       newTaskStatus = 'completed';
