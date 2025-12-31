@@ -1,7 +1,8 @@
-import { Star, Check, MessageSquare, Calendar, Clock } from "lucide-react";
+import { Star, Check, MessageSquare, Calendar, Clock, BadgeCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useLiveRating } from "@/hooks/useLiveRating";
+
 interface AssignedTaskerCardProps {
   tasker: {
     first_name?: string;
@@ -12,6 +13,7 @@ interface AssignedTaskerCardProps {
     tier?: string;
     id?: string;
     last_seen_at?: string;
+    kyc_status?: string;
   };
   bidAmount: number;
   bidMessage?: string;
@@ -51,9 +53,14 @@ export const AssignedTaskerCard = ({
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-base md:text-xl font-medium text-foreground">
-              {tasker.first_name} {tasker.last_name}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-base md:text-xl font-medium text-foreground">
+                {tasker.first_name} {tasker.last_name}
+              </p>
+              {tasker.kyc_status === 'verified' && (
+                <BadgeCheck className="h-4 w-4 md:h-5 md:w-5 text-primary flex-shrink-0" />
+              )}
+            </div>
             <div className="flex items-center text-xs md:text-sm text-muted-foreground">
               <Star className="h-3 w-3 md:h-4 md:w-4 text-warning mr-1 fill-warning" />
               <span>

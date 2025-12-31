@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, Clock, MessageCircle, CheckCircle } from "lucide-react";
+import { Star, Clock, MessageCircle, BadgeCheck } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { formatName } from "@/lib/utils";
 
@@ -46,10 +46,10 @@ export function BidCard({ bid, onAccept, onViewProfile, showActions = true, isOw
           <div className="flex-1 space-y-2">
             <div className="flex items-start justify-between">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <h4 className="text-sm font-semibold text-foreground">{taskerName}</h4>
                   {bid.kyc_status === 'verified' && (
-                    <CheckCircle className="w-4 h-4 text-primary" />
+                    <BadgeCheck className="w-4 h-4 text-primary flex-shrink-0" />
                   )}
                 </div>
                 {bid.rating && (

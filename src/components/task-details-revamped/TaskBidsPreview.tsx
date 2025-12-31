@@ -1,4 +1,4 @@
-import { Star, ChevronRight, Gavel, UserPlus, Sparkles, Shield, Clock } from "lucide-react";
+import { Star, ChevronRight, Gavel, UserPlus, Sparkles, BadgeCheck, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -201,14 +201,12 @@ export const TaskBidsPreview = ({
                 )}
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <p className="font-semibold text-sm text-foreground">
                     {formatName(bid.profiles?.first_name, bid.profiles?.last_name)}
                   </p>
                   {bid.profiles?.kyc_status === 'verified' && (
-                    <Badge variant="secondary" className="gap-0.5 text-[9px] px-1.5 py-0 h-4 bg-green-500/10 text-green-600 border-green-500/30">
-                      <Shield className="h-2.5 w-2.5" />
-                    </Badge>
+                    <BadgeCheck className="h-4 w-4 text-primary flex-shrink-0" />
                   )}
                 </div>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
