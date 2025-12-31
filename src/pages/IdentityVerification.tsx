@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useFaceDetection } from "@/hooks/useFaceDetection";
+import { useDocumentScanner } from "@/hooks/useDocumentScanner";
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -19,7 +20,8 @@ import {
   User,
   FileText,
   AlertTriangle,
-  XCircle
+  XCircle,
+  Scan
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -291,28 +293,36 @@ const DOCUMENT_TYPES = [
     title: 'ID Card', 
     description: 'Government-issued personal ID.',
     icon: CreditCard,
-    hasBack: true
+    hasBack: true,
+    isCard: true, // Credit card shape - landscape
+    aspectRatio: 1.586 // Standard ID card ratio (85.6mm × 53.98mm)
   },
   { 
     id: 'drivers_license' as DocumentType, 
     title: "Driver's License", 
     description: "Government-issued Driver's license.",
     icon: Car,
-    hasBack: true
+    hasBack: true,
+    isCard: true,
+    aspectRatio: 1.586
   },
   { 
     id: 'passport' as DocumentType, 
     title: 'Passport', 
     description: 'Your official travel document.',
     icon: BookOpen,
-    hasBack: false
+    hasBack: false,
+    isCard: false, // Portrait book
+    aspectRatio: 0.714 // Passport ratio (125mm × 88mm, portrait)
   },
   { 
     id: 'id_book' as DocumentType, 
     title: 'ID Book', 
     description: 'Green barcoded ID book (being phased out).',
     icon: BookOpen,
-    hasBack: false
+    hasBack: false,
+    isCard: false,
+    aspectRatio: 0.75 // Roughly A6 portrait
   },
 ];
 
@@ -339,6 +349,7 @@ const IdentityVerification = () => {
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceInFrame, setFaceInFrame] = useState(false);
   const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const documentDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
   // Liveness detection state
   type LivenessChallenge = 'center' | 'turn_left' | 'turn_right' | 'completed';
@@ -364,6 +375,17 @@ const IdentityVerification = () => {
   const [isAnalyzingQuality, setIsAnalyzingQuality] = useState(false);
 
   const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
+
+  // Document scanner hook for edge detection
+  const { 
+    documentBounds, 
+    isDocumentDetected, 
+    detectDocument, 
+    cropToDocument 
+  } = useDocumentScanner({
+    enabled: step === 'capture_front' || step === 'capture_back' || step === 'capture_proof',
+    targetAspectRatio: selectedDocInfo?.aspectRatio || 1.586
+  });
 
   // Analyze document quality from image
   const analyzeImageQuality = useCallback(async (imageDataUrl: string): Promise<DocumentQualityResult> => {
@@ -629,7 +651,7 @@ const IdentityVerification = () => {
     };
   }, [step, isCameraActive, isTFReady, detectFaceFromVideo]);
 
-  const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
+  const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment', isLandscape: boolean = false) => {
     setCameraError(null);
     try {
       // Stop any existing stream first
@@ -637,8 +659,15 @@ const IdentityVerification = () => {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
 
+      // For landscape documents (cards), request wider video
+      const videoConstraints: MediaTrackConstraints = {
+        facingMode,
+        width: isLandscape ? { ideal: 1920 } : { ideal: 1280 },
+        height: isLandscape ? { ideal: 1080 } : { ideal: 720 }
+      };
+
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: videoConstraints,
         audio: false
       });
       
@@ -660,6 +689,10 @@ const IdentityVerification = () => {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
+    if (documentDetectionIntervalRef.current) {
+      clearInterval(documentDetectionIntervalRef.current);
+      documentDetectionIntervalRef.current = null;
+    }
     setIsCameraActive(false);
   }, []);
 
@@ -672,16 +705,41 @@ const IdentityVerification = () => {
 
   // Start camera when entering capture steps
   useEffect(() => {
-    if (step === 'capture_front' || step === 'capture_back' || step === 'capture_proof') {
-      startCamera('environment');
+    if (step === 'capture_front' || step === 'capture_back') {
+      // For cards, use landscape mode
+      const isCard = selectedDocInfo?.isCard ?? true;
+      startCamera('environment', isCard);
+    } else if (step === 'capture_proof') {
+      startCamera('environment', false);
     } else if (step === 'capture_selfie') {
-      startCamera('user');
+      startCamera('user', false);
     } else {
       stopCamera();
     }
-  }, [step, startCamera, stopCamera]);
+  }, [step, startCamera, stopCamera, selectedDocInfo?.isCard]);
 
-  const capturePhoto = (): CapturedImage | null => {
+  // Document detection loop for capture steps
+  useEffect(() => {
+    if ((step === 'capture_front' || step === 'capture_back' || step === 'capture_proof') && isCameraActive && videoRef.current) {
+      const runDetection = () => {
+        if (videoRef.current && videoRef.current.readyState >= 2) {
+          detectDocument(videoRef.current);
+        }
+      };
+
+      runDetection();
+      documentDetectionIntervalRef.current = setInterval(runDetection, 200);
+
+      return () => {
+        if (documentDetectionIntervalRef.current) {
+          clearInterval(documentDetectionIntervalRef.current);
+          documentDetectionIntervalRef.current = null;
+        }
+      };
+    }
+  }, [step, isCameraActive, detectDocument]);
+
+  const capturePhoto = useCallback((): CapturedImage | null => {
     if (!videoRef.current || !canvasRef.current) return null;
 
     const video = videoRef.current;
@@ -690,11 +748,22 @@ const IdentityVerification = () => {
     
     if (!ctx) return null;
 
+    // First, capture the full frame
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     ctx.drawImage(video, 0, 0);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    let finalCanvas = canvas;
+
+    // If document is detected with good confidence, auto-crop
+    if (documentBounds && documentBounds.confidence > 0.5 && step !== 'capture_selfie') {
+      const croppedCanvas = cropToDocument(canvas, documentBounds, 1200);
+      if (croppedCanvas) {
+        finalCanvas = croppedCanvas;
+      }
+    }
+
+    const dataUrl = finalCanvas.toDataURL('image/jpeg', 0.9);
     
     // Convert data URL to Blob
     const byteString = atob(dataUrl.split(',')[1]);
@@ -707,7 +776,7 @@ const IdentityVerification = () => {
     const blob = new Blob([ab], { type: mimeString });
 
     return { dataUrl, blob };
-  };
+  }, [documentBounds, cropToDocument, step]);
 
   const handleCapture = async () => {
     const captured = capturePhoto();
@@ -1107,15 +1176,39 @@ const IdentityVerification = () => {
                   </label>
                 </div>
               ) : (
-                <div className="relative w-full max-w-md aspect-[4/3] rounded-2xl overflow-hidden bg-black/50">
+                <div className={cn(
+                  "relative w-full max-w-lg rounded-2xl overflow-hidden bg-black/50",
+                  selectedDocInfo?.isCard ? "aspect-[16/10]" : "aspect-[3/4]"
+                )}>
                   <video
                     ref={videoRef}
                     className="absolute inset-0 w-full h-full object-cover"
                     playsInline
                     muted
                   />
-                  {/* Frame overlay */}
-                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  {/* Document detection overlay */}
+                  {documentBounds && isDocumentDetected ? (
+                    <div className="absolute inset-0 pointer-events-none">
+                      <svg className="w-full h-full" viewBox={`0 0 ${videoRef.current?.videoWidth || 1920} ${videoRef.current?.videoHeight || 1080}`} preserveAspectRatio="none">
+                        <polygon
+                          points={`${documentBounds.topLeft.x},${documentBounds.topLeft.y} ${documentBounds.topRight.x},${documentBounds.topRight.y} ${documentBounds.bottomRight.x},${documentBounds.bottomRight.y} ${documentBounds.bottomLeft.x},${documentBounds.bottomLeft.y}`}
+                          fill="none"
+                          stroke="#22c55e"
+                          strokeWidth="4"
+                          className="animate-pulse"
+                        />
+                      </svg>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  )}
+                  {/* Document detected indicator */}
+                  {isDocumentDetected && (
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-green-500/90 text-white text-xs font-medium px-3 py-1.5 rounded-full">
+                      <Scan className="h-3.5 w-3.5" />
+                      Document detected
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -1288,14 +1381,37 @@ const IdentityVerification = () => {
                   </label>
                 </div>
               ) : (
-                <div className="relative w-full max-w-md aspect-[4/3] rounded-2xl overflow-hidden bg-black/50">
+                <div className={cn(
+                  "relative w-full max-w-lg rounded-2xl overflow-hidden bg-black/50",
+                  selectedDocInfo?.isCard ? "aspect-[16/10]" : "aspect-[3/4]"
+                )}>
                   <video
                     ref={videoRef}
                     className="absolute inset-0 w-full h-full object-cover"
                     playsInline
                     muted
                   />
-                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  {documentBounds && isDocumentDetected ? (
+                    <div className="absolute inset-0 pointer-events-none">
+                      <svg className="w-full h-full" viewBox={`0 0 ${videoRef.current?.videoWidth || 1920} ${videoRef.current?.videoHeight || 1080}`} preserveAspectRatio="none">
+                        <polygon
+                          points={`${documentBounds.topLeft.x},${documentBounds.topLeft.y} ${documentBounds.topRight.x},${documentBounds.topRight.y} ${documentBounds.bottomRight.x},${documentBounds.bottomRight.y} ${documentBounds.bottomLeft.x},${documentBounds.bottomLeft.y}`}
+                          fill="none"
+                          stroke="#22c55e"
+                          strokeWidth="4"
+                          className="animate-pulse"
+                        />
+                      </svg>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
+                  )}
+                  {isDocumentDetected && (
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-green-500/90 text-white text-xs font-medium px-3 py-1.5 rounded-full">
+                      <Scan className="h-3.5 w-3.5" />
+                      Document detected
+                    </div>
+                  )}
                 </div>
               )}
             </div>
