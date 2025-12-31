@@ -81,8 +81,27 @@ const IdentityVerification = () => {
   const [faceDetectionSupported, setFaceDetectionSupported] = useState(true);
   const faceDetectorRef = useRef<any>(null);
   const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Liveness detection state
+  type LivenessChallenge = 'center' | 'turn_left' | 'turn_right' | 'completed';
+  const [livenessChallenge, setLivenessChallenge] = useState<LivenessChallenge>('center');
+  const [livenessCompleted, setLivenessCompleted] = useState(false);
+  const [challengeProgress, setChallengeProgress] = useState(0);
+  const lastFacePositionRef = useRef<{ x: number; timestamp: number } | null>(null);
+  const challengeStartTimeRef = useRef<number | null>(null);
 
   const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
+
+  // Reset liveness when entering selfie capture
+  useEffect(() => {
+    if (step === 'capture_selfie') {
+      setLivenessChallenge('center');
+      setLivenessCompleted(false);
+      setChallengeProgress(0);
+      lastFacePositionRef.current = null;
+      challengeStartTimeRef.current = null;
+    }
+  }, [step]);
 
   // Initialize face detector
   useEffect(() => {
@@ -103,7 +122,7 @@ const IdentityVerification = () => {
     initFaceDetector();
   }, []);
 
-  // Face detection loop for selfie step
+  // Face detection and liveness loop for selfie step
   useEffect(() => {
     if (step !== 'capture_selfie' || !isCameraActive || !faceDetectorRef.current) {
       if (faceDetectionIntervalRef.current) {
@@ -114,7 +133,7 @@ const IdentityVerification = () => {
       return;
     }
 
-    const detectFace = async () => {
+    const detectFaceAndLiveness = async () => {
       if (!videoRef.current || videoRef.current.readyState !== 4) return;
 
       try {
@@ -125,32 +144,105 @@ const IdentityVerification = () => {
           const videoWidth = videoRef.current.videoWidth;
           const videoHeight = videoRef.current.videoHeight;
           
-          // Check if face is centered and properly sized
           const faceBox = face.boundingBox;
           const faceCenterX = faceBox.x + faceBox.width / 2;
           const faceCenterY = faceBox.y + faceBox.height / 2;
           const videoCenterX = videoWidth / 2;
           const videoCenterY = videoHeight / 2;
           
-          // Face should be roughly centered (within 25% of center)
-          const centerThreshold = 0.25;
-          const isCenteredX = Math.abs(faceCenterX - videoCenterX) < videoWidth * centerThreshold;
-          const isCenteredY = Math.abs(faceCenterY - videoCenterY) < videoHeight * centerThreshold;
+          // Normalize face position (0 = left edge, 1 = right edge)
+          const normalizedX = faceCenterX / videoWidth;
           
-          // Face should be at least 15% and at most 60% of frame height
+          // Check basic face detection criteria
+          const centerThreshold = 0.25;
+          const isCenteredY = Math.abs(faceCenterY - videoCenterY) < videoHeight * centerThreshold;
           const faceHeightRatio = faceBox.height / videoHeight;
           const isProperSize = faceHeightRatio > 0.15 && faceHeightRatio < 0.6;
           
-          setFaceDetected(isCenteredX && isCenteredY && isProperSize);
+          const isFaceValid = isCenteredY && isProperSize;
+          setFaceDetected(isFaceValid);
+          
+          if (!isFaceValid) {
+            setChallengeProgress(0);
+            return;
+          }
+
+          // Liveness challenge logic
+          const now = Date.now();
+          
+          if (livenessChallenge === 'center') {
+            // Check if face is centered
+            const isCenteredX = Math.abs(faceCenterX - videoCenterX) < videoWidth * 0.15;
+            if (isCenteredX) {
+              if (!challengeStartTimeRef.current) {
+                challengeStartTimeRef.current = now;
+              }
+              const holdTime = now - challengeStartTimeRef.current;
+              const progress = Math.min(holdTime / 1000, 1); // 1 second to hold center
+              setChallengeProgress(progress);
+              
+              if (holdTime >= 1000) {
+                // Randomly choose next challenge
+                const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
+                setLivenessChallenge(nextChallenge);
+                challengeStartTimeRef.current = null;
+                setChallengeProgress(0);
+                lastFacePositionRef.current = { x: normalizedX, timestamp: now };
+              }
+            } else {
+              challengeStartTimeRef.current = null;
+              setChallengeProgress(0);
+            }
+          } else if (livenessChallenge === 'turn_left') {
+            // Detect if face moved significantly to the left (which appears right in mirrored view)
+            // In front camera (mirrored), turning head left moves face center to the right in the video
+            if (normalizedX > 0.6) {
+              if (!challengeStartTimeRef.current) {
+                challengeStartTimeRef.current = now;
+              }
+              const holdTime = now - challengeStartTimeRef.current;
+              const progress = Math.min(holdTime / 500, 1); // 0.5 second hold
+              setChallengeProgress(progress);
+              
+              if (holdTime >= 500) {
+                setLivenessChallenge('completed');
+                setLivenessCompleted(true);
+                setChallengeProgress(1);
+              }
+            } else {
+              challengeStartTimeRef.current = null;
+              setChallengeProgress(Math.max(0, (normalizedX - 0.5) * 10)); // Show progress as they turn
+            }
+          } else if (livenessChallenge === 'turn_right') {
+            // Detect if face moved significantly to the right (which appears left in mirrored view)
+            if (normalizedX < 0.4) {
+              if (!challengeStartTimeRef.current) {
+                challengeStartTimeRef.current = now;
+              }
+              const holdTime = now - challengeStartTimeRef.current;
+              const progress = Math.min(holdTime / 500, 1);
+              setChallengeProgress(progress);
+              
+              if (holdTime >= 500) {
+                setLivenessChallenge('completed');
+                setLivenessCompleted(true);
+                setChallengeProgress(1);
+              }
+            } else {
+              challengeStartTimeRef.current = null;
+              setChallengeProgress(Math.max(0, (0.5 - normalizedX) * 10));
+            }
+          }
         } else {
           setFaceDetected(false);
+          setChallengeProgress(0);
         }
       } catch (e) {
         console.log('Face detection error:', e);
       }
     };
 
-    faceDetectionIntervalRef.current = setInterval(detectFace, 200);
+    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 150);
 
     return () => {
       if (faceDetectionIntervalRef.current) {
@@ -158,7 +250,7 @@ const IdentityVerification = () => {
         faceDetectionIntervalRef.current = null;
       }
     };
-  }, [step, isCameraActive]);
+  }, [step, isCameraActive, livenessChallenge]);
 
   const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
     setCameraError(null);
@@ -854,13 +946,19 @@ const IdentityVerification = () => {
             className="min-h-screen bg-black flex flex-col"
           >
             <div className="py-6">
-              <h1 className="text-xl font-bold text-white text-center">Selfie</h1>
+              <h1 className="text-xl font-bold text-white text-center">Selfie Verification</h1>
               <p className="text-white/80 text-center px-6 mt-2">
-                {faceDetectionSupported 
-                  ? (faceDetected 
-                      ? "Face detected! You can take the photo now." 
-                      : "Position your face inside the frame")
-                  : "Place your face inside the frame and take a picture."}
+                {!faceDetectionSupported 
+                  ? "Place your face inside the frame and take a picture."
+                  : livenessCompleted
+                    ? "Liveness verified! You can take the photo now."
+                    : livenessChallenge === 'center'
+                      ? "Position your face in the center of the frame"
+                      : livenessChallenge === 'turn_left'
+                        ? "Slowly turn your head to the LEFT"
+                        : livenessChallenge === 'turn_right'
+                          ? "Slowly turn your head to the RIGHT"
+                          : "Verification complete!"}
               </p>
             </div>
             
@@ -890,42 +988,146 @@ const IdentityVerification = () => {
                 </div>
               ) : (
                 <div className="relative w-72 h-96">
+                  {/* Direction indicators */}
+                  {faceDetectionSupported && !livenessCompleted && (
+                    <>
+                      {/* Left arrow indicator */}
+                      <motion.div
+                        className={cn(
+                          "absolute left-[-60px] top-1/2 -translate-y-1/2 transition-all duration-300",
+                          livenessChallenge === 'turn_left' 
+                            ? "opacity-100 text-primary" 
+                            : "opacity-20 text-white/40"
+                        )}
+                        animate={livenessChallenge === 'turn_left' ? { x: [-5, 5, -5] } : {}}
+                        transition={{ repeat: Infinity, duration: 1 }}
+                      >
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M19 12H5M12 19l-7-7 7-7" />
+                        </svg>
+                      </motion.div>
+                      
+                      {/* Right arrow indicator */}
+                      <motion.div
+                        className={cn(
+                          "absolute right-[-60px] top-1/2 -translate-y-1/2 transition-all duration-300",
+                          livenessChallenge === 'turn_right' 
+                            ? "opacity-100 text-primary" 
+                            : "opacity-20 text-white/40"
+                        )}
+                        animate={livenessChallenge === 'turn_right' ? { x: [5, -5, 5] } : {}}
+                        transition={{ repeat: Infinity, duration: 1 }}
+                      >
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                      </motion.div>
+                    </>
+                  )}
+                  
                   {/* Oval frame */}
                   <div className="absolute inset-0 rounded-[50%] overflow-hidden bg-black/50">
                     <video
                       ref={videoRef}
-                      className="absolute inset-[-20%] w-[140%] h-[140%] object-cover"
+                      className="absolute inset-[-20%] w-[140%] h-[140%] object-cover scale-x-[-1]"
                       playsInline
                       muted
                     />
                   </div>
-                  {/* Oval border - changes color based on face detection */}
-                  <div 
-                    className={cn(
-                      "absolute inset-0 rounded-[50%] border-4 pointer-events-none transition-colors duration-300",
-                      faceDetectionSupported
-                        ? (faceDetected ? "border-green-500" : "border-white/50")
-                        : "border-white/50"
-                    )} 
-                  />
-                  {/* Face detection indicator */}
+                  
+                  {/* Oval border with progress */}
+                  <svg className="absolute inset-0 w-full h-full" viewBox="0 0 288 384">
+                    {/* Background oval */}
+                    <ellipse
+                      cx="144"
+                      cy="192"
+                      rx="140"
+                      ry="188"
+                      fill="none"
+                      stroke={livenessCompleted ? "#22c55e" : "rgba(255,255,255,0.3)"}
+                      strokeWidth="4"
+                    />
+                    {/* Progress oval */}
+                    {faceDetectionSupported && !livenessCompleted && faceDetected && (
+                      <ellipse
+                        cx="144"
+                        cy="192"
+                        rx="140"
+                        ry="188"
+                        fill="none"
+                        stroke={livenessChallenge === 'center' ? "#3b82f6" : "#22c55e"}
+                        strokeWidth="4"
+                        strokeDasharray={`${challengeProgress * 1160} 1160`}
+                        strokeLinecap="round"
+                        className="transition-all duration-150"
+                        style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+                      />
+                    )}
+                  </svg>
+                  
+                  {/* Liveness status indicator */}
                   {faceDetectionSupported && (
                     <div 
                       className={cn(
-                        "absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300",
-                        faceDetected 
-                          ? "bg-green-500/20 text-green-400" 
-                          : "bg-white/10 text-white/60"
+                        "absolute -bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 px-4 py-3 rounded-xl transition-all duration-300",
+                        livenessCompleted 
+                          ? "bg-green-500/20" 
+                          : faceDetected 
+                            ? "bg-blue-500/20" 
+                            : "bg-white/10"
                       )}
                     >
-                      <div 
-                        className={cn(
-                          "w-2 h-2 rounded-full",
-                          faceDetected ? "bg-green-400 animate-pulse" : "bg-white/40"
-                        )} 
-                      />
-                      <span className="text-sm font-medium">
-                        {faceDetected ? "Face detected" : "No face detected"}
+                      {/* Challenge step indicators */}
+                      <div className="flex items-center gap-2">
+                        <div className={cn(
+                          "w-3 h-3 rounded-full transition-colors",
+                          livenessChallenge === 'center' 
+                            ? "bg-blue-500 animate-pulse" 
+                            : (livenessChallenge === 'turn_left' || livenessChallenge === 'turn_right' || livenessCompleted)
+                              ? "bg-green-500"
+                              : "bg-white/30"
+                        )} />
+                        <div className={cn(
+                          "w-6 h-0.5 transition-colors",
+                          (livenessChallenge === 'turn_left' || livenessChallenge === 'turn_right' || livenessCompleted) 
+                            ? "bg-green-500" 
+                            : "bg-white/30"
+                        )} />
+                        <div className={cn(
+                          "w-3 h-3 rounded-full transition-colors",
+                          (livenessChallenge === 'turn_left' || livenessChallenge === 'turn_right') 
+                            ? "bg-blue-500 animate-pulse" 
+                            : livenessCompleted
+                              ? "bg-green-500"
+                              : "bg-white/30"
+                        )} />
+                        <div className={cn(
+                          "w-6 h-0.5 transition-colors",
+                          livenessCompleted ? "bg-green-500" : "bg-white/30"
+                        )} />
+                        <div className={cn(
+                          "w-3 h-3 rounded-full transition-colors",
+                          livenessCompleted ? "bg-green-500" : "bg-white/30"
+                        )} />
+                      </div>
+                      
+                      <span className={cn(
+                        "text-sm font-medium",
+                        livenessCompleted 
+                          ? "text-green-400" 
+                          : faceDetected 
+                            ? "text-blue-400" 
+                            : "text-white/60"
+                      )}>
+                        {livenessCompleted 
+                          ? "✓ Liveness verified" 
+                          : !faceDetected 
+                            ? "No face detected"
+                            : livenessChallenge === 'center'
+                              ? "Hold still..."
+                              : livenessChallenge === 'turn_left'
+                                ? "Turn left..."
+                                : "Turn right..."}
                       </span>
                     </div>
                   )}
@@ -937,10 +1139,10 @@ const IdentityVerification = () => {
               {!cameraError && (
                 <button
                   onClick={handleCapture}
-                  disabled={!isCameraActive || (faceDetectionSupported && !faceDetected)}
+                  disabled={!isCameraActive || (faceDetectionSupported && !livenessCompleted)}
                   className={cn(
                     "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all duration-300",
-                    faceDetectionSupported && !faceDetected
+                    faceDetectionSupported && !livenessCompleted
                       ? "border-white/30 opacity-50 cursor-not-allowed"
                       : "border-white"
                   )}
@@ -948,7 +1150,7 @@ const IdentityVerification = () => {
                   <div 
                     className={cn(
                       "w-16 h-16 rounded-full transition-colors",
-                      faceDetectionSupported && !faceDetected
+                      faceDetectionSupported && !livenessCompleted
                         ? "bg-white/10"
                         : "bg-white/20 hover:bg-white/30"
                     )} 
