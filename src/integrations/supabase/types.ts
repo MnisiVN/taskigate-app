@@ -715,6 +715,7 @@ export type Database = {
           filters: Json | null
           id: string
           reconciled: number
+          result_summary: Json | null
           source: string
           started_at: string
           status: string
@@ -730,6 +731,7 @@ export type Database = {
           filters?: Json | null
           id?: string
           reconciled?: number
+          result_summary?: Json | null
           source?: string
           started_at?: string
           status?: string
@@ -745,6 +747,7 @@ export type Database = {
           filters?: Json | null
           id?: string
           reconciled?: number
+          result_summary?: Json | null
           source?: string
           started_at?: string
           status?: string
