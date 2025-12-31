@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import { useFaceDetection } from "@/hooks/useFaceDetection";
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -323,6 +324,9 @@ const IdentityVerification = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  // TensorFlow.js face detection hook
+  const { isModelLoading, modelError, detectFaceFromVideo, detectFaceFromImage, isReady: isTFReady } = useFaceDetection();
+
   const [step, setStep] = useState<Step>('welcome');
   const [selectedDocType, setSelectedDocType] = useState<DocumentType | null>(null);
   const [frontImage, setFrontImage] = useState<CapturedImage | null>(null);
@@ -333,8 +337,6 @@ const IdentityVerification = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [faceDetected, setFaceDetected] = useState(false);
-  const [faceDetectionSupported, setFaceDetectionSupported] = useState(true);
-  const faceDetectorRef = useRef<any>(null);
   const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
   // Liveness detection state
@@ -384,19 +386,29 @@ const IdentityVerification = () => {
     });
   }, []);
 
-  // Analyze selfie quality from image
+  // Analyze selfie quality from image using TensorFlow.js face detection
   const analyzeSelfieImageQuality = useCallback(async (imageDataUrl: string): Promise<SelfieQualityResult> => {
-    return new Promise((resolve) => {
+    const issues: string[] = [];
+    
+    // Use TensorFlow.js for face detection
+    const faceResult = await detectFaceFromImage(imageDataUrl);
+    const hasFace = faceResult.hasFace;
+    
+    if (!hasFace) {
+      issues.push('No face detected. Please ensure your face is centered and clearly visible.');
+    }
+    
+    // Also check brightness and blur from image data
+    const brightnessAndBlur = await new Promise<{ isBright: boolean; isBlurry: boolean }>((resolve) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve({ hasFace: true, isBright: true, isBlurry: false, overallQuality: 'good', issues: [] });
+          resolve({ isBright: true, isBlurry: false });
           return;
         }
         
-        // Use smaller size for faster analysis
         const maxSize = 600;
         const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
         canvas.width = img.width * scale;
@@ -404,15 +416,37 @@ const IdentityVerification = () => {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const quality = analyzeSelfieQuality(imageData);
-        resolve(quality);
+        const avgBrightness = calculateAverageBrightness(imageData.data, canvas.width, canvas.height);
+        const blurScore = detectBlur(imageData.data, canvas.width, canvas.height);
+        
+        resolve({
+          isBright: avgBrightness > 60 && avgBrightness < 220,
+          isBlurry: blurScore < 300
+        });
       };
-      img.onerror = () => {
-        resolve({ hasFace: true, isBright: true, isBlurry: false, overallQuality: 'good', issues: [] });
-      };
+      img.onerror = () => resolve({ isBright: true, isBlurry: false });
       img.src = imageDataUrl;
     });
-  }, []);
+    
+    if (!brightnessAndBlur.isBright) {
+      issues.push('Image lighting is not optimal. Please move to a better lit area.');
+    }
+    if (brightnessAndBlur.isBlurry) {
+      issues.push('Image appears blurry. Please hold your phone steady.');
+    }
+    
+    let overallQuality: 'good' | 'warning' | 'poor' = 'good';
+    if (issues.length === 1) overallQuality = 'warning';
+    if (issues.length >= 2 || !hasFace) overallQuality = 'poor';
+    
+    return {
+      hasFace,
+      isBright: brightnessAndBlur.isBright,
+      isBlurry: brightnessAndBlur.isBlurry,
+      overallQuality,
+      issues
+    };
+  }, [detectFaceFromImage]);
 
   // Reset liveness when entering selfie capture
   useEffect(() => {
@@ -426,35 +460,14 @@ const IdentityVerification = () => {
     }
   }, [step]);
 
-  // Initialize face detector
+  // TensorFlow.js face detection and liveness loop
   useEffect(() => {
-    const initFaceDetector = async () => {
-      if ('FaceDetector' in window) {
-        try {
-          // @ts-ignore - FaceDetector is experimental
-          faceDetectorRef.current = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
-        } catch (e) {
-          console.log('FaceDetector initialization failed:', e);
-          setFaceDetectionSupported(false);
-        }
-      } else {
-        console.log('FaceDetector API not supported');
-        setFaceDetectionSupported(false);
-      }
-    };
-    initFaceDetector();
-  }, []);
-
-  // Face detection and liveness loop for selfie step (with FaceDetector API)
-  useEffect(() => {
-    if (step !== 'capture_selfie' || !isCameraActive || !faceDetectorRef.current) {
+    if (step !== 'capture_selfie' || !isCameraActive || !isTFReady) {
       if (faceDetectionIntervalRef.current) {
         clearInterval(faceDetectionIntervalRef.current);
         faceDetectionIntervalRef.current = null;
       }
-      if (faceDetectorRef.current) {
-        setFaceDetected(false);
-      }
+      setFaceDetected(false);
       return;
     }
 
@@ -462,32 +475,17 @@ const IdentityVerification = () => {
       if (!videoRef.current || videoRef.current.readyState !== 4) return;
 
       try {
-        const faces = await faceDetectorRef.current.detect(videoRef.current);
+        const result = await detectFaceFromVideo(videoRef.current);
         
-        if (faces.length > 0) {
-          const face = faces[0];
-          const videoWidth = videoRef.current.videoWidth;
-          const videoHeight = videoRef.current.videoHeight;
+        if (result.hasFace && result.normalizedPosition) {
+          const normalizedX = result.normalizedPosition.centerX;
+          const normalizedY = result.normalizedPosition.centerY;
           
-          const faceBox = face.boundingBox;
-          const faceCenterX = faceBox.x + faceBox.width / 2;
-          const faceCenterY = faceBox.y + faceBox.height / 2;
-          const videoCenterX = videoWidth / 2;
-          const videoCenterY = videoHeight / 2;
+          // Check if face is properly centered vertically
+          const isCenteredY = Math.abs(normalizedY - 0.4) < 0.25; // Face should be in upper-center
+          setFaceDetected(isCenteredY);
           
-          // Normalize face position (0 = left edge, 1 = right edge)
-          const normalizedX = faceCenterX / videoWidth;
-          
-          // Check basic face detection criteria
-          const centerThreshold = 0.25;
-          const isCenteredY = Math.abs(faceCenterY - videoCenterY) < videoHeight * centerThreshold;
-          const faceHeightRatio = faceBox.height / videoHeight;
-          const isProperSize = faceHeightRatio > 0.15 && faceHeightRatio < 0.6;
-          
-          const isFaceValid = isCenteredY && isProperSize;
-          setFaceDetected(isFaceValid);
-          
-          if (!isFaceValid) {
+          if (!isCenteredY) {
             setChallengeProgress(0);
             return;
           }
@@ -496,8 +494,8 @@ const IdentityVerification = () => {
           const now = Date.now();
           
           if (livenessChallenge === 'center') {
-            // Check if face is centered
-            const isCenteredX = Math.abs(faceCenterX - videoCenterX) < videoWidth * 0.15;
+            // Check if face is centered horizontally
+            const isCenteredX = Math.abs(normalizedX - 0.5) < 0.15;
             if (isCenteredX) {
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
@@ -519,7 +517,7 @@ const IdentityVerification = () => {
               setChallengeProgress(0);
             }
           } else if (livenessChallenge === 'turn_left') {
-            // Detect if face moved significantly to the left (which appears right in mirrored view)
+            // Detect if face moved to the left (in mirrored view, face center moves right)
             if (normalizedX > 0.6) {
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
@@ -538,7 +536,7 @@ const IdentityVerification = () => {
               setChallengeProgress(Math.max(0, (normalizedX - 0.5) * 10));
             }
           } else if (livenessChallenge === 'turn_right') {
-            // Detect if face moved significantly to the right (which appears left in mirrored view)
+            // Detect if face moved to the right (in mirrored view, face center moves left)
             if (normalizedX < 0.4) {
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
@@ -566,7 +564,7 @@ const IdentityVerification = () => {
       }
     };
 
-    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 150);
+    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 200);
 
     return () => {
       if (faceDetectionIntervalRef.current) {
@@ -574,114 +572,7 @@ const IdentityVerification = () => {
         faceDetectionIntervalRef.current = null;
       }
     };
-  }, [step, isCameraActive, livenessChallenge]);
-
-  // Motion-based liveness fallback when FaceDetector API is not available
-  const previousFrameRef = useRef<ImageData | null>(null);
-  const motionScoreRef = useRef<number>(0);
-  const motionHistoryRef = useRef<number[]>([]);
-  
-  useEffect(() => {
-    if (step !== 'capture_selfie' || !isCameraActive || faceDetectionSupported) {
-      previousFrameRef.current = null;
-      motionScoreRef.current = 0;
-      motionHistoryRef.current = [];
-      return;
-    }
-
-    // Fallback: Motion-based liveness detection
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    
-    const detectMotion = () => {
-      if (!videoRef.current || videoRef.current.readyState !== 4 || !ctx) return;
-      
-      const video = videoRef.current;
-      canvas.width = 160; // Low resolution for performance
-      canvas.height = 120;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      
-      const currentFrame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      
-      if (previousFrameRef.current) {
-        // Calculate motion between frames
-        let motionPixels = 0;
-        const threshold = 30; // Brightness difference threshold
-        
-        for (let i = 0; i < currentFrame.data.length; i += 4) {
-          const rDiff = Math.abs(currentFrame.data[i] - previousFrameRef.current.data[i]);
-          const gDiff = Math.abs(currentFrame.data[i + 1] - previousFrameRef.current.data[i + 1]);
-          const bDiff = Math.abs(currentFrame.data[i + 2] - previousFrameRef.current.data[i + 2]);
-          
-          if (rDiff > threshold || gDiff > threshold || bDiff > threshold) {
-            motionPixels++;
-          }
-        }
-        
-        const motionRatio = motionPixels / (canvas.width * canvas.height);
-        motionHistoryRef.current.push(motionRatio);
-        
-        // Keep last 20 frames (about 3 seconds at 150ms interval)
-        if (motionHistoryRef.current.length > 20) {
-          motionHistoryRef.current.shift();
-        }
-        
-        const now = Date.now();
-        
-        if (livenessChallenge === 'center') {
-          // Wait for user to be still (low motion)
-          const avgMotion = motionHistoryRef.current.reduce((a, b) => a + b, 0) / motionHistoryRef.current.length;
-          const isStill = avgMotion < 0.05;
-          
-          setFaceDetected(true); // Assume face is present for fallback
-          
-          if (isStill && motionHistoryRef.current.length >= 5) {
-            if (!challengeStartTimeRef.current) {
-              challengeStartTimeRef.current = now;
-            }
-            const holdTime = now - challengeStartTimeRef.current;
-            const progress = Math.min(holdTime / 1500, 1); // 1.5 seconds to hold still
-            setChallengeProgress(progress);
-            
-            if (holdTime >= 1500) {
-              const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
-              setLivenessChallenge(nextChallenge);
-              challengeStartTimeRef.current = null;
-              setChallengeProgress(0);
-              motionHistoryRef.current = [];
-            }
-          } else {
-            challengeStartTimeRef.current = null;
-            setChallengeProgress(0);
-          }
-        } else if (livenessChallenge === 'turn_left' || livenessChallenge === 'turn_right') {
-          // Detect significant motion (head turn)
-          const hasSignificantMotion = motionRatio > 0.08;
-          
-          if (hasSignificantMotion) {
-            motionScoreRef.current += motionRatio;
-            const progress = Math.min(motionScoreRef.current / 0.5, 1);
-            setChallengeProgress(progress);
-            
-            if (motionScoreRef.current >= 0.5) {
-              setLivenessChallenge('completed');
-              setLivenessCompleted(true);
-              setChallengeProgress(1);
-            }
-          }
-        }
-      }
-      
-      previousFrameRef.current = currentFrame;
-    };
-
-    const interval = setInterval(detectMotion, 150);
-
-    return () => {
-      clearInterval(interval);
-      previousFrameRef.current = null;
-    };
-  }, [step, isCameraActive, faceDetectionSupported, livenessChallenge]);
+  }, [step, isCameraActive, isTFReady, detectFaceFromVideo, livenessChallenge]);
 
   const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
     setCameraError(null);
@@ -1540,15 +1431,15 @@ const IdentityVerification = () => {
               <p className="text-white/80 text-center px-6 mt-2">
                 {livenessCompleted
                   ? "Liveness verified! You can take the photo now."
-                  : livenessChallenge === 'center'
-                    ? faceDetectionSupported 
+                  : isModelLoading
+                    ? "Loading face detection..."
+                    : livenessChallenge === 'center'
                       ? "Position your face in the center of the frame"
-                      : "Hold still for a moment"
-                    : livenessChallenge === 'turn_left'
-                      ? "Slowly turn your head to the LEFT"
-                      : livenessChallenge === 'turn_right'
-                        ? "Slowly turn your head to the RIGHT"
-                        : "Verification complete!"}
+                      : livenessChallenge === 'turn_left'
+                        ? "Slowly turn your head to the LEFT"
+                        : livenessChallenge === 'turn_right'
+                          ? "Slowly turn your head to the RIGHT"
+                          : "Verification complete!"}
               </p>
             </div>
             
@@ -1634,7 +1525,7 @@ const IdentityVerification = () => {
                       strokeWidth="4"
                     />
                     {/* Progress oval */}
-                    {faceDetectionSupported && !livenessCompleted && faceDetected && (
+                    {isTFReady && !livenessCompleted && faceDetected && (
                       <ellipse
                         cx="144"
                         cy="192"
@@ -1658,7 +1549,7 @@ const IdentityVerification = () => {
                         "absolute -bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 px-4 py-3 rounded-xl transition-all duration-300",
                         livenessCompleted 
                           ? "bg-green-500/20" 
-                          : (faceDetected || !faceDetectionSupported)
+                          : faceDetected
                             ? "bg-blue-500/20" 
                             : "bg-white/10"
                       )}
@@ -1701,19 +1592,21 @@ const IdentityVerification = () => {
                         "text-sm font-medium",
                         livenessCompleted 
                           ? "text-green-400" 
-                          : (faceDetected || !faceDetectionSupported)
+                          : faceDetected
                             ? "text-blue-400" 
                             : "text-white/60"
                       )}>
                         {livenessCompleted 
                           ? "✓ Liveness verified" 
-                          : (faceDetectionSupported && !faceDetected)
-                            ? "No face detected"
-                            : livenessChallenge === 'center'
-                              ? "Hold still..."
-                              : livenessChallenge === 'turn_left'
-                                ? "Turn left..."
-                                : "Turn right..."}
+                          : isModelLoading
+                            ? "Loading..."
+                            : !faceDetected
+                              ? "No face detected"
+                              : livenessChallenge === 'center'
+                                ? "Hold still..."
+                                : livenessChallenge === 'turn_left'
+                                  ? "Turn left..."
+                                  : "Turn right..."}
                       </span>
                     </div>
                   )}
