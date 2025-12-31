@@ -1,6 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import * as tf from '@tensorflow/tfjs';
-import * as faceDetection from '@tensorflow-models/face-detection';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface FaceDetectionResult {
   hasFace: boolean;
@@ -17,63 +15,93 @@ interface FaceDetectionResult {
   };
 }
 
+type DetectorLike = {
+  estimateFaces: (input: any, config?: any) => Promise<any[]>;
+  dispose?: () => void;
+};
+
+const withTimeout = async <T,>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> => {
+  let t: number | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        t = window.setTimeout(() => reject(new Error(`${label} timed out`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (t) window.clearTimeout(t);
+  }
+};
+
 export const useFaceDetection = () => {
   const [isModelLoading, setIsModelLoading] = useState(true);
   const [modelError, setModelError] = useState<string | null>(null);
-  const detectorRef = useRef<faceDetection.FaceDetector | null>(null);
+  const detectorRef = useRef<DetectorLike | null>(null);
 
-  // Initialize the face detector
   useEffect(() => {
+    let cancelled = false;
+
     const loadModel = async () => {
       try {
         setIsModelLoading(true);
         setModelError(null);
 
-        // Wait for TensorFlow.js to be ready
-        await tf.ready();
-        console.log('TensorFlow.js backend:', tf.getBackend());
+        // Dynamically import heavy deps so /kyc route loads fast and doesn’t get stuck in Suspense.
+        const tf = await withTimeout(import("@tensorflow/tfjs"), 15000, "TensorFlow.js import");
+        await withTimeout(tf.ready(), 15000, "TensorFlow.js init");
 
-        // Create the face detector using MediaPipe model (works well in browser)
+        const faceDetection = await withTimeout(
+          import("@tensorflow-models/face-detection"),
+          15000,
+          "Face detection import"
+        );
+
+        // MediaPipeFaceDetector is generally the most accurate in-browser model.
         const model = faceDetection.SupportedModels.MediaPipeFaceDetector;
-        const detectorConfig: faceDetection.MediaPipeFaceDetectorTfjsModelConfig = {
-          runtime: 'tfjs',
+        const detectorConfig = {
+          runtime: "tfjs",
           maxFaces: 1,
-        };
+        } as const;
 
-        detectorRef.current = await faceDetection.createDetector(model, detectorConfig);
-        console.log('Face detection model loaded successfully');
+        const detector = await withTimeout(
+          faceDetection.createDetector(model, detectorConfig as any),
+          20000,
+          "Face detector init"
+        );
+
+        if (cancelled) {
+          detector.dispose?.();
+          return;
+        }
+
+        detectorRef.current = detector as unknown as DetectorLike;
         setIsModelLoading(false);
       } catch (error) {
-        console.error('Failed to load face detection model:', error);
-        setModelError('Failed to load face detection model');
-        setIsModelLoading(false);
+        console.error("Failed to load face detection model:", error);
+        if (!cancelled) {
+          setModelError("Face detection failed to load. Please refresh and try again.");
+          setIsModelLoading(false);
+        }
       }
     };
 
     loadModel();
 
     return () => {
-      // Cleanup
-      if (detectorRef.current) {
-        detectorRef.current.dispose?.();
-        detectorRef.current = null;
-      }
+      cancelled = true;
+      detectorRef.current?.dispose?.();
+      detectorRef.current = null;
     };
   }, []);
 
-  // Detect faces in a video element
-  const detectFaceFromVideo = useCallback(async (
-    video: HTMLVideoElement
-  ): Promise<FaceDetectionResult> => {
+  const detectFaceFromVideo = useCallback(async (video: HTMLVideoElement): Promise<FaceDetectionResult> => {
     if (!detectorRef.current || video.readyState !== 4) {
       return { hasFace: false, faceCount: 0 };
     }
 
     try {
-      const faces = await detectorRef.current.estimateFaces(video, {
-        flipHorizontal: false,
-      });
-
+      const faces = await detectorRef.current.estimateFaces(video, { flipHorizontal: false });
       if (faces.length > 0) {
         const face = faces[0];
         const box = face.box;
@@ -95,32 +123,25 @@ export const useFaceDetection = () => {
           },
         };
       }
-
       return { hasFace: false, faceCount: 0 };
     } catch (error) {
-      console.error('Face detection error:', error);
+      console.error("Face detection error:", error);
       return { hasFace: false, faceCount: 0 };
     }
   }, []);
 
-  // Detect faces in an image (for selfie quality validation)
-  const detectFaceFromImage = useCallback(async (
-    imageDataUrl: string
-  ): Promise<FaceDetectionResult> => {
+  const detectFaceFromImage = useCallback(async (imageDataUrl: string): Promise<FaceDetectionResult> => {
     if (!detectorRef.current) {
       return { hasFace: false, faceCount: 0 };
     }
 
     return new Promise((resolve) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
-      
+      img.crossOrigin = "anonymous";
+
       img.onload = async () => {
         try {
-          const faces = await detectorRef.current!.estimateFaces(img, {
-            flipHorizontal: false,
-          });
-
+          const faces = await detectorRef.current!.estimateFaces(img, { flipHorizontal: false });
           if (faces.length > 0) {
             const face = faces[0];
             const box = face.box;
@@ -143,13 +164,13 @@ export const useFaceDetection = () => {
             resolve({ hasFace: false, faceCount: 0 });
           }
         } catch (error) {
-          console.error('Face detection from image error:', error);
+          console.error("Face detection from image error:", error);
           resolve({ hasFace: false, faceCount: 0 });
         }
       };
 
       img.onerror = () => {
-        console.error('Failed to load image for face detection');
+        console.error("Failed to load image for face detection");
         resolve({ hasFace: false, faceCount: 0 });
       };
 
