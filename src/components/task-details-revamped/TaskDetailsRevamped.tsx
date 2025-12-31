@@ -50,6 +50,7 @@ import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useTaskStatusHistory } from "@/hooks/useTaskStatusHistory";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { getEffectivePlatformFeePercent, type TierRequirements } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -184,6 +185,7 @@ export const TaskDetailsRevamped = ({
   const {
     data: statusHistory
   } = useTaskStatusHistory(task.id);
+  const { completion: profileCompletion } = useProfileCompletion(user?.id);
   const updateBidStatus = useUpdateBidStatus();
   const completeTask = useCompleteTask();
   const requestCompletion = useRequestCompletion();
@@ -280,7 +282,9 @@ export const TaskDetailsRevamped = ({
   const userBid = bids?.find(bid => bid.tasker_id === currentUserId);
   const acceptedBid = bids?.find(bid => bid.status === "accepted");
   const isTaskAssigned = !!acceptedBid;
-  const canBid = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker;
+  const isProfileComplete = profileCompletion?.isComplete ?? false;
+  const canBid = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker && isProfileComplete;
+  const canBidButProfileIncomplete = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker && !isProfileComplete;
   const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
   const pendingAmendment = amendments?.find(a => a.status === "pending");
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
@@ -561,7 +565,7 @@ export const TaskDetailsRevamped = ({
   // ====================
   const getBottomBarConfig = () => {
     // ----- OPEN STATUS -----
-    // Tasker viewing open task - can bid
+    // Tasker viewing open task - can bid (profile complete)
     if (task.status === "open" && !isTaskOwner && isTasker && canBid) {
       return {
         budget: task.budget,
@@ -571,6 +575,21 @@ export const TaskDetailsRevamped = ({
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setIsBidDialogOpen(true)
         },
+      };
+    }
+
+    // Tasker with incomplete profile - show disabled button
+    if (task.status === "open" && !isTaskOwner && isTasker && canBidButProfileIncomplete) {
+      return {
+        budget: task.budget,
+        budgetLabel: "Budget",
+        primaryAction: {
+          label: "Submit Bid",
+          icon: <Gavel className="h-5 w-5" />,
+          onClick: () => {},
+          disabled: true,
+        },
+        profileIncomplete: true,
       };
     }
 
@@ -1536,6 +1555,11 @@ export const TaskDetailsRevamped = ({
                           {bottomBarConfig.primaryAction.loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : bottomBarConfig.primaryAction.icon && <span className="mr-2">{bottomBarConfig.primaryAction.icon}</span>}
                           {bottomBarConfig.primaryAction.label}
                         </Button>}
+                      {(bottomBarConfig as any).profileIncomplete && (
+                        <p className="text-xs text-center text-muted-foreground">
+                          <a href="/tasker-onboarding" className="text-primary hover:underline">Complete your profile</a> to submit bids
+                        </p>
+                      )}
                       {bottomBarConfig.secondaryAction && <Button variant={bottomBarConfig.secondaryAction.variant === "destructive" ? "destructive" : "outline"} onClick={bottomBarConfig.secondaryAction.onClick} className="w-full h-10 rounded-xl">
                           {bottomBarConfig.secondaryAction.icon}
                           <span className="ml-2">{bottomBarConfig.secondaryAction.label || "Message"}</span>
