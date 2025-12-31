@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useFaceDetection } from "@/hooks/useFaceDetection";
+import { useKYCDocuments } from "@/hooks/useKYCDocuments";
+import { KYCStatusPage } from "@/components/KYCStatusPage";
 // Document scanner removed - using simple frame cropping
 import { 
   ArrowLeft, 
@@ -27,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 type DocumentType = 'id_card' | 'drivers_license' | 'passport' | 'id_book';
-type Step = 'welcome' | 'select_document' | 'capture_front' | 'review_front' | 'capture_back' | 'review_back' | 'selfie_intro' | 'capture_selfie' | 'review_selfie' | 'proof_address_intro' | 'capture_proof' | 'review_proof' | 'processing' | 'complete';
+type Step = 'status' | 'welcome' | 'select_document' | 'capture_front' | 'review_front' | 'capture_back' | 'review_back' | 'selfie_intro' | 'capture_selfie' | 'review_selfie' | 'proof_address_intro' | 'capture_proof' | 'review_proof' | 'processing' | 'complete';
 
 interface CapturedImage {
   dataUrl: string;
@@ -380,10 +382,14 @@ const IdentityVerification = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  // KYC documents status hook
+  const { submission: kycSubmission, loading: kycLoading, refetch: refetchKYC } = useKYCDocuments();
+
   // TensorFlow.js face detection hook
   const { isModelLoading, modelError, reload: reloadFaceDetection, detectFaceFromVideo, detectFaceFromImage, isReady: isTFReady } = useFaceDetection();
 
-  const [step, setStep] = useState<Step>('welcome');
+  // Determine initial step based on KYC status
+  const [step, setStep] = useState<Step>('status');
   const [selectedDocType, setSelectedDocType] = useState<DocumentType | null>(null);
   const [frontImage, setFrontImage] = useState<CapturedImage | null>(null);
   const [backImage, setBackImage] = useState<CapturedImage | null>(null);
@@ -1120,89 +1126,130 @@ const IdentityVerification = () => {
     exit: { opacity: 0, x: -20 }
   };
 
+  // Show status page if there are existing documents
+  if (step === 'status') {
+    if (kycLoading) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      );
+    }
+
+    // If no documents exist at all, go straight to welcome
+    if (!kycSubmission || kycSubmission.overallStatus === 'none') {
+      return (
+        <div className="min-h-screen bg-background">
+          <canvas ref={canvasRef} className="hidden" />
+          <AnimatePresence mode="wait">
+            {renderWelcomeScreen()}
+          </AnimatePresence>
+        </div>
+      );
+    }
+
+    // Show status page for pending/approved/rejected/partial states
+    return (
+      <KYCStatusPage 
+        onStartVerification={() => setStep('welcome')}
+        onResubmitDocument={(docType) => {
+          // Could be enhanced to jump directly to specific document capture
+          setStep('welcome');
+        }}
+      />
+    );
+  }
+
+  // Helper function to render welcome screen
+  function renderWelcomeScreen() {
+    return (
+      <motion.div
+        key="welcome"
+        variants={pageVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="min-h-screen flex flex-col"
+      >
+        {/* Back button header */}
+        <div className="relative flex items-center justify-center py-4 px-4">
+          <button
+            onClick={() => {
+              if (kycSubmission && kycSubmission.documents.length > 0) {
+                setStep('status');
+              } else if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate('/profile');
+              }
+            }}
+            className="absolute left-4 p-2 rounded-full text-foreground hover:bg-muted transition-colors"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </button>
+        </div>
+        
+        <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
+          <h1 className="text-2xl font-bold text-foreground mb-3">
+            Verify your identity
+          </h1>
+          <p className="text-muted-foreground text-center mb-12">
+            We need some information to help us confirm your identity.
+          </p>
+
+          {/* Illustration */}
+          <div className="relative w-64 h-48 mb-12">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-primary/10 to-transparent rounded-full blur-3xl" />
+            <div className="relative flex items-center justify-center gap-4">
+              {/* Passport illustration */}
+              <div className="w-24 h-32 bg-primary/20 rounded-xl flex items-center justify-center border-2 border-primary/30 shadow-lg transform -rotate-6">
+                <div className="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center">
+                  <svg className="w-8 h-8 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
+                </div>
+                <div className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg">
+                  <CheckCircle2 className="w-5 h-5 text-primary-foreground" />
+                </div>
+              </div>
+              
+              {/* ID Card illustration */}
+              <div className="w-32 h-20 bg-card rounded-xl flex items-center p-3 border-2 border-border shadow-lg transform rotate-6">
+                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                  <User className="w-6 h-6 text-primary" />
+                </div>
+                <div className="ml-3 flex-1 space-y-1.5">
+                  <div className="h-2 w-full bg-muted rounded" />
+                  <div className="h-2 w-3/4 bg-muted rounded" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <Button 
+            size="lg" 
+            className="w-full max-w-sm h-14 text-lg font-semibold"
+            onClick={() => setStep('select_document')}
+          >
+            Choose document type
+          </Button>
+
+          <p className="text-sm text-muted-foreground mt-6">
+            Your information is encrypted and secure.
+          </p>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <canvas ref={canvasRef} className="hidden" />
       
       <AnimatePresence mode="wait">
         {/* Welcome Screen */}
-        {step === 'welcome' && (
-          <motion.div
-            key="welcome"
-            variants={pageVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="min-h-screen flex flex-col"
-          >
-            {/* Back button header */}
-            <div className="relative flex items-center justify-center py-4 px-4">
-              <button
-                onClick={() => {
-                  if (window.history.length > 1) {
-                    navigate(-1);
-                  } else {
-                    navigate('/profile');
-                  }
-                }}
-                className="absolute left-4 p-2 rounded-full text-foreground hover:bg-muted transition-colors"
-              >
-                <ArrowLeft className="h-6 w-6" />
-              </button>
-            </div>
-            
-            <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
-              <h1 className="text-2xl font-bold text-foreground mb-3">
-                Verify your identity
-              </h1>
-              <p className="text-muted-foreground text-center mb-12">
-                We need some information to help us confirm your identity.
-              </p>
-
-              {/* Illustration */}
-              <div className="relative w-64 h-48 mb-12">
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-primary/10 to-transparent rounded-full blur-3xl" />
-                <div className="relative flex items-center justify-center gap-4">
-                  {/* Passport illustration */}
-                  <div className="w-24 h-32 bg-primary/20 rounded-xl flex items-center justify-center border-2 border-primary/30 shadow-lg transform -rotate-6">
-                    <div className="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center">
-                      <svg className="w-8 h-8 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                      </svg>
-                    </div>
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg">
-                      <CheckCircle2 className="w-5 h-5 text-primary-foreground" />
-                    </div>
-                  </div>
-                  
-                  {/* ID Card illustration */}
-                  <div className="w-32 h-20 bg-card rounded-xl flex items-center p-3 border-2 border-border shadow-lg transform rotate-6">
-                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                      <User className="w-6 h-6 text-primary" />
-                    </div>
-                    <div className="ml-3 flex-1 space-y-1.5">
-                      <div className="h-2 w-full bg-muted rounded" />
-                      <div className="h-2 w-3/4 bg-muted rounded" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <Button 
-                size="lg" 
-                className="w-full max-w-sm h-14 text-lg font-semibold"
-                onClick={() => setStep('select_document')}
-              >
-                Choose document type
-              </Button>
-
-              <p className="text-sm text-muted-foreground mt-6">
-                Verifying usually takes a few seconds.
-              </p>
-            </div>
-          </motion.div>
-        )}
+        {step === 'welcome' && renderWelcomeScreen()}
 
         {/* Document Type Selection */}
         {step === 'select_document' && (
