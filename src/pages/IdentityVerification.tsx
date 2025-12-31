@@ -381,7 +381,7 @@ const IdentityVerification = () => {
   const streamRef = useRef<MediaStream | null>(null);
 
   // TensorFlow.js face detection hook
-  const { isModelLoading, modelError, detectFaceFromVideo, detectFaceFromImage, isReady: isTFReady } = useFaceDetection();
+  const { isModelLoading, modelError, reload: reloadFaceDetection, detectFaceFromVideo, detectFaceFromImage, isReady: isTFReady } = useFaceDetection();
 
   const [step, setStep] = useState<Step>('welcome');
   const [selectedDocType, setSelectedDocType] = useState<DocumentType | null>(null);
@@ -589,8 +589,8 @@ const IdentityVerification = () => {
           // Track micro-movement to ensure the "hold still" step actually measures stillness.
           const prev = lastFacePositionRef.current;
           const movement = prev ? Math.hypot(smoothX - prev.x, smoothY - prev.y) : 0;
-          const isStable = prev ? movement < 0.02 : true;
-          lastFacePositionRef.current = { x: smoothX, y: smoothY, timestamp: now };
+            const isStable = prev ? movement < 0.05 : true;
+            lastFacePositionRef.current = { x: smoothX, y: smoothY, timestamp: now };
 
           if (currentChallenge === 'center') {
             // Wider center band + include Y so the user isn't stuck when X is fine but Y is off.
@@ -620,7 +620,7 @@ const IdentityVerification = () => {
             } else {
               // Give a little grace so brief detector jitter doesn't restart endlessly.
               centerMissesRef.current += 1;
-              if (centerMissesRef.current >= 2) {
+              if (centerMissesRef.current >= 5) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
@@ -647,7 +647,7 @@ const IdentityVerification = () => {
               }
             } else {
               turnMissesRef.current += 1;
-              if (turnMissesRef.current >= 2) {
+              if (turnMissesRef.current >= 5) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
@@ -674,7 +674,7 @@ const IdentityVerification = () => {
               }
             } else {
               turnMissesRef.current += 1;
-              if (turnMissesRef.current >= 2) {
+              if (turnMissesRef.current >= 5) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
@@ -700,7 +700,7 @@ const IdentityVerification = () => {
     };
 
     detectFaceAndLiveness();
-    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 250);
+    faceDetectionIntervalRef.current = setInterval(detectFaceAndLiveness, 120);
 
     return () => {
       if (faceDetectionIntervalRef.current) {
@@ -1794,16 +1794,25 @@ const IdentityVerification = () => {
               <p className="text-white/80 text-center px-6 mt-2">
                 {livenessCompleted
                   ? "Liveness verified! You can take the photo now."
-                  : isModelLoading
-                    ? "Loading face detection..."
-                    : livenessChallenge === 'center'
-                      ? "Position your face in the center of the frame"
-                      : livenessChallenge === 'turn_left'
-                        ? "Slowly turn your head to the LEFT"
-                        : livenessChallenge === 'turn_right'
-                          ? "Slowly turn your head to the RIGHT"
-                          : "Verification complete!"}
+                  : modelError
+                    ? modelError
+                    : isModelLoading
+                      ? "Loading face detection..."
+                      : livenessChallenge === 'center'
+                        ? "Position your face in the center of the frame"
+                        : livenessChallenge === 'turn_left'
+                          ? "Slowly turn your head to the LEFT"
+                          : livenessChallenge === 'turn_right'
+                            ? "Slowly turn your head to the RIGHT"
+                            : "Verification complete!"}
               </p>
+              {modelError && (
+                <div className="mt-3 flex justify-center px-6">
+                  <Button variant="secondary" size="sm" onClick={reloadFaceDetection}>
+                    Retry face detection
+                  </Button>
+                </div>
+              )}
             </div>
             
             <button
