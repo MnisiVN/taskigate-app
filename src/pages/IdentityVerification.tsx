@@ -1321,18 +1321,14 @@ const IdentityVerification = () => {
               {cameraError ? (
                 <div className="text-center text-white">
                   <p className="text-red-400 mb-4">{cameraError}</p>
-                  <label className="inline-block">
-                    <Button variant="secondary">
-                      <FileText className="h-4 w-4 mr-2" />
-                      Upload from gallery
-                    </Button>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleFileUpload(e, setSelfieImage, null, 'review_selfie')}
-                    />
-                  </label>
+                  <p className="text-white/60 text-sm">Camera access is required for selfie verification.</p>
+                  <Button 
+                    variant="secondary" 
+                    className="mt-4"
+                    onClick={() => startCamera('user')}
+                  >
+                    Try again
+                  </Button>
                 </div>
               ) : (
                 <div className="relative w-72 h-96">
@@ -1374,10 +1370,10 @@ const IdentityVerification = () => {
                   )}
                   
                   {/* Oval frame */}
-                  <div className="absolute inset-0 rounded-[50%] overflow-hidden bg-black/50">
+                  <div className="absolute inset-0 rounded-[50%] overflow-hidden">
                     <video
                       ref={videoRef}
-                      className="absolute inset-[-20%] w-[140%] h-[140%] object-cover scale-x-[-1]"
+                      className="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
                       playsInline
                       muted
                     />
@@ -1505,16 +1501,6 @@ const IdentityVerification = () => {
                   />
                 </button>
               )}
-              
-              <label className="text-white/60 text-sm underline cursor-pointer">
-                Or upload from gallery
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleFileUpload(e, setSelfieImage, null, 'review_selfie')}
-                />
-              </label>
             </div>
           </motion.div>
         )}
