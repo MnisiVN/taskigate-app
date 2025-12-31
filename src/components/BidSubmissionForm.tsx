@@ -3,7 +3,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Label } from "./ui/label";
-import { Zap, Calendar, Clock, CalendarPlus, Send, AlertCircle, Upload, X, ArrowLeft, Camera, Image as ImageIcon, Lightbulb, Star, Shield, Crown, CheckCircle2, Wrench, MapPin, Ban } from "lucide-react";
+import { Zap, Calendar, Clock, CalendarPlus, Send, AlertCircle, Upload, X, ArrowLeft, Camera, Image as ImageIcon, Lightbulb, Star, Shield, Crown, CheckCircle2, Wrench, MapPin, Ban, UserCheck, Circle } from "lucide-react";
 import { LoadingSpinner } from "./ui/loading-spinner";
 import { useCreateBid } from "@/hooks/useBids";
 import { toast } from "sonner";
@@ -23,6 +23,8 @@ import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { format } from "date-fns";
 import { useLiveRating } from "@/hooks/useLiveRating";
 import { useBidStats } from "@/hooks/useBidStats";
+import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { Progress } from "./ui/progress";
 import imageCompression from "browser-image-compression";
 
 const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -118,6 +120,9 @@ export const BidSubmissionForm = ({
 
   // Check suspension status
   const { data: suspensionStatus } = useSuspensionStatus(user?.id);
+
+  // Check profile completion
+  const { completion: profileCompletion, loading: profileCompletionLoading } = useProfileCompletion(user?.id);
 
   // Check if user has tasker or admin role from cached roles
   const isTasker = userProfile?.role === 'tasker' || userProfile?.role === 'admin';
@@ -396,6 +401,68 @@ export const BidSubmissionForm = ({
           Close
         </Button>
       </div>;
+  }
+
+  // Show profile incomplete warning if profile is not 100% complete
+  if (!profileCompletionLoading && profileCompletion && !profileCompletion.isComplete) {
+    const incompleteItems = profileCompletion.items.filter(item => !item.completed);
+    return (
+      <div className="px-6 py-6 space-y-4">
+        <Alert className="border-warning/50 bg-warning/10">
+          <UserCheck className="h-5 w-5 text-warning" />
+          <AlertTitle className="font-semibold">Complete Your Profile</AlertTitle>
+          <AlertDescription className="mt-2 space-y-3">
+            <p>
+              Your profile must be 100% complete before you can submit bids. 
+              This ensures clients can trust and verify your qualifications.
+            </p>
+            <div className="bg-background/50 rounded-lg p-3 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Profile Completion</span>
+                <span className="text-sm font-bold text-warning">{profileCompletion.percentage}%</span>
+              </div>
+              <Progress value={profileCompletion.percentage} className="h-2" />
+              <div className="space-y-2 mt-3">
+                <p className="text-xs text-muted-foreground font-medium">Missing items:</p>
+                {incompleteItems.slice(0, 4).map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={() => {
+                      onClose?.();
+                      if (item.action) navigate(item.action);
+                    }}
+                    className="flex items-center gap-2 w-full p-2 rounded-lg bg-background hover:bg-muted transition-colors text-left"
+                  >
+                    <Circle className="w-3 h-3 text-warning" />
+                    <span className="text-xs text-foreground flex-1">{item.label}</span>
+                    <span className="text-xs text-primary font-medium">Complete →</span>
+                  </button>
+                ))}
+                {incompleteItems.length > 4 && (
+                  <p className="text-xs text-muted-foreground">
+                    +{incompleteItems.length - 4} more items
+                  </p>
+                )}
+              </div>
+            </div>
+          </AlertDescription>
+        </Alert>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={onClose} className="flex-1">
+            Close
+          </Button>
+          <Button 
+            onClick={() => {
+              onClose?.();
+              navigate('/profile-page');
+            }} 
+            className="flex-1"
+          >
+            Complete Profile
+          </Button>
+        </div>
+      </div>
+    );
   }
   const charCount = message.length;
   const charIndicator = charCount < 50 ? {

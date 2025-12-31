@@ -248,11 +248,17 @@ const TaskerHome = () => {
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
-            {incompleteItems.slice(0, 3).map(item => <button key={item.label} onClick={() => navigate('/profile-page')} className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left">
+            {incompleteItems.slice(0, 3).map(item => (
+              <button 
+                key={item.label} 
+                onClick={() => navigate(item.action || '/profile-page')} 
+                className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left"
+              >
                 <Circle className="w-3 h-3 text-blue-600" />
                 <span className="text-xs text-foreground flex-1">{item.label}</span>
                 <ChevronRight className="w-3 h-3 text-muted-foreground" />
-              </button>)}
+              </button>
+            ))}
           </div>
         </div>}
 

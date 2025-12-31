@@ -10,7 +10,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle, AlertTriangle, Loader2 } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Camera, ArrowLeft, Wrench, MapPinned, Images, Clock, Award, CheckCircle2, Circle, AlertCircle, AlertTriangle, Loader2, ChevronRight } from "lucide-react";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ServiceAreasSection from "@/components/profile/ServiceAreasSection";
 import PortfolioSection from "@/components/profile/PortfolioSection";
@@ -485,6 +485,8 @@ const ProfileCompletionCard = ({ userId, isTasker }: ProfileCompletionCardProps)
     );
   }
 
+  const navigate = useNavigate();
+
   return (
     <Card className="p-4 border-warning/30 bg-warning/5">
       <div className="space-y-3">
@@ -501,15 +503,20 @@ const ProfileCompletionCard = ({ userId, isTasker }: ProfileCompletionCardProps)
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
             {isTasker 
-              ? "Complete these to improve your task recommendations:" 
+              ? "Complete these to start bidding on tasks:" 
               : "Complete these to finish your profile:"}
           </p>
           <div className="space-y-1.5">
             {displayItems.map((item, index) => (
-              <div key={index} className="flex items-center gap-2 text-xs">
-                <Circle className="h-3 w-3 text-muted-foreground" />
-                <span className="text-muted-foreground">{item.label}</span>
-              </div>
+              <button 
+                key={index} 
+                onClick={() => item.action && navigate(item.action)}
+                className="flex items-center gap-2 text-xs w-full p-2 rounded-lg hover:bg-background transition-colors text-left"
+              >
+                <Circle className="h-3 w-3 text-warning flex-shrink-0" />
+                <span className="text-muted-foreground flex-1">{item.label}</span>
+                <ChevronRight className="h-3 w-3 text-muted-foreground" />
+              </button>
             ))}
           </div>
         </div>
