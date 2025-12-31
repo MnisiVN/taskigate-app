@@ -37,7 +37,10 @@ const withTimeout = async <T,>(promise: Promise<T>, timeoutMs: number, label: st
 export const useFaceDetection = () => {
   const [isModelLoading, setIsModelLoading] = useState(true);
   const [modelError, setModelError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const detectorRef = useRef<DetectorLike | null>(null);
+
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,13 +50,17 @@ export const useFaceDetection = () => {
         setIsModelLoading(true);
         setModelError(null);
 
+        // Reset any previous detector before reloading.
+        detectorRef.current?.dispose?.();
+        detectorRef.current = null;
+
         // Dynamically import heavy deps so /kyc route loads fast and doesn’t get stuck in Suspense.
-        const tf = await withTimeout(import("@tensorflow/tfjs"), 15000, "TensorFlow.js import");
-        await withTimeout(tf.ready(), 15000, "TensorFlow.js init");
+        const tf = await withTimeout(import("@tensorflow/tfjs"), 30000, "TensorFlow.js import");
+        await withTimeout(tf.ready(), 30000, "TensorFlow.js init");
 
         const faceDetection = await withTimeout(
           import("@tensorflow-models/face-detection"),
-          15000,
+          30000,
           "Face detection import"
         );
 
@@ -66,7 +73,7 @@ export const useFaceDetection = () => {
 
         const detector = await withTimeout(
           faceDetection.createDetector(model, detectorConfig as any),
-          20000,
+          30000,
           "Face detector init"
         );
 
@@ -93,7 +100,7 @@ export const useFaceDetection = () => {
       detectorRef.current?.dispose?.();
       detectorRef.current = null;
     };
-  }, []);
+  }, [reloadKey]);
 
   const detectFaceFromVideo = useCallback(async (video: HTMLVideoElement): Promise<FaceDetectionResult> => {
     // Some mobile browsers rarely reach readyState === 4; >= 2 is enough to read frames.
@@ -183,6 +190,7 @@ export const useFaceDetection = () => {
   return {
     isModelLoading,
     modelError,
+    reload,
     detectFaceFromVideo,
     detectFaceFromImage,
     isReady: !isModelLoading && !modelError && detectorRef.current !== null,
