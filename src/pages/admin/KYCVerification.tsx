@@ -550,15 +550,6 @@ const KYCVerification = () => {
                             {selectedDocument.status === 'pending' && (
                               <div className="flex gap-2 pt-2 justify-end">
                                 <Button 
-                                  size="sm" 
-                                  className="w-32"
-                                  onClick={handleApproveDocument}
-                                  disabled={approveKYC.isPending}
-                                >
-                                  <CheckCircle className="h-4 w-4 mr-1" />
-                                  Approve
-                                </Button>
-                                <Button 
                                   variant="destructive" 
                                   size="sm"
                                   className="w-32"
@@ -566,6 +557,15 @@ const KYCVerification = () => {
                                 >
                                   <XCircle className="h-4 w-4 mr-1" />
                                   Reject
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  className="w-32"
+                                  onClick={handleApproveDocument}
+                                  disabled={approveKYC.isPending}
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-1" />
+                                  Approve
                                 </Button>
                               </div>
                             )}
