@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useFaceDetection } from "@/hooks/useFaceDetection";
-import { useDocumentScanner } from "@/hooks/useDocumentScanner";
+// Document scanner removed - using simple frame cropping
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -21,7 +21,7 @@ import {
   FileText,
   AlertTriangle,
   XCircle,
-  Scan
+  ZoomIn
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -349,7 +349,7 @@ const IdentityVerification = () => {
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceInFrame, setFaceInFrame] = useState(false);
   const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const documentDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  
   
   // Liveness detection state
   type LivenessChallenge = 'center' | 'turn_left' | 'turn_right' | 'completed';
@@ -375,17 +375,6 @@ const IdentityVerification = () => {
   const [isAnalyzingQuality, setIsAnalyzingQuality] = useState(false);
 
   const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
-
-  // Document scanner hook for edge detection
-  const { 
-    documentBounds, 
-    isDocumentDetected, 
-    detectDocument, 
-    cropToDocument 
-  } = useDocumentScanner({
-    enabled: step === 'capture_front' || step === 'capture_back' || step === 'capture_proof',
-    targetAspectRatio: selectedDocInfo?.aspectRatio || 1.586
-  });
 
   // Analyze document quality from image
   const analyzeImageQuality = useCallback(async (imageDataUrl: string): Promise<DocumentQualityResult> => {
@@ -689,10 +678,6 @@ const IdentityVerification = () => {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
-    if (documentDetectionIntervalRef.current) {
-      clearInterval(documentDetectionIntervalRef.current);
-      documentDetectionIntervalRef.current = null;
-    }
     setIsCameraActive(false);
   }, []);
 
@@ -718,26 +703,7 @@ const IdentityVerification = () => {
     }
   }, [step, startCamera, stopCamera, selectedDocInfo?.isCard]);
 
-  // Document detection loop for capture steps
-  useEffect(() => {
-    if ((step === 'capture_front' || step === 'capture_back' || step === 'capture_proof') && isCameraActive && videoRef.current) {
-      const runDetection = () => {
-        if (videoRef.current && videoRef.current.readyState >= 2) {
-          detectDocument(videoRef.current);
-        }
-      };
-
-      runDetection();
-      documentDetectionIntervalRef.current = setInterval(runDetection, 200);
-
-      return () => {
-        if (documentDetectionIntervalRef.current) {
-          clearInterval(documentDetectionIntervalRef.current);
-          documentDetectionIntervalRef.current = null;
-        }
-      };
-    }
-  }, [step, isCameraActive, detectDocument]);
+  // Document detection loop removed - using simple frame cropping
 
   const capturePhoto = useCallback((): CapturedImage | null => {
     if (!videoRef.current || !canvasRef.current) return null;
@@ -748,22 +714,104 @@ const IdentityVerification = () => {
     
     if (!ctx) return null;
 
-    // First, capture the full frame
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0);
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
 
-    let finalCanvas = canvas;
+    // For selfie: create passport-style photo (head cropped from center)
+    if (step === 'capture_selfie') {
+      // Passport photo aspect ratio is typically 35mm x 45mm (0.778)
+      const passportAspect = 35 / 45;
+      // Crop center area - the face oval is roughly 60% of frame height
+      const cropHeight = vh * 0.8;
+      const cropWidth = cropHeight * passportAspect;
+      const cropX = (vw - cropWidth) / 2;
+      const cropY = vh * 0.05; // Slightly from top
 
-    // If document is detected with good confidence, auto-crop
-    if (documentBounds && documentBounds.confidence > 0.5 && step !== 'capture_selfie') {
-      const croppedCanvas = cropToDocument(canvas, documentBounds, 1200);
-      if (croppedCanvas) {
-        finalCanvas = croppedCanvas;
+      // Output at good resolution
+      const outputWidth = 600;
+      const outputHeight = Math.round(outputWidth / passportAspect);
+
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
+      ctx.drawImage(
+        video,
+        cropX, cropY, cropWidth, cropHeight,
+        0, 0, outputWidth, outputHeight
+      );
+    } 
+    // For ID cards/documents: crop to the visible frame area
+    else if (step === 'capture_front' || step === 'capture_back') {
+      const isCard = selectedDocInfo?.isCard ?? true;
+      
+      if (isCard) {
+        // Card aspect ratio (landscape)
+        const cardAspect = 1.586;
+        // The viewfinder shows aspect-[16/10] = 1.6, similar to card
+        // Crop the center with card aspect ratio
+        let cropWidth: number;
+        let cropHeight: number;
+        
+        if (vw / vh > cardAspect) {
+          // Video is wider, use height as constraint
+          cropHeight = vh * 0.85;
+          cropWidth = cropHeight * cardAspect;
+        } else {
+          // Video is taller, use width as constraint
+          cropWidth = vw * 0.9;
+          cropHeight = cropWidth / cardAspect;
+        }
+        
+        const cropX = (vw - cropWidth) / 2;
+        const cropY = (vh - cropHeight) / 2;
+
+        // Output at good resolution
+        const outputWidth = 1200;
+        const outputHeight = Math.round(outputWidth / cardAspect);
+
+        canvas.width = outputWidth;
+        canvas.height = outputHeight;
+        ctx.drawImage(
+          video,
+          cropX, cropY, cropWidth, cropHeight,
+          0, 0, outputWidth, outputHeight
+        );
+      } else {
+        // Portrait document (passport/ID book)
+        const docAspect = selectedDocInfo?.aspectRatio || 0.714;
+        let cropWidth: number;
+        let cropHeight: number;
+        
+        if (vw / vh > docAspect) {
+          cropHeight = vh * 0.85;
+          cropWidth = cropHeight * docAspect;
+        } else {
+          cropWidth = vw * 0.9;
+          cropHeight = cropWidth / docAspect;
+        }
+        
+        const cropX = (vw - cropWidth) / 2;
+        const cropY = (vh - cropHeight) / 2;
+
+        const outputHeight = 1200;
+        const outputWidth = Math.round(outputHeight * docAspect);
+
+        canvas.width = outputWidth;
+        canvas.height = outputHeight;
+        ctx.drawImage(
+          video,
+          cropX, cropY, cropWidth, cropHeight,
+          0, 0, outputWidth, outputHeight
+        );
       }
     }
+    // For proof of address: just capture full frame (can be any document)
+    else {
+      canvas.width = vw;
+      canvas.height = vh;
+      ctx.drawImage(video, 0, 0);
+    }
 
-    const dataUrl = finalCanvas.toDataURL('image/jpeg', 0.9);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     
     // Convert data URL to Blob
     const byteString = atob(dataUrl.split(',')[1]);
@@ -776,7 +824,7 @@ const IdentityVerification = () => {
     const blob = new Blob([ab], { type: mimeString });
 
     return { dataUrl, blob };
-  }, [documentBounds, cropToDocument, step]);
+  }, [step, selectedDocInfo]);
 
   const handleCapture = async () => {
     const captured = capturePhoto();
@@ -1186,29 +1234,8 @@ const IdentityVerification = () => {
                     playsInline
                     muted
                   />
-                  {/* Document detection overlay */}
-                  {documentBounds && isDocumentDetected ? (
-                    <div className="absolute inset-0 pointer-events-none">
-                      <svg className="w-full h-full" viewBox={`0 0 ${videoRef.current?.videoWidth || 1920} ${videoRef.current?.videoHeight || 1080}`} preserveAspectRatio="none">
-                        <polygon
-                          points={`${documentBounds.topLeft.x},${documentBounds.topLeft.y} ${documentBounds.topRight.x},${documentBounds.topRight.y} ${documentBounds.bottomRight.x},${documentBounds.bottomRight.y} ${documentBounds.bottomLeft.x},${documentBounds.bottomLeft.y}`}
-                          fill="none"
-                          stroke="#22c55e"
-                          strokeWidth="4"
-                          className="animate-pulse"
-                        />
-                      </svg>
-                    </div>
-                  ) : (
-                    <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
-                  )}
-                  {/* Document detected indicator */}
-                  {isDocumentDetected && (
-                    <div className="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-green-500/90 text-white text-xs font-medium px-3 py-1.5 rounded-full">
-                      <Scan className="h-3.5 w-3.5" />
-                      Document detected
-                    </div>
-                  )}
+                  {/* Simple frame guide */}
+                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
                 </div>
               )}
             </div>
@@ -1391,27 +1418,8 @@ const IdentityVerification = () => {
                     playsInline
                     muted
                   />
-                  {documentBounds && isDocumentDetected ? (
-                    <div className="absolute inset-0 pointer-events-none">
-                      <svg className="w-full h-full" viewBox={`0 0 ${videoRef.current?.videoWidth || 1920} ${videoRef.current?.videoHeight || 1080}`} preserveAspectRatio="none">
-                        <polygon
-                          points={`${documentBounds.topLeft.x},${documentBounds.topLeft.y} ${documentBounds.topRight.x},${documentBounds.topRight.y} ${documentBounds.bottomRight.x},${documentBounds.bottomRight.y} ${documentBounds.bottomLeft.x},${documentBounds.bottomLeft.y}`}
-                          fill="none"
-                          stroke="#22c55e"
-                          strokeWidth="4"
-                          className="animate-pulse"
-                        />
-                      </svg>
-                    </div>
-                  ) : (
-                    <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
-                  )}
-                  {isDocumentDetected && (
-                    <div className="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-green-500/90 text-white text-xs font-medium px-3 py-1.5 rounded-full">
-                      <Scan className="h-3.5 w-3.5" />
-                      Document detected
-                    </div>
-                  )}
+                  {/* Simple frame guide */}
+                  <div className="absolute inset-4 border-2 border-white/50 rounded-xl pointer-events-none" />
                 </div>
               )}
             </div>
