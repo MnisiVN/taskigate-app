@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-type DocumentType = 'id_card' | 'drivers_license' | 'passport' | 'voter_id';
+type DocumentType = 'id_card' | 'drivers_license' | 'passport' | 'id_book';
 type Step = 'welcome' | 'select_document' | 'capture_front' | 'review_front' | 'capture_back' | 'review_back' | 'selfie_intro' | 'capture_selfie' | 'review_selfie' | 'proof_address_intro' | 'capture_proof' | 'review_proof' | 'processing' | 'complete';
 
 interface CapturedImage {
@@ -209,10 +209,10 @@ const DOCUMENT_TYPES = [
     hasBack: false
   },
   { 
-    id: 'voter_id' as DocumentType, 
-    title: 'Voter ID', 
-    description: 'Government-issued Voter ID.',
-    icon: Vote,
+    id: 'id_book' as DocumentType, 
+    title: 'ID Book', 
+    description: 'Green barcoded ID book (being phased out).',
+    icon: BookOpen,
     hasBack: true
   },
 ];
