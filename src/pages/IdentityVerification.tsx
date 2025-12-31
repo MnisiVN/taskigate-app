@@ -934,41 +934,69 @@ const IdentityVerification = () => {
   };
 
   const uploadImage = async (image: CapturedImage, documentType: string): Promise<boolean> => {
-    if (!user?.id) return false;
+    if (!user?.id) {
+      console.error('Upload failed: No user ID');
+      return false;
+    }
 
     try {
       const fileName = `${documentType}_${Date.now()}.jpg`;
       const filePath = `${user.id}/${fileName}`;
 
+      console.log(`Uploading ${documentType} to ${filePath}...`);
+
       // Upload to storage
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError, data: uploadData } = await supabase.storage
         .from('kyc-documents')
-        .upload(filePath, image.blob, { upsert: true });
+        .upload(filePath, image.blob, { 
+          upsert: true,
+          contentType: 'image/jpeg'
+        });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Storage upload error:', uploadError);
+        throw uploadError;
+      }
 
-      // Check if document already exists
-      const { data: existingDoc } = await supabase
+      console.log(`Storage upload successful for ${documentType}:`, uploadData);
+
+      // Check if document already exists for this user and type
+      const { data: existingDoc, error: fetchError } = await supabase
         .from('kyc_documents')
         .select('id')
         .eq('user_id', user.id)
         .eq('document_type', documentType)
-        .single();
+        .maybeSingle();
+
+      if (fetchError) {
+        console.error('Error checking existing document:', fetchError);
+        throw fetchError;
+      }
 
       if (existingDoc) {
+        console.log(`Updating existing document record for ${documentType}:`, existingDoc.id);
         const { error: updateError } = await supabase
           .from('kyc_documents')
           .update({
             file_path: filePath,
             file_name: fileName,
             status: 'pending',
+            rejection_reason: null,
+            revision_notes: null,
+            reviewed_at: null,
+            reviewed_by: null,
             updated_at: new Date().toISOString()
           })
           .eq('id', existingDoc.id);
 
-        if (updateError) throw updateError;
+        if (updateError) {
+          console.error('Document update error:', updateError);
+          throw updateError;
+        }
+        console.log(`Document record updated for ${documentType}`);
       } else {
-        const { error: insertError } = await supabase
+        console.log(`Inserting new document record for ${documentType}`);
+        const { error: insertError, data: insertData } = await supabase
           .from('kyc_documents')
           .insert({
             user_id: user.id,
@@ -976,14 +1004,20 @@ const IdentityVerification = () => {
             file_path: filePath,
             file_name: fileName,
             status: 'pending'
-          });
+          })
+          .select('id')
+          .single();
 
-        if (insertError) throw insertError;
+        if (insertError) {
+          console.error('Document insert error:', insertError);
+          throw insertError;
+        }
+        console.log(`Document record inserted for ${documentType}:`, insertData?.id);
       }
 
       return true;
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error(`Upload error for ${documentType}:`, error);
       return false;
     }
   };
