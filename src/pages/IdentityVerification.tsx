@@ -77,8 +77,88 @@ const IdentityVerification = () => {
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [faceDetected, setFaceDetected] = useState(false);
+  const [faceDetectionSupported, setFaceDetectionSupported] = useState(true);
+  const faceDetectorRef = useRef<any>(null);
+  const faceDetectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const selectedDocInfo = DOCUMENT_TYPES.find(d => d.id === selectedDocType);
+
+  // Initialize face detector
+  useEffect(() => {
+    const initFaceDetector = async () => {
+      if ('FaceDetector' in window) {
+        try {
+          // @ts-ignore - FaceDetector is experimental
+          faceDetectorRef.current = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+        } catch (e) {
+          console.log('FaceDetector initialization failed:', e);
+          setFaceDetectionSupported(false);
+        }
+      } else {
+        console.log('FaceDetector API not supported');
+        setFaceDetectionSupported(false);
+      }
+    };
+    initFaceDetector();
+  }, []);
+
+  // Face detection loop for selfie step
+  useEffect(() => {
+    if (step !== 'capture_selfie' || !isCameraActive || !faceDetectorRef.current) {
+      if (faceDetectionIntervalRef.current) {
+        clearInterval(faceDetectionIntervalRef.current);
+        faceDetectionIntervalRef.current = null;
+      }
+      setFaceDetected(false);
+      return;
+    }
+
+    const detectFace = async () => {
+      if (!videoRef.current || videoRef.current.readyState !== 4) return;
+
+      try {
+        const faces = await faceDetectorRef.current.detect(videoRef.current);
+        
+        if (faces.length > 0) {
+          const face = faces[0];
+          const videoWidth = videoRef.current.videoWidth;
+          const videoHeight = videoRef.current.videoHeight;
+          
+          // Check if face is centered and properly sized
+          const faceBox = face.boundingBox;
+          const faceCenterX = faceBox.x + faceBox.width / 2;
+          const faceCenterY = faceBox.y + faceBox.height / 2;
+          const videoCenterX = videoWidth / 2;
+          const videoCenterY = videoHeight / 2;
+          
+          // Face should be roughly centered (within 25% of center)
+          const centerThreshold = 0.25;
+          const isCenteredX = Math.abs(faceCenterX - videoCenterX) < videoWidth * centerThreshold;
+          const isCenteredY = Math.abs(faceCenterY - videoCenterY) < videoHeight * centerThreshold;
+          
+          // Face should be at least 15% and at most 60% of frame height
+          const faceHeightRatio = faceBox.height / videoHeight;
+          const isProperSize = faceHeightRatio > 0.15 && faceHeightRatio < 0.6;
+          
+          setFaceDetected(isCenteredX && isCenteredY && isProperSize);
+        } else {
+          setFaceDetected(false);
+        }
+      } catch (e) {
+        console.log('Face detection error:', e);
+      }
+    };
+
+    faceDetectionIntervalRef.current = setInterval(detectFace, 200);
+
+    return () => {
+      if (faceDetectionIntervalRef.current) {
+        clearInterval(faceDetectionIntervalRef.current);
+        faceDetectionIntervalRef.current = null;
+      }
+    };
+  }, [step, isCameraActive]);
 
   const startCamera = useCallback(async (facingMode: 'user' | 'environment' = 'environment') => {
     setCameraError(null);
@@ -776,7 +856,11 @@ const IdentityVerification = () => {
             <div className="py-6">
               <h1 className="text-xl font-bold text-white text-center">Selfie</h1>
               <p className="text-white/80 text-center px-6 mt-2">
-                Place your face inside the frame and take a picture. Make sure it is clearly visible.
+                {faceDetectionSupported 
+                  ? (faceDetected 
+                      ? "Face detected! You can take the photo now." 
+                      : "Position your face inside the frame")
+                  : "Place your face inside the frame and take a picture."}
               </p>
             </div>
             
@@ -815,8 +899,36 @@ const IdentityVerification = () => {
                       muted
                     />
                   </div>
-                  {/* Oval border */}
-                  <div className="absolute inset-0 rounded-[50%] border-4 border-white/50 pointer-events-none" />
+                  {/* Oval border - changes color based on face detection */}
+                  <div 
+                    className={cn(
+                      "absolute inset-0 rounded-[50%] border-4 pointer-events-none transition-colors duration-300",
+                      faceDetectionSupported
+                        ? (faceDetected ? "border-green-500" : "border-white/50")
+                        : "border-white/50"
+                    )} 
+                  />
+                  {/* Face detection indicator */}
+                  {faceDetectionSupported && (
+                    <div 
+                      className={cn(
+                        "absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300",
+                        faceDetected 
+                          ? "bg-green-500/20 text-green-400" 
+                          : "bg-white/10 text-white/60"
+                      )}
+                    >
+                      <div 
+                        className={cn(
+                          "w-2 h-2 rounded-full",
+                          faceDetected ? "bg-green-400 animate-pulse" : "bg-white/40"
+                        )} 
+                      />
+                      <span className="text-sm font-medium">
+                        {faceDetected ? "Face detected" : "No face detected"}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -825,10 +937,22 @@ const IdentityVerification = () => {
               {!cameraError && (
                 <button
                   onClick={handleCapture}
-                  disabled={!isCameraActive}
-                  className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center disabled:opacity-50"
+                  disabled={!isCameraActive || (faceDetectionSupported && !faceDetected)}
+                  className={cn(
+                    "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all duration-300",
+                    faceDetectionSupported && !faceDetected
+                      ? "border-white/30 opacity-50 cursor-not-allowed"
+                      : "border-white"
+                  )}
                 >
-                  <div className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/30 transition-colors" />
+                  <div 
+                    className={cn(
+                      "w-16 h-16 rounded-full transition-colors",
+                      faceDetectionSupported && !faceDetected
+                        ? "bg-white/10"
+                        : "bg-white/20 hover:bg-white/30"
+                    )} 
+                  />
                 </button>
               )}
               
