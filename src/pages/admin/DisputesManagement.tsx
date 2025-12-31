@@ -139,6 +139,8 @@ const DisputesManagement = () => {
           columns={columns}
           data={disputes || []}
           isLoading={isLoading}
+          searchPlaceholder="Search disputes..."
+          searchKeys={['reason', 'context_id', 'status'] as any}
         />
 
         <Dialog open={!!selectedDispute} onOpenChange={() => setSelectedDispute(null)}>

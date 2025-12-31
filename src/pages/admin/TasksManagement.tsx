@@ -196,6 +196,8 @@ const TasksManagement = () => {
           columns={columns}
           data={tasks || []}
           isLoading={isLoading}
+          searchPlaceholder="Search tasks..."
+          searchKeys={['title', 'description', 'client'] as any}
         />
 
         {/* Update Status Modal */}

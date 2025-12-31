@@ -30,7 +30,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { format } from 'date-fns';
-import { MoreHorizontal, Ban, CheckCircle, User, Shield, Briefcase, Eye } from 'lucide-react';
+import { MoreHorizontal, Ban, CheckCircle, User, Shield, Briefcase, Eye, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const UsersManagement = () => {
@@ -44,7 +44,7 @@ const UsersManagement = () => {
   });
   const [suspendDays, setSuspendDays] = useState('30');
 
-  const { data: users, isLoading } = useAdminUsers({
+  const { data: users, isLoading, refetch } = useAdminUsers({
     role: roleFilter === 'all' ? undefined : roleFilter,
     kycStatus: kycFilter === 'all' ? undefined : kycFilter,
     suspended: suspendedFilter === 'all' ? 'all' : suspendedFilter === 'yes',
@@ -184,11 +184,17 @@ const UsersManagement = () => {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Users Management</h1>
-          <p className="text-muted-foreground">
-            View and manage all platform users
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Users Management</h1>
+            <p className="text-muted-foreground">
+              View and manage all platform users
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
         </div>
 
         {/* Filters */}
@@ -235,7 +241,7 @@ const UsersManagement = () => {
           columns={columns}
           isLoading={isLoading}
           searchPlaceholder="Search users..."
-          searchKey="first_name"
+          searchKeys={['first_name', 'last_name', 'location'] as any}
           showExport
         />
 

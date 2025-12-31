@@ -152,6 +152,8 @@ const AmendmentsManagement = () => {
           columns={columns}
           data={amendments || []}
           isLoading={isLoading}
+          searchPlaceholder="Search amendments..."
+          searchKeys={['reason_details', 'reason_category'] as any}
         />
 
         <Dialog open={!!selectedAmendment} onOpenChange={() => setSelectedAmendment(null)}>

@@ -277,6 +277,8 @@ const NotificationsManagement = () => {
           columns={columns}
           data={notifications || []}
           isLoading={isLoading}
+          searchPlaceholder="Search notifications..."
+          searchKeys={['title', 'message', 'type', 'user_id'] as any}
           emptyMessage="No notifications found"
         />
 
