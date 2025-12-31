@@ -82,6 +82,8 @@ const ReconciliationManagement = () => {
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncAllProgress, setSyncAllProgress] = useState({ current: 0, total: 0, success: 0, failed: 0 });
   const [fixingEscrowId, setFixingEscrowId] = useState<string | null>(null);
+  const [fixingAllEscrows, setFixingAllEscrows] = useState(false);
+  const [fixAllEscrowProgress, setFixAllEscrowProgress] = useState({ current: 0, total: 0, success: 0, failed: 0 });
 
   // Fetch reconciliation history
   const { data: runs, isLoading: runsLoading } = useQuery({
@@ -181,6 +183,80 @@ const ReconciliationManagement = () => {
       toast.error(err.message || 'Failed to fix escrow');
     } finally {
       setFixingEscrowId(null);
+    }
+  };
+
+  // Fix all escrow mismatches
+  const handleFixAllEscrows = async (escrowDiscrepancies: EscrowDiscrepancy[]) => {
+    const fixableEscrows = escrowDiscrepancies.filter(e => e.type !== 'escrow_not_found');
+
+    if (fixableEscrows.length === 0) {
+      toast.info('No fixable escrow discrepancies');
+      return;
+    }
+
+    setFixingAllEscrows(true);
+    setFixAllEscrowProgress({ current: 0, total: fixableEscrows.length, success: 0, failed: 0 });
+
+    let success = 0;
+    let failed = 0;
+
+    for (let i = 0; i < fixableEscrows.length; i++) {
+      const e = fixableEscrows[i];
+      setFixAllEscrowProgress(prev => ({ ...prev, current: i + 1 }));
+
+      try {
+        // Update the escrow status
+        const { error } = await supabase
+          .from('escrows')
+          .update({ 
+            status: e.expectedStatus,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', e.escrowId);
+
+        if (error) throw error;
+
+        // Also update task status if needed
+        if (e.taskId && e.expectedStatus === 'escrow_funded') {
+          await supabase
+            .from('tasks')
+            .update({ 
+              status: 'funded',
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', e.taskId)
+            .in('status', ['assigned', 'in_escrow']);
+        }
+
+        // If released, update task to completed
+        if (e.taskId && e.expectedStatus === 'released') {
+          await supabase
+            .from('tasks')
+            .update({ 
+              status: 'completed',
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', e.taskId)
+            .in('status', ['awaiting_review', 'completion_requested', 'in_progress']);
+        }
+
+        success++;
+      } catch {
+        failed++;
+      }
+
+      setFixAllEscrowProgress(prev => ({ ...prev, success, failed }));
+    }
+
+    setFixingAllEscrows(false);
+    queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-escrows'] });
+
+    if (failed === 0) {
+      toast.success(`All ${success} escrows fixed successfully`);
+    } else {
+      toast.warning(`Fixed ${success} escrows, ${failed} failed`);
     }
   };
 
@@ -736,7 +812,43 @@ const ReconciliationManagement = () => {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-medium">Escrow Discrepancies</h4>
+                        <Button
+                          size="sm"
+                          variant="default"
+                          onClick={() => handleFixAllEscrows(getEscrowDiscrepancies(selectedRun))}
+                          disabled={fixingAllEscrows || fixingEscrowId !== null}
+                        >
+                          {fixingAllEscrows ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                              Fixing {fixAllEscrowProgress.current}/{fixAllEscrowProgress.total}...
+                            </>
+                          ) : (
+                            <>
+                              <RefreshCcw className="h-4 w-4 mr-2" />
+                              Fix All ({getEscrowDiscrepancies(selectedRun).filter(e => e.type !== 'escrow_not_found').length})
+                            </>
+                          )}
+                        </Button>
                       </div>
+                      {fixingAllEscrows && (
+                        <div className="mb-3 p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-sm">
+                          <div className="flex items-center justify-between">
+                            <span>
+                              Progress: {fixAllEscrowProgress.current} of {fixAllEscrowProgress.total}
+                            </span>
+                            <span className="text-muted-foreground">
+                              ✓ {fixAllEscrowProgress.success} | ✗ {fixAllEscrowProgress.failed}
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-blue-500 transition-all" 
+                              style={{ width: `${(fixAllEscrowProgress.current / fixAllEscrowProgress.total) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
                       <ScrollArea className="h-[300px] rounded-md border">
                         <div className="p-3 space-y-2">
                           {getEscrowDiscrepancies(selectedRun).map((e, i) => (
