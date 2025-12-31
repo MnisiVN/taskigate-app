@@ -197,6 +197,52 @@ const detectCroppedEdges = (data: Uint8ClampedArray, width: number, height: numb
   );
 };
 
+// Mild post-processing to improve text readability on document captures.
+// (This doesn't "create" detail, but it boosts local contrast and edge definition.)
+const enhanceCanvasForReadability = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+  try {
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+
+    // 1) Slight contrast boost
+    const contrast = 1.12;
+    for (let i = 0; i < data.length; i += 4) {
+      for (let c = 0; c < 3; c++) {
+        const v = (data[i + c] - 128) * contrast + 128;
+        data[i + c] = Math.max(0, Math.min(255, v));
+      }
+    }
+
+    // 2) Simple sharpen convolution (5-center kernel)
+    const src = new Uint8ClampedArray(data);
+    const clamp = (v: number) => Math.max(0, Math.min(255, v));
+
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const idx = (y * width + x) * 4;
+        const idxL = (y * width + (x - 1)) * 4;
+        const idxR = (y * width + (x + 1)) * 4;
+        const idxT = ((y - 1) * width + x) * 4;
+        const idxB = ((y + 1) * width + x) * 4;
+
+        for (let c = 0; c < 3; c++) {
+          const v =
+            5 * src[idx + c] -
+            src[idxL + c] -
+            src[idxR + c] -
+            src[idxT + c] -
+            src[idxB + c];
+          data[idx + c] = clamp(v);
+        }
+      }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+  } catch {
+    // If getImageData is blocked or fails on some devices, skip enhancement.
+  }
+};
+
 // Selfie quality analysis - checks for face-like region, brightness, and blur
 const analyzeSelfieQuality = (imageData: ImageData): SelfieQualityResult => {
   const { data, width, height } = imageData;
@@ -361,10 +407,11 @@ const IdentityVerification = () => {
   const livenessChallengeRef = useRef<LivenessChallenge>('center');
   const livenessInFlightRef = useRef(false);
   const smoothedFaceXRef = useRef<number | null>(null);
+  const smoothedFaceYRef = useRef<number | null>(null);
   const centerMissesRef = useRef(0);
   const turnMissesRef = useRef(0);
 
-  const lastFacePositionRef = useRef<{ x: number; timestamp: number } | null>(null);
+  const lastFacePositionRef = useRef<{ x: number; y: number; timestamp: number } | null>(null);
   const challengeStartTimeRef = useRef<number | null>(null);
 
   // Document quality state
@@ -483,6 +530,7 @@ const IdentityVerification = () => {
       lastFacePositionRef.current = null;
       challengeStartTimeRef.current = null;
       smoothedFaceXRef.current = null;
+      smoothedFaceYRef.current = null;
       centerMissesRef.current = 0;
       turnMissesRef.current = 0;
     }
@@ -503,7 +551,7 @@ const IdentityVerification = () => {
 
     const detectFaceAndLiveness = async () => {
       if (livenessInFlightRef.current) return;
-      if (!videoRef.current || videoRef.current.readyState < 2) return;
+      if (!videoRef.current || videoRef.current.readyState < 2 || videoRef.current.videoWidth === 0 || videoRef.current.videoHeight === 0) return;
 
       livenessInFlightRef.current = true;
       try {
@@ -513,13 +561,24 @@ const IdentityVerification = () => {
           setFaceDetected(true);
 
           const normalizedX = result.normalizedPosition.centerX;
+          const normalizedY = result.normalizedPosition.centerY;
 
-          // Smooth X to avoid tiny jitter constantly resetting the timer.
+          if (!Number.isFinite(normalizedX) || !Number.isFinite(normalizedY)) {
+            return;
+          }
+
+          // Smooth position to avoid micro jitter constantly resetting the timer.
           smoothedFaceXRef.current =
             smoothedFaceXRef.current == null
               ? normalizedX
-              : smoothedFaceXRef.current * 0.8 + normalizedX * 0.2;
+              : smoothedFaceXRef.current * 0.9 + normalizedX * 0.1;
+          smoothedFaceYRef.current =
+            smoothedFaceYRef.current == null
+              ? normalizedY
+              : smoothedFaceYRef.current * 0.9 + normalizedY * 0.1;
+
           const smoothX = smoothedFaceXRef.current;
+          const smoothY = smoothedFaceYRef.current;
 
           // Face detected in the frame; we rely on the liveness steps (center/turn) for alignment.
           setFaceInFrame(true);
@@ -527,20 +586,28 @@ const IdentityVerification = () => {
           const now = Date.now();
           const currentChallenge = livenessChallengeRef.current;
 
-          if (currentChallenge === 'center') {
-            // Slightly wider band, but use the smoothed center.
-            const isCenteredX = Math.abs(smoothX - 0.5) < 0.28;
+          // Track micro-movement to ensure the "hold still" step actually measures stillness.
+          const prev = lastFacePositionRef.current;
+          const movement = prev ? Math.hypot(smoothX - prev.x, smoothY - prev.y) : 0;
+          const isStable = prev ? movement < 0.02 : true;
+          lastFacePositionRef.current = { x: smoothX, y: smoothY, timestamp: now };
 
-            if (isCenteredX) {
+          if (currentChallenge === 'center') {
+            // Wider center band + include Y so the user isn't stuck when X is fine but Y is off.
+            const isCenteredX = Math.abs(smoothX - 0.5) < 0.36;
+            const isCenteredY = smoothY > 0.22 && smoothY < 0.72;
+            const canProgress = isCenteredX && isCenteredY && isStable;
+
+            if (canProgress) {
               centerMissesRef.current = 0;
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
 
               const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 800, 1));
+              setChallengeProgress(Math.min(holdTime / 650, 1));
 
-              if (holdTime >= 800) {
+              if (holdTime >= 650) {
                 const nextChallenge = Math.random() > 0.5 ? 'turn_left' : 'turn_right';
                 setLivenessChallenge(nextChallenge);
                 livenessChallengeRef.current = nextChallenge;
@@ -549,30 +616,30 @@ const IdentityVerification = () => {
                 setChallengeProgress(0);
 
                 turnMissesRef.current = 0;
-                lastFacePositionRef.current = { x: smoothX, timestamp: now };
               }
             } else {
-              // Give a couple frames of grace so micro-jitter doesn't restart the timer endlessly.
+              // Give a little grace so brief detector jitter doesn't restart endlessly.
               centerMissesRef.current += 1;
-              if (centerMissesRef.current >= 3) {
+              if (centerMissesRef.current >= 2) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
             }
           } else if (currentChallenge === 'turn_left') {
             // In mirrored view, turning left makes the face center move right.
-            const isTurned = smoothX > 0.6;
+            const isTurned = smoothX > 0.62;
+            const canProgress = isTurned && isStable;
 
-            if (isTurned) {
+            if (canProgress) {
               turnMissesRef.current = 0;
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
 
               const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 500, 1));
+              setChallengeProgress(Math.min(holdTime / 450, 1));
 
-              if (holdTime >= 500) {
+              if (holdTime >= 450) {
                 setLivenessChallenge('completed');
                 livenessChallengeRef.current = 'completed';
                 setLivenessCompleted(true);
@@ -580,25 +647,26 @@ const IdentityVerification = () => {
               }
             } else {
               turnMissesRef.current += 1;
-              if (turnMissesRef.current >= 3) {
+              if (turnMissesRef.current >= 2) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
             }
           } else if (currentChallenge === 'turn_right') {
             // In mirrored view, turning right makes the face center move left.
-            const isTurned = smoothX < 0.4;
+            const isTurned = smoothX < 0.38;
+            const canProgress = isTurned && isStable;
 
-            if (isTurned) {
+            if (canProgress) {
               turnMissesRef.current = 0;
               if (!challengeStartTimeRef.current) {
                 challengeStartTimeRef.current = now;
               }
 
               const holdTime = now - challengeStartTimeRef.current;
-              setChallengeProgress(Math.min(holdTime / 500, 1));
+              setChallengeProgress(Math.min(holdTime / 450, 1));
 
-              if (holdTime >= 500) {
+              if (holdTime >= 450) {
                 setLivenessChallenge('completed');
                 livenessChallengeRef.current = 'completed';
                 setLivenessCompleted(true);
@@ -606,7 +674,7 @@ const IdentityVerification = () => {
               }
             } else {
               turnMissesRef.current += 1;
-              if (turnMissesRef.current >= 3) {
+              if (turnMissesRef.current >= 2) {
                 challengeStartTimeRef.current = null;
                 setChallengeProgress(0);
               }
@@ -619,6 +687,8 @@ const IdentityVerification = () => {
 
           challengeStartTimeRef.current = null;
           smoothedFaceXRef.current = null;
+          smoothedFaceYRef.current = null;
+          lastFacePositionRef.current = null;
           centerMissesRef.current = 0;
           turnMissesRef.current = 0;
         }
@@ -778,7 +848,7 @@ const IdentityVerification = () => {
       const cropY = vh * 0.05; // Slightly from top
 
       // Output at good resolution
-      const outputWidth = 600;
+      const outputWidth = 900;
       const outputHeight = Math.round(outputWidth / passportAspect);
 
       canvas.width = outputWidth;
@@ -861,7 +931,11 @@ const IdentityVerification = () => {
       ctx.drawImage(video, 0, 0);
     }
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    if (step === 'capture_front' || step === 'capture_back' || step === 'capture_proof') {
+      enhanceCanvasForReadability(ctx, canvas.width, canvas.height);
+    }
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
     
     // Convert data URL to Blob
     const byteString = atob(dataUrl.split(',')[1]);
