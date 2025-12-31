@@ -2,13 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CACHE_PROFILE_LONG } from '@/lib/cacheConfig';
 
+interface ProfileCompletionItem {
+  label: string;
+  completed: boolean;
+  weight: number;
+  action?: string; // Route to navigate to complete this item
+}
+
 interface ProfileCompletion {
   percentage: number;
-  items: {
-    label: string;
-    completed: boolean;
-    weight: number;
-  }[];
+  items: ProfileCompletionItem[];
+  isComplete: boolean;
 }
 
 export const useProfileCompletion = (userId?: string) => {
@@ -18,10 +22,10 @@ export const useProfileCompletion = (userId?: string) => {
       if (!userId) return null;
 
       // Fetch all relevant data in parallel
-      const [profileRes, skillsRes, areasRes, portfolioRes, availabilityRes] = await Promise.all([
+      const [profileRes, skillsRes, areasRes, portfolioRes, availabilityRes, kycRes] = await Promise.all([
         supabase
           .from('profiles')
-          .select('first_name, last_name, phone, location, bio, avatar_url')
+          .select('first_name, last_name, phone, location, bio, avatar_url, kyc_status')
           .eq('user_id', userId)
           .single(),
         supabase
@@ -41,6 +45,10 @@ export const useProfileCompletion = (userId?: string) => {
           .from('tasker_availability')
           .select('id')
           .eq('tasker_id', userId),
+        supabase
+          .from('kyc_documents')
+          .select('id, status')
+          .eq('user_id', userId),
       ]);
 
       const profile = profileRes.data;
@@ -48,6 +56,7 @@ export const useProfileCompletion = (userId?: string) => {
       const areasCount = areasRes.data?.length || 0;
       const portfolioCount = portfolioRes.data?.length || 0;
       const availabilityCount = availabilityRes.data?.length || 0;
+      const kycDocs = kycRes.data || [];
 
       // Calculate completion items
       const hasBasicInfo = !!(
@@ -62,15 +71,27 @@ export const useProfileCompletion = (userId?: string) => {
       const hasServiceAreas = areasCount >= 1;
       const hasPortfolio = portfolioCount >= 1;
       const hasAvailability = availabilityCount >= 1;
+      
+      // KYC is complete only if profile kyc_status is 'verified'
+      const isKycVerified = profile?.kyc_status === 'verified';
+      
+      // Determine KYC status for display
+      const kycPending = kycDocs.some(d => d.status === 'pending') || profile?.kyc_status === 'pending';
 
-      const items = [
-        { label: 'Basic info (name, phone, location)', completed: hasBasicInfo, weight: 20 },
-        { label: 'Profile picture', completed: hasAvatar, weight: 10 },
-        { label: 'Bio (20+ characters)', completed: hasBio, weight: 10 },
-        { label: 'At least 1 skill', completed: hasSkills, weight: 20 },
-        { label: 'At least 1 service area', completed: hasServiceAreas, weight: 20 },
-        { label: 'At least 1 portfolio item', completed: hasPortfolio, weight: 10 },
-        { label: 'Availability set', completed: hasAvailability, weight: 10 },
+      const items: ProfileCompletionItem[] = [
+        { label: 'Basic info (name, phone, location)', completed: hasBasicInfo, weight: 15, action: '/profile-page' },
+        { label: 'Profile picture', completed: hasAvatar, weight: 10, action: '/profile-page' },
+        { label: 'Bio (20+ characters)', completed: hasBio, weight: 10, action: '/profile-page' },
+        { label: 'At least 1 skill', completed: hasSkills, weight: 15, action: '/tasker-onboarding' },
+        { label: 'At least 1 service area', completed: hasServiceAreas, weight: 15, action: '/tasker-onboarding' },
+        { label: 'At least 1 portfolio item', completed: hasPortfolio, weight: 10, action: '/tasker-onboarding' },
+        { label: 'Availability set', completed: hasAvailability, weight: 10, action: '/tasker-onboarding' },
+        { 
+          label: isKycVerified ? 'Identity verified' : (kycPending ? 'Identity verification (pending)' : 'Identity verification'), 
+          completed: isKycVerified, 
+          weight: 15, 
+          action: '/identity-verification' 
+        },
       ];
 
       const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
@@ -79,7 +100,7 @@ export const useProfileCompletion = (userId?: string) => {
         .reduce((sum, item) => sum + item.weight, 0);
       const percentage = Math.round((completedWeight / totalWeight) * 100);
 
-      return { percentage, items };
+      return { percentage, items, isComplete: percentage === 100 };
     },
     enabled: !!userId,
     ...CACHE_PROFILE_LONG,
