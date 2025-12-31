@@ -23,14 +23,47 @@ interface Discrepancy {
   details?: string;
 }
 
+interface EscrowDiscrepancy {
+  escrowId: string;
+  taskId: string;
+  taskTitle?: string;
+  providerRef: string;
+  localStatus: string;
+  tradeSafeState: string;
+  expectedStatus: string;
+  type: 'escrow_status_mismatch' | 'escrow_pending_but_funded' | 'escrow_not_found';
+  clientId?: string;
+  taskerId?: string;
+  amount?: number;
+}
+
 interface ReconciliationResult {
   reconciled: number;
   discrepancies: Discrepancy[];
+  escrowDiscrepancies: EscrowDiscrepancy[];
+  escrowsReconciled: number;
+  escrowsChecked: number;
   errors: string[];
   startedAt: string;
   completedAt: string;
   runId?: string | null;
 }
+
+// Map TradeSafe transaction states to our escrow statuses
+const TRADESAFE_STATE_TO_ESCROW_STATUS: Record<string, string> = {
+  'CREATED': 'pending_deposit',
+  'INITIATED': 'pending_deposit',
+  'AWAITING_FUNDS': 'pending_deposit',
+  'FUNDS_RECEIVED': 'escrow_funded',
+  'FUNDS_DEPOSITED': 'escrow_funded',
+  'IN_PROGRESS': 'started',
+  'DELIVERED': 'releasable',
+  'FUNDS_RELEASED': 'released',
+  'COMPLETED': 'released',
+  'CANCELLED': 'refunded',
+  'REFUNDED': 'refunded',
+  'DISPUTED': 'disputed',
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -41,6 +74,9 @@ Deno.serve(async (req) => {
   const result: ReconciliationResult = {
     reconciled: 0,
     discrepancies: [],
+    escrowDiscrepancies: [],
+    escrowsReconciled: 0,
+    escrowsChecked: 0,
     errors: [],
     startedAt,
     completedAt: ''
@@ -53,7 +89,7 @@ Deno.serve(async (req) => {
   );
 
   // Parse optional filters from request
-  let filters: { userId?: string; limit?: number; source?: string } = {};
+  let filters: { userId?: string; limit?: number; source?: string; skipWallets?: boolean; skipEscrows?: boolean } = {};
   let triggeredBy: string | null = null;
   
   try {
@@ -104,100 +140,206 @@ Deno.serve(async (req) => {
       console.log('Created reconciliation run:', runId);
     }
 
-    // Get all wallets with TradeSafe tokens
-    let query = supabase
-      .from('profiles')
-      .select('user_id, tradesafe_token_id, first_name, last_name')
-      .not('tradesafe_token_id', 'is', null);
-
-    if (filters.userId) {
-      query = query.eq('user_id', filters.userId);
-    }
-
-    const { data: profiles, error: profilesError } = await query.limit(filters.limit || 100);
-
-    if (profilesError) {
-      throw new Error(`Failed to fetch profiles: ${profilesError.message}`);
-    }
-
-    console.log(`Found ${profiles?.length || 0} profiles with TradeSafe tokens`);
-
     // Get TradeSafe access token
     const accessToken = await getTradeSafeAccessToken();
 
-    // Process each profile
-    for (const profile of profiles || []) {
-      try {
-        // Get local wallet data
-        const { data: wallet, error: walletError } = await supabase
-          .from('wallets')
-          .select('id, balance, held_balance')
-          .eq('user_id', profile.user_id)
-          .single();
+    // ==================== WALLET RECONCILIATION ====================
+    if (!filters.skipWallets) {
+      console.log('Starting wallet reconciliation...');
+      
+      // Get all wallets with TradeSafe tokens
+      let query = supabase
+        .from('profiles')
+        .select('user_id, tradesafe_token_id, first_name, last_name')
+        .not('tradesafe_token_id', 'is', null);
 
-        if (walletError || !wallet) {
-          result.errors.push(`Wallet not found for user ${profile.user_id}`);
-          continue;
-        }
+      if (filters.userId) {
+        query = query.eq('user_id', filters.userId);
+      }
 
-        // Get TradeSafe token balance with better error handling
-        const tokenResult = await fetchTradeSafeToken(profile.tradesafe_token_id, accessToken);
+      const { data: profiles, error: profilesError } = await query.limit(filters.limit || 100);
 
-        if (tokenResult.error) {
-          // Check if it's a real "not found" vs API error
-          if (tokenResult.error === 'not_found') {
+      if (profilesError) {
+        throw new Error(`Failed to fetch profiles: ${profilesError.message}`);
+      }
+
+      console.log(`Found ${profiles?.length || 0} profiles with TradeSafe tokens`);
+
+      // Process each profile
+      for (const profile of profiles || []) {
+        try {
+          // Get local wallet data
+          const { data: wallet, error: walletError } = await supabase
+            .from('wallets')
+            .select('id, balance, held_balance')
+            .eq('user_id', profile.user_id)
+            .single();
+
+          if (walletError || !wallet) {
+            result.errors.push(`Wallet not found for user ${profile.user_id}`);
+            continue;
+          }
+
+          // Get TradeSafe token balance with better error handling
+          const tokenResult = await fetchTradeSafeToken(profile.tradesafe_token_id, accessToken);
+
+          if (tokenResult.error) {
+            // Check if it's a real "not found" vs API error
+            if (tokenResult.error === 'not_found') {
+              result.discrepancies.push({
+                userId: profile.user_id,
+                walletId: wallet.id,
+                tokenId: profile.tradesafe_token_id,
+                localBalance: wallet.balance,
+                localHeldBalance: wallet.held_balance || 0,
+                tradeSafeBalance: 0,
+                difference: wallet.balance + (wallet.held_balance || 0),
+                type: 'token_not_found',
+                details: `Token ${profile.tradesafe_token_id} not found in TradeSafe. User: ${profile.first_name || ''} ${profile.last_name || ''}`
+              });
+            } else {
+              // API error - log but don't mark as discrepancy
+              result.errors.push(`API error for user ${profile.user_id}: ${tokenResult.error}`);
+            }
+            continue;
+          }
+
+          const tokenData = tokenResult.data;
+          const localTotal = Number(wallet.balance) + Number(wallet.held_balance || 0);
+          const tradeSafeBalance = Number(tokenData?.balance || 0);
+          const difference = Math.abs(localTotal - tradeSafeBalance);
+
+          // Allow for small rounding differences (1 cent)
+          if (difference > 0.01) {
             result.discrepancies.push({
               userId: profile.user_id,
               walletId: wallet.id,
               tokenId: profile.tradesafe_token_id,
               localBalance: wallet.balance,
               localHeldBalance: wallet.held_balance || 0,
-              tradeSafeBalance: 0,
-              difference: wallet.balance + (wallet.held_balance || 0),
-              type: 'token_not_found',
-              details: `Token ${profile.tradesafe_token_id} not found in TradeSafe. User: ${profile.first_name || ''} ${profile.last_name || ''}`
+              tradeSafeBalance,
+              difference,
+              type: 'balance_mismatch',
+              details: `Local total: ${localTotal.toFixed(2)}, TradeSafe: ${tradeSafeBalance.toFixed(2)}`
             });
+
+            // Optionally fetch and compare recent transactions
+            await compareRecentTransactions(
+              supabase,
+              wallet.id,
+              profile.tradesafe_token_id,
+              accessToken,
+              result
+            );
           } else {
-            // API error - log but don't mark as discrepancy
-            result.errors.push(`API error for user ${profile.user_id}: ${tokenResult.error}`);
+            result.reconciled++;
           }
-          continue;
+
+        } catch (profileError) {
+          const errorMsg = profileError instanceof Error ? profileError.message : 'Unknown error';
+          result.errors.push(`Error processing user ${profile.user_id}: ${errorMsg}`);
         }
+      }
+      
+      console.log(`Wallet reconciliation complete: ${result.reconciled} matched, ${result.discrepancies.length} discrepancies`);
+    }
 
-        const tokenData = tokenResult.data;
-        const localTotal = Number(wallet.balance) + Number(wallet.held_balance || 0);
-        const tradeSafeBalance = Number(tokenData?.balance || 0);
-        const difference = Math.abs(localTotal - tradeSafeBalance);
+    // ==================== ESCROW STATUS RECONCILIATION ====================
+    if (!filters.skipEscrows) {
+      console.log('Starting escrow status reconciliation...');
+      
+      // Get all escrows that are in transitional states and have a provider_ref
+      const { data: escrows, error: escrowsError } = await supabase
+        .from('escrows')
+        .select(`
+          id,
+          ref_id,
+          ref_type,
+          payer_id,
+          payee_id,
+          amount,
+          status,
+          provider_ref
+        `)
+        .not('provider_ref', 'is', null)
+        .in('status', ['pending_deposit', 'escrow_funded', 'started', 'releasable'])
+        .limit(filters.limit || 100);
 
-        // Allow for small rounding differences (1 cent)
-        if (difference > 0.01) {
-          result.discrepancies.push({
-            userId: profile.user_id,
-            walletId: wallet.id,
-            tokenId: profile.tradesafe_token_id,
-            localBalance: wallet.balance,
-            localHeldBalance: wallet.held_balance || 0,
-            tradeSafeBalance,
-            difference,
-            type: 'balance_mismatch',
-            details: `Local total: ${localTotal.toFixed(2)}, TradeSafe: ${tradeSafeBalance.toFixed(2)}`
-          });
+      if (escrowsError) {
+        result.errors.push(`Failed to fetch escrows: ${escrowsError.message}`);
+      } else {
+        console.log(`Found ${escrows?.length || 0} escrows to check`);
+        result.escrowsChecked = escrows?.length || 0;
 
-          // Optionally fetch and compare recent transactions
-          await compareRecentTransactions(
-            supabase,
-            wallet.id,
-            profile.tradesafe_token_id,
-            accessToken,
-            result
-          );
-        } else {
-          result.reconciled++;
+        // Get task titles for context
+        const taskIds = escrows?.filter(e => e.ref_type === 'task').map(e => e.ref_id) || [];
+        const { data: tasks } = await supabase
+          .from('tasks')
+          .select('id, title')
+          .in('id', taskIds);
+        
+        const taskMap = new Map(tasks?.map(t => [t.id, t.title]) || []);
+
+        // Check each escrow against TradeSafe
+        for (const escrow of escrows || []) {
+          try {
+            const transactionResult = await fetchTradeSafeTransaction(escrow.provider_ref, accessToken);
+
+            if (transactionResult.error) {
+              if (transactionResult.error === 'not_found') {
+                result.escrowDiscrepancies.push({
+                  escrowId: escrow.id,
+                  taskId: escrow.ref_id,
+                  taskTitle: taskMap.get(escrow.ref_id),
+                  providerRef: escrow.provider_ref,
+                  localStatus: escrow.status,
+                  tradeSafeState: 'NOT_FOUND',
+                  expectedStatus: escrow.status,
+                  type: 'escrow_not_found',
+                  clientId: escrow.payer_id,
+                  taskerId: escrow.payee_id,
+                  amount: escrow.amount
+                });
+              } else {
+                result.errors.push(`API error for escrow ${escrow.id}: ${transactionResult.error}`);
+              }
+              continue;
+            }
+
+            const tradeSafeState = transactionResult.data?.state || 'UNKNOWN';
+            const expectedStatus = TRADESAFE_STATE_TO_ESCROW_STATUS[tradeSafeState] || escrow.status;
+
+            // Check for status mismatch
+            if (expectedStatus !== escrow.status) {
+              // Special case: pending_deposit locally but funded in TradeSafe
+              const isPendingButFunded = 
+                escrow.status === 'pending_deposit' && 
+                ['escrow_funded', 'started', 'releasable', 'released'].includes(expectedStatus);
+
+              result.escrowDiscrepancies.push({
+                escrowId: escrow.id,
+                taskId: escrow.ref_id,
+                taskTitle: taskMap.get(escrow.ref_id),
+                providerRef: escrow.provider_ref,
+                localStatus: escrow.status,
+                tradeSafeState,
+                expectedStatus,
+                type: isPendingButFunded ? 'escrow_pending_but_funded' : 'escrow_status_mismatch',
+                clientId: escrow.payer_id,
+                taskerId: escrow.payee_id,
+                amount: escrow.amount
+              });
+            } else {
+              result.escrowsReconciled++;
+            }
+
+          } catch (escrowError) {
+            const errorMsg = escrowError instanceof Error ? escrowError.message : 'Unknown error';
+            result.errors.push(`Error checking escrow ${escrow.id}: ${errorMsg}`);
+          }
         }
-
-      } catch (profileError) {
-        const errorMsg = profileError instanceof Error ? profileError.message : 'Unknown error';
-        result.errors.push(`Error processing user ${profile.user_id}: ${errorMsg}`);
+        
+        console.log(`Escrow reconciliation complete: ${result.escrowsReconciled} matched, ${result.escrowDiscrepancies.length} discrepancies`);
       }
     }
 
@@ -211,10 +353,18 @@ Deno.serve(async (req) => {
           completed_at: result.completedAt,
           status: 'completed',
           reconciled: result.reconciled,
-          discrepancies_count: result.discrepancies.length,
+          discrepancies_count: result.discrepancies.length + result.escrowDiscrepancies.length,
           errors_count: result.errors.length,
           discrepancies: result.discrepancies,
-          errors: result.errors
+          errors: result.errors,
+          // Store escrow data in result_summary JSON field
+          result_summary: {
+            walletsReconciled: result.reconciled,
+            walletDiscrepancies: result.discrepancies.length,
+            escrowsChecked: result.escrowsChecked,
+            escrowsReconciled: result.escrowsReconciled,
+            escrowDiscrepancies: result.escrowDiscrepancies
+          }
         })
         .eq('id', runId);
 
@@ -226,14 +376,21 @@ Deno.serve(async (req) => {
     // Log summary
     console.log('Reconciliation complete:', {
       runId,
-      reconciled: result.reconciled,
-      discrepancies: result.discrepancies.length,
+      walletsReconciled: result.reconciled,
+      walletDiscrepancies: result.discrepancies.length,
+      escrowsChecked: result.escrowsChecked,
+      escrowsReconciled: result.escrowsReconciled,
+      escrowDiscrepancies: result.escrowDiscrepancies.length,
       errors: result.errors.length
     });
 
     // Log detailed discrepancies
     if (result.discrepancies.length > 0) {
-      console.warn('DISCREPANCIES FOUND:', JSON.stringify(result.discrepancies, null, 2));
+      console.warn('WALLET DISCREPANCIES FOUND:', JSON.stringify(result.discrepancies, null, 2));
+    }
+
+    if (result.escrowDiscrepancies.length > 0) {
+      console.warn('ESCROW DISCREPANCIES FOUND:', JSON.stringify(result.escrowDiscrepancies, null, 2));
     }
 
     if (result.errors.length > 0) {
@@ -260,10 +417,17 @@ Deno.serve(async (req) => {
           completed_at: result.completedAt,
           status: 'failed',
           reconciled: result.reconciled,
-          discrepancies_count: result.discrepancies.length,
+          discrepancies_count: result.discrepancies.length + result.escrowDiscrepancies.length,
           errors_count: result.errors.length,
           discrepancies: result.discrepancies,
-          errors: result.errors
+          errors: result.errors,
+          result_summary: {
+            walletsReconciled: result.reconciled,
+            walletDiscrepancies: result.discrepancies.length,
+            escrowsChecked: result.escrowsChecked,
+            escrowsReconciled: result.escrowsReconciled,
+            escrowDiscrepancies: result.escrowDiscrepancies
+          }
         })
         .eq('id', runId);
     }
@@ -371,6 +535,73 @@ async function fetchTradeSafeToken(tokenId: string, accessToken: string): Promis
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : 'Unknown error';
     console.error('Error fetching TradeSafe token:', tokenId, errorMsg);
+    return { error: `Network error: ${errorMsg}` };
+  }
+}
+
+interface TransactionFetchResult {
+  data?: { state: string; id: string; title?: string };
+  error?: string;
+}
+
+async function fetchTradeSafeTransaction(transactionId: string, accessToken: string): Promise<TransactionFetchResult> {
+  const graphqlEndpoint = getTradeSafeGraphqlEndpoint();
+
+  const query = `
+    query GetTransaction($id: ID!) {
+      transaction(id: $id) {
+        id
+        title
+        state
+      }
+    }
+  `;
+
+  try {
+    const response = await fetch(graphqlEndpoint, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ query, variables: { id: transactionId } })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('TradeSafe API error for transaction:', response.status, errorText);
+      return { error: `API error ${response.status}: ${errorText.slice(0, 100)}` };
+    }
+
+    const result = await response.json();
+
+    // Check for GraphQL errors
+    if (result.errors?.length) {
+      const errorMessages = result.errors.map((e: { message: string }) => e.message).join(', ');
+      console.error('TradeSafe GraphQL errors for transaction', transactionId, ':', result.errors);
+      
+      const isNotFound = result.errors.some((e: { message: string }) => 
+        e.message.toLowerCase().includes('not found') || 
+        e.message.toLowerCase().includes('does not exist') ||
+        e.message.toLowerCase().includes('invalid')
+      );
+      
+      if (isNotFound) {
+        return { error: 'not_found' };
+      }
+      
+      return { error: `GraphQL error: ${errorMessages}` };
+    }
+
+    if (!result.data?.transaction) {
+      console.log('Transaction not found in TradeSafe:', transactionId);
+      return { error: 'not_found' };
+    }
+
+    return { data: result.data.transaction };
+  } catch (error) {
+    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Error fetching TradeSafe transaction:', transactionId, errorMsg);
     return { error: `Network error: ${errorMsg}` };
   }
 }

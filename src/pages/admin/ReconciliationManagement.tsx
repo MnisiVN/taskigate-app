@@ -6,11 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
-import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, Play, History, Calendar, RefreshCcw, KeyRound, Loader2, User } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, Play, History, Calendar, RefreshCcw, KeyRound, Loader2, User, Wallet, Receipt, ArrowRight, Link as LinkIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, formatDistanceToNow } from 'date-fns';
+import { Link } from 'react-router-dom';
 
 interface Discrepancy {
   userId: string;
@@ -23,6 +25,28 @@ interface Discrepancy {
   difference: number;
   type: 'balance_mismatch' | 'token_not_found' | 'missing_transactions' | 'missing_token';
   details?: string;
+}
+
+interface EscrowDiscrepancy {
+  escrowId: string;
+  taskId: string;
+  taskTitle?: string;
+  providerRef: string;
+  localStatus: string;
+  tradeSafeState: string;
+  expectedStatus: string;
+  type: 'escrow_status_mismatch' | 'escrow_pending_but_funded' | 'escrow_not_found';
+  clientId?: string;
+  taskerId?: string;
+  amount?: number;
+}
+
+interface ResultSummary {
+  walletsReconciled?: number;
+  walletDiscrepancies?: number;
+  escrowsChecked?: number;
+  escrowsReconciled?: number;
+  escrowDiscrepancies?: EscrowDiscrepancy[];
 }
 
 interface ReconciliationRun {
@@ -38,6 +62,7 @@ interface ReconciliationRun {
   discrepancies: Discrepancy[];
   errors: string[];
   filters: Record<string, unknown> | null;
+  result_summary: ResultSummary | null;
   created_at: string;
 }
 
@@ -56,6 +81,7 @@ const ReconciliationManagement = () => {
   const [creatingTokenUserId, setCreatingTokenUserId] = useState<string | null>(null);
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncAllProgress, setSyncAllProgress] = useState({ current: 0, total: 0, success: 0, failed: 0 });
+  const [fixingEscrowId, setFixingEscrowId] = useState<string | null>(null);
 
   // Fetch reconciliation history
   const { data: runs, isLoading: runsLoading } = useQuery({
@@ -85,10 +111,12 @@ const ReconciliationManagement = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
       
-      if (data.discrepancies?.length === 0 && data.errors?.length === 0) {
-        toast.success(`Reconciliation complete: ${data.reconciled} wallets matched`);
-      } else if (data.discrepancies?.length > 0) {
-        toast.warning(`Found ${data.discrepancies.length} discrepancies`);
+      const totalDiscrepancies = (data.discrepancies?.length || 0) + (data.escrowDiscrepancies?.length || 0);
+      
+      if (totalDiscrepancies === 0 && data.errors?.length === 0) {
+        toast.success(`Reconciliation complete: ${data.reconciled} wallets, ${data.escrowsReconciled || 0} escrows matched`);
+      } else if (totalDiscrepancies > 0) {
+        toast.warning(`Found ${totalDiscrepancies} discrepancies`);
       }
     },
     onError: (error) => {
@@ -117,6 +145,42 @@ const ReconciliationManagement = () => {
       toast.error(err.message || 'Failed to sync wallet');
     } finally {
       setSyncingUserId(null);
+    }
+  };
+
+  // Fix escrow status
+  const handleFixEscrow = async (escrow: EscrowDiscrepancy) => {
+    setFixingEscrowId(escrow.escrowId);
+    try {
+      // Update the escrow status locally to match what TradeSafe says
+      const { error } = await supabase
+        .from('escrows')
+        .update({ 
+          status: escrow.expectedStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', escrow.escrowId);
+
+      if (error) throw error;
+
+      // Also update task status if needed
+      if (escrow.taskId && escrow.expectedStatus === 'escrow_funded') {
+        await supabase
+          .from('tasks')
+          .update({ 
+            status: 'funded',
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', escrow.taskId)
+          .in('status', ['assigned', 'in_escrow']);
+      }
+
+      toast.success(`Escrow status updated to ${escrow.expectedStatus}`);
+      queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to fix escrow');
+    } finally {
+      setFixingEscrowId(null);
     }
   };
 
@@ -231,6 +295,33 @@ const ReconciliationManagement = () => {
     }
   };
 
+  const getEscrowTypeBadge = (type: string) => {
+    switch (type) {
+      case 'escrow_pending_but_funded':
+        return <Badge variant="destructive">Pending but Funded</Badge>;
+      case 'escrow_status_mismatch':
+        return <Badge className="bg-amber-500 hover:bg-amber-500">Status Mismatch</Badge>;
+      case 'escrow_not_found':
+        return <Badge variant="secondary">Not Found</Badge>;
+      default:
+        return <Badge>{type}</Badge>;
+    }
+  };
+
+  const getEscrowStatusBadge = (status: string) => {
+    const statusColors: Record<string, string> = {
+      'pending_deposit': 'bg-yellow-500',
+      'escrow_funded': 'bg-blue-500',
+      'started': 'bg-purple-500',
+      'releasable': 'bg-cyan-500',
+      'released': 'bg-green-500',
+      'refunded': 'bg-gray-500',
+      'disputed': 'bg-red-500',
+    };
+    
+    return <Badge className={`${statusColors[status] || 'bg-gray-500'} hover:${statusColors[status] || 'bg-gray-500'}`}>{status}</Badge>;
+  };
+
   // Get action button for discrepancy type
   const getDiscrepancyAction = (d: Discrepancy) => {
     switch (d.type) {
@@ -321,12 +412,21 @@ const ReconciliationManagement = () => {
       key: 'reconciled',
       header: 'Matched',
       sortable: true,
-      render: (run) => (
-        <div className="flex items-center gap-1">
-          <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span>{run.reconciled}</span>
-        </div>
-      ),
+      render: (run) => {
+        const escrowsReconciled = run.result_summary?.escrowsReconciled || 0;
+        return (
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1" title="Wallets matched">
+              <Wallet className="h-3 w-3 text-muted-foreground" />
+              <span>{run.reconciled}</span>
+            </div>
+            <div className="flex items-center gap-1" title="Escrows matched">
+              <Receipt className="h-3 w-3 text-muted-foreground" />
+              <span>{escrowsReconciled}</span>
+            </div>
+          </div>
+        );
+      },
     },
     {
       key: 'discrepancies_count',
@@ -381,6 +481,11 @@ const ReconciliationManagement = () => {
     },
   ];
 
+  // Get escrow discrepancies from result_summary
+  const getEscrowDiscrepancies = (run: ReconciliationRun): EscrowDiscrepancy[] => {
+    return run.result_summary?.escrowDiscrepancies || [];
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -389,7 +494,7 @@ const ReconciliationManagement = () => {
           <div>
             <h1 className="text-2xl font-bold">TradeSafe Reconciliation</h1>
             <p className="text-muted-foreground">
-              Compare local wallet balances with TradeSafe and track discrepancies
+              Compare local wallet balances and escrow statuses with TradeSafe
             </p>
           </div>
           <Button
@@ -424,32 +529,39 @@ const ReconciliationManagement = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-green-500/10 border border-green-500/20">
-                  <CheckCircle2 className="h-8 w-8 text-green-500" />
+                  <Wallet className="h-6 w-6 text-green-500" />
                   <div>
-                    <p className="text-2xl font-bold">{runs[0].reconciled}</p>
-                    <p className="text-xs text-muted-foreground">Matched</p>
+                    <p className="text-xl font-bold">{runs[0].reconciled}</p>
+                    <p className="text-xs text-muted-foreground">Wallets OK</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <Receipt className="h-6 w-6 text-blue-500" />
+                  <div>
+                    <p className="text-xl font-bold">{runs[0].result_summary?.escrowsReconciled || 0}</p>
+                    <p className="text-xs text-muted-foreground">Escrows OK</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                  <AlertTriangle className="h-8 w-8 text-amber-500" />
+                  <AlertTriangle className="h-6 w-6 text-amber-500" />
                   <div>
-                    <p className="text-2xl font-bold">{runs[0].discrepancies_count}</p>
+                    <p className="text-xl font-bold">{runs[0].discrepancies_count}</p>
                     <p className="text-xs text-muted-foreground">Discrepancies</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-red-500/10 border border-red-500/20">
-                  <XCircle className="h-8 w-8 text-red-500" />
+                  <XCircle className="h-6 w-6 text-red-500" />
                   <div>
-                    <p className="text-2xl font-bold">{runs[0].errors_count}</p>
+                    <p className="text-xl font-bold">{runs[0].errors_count}</p>
                     <p className="text-xs text-muted-foreground">Errors</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-muted border">
-                  <Calendar className="h-8 w-8 text-muted-foreground" />
+                  <Calendar className="h-6 w-6 text-muted-foreground" />
                   <div>
-                    <p className="text-2xl font-bold">{runs.length}</p>
+                    <p className="text-xl font-bold">{runs.length}</p>
                     <p className="text-xs text-muted-foreground">Total Runs</p>
                   </div>
                 </div>
@@ -504,119 +616,223 @@ const ReconciliationManagement = () => {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Discrepancies */}
-              {selectedRun.discrepancies && selectedRun.discrepancies.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-medium">Discrepancies ({selectedRun.discrepancies.length})</h4>
-                    {selectedRun.discrepancies.some(d => d.type === 'balance_mismatch' || d.type === 'missing_transactions') && (
-                      <Button
-                        size="sm"
-                        variant="default"
-                        onClick={() => handleSyncAll(selectedRun.discrepancies)}
-                        disabled={syncingAll}
-                      >
-                        {syncingAll ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                            Syncing {syncAllProgress.current}/{syncAllProgress.total}...
-                          </>
-                        ) : (
-                          <>
-                            <RefreshCcw className="h-4 w-4 mr-2" />
-                            Sync All Mismatches
-                          </>
+              <Tabs defaultValue="wallets" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="wallets" className="flex items-center gap-2">
+                    <Wallet className="h-4 w-4" />
+                    Wallets ({selectedRun.discrepancies?.length || 0})
+                  </TabsTrigger>
+                  <TabsTrigger value="escrows" className="flex items-center gap-2">
+                    <Receipt className="h-4 w-4" />
+                    Escrows ({getEscrowDiscrepancies(selectedRun).length})
+                  </TabsTrigger>
+                  <TabsTrigger value="errors" className="flex items-center gap-2">
+                    <XCircle className="h-4 w-4" />
+                    Errors ({selectedRun.errors?.length || 0})
+                  </TabsTrigger>
+                </TabsList>
+
+                {/* Wallet Discrepancies Tab */}
+                <TabsContent value="wallets" className="mt-4">
+                  {selectedRun.discrepancies && selectedRun.discrepancies.length > 0 ? (
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-medium">Wallet Discrepancies</h4>
+                        {selectedRun.discrepancies.some(d => d.type === 'balance_mismatch' || d.type === 'missing_transactions') && (
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => handleSyncAll(selectedRun.discrepancies)}
+                            disabled={syncingAll}
+                          >
+                            {syncingAll ? (
+                              <>
+                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                Syncing {syncAllProgress.current}/{syncAllProgress.total}...
+                              </>
+                            ) : (
+                              <>
+                                <RefreshCcw className="h-4 w-4 mr-2" />
+                                Sync All Mismatches
+                              </>
+                            )}
+                          </Button>
                         )}
-                      </Button>
-                    )}
-                  </div>
-                  {syncingAll && (
-                    <div className="mb-2 p-2 rounded bg-muted text-xs">
-                      Progress: {syncAllProgress.current}/{syncAllProgress.total} | 
-                      <span className="text-green-600 ml-1">✓ {syncAllProgress.success}</span> | 
-                      <span className="text-red-600 ml-1">✗ {syncAllProgress.failed}</span>
-                    </div>
-                  )}
-                  <ScrollArea className="h-[300px] rounded-md border">
-                    <div className="p-3 space-y-2">
-                      {selectedRun.discrepancies.map((d, i) => (
-                        <div
-                          key={i}
-                          className="p-3 rounded-lg bg-muted/50 border text-sm space-y-2"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-muted-foreground" />
-                              {d.userName ? (
-                                <span className="font-medium">{d.userName}</span>
-                              ) : (
-                                <code className="text-xs bg-muted px-2 py-0.5 rounded">
-                                  {d.userId.slice(0, 8)}...
-                                </code>
+                      </div>
+                      {syncingAll && (
+                        <div className="mb-2 p-2 rounded bg-muted text-xs">
+                          Progress: {syncAllProgress.current}/{syncAllProgress.total} | 
+                          <span className="text-green-600 ml-1">✓ {syncAllProgress.success}</span> | 
+                          <span className="text-red-600 ml-1">✗ {syncAllProgress.failed}</span>
+                        </div>
+                      )}
+                      <ScrollArea className="h-[300px] rounded-md border">
+                        <div className="p-3 space-y-2">
+                          {selectedRun.discrepancies.map((d, i) => (
+                            <div
+                              key={i}
+                              className="p-3 rounded-lg bg-muted/50 border text-sm space-y-2"
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <User className="h-4 w-4 text-muted-foreground" />
+                                  {d.userName ? (
+                                    <span className="font-medium">{d.userName}</span>
+                                  ) : (
+                                    <code className="text-xs bg-muted px-2 py-0.5 rounded">
+                                      {d.userId.slice(0, 8)}...
+                                    </code>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {getTypeBadge(d.type)}
+                                  {getDiscrepancyAction(d)}
+                                </div>
+                              </div>
+                              {d.type === 'balance_mismatch' && (
+                                <div className="grid grid-cols-3 gap-2 text-xs">
+                                  <div>
+                                    <span className="text-muted-foreground">Local:</span>{' '}
+                                    {formatCurrency(d.localBalance + d.localHeldBalance)}
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">TradeSafe:</span>{' '}
+                                    {formatCurrency(d.tradeSafeBalance)}
+                                  </div>
+                                  <div className="text-amber-600 font-medium">
+                                    Diff: {formatCurrency(d.difference)}
+                                  </div>
+                                </div>
+                              )}
+                              {d.type === 'missing_token' && (
+                                <div className="text-xs text-muted-foreground">
+                                  User has a wallet but no TradeSafe token configured
+                                </div>
+                              )}
+                              {d.type === 'token_not_found' && (
+                                <div className="text-xs text-muted-foreground">
+                                  Token ID: {d.tokenId}
+                                </div>
+                              )}
+                              {d.details && (
+                                <p className="text-xs text-muted-foreground">{d.details}</p>
                               )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              {getTypeBadge(d.type)}
-                              {getDiscrepancyAction(d)}
-                            </div>
-                          </div>
-                          {d.type === 'balance_mismatch' && (
-                            <div className="grid grid-cols-3 gap-2 text-xs">
-                              <div>
-                                <span className="text-muted-foreground">Local:</span>{' '}
-                                {formatCurrency(d.localBalance + d.localHeldBalance)}
-                              </div>
-                              <div>
-                                <span className="text-muted-foreground">TradeSafe:</span>{' '}
-                                {formatCurrency(d.tradeSafeBalance)}
-                              </div>
-                              <div className="text-amber-600 font-medium">
-                                Diff: {formatCurrency(d.difference)}
-                              </div>
-                            </div>
-                          )}
-                          {d.type === 'missing_token' && (
-                            <div className="text-xs text-muted-foreground">
-                              User has a wallet but no TradeSafe token configured
-                            </div>
-                          )}
-                          {d.type === 'token_not_found' && (
-                            <div className="text-xs text-muted-foreground">
-                              Token ID: {d.tokenId}
-                            </div>
-                          )}
-                          {d.details && (
-                            <p className="text-xs text-muted-foreground">{d.details}</p>
-                          )}
+                          ))}
                         </div>
-                      ))}
+                      </ScrollArea>
                     </div>
-                  </ScrollArea>
-                </div>
-              )}
-
-              {/* Errors */}
-              {selectedRun.errors && selectedRun.errors.length > 0 && (
-                <div>
-                  <h4 className="font-medium mb-2 text-red-500">Errors ({selectedRun.errors.length})</h4>
-                  <ScrollArea className="h-[150px] rounded-md border border-red-500/20">
-                    <div className="p-3 space-y-1">
-                      {selectedRun.errors.map((err, i) => (
-                        <p key={i} className="text-xs text-red-500">
-                          {err}
-                        </p>
-                      ))}
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
+                      <p>All wallets matched successfully!</p>
                     </div>
-                  </ScrollArea>
-                </div>
-              )}
+                  )}
+                </TabsContent>
 
-              {selectedRun.discrepancies?.length === 0 && selectedRun.errors?.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground">
-                  <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
-                  <p>All wallets matched successfully!</p>
-                </div>
-              )}
+                {/* Escrow Discrepancies Tab */}
+                <TabsContent value="escrows" className="mt-4">
+                  {getEscrowDiscrepancies(selectedRun).length > 0 ? (
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-medium">Escrow Discrepancies</h4>
+                      </div>
+                      <ScrollArea className="h-[300px] rounded-md border">
+                        <div className="p-3 space-y-2">
+                          {getEscrowDiscrepancies(selectedRun).map((e, i) => (
+                            <div
+                              key={i}
+                              className="p-3 rounded-lg bg-muted/50 border text-sm space-y-2"
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <Receipt className="h-4 w-4 text-muted-foreground" />
+                                  <span className="font-medium">
+                                    {e.taskTitle || `Task ${e.taskId.slice(0, 8)}...`}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {getEscrowTypeBadge(e.type)}
+                                  {e.type !== 'escrow_not_found' && (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => handleFixEscrow(e)}
+                                      disabled={fixingEscrowId === e.escrowId}
+                                      title="Update escrow to match TradeSafe"
+                                    >
+                                      {fixingEscrowId === e.escrowId ? (
+                                        <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                                      ) : (
+                                        <RefreshCcw className="h-3 w-3 mr-1" />
+                                      )}
+                                      Fix
+                                    </Button>
+                                  )}
+                                  <Link to={`/admin/tasks?search=${e.taskId}`}>
+                                    <Button size="sm" variant="ghost" title="View task">
+                                      <LinkIcon className="h-3 w-3" />
+                                    </Button>
+                                  </Link>
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-muted-foreground">Local:</span>
+                                  {getEscrowStatusBadge(e.localStatus)}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-muted-foreground">TradeSafe:</span>
+                                  <Badge variant="outline">{e.tradeSafeState}</Badge>
+                                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                                  {getEscrowStatusBadge(e.expectedStatus)}
+                                </div>
+                              </div>
+                              {e.amount && (
+                                <div className="text-xs">
+                                  <span className="text-muted-foreground">Amount:</span>{' '}
+                                  {formatCurrency(e.amount)}
+                                </div>
+                              )}
+                              <div className="text-xs text-muted-foreground">
+                                Provider Ref: {e.providerRef}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
+                      <p>All escrows matched successfully!</p>
+                    </div>
+                  )}
+                </TabsContent>
+
+                {/* Errors Tab */}
+                <TabsContent value="errors" className="mt-4">
+                  {selectedRun.errors && selectedRun.errors.length > 0 ? (
+                    <div>
+                      <h4 className="font-medium mb-2 text-red-500">Errors</h4>
+                      <ScrollArea className="h-[250px] rounded-md border border-red-500/20">
+                        <div className="p-3 space-y-1">
+                          {selectedRun.errors.map((err, i) => (
+                            <p key={i} className="text-xs text-red-500">
+                              {err}
+                            </p>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
+                      <p>No errors during reconciliation!</p>
+                    </div>
+                  )}
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
         )}
