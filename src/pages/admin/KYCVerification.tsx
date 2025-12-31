@@ -101,6 +101,33 @@ const KYCVerification = () => {
     }
   }, [selectedCase?.user_id]);
 
+  // Auto-deselect case if it's no longer in the filtered list (e.g., status changed)
+  useEffect(() => {
+    if (selectedCase && cases) {
+      const stillExists = cases.some(c => c.user_id === selectedCase.user_id);
+      if (!stillExists) {
+        setSelectedCase(null);
+        setSelectedDocument(null);
+        setDocumentPreviewUrl(null);
+      } else {
+        // Update the selected case with latest data
+        const updatedCase = cases.find(c => c.user_id === selectedCase.user_id);
+        if (updatedCase) {
+          setSelectedCase(updatedCase);
+          // Update selected document if it still exists, otherwise select first
+          if (selectedDocument) {
+            const updatedDoc = updatedCase.documents.find(d => d.id === selectedDocument.id);
+            if (updatedDoc) {
+              setSelectedDocument(updatedDoc);
+            } else {
+              setSelectedDocument(updatedCase.documents[0] || null);
+            }
+          }
+        }
+      }
+    }
+  }, [cases]);
+
   const loadDocumentPreview = async (filePath: string) => {
     setPreviewLoading(true);
     try {
