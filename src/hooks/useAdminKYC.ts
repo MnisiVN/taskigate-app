@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,6 +53,31 @@ const computeCaseStatus = (documents: KYCDocument[]): KYCCase['caseStatus'] => {
 };
 
 export const useAdminKYCCases = (statusFilter?: 'pending' | 'approved' | 'rejected' | 'revision_requested' | 'all') => {
+  const queryClient = useQueryClient();
+
+  // Subscribe to real-time updates for kyc_documents
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-kyc-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
+          schema: 'public',
+          table: 'kyc_documents',
+        },
+        () => {
+          // Invalidate the query to refetch data
+          queryClient.invalidateQueries({ queryKey: ['admin-kyc-cases'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
   return useQuery({
     queryKey: ['admin-kyc-cases', statusFilter],
     queryFn: async () => {
