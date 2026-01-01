@@ -17,7 +17,7 @@ import {
 const COLORS = ['hsl(var(--primary))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
 const PlatformAnalytics = () => {
-  const [period, setPeriod] = useState<'week' | 'month' | 'year'>('month');
+  const [period, setPeriod] = useState<'week' | 'month' | 'year'>('year');
   const { data: analytics, isLoading, refetch } = useAdminAnalytics(period);
 
   if (isLoading) {
