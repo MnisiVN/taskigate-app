@@ -32,14 +32,14 @@ const EscrowsManagement = () => {
     const variants: Record<string, string> = {
       pending_deposit: 'bg-yellow-500/20 text-yellow-500',
       escrow_funded: 'bg-blue-500/20 text-blue-500',
-      started: 'bg-purple-500/20 text-purple-500',
+      in_progress: 'bg-purple-500/20 text-purple-500',
       releasable: 'bg-cyan-500/20 text-cyan-500',
       released: 'bg-green-500/20 text-green-500',
       refunded: 'bg-orange-500/20 text-orange-500',
       disputed: 'bg-red-500/20 text-red-500',
       failed: 'bg-red-500/20 text-red-500',
     };
-    return <Badge className={variants[status] || 'bg-muted'}>{status.replace('_', ' ')}</Badge>;
+    return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
   };
 
   const columns = [
@@ -98,7 +98,7 @@ const EscrowsManagement = () => {
       key: 'actions',
       header: 'Actions',
       render: (escrow: any) => (
-        ['escrow_funded', 'started', 'releasable'].includes(escrow.status) && (
+        ['escrow_funded', 'in_progress', 'releasable'].includes(escrow.status) && (
           <div className="flex gap-2">
             <Button 
               size="sm" 
@@ -129,7 +129,7 @@ const EscrowsManagement = () => {
   ];
 
   const pendingAmount = escrows
-    ?.filter(e => ['escrow_funded', 'started', 'releasable'].includes(e.status))
+    ?.filter(e => ['escrow_funded', 'in_progress', 'releasable'].includes(e.status))
     .reduce((sum, e) => sum + e.amount, 0) || 0;
 
   return (
@@ -142,28 +142,28 @@ const EscrowsManagement = () => {
               R{pendingAmount.toLocaleString()} currently held in escrow
             </p>
           </div>
-          <Button variant="outline" onClick={() => refetch()}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
-        </div>
-
-        <div className="flex gap-4">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="pending_deposit">Pending Deposit</SelectItem>
-              <SelectItem value="escrow_funded">Funded</SelectItem>
-              <SelectItem value="started">Started</SelectItem>
-              <SelectItem value="releasable">Releasable</SelectItem>
-              <SelectItem value="released">Released</SelectItem>
-              <SelectItem value="refunded">Refunded</SelectItem>
-              <SelectItem value="disputed">Disputed</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="pending_deposit">Pending Deposit</SelectItem>
+                <SelectItem value="escrow_funded">Escrow Funded</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="releasable">Releasable</SelectItem>
+                <SelectItem value="released">Released</SelectItem>
+                <SelectItem value="refunded">Refunded</SelectItem>
+                <SelectItem value="disputed">Disputed</SelectItem>
+                <SelectItem value="failed">Failed</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" onClick={() => refetch()}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
         </div>
 
         <AdminDataTable
