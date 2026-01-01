@@ -38,8 +38,8 @@ export const useTaskConversations = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
-      // Parallel fetch: Get user's tasks, bids, and escalation threads simultaneously
-      const [bidsAsTaskerResult, taskMessageSummaryResult, escalationMessageSummaryResult] = await Promise.all([
+      // Parallel fetch: Get user's tasks, bids, and message threads
+      const [bidsAsTaskerResult, taskMessageSummaryResult] = await Promise.all([
         // Get accepted bids where user is the tasker
         supabase
           .from("bids")
@@ -55,60 +55,52 @@ export const useTaskConversations = () => {
           .eq("sender_id", user.id)
           .order("created_at", { ascending: false })
           .limit(50),
-        
-        // Get escalation message threads the user participated in
-        supabase
-          .from("messages")
-          .select("thread_id, created_at")
-          .eq("thread_type", "escalation")
-          .order("created_at", { ascending: false })
-          .limit(50)
       ]);
 
       const bidsAsTasker = (bidsAsTaskerResult.data || []) as AcceptedBid[];
       const taskMessageThreadIds = Array.from(new Set(taskMessageSummaryResult.data?.map(m => m.thread_id) || []));
-      const escalationThreadIds = Array.from(new Set(escalationMessageSummaryResult.data?.map(m => m.thread_id) || []));
 
       // Build task query with all relevant task IDs
       const acceptedTaskIdsFromTaskerBids = bidsAsTasker.map(b => b.task_id);
       const allRelevantTaskIds = Array.from(new Set([...acceptedTaskIdsFromTaskerBids, ...taskMessageThreadIds]));
 
-      // Parallel fetch tasks and escalation amendments
-      const [tasksResult, escalationAmendmentsResult] = await Promise.all([
-        // Get all relevant tasks
-        supabase
-          .from("tasks")
-          .select("id, title, status, client_id, accepted_bid_id")
-          .or(`client_id.eq.${user.id}${allRelevantTaskIds.length > 0 ? `,id.in.(${allRelevantTaskIds.join(',')})` : ''}`)
-          .order("updated_at", { ascending: false })
-          .limit(50),
-        
-        // Get escalation amendments if there are escalation threads
-        escalationThreadIds.length > 0
-          ? supabase
-              .from("amendments")
-              .select(`
-                id,
-                task_id,
-                status,
-                tasks!inner (
-                  id,
-                  title,
-                  client_id,
-                  accepted_bid_id
-                )
-              `)
-              .in("id", escalationThreadIds)
-          : Promise.resolve({ data: [] })
-      ]);
+      // Get user's tasks
+      const { data: userTasks } = await supabase
+        .from("tasks")
+        .select("id, title, status, client_id, accepted_bid_id")
+        .or(`client_id.eq.${user.id}${allRelevantTaskIds.length > 0 ? `,id.in.(${allRelevantTaskIds.join(',')})` : ''}`)
+        .order("updated_at", { ascending: false })
+        .limit(50);
+      
+      const tasks = userTasks || [];
+      const taskIds = tasks.map(t => t.id);
 
-      const tasks = tasksResult.data || [];
-      const escalationAmendments = escalationAmendmentsResult.data || [];
+      // Get escalated amendments for user's tasks (regardless of whether there are messages)
+      // This ensures the user sees escalation threads even before any messages are sent
+      const { data: userEscalationAmendments } = taskIds.length > 0
+        ? await supabase
+            .from("amendments")
+            .select(`
+              id,
+              task_id,
+              status,
+              escalated_at,
+              tasks!inner (
+                id,
+                title,
+                client_id,
+                accepted_bid_id
+              )
+            `)
+            .in("task_id", taskIds)
+            .eq("status", "escalated")
+            .order("escalated_at", { ascending: false })
+        : { data: [] };
+      
+      const escalationAmendments = userEscalationAmendments || [];
+      const escalationThreadIds = escalationAmendments.map((a: any) => a.id);
 
       if (tasks.length === 0 && escalationAmendments.length === 0) return [];
-
-      const taskIds = tasks.map(t => t.id);
-      const allThreadIds = [...taskIds, ...escalationThreadIds];
 
       // Get accepted bids for tasks where user is the CLIENT (to find tasker info)
       const clientTaskIds = tasks.filter(t => t.client_id === user.id && t.accepted_bid_id).map(t => t.accepted_bid_id);
@@ -244,11 +236,10 @@ export const useTaskConversations = () => {
           };
         });
 
-      // Build escalation conversations
+      // Build escalation conversations - include even if no messages yet (show placeholder)
       const escalationConversations: TaskConversation[] = escalationAmendments
-        .filter((amendment: any) => escalationLastMessageMap.has(amendment.id))
         .map((amendment: any) => {
-          const lastMessage = escalationLastMessageMap.get(amendment.id)!;
+          const lastMessage = escalationLastMessageMap.get(amendment.id);
           const task = amendment.tasks;
           const isClient = task?.client_id === user.id;
           
@@ -269,8 +260,8 @@ export const useTaskConversations = () => {
             id: amendment.id,
             task_id: task?.id || '',
             task_title: `🛡️ Escalation: ${task?.title || 'Unknown Task'}`,
-            last_message: lastMessage.body,
-            last_message_time: lastMessage.created_at,
+            last_message: lastMessage?.body || "Escalation opened - awaiting discussion",
+            last_message_time: lastMessage?.created_at || amendment.escalated_at || new Date().toISOString(),
             unread_count: Math.min(escalationUnreadCountMap.get(amendment.id) || 0, 99),
             other_user_name: otherUserName,
             other_user_avatar: otherUserProfile?.avatar_url || null,
