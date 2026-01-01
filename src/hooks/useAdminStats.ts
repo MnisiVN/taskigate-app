@@ -60,17 +60,17 @@ export const useAdminStats = () => {
       const tasks = tasksResult.data || [];
       const openTasks = tasks.filter(t => t.status === 'open').length;
       const inProgressTasks = tasks.filter(t => 
-        ['in_progress', 'in_escrow', 'funded', 'assigned'].includes(t.status)
+        ['in_progress', 'assigned_funded', 'assigned_not_funded', 'assigned', 'funded', 'in_escrow'].includes(t.status)
       ).length;
       const completedTasks = tasks.filter(t => t.status === 'completed').length;
 
       // Calculate escrow stats
       const escrows = escrowsResult.data || [];
       const pendingEscrows = escrows.filter(e => 
-        ['pending_deposit', 'escrow_funded', 'started'].includes(e.status)
+        ['pending_deposit', 'escrow_funded', 'in_progress', 'started'].includes(e.status)
       ).length;
       const totalEscrowValue = escrows
-        .filter(e => ['escrow_funded', 'started', 'releasable'].includes(e.status))
+        .filter(e => ['escrow_funded', 'in_progress', 'started', 'releasable'].includes(e.status))
         .reduce((sum, e) => sum + Number(e.amount), 0);
 
       return {

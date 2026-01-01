@@ -79,10 +79,12 @@ const TasksManagement = () => {
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
       open: 'bg-blue-500/20 text-blue-500',
-      assigned: 'bg-yellow-500/20 text-yellow-500',
+      assigned_not_funded: 'bg-amber-500/20 text-amber-500',
+      assigned_funded: 'bg-indigo-500/20 text-indigo-500',
+      assigned: 'bg-yellow-500/20 text-yellow-500',           // Legacy
       in_progress: 'bg-purple-500/20 text-purple-500',
-      in_escrow: 'bg-cyan-500/20 text-cyan-500',
-      funded: 'bg-teal-500/20 text-teal-500',
+      in_escrow: 'bg-cyan-500/20 text-cyan-500',              // Legacy
+      funded: 'bg-teal-500/20 text-teal-500',                 // Legacy
       completion_requested: 'bg-indigo-500/20 text-indigo-500',
       awaiting_review: 'bg-pink-500/20 text-pink-500',
       completed: 'bg-green-500/20 text-green-500',
@@ -99,7 +101,8 @@ const TasksManagement = () => {
     const variants: Record<string, string> = {
       pending_deposit: 'bg-yellow-500/20 text-yellow-500',
       escrow_funded: 'bg-green-500/20 text-green-500',
-      started: 'bg-purple-500/20 text-purple-500',
+      in_progress: 'bg-purple-500/20 text-purple-500',
+      started: 'bg-purple-500/20 text-purple-500',            // Legacy
       releasable: 'bg-cyan-500/20 text-cyan-500',
       released: 'bg-green-500/20 text-green-500',
       refunded: 'bg-orange-500/20 text-orange-500',
