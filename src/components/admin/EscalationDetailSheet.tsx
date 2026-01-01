@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { useAdminEscalationDetails, useAdminSendEscalationMessage, EscalationDetails } from '@/hooks/useAdminEscalationDetails';
 import { useResolveEscalation } from '@/hooks/useEscalation';
+import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { ISSUE_TYPE_CONFIG, IssueType, inferIssueType } from '@/lib/issueTypes';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
@@ -83,6 +84,14 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
   const latestAmendment = details?.amendments?.[0];
   const issueType = latestAmendment ? inferIssueType(latestAmendment) : 'discount';
   const issueConfig = ISSUE_TYPE_CONFIG[issueType];
+
+  // Real-time subscription for escalation messages
+  useRealtimeSubscription({
+    table: 'messages',
+    queryKeys: [['admin-escalation-details', taskId]],
+    filter: latestAmendment ? `thread_id=eq.${latestAmendment.id}` : undefined,
+    enabled: open && !!latestAmendment,
+  });
 
   const handleSendMessage = async () => {
     if (!taskId || !messageText.trim() || !latestAmendment) return;
