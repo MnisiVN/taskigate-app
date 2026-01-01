@@ -74,9 +74,9 @@ Deno.serve(async (req) => {
         ? String(allocations[0].state).toUpperCase() 
         : null;
 
-    // Generate a unique event ID for idempotency
-    const eventId = payload.webhook_id ?? payload.event_id ?? payload.id ?? 
-      `${transactionId ?? 'unknown'}-${event ?? state ?? 'event'}-${Date.now()}`;
+    // Generate a unique event ID for idempotency (include allocation state to handle state changes)
+    const eventId = payload.webhook_id ?? payload.event_id ?? 
+      `${transactionId ?? 'unknown'}-${event ?? state ?? 'unknown'}-${allocationState ?? 'noalloc'}`;
 
     if (!transactionId && !reference) {
       console.error(`[${correlationId}] No transaction ID or reference in payload`);
