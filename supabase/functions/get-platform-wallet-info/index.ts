@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
     const graphqlEndpoint = isProduction 
       ? 'https://api.tradesafe.co.za/graphql' 
-      : 'https://api.sandbox.tradesafe.co.za/graphql';
+      : 'https://api-developer.tradesafe.dev/graphql';
 
     if (action === 'balance') {
       // Use same query as user wallets - token query

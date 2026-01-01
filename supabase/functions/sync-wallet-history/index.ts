@@ -269,7 +269,7 @@ async function fetchTradeSafeStatement(tokenId: string, accessToken: string): Pr
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
   const graphqlEndpoint = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api.sandbox.tradesafe.co.za/graphql';
+    : 'https://api-developer.tradesafe.dev/graphql';
 
   // Use tokenStatement query (not nested under token)
   const query = `

@@ -233,10 +233,8 @@ async function getTradeSafeAccessToken(): Promise<string> {
   const clientSecret = Deno.env.get('TRADESAFE_CLIENT_SECRET');
   const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
   
-  // Use auth subdomain, not api subdomain for OAuth
-  const authUrl = environment === 'production' 
-    ? 'https://auth.tradesafe.co.za/oauth/token'
-    : 'https://auth.sandbox.tradesafe.co.za/oauth/token';
+  // Auth URL is the same for both production and sandbox
+  const authUrl = 'https://auth.tradesafe.co.za/oauth/token';
 
   const response = await fetch(authUrl, {
     method: 'POST',
@@ -260,10 +258,10 @@ async function getTradeSafeAccessToken(): Promise<string> {
 
 async function releaseFunds(accessToken: string, transactionId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
-    const baseUrl = environment === 'production' 
+    const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+    const baseUrl = isProduction 
       ? 'https://api.tradesafe.co.za'
-      : 'https://api-sandbox.tradesafe.co.za';
+      : 'https://api-developer.tradesafe.dev';
 
     const response = await fetch(`${baseUrl}/api/transaction/${transactionId}/release`, {
       method: 'POST',
@@ -288,10 +286,10 @@ async function releaseFunds(accessToken: string, transactionId: string): Promise
 
 async function refundTransaction(accessToken: string, transactionId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
-    const baseUrl = environment === 'production' 
+    const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+    const baseUrl = isProduction 
       ? 'https://api.tradesafe.co.za'
-      : 'https://api-sandbox.tradesafe.co.za';
+      : 'https://api-developer.tradesafe.dev';
 
     // TradeSafe refund endpoint (may vary - check their API docs)
     const response = await fetch(`${baseUrl}/api/transaction/${transactionId}/cancel`, {

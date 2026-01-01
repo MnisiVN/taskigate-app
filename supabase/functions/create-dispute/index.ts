@@ -225,7 +225,7 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
     const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
     const graphqlEndpoint = isProduction 
       ? 'https://api.tradesafe.co.za/graphql' 
-      : 'https://api.sandbox.tradesafe.co.za/graphql';
+      : 'https://api-developer.tradesafe.dev/graphql';
 
     const graphqlQuery = {
       query: `
@@ -284,7 +284,7 @@ async function disputeDelivery(accessToken: string, allocationId: string): Promi
     const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
     const graphqlEndpoint = isProduction 
       ? 'https://api.tradesafe.co.za/graphql' 
-      : 'https://api.sandbox.tradesafe.co.za/graphql';
+      : 'https://api-developer.tradesafe.dev/graphql';
 
     const graphqlQuery = {
       query: `
