@@ -68,7 +68,7 @@ const filterToTabMap: Record<string, TabKey | "all"> = {
   open: "review_bids",
   awaiting_review: "awaiting_review",
   disputed: "disputed",
-  amendment_requested: "amendments",
+  issue_raised: "amendments",
   completed: "completed",
 };
 
@@ -225,7 +225,7 @@ export default function MyTasks() {
       case "disputed":
         return tasksData.clientDisputed || [];
       case "amendments":
-        return tasksData.clientAmendmentRequested || [];
+        return tasksData.clientIssueRaised || [];
       default:
         return [];
     }
@@ -292,7 +292,7 @@ export default function MyTasks() {
       case "disputed":
         return tasksData.clientDisputed?.length || 0;
       case "amendments":
-        return tasksData.clientAmendmentRequested?.length || 0;
+        return tasksData.clientIssueRaised?.length || 0;
       default:
         return 0;
     }

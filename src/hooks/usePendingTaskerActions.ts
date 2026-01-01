@@ -26,17 +26,24 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
       const acceptedBidIds = taskerBids?.map(b => b.id) || [];
       const taskIds = taskerBids?.map(b => b.task_id) || [];
 
-      // Count tasks ready to start (funded status OR assigned with escrow_funded)
+      // Count tasks ready to start (funded, assigned_funded status OR assigned with escrow_funded)
       let readyToStartCount = 0;
       if (acceptedBidIds.length > 0) {
-        // First count "funded" status tasks
+        // Count "funded" status tasks
         const { count: fundedCount } = await supabase
           .from("tasks")
           .select("id", { count: "exact", head: true })
           .eq("status", "funded")
           .in("accepted_bid_id", acceptedBidIds);
         
-        // Then count "assigned" status tasks with escrow_funded
+        // Count "assigned_funded" status tasks
+        const { count: assignedFundedCount } = await supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "assigned_funded")
+          .in("accepted_bid_id", acceptedBidIds);
+        
+        // Count "assigned" status tasks with escrow_funded
         const { data: assignedTasks } = await supabase
           .from("tasks")
           .select("id")
@@ -55,7 +62,7 @@ export const usePendingTaskerActions = (userId: string | undefined) => {
           assignedWithEscrowCount = escrowFundedCount || 0;
         }
         
-        readyToStartCount = (fundedCount || 0) + assignedWithEscrowCount;
+        readyToStartCount = (fundedCount || 0) + (assignedFundedCount || 0) + assignedWithEscrowCount;
       }
 
       // Count tasks in progress or amendment approved (need to complete/resubmit)
