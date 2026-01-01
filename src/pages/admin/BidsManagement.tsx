@@ -143,9 +143,9 @@ const BidsManagement = () => {
       key: 'task',
       header: 'Task',
       render: (bid: any) => (
-        <div className="max-w-xs flex items-center justify-between gap-2">
-          <p className="font-medium truncate text-sm">{bid.task?.title}</p>
-          {getTaskStatusBadge(bid.task?.status)}
+        <div className="flex items-center gap-2">
+          <p className="font-medium truncate text-sm flex-1 min-w-0">{bid.task?.title}</p>
+          <div className="shrink-0">{getTaskStatusBadge(bid.task?.status)}</div>
         </div>
       ),
     },
