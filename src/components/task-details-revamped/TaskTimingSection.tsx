@@ -68,9 +68,9 @@ export const TaskTimingSection = ({
       <div className="flex flex-wrap items-center gap-3">
         {/* Date Preference */}
         {dateDisplay && (
-          <div className="flex items-center gap-2 text-sm">
-            <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10">
-              <Calendar className="h-4 w-4 text-primary" />
+          <div className="flex items-center gap-2 text-xs xs:text-sm">
+            <div className="flex items-center justify-center h-7 w-7 xs:h-8 xs:w-8 rounded-full bg-primary/10">
+              <Calendar className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-primary" />
             </div>
             <span className="text-foreground">{dateDisplay}</span>
           </div>
@@ -78,9 +78,9 @@ export const TaskTimingSection = ({
         
         {/* Time Preference */}
         {timeDisplay && (
-          <div className="flex items-center gap-2 text-sm">
-            <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10">
-              <Clock className="h-4 w-4 text-primary" />
+          <div className="flex items-center gap-2 text-xs xs:text-sm">
+            <div className="flex items-center justify-center h-7 w-7 xs:h-8 xs:w-8 rounded-full bg-primary/10">
+              <Clock className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-primary" />
             </div>
             <span className="text-foreground">{timeDisplay}</span>
           </div>
@@ -89,9 +89,9 @@ export const TaskTimingSection = ({
 
       {/* Urgent Text */}
       {isUrgent && (
-        <div className="flex items-center gap-2 text-sm text-destructive font-medium">
-          <div className="flex items-center justify-center h-8 w-8 rounded-full bg-destructive/10">
-            <AlertCircle className="h-4 w-4 text-destructive" />
+        <div className="flex items-center gap-2 text-xs xs:text-sm text-destructive font-medium">
+          <div className="flex items-center justify-center h-7 w-7 xs:h-8 xs:w-8 rounded-full bg-destructive/10">
+            <AlertCircle className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-destructive" />
           </div>
           <span>URGENT - Needs immediate attention</span>
         </div>
