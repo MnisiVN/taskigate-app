@@ -372,7 +372,7 @@ const TasksManagement = () => {
                             <p className="font-medium">{acceptedBid.tasker?.first_name} {acceptedBid.tasker?.last_name}</p>
                             <p className="text-xs text-muted-foreground">Accepted bid: R{acceptedBid.amount?.toLocaleString()}</p>
                           </div>
-                          <Badge className="bg-green-500/20 text-green-500">Accepted</Badge>
+                          <Badge className="bg-green-500 text-white">Accepted</Badge>
                         </div>
                       </div>
                     </>
