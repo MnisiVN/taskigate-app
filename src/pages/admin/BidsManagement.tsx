@@ -237,17 +237,17 @@ const BidsManagement = () => {
               <ScrollArea className="max-h-[70vh] w-full overflow-x-hidden">
                 <div className="space-y-6 pr-4 overflow-hidden">
                   {/* Bid Amount & ETA */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                  <div className="grid grid-cols-[1fr_1fr] gap-3">
+                    <div className="flex items-center gap-2 p-3 bg-muted rounded-lg overflow-hidden">
                       <DollarSign className="h-5 w-5 text-muted-foreground shrink-0" />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-xs text-muted-foreground">Bid Amount</p>
                         <p className="text-lg font-bold truncate">R{viewBid.amount?.toLocaleString()}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                    <div className="flex items-center gap-2 p-3 bg-muted rounded-lg overflow-hidden">
                       <Clock className="h-5 w-5 text-muted-foreground shrink-0" />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-xs text-muted-foreground">Estimated Time</p>
                         <p className="text-lg font-bold truncate">{viewBid.eta_days} day{viewBid.eta_days !== 1 ? 's' : ''}</p>
                       </div>
