@@ -30,6 +30,21 @@ export const useAdminEscrows = (status?: string) => {
         profile_user_ids: allUserIds 
       });
 
+      // Get task info for escrows with ref_type = 'task'
+      const taskIds = data.filter(e => e.ref_type === 'task').map(e => e.ref_id);
+      let taskMap = new Map<string, { id: string; title: string; status: string }>();
+      
+      if (taskIds.length > 0) {
+        const { data: tasks } = await supabase
+          .from('tasks')
+          .select('id, title, status')
+          .in('id', taskIds);
+        
+        if (tasks) {
+          taskMap = new Map(tasks.map(t => [t.id, t]));
+        }
+      }
+
       type ProfileData = { user_id: string; first_name: string | null; last_name: string | null; avatar_url: string | null };
       const profileMap = new Map<string, ProfileData>(
         (profiles as ProfileData[] || []).map(p => [p.user_id, p])
@@ -39,6 +54,7 @@ export const useAdminEscrows = (status?: string) => {
         ...escrow,
         payer_profile: profileMap.get(escrow.payer_id),
         payee_profile: profileMap.get(escrow.payee_id),
+        task: escrow.ref_type === 'task' ? taskMap.get(escrow.ref_id) : null,
       }));
     },
   });
@@ -51,10 +67,12 @@ export const useUpdateEscrowStatus = () => {
   return useMutation({
     mutationFn: async ({ 
       escrowId, 
-      status 
+      status,
+      previousStatus,
     }: { 
       escrowId: string; 
-      status: 'released' | 'refunded';
+      status: string;
+      previousStatus?: string;
     }) => {
       const { error } = await supabase
         .from('escrows')
@@ -67,10 +85,10 @@ export const useUpdateEscrowStatus = () => {
       if (user?.id) {
         await supabase.from('admin_audit').insert({
           admin_id: user.id,
-          action: status === 'released' ? 'release' : 'refund',
+          action: 'update_status',
           entity_type: 'escrow',
           entity_id: escrowId,
-          diff_json: { status },
+          diff_json: { from: previousStatus, to: status },
         });
       }
     },
