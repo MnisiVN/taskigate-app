@@ -1865,6 +1865,10 @@ export type Database = {
         Args: { task_uuid: string; user_uuid: string }
         Returns: boolean
       }
+      is_escalation_participant: {
+        Args: { amendment_uuid: string; user_uuid: string }
+        Returns: boolean
+      }
       is_task_in_exclusive_window: {
         Args: { task_row: Database["public"]["Tables"]["tasks"]["Row"] }
         Returns: boolean
