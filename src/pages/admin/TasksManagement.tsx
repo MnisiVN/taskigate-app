@@ -306,7 +306,7 @@ const TasksManagement = () => {
                       </div>
                     )}
                     {viewTask.is_urgent && (
-                      <Badge variant="destructive">Urgent</Badge>
+                      <Badge variant="destructive" className="text-xs px-1.5 py-0.5 h-auto">Urgent</Badge>
                     )}
                   </div>
 
