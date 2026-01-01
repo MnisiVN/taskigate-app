@@ -29,16 +29,21 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
-import { MoreHorizontal, Ban, CheckCircle, User, Shield, Briefcase, Eye, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { MoreHorizontal, Ban, CheckCircle, User, Shield, Briefcase, Eye, RefreshCw, MapPin, Phone, Star, Calendar, AlertTriangle } from 'lucide-react';
 
 const UsersManagement = () => {
-  const navigate = useNavigate();
   const [roleFilter, setRoleFilter] = useState<'all' | 'client' | 'tasker' | 'admin'>('all');
   const [kycFilter, setKycFilter] = useState<'all' | 'unverified' | 'pending' | 'verified'>('all');
   const [suspendedFilter, setSuspendedFilter] = useState<'all' | 'yes' | 'no'>('all');
   const [suspendDialog, setSuspendDialog] = useState<{ open: boolean; user: AdminUser | null }>({
+    open: false,
+    user: null,
+  });
+  const [profileDialog, setProfileDialog] = useState<{ open: boolean; user: AdminUser | null }>({
     open: false,
     user: null,
   });
@@ -146,7 +151,7 @@ const UsersManagement = () => {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => navigate(`/taskers/${user.user_id}`)}>
+            <DropdownMenuItem onClick={() => setProfileDialog({ open: true, user })}>
               <Eye className="h-4 w-4 mr-2" />
               View Profile
             </DropdownMenuItem>
@@ -180,6 +185,9 @@ const UsersManagement = () => {
       setSuspendDialog({ open: false, user: null });
     }
   };
+
+  const selectedUser = profileDialog.user;
+  const isSuspended = selectedUser?.suspended_until && new Date(selectedUser.suspended_until) > new Date();
 
   return (
     <AdminLayout>
@@ -244,6 +252,178 @@ const UsersManagement = () => {
           searchKeys={['first_name', 'last_name', 'location'] as any}
           showExport
         />
+
+        {/* Profile View Dialog */}
+        <Dialog open={profileDialog.open} onOpenChange={(open) => setProfileDialog({ open, user: open ? profileDialog.user : null })}>
+          <DialogContent className="max-w-2xl max-h-[90vh]">
+            <DialogHeader>
+              <DialogTitle>User Profile</DialogTitle>
+              <DialogDescription>
+                Detailed profile information
+              </DialogDescription>
+            </DialogHeader>
+            {selectedUser && (
+              <ScrollArea className="max-h-[60vh] pr-4">
+                <div className="space-y-6">
+                  {/* Header with Avatar */}
+                  <div className="flex items-start gap-4">
+                    <Avatar className="h-20 w-20">
+                      <AvatarImage src={selectedUser.avatar_url || undefined} />
+                      <AvatarFallback className="text-2xl">
+                        {selectedUser.first_name?.[0]}{selectedUser.last_name?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 space-y-2">
+                      <h3 className="text-xl font-semibold">
+                        {selectedUser.first_name} {selectedUser.last_name}
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {getRoleBadge(selectedUser.role)}
+                        {getKycBadge(selectedUser.kyc_status)}
+                        {isSuspended ? (
+                          <Badge variant="destructive">Suspended</Badge>
+                        ) : (
+                          <Badge className="bg-green-500/10 text-green-500">Active</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* User Details Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium flex items-center gap-2">
+                          <User className="h-4 w-4" />
+                          User ID
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-xs font-mono text-muted-foreground break-all">{selectedUser.user_id}</p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium flex items-center gap-2">
+                          <MapPin className="h-4 w-4" />
+                          Location
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm">{selectedUser.location || 'Not specified'}</p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium flex items-center gap-2">
+                          <Phone className="h-4 w-4" />
+                          Phone
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm">{selectedUser.phone || 'Not specified'}</p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium flex items-center gap-2">
+                          <Star className="h-4 w-4" />
+                          Rating
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm">
+                          {selectedUser.rating ? `${selectedUser.rating.toFixed(1)} ⭐` : 'No rating'}
+                          {selectedUser.total_reviews ? ` (${selectedUser.total_reviews} reviews)` : ''}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          Joined
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm">{format(new Date(selectedUser.created_at), 'PPP')}</p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Bio Section */}
+                  {selectedUser.bio && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Bio</h4>
+                        <p className="text-sm text-muted-foreground">{selectedUser.bio}</p>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Suspension Info */}
+                  {isSuspended && (
+                    <>
+                      <Separator />
+                      <Card className="border-destructive/50 bg-destructive/5">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm font-medium flex items-center gap-2 text-destructive">
+                            <AlertTriangle className="h-4 w-4" />
+                            Suspension Details
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm">
+                            Suspended until: {format(new Date(selectedUser.suspended_until!), 'PPP')}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </>
+                  )}
+                </div>
+              </ScrollArea>
+            )}
+            <DialogFooter className="flex gap-2">
+              {selectedUser && (
+                <>
+                  {isSuspended ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        unsuspendUser.mutate(selectedUser.user_id);
+                        setProfileDialog({ open: false, user: null });
+                      }}
+                    >
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Unsuspend
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="destructive"
+                      onClick={() => {
+                        setProfileDialog({ open: false, user: null });
+                        setSuspendDialog({ open: true, user: selectedUser });
+                      }}
+                    >
+                      <Ban className="h-4 w-4 mr-2" />
+                      Suspend
+                    </Button>
+                  )}
+                </>
+              )}
+              <Button variant="outline" onClick={() => setProfileDialog({ open: false, user: null })}>
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Suspend Dialog */}
         <Dialog open={suspendDialog.open} onOpenChange={(open) => setSuspendDialog({ open, user: suspendDialog.user })}>
