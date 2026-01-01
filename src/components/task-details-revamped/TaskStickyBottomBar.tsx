@@ -93,7 +93,7 @@ export const TaskStickyBottomBar = ({
               <Button
                 variant={getButtonVariant(leftAction.variant)}
                 className={cn(
-                  "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
+                  "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 truncate",
                   getButtonClasses(leftAction.variant)
                 )}
                 onClick={leftAction.onClick}
@@ -116,7 +116,7 @@ export const TaskStickyBottomBar = ({
               <Button
                 variant={getButtonVariant(rightAction.variant)}
                 className={cn(
-                  "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
+                  "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 truncate",
                   getButtonClasses(rightAction.variant)
                 )}
                 onClick={rightAction.onClick}
@@ -166,7 +166,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(secondaryAction.variant)}
               className={cn(
-                "flex-1 h-11 rounded-full min-w-0 truncate text-xs sm:text-sm",
+                "flex-1 h-11 rounded-xl min-w-0 truncate text-xs sm:text-sm",
                 getButtonClasses(secondaryAction.variant)
               )}
               onClick={secondaryAction.onClick}
@@ -181,7 +181,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(primaryAction.variant)}
               className={cn(
-                "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-full min-w-0 truncate",
+                "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 truncate",
                 getButtonClasses(primaryAction.variant)
               )}
               onClick={primaryAction.onClick}
