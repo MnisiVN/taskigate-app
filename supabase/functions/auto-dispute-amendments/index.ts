@@ -261,7 +261,7 @@ async function getTransactionAllocationId(accessToken: string, transactionId: st
   const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
   const graphqlUrl = env === 'production'
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api-developer.tradesafe.dev/graphql';
+    : 'https://api.sandbox.tradesafe.co.za/graphql';
 
   const query = `
     query GetTransaction($id: ID!) {
@@ -313,7 +313,7 @@ async function disputeDelivery(
   const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
   const graphqlUrl = env === 'production'
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api-developer.tradesafe.dev/graphql';
+    : 'https://api.sandbox.tradesafe.co.za/graphql';
 
   const mutation = `
     mutation ($id: ID!, $comment: String!) {

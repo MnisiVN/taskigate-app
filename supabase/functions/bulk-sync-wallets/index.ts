@@ -255,7 +255,7 @@ async function fetchTradeSafeBalance(tokenId: string, accessToken: string): Prom
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
   const graphqlEndpoint = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api-developer.tradesafe.dev/graphql';
+    : 'https://api.sandbox.tradesafe.co.za/graphql';
 
   const query = `
     query GetToken($id: ID!) {
@@ -307,7 +307,7 @@ async function syncWalletHistory(
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
   const graphqlEndpoint = isProduction 
     ? 'https://api.tradesafe.co.za/graphql' 
-    : 'https://api-developer.tradesafe.dev/graphql';
+    : 'https://api.sandbox.tradesafe.co.za/graphql';
   
   // Use tokenStatement query (not nested under token)
   const query = `

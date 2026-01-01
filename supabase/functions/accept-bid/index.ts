@@ -210,7 +210,7 @@ async function calculateTaskerMetrics(taskerId: string, rating: number, correlat
       const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
       const graphqlEndpoint = isProduction
         ? "https://api.tradesafe.co.za/graphql"
-        : "https://api-developer.tradesafe.dev/graphql";
+        : "https://api.sandbox.tradesafe.co.za/graphql";
       
       // Get access token for TradeSafe API
       const earningsAccessToken = await getCachedAccessToken();
@@ -506,7 +506,7 @@ Deno.serve(async (req) => {
     const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
     const graphqlEndpoint = isProduction
       ? "https://api.tradesafe.co.za/graphql"
-      : "https://api-developer.tradesafe.dev/graphql";
+      : "https://api.sandbox.tradesafe.co.za/graphql";
 
     // Use tier-based fee instead of hardcoded value
     const commissionValue = tierFeePercent;

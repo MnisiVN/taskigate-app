@@ -452,7 +452,7 @@ async function getTransactionAllocation(
   const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
   const graphqlEndpoint = isProduction 
     ? "https://api.tradesafe.co.za/graphql" 
-    : "https://api-developer.tradesafe.dev/graphql";
+    : "https://api.sandbox.tradesafe.co.za/graphql";
 
   const graphqlQuery = {
     query: `
@@ -508,7 +508,7 @@ async function startDelivery(
   const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
   const graphqlEndpoint = isProduction 
     ? "https://api.tradesafe.co.za/graphql" 
-    : "https://api-developer.tradesafe.dev/graphql";
+    : "https://api.sandbox.tradesafe.co.za/graphql";
 
   const graphqlQuery = {
     query: `

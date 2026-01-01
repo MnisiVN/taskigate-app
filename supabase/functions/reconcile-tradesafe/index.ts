@@ -8,7 +8,7 @@ const corsHeaders = {
 function getTradeSafeGraphqlEndpoint(): string {
   const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
   const isProduction = env === 'production' || env === 'prod';
-  return isProduction ? 'https://api.tradesafe.co.za/graphql' : 'https://api-developer.tradesafe.dev/graphql';
+  return isProduction ? 'https://api.tradesafe.co.za/graphql' : 'https://api.sandbox.tradesafe.co.za/graphql';
 }
 
 interface Discrepancy {

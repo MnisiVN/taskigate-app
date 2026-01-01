@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
     const graphqlEndpoint =
       env === "production"
         ? "https://api.tradesafe.co.za/graphql"
-        : "https://api-developer.tradesafe.dev/graphql";
+        : "https://api.sandbox.tradesafe.co.za/graphql";
 
     // Get OAuth token
     const accessToken = await getTradeSafeAccessToken();

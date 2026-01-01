@@ -233,11 +233,12 @@ async function getTradeSafeAccessToken(): Promise<string> {
   const clientSecret = Deno.env.get('TRADESAFE_CLIENT_SECRET');
   const environment = Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production';
   
-  const baseUrl = environment === 'production' 
-    ? 'https://api.tradesafe.co.za'
-    : 'https://api-sandbox.tradesafe.co.za';
+  // Use auth subdomain, not api subdomain for OAuth
+  const authUrl = environment === 'production' 
+    ? 'https://auth.tradesafe.co.za/oauth/token'
+    : 'https://auth.sandbox.tradesafe.co.za/oauth/token';
 
-  const response = await fetch(`${baseUrl}/oauth/token`, {
+  const response = await fetch(authUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
