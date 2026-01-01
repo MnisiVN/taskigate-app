@@ -261,11 +261,13 @@ Deno.serve(async (req) => {
       }, 403);
     }
 
-    if (taskData.status !== "assigned") {
-      console.error(`[${correlationId}] Task ${taskId} status is ${taskData.status}, not 'assigned'`);
+    // Task must be in 'assigned_funded' status (or legacy 'funded'/'assigned' with funded escrow)
+    const validTaskStatuses = ['assigned_funded', 'funded', 'assigned'];
+    if (!validTaskStatuses.includes(taskData.status)) {
+      console.error(`[${correlationId}] Task ${taskId} status is ${taskData.status}, not a valid starting status`);
       return json({ 
         error: "Invalid task status", 
-        message: `Task must be assigned before starting. Current status: ${taskData.status}`,
+        message: `Task must be funded before starting. Current status: ${taskData.status}`,
         correlationId 
       }, 400);
     }
@@ -279,8 +281,10 @@ Deno.serve(async (req) => {
       }, 404);
     }
 
-    if (escrow.status !== "escrow_funded") {
-      console.error(`[${correlationId}] Escrow ${escrow.id} status is ${escrow.status}, not 'escrow_funded'`);
+    // Escrow must be 'escrow_funded' or 'in_progress' (if already started via webhook)
+    const validEscrowStatuses = ['escrow_funded', 'in_progress'];
+    if (!validEscrowStatuses.includes(escrow.status)) {
+      console.error(`[${correlationId}] Escrow ${escrow.id} status is ${escrow.status}, not a valid starting status`);
       return json({ 
         error: "Payment not funded", 
         message: `Payment must be completed before starting. Escrow status: ${escrow.status}`,

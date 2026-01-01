@@ -20,7 +20,9 @@ export function EscrowStatusCard({ status, progress, timeline }: EscrowStatusCar
         return 'Awaiting Payment';
       case 'escrow_funded':
         return 'Funds Secured';
-      case 'started':
+      case 'in_progress':
+        return 'Work In Progress';
+      case 'started': // Legacy status
         return 'Task Started';
       case 'releasable':
         return 'Ready for Release';
@@ -41,7 +43,9 @@ export function EscrowStatusCard({ status, progress, timeline }: EscrowStatusCar
         return 'Waiting for client to fund escrow';
       case 'escrow_funded':
         return 'Funds held securely via TradeSafe Escrow';
-      case 'started':
+      case 'in_progress':
+        return 'Work underway. Funds secured in escrow.';
+      case 'started': // Legacy status
         return 'Task in progress. Funds secured.';
       case 'releasable':
         return 'Task delivered. Review and release funds.';

@@ -34,7 +34,8 @@ function getEscrowTimeline(status: string): EscrowTimeline {
     case 'releasable':
       timeline.delivered = true;
     // falls through
-    case 'started':
+    case 'in_progress': // New status
+    case 'started': // Legacy status
       timeline.started = true;
     // falls through
     case 'escrow_funded':

@@ -5,6 +5,24 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
 };
 
+/**
+ * Master Status Mapping (Single Source of Truth):
+ * 
+ * TradeSafe State       → Escrow Status      → Task Status
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * CREATED               → pending_deposit    → assigned_not_funded
+ * AWAITING_FUNDS        → pending_deposit    → assigned_not_funded
+ * FUNDS_RECEIVED        → escrow_funded      → assigned_funded
+ * FUNDS_DEPOSITED       → escrow_funded      → assigned_funded
+ * INITIATED             → in_progress        → in_progress
+ * IN_PROGRESS           → in_progress        → in_progress
+ * DELIVERED (internal)  → releasable         → awaiting_review
+ * FUNDS_RELEASED        → released           → completed
+ * COMPLETED             → released           → completed
+ * CANCELLED/REFUNDED    → refunded           → cancelled
+ * DISPUTED              → disputed           → disputed
+ */
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -64,25 +82,32 @@ Deno.serve(async (req) => {
 
     // Determine new status based on TradeSafe state
     let newEscrowStatus = escrow.status;
-    let newTaskStatus = null;
+    let newTaskStatus: string | null = null;
 
     const state = transaction.state;
     const allocationState = transaction.allocations?.[0]?.state;
 
     console.log('🔄 Transaction details:', { state, allocationState });
 
-    // Map TradeSafe state to local status
-    // Note: When funds are received, only update escrow status - task stays 'assigned' 
-    // until tasker explicitly starts work
-    if (state === 'FUNDS_RECEIVED' || state === 'IN_PROGRESS') {
+    // Map TradeSafe state to local status using master mapping
+    if (state === 'FUNDS_RECEIVED' || state === 'FUNDS_DEPOSITED') {
       newEscrowStatus = 'escrow_funded';
-      // Task status remains 'assigned' - don't change it here
+      newTaskStatus = 'assigned_funded';
+    } else if (allocationState === 'INITIATED' || allocationState === 'IN_PROGRESS' || state === 'IN_PROGRESS') {
+      newEscrowStatus = 'in_progress';
+      newTaskStatus = 'in_progress';
     } else if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED' || allocationState === 'ACCEPTED') {
       newEscrowStatus = 'released';
       newTaskStatus = 'completed';
     } else if (allocationState === 'DELIVERED') {
-      newEscrowStatus = 'escrow_funded';
+      newEscrowStatus = 'releasable';
       newTaskStatus = 'awaiting_review';
+    } else if (state === 'DISPUTED') {
+      newEscrowStatus = 'disputed';
+      newTaskStatus = 'disputed';
+    } else if (state === 'REFUNDED') {
+      newEscrowStatus = 'refunded';
+      newTaskStatus = 'cancelled';
     }
 
     // Update if status changed

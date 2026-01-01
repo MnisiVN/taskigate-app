@@ -5,9 +5,20 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+/**
+ * Master Status Mapping (Single Source of Truth):
+ * 
+ * TradeSafe Allocation  → Expected Task Statuses           → Correct Task Status  → Escrow Status
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * INITIATED             → assigned_funded, in_progress     → in_progress          → in_progress
+ * IN_PROGRESS           → in_progress, awaiting_review...  → in_progress          → in_progress
+ * COMPLETE              → awaiting_review, amendment_...   → awaiting_review      → releasable
+ * DELIVERED             → completed                        → completed            → released
+ */
+
 // Mapping of TradeSafe allocation states to expected task statuses
 const ALLOCATION_STATE_TO_TASK_STATUS: Record<string, string[]> = {
-  'INITIATED': ['funded', 'assigned', 'in_escrow'],
+  'INITIATED': ['assigned_funded', 'in_progress'],
   'IN_PROGRESS': ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
   'COMPLETE': ['completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
   'DELIVERED': ['completed'],
@@ -15,10 +26,18 @@ const ALLOCATION_STATE_TO_TASK_STATUS: Record<string, string[]> = {
 
 // What status to set when there's a mismatch
 const ALLOCATION_STATE_TO_CORRECT_STATUS: Record<string, string> = {
-  'INITIATED': 'funded',
+  'INITIATED': 'in_progress',
   'IN_PROGRESS': 'in_progress',
   'COMPLETE': 'awaiting_review',
   'DELIVERED': 'completed',
+};
+
+// What escrow status corresponds to each allocation state
+const ALLOCATION_STATE_TO_ESCROW_STATUS: Record<string, string> = {
+  'INITIATED': 'in_progress',
+  'IN_PROGRESS': 'in_progress',
+  'COMPLETE': 'releasable',
+  'DELIVERED': 'released',
 };
 
 Deno.serve(async (req) => {
@@ -62,7 +81,7 @@ Deno.serve(async (req) => {
 
     console.log(`Starting task status reconciliation (dryRun: ${dryRun})`);
 
-    // Get all tasks with escrows that are in active states
+    // Get all tasks with escrows that are in active states (using new status names)
     let query = supabaseAdmin
       .from('tasks')
       .select(`
@@ -165,10 +184,7 @@ Deno.serve(async (req) => {
               });
             } else {
               // Also update escrow status if needed
-              const escrowStatus = allocationState === 'INITIATED' ? 'escrow_funded' :
-                                  allocationState === 'IN_PROGRESS' ? 'started' :
-                                  allocationState === 'COMPLETE' ? 'releasable' :
-                                  allocationState === 'DELIVERED' ? 'released' : null;
+              const escrowStatus = ALLOCATION_STATE_TO_ESCROW_STATUS[allocationState];
               
               if (escrowStatus) {
                 await supabaseAdmin
@@ -177,8 +193,8 @@ Deno.serve(async (req) => {
                   .eq('id', escrow.id);
               }
 
-              // Clear completion evidence if reverting to funded
-              if (correctStatus === 'funded') {
+              // Clear completion evidence if reverting to assigned_funded
+              if (correctStatus === 'assigned_funded') {
                 await supabaseAdmin
                   .from('tasks')
                   .update({ 

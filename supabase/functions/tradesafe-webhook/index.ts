@@ -440,7 +440,21 @@ async function createLedgerEntry(
 }
 
 /**
- * Map TradeSafe event / state / allocation state / balance to local escrow + task statuses + ledger action
+ * Master Status Mapping (Single Source of Truth):
+ * 
+ * TradeSafe State       → Escrow Status      → Task Status
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * CREATED               → pending_deposit    → assigned_not_funded
+ * AWAITING_FUNDS        → pending_deposit    → assigned_not_funded
+ * FUNDS_RECEIVED        → escrow_funded      → assigned_funded
+ * FUNDS_DEPOSITED       → escrow_funded      → assigned_funded
+ * INITIATED             → in_progress        → in_progress
+ * IN_PROGRESS           → in_progress        → in_progress
+ * DELIVERED (internal)  → releasable         → awaiting_review
+ * FUNDS_RELEASED        → released           → completed
+ * COMPLETED             → released           → completed
+ * CANCELLED/REFUNDED    → refunded           → cancelled
+ * DISPUTED              → disputed           → disputed
  */
 function mapToLocalStatus(
   event: string | null,
@@ -448,19 +462,21 @@ function mapToLocalStatus(
   allocationState: string | null,
   balance: number | null
 ): {
-  escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | 'refunded' | null;
-  taskStatus: 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | null;
+  escrowStatus: 'pending_deposit' | 'escrow_funded' | 'in_progress' | 'releasable' | 'released' | 'failed' | 'refunded' | 'disputed' | null;
+  taskStatus: 'assigned_not_funded' | 'assigned_funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | 'disputed' | null;
   ledgerAction: 'funded' | 'released' | 'refunded' | 'hold' | 'release_hold' | null;
 } {
-  let escrowStatus: 'pending_deposit' | 'escrow_funded' | 'released' | 'failed' | 'refunded' | null = null;
-  let taskStatus: 'assigned' | 'funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | null = null;
+  let escrowStatus: 'pending_deposit' | 'escrow_funded' | 'in_progress' | 'releasable' | 'released' | 'failed' | 'refunded' | 'disputed' | null = null;
+  let taskStatus: 'assigned_not_funded' | 'assigned_funded' | 'in_progress' | 'awaiting_review' | 'completed' | 'cancelled' | 'disputed' | null = null;
   let ledgerAction: 'funded' | 'released' | 'refunded' | 'hold' | 'release_hold' | null = null;
 
+  // Handle event-based webhooks first
   switch ((event || '').toLowerCase()) {
     case 'transaction.funded':
     case 'transaction.deposit_completed':
+      // Funds received - task is now funded and ready to start
       escrowStatus = 'escrow_funded';
-      taskStatus = null;
+      taskStatus = 'assigned_funded';
       ledgerAction = 'funded';
       return { escrowStatus, taskStatus, ledgerAction };
     case 'transaction.completed':
@@ -483,6 +499,7 @@ function mapToLocalStatus(
       break;
   }
 
+  // Handle state-based webhooks (FUNDS_RELEASED, etc.)
   if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED') {
     return { escrowStatus: 'released', taskStatus: 'completed', ledgerAction: 'released' };
   }
@@ -491,28 +508,40 @@ function mapToLocalStatus(
     return { escrowStatus: 'refunded', taskStatus: 'cancelled', ledgerAction: 'refunded' };
   }
 
+  if (state === 'DISPUTED') {
+    return { escrowStatus: 'disputed', taskStatus: 'disputed', ledgerAction: null };
+  }
+
+  // Handle allocation state (delivery tracking)
   switch (allocationState || '') {
     case 'INITIATED':
-      return { escrowStatus: 'escrow_funded', taskStatus: 'in_progress', ledgerAction: null };
+    case 'IN_PROGRESS':
+      // Delivery has started - escrow is in_progress, task is in_progress
+      return { escrowStatus: 'in_progress', taskStatus: 'in_progress', ledgerAction: null };
     case 'DELIVERED':
+      // Check if funds are already released
       if (state === 'FUNDS_RELEASED' || state === 'RELEASED' || state === 'COMPLETED' || balance === 0) {
         return { escrowStatus: 'released', taskStatus: 'completed', ledgerAction: 'released' };
       }
-      return { escrowStatus: 'escrow_funded', taskStatus: 'awaiting_review', ledgerAction: null };
+      // Delivered but not yet released - internal state (awaiting client review)
+      return { escrowStatus: 'releasable', taskStatus: 'awaiting_review', ledgerAction: null };
     case 'ACCEPTED':
       return { escrowStatus: 'released', taskStatus: 'completed', ledgerAction: 'released' };
   }
 
+  // Fallback: Check if balance indicates funded
   if (typeof balance === 'number' && balance > 0) {
-    return { escrowStatus: 'escrow_funded', taskStatus: null, ledgerAction: 'funded' };
+    return { escrowStatus: 'escrow_funded', taskStatus: 'assigned_funded', ledgerAction: 'funded' };
   }
 
+  // Handle remaining transaction states
   switch (state || '') {
     case 'FUNDED':
     case 'FUNDS_RECEIVED':
+    case 'FUNDS_DEPOSITED':
     case 'DEPOSIT_COMPLETED':
       escrowStatus = 'escrow_funded';
-      taskStatus = null;
+      taskStatus = 'assigned_funded';
       ledgerAction = 'funded';
       break;
     case 'COMPLETED':
@@ -533,8 +562,11 @@ function mapToLocalStatus(
       taskStatus = 'cancelled';
       ledgerAction = 'release_hold';
       break;
+    case 'CREATED':
+    case 'AWAITING_FUNDS':
     default:
       escrowStatus = 'pending_deposit';
+      taskStatus = null; // Don't change task status for pending_deposit
       break;
   }
   return { escrowStatus, taskStatus, ledgerAction };
