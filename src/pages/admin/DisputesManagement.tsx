@@ -95,9 +95,13 @@ const DisputesManagement = () => {
       key: 'actions',
       header: 'Actions',
       render: (dispute: any) => (
-        dispute.status === 'open' && (
+        dispute.status === 'open' ? (
           <Button size="sm" onClick={() => setSelectedDispute(dispute)}>
             Resolve
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" onClick={() => setSelectedDispute(dispute)}>
+            View
           </Button>
         )
       ),
@@ -208,10 +212,14 @@ const DisputesManagement = () => {
               )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setSelectedDispute(null)}>Cancel</Button>
-              <Button onClick={handleResolve} disabled={!resolution || resolveDispute.isPending}>
-                Resolve Dispute
+              <Button variant="outline" onClick={() => setSelectedDispute(null)}>
+                {selectedDispute?.status === 'open' ? 'Cancel' : 'Close'}
               </Button>
+              {selectedDispute?.status === 'open' && (
+                <Button onClick={handleResolve} disabled={!resolution || resolveDispute.isPending}>
+                  Resolve Dispute
+                </Button>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
