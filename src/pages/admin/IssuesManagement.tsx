@@ -31,8 +31,8 @@ const IssuesManagement = () => {
     if (normalizedStatus === 'pending' || normalizedStatus === 'issue_raised') {
       return <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30">Pending</Badge>;
     }
-    if (normalizedStatus === 'approved' || normalizedStatus === 'resolved') {
-      return <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">Resolved</Badge>;
+    if (normalizedStatus === 'approved' || normalizedStatus === 'resolved' || normalizedStatus === 'amendment_approved') {
+      return <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">Approved</Badge>;
     }
     if (normalizedStatus === 'rejected' || normalizedStatus === 'declined') {
       return <Badge className="bg-rose-500/20 text-rose-600 border-rose-500/30">Declined</Badge>;
@@ -40,7 +40,7 @@ const IssuesManagement = () => {
     if (normalizedStatus === 'escalated') {
       return <Badge className="bg-purple-500/20 text-purple-600 border-purple-500/30">Escalated</Badge>;
     }
-    return <Badge variant="outline">{status}</Badge>;
+    return <Badge variant="outline">{status?.charAt(0).toUpperCase() + status?.slice(1)}</Badge>;
   };
 
   const getIssueTypeBadge = (issue: any) => {
