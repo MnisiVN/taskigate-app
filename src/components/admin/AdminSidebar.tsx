@@ -40,9 +40,9 @@ const navSections: NavSection[] = [{
     icon: ClipboardList,
     label: 'All Tasks'
   }, {
-    to: '/admin/tasks/bids',
+  to: '/admin/tasks/bids',
     icon: FileEdit,
-    label: 'Bids'
+    label: 'Task Bids'
   }, {
     to: '/admin/tasks/escalations',
     icon: AlertTriangle,
