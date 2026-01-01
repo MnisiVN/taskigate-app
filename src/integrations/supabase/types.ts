@@ -1955,6 +1955,7 @@ export type Database = {
         | "escalated"
         | "assigned_not_funded"
         | "assigned_funded"
+        | "issue_raised"
       wallet_entry_type:
         | "top_up"
         | "deposit"
@@ -2147,6 +2148,7 @@ export const Constants = {
         "escalated",
         "assigned_not_funded",
         "assigned_funded",
+        "issue_raised",
       ],
       wallet_entry_type: [
         "top_up",
