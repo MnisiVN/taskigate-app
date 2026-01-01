@@ -106,7 +106,7 @@ const TaskerHome = () => {
   const isPageLoading = pendingActionsLoading || recommendedLoading || invitedLoading || monthlyStatsLoading || profileCompletionLoading;
 
   // Calculate stats from real data
-  const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'funded', 'completion_requested', 'awaiting_review', 'amendment_requested', 'disputed'].includes(t.status));
+  const activeTasks = myTasks.filter(t => ['in_progress', 'assigned', 'assigned_funded', 'funded', 'completion_requested', 'awaiting_review', 'issue_raised', 'disputed'].includes(t.status));
   const completedCount = myTasks.filter(t => t.status === 'completed').length;
 
   // Use live rating from reviews table, fallback to profile rating
@@ -512,7 +512,7 @@ const TaskerHome = () => {
                           </div>
                           <ChevronRight className="w-4 h-4 text-muted-foreground" />
                         </button>}
-                      {pendingActions.amendmentsToRespond > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=amendment_requested')} className="border border-rose-500/30 rounded-xl bg-rose-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
+                      {pendingActions.amendmentsToRespond > 0 && <button onClick={() => navigate('/tasker-my-tasks?filter=issue_raised')} className="border border-rose-500/30 rounded-xl bg-rose-500/10 p-3 flex items-center gap-3 active:scale-[0.98] transition-transform">
                           <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center">
                             <AlertTriangle className="w-5 h-5 text-rose-600" />
                           </div>

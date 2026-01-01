@@ -658,8 +658,8 @@ export const TaskDetailsRevamped = ({
     }
 
     // ----- FUNDED / READY TO START -----
-    // Tasker - Ready to start (funded or assigned with escrow_funded)
-    if (isAssignedTasker && (task.status === "funded" || task.status === "assigned" && escrowDetails?.status === "escrow_funded")) {
+    // Tasker - Ready to start (funded, assigned_funded, or assigned with escrow_funded)
+    if (isAssignedTasker && (task.status === "funded" || task.status === "assigned_funded" || (task.status === "assigned" && escrowDetails?.status === "escrow_funded"))) {
       return {
         budget: `R${taskerEarnings.toFixed(0)}`,
         budgetLabel: "You'll earn",
@@ -674,7 +674,7 @@ export const TaskDetailsRevamped = ({
     }
 
     // Client - Funded/Ready to Start (payment secured, waiting for tasker to start)
-    if (isTaskOwner && (task.status === "funded" || task.status === "assigned" && escrowDetails?.status === "escrow_funded")) {
+    if (isTaskOwner && (task.status === "funded" || task.status === "assigned_funded" || (task.status === "assigned" && escrowDetails?.status === "escrow_funded"))) {
       return {
         budget: task.budget,
         budgetLabel: "In Escrow",
@@ -1102,7 +1102,7 @@ export const TaskDetailsRevamped = ({
                           {isTaskOwner && <div className="pt-2 border-t border-border">
                               <div className="flex items-center justify-between text-sm font-semibold">
                                 <span className="text-foreground flex items-center gap-1.5">
-                                  {["completed", "in_progress", "awaiting_review", "funded", "in_escrow", "completion_requested", "amendment_requested", "amendment_approved"].includes(task.status) || ["escrow_funded", "started", "releasable", "released"].includes(escrowDetails?.status || "") ? <>
+                                  {["completed", "in_progress", "awaiting_review", "funded", "assigned_funded", "in_escrow", "completion_requested", "issue_raised", "amendment_approved"].includes(task.status) || ["escrow_funded", "started", "releasable", "released"].includes(escrowDetails?.status || "") ? <>
                                         <CheckCircle className="h-4 w-4 text-success" />
                                         You paid
                                       </> : <>

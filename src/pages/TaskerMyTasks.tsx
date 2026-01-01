@@ -193,7 +193,7 @@ export default function TaskerMyTasks() {
       case "disputed":
         return tasksData.taskerDisputed || [];
       case "issue_raised":
-        return tasksData.taskerAmendmentRequested || [];
+        return tasksData.taskerIssueRaised || [];
       case "completed":
         return tasksData.taskerCompleted || [];
       default:
@@ -289,7 +289,7 @@ export default function TaskerMyTasks() {
       case "disputed":
         return tasksData.taskerDisputed?.length || 0;
       case "issue_raised":
-        return tasksData.taskerAmendmentRequested?.length || 0;
+        return tasksData.taskerIssueRaised?.length || 0;
       case "completed":
         return tasksData.taskerCompleted?.length || 0;
       default:

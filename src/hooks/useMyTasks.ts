@@ -374,7 +374,7 @@ export const useMyTasks = (userId?: string | null) => {
         task.status === 'disputed'
       );
 
-      const clientAmendmentRequested = postedWithNames.filter((task: any) =>
+      const clientIssueRaised = postedWithNames.filter((task: any) =>
         task.status === 'issue_raised'
       );
 
@@ -411,7 +411,7 @@ export const useMyTasks = (userId?: string | null) => {
         task.status === 'disputed'
       );
 
-      const taskerAmendmentRequested = assignedTasksNamed.filter((task: any) =>
+      const taskerIssueRaised = assignedTasksNamed.filter((task: any) =>
         task.status === 'issue_raised'
       );
 
@@ -433,7 +433,7 @@ export const useMyTasks = (userId?: string | null) => {
         clientAwaitingStart,
         clientInProgress,
         clientDisputed,
-        clientAmendmentRequested,
+        clientIssueRaised,
         clientCompleted,
         // Tasker tabs
         taskerRecommended: recommendedTasks || [],
@@ -443,7 +443,7 @@ export const useMyTasks = (userId?: string | null) => {
         taskerActiveWork,
         taskerAwaitingApproval,
         taskerDisputed,
-        taskerAmendmentRequested,
+        taskerIssueRaised,
         taskerCompleted,
       };
     },
