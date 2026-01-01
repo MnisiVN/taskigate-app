@@ -145,20 +145,20 @@ export const TaskStickyBottomBar = ({
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden">
       <div className="px-4 py-2">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {tertiaryAction && (
             <Button
               variant="outline"
               size={tertiaryAction.label ? "default" : "icon"}
               className={cn(
-                "h-11 shrink-0 rounded-xl border-destructive text-destructive hover:bg-destructive/10",
-                tertiaryAction.label ? "px-4" : "w-11"
+                "h-11 rounded-xl border-destructive text-destructive hover:bg-destructive/10",
+                tertiaryAction.label ? "flex-1 min-w-0 px-3" : "w-11 shrink-0"
               )}
               onClick={tertiaryAction.onClick}
               disabled={tertiaryAction.disabled}
             >
               {tertiaryAction.icon}
-              {tertiaryAction.label && <span className="ml-2 text-xs sm:text-sm">{tertiaryAction.label}</span>}
+              {tertiaryAction.label && <span className="truncate text-xs sm:text-sm">{tertiaryAction.label}</span>}
             </Button>
           )}
 
@@ -166,7 +166,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(secondaryAction.variant)}
               className={cn(
-                "flex-1 h-11 rounded-xl min-w-0 truncate text-xs sm:text-sm",
+                "flex-1 h-11 rounded-xl min-w-0 px-3 text-xs sm:text-sm",
                 getButtonClasses(secondaryAction.variant)
               )}
               onClick={secondaryAction.onClick}
@@ -181,7 +181,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(primaryAction.variant)}
               className={cn(
-                "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 truncate",
+                "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 px-3",
                 getButtonClasses(primaryAction.variant)
               )}
               onClick={primaryAction.onClick}
