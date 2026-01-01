@@ -46,7 +46,7 @@ type TabKey =
   | "awaiting_approval"
   | "completed"
   | "disputed"
-  | "amendment_requested";
+  | "issue_raised";
 
 interface TabConfig {
   key: TabKey;
@@ -88,7 +88,7 @@ const tabs: TabConfig[] = [
     icon: AlertOctagon,
   },
   {
-    key: "amendment_requested",
+    key: "issue_raised",
     label: "Issues",
     icon: AlertTriangle,
   },
@@ -105,7 +105,7 @@ const filterToTabMap: Record<string, TabKey | "all"> = {
   funded: "ready_to_start",
   in_progress: "active_work",
   disputed: "disputed",
-  amendment_requested: "amendment_requested",
+  issue_raised: "issue_raised",
 };
 
 export default function TaskerMyTasks() {
@@ -192,7 +192,7 @@ export default function TaskerMyTasks() {
         return tasksData.taskerAwaitingApproval || [];
       case "disputed":
         return tasksData.taskerDisputed || [];
-      case "amendment_requested":
+      case "issue_raised":
         return tasksData.taskerAmendmentRequested || [];
       case "completed":
         return tasksData.taskerCompleted || [];
@@ -288,7 +288,7 @@ export default function TaskerMyTasks() {
         return tasksData.taskerAwaitingApproval?.length || 0;
       case "disputed":
         return tasksData.taskerDisputed?.length || 0;
-      case "amendment_requested":
+      case "issue_raised":
         return tasksData.taskerAmendmentRequested?.length || 0;
       case "completed":
         return tasksData.taskerCompleted?.length || 0;

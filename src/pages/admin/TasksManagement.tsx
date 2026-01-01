@@ -92,7 +92,7 @@ const TasksManagement = () => {
       cancelled_pending_refund: 'bg-red-500 text-white',
       disputed: 'bg-orange-500 text-white',
       escalated: 'bg-rose-500 text-white',
-      amendment_requested: 'bg-amber-500 text-white',
+      issue_raised: 'bg-amber-500 text-white',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
   };
@@ -231,7 +231,7 @@ const TasksManagement = () => {
                 <SelectItem value="cancelled_pending_refund">Cancelled (Pending Refund)</SelectItem>
                 <SelectItem value="disputed">Disputed</SelectItem>
                 <SelectItem value="escalated">Escalated</SelectItem>
-                <SelectItem value="amendment_requested">Amendment Requested</SelectItem>
+                <SelectItem value="issue_raised">Issue Raised</SelectItem>
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => refetch()}>
@@ -499,7 +499,7 @@ const TasksManagement = () => {
                     <SelectItem value="cancelled_pending_refund">Cancelled (Pending Refund)</SelectItem>
                     <SelectItem value="disputed">Disputed</SelectItem>
                     <SelectItem value="escalated">Escalated</SelectItem>
-                    <SelectItem value="amendment_requested">Amendment Requested</SelectItem>
+                    <SelectItem value="issue_raised">Issue Raised</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -80,7 +80,7 @@ export const useCreateAmendment = (options?: {
       // Optimistically update task status
       queryClient.setQueryData(['tasks', taskId], (old: any) => {
         if (!old) return old;
-        return { ...old, status: 'amendment_requested' };
+        return { ...old, status: 'issue_raised' };
       });
 
       // Optimistically update my-tasks
@@ -88,7 +88,7 @@ export const useCreateAmendment = (options?: {
         if (!old) return old;
         const updateTaskStatus = (tasks: any[]) =>
           tasks.map(task =>
-            task.id === taskId ? { ...task, status: 'amendment_requested' } : task
+            task.id === taskId ? { ...task, status: 'issue_raised' } : task
           );
 
         return {

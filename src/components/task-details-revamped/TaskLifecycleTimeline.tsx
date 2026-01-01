@@ -56,7 +56,7 @@ const stages: Stage[] = [
   { 
     key: 'in_progress', 
     label: 'In Progress', 
-    statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
+    statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'issue_raised', 'amendment_approved'],
     icon: Wrench,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500',
@@ -113,7 +113,7 @@ const getProgressMessage = (status: TaskStatus, escrowStatus?: string): string =
       return 'The tasker has submitted their work for your review.';
     case 'awaiting_review':
       return 'Please review the completed work and approve or request changes.';
-    case 'amendment_requested':
+    case 'issue_raised':
       return 'You raised an issue. Waiting for the tasker to respond.';
     case 'amendment_approved':
       return 'Issue resolved. The tasker is making the requested adjustments.';

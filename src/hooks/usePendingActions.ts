@@ -38,7 +38,7 @@ export const usePendingActions = (): number => {
         .from('tasks')
         .select('id', { count: 'exact', head: true })
         .eq('tasker_id', user.id)
-        .in('status', ['awaiting_review', 'amendment_requested', 'amendment_approved']);
+        .in('status', ['awaiting_review', 'issue_raised', 'amendment_approved']);
 
       total += taskerResult.count || 0;
       return total;
