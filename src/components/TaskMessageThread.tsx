@@ -323,39 +323,50 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
               // Determine role for escalation threads
               const isClient = threadType === 'escalation' && message.sender_id === taskDetails?.client_id;
               const isTasker = threadType === 'escalation' && message.sender_id === acceptedBid?.tasker_id;
-              const isAdmin = threadType === 'escalation' && !isClient && !isTasker && !isOwn;
+              const isAdmin = threadType === 'escalation' && !isClient && !isTasker;
               
               // For admin messages, show "Support Team" instead of "Unknown"
               const senderName = message.sender
                 ? `${message.sender.first_name || ""} ${message.sender.last_name || ""}`.trim()
                 : (threadType === 'escalation' && isAdmin) ? "Support Team" : "Unknown";
               
-              // Color coding for escalation threads
-              const roleColorClasses = threadType === 'escalation' && !isOwn
-                ? isClient 
-                  ? "border-l-4 border-l-blue-500 bg-blue-50/50 dark:bg-blue-950/20"
-                  : isTasker 
-                  ? "border-l-4 border-l-green-500 bg-green-50/50 dark:bg-green-950/20"
-                  : "border-l-4 border-l-purple-500 bg-purple-50/50 dark:bg-purple-950/20"
-                : "";
+              // Bubble colors for escalation threads - different colors per role
+              const getBubbleClasses = () => {
+                if (isOwn) {
+                  return "bg-primary text-primary-foreground rounded-tr-sm";
+                }
+                if (threadType === 'escalation') {
+                  if (isClient) {
+                    return "bg-blue-500 text-white rounded-tl-sm";
+                  }
+                  if (isTasker) {
+                    return "bg-green-500 text-white rounded-tl-sm";
+                  }
+                  // Admin/Support
+                  return "bg-purple-500 text-white rounded-tl-sm";
+                }
+                return "bg-card text-card-foreground rounded-tl-sm border border-border";
+              };
               
-              const avatarColorClasses = threadType === 'escalation' && !isOwn
-                ? isClient 
-                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"
-                  : isTasker 
-                  ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200"
-                  : "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"
+              const avatarColorClasses = threadType === 'escalation'
+                ? isOwn
+                  ? "bg-primary/10 text-primary"
+                  : isClient 
+                    ? "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"
+                    : isTasker 
+                      ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200"
+                      : "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"
                 : "bg-primary/10 text-primary";
 
               return (
                 <div
                   key={message.id}
-                  className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""} ${!isOwn && threadType === 'escalation' ? `p-2 rounded-lg ${roleColorClasses}` : ""}`}
+                  className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""}`}
                 >
                   <Avatar className="h-7 w-7 md:h-8 md:w-8 shrink-0">
                     <AvatarImage src={message.sender?.avatar_url || undefined} />
                     <AvatarFallback className={`text-xs ${avatarColorClasses}`}>
-                      {isAdmin && threadType === 'escalation' ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
+                      {isAdmin && threadType === 'escalation' && !isOwn ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
                     </AvatarFallback>
                   </Avatar>
 
@@ -378,13 +389,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                       </span>
                     </div>
                     <div
-                      className={`inline-block rounded-2xl px-3 py-2 md:px-4 md:py-2.5 max-w-full ${
-                        isOwn
-                          ? "bg-primary text-primary-foreground rounded-tr-sm"
-                          : threadType === 'escalation' 
-                            ? "" // No additional bg for escalation (already has role-based bg)
-                            : "bg-card text-card-foreground rounded-tl-sm border border-border"
-                      }`}
+                      className={`inline-block rounded-2xl px-3 py-2 md:px-4 md:py-2.5 max-w-full ${getBubbleClasses()}`}
                     >
                       <div className="flex items-end justify-between gap-2 min-w-0">
                         <div className="flex-1 min-w-0">
