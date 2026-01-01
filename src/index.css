@@ -152,7 +152,7 @@ All colors MUST be HSL.
   }
 
   html {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   @media (min-width: 640px) {
