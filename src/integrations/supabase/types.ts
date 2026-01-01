@@ -1886,6 +1886,10 @@ export type Database = {
         Args: { p_referral_code: string; p_referred_user_id: string }
         Returns: boolean
       }
+      recalculate_user_rating: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
       recalculate_wallet_balance: {
         Args: { p_wallet_id: string }
         Returns: undefined
