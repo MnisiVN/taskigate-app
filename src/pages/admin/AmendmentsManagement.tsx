@@ -107,13 +107,18 @@ const AmendmentsManagement = () => {
     {
       key: 'actions',
       header: 'Actions',
-      render: (amendment: any) => (
-        amendment.status === 'pending' && (
+      render: (amendment: any) => {
+        const isPending = amendment.status === 'pending' || amendment.status === 'amendment_requested';
+        return isPending ? (
           <Button size="sm" onClick={() => setSelectedAmendment(amendment)}>
             Review
           </Button>
-        )
-      ),
+        ) : (
+          <Button size="sm" variant="outline" onClick={() => setSelectedAmendment(amendment)}>
+            View
+          </Button>
+        );
+      },
     },
   ];
 
@@ -198,20 +203,26 @@ const AmendmentsManagement = () => {
               </div>
             </div>
             <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => setSelectedAmendment(null)}>Cancel</Button>
-              <Button 
-                variant="destructive" 
-                onClick={() => handleResolve('rejected')}
-                disabled={resolveAmendment.isPending}
-              >
-                Reject
+              <Button variant="outline" onClick={() => setSelectedAmendment(null)}>
+                {selectedAmendment?.status === 'pending' || selectedAmendment?.status === 'amendment_requested' ? 'Cancel' : 'Close'}
               </Button>
-              <Button 
-                onClick={() => handleResolve('approved')}
-                disabled={resolveAmendment.isPending}
-              >
-                Approve
-              </Button>
+              {(selectedAmendment?.status === 'pending' || selectedAmendment?.status === 'amendment_requested') && (
+                <>
+                  <Button 
+                    variant="destructive" 
+                    onClick={() => handleResolve('rejected')}
+                    disabled={resolveAmendment.isPending}
+                  >
+                    Reject
+                  </Button>
+                  <Button 
+                    onClick={() => handleResolve('approved')}
+                    disabled={resolveAmendment.isPending}
+                  >
+                    Approve
+                  </Button>
+                </>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
