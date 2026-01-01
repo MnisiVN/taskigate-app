@@ -738,9 +738,9 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: <RefreshCw className="h-5 w-5" />,
-          label: "Revise",
+          label: "Revise Proposal",
           onClick: () => setIsRaiseIssueModalOpen(true),
-          variant: "outline" as const
+          variant: "destructive" as const
         },
         tertiaryAction: {
           icon: <Gavel className="h-5 w-5" />,
