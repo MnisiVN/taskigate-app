@@ -94,9 +94,9 @@ const BidsManagement = () => {
 
   const getBidStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
-      pending: 'bg-yellow-500 text-white',
-      accepted: 'bg-green-500 text-white',
-      rejected: 'bg-red-500 text-white',
+      pending: 'bg-yellow-100 text-yellow-700',
+      accepted: 'bg-green-100 text-green-700',
+      rejected: 'bg-red-100 text-red-700',
       withdrawn: 'bg-muted text-muted-foreground',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>;
@@ -104,12 +104,12 @@ const BidsManagement = () => {
 
   const getTaskStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
-      open: 'bg-blue-500 text-white',
-      assigned_not_funded: 'bg-amber-500 text-white',
-      assigned_funded: 'bg-indigo-500 text-white',
-      in_progress: 'bg-purple-500 text-white',
-      completed: 'bg-green-500 text-white',
-      cancelled: 'bg-red-500 text-white',
+      open: 'bg-blue-100 text-blue-700',
+      assigned_not_funded: 'bg-amber-100 text-amber-700',
+      assigned_funded: 'bg-indigo-100 text-indigo-700',
+      in_progress: 'bg-purple-100 text-purple-700',
+      completed: 'bg-green-100 text-green-700',
+      cancelled: 'bg-red-100 text-red-700',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
   };
