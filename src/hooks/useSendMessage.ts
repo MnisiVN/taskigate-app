@@ -3,9 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface SendMessageParams {
-  taskId: string;
+  threadId: string;
   body: string;
   attachments?: string[];
+  threadType?: 'task' | 'escalation';
 }
 
 export const useSendMessage = () => {
@@ -13,15 +14,15 @@ export const useSendMessage = () => {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ taskId, body, attachments }: SendMessageParams) => {
+    mutationFn: async ({ threadId, body, attachments, threadType = 'task' }: SendMessageParams) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
       const { data, error } = await supabase
         .from("messages")
         .insert({
-          thread_type: "task",
-          thread_id: taskId,
+          thread_type: threadType,
+          thread_id: threadId,
           sender_id: user.id,
           body,
           attachments: attachments || [],
@@ -33,11 +34,13 @@ export const useSendMessage = () => {
       return data;
     },
     onMutate: async (variables) => {
+      const { threadId, threadType = 'task' } = variables;
+      
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ["task-messages", variables.taskId] });
+      await queryClient.cancelQueries({ queryKey: ["task-messages", threadId, threadType] });
       
       // Snapshot previous value
-      const previousMessages = queryClient.getQueryData(["task-messages", variables.taskId]);
+      const previousMessages = queryClient.getQueryData(["task-messages", threadId, threadType]);
       
       // Optimistically update to the new value
       const { data: { user } } = await supabase.auth.getUser();
@@ -46,8 +49,8 @@ export const useSendMessage = () => {
           id: `temp-${Date.now()}`,
           body: variables.body,
           sender_id: user.id,
-          thread_id: variables.taskId,
-          thread_type: "task",
+          thread_id: threadId,
+          thread_type: threadType,
           attachments: variables.attachments || [],
           created_at: new Date().toISOString(),
           read_at: null,
@@ -55,22 +58,23 @@ export const useSendMessage = () => {
         };
         
         queryClient.setQueryData(
-          ["task-messages", variables.taskId],
+          ["task-messages", threadId, threadType],
           (old: any) => old ? [...old, optimisticMessage] : [optimisticMessage]
         );
       }
       
-      return { previousMessages };
+      return { previousMessages, threadId, threadType };
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["task-messages", variables.taskId] });
+      const { threadId, threadType = 'task' } = variables;
+      queryClient.invalidateQueries({ queryKey: ["task-messages", threadId, threadType] });
       queryClient.invalidateQueries({ queryKey: ["task-conversations"] });
     },
     onError: (error, variables, context) => {
       // Rollback on error
       if (context?.previousMessages) {
         queryClient.setQueryData(
-          ["task-messages", variables.taskId],
+          ["task-messages", context.threadId, context.threadType],
           context.previousMessages
         );
       }
@@ -83,4 +87,16 @@ export const useSendMessage = () => {
       });
     },
   });
+};
+
+// Legacy wrapper for backward compatibility
+export const useSendTaskMessage = () => {
+  const sendMessage = useSendMessage();
+  
+  return {
+    ...sendMessage,
+    mutateAsync: async ({ taskId, body, attachments }: { taskId: string; body: string; attachments?: string[] }) => {
+      return sendMessage.mutateAsync({ threadId: taskId, body, attachments, threadType: 'task' });
+    },
+  };
 };

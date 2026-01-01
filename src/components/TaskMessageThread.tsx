@@ -27,9 +27,10 @@ interface TaskMessageThreadProps {
   taskTitle: string;
   onBack?: () => void;
   hideHeader?: boolean;
+  threadType?: 'task' | 'escalation';
 }
 
-export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = false }: TaskMessageThreadProps) => {
+export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = false, threadType = 'task' }: TaskMessageThreadProps) => {
   const [messageText, setMessageText] = useState("");
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
@@ -38,7 +39,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const navigate = useNavigate();
   
-  const { data: messages, isLoading } = useTaskMessages(taskId);
+  const { data: messages, isLoading } = useTaskMessages(taskId, threadType);
   const sendMessage = useSendMessage();
   const markMessagesRead = useMarkMessagesRead();
   const { uploadMultipleFiles, uploading } = useFileUpload();
@@ -100,7 +101,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
   // Real-time subscription for messages
   useRealtimeSubscription({
     table: 'messages',
-    queryKeys: [['task-messages', taskId]],
+    queryKeys: [['task-messages', taskId, threadType]],
     filter: `thread_id=eq.${taskId}`,
     enabled: true,
   });
@@ -116,7 +117,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
     if (taskId && !isLoading && messages && messages.length > 0) {
       // Small delay to ensure messages are visible before marking as read
       const timer = setTimeout(() => {
-        markMessagesRead.mutate({ taskId });
+        markMessagesRead.mutate({ threadId: taskId, threadType });
       }, 1000);
       return () => clearTimeout(timer);
     }
@@ -183,9 +184,10 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
     }
     
     await sendMessage.mutateAsync({
-      taskId,
+      threadId: taskId,
       body: messageToSend,
       attachments: attachments.length > 0 ? attachments : undefined,
+      threadType,
     });
   };
 

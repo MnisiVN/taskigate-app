@@ -18,20 +18,23 @@ interface Message {
   } | null;
 }
 
-export const useTaskMessages = (taskId: string | undefined) => {
+export const useTaskMessages = (
+  threadId: string | undefined,
+  threadType: 'task' | 'escalation' = 'task'
+) => {
   return useQuery({
-    queryKey: ["task-messages", taskId],
+    queryKey: ["task-messages", threadId, threadType],
     queryFn: async () => {
-      if (!taskId) return [];
+      if (!threadId) return [];
 
-      // Parallel fetch messages and profiles for better performance
+      // Fetch messages for the specified thread type
       const { data: messages, error } = await supabase
         .from("messages")
         .select("id, body, sender_id, thread_id, thread_type, attachments, created_at, read_at")
-        .eq("thread_type", "task")
-        .eq("thread_id", taskId)
+        .eq("thread_type", threadType)
+        .eq("thread_id", threadId)
         .order("created_at", { ascending: true })
-        .limit(500); // Limit to prevent excessive data loading
+        .limit(500);
 
       if (error) throw error;
       if (!messages || messages.length === 0) return [];
@@ -50,10 +53,10 @@ export const useTaskMessages = (taskId: string | undefined) => {
         sender: profileMap.get(msg.sender_id) || null
       })) as Message[];
     },
-    enabled: !!taskId,
+    enabled: !!threadId,
     ...CACHE_REALTIME,
     refetchOnWindowFocus: false,
-    refetchOnMount: true, // Refetch when stale - prevents empty state when cache expires
+    refetchOnMount: true,
     retry: 2,
   });
 };

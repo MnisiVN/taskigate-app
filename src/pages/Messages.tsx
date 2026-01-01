@@ -24,9 +24,11 @@ export default function Messages() {
   const {
     onlineUsers
   } = usePresence();
-  const [selectedTask, setSelectedTask] = useState<{
+  const [selectedConversation, setSelectedConversation] = useState<{
     id: string;
     title: string;
+    threadType: 'task' | 'escalation';
+    taskId: string;
   } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterUnread, setFilterUnread] = useState(false);
@@ -44,9 +46,14 @@ export default function Messages() {
   useEffect(() => {
     const state = location.state as { selectedTaskId?: string } | null;
     if (state?.selectedTaskId && conversations) {
-      const conv = conversations.find(c => c.task_id === state.selectedTaskId);
+      const conv = conversations.find(c => c.task_id === state.selectedTaskId || c.id === state.selectedTaskId);
       if (conv) {
-        setSelectedTask({ id: conv.task_id, title: conv.task_title });
+        setSelectedConversation({ 
+          id: conv.id, 
+          title: conv.task_title, 
+          threadType: conv.thread_type,
+          taskId: conv.task_id 
+        });
         window.history.replaceState({}, document.title);
       }
     }
@@ -55,7 +62,7 @@ export default function Messages() {
   // Real-time subscription
   useRealtimeSubscription({
     table: 'messages',
-    queryKeys: [['task-conversations'], ...(selectedTask ? [['task-messages', selectedTask.id]] : [])],
+    queryKeys: [['task-conversations'], ...(selectedConversation ? [['task-messages', selectedConversation.id, selectedConversation.threadType]] : [])],
     enabled: true
   });
 
@@ -145,15 +152,17 @@ export default function Messages() {
         <div className="px-4 pt-4 space-y-2 pb-4">
           {filteredConversations.map(conv => {
             const isOnline = conv.other_user_id ? onlineUsers.has(conv.other_user_id) : false;
-            const isSelected = selectedTask?.id === conv.task_id;
+            const isSelected = selectedConversation?.id === conv.id;
             
             return (
               <button 
-                key={conv.task_id} 
-                onClick={() => setSelectedTask({
-                  id: conv.task_id,
-                  title: conv.task_title
-                })} 
+                key={conv.id} 
+                onClick={() => setSelectedConversation({
+                  id: conv.id,
+                  title: conv.task_title,
+                  threadType: conv.thread_type,
+                  taskId: conv.task_id
+                })}
                 className={`w-full flex gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] ${
                   isSelected 
                     ? "bg-primary/10 border-primary/30 ring-2 ring-primary/20" 
@@ -228,15 +237,16 @@ export default function Messages() {
   );
 
   // Mobile view - show full screen thread when selected
-  if (selectedTask) {
+  if (selectedConversation) {
     return (
       <>
         {/* Mobile: Full screen thread */}
         <div className="lg:hidden fixed inset-0 z-50 bg-background">
           <TaskMessageThread 
-            taskId={selectedTask.id} 
-            taskTitle={selectedTask.title} 
-            onBack={() => setSelectedTask(null)} 
+            taskId={selectedConversation.id} 
+            taskTitle={selectedConversation.title} 
+            onBack={() => setSelectedConversation(null)}
+            threadType={selectedConversation.threadType}
           />
         </div>
 
@@ -257,10 +267,11 @@ export default function Messages() {
               {/* Right: Message Thread */}
               <div className="flex-1 flex flex-col">
                 <TaskMessageThread 
-                  taskId={selectedTask.id} 
-                  taskTitle={selectedTask.title} 
-                  onBack={() => setSelectedTask(null)}
+                  taskId={selectedConversation.id} 
+                  taskTitle={selectedConversation.title} 
+                  onBack={() => setSelectedConversation(null)}
                   hideHeader
+                  threadType={selectedConversation.threadType}
                 />
               </div>
             </div>
