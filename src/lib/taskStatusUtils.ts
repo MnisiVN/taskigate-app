@@ -109,7 +109,7 @@ export const getStatusConfig = (status: TaskStatus | string): StatusConfig => {
         colorClasses: 'bg-gray-500/10 text-gray-600 border-gray-500/20 dark:text-gray-400',
         textColorClass: 'text-gray-600 dark:text-gray-400',
       };
-    case 'amendment_requested':
+    case 'issue_raised':
       return {
         label: 'Issue Raised',
         variant: 'issue',

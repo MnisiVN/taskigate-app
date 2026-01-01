@@ -133,8 +133,8 @@ export const TaskStatusBanner = ({
       };
     }
 
-    // ISSUE RAISED (amendment_requested)
-    if (status === "amendment_requested") {
+    // ISSUE RAISED (issue_raised)
+    if (status === "issue_raised") {
       if (isAssignedTasker) {
         return {
           dotColor: "bg-rose-500",

@@ -19,8 +19,8 @@ const corsHeaders = {
 // Mapping of TradeSafe allocation states to expected task statuses
 const ALLOCATION_STATE_TO_TASK_STATUS: Record<string, string[]> = {
   'INITIATED': ['assigned_funded', 'in_progress'],
-  'IN_PROGRESS': ['in_progress', 'completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
-  'COMPLETE': ['completion_requested', 'awaiting_review', 'amendment_requested', 'amendment_approved'],
+  'IN_PROGRESS': ['in_progress', 'completion_requested', 'awaiting_review', 'issue_raised', 'amendment_approved'],
+  'COMPLETE': ['completion_requested', 'awaiting_review', 'issue_raised', 'amendment_approved'],
   'DELIVERED': ['completed'],
 };
 

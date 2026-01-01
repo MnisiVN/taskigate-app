@@ -231,16 +231,16 @@ Deno.serve(async (req) => {
     }
 
 
-    // Update task status to amendment_requested
+    // Update task status to issue_raised
     const { error: statusUpdateError } = await supabaseAdmin
       .from('tasks')
-      .update({ status: 'amendment_requested' })
+      .update({ status: 'issue_raised' })
       .eq('id', taskId);
 
     if (statusUpdateError) {
       console.error('Failed to update task status with service role:', statusUpdateError);
     } else {
-      console.log('Task status updated to amendment_requested');
+      console.log('Task status updated to issue_raised');
     }
 
     console.log('Amendment created successfully:', amendment.id);

@@ -303,7 +303,7 @@ Deno.serve(async (req) => {
         // Update task status to show counter-offer pending
         await supabaseAdmin
           .from('tasks')
-          .update({ status: 'amendment_requested' })
+          .update({ status: 'issue_raised' })
           .eq('id', task.id);
 
         // Create notification for client about counter-offer

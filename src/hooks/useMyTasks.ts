@@ -375,7 +375,7 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const clientAmendmentRequested = postedWithNames.filter((task: any) =>
-        task.status === 'amendment_requested'
+        task.status === 'issue_raised'
       );
 
       const clientCompleted = postedWithNames.filter((task: any) =>
@@ -412,7 +412,7 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const taskerAmendmentRequested = assignedTasksNamed.filter((task: any) =>
-        task.status === 'amendment_requested'
+        task.status === 'issue_raised'
       );
 
       const taskerCompleted = assignedTasksNamed.filter((task: any) =>

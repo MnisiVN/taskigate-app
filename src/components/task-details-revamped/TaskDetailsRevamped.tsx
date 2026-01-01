@@ -754,9 +754,9 @@ export const TaskDetailsRevamped = ({
       };
     }
 
-    // ----- AMENDMENT REQUESTED -----
-    // Tasker - Amendment requested (needs to respond)
-    if (isAssignedTasker && task.status === "amendment_requested" && pendingAmendment) {
+    // ----- ISSUE RAISED -----
+    // Tasker - Issue raised (needs to respond)
+    if (isAssignedTasker && task.status === "issue_raised" && pendingAmendment) {
       const clientFirstName = task.postedBy?.name?.split(" ")[0] || "Client";
       return {
         budget: `R${taskerEarnings.toFixed(0)}`,
@@ -773,8 +773,8 @@ export const TaskDetailsRevamped = ({
       };
     }
 
-    // Client - Amendment requested (waiting for tasker response)
-    if (isTaskOwner && task.status === "amendment_requested") {
+    // Client - Issue raised (waiting for tasker response)
+    if (isTaskOwner && task.status === "issue_raised") {
       return {
         budget: task.budget,
         budgetLabel: "Task Amount",
@@ -1179,7 +1179,7 @@ export const TaskDetailsRevamped = ({
                 </>}
 
               {/* Pending Amendment - For both tasker and client (active request) */}
-              {(isAssignedTasker || isTaskOwner) && task.status === "amendment_requested" && pendingAmendment && (() => {
+              {(isAssignedTasker || isTaskOwner) && task.status === "issue_raised" && pendingAmendment && (() => {
                 const issueConfig = getIssueTypeConfig(pendingAmendment);
                 const IssueIcon = issueConfig.icon;
                 return <>
