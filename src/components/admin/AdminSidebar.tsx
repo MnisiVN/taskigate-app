@@ -63,7 +63,7 @@ const navSections: NavSection[] = [
       { to: '/admin/tasks', icon: ClipboardList, label: 'All Tasks' },
       { to: '/admin/tasks/escalations', icon: AlertTriangle, label: 'Escalations' },
       { to: '/admin/tasks/disputes', icon: Scale, label: 'Disputes' },
-      { to: '/admin/tasks/issues', icon: AlertTriangle, label: 'Issues' },
+      { to: '/admin/tasks/issues', icon: AlertTriangle, label: 'Task Issues' },
       { to: '/admin/tasks/templates', icon: FileText, label: 'Templates' },
     ],
   },
