@@ -421,37 +421,56 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             {/* Messages Tab - Dedicated Escalation Resolution Chat */}
             <TabsContent value="messages" className="flex-1 flex flex-col overflow-hidden m-0">
               <div className="px-4 pt-2 pb-2 border-b bg-muted/30">
-                <p className="text-xs text-muted-foreground">
-                  This is a dedicated resolution chat. Messages here are visible to you, the client, and the tasker.
-                </p>
+                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <span>Legend:</span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-blue-500" /> Client
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-green-500" /> Tasker
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-purple-500" /> Admin
+                  </span>
+                </div>
               </div>
               <ScrollArea className="flex-1 p-4">
                 <div className="space-y-3">
                   {details.escalationMessages.map((msg) => {
                     const isClient = msg.sender_id === details.client.user_id;
                     const isTasker = msg.sender_id === details.tasker?.user_id;
+                    const isAdmin = !isClient && !isTasker;
+                    
+                    // Color coding based on role
+                    const roleColors = isClient 
+                      ? { border: 'border-l-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/30', badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' }
+                      : isTasker 
+                      ? { border: 'border-l-green-500', bg: 'bg-green-50 dark:bg-green-950/30', badge: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' }
+                      : { border: 'border-l-purple-500', bg: 'bg-purple-50 dark:bg-purple-950/30', badge: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300' };
+                    
+                    const senderName = isAdmin 
+                      ? 'Support Team' 
+                      : `${msg.sender?.first_name || ''} ${msg.sender?.last_name || ''}`.trim() || 'Unknown';
                     
                     return (
-                      <div key={msg.id} className="flex gap-2">
+                      <div key={msg.id} className={cn("flex gap-2 p-2 rounded-lg border-l-4", roleColors.border, roleColors.bg)}>
                         <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={msg.sender?.avatar_url || undefined} />
-                          <AvatarFallback className="text-xs">
-                            {getInitials(msg.sender?.first_name || null, msg.sender?.last_name || null)}
+                          <AvatarFallback className={cn("text-xs", isAdmin && "bg-purple-200 text-purple-700 dark:bg-purple-800 dark:text-purple-200")}>
+                            {isAdmin ? 'ST' : getInitials(msg.sender?.first_name || null, msg.sender?.last_name || null)}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-0.5">
-                            <span className="text-sm font-medium">
-                              {msg.sender?.first_name} {msg.sender?.last_name}
-                            </span>
-                            {isClient && <Badge variant="outline" className="text-xs py-0">Client</Badge>}
-                            {isTasker && <Badge variant="secondary" className="text-xs py-0">Tasker</Badge>}
-                            {!isClient && !isTasker && <Badge className="text-xs py-0">Admin</Badge>}
+                            <span className="text-sm font-medium">{senderName}</span>
+                            <Badge className={cn("text-xs py-0 border-0", roleColors.badge)}>
+                              {isClient ? 'Client' : isTasker ? 'Tasker' : 'Admin'}
+                            </Badge>
                             <span className="text-xs text-muted-foreground">
                               {format(new Date(msg.created_at), 'MMM d, HH:mm')}
                             </span>
                           </div>
-                          <p className="text-sm bg-muted/50 rounded-lg p-2">{msg.body}</p>
+                          <p className="text-sm">{msg.body}</p>
                           {msg.attachments && msg.attachments.length > 0 && (
                             <div className="flex gap-1 mt-1 flex-wrap">
                               {msg.attachments.map((url, i) => (
