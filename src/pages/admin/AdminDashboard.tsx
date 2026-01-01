@@ -141,45 +141,6 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        {/* Quick Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {statsLoading ? (
-            Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i}>
-                <CardContent className="p-6">
-                  <Skeleton className="h-4 w-24 mb-2" />
-                  <Skeleton className="h-8 w-16" />
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            <>
-              <AdminStatCard
-                title="Active Strikes"
-                value={stats?.activeStrikes || 0}
-                icon={AlertTriangle}
-                iconClassName={stats?.activeStrikes ? 'bg-orange-500/10 text-orange-500' : undefined}
-              />
-              <AdminStatCard
-                title="Open Tasks"
-                value={stats?.openTasks || 0}
-                icon={ClipboardList}
-              />
-              <AdminStatCard
-                title="In Progress"
-                value={stats?.inProgressTasks || 0}
-                icon={Activity}
-                iconClassName="bg-blue-500/10 text-blue-500"
-              />
-              <AdminStatCard
-                title="Completed Tasks"
-                value={stats?.completedTasks || 0}
-                icon={CheckCircle2}
-                iconClassName="bg-green-500/10 text-green-500"
-              />
-            </>
-          )}
-        </div>
 
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
