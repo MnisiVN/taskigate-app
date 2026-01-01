@@ -258,10 +258,10 @@ async function getTradeSafeAccessToken(): Promise<string> {
 }
 
 async function getTransactionAllocationId(accessToken: string, transactionId: string): Promise<string> {
-  const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
-  const graphqlUrl = env === 'production'
+  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+  const graphqlUrl = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api.sandbox.tradesafe.co.za/graphql';
+    : 'https://api-developer.tradesafe.dev/graphql';
 
   const query = `
     query GetTransaction($id: ID!) {
@@ -310,10 +310,10 @@ async function disputeDelivery(
   allocationId: string,
   reason: string = 'Amendment expired - tasker did not respond within 48 hours'
 ): Promise<{ success: boolean; error?: string }> {
-  const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
-  const graphqlUrl = env === 'production'
+  const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
+  const graphqlUrl = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api.sandbox.tradesafe.co.za/graphql';
+    : 'https://api-developer.tradesafe.dev/graphql';
 
   const mutation = `
     mutation ($id: ID!, $comment: String!) {

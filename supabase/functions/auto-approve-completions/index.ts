@@ -81,11 +81,10 @@ Deno.serve(async (req) => {
     console.log(`📋 Found ${tasksToApprove.length} tasks to auto-approve`);
 
     // Pick correct GraphQL endpoint by env (only exact "production" uses prod)
-    const env = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production").toLowerCase();
-    const graphqlEndpoint =
-      env === "production"
+    const isProduction = (Deno.env.get("TRADESAFE_ENVIRONMENT") || "production") === "production";
+    const graphqlEndpoint = isProduction
         ? "https://api.tradesafe.co.za/graphql"
-        : "https://api.sandbox.tradesafe.co.za/graphql";
+        : "https://api-developer.tradesafe.dev/graphql";
 
     // Get OAuth token
     const accessToken = await getTradeSafeAccessToken();

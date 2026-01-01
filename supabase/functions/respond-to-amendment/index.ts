@@ -374,7 +374,7 @@ function envIsProduction() {
 }
 
 function tradesafeGraphqlUrl() {
-  return envIsProduction() ? 'https://api.tradesafe.co.za/graphql' : 'https://api.sandbox.tradesafe.co.za/graphql';
+  return envIsProduction() ? 'https://api.tradesafe.co.za/graphql' : 'https://api-developer.tradesafe.dev/graphql';
 }
 
 async function graphqlFetch<T>(
