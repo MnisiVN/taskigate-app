@@ -301,7 +301,7 @@ async function getTransactionAllocationState(accessToken: string, transactionId:
   const isProduction = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production') === 'production';
   const graphqlUrl = isProduction
     ? 'https://api.tradesafe.co.za/graphql'
-    : 'https://api-developer.tradesafe.dev/graphql';
+    : 'https://api.sandbox.tradesafe.co.za/graphql';
 
   const query = `
     query GetTransaction($id: ID!) {

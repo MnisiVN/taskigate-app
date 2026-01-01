@@ -8,17 +8,19 @@ const corsHeaders = {
 function getTradeSafeAuthEndpoint(): string {
   const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
   const isProduction = env === 'production' || env === 'prod';
+  // Sandbox uses sandbox.tradesafe.co.za, not tradesafe.dev
   return isProduction 
     ? 'https://auth.tradesafe.co.za/oauth/token' 
-    : 'https://auth.tradesafe.dev/oauth/token';
+    : 'https://auth.sandbox.tradesafe.co.za/oauth/token';
 }
 
 function getTradeSafeGraphqlEndpoint(): string {
   const env = (Deno.env.get('TRADESAFE_ENVIRONMENT') || 'production').toLowerCase();
   const isProduction = env === 'production' || env === 'prod';
+  // Sandbox uses sandbox.tradesafe.co.za, not tradesafe.dev
   return isProduction 
     ? 'https://api.tradesafe.co.za/graphql' 
-    : 'https://api-developer.tradesafe.dev/graphql';
+    : 'https://api.sandbox.tradesafe.co.za/graphql';
 }
 
 async function getTradeSafeAccessToken(): Promise<string> {
