@@ -737,7 +737,7 @@ export const TaskDetailsRevamped = ({
           variant: "success" as const
         },
         secondaryAction: {
-          icon: <RefreshCw className="h-5 w-5" />,
+          icon: null,
           label: "Revise Proposal",
           onClick: () => setIsRaiseIssueModalOpen(true),
           variant: "destructive" as const
