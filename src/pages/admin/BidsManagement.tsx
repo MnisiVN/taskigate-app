@@ -1,0 +1,434 @@
+import { useState } from 'react';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { AdminDataTable } from '@/components/admin/AdminDataTable';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { Eye, RefreshCw, DollarSign, Calendar, Clock, FileText, ExternalLink } from 'lucide-react';
+import { format } from 'date-fns';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Label } from '@/components/ui/label';
+
+const BidsManagement = () => {
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [viewBid, setViewBid] = useState<any>(null);
+  const [selectedBid, setSelectedBid] = useState<any>(null);
+  const [newStatus, setNewStatus] = useState('');
+  const queryClient = useQueryClient();
+
+  // Fetch all bids with task and tasker info
+  const { data: bids, isLoading, refetch } = useQuery({
+    queryKey: ['admin-bids', statusFilter],
+    queryFn: async () => {
+      let query = supabase
+        .from('bids')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (statusFilter !== 'all') {
+        query = query.eq('status', statusFilter);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+
+      if (!data || data.length === 0) return [];
+
+      // Get unique task IDs and tasker IDs
+      const taskIds = [...new Set(data.map(b => b.task_id))];
+      const taskerIds = [...new Set(data.map(b => b.tasker_id))];
+
+      // Fetch tasks
+      const { data: tasks } = await supabase
+        .from('tasks')
+        .select('id, title, description, status, budget, client_id, location')
+        .in('id', taskIds);
+
+      // Fetch tasker profiles
+      const { data: profiles } = await supabase.rpc('get_public_profiles', {
+        profile_user_ids: taskerIds
+      });
+
+      // Fetch client profiles for tasks
+      const clientIds = tasks?.map(t => t.client_id) || [];
+      const { data: clientProfiles } = await supabase.rpc('get_public_profiles', {
+        profile_user_ids: clientIds
+      });
+
+      return data.map(bid => ({
+        ...bid,
+        task: tasks?.find(t => t.id === bid.task_id),
+        tasker: profiles?.find((p: any) => p.user_id === bid.tasker_id),
+        client: clientProfiles?.find((p: any) => p.user_id === tasks?.find(t => t.id === bid.task_id)?.client_id)
+      }));
+    },
+  });
+
+  // Update bid status mutation
+  const updateBidStatus = useMutation({
+    mutationFn: async ({ bidId, status }: { bidId: string; status: string }) => {
+      const { error } = await supabase
+        .from('bids')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', bidId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Bid status updated');
+      queryClient.invalidateQueries({ queryKey: ['admin-bids'] });
+      setSelectedBid(null);
+      setNewStatus('');
+    },
+    onError: (error) => {
+      toast.error('Failed to update bid status');
+      console.error(error);
+    }
+  });
+
+  const getBidStatusBadge = (status: string) => {
+    const variants: Record<string, string> = {
+      pending: 'bg-yellow-500 text-white',
+      accepted: 'bg-green-500 text-white',
+      rejected: 'bg-red-500 text-white',
+      withdrawn: 'bg-muted text-muted-foreground',
+    };
+    return <Badge className={variants[status] || 'bg-muted'}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>;
+  };
+
+  const getTaskStatusBadge = (status: string) => {
+    const variants: Record<string, string> = {
+      open: 'bg-blue-500 text-white',
+      assigned_not_funded: 'bg-amber-500 text-white',
+      assigned_funded: 'bg-indigo-500 text-white',
+      in_progress: 'bg-purple-500 text-white',
+      completed: 'bg-green-500 text-white',
+      cancelled: 'bg-red-500 text-white',
+    };
+    return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
+  };
+
+  const handleUpdateStatus = () => {
+    if (selectedBid && newStatus) {
+      updateBidStatus.mutate({ bidId: selectedBid.id, status: newStatus });
+    }
+  };
+
+  const columns = [
+    {
+      key: 'tasker',
+      header: 'Tasker',
+      render: (bid: any) => (
+        <div className="flex items-center gap-2">
+          <Avatar className="h-8 w-8">
+            <AvatarImage src={bid.tasker?.avatar_url} />
+            <AvatarFallback className="text-xs">
+              {bid.tasker?.first_name?.[0]}{bid.tasker?.last_name?.[0]}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="text-sm font-medium">{bid.tasker?.first_name} {bid.tasker?.last_name}</p>
+            <p className="text-xs text-muted-foreground">★ {bid.tasker?.rating?.toFixed(1) || 'N/A'}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'task',
+      header: 'Task',
+      render: (bid: any) => (
+        <div className="max-w-xs">
+          <p className="font-medium truncate text-sm">{bid.task?.title}</p>
+          <p className="text-xs text-muted-foreground">{getTaskStatusBadge(bid.task?.status)}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'amount',
+      header: 'Bid Amount',
+      render: (bid: any) => (
+        <div>
+          <span className="font-semibold">R{bid.amount?.toLocaleString()}</span>
+          <p className="text-xs text-muted-foreground">{bid.eta_days} day{bid.eta_days !== 1 ? 's' : ''}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (bid: any) => getBidStatusBadge(bid.status),
+    },
+    {
+      key: 'created_at',
+      header: 'Submitted',
+      render: (bid: any) => (
+        <span className="text-sm text-muted-foreground">
+          {format(new Date(bid.created_at), 'dd MMM yyyy HH:mm')}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (bid: any) => (
+        <div className="flex gap-2">
+          <Button size="sm" variant="ghost" onClick={() => setViewBid(bid)}>
+            <Eye className="h-4 w-4" />
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setSelectedBid(bid)}>
+            Change Status
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Bids Management</h1>
+            <p className="text-muted-foreground">Manage all platform bids</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="accepted">Accepted</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="withdrawn">Withdrawn</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" onClick={() => refetch()}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
+        </div>
+
+        <AdminDataTable
+          columns={columns}
+          data={bids || []}
+          isLoading={isLoading}
+          searchPlaceholder="Search bids..."
+          searchKeys={['tasker', 'task', 'message'] as any}
+        />
+
+        {/* View Bid Details Modal */}
+        <Dialog open={!!viewBid} onOpenChange={() => setViewBid(null)}>
+          <DialogContent className="max-w-2xl max-h-[90vh]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-3">
+                <span>Bid Details</span>
+                {viewBid && getBidStatusBadge(viewBid.status)}
+              </DialogTitle>
+            </DialogHeader>
+            {viewBid && (
+              <ScrollArea className="max-h-[70vh] pr-4">
+                <div className="space-y-6">
+                  {/* Bid Amount & ETA */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
+                      <DollarSign className="h-5 w-5 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Bid Amount</p>
+                        <p className="text-xl font-bold">R{viewBid.amount?.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
+                      <Clock className="h-5 w-5 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Estimated Time</p>
+                        <p className="text-xl font-bold">{viewBid.eta_days} day{viewBid.eta_days !== 1 ? 's' : ''}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Message */}
+                  {viewBid.message && (
+                    <div>
+                      <h4 className="text-sm font-semibold mb-2">Message</h4>
+                      <p className="text-sm text-muted-foreground p-3 bg-muted rounded-lg">{viewBid.message}</p>
+                    </div>
+                  )}
+
+                  <Separator />
+
+                  {/* Tasker Info */}
+                  <div>
+                    <h4 className="text-sm font-semibold mb-3">Tasker</h4>
+                    <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                      <Avatar className="h-12 w-12">
+                        <AvatarImage src={viewBid.tasker?.avatar_url} />
+                        <AvatarFallback>
+                          {viewBid.tasker?.first_name?.[0]}{viewBid.tasker?.last_name?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <p className="font-medium">{viewBid.tasker?.first_name} {viewBid.tasker?.last_name}</p>
+                        <p className="text-sm text-muted-foreground">★ {viewBid.tasker?.rating?.toFixed(1) || 'N/A'} ({viewBid.tasker?.total_reviews || 0} reviews)</p>
+                        <p className="text-xs text-muted-foreground font-mono">{viewBid.tasker_id.slice(0, 8)}...</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Task Info */}
+                  <div>
+                    <h4 className="text-sm font-semibold mb-3">Task</h4>
+                    <div className="p-3 bg-muted rounded-lg space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <p className="font-medium">{viewBid.task?.title}</p>
+                          <p className="text-sm text-muted-foreground truncate">{viewBid.task?.description}</p>
+                        </div>
+                        {getTaskStatusBadge(viewBid.task?.status)}
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Budget</p>
+                          <p className="font-medium">R{viewBid.task?.budget?.toLocaleString()}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Location</p>
+                          <p className="font-medium">{viewBid.task?.location || 'Remote'}</p>
+                        </div>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="w-full"
+                        onClick={() => window.open(`/admin/tasks?task=${viewBid.task_id}`, '_blank')}
+                      >
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        View Full Task
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Client Info */}
+                  {viewBid.client && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3">Client</h4>
+                        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={viewBid.client?.avatar_url} />
+                            <AvatarFallback>
+                              {viewBid.client?.first_name?.[0]}{viewBid.client?.last_name?.[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="font-medium">{viewBid.client?.first_name} {viewBid.client?.last_name}</p>
+                            <p className="text-xs text-muted-foreground font-mono">{viewBid.task?.client_id?.slice(0, 8)}...</p>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Attachments */}
+                  {viewBid.attachments && viewBid.attachments.length > 0 && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3">
+                          Attachments ({viewBid.attachments.length})
+                        </h4>
+                        <div className="grid grid-cols-3 gap-2">
+                          {viewBid.attachments.map((url: string, i: number) => (
+                            <a 
+                              key={i} 
+                              href={url} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="aspect-square rounded-lg overflow-hidden bg-muted hover:opacity-80 transition-opacity"
+                            >
+                              <img src={url} alt={`Attachment ${i + 1}`} className="w-full h-full object-cover" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Timestamps */}
+                  <Separator />
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Created</p>
+                        <p className="font-medium">{format(new Date(viewBid.created_at), 'dd MMM yyyy HH:mm')}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Updated</p>
+                        <p className="font-medium">{format(new Date(viewBid.updated_at), 'dd MMM yyyy HH:mm')}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ScrollArea>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setViewBid(null)}>Close</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Change Status Modal */}
+        <Dialog open={!!selectedBid} onOpenChange={() => setSelectedBid(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Change Bid Status</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Current Status</Label>
+                <div>{selectedBid && getBidStatusBadge(selectedBid.status)}</div>
+              </div>
+              <div className="space-y-2">
+                <Label>New Status</Label>
+                <Select value={newStatus} onValueChange={setNewStatus}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select new status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="accepted">Accepted</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                    <SelectItem value="withdrawn">Withdrawn</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setSelectedBid(null)}>Cancel</Button>
+              <Button onClick={handleUpdateStatus} disabled={!newStatus || updateBidStatus.isPending}>
+                {updateBidStatus.isPending ? 'Updating...' : 'Update Status'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default BidsManagement;
