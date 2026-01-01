@@ -64,6 +64,19 @@ export interface EscalationDetails {
     marketplace_decided_at: string | null;
     created_at: string;
   }>;
+  escalationMessages: Array<{
+    id: string;
+    body: string;
+    sender_id: string;
+    created_at: string;
+    attachments: string[] | null;
+    sender: {
+      first_name: string | null;
+      last_name: string | null;
+      avatar_url: string | null;
+    } | null;
+  }>;
+  // Keep for backwards compatibility with existing task thread
   messages: Array<{
     id: string;
     body: string;
@@ -100,7 +113,6 @@ export const useAdminEscalationDetails = (taskId: string | undefined) => {
         amendmentsResult,
         bidResult,
         escrowResult,
-        messagesResult,
       ] = await Promise.all([
         // Client profile
         supabase.rpc('get_public_profile', { profile_user_id: task.client_id }),
@@ -123,14 +135,22 @@ export const useAdminEscalationDetails = (taskId: string | undefined) => {
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle(),
-        // Messages
-        supabase
+      ]);
+
+      // Get the latest escalated amendment to use as the thread_id
+      const latestAmendment = amendmentsResult.data?.find(a => a.status === 'escalated') || amendmentsResult.data?.[0];
+      
+      // Fetch escalation thread messages (using amendment ID as thread_id)
+      let escalationMessages: any[] = [];
+      if (latestAmendment?.id) {
+        const { data: escMsgs } = await supabase
           .from('messages')
           .select('id, body, sender_id, created_at, attachments')
-          .eq('thread_type', 'task')
-          .eq('thread_id', taskId)
-          .order('created_at', { ascending: true }),
-      ]);
+          .eq('thread_type', 'escalation')
+          .eq('thread_id', latestAmendment.id)
+          .order('created_at', { ascending: true });
+        escalationMessages = escMsgs || [];
+      }
 
       // Get tasker profile if bid exists
       let taskerProfile = null;
@@ -141,8 +161,8 @@ export const useAdminEscalationDetails = (taskId: string | undefined) => {
         taskerProfile = data?.[0] || null;
       }
 
-      // Get sender profiles for messages
-      const senderIds = [...new Set((messagesResult.data || []).map(m => m.sender_id))];
+      // Get sender profiles for escalation messages
+      const senderIds = [...new Set(escalationMessages.map(m => m.sender_id))];
       let senderProfileMap = new Map();
       if (senderIds.length > 0) {
         const { data: senderProfiles } = await supabase.rpc('get_public_profiles', { 
@@ -153,7 +173,7 @@ export const useAdminEscalationDetails = (taskId: string | undefined) => {
         );
       }
 
-      const messagesWithSenders = (messagesResult.data || []).map(msg => ({
+      const messagesWithSenders = escalationMessages.map(msg => ({
         ...msg,
         sender: senderProfileMap.get(msg.sender_id) || null,
       }));
@@ -194,27 +214,28 @@ export const useAdminEscalationDetails = (taskId: string | undefined) => {
           platform_fee_percent: escrowResult.data.platform_fee_percent,
         } : null,
         amendments: amendmentsResult.data || [],
-        messages: messagesWithSenders,
+        escalationMessages: messagesWithSenders,
+        messages: messagesWithSenders, // Backwards compatibility
       };
     },
     enabled: !!taskId,
   });
 };
 
-// Hook for admin to send messages on task threads
-export const useAdminSendMessage = () => {
+// Hook for admin to send messages on escalation thread
+export const useAdminSendEscalationMessage = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ taskId, body }: { taskId: string; body: string }) => {
+    mutationFn: async ({ amendmentId, taskId, body }: { amendmentId: string; taskId: string; body: string }) => {
       if (!user) throw new Error('Not authenticated');
 
       const { data, error } = await supabase
         .from('messages')
         .insert({
-          thread_type: 'task',
-          thread_id: taskId,
+          thread_type: 'escalation',
+          thread_id: amendmentId,
           sender_id: user.id,
           body,
         })
@@ -228,10 +249,12 @@ export const useAdminSendMessage = () => {
       queryClient.invalidateQueries({ 
         queryKey: ['admin-escalation-details', variables.taskId] 
       });
-      queryClient.invalidateQueries({ queryKey: ['task-messages', variables.taskId] });
     },
     onError: (error: Error) => {
       toast.error('Failed to send message', { description: error.message });
     },
   });
 };
+
+// Backwards compatibility - keep old hook name
+export const useAdminSendMessage = useAdminSendEscalationMessage;

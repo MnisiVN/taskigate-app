@@ -32,7 +32,7 @@ import {
   ChevronUp,
   ExternalLink
 } from 'lucide-react';
-import { useAdminEscalationDetails, useAdminSendMessage, EscalationDetails } from '@/hooks/useAdminEscalationDetails';
+import { useAdminEscalationDetails, useAdminSendEscalationMessage, EscalationDetails } from '@/hooks/useAdminEscalationDetails';
 import { useResolveEscalation } from '@/hooks/useEscalation';
 import { ISSUE_TYPE_CONFIG, IssueType, inferIssueType } from '@/lib/issueTypes';
 import { cn } from '@/lib/utils';
@@ -46,7 +46,7 @@ interface EscalationDetailSheetProps {
 
 export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: EscalationDetailSheetProps) => {
   const { data: details, isLoading, refetch } = useAdminEscalationDetails(taskId || undefined);
-  const sendMessage = useAdminSendMessage();
+  const sendMessage = useAdminSendEscalationMessage();
   const resolveEscalation = useResolveEscalation();
   
   const [messageText, setMessageText] = useState('');
@@ -78,17 +78,21 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
   // Scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [details?.messages]);
-
-  const handleSendMessage = async () => {
-    if (!taskId || !messageText.trim()) return;
-    await sendMessage.mutateAsync({ taskId, body: messageText.trim() });
-    setMessageText('');
-  };
+  }, [details?.escalationMessages]);
 
   const latestAmendment = details?.amendments?.[0];
   const issueType = latestAmendment ? inferIssueType(latestAmendment) : 'discount';
   const issueConfig = ISSUE_TYPE_CONFIG[issueType];
+
+  const handleSendMessage = async () => {
+    if (!taskId || !messageText.trim() || !latestAmendment) return;
+    await sendMessage.mutateAsync({ 
+      amendmentId: latestAmendment.id, 
+      taskId, 
+      body: messageText.trim() 
+    });
+    setMessageText('');
+  };
 
   const handleResolve = async () => {
     if (!latestAmendment || !details) return;
@@ -170,7 +174,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             <TabsList className="mx-4 mt-2 shrink-0">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="history">Issue History</TabsTrigger>
-              <TabsTrigger value="messages">Messages ({details.messages.length})</TabsTrigger>
+              <TabsTrigger value="messages">Resolution Chat ({details.escalationMessages.length})</TabsTrigger>
               <TabsTrigger value="evidence">Evidence</TabsTrigger>
             </TabsList>
 
@@ -405,11 +409,16 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
               </div>
             </TabsContent>
 
-            {/* Messages Tab */}
+            {/* Messages Tab - Dedicated Escalation Resolution Chat */}
             <TabsContent value="messages" className="flex-1 flex flex-col overflow-hidden m-0">
+              <div className="px-4 pt-2 pb-2 border-b bg-muted/30">
+                <p className="text-xs text-muted-foreground">
+                  This is a dedicated resolution chat. Messages here are visible to you, the client, and the tasker.
+                </p>
+              </div>
               <ScrollArea className="flex-1 p-4">
                 <div className="space-y-3">
-                  {details.messages.map((msg) => {
+                  {details.escalationMessages.map((msg) => {
                     const isClient = msg.sender_id === details.client.user_id;
                     const isTasker = msg.sender_id === details.tasker?.user_id;
                     
@@ -457,10 +466,11 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
                   <div ref={messagesEndRef} />
                 </div>
                 
-                {details.messages.length === 0 && (
+                {details.escalationMessages.length === 0 && (
                   <div className="text-center py-8 text-muted-foreground">
                     <MessageSquare className="w-8 h-8 mx-auto mb-2" />
                     <p>No messages yet</p>
+                    <p className="text-xs mt-1">Start the conversation to help resolve this escalation</p>
                   </div>
                 )}
               </ScrollArea>
@@ -491,16 +501,20 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
               </div>
             </TabsContent>
 
-            {/* Evidence Tab */}
+            {/* Evidence Tab - Split into 3 sections */}
             <TabsContent value="evidence" className="flex-1 overflow-auto p-4 m-0">
               <div className="space-y-4">
-                {/* Task Attachments */}
-                {details.task.attachments && details.task.attachments.length > 0 && (
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm">Task Attachments</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+                {/* Section 1: Original Task Images */}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 text-muted-foreground" />
+                      <CardTitle className="text-sm">Original Task Images</CardTitle>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Photos provided by the client when posting the task</p>
+                  </CardHeader>
+                  <CardContent>
+                    {details.task.attachments && details.task.attachments.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2">
                         {details.task.attachments.map((url, i) => (
                           <a 
@@ -508,87 +522,84 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
                             href={url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="aspect-square rounded-lg bg-muted flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity"
+                            className="aspect-square rounded-lg bg-muted flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity border"
                           >
-                            <img src={url} alt={`Attachment ${i + 1}`} className="object-cover w-full h-full" />
+                            <img src={url} alt={`Task image ${i + 1}`} className="object-cover w-full h-full" />
                           </a>
                         ))}
                       </div>
-                    </CardContent>
-                  </Card>
-                )}
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">No task images provided</p>
+                    )}
+                  </CardContent>
+                </Card>
 
-                {/* Completion Evidence */}
-                {details.task.completion_evidence && (
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm">Completion Evidence</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {Array.isArray(details.task.completion_evidence) ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          {details.task.completion_evidence.map((item: any, i: number) => {
-                            const url = typeof item === 'string' ? item : item.url;
-                            return (
-                              <a 
-                                key={i} 
-                                href={url} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="aspect-square rounded-lg bg-muted flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity"
-                              >
-                                <img src={url} alt={`Evidence ${i + 1}`} className="object-cover w-full h-full" />
-                              </a>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <pre className="text-xs overflow-auto max-h-40">
-                          {JSON.stringify(details.task.completion_evidence, null, 2)}
-                        </pre>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Amendment Attachments */}
-                {latestAmendment?.attachments && (
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm">Issue Evidence</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {Array.isArray(latestAmendment.attachments) && latestAmendment.attachments.length > 0 ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          {latestAmendment.attachments.map((url: string, i: number) => (
+                {/* Section 2: Work Completed Evidence */}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <CardTitle className="text-sm">Work Completed Evidence</CardTitle>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Photos submitted by the tasker as proof of completion</p>
+                  </CardHeader>
+                  <CardContent>
+                    {details.task.completion_evidence && 
+                     Array.isArray(details.task.completion_evidence) && 
+                     details.task.completion_evidence.length > 0 ? (
+                      <div className="grid grid-cols-3 gap-2">
+                        {details.task.completion_evidence.map((item: any, i: number) => {
+                          const url = typeof item === 'string' ? item : item.url;
+                          return (
                             <a 
                               key={i} 
                               href={url} 
                               target="_blank" 
                               rel="noopener noreferrer"
-                              className="aspect-square rounded-lg bg-muted flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity"
+                              className="aspect-square rounded-lg bg-muted flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity border border-green-200"
                             >
-                              <img src={url} alt={`Issue evidence ${i + 1}`} className="object-cover w-full h-full" />
+                              <img src={url} alt={`Completion evidence ${i + 1}`} className="object-cover w-full h-full" />
                             </a>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-sm text-muted-foreground">No evidence attachments</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">No completion evidence submitted</p>
+                    )}
+                  </CardContent>
+                </Card>
 
-                {/* No evidence */}
-                {(!details.task.attachments || details.task.attachments.length === 0) && 
-                 !details.task.completion_evidence &&
-                 (!latestAmendment?.attachments || 
-                  (Array.isArray(latestAmendment.attachments) && latestAmendment.attachments.length === 0)) && (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <FileText className="w-8 h-8 mx-auto mb-2" />
-                    <p>No evidence files attached</p>
-                  </div>
-                )}
+                {/* Section 3: Issue Evidence */}
+                <Card className="border-destructive/30">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 text-destructive" />
+                      <CardTitle className="text-sm">Alleged Issue Evidence</CardTitle>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Photos submitted by the client showing the alleged problem</p>
+                  </CardHeader>
+                  <CardContent>
+                    {latestAmendment?.attachments && 
+                     Array.isArray(latestAmendment.attachments) && 
+                     latestAmendment.attachments.length > 0 ? (
+                      <div className="grid grid-cols-3 gap-2">
+                        {latestAmendment.attachments.map((url: string, i: number) => (
+                          <a 
+                            key={i} 
+                            href={url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="aspect-square rounded-lg bg-muted flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity border border-destructive/30"
+                          >
+                            <img src={url} alt={`Issue evidence ${i + 1}`} className="object-cover w-full h-full" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">No issue evidence attached</p>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
             </TabsContent>
           </Tabs>
