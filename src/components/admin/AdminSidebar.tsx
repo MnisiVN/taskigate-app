@@ -43,14 +43,14 @@ const navSections: NavSection[] = [{
   to: '/admin/tasks/bids',
     icon: FileEdit,
     label: 'Task Bids'
-  }, {
+}, {
     to: '/admin/tasks/escalations',
     icon: AlertTriangle,
-    label: 'Escalations'
+    label: 'Task Escalations'
   }, {
     to: '/admin/tasks/disputes',
     icon: Scale,
-    label: 'Disputes'
+    label: 'Task Disputes'
   }, {
     to: '/admin/tasks/issues',
     icon: AlertTriangle,
@@ -58,7 +58,7 @@ const navSections: NavSection[] = [{
   }, {
     to: '/admin/tasks/templates',
     icon: FileText,
-    label: 'Templates'
+    label: 'Task Templates'
   }]
 }, {
   title: 'Finance',
