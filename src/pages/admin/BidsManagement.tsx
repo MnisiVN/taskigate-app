@@ -225,9 +225,8 @@ const BidsManagement = () => {
           searchKeys={['tasker', 'task', 'message'] as any}
         />
 
-        {/* View Bid Details Modal */}
         <Dialog open={!!viewBid} onOpenChange={() => setViewBid(null)}>
-          <DialogContent className="max-w-2xl max-h-[90vh]">
+          <DialogContent className="max-w-3xl max-h-[90vh]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-3">
                 <span>Bid Details</span>
@@ -235,8 +234,8 @@ const BidsManagement = () => {
               </DialogTitle>
             </DialogHeader>
             {viewBid && (
-              <ScrollArea className="max-h-[70vh] pr-4">
-                <div className="space-y-6">
+              <ScrollArea className="max-h-[70vh]">
+                <div className="space-y-6 pr-4">
                   {/* Bid Amount & ETA */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
