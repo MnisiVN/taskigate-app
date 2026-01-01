@@ -40,12 +40,12 @@ export const TaskTitleSection = ({
       {/* Title Row */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1">
-          <h1 className="text-base xs:text-lg font-bold text-foreground leading-tight">
+          <h1 className="text-lg font-bold text-foreground leading-tight">
             {title}
           </h1>
           {/* Category Link */}
           {(category || subcategory) && (
-            <button onClick={onCategoryClick} className="mt-1 text-xs xs:text-sm font-medium text-primary hover:underline flex items-center gap-1">
+            <button onClick={onCategoryClick} className="mt-1 text-sm font-medium text-primary hover:underline flex items-center gap-1">
               <Tag className="h-3 w-3" />
               {subcategory || category}
             </button>
@@ -57,12 +57,12 @@ export const TaskTitleSection = ({
       </div>
 
       {/* Stats Row */}
-      <div className="flex items-end justify-between text-xs xs:text-sm mt-3 p-3 bg-muted/50 rounded-xl">
+      <div className="flex items-end justify-between text-sm mt-3 p-3 bg-muted/50 rounded-xl">
         {/* Left Column - Rating and Bid Count */}
         <div className="flex flex-col gap-1">
           {clientRating && (
             <div className="flex items-center gap-1">
-              <Star className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-warning fill-warning" />
+              <Star className="h-4 w-4 text-warning fill-warning" />
               <span className="font-medium text-foreground">{clientRating.toFixed(1)}</span>
               {clientReviewCount !== undefined && (
                 <span className="text-muted-foreground">
@@ -71,7 +71,7 @@ export const TaskTitleSection = ({
               )}
             </div>
           )}
-          <span className="font-medium text-primary text-xs xs:text-sm">
+          <span className="font-medium text-primary text-sm">
             {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
           </span>
         </div>
@@ -81,12 +81,12 @@ export const TaskTitleSection = ({
           <div className="text-right">
             {showBudgetComparison ? (
               <div className="flex flex-col items-end gap-0.5">
-                <span className="text-[10px] xs:text-xs text-muted-foreground line-through">{originalBudget}</span>
-                <span className="text-lg xs:text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
+                <span className="text-xs text-muted-foreground line-through">{originalBudget}</span>
+                <span className="text-xl font-bold text-success">R{acceptedBidAmount?.toLocaleString()}</span>
                 <span className="text-[10px] text-muted-foreground font-medium">Agreed</span>
               </div>
             ) : (
-              <span className="text-lg xs:text-xl font-bold text-foreground">{budget}</span>
+              <span className="text-xl font-bold text-foreground">{budget}</span>
             )}
           </div>
         )}

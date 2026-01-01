@@ -151,14 +151,14 @@ export const TaskStickyBottomBar = ({
               variant="outline"
               size={tertiaryAction.label ? "default" : "icon"}
               className={cn(
-                "h-10 sm:h-11 rounded-xl border-destructive text-destructive hover:bg-destructive/10",
-                tertiaryAction.label ? "flex-1 min-w-0 px-2 sm:px-3" : "w-10 sm:w-11 shrink-0"
+                "h-11 rounded-xl border-destructive text-destructive hover:bg-destructive/10",
+                tertiaryAction.label ? "flex-1 min-w-0 px-3" : "w-11 shrink-0"
               )}
               onClick={tertiaryAction.onClick}
               disabled={tertiaryAction.disabled}
             >
               {tertiaryAction.icon}
-              {tertiaryAction.label && <span className="truncate text-[10px] xs:text-xs sm:text-sm">{tertiaryAction.label}</span>}
+              {tertiaryAction.label && <span className="truncate text-xs sm:text-sm">{tertiaryAction.label}</span>}
             </Button>
           )}
 
@@ -166,14 +166,14 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(secondaryAction.variant)}
               className={cn(
-                "flex-1 h-10 sm:h-11 rounded-xl min-w-0 px-2 sm:px-3 text-[10px] xs:text-xs sm:text-sm",
+                "flex-1 h-11 rounded-xl min-w-0 px-3 text-xs sm:text-sm",
                 getButtonClasses(secondaryAction.variant)
               )}
               onClick={secondaryAction.onClick}
               disabled={secondaryAction.disabled}
             >
               {!secondaryAction.label && secondaryAction.icon}
-              <span className="truncate">{secondaryAction.label}</span>
+              {secondaryAction.label}
             </Button>
           )}
 
@@ -181,7 +181,7 @@ export const TaskStickyBottomBar = ({
             <Button
               variant={getButtonVariant(primaryAction.variant)}
               className={cn(
-                "flex-1 h-10 sm:h-11 text-[10px] xs:text-xs sm:text-sm font-semibold rounded-xl min-w-0 px-2 sm:px-3",
+                "flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 px-3",
                 getButtonClasses(primaryAction.variant)
               )}
               onClick={primaryAction.onClick}
@@ -190,12 +190,12 @@ export const TaskStickyBottomBar = ({
               {primaryAction.loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  {primaryAction.label && <span className="ml-2 truncate">Processing...</span>}
+                  {primaryAction.label && <span className="ml-2">Processing...</span>}
                 </>
               ) : (
                 <>
                   {!primaryAction.label && primaryAction.icon}
-                  <span className="truncate">{primaryAction.label}</span>
+                  {primaryAction.label}
                 </>
               )}
             </Button>
