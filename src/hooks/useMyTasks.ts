@@ -378,6 +378,10 @@ export const useMyTasks = (userId?: string | null) => {
         task.status === 'issue_raised'
       );
 
+      const clientEscalated = postedWithNames.filter((task: any) =>
+        task.status === 'escalated'
+      );
+
       const clientCompleted = postedWithNames.filter((task: any) =>
         task.status === 'completed'
       );
@@ -415,6 +419,10 @@ export const useMyTasks = (userId?: string | null) => {
         task.status === 'issue_raised'
       );
 
+      const taskerEscalated = assignedTasksNamed.filter((task: any) =>
+        task.status === 'escalated'
+      );
+
       const taskerCompleted = assignedTasksNamed.filter((task: any) =>
         task.status === 'completed'
       );
@@ -434,6 +442,7 @@ export const useMyTasks = (userId?: string | null) => {
         clientInProgress,
         clientDisputed,
         clientIssueRaised,
+        clientEscalated,
         clientCompleted,
         // Tasker tabs
         taskerRecommended: recommendedTasks || [],
@@ -444,6 +453,7 @@ export const useMyTasks = (userId?: string | null) => {
         taskerAwaitingApproval,
         taskerDisputed,
         taskerIssueRaised,
+        taskerEscalated,
         taskerCompleted,
       };
     },

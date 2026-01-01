@@ -1790,16 +1790,35 @@ export const TaskDetailsRevamped = ({
         <EscalationConfirmModal 
           open={isEscalationModalOpen} 
           onOpenChange={setIsEscalationModalOpen} 
-          onConfirm={(reason) => {
-            const latestDeclinedAmendment = amendments?.find(a => 
-              a.status === 'declined' || a.status === 'amendment_rejected'
-            );
-            escalateIssue.mutate({
-              taskId: task.id,
-              amendmentId: latestDeclinedAmendment?.id,
-              reason
-            });
+          onConfirm={async (reason) => {
             setIsEscalationModalOpen(false);
+            setAmendmentLoading({
+              isLoading: true,
+              message: 'Escalating to marketplace review...'
+            });
+            try {
+              const latestDeclinedAmendment = amendments?.find(a => 
+                a.status === 'declined' || a.status === 'amendment_rejected'
+              );
+              await escalateIssue.mutateAsync({
+                taskId: task.id,
+                amendmentId: latestDeclinedAmendment?.id,
+                reason
+              });
+              setAmendmentLoading({
+                isLoading: true,
+                message: 'Redirecting to escalated tasks...'
+              });
+              await new Promise(resolve => setTimeout(resolve, 600));
+              navigate('/my-tasks?tab=escalated');
+            } catch (error) {
+              // Error handled in hook with toast
+            } finally {
+              setAmendmentLoading({
+                isLoading: false,
+                message: ''
+              });
+            }
           }}
           isSubmitting={escalateIssue.isPending}
         />
