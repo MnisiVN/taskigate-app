@@ -226,7 +226,7 @@ const BidsManagement = () => {
         />
 
         <Dialog open={!!viewBid} onOpenChange={() => setViewBid(null)}>
-          <DialogContent className="max-w-3xl max-h-[90vh]">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-3">
                 <span>Bid Details</span>
@@ -235,7 +235,7 @@ const BidsManagement = () => {
             </DialogHeader>
             {viewBid && (
               <ScrollArea className="max-h-[70vh]">
-                <div className="space-y-6 pr-4">
+                <div className="space-y-6 pr-4 overflow-hidden">
                   {/* Bid Amount & ETA */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
@@ -267,17 +267,17 @@ const BidsManagement = () => {
                   {/* Tasker Info */}
                   <div>
                     <h4 className="text-sm font-semibold mb-3">Tasker</h4>
-                    <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                      <Avatar className="h-12 w-12">
+                    <div className="flex items-center gap-3 p-3 bg-muted rounded-lg min-w-0">
+                      <Avatar className="h-12 w-12 shrink-0">
                         <AvatarImage src={viewBid.tasker?.avatar_url} />
                         <AvatarFallback>
                           {viewBid.tasker?.first_name?.[0]}{viewBid.tasker?.last_name?.[0]}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="flex-1">
-                        <p className="font-medium">{viewBid.tasker?.first_name} {viewBid.tasker?.last_name}</p>
-                        <p className="text-sm text-muted-foreground">★ {viewBid.tasker?.rating?.toFixed(1) || 'N/A'} ({viewBid.tasker?.total_reviews || 0} reviews)</p>
-                        <p className="text-xs text-muted-foreground font-mono">{viewBid.tasker_id.slice(0, 8)}...</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{viewBid.tasker?.first_name} {viewBid.tasker?.last_name}</p>
+                        <p className="text-sm text-muted-foreground truncate">★ {viewBid.tasker?.rating?.toFixed(1) || 'N/A'} ({viewBid.tasker?.total_reviews || 0} reviews)</p>
+                        <p className="text-xs text-muted-foreground font-mono truncate">{viewBid.tasker_id.slice(0, 8)}...</p>
                       </div>
                     </div>
                   </div>
@@ -287,13 +287,13 @@ const BidsManagement = () => {
                   {/* Task Info */}
                   <div>
                     <h4 className="text-sm font-semibold mb-3">Task</h4>
-                    <div className="p-3 bg-muted rounded-lg space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <p className="font-medium">{viewBid.task?.title}</p>
+                    <div className="p-3 bg-muted rounded-lg space-y-3 min-w-0">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate">{viewBid.task?.title}</p>
                           <p className="text-sm text-muted-foreground truncate">{viewBid.task?.description}</p>
                         </div>
-                        {getTaskStatusBadge(viewBid.task?.status)}
+                        <div className="shrink-0">{getTaskStatusBadge(viewBid.task?.status)}</div>
                       </div>
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
@@ -323,16 +323,16 @@ const BidsManagement = () => {
                       <Separator />
                       <div>
                         <h4 className="text-sm font-semibold mb-3">Client</h4>
-                        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                          <Avatar className="h-10 w-10">
+                        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg min-w-0">
+                          <Avatar className="h-10 w-10 shrink-0">
                             <AvatarImage src={viewBid.client?.avatar_url} />
                             <AvatarFallback>
                               {viewBid.client?.first_name?.[0]}{viewBid.client?.last_name?.[0]}
                             </AvatarFallback>
                           </Avatar>
-                          <div>
-                            <p className="font-medium">{viewBid.client?.first_name} {viewBid.client?.last_name}</p>
-                            <p className="text-xs text-muted-foreground font-mono">{viewBid.task?.client_id?.slice(0, 8)}...</p>
+                          <div className="min-w-0">
+                            <p className="font-medium truncate">{viewBid.client?.first_name} {viewBid.client?.last_name}</p>
+                            <p className="text-xs text-muted-foreground font-mono truncate">{viewBid.task?.client_id?.slice(0, 8)}...</p>
                           </div>
                         </div>
                       </div>
