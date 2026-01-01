@@ -291,7 +291,7 @@ const BidsManagement = () => {
                       <div className="flex items-center justify-between gap-2 min-w-0">
                         <div className="flex-1 min-w-0">
                           <p className="font-medium truncate">{viewBid.task?.title}</p>
-                          <p className="text-sm text-muted-foreground truncate">{viewBid.task?.description}</p>
+                          <p className="text-sm text-muted-foreground break-words whitespace-normal">{viewBid.task?.description}</p>
                         </div>
                         <div className="shrink-0">{getTaskStatusBadge(viewBid.task?.status)}</div>
                       </div>
