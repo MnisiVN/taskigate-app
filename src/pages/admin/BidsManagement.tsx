@@ -288,13 +288,11 @@ const BidsManagement = () => {
                   <div>
                     <h4 className="text-sm font-semibold mb-3">Task</h4>
                     <div className="p-3 bg-muted rounded-lg space-y-3 min-w-0">
-                      <div className="flex items-center justify-between gap-2 min-w-0">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{viewBid.task?.title}</p>
-                          <p className="text-sm text-muted-foreground break-words whitespace-normal">{viewBid.task?.description}</p>
-                        </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-medium truncate flex-1 min-w-0">{viewBid.task?.title}</p>
                         <div className="shrink-0">{getTaskStatusBadge(viewBid.task?.status)}</div>
                       </div>
+                      <p className="text-sm text-muted-foreground break-words whitespace-normal">{viewBid.task?.description}</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div className="min-w-0">
                           <p className="text-muted-foreground">Budget</p>
