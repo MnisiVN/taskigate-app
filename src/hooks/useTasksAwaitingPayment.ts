@@ -18,7 +18,7 @@ export const useTasksAwaitingPayment = (userId: string | undefined, limit: numbe
     queryFn: async () => {
       if (!userId) return [];
 
-      // Get tasks with pending escrow deposits
+      // Get tasks that are awaiting payment (assigned_not_funded or legacy assigned/in_escrow)
       const { data: tasks, error: tasksError } = await supabase
         .from('tasks')
         .select(`
@@ -28,6 +28,7 @@ export const useTasksAwaitingPayment = (userId: string | undefined, limit: numbe
           category_slug,
           created_at,
           accepted_bid_id,
+          status,
           bids!fk_tasks_accepted_bid (
             tasker_id,
             profiles:tasker_id (
@@ -37,7 +38,7 @@ export const useTasksAwaitingPayment = (userId: string | undefined, limit: numbe
           )
         `)
         .eq('client_id', userId)
-        .in('status', ['assigned', 'in_escrow'])
+        .in('status', ['assigned_not_funded', 'assigned', 'in_escrow'])
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -58,6 +59,9 @@ export const useTasksAwaitingPayment = (userId: string | undefined, limit: numbe
 
       const awaitingPayment: TaskAwaitingPayment[] = tasks
         .filter(task => {
+          // Include if task is assigned_not_funded
+          if (task.status === 'assigned_not_funded') return true;
+          // For legacy statuses, check escrow status
           const escrowStatus = escrowMap.get(task.id);
           return escrowStatus === 'pending_deposit' || !escrowStatus;
         })

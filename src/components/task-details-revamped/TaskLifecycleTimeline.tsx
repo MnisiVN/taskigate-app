@@ -38,7 +38,7 @@ const stages: Stage[] = [
   { 
     key: 'assigned', 
     label: 'Assigned', 
-    statuses: ['assigned'],
+    statuses: ['assigned', 'assigned_not_funded'],
     icon: UserCheck,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500',
@@ -47,7 +47,7 @@ const stages: Stage[] = [
   { 
     key: 'funded', 
     label: 'Funded', 
-    statuses: ['funded', 'in_escrow'],
+    statuses: ['funded', 'in_escrow', 'assigned_funded'],
     icon: Coins,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500',
@@ -75,7 +75,10 @@ const stages: Stage[] = [
 
 const getStageIndex = (status: TaskStatus, escrowStatus?: string): number => {
   // Check for "Funded" state - same logic as TaskStatusBanner
-  if (status === 'assigned' && escrowStatus === 'escrow_funded') {
+  if ((status === 'assigned' || status === 'assigned_not_funded') && escrowStatus === 'escrow_funded') {
+    return stages.findIndex(s => s.key === 'funded');
+  }
+  if (status === 'assigned_funded') {
     return stages.findIndex(s => s.key === 'funded');
   }
   

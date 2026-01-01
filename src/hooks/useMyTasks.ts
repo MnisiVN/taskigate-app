@@ -356,11 +356,14 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const clientPendingPayment = postedWithNames.filter((task: any) =>
-        task.status === 'assigned' && escrowDataMap.get(task.id) !== 'escrow_funded'
+        task.status === 'assigned_not_funded' || 
+        (task.status === 'assigned' && escrowDataMap.get(task.id) !== 'escrow_funded')
       );
 
       const clientAwaitingStart = postedWithNames.filter((task: any) =>
-        task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded'
+        task.status === 'assigned_funded' ||
+        task.status === 'funded' ||
+        (task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded')
       );
 
       const clientInProgress = postedWithNames.filter((task: any) =>
@@ -385,11 +388,13 @@ export const useMyTasks = (userId?: string | null) => {
       );
 
       const taskerAwaitingPayment = assignedTasksNamed.filter((task: any) =>
-        task.status === 'assigned' &&
-        (!escrowDataMap.has(task.id) || escrowDataMap.get(task.id) === 'pending_deposit')
+        task.status === 'assigned_not_funded' ||
+        (task.status === 'assigned' && 
+          (!escrowDataMap.has(task.id) || escrowDataMap.get(task.id) === 'pending_deposit'))
       );
 
       const taskerReadyToStart = assignedTasksNamed.filter((task: any) =>
+        task.status === 'assigned_funded' ||
         task.status === 'funded' ||
         (task.status === 'assigned' && escrowDataMap.get(task.id) === 'escrow_funded')
       );

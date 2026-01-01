@@ -45,8 +45,8 @@ export const TaskStatusBanner = ({
       };
     }
 
-    // ASSIGNED - AWAITING PAYMENT
-    if (status === "assigned" && escrowStatus === "pending_deposit") {
+    // ASSIGNED NOT FUNDED - AWAITING PAYMENT
+    if (status === "assigned_not_funded" || (status === "assigned" && escrowStatus === "pending_deposit")) {
       if (isTaskOwner) {
         return {
           dotColor: "bg-orange-500",
@@ -70,7 +70,7 @@ export const TaskStatusBanner = ({
     }
 
     // FUNDED / READY TO START
-    if (status === "funded" || status === "assigned" && escrowStatus === "escrow_funded") {
+    if (status === "assigned_funded" || status === "funded" || (status === "assigned" && escrowStatus === "escrow_funded")) {
       return {
         dotColor: "bg-indigo-500",
         textColor: "text-indigo-600 dark:text-indigo-400",

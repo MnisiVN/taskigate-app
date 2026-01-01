@@ -14,7 +14,8 @@ export interface StatusConfig {
  * 
  * Color scheme:
  * - Blue (info): Open - available for bids
- * - Indigo (active): Assigned, In Escrow, In Progress - work in motion
+ * - Amber (warning): Assigned Not Funded - awaiting payment
+ * - Indigo (active): Assigned Funded, In Progress - work in motion
  * - Orange (pending): Awaiting Client Review - needs client attention
  * - Emerald (success): Completed - successfully done
  * - Red (destructive): Disputed, Escalated - serious issues
@@ -33,17 +34,33 @@ export const getStatusConfig = (status: TaskStatus | string): StatusConfig => {
         colorClasses: 'bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400',
         textColorClass: 'text-blue-600 dark:text-blue-400',
       };
-    case 'assigned':
+    case 'assigned_not_funded':
       return {
-        label: 'Assigned',
+        label: 'Awaiting Payment',
+        variant: 'warning',
+        colorClasses: 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400',
+        textColorClass: 'text-amber-600 dark:text-amber-400',
+      };
+    case 'assigned_funded':
+      return {
+        label: 'Ready to Start',
         variant: 'active',
         colorClasses: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-400',
         textColorClass: 'text-indigo-600 dark:text-indigo-400',
       };
+    // Legacy status - fallback to assigned_not_funded behavior
+    case 'assigned':
+      return {
+        label: 'Assigned',
+        variant: 'warning',
+        colorClasses: 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400',
+        textColorClass: 'text-amber-600 dark:text-amber-400',
+      };
+    // Legacy status - fallback to assigned_funded behavior
     case 'funded':
     case 'in_escrow':
       return {
-        label: 'In Escrow',
+        label: 'Ready to Start',
         variant: 'active',
         colorClasses: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-400',
         textColorClass: 'text-indigo-600 dark:text-indigo-400',

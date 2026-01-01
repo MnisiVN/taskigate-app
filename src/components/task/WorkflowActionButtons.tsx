@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Play, CheckCircle, FileText, XCircle, AlertCircle } from "lucide-react";
+import { Play, CheckCircle, FileText, XCircle, AlertCircle, Clock } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
 type TaskStatus = Database['public']['Enums']['task_status'];
@@ -36,8 +36,32 @@ export function WorkflowActionButtons({
   // Client actions
   if (userRole === 'client' && isTaskOwner) {
     switch (taskStatus) {
-      case 'assigned':
-      case 'funded':
+      // Awaiting payment - client needs to fund escrow
+      case 'assigned_not_funded':
+      case 'assigned': // Legacy fallback
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <p className="text-sm text-muted-foreground mb-3">
+                <Clock className="w-4 h-4 inline mr-1" />
+                Complete payment to secure your tasker
+              </p>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={onCancelTask}
+                disabled={loading}
+              >
+                <XCircle className="w-4 h-4 mr-2" />
+                Cancel Task
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
+      // Funded - waiting for tasker to start
+      case 'assigned_funded':
+      case 'funded': // Legacy fallback
         return (
           <Card>
             <CardContent className="p-3">
@@ -125,8 +149,23 @@ export function WorkflowActionButtons({
   // Tasker actions
   if (userRole === 'tasker' && isAssignedTasker) {
     switch (taskStatus) {
-      case 'assigned':
-      case 'funded':
+      // Awaiting payment - tasker waits for client to fund
+      case 'assigned_not_funded':
+      case 'assigned': // Legacy fallback
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <p className="text-sm text-muted-foreground">
+                <Clock className="w-4 h-4 inline mr-1" />
+                Waiting for client to complete payment. You'll be notified when funds are secured.
+              </p>
+            </CardContent>
+          </Card>
+        );
+
+      // Funded - tasker can start
+      case 'assigned_funded':
+      case 'funded': // Legacy fallback
         return (
           <Card>
             <CardContent className="p-3">
