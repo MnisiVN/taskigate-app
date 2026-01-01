@@ -126,14 +126,37 @@ export const usePendingClientActions = (userId: string | undefined) => {
       let unreadCount = 0;
       if (clientTasks && clientTasks.length > 0) {
         const taskIds = clientTasks.map(t => t.id);
-        const { count } = await supabase
+        
+        // Count unread task messages
+        const { count: taskMsgCount } = await supabase
           .from("messages")
           .select("id", { count: "exact", head: true })
           .in("thread_id", taskIds)
           .eq("thread_type", "task")
           .neq("sender_id", userId)
           .is("read_at", null);
-        unreadCount = count || 0;
+        
+        // Get escalation amendments for client's tasks
+        const { data: escalationAmendments } = await supabase
+          .from("amendments")
+          .select("id")
+          .in("task_id", taskIds)
+          .eq("status", "escalated");
+        
+        let escalationMsgCount = 0;
+        if (escalationAmendments && escalationAmendments.length > 0) {
+          const amendmentIds = escalationAmendments.map(a => a.id);
+          const { count } = await supabase
+            .from("messages")
+            .select("id", { count: "exact", head: true })
+            .in("thread_id", amendmentIds)
+            .eq("thread_type", "escalation")
+            .neq("sender_id", userId)
+            .is("read_at", null);
+          escalationMsgCount = count || 0;
+        }
+        
+        unreadCount = (taskMsgCount || 0) + escalationMsgCount;
       }
 
       return {
