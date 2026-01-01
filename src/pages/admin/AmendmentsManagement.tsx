@@ -107,18 +107,11 @@ const AmendmentsManagement = () => {
     {
       key: 'actions',
       header: 'Actions',
-      render: (amendment: any) => {
-        const isPending = amendment.status === 'pending' || amendment.status === 'amendment_requested';
-        return isPending ? (
-          <Button size="sm" onClick={() => setSelectedAmendment(amendment)}>
-            Review
-          </Button>
-        ) : (
-          <Button size="sm" variant="outline" onClick={() => setSelectedAmendment(amendment)}>
-            View
-          </Button>
-        );
-      },
+      render: (amendment: any) => (
+        <Button size="sm" variant="outline" onClick={() => setSelectedAmendment(amendment)}>
+          View
+        </Button>
+      ),
     },
   ];
 
@@ -164,9 +157,13 @@ const AmendmentsManagement = () => {
         <Dialog open={!!selectedAmendment} onOpenChange={() => setSelectedAmendment(null)}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle>Review Amendment</DialogTitle>
+              <DialogTitle>Amendment Details</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
+              <div>
+                <Label>Status</Label>
+                <div className="mt-1">{getStatusBadge(selectedAmendment?.status)}</div>
+              </div>
               <div>
                 <Label>Task</Label>
                 <p className="text-sm font-medium">{selectedAmendment?.task?.title}</p>
@@ -191,38 +188,17 @@ const AmendmentsManagement = () => {
                   <p className="text-lg font-bold text-orange-500 mt-1">R{selectedAmendment.proposed_refund}</p>
                 </div>
               )}
-              <div>
-                <Label>Response (Optional)</Label>
-                <Textarea
-                  value={response}
-                  onChange={(e) => setResponse(e.target.value)}
-                  placeholder="Add any notes about this decision..."
-                  className="mt-1"
-                  rows={3}
-                />
-              </div>
-            </div>
-            <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => setSelectedAmendment(null)}>
-                {selectedAmendment?.status === 'pending' || selectedAmendment?.status === 'amendment_requested' ? 'Cancel' : 'Close'}
-              </Button>
-              {(selectedAmendment?.status === 'pending' || selectedAmendment?.status === 'amendment_requested') && (
-                <>
-                  <Button 
-                    variant="destructive" 
-                    onClick={() => handleResolve('rejected')}
-                    disabled={resolveAmendment.isPending}
-                  >
-                    Reject
-                  </Button>
-                  <Button 
-                    onClick={() => handleResolve('approved')}
-                    disabled={resolveAmendment.isPending}
-                  >
-                    Approve
-                  </Button>
-                </>
+              {selectedAmendment?.tasker_response && (
+                <div>
+                  <Label>Tasker Response</Label>
+                  <p className="text-sm text-muted-foreground mt-1">{selectedAmendment.tasker_response}</p>
+                </div>
               )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setSelectedAmendment(null)}>
+                Close
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

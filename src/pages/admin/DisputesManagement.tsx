@@ -95,15 +95,9 @@ const DisputesManagement = () => {
       key: 'actions',
       header: 'Actions',
       render: (dispute: any) => (
-        dispute.status === 'open' ? (
-          <Button size="sm" onClick={() => setSelectedDispute(dispute)}>
-            Resolve
-          </Button>
-        ) : (
-          <Button size="sm" variant="outline" onClick={() => setSelectedDispute(dispute)}>
-            View
-          </Button>
-        )
+        <Button size="sm" variant="outline" onClick={() => setSelectedDispute(dispute)}>
+          View
+        </Button>
       ),
     },
   ];
@@ -150,9 +144,15 @@ const DisputesManagement = () => {
         <Dialog open={!!selectedDispute} onOpenChange={() => setSelectedDispute(null)}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle>Resolve Dispute</DialogTitle>
+              <DialogTitle>Dispute Details</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
+              <div>
+                <Label>Status</Label>
+                <Badge className={selectedDispute?.status === 'open' ? 'bg-orange-500/20 text-orange-500 mt-1' : 'bg-green-500/20 text-green-500 mt-1'}>
+                  {selectedDispute?.status === 'open' ? 'Open' : 'Resolved'}
+                </Badge>
+              </div>
               <div>
                 <Label>Dispute Reason</Label>
                 <p className="text-sm text-muted-foreground mt-1">{selectedDispute?.reason}</p>
@@ -177,49 +177,17 @@ const DisputesManagement = () => {
                 </div>
               )}
 
-              <div>
-                <Label>Resolution Notes</Label>
-                <Textarea
-                  value={resolution}
-                  onChange={(e) => setResolution(e.target.value)}
-                  placeholder="Describe how this dispute was resolved..."
-                  className="mt-1"
-                  rows={4}
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Checkbox 
-                  id="issueStrike" 
-                  checked={issueStrike} 
-                  onCheckedChange={(v) => setIssueStrike(v as boolean)} 
-                />
-                <Label htmlFor="issueStrike" className="cursor-pointer">
-                  Issue strike to the party at fault
-                </Label>
-              </div>
-
-              {issueStrike && (
+              {selectedDispute?.resolution && (
                 <div>
-                  <Label>Strike Reason</Label>
-                  <Input
-                    value={strikeReason}
-                    onChange={(e) => setStrikeReason(e.target.value)}
-                    placeholder="Reason for strike..."
-                    className="mt-1"
-                  />
+                  <Label>Resolution</Label>
+                  <p className="text-sm text-muted-foreground mt-1">{selectedDispute.resolution}</p>
                 </div>
               )}
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setSelectedDispute(null)}>
-                {selectedDispute?.status === 'open' ? 'Cancel' : 'Close'}
+                Close
               </Button>
-              {selectedDispute?.status === 'open' && (
-                <Button onClick={handleResolve} disabled={!resolution || resolveDispute.isPending}>
-                  Resolve Dispute
-                </Button>
-              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
