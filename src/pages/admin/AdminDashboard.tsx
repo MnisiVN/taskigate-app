@@ -279,11 +279,11 @@ const AdminDashboard = () => {
                   </Badge>
                 </Button>
               </Link>
-              <Link to="/admin/tasks/amendments">
+              <Link to="/admin/tasks/issues">
                 <Button variant="outline" className="w-full justify-between">
                   <span className="flex items-center gap-2">
-                    <Clock className="h-4 w-4" />
-                    Review Amendments
+                    <AlertTriangle className="h-4 w-4" />
+                    Review Issues
                   </span>
                   <Badge variant={stats?.pendingAmendments ? 'default' : 'secondary'}>
                     {stats?.pendingAmendments || 0}
