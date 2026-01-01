@@ -149,12 +149,16 @@ export const TaskStickyBottomBar = ({
           {tertiaryAction && (
             <Button
               variant="outline"
-              size="icon"
-              className="h-11 w-11 shrink-0 rounded-xl"
+              size={tertiaryAction.label ? "default" : "icon"}
+              className={cn(
+                "h-11 shrink-0 rounded-xl border-destructive text-destructive hover:bg-destructive/10",
+                tertiaryAction.label ? "px-4" : "w-11"
+              )}
               onClick={tertiaryAction.onClick}
               disabled={tertiaryAction.disabled}
             >
               {tertiaryAction.icon}
+              {tertiaryAction.label && <span className="ml-2 text-xs sm:text-sm">{tertiaryAction.label}</span>}
             </Button>
           )}
 
