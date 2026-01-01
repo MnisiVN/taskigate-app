@@ -216,6 +216,7 @@ export const AdminSidebar = () => {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end
                   className={({ isActive }) =>
                     cn(
                       'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors',
