@@ -234,31 +234,31 @@ const BidsManagement = () => {
               </DialogTitle>
             </DialogHeader>
             {viewBid && (
-              <ScrollArea className="max-h-[70vh]">
+              <ScrollArea className="max-h-[70vh] w-full overflow-x-hidden">
                 <div className="space-y-6 pr-4 overflow-hidden">
                   {/* Bid Amount & ETA */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
-                      <DollarSign className="h-5 w-5 text-muted-foreground" />
-                      <div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg min-w-0">
+                      <DollarSign className="h-5 w-5 text-muted-foreground shrink-0" />
+                      <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">Bid Amount</p>
-                        <p className="text-xl font-bold">R{viewBid.amount?.toLocaleString()}</p>
+                        <p className="text-xl font-bold truncate">R{viewBid.amount?.toLocaleString()}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
-                      <Clock className="h-5 w-5 text-muted-foreground" />
-                      <div>
+                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg min-w-0">
+                      <Clock className="h-5 w-5 text-muted-foreground shrink-0" />
+                      <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">Estimated Time</p>
-                        <p className="text-xl font-bold">{viewBid.eta_days} day{viewBid.eta_days !== 1 ? 's' : ''}</p>
+                        <p className="text-xl font-bold truncate">{viewBid.eta_days} day{viewBid.eta_days !== 1 ? 's' : ''}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Message */}
                   {viewBid.message && (
-                    <div>
+                    <div className="min-w-0">
                       <h4 className="text-sm font-semibold mb-2">Message</h4>
-                      <p className="text-sm text-muted-foreground p-3 bg-muted rounded-lg">{viewBid.message}</p>
+                      <p className="text-sm text-muted-foreground p-3 bg-muted rounded-lg break-words whitespace-pre-wrap">{viewBid.message}</p>
                     </div>
                   )}
 
@@ -295,14 +295,14 @@ const BidsManagement = () => {
                         </div>
                         <div className="shrink-0">{getTaskStatusBadge(viewBid.task?.status)}</div>
                       </div>
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div className="min-w-0">
                           <p className="text-muted-foreground">Budget</p>
-                          <p className="font-medium">R{viewBid.task?.budget?.toLocaleString()}</p>
+                          <p className="font-medium truncate">R{viewBid.task?.budget?.toLocaleString()}</p>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-muted-foreground">Location</p>
-                          <p className="font-medium">{viewBid.task?.location || 'Remote'}</p>
+                          <p className="font-medium truncate">{viewBid.task?.location || 'Remote'}</p>
                         </div>
                       </div>
                       <Button 
@@ -347,7 +347,7 @@ const BidsManagement = () => {
                         <h4 className="text-sm font-semibold mb-3">
                           Attachments ({viewBid.attachments.length})
                         </h4>
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                           {viewBid.attachments.map((url: string, i: number) => (
                             <a 
                               key={i} 
@@ -356,7 +356,12 @@ const BidsManagement = () => {
                               rel="noopener noreferrer"
                               className="aspect-square rounded-lg overflow-hidden bg-muted hover:opacity-80 transition-opacity"
                             >
-                              <img src={url} alt={`Attachment ${i + 1}`} className="w-full h-full object-cover" />
+                              <img
+                                src={url}
+                                alt={`Attachment ${i + 1}`}
+                                loading="lazy"
+                                className="w-full h-full object-cover"
+                              />
                             </a>
                           ))}
                         </div>
