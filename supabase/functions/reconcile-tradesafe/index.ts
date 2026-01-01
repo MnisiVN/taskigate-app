@@ -56,8 +56,8 @@ const TRADESAFE_STATE_TO_ESCROW_STATUS: Record<string, string> = {
   'AWAITING_FUNDS': 'pending_deposit',
   'FUNDS_RECEIVED': 'escrow_funded',
   'FUNDS_DEPOSITED': 'escrow_funded',
-  'INITIATED': 'started',           // INITIATED = delivery started (funds already received)
-  'IN_PROGRESS': 'started',
+  'INITIATED': 'in_progress',       // INITIATED = delivery started (funds already received)
+  'IN_PROGRESS': 'in_progress',
   'DELIVERED': 'releasable',
   'FUNDS_RELEASED': 'released',
   'COMPLETED': 'released',
