@@ -1923,6 +1923,7 @@ export type Database = {
         | "refunded"
         | "disputed"
         | "failed"
+        | "in_progress"
       kyc_status: "unverified" | "pending" | "verified"
       notification_type:
         | "bid_accepted"
@@ -1963,6 +1964,8 @@ export type Database = {
         | "amendment_requested"
         | "amendment_approved"
         | "escalated"
+        | "assigned_not_funded"
+        | "assigned_funded"
       wallet_entry_type:
         | "top_up"
         | "deposit"
@@ -2109,6 +2112,7 @@ export const Constants = {
         "refunded",
         "disputed",
         "failed",
+        "in_progress",
       ],
       kyc_status: ["unverified", "pending", "verified"],
       notification_type: [
@@ -2152,6 +2156,8 @@ export const Constants = {
         "amendment_requested",
         "amendment_approved",
         "escalated",
+        "assigned_not_funded",
+        "assigned_funded",
       ],
       wallet_entry_type: [
         "top_up",
