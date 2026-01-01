@@ -78,44 +78,44 @@ const TasksManagement = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
-      open: 'bg-blue-500/20 text-blue-500',
-      assigned_not_funded: 'bg-amber-500/20 text-amber-500',
-      assigned_funded: 'bg-indigo-500/20 text-indigo-500',
-      assigned: 'bg-yellow-500/20 text-yellow-500',           // Legacy
-      in_progress: 'bg-purple-500/20 text-purple-500',
-      in_escrow: 'bg-cyan-500/20 text-cyan-500',              // Legacy
-      funded: 'bg-teal-500/20 text-teal-500',                 // Legacy
-      completion_requested: 'bg-indigo-500/20 text-indigo-500',
-      awaiting_review: 'bg-pink-500/20 text-pink-500',
-      completed: 'bg-green-500/20 text-green-500',
-      cancelled: 'bg-red-500/20 text-red-500',
-      cancelled_pending_refund: 'bg-red-500/20 text-red-500',
-      disputed: 'bg-orange-500/20 text-orange-500',
-      escalated: 'bg-rose-500/20 text-rose-500',
-      amendment_requested: 'bg-amber-500/20 text-amber-500',
+      open: 'bg-blue-500 text-white',
+      assigned_not_funded: 'bg-amber-500 text-white',
+      assigned_funded: 'bg-indigo-500 text-white',
+      assigned: 'bg-yellow-500 text-white',
+      in_progress: 'bg-purple-500 text-white',
+      in_escrow: 'bg-cyan-500 text-white',
+      funded: 'bg-teal-500 text-white',
+      completion_requested: 'bg-indigo-500 text-white',
+      awaiting_review: 'bg-pink-500 text-white',
+      completed: 'bg-green-500 text-white',
+      cancelled: 'bg-red-500 text-white',
+      cancelled_pending_refund: 'bg-red-500 text-white',
+      disputed: 'bg-orange-500 text-white',
+      escalated: 'bg-rose-500 text-white',
+      amendment_requested: 'bg-amber-500 text-white',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
   };
 
   const getEscrowStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
-      pending_deposit: 'bg-yellow-500/20 text-yellow-500',
-      escrow_funded: 'bg-green-500/20 text-green-500',
-      in_progress: 'bg-purple-500/20 text-purple-500',
-      started: 'bg-purple-500/20 text-purple-500',            // Legacy
-      releasable: 'bg-cyan-500/20 text-cyan-500',
-      released: 'bg-green-500/20 text-green-500',
-      refunded: 'bg-orange-500/20 text-orange-500',
-      disputed: 'bg-red-500/20 text-red-500',
+      pending_deposit: 'bg-yellow-500 text-white',
+      escrow_funded: 'bg-green-500 text-white',
+      in_progress: 'bg-purple-500 text-white',
+      started: 'bg-purple-500 text-white',
+      releasable: 'bg-cyan-500 text-white',
+      released: 'bg-green-500 text-white',
+      refunded: 'bg-orange-500 text-white',
+      disputed: 'bg-red-500 text-white',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status.replace(/_/g, ' ')}</Badge>;
   };
 
   const getBidStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
-      pending: 'bg-yellow-500/20 text-yellow-500',
-      accepted: 'bg-green-500/20 text-green-500',
-      rejected: 'bg-red-500/20 text-red-500',
+      pending: 'bg-yellow-500 text-white',
+      accepted: 'bg-green-500 text-white',
+      rejected: 'bg-red-500 text-white',
       withdrawn: 'bg-muted text-muted-foreground',
     };
     return <Badge className={variants[status] || 'bg-muted'}>{status}</Badge>;
