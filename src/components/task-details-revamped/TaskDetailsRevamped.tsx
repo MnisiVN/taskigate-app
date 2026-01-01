@@ -743,7 +743,7 @@ export const TaskDetailsRevamped = ({
           variant: "destructive" as const
         },
         tertiaryAction: {
-          icon: <Gavel className="h-5 w-5" />,
+          icon: null,
           label: "Escalate",
           onClick: () => setIsEscalationModalOpen(true),
         },
