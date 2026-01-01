@@ -200,6 +200,7 @@ export const TaskDetailsRevamped = ({
     onStatusChange: (message) => setAmendmentLoading({ isLoading: true, message }),
   });
   const cancelTask = useCancelTask();
+  const escalateIssue = useEscalateIssue();
   const {
     loadingStage,
     mutation: startTask
@@ -718,6 +719,37 @@ export const TaskDetailsRevamped = ({
     }
 
     // ----- AWAITING REVIEW / COMPLETION REQUESTED -----
+    // Check for declined amendment - client should see 3 options
+    const latestDeclinedAmendment = amendments?.find(a => 
+      a.status === 'declined' || a.status === 'amendment_rejected'
+    );
+
+    // Client - Awaiting review WITH declined amendment (3 options: Accept, Revise, Escalate)
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && latestDeclinedAmendment) {
+      return {
+        budget: task.budget,
+        budgetLabel: "Task Amount",
+        primaryAction: {
+          label: "Accept & Release",
+          icon: <CheckCircle className="h-5 w-5" />,
+          onClick: handleCompleteTask,
+          loading: completeTask.isPending,
+          variant: "success" as const
+        },
+        secondaryAction: {
+          icon: <RefreshCw className="h-5 w-5" />,
+          label: "Revise",
+          onClick: () => setIsRaiseIssueModalOpen(true),
+          variant: "outline" as const
+        },
+        tertiaryAction: {
+          icon: <Gavel className="h-5 w-5" />,
+          label: "Escalate",
+          onClick: () => setIsEscalationModalOpen(true),
+        },
+      };
+    }
+
     // Client - Awaiting review (can approve or decline)
     if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested")) {
       return {
@@ -1753,6 +1785,24 @@ export const TaskDetailsRevamped = ({
       })} />
 
         <RaiseIssueModal open={isRaiseIssueModalOpen} onOpenChange={setIsRaiseIssueModalOpen} onSubmit={handleRaiseIssue} isSubmitting={createAmendment.isPending} maxRefundAmount={taskerEarnings} taskId={task.id} />
+
+        {/* Escalation Confirm Modal */}
+        <EscalationConfirmModal 
+          open={isEscalationModalOpen} 
+          onOpenChange={setIsEscalationModalOpen} 
+          onConfirm={(reason) => {
+            const latestDeclinedAmendment = amendments?.find(a => 
+              a.status === 'declined' || a.status === 'amendment_rejected'
+            );
+            escalateIssue.mutate({
+              taskId: task.id,
+              amendmentId: latestDeclinedAmendment?.id,
+              reason
+            });
+            setIsEscalationModalOpen(false);
+          }}
+          isSubmitting={escalateIssue.isPending}
+        />
 
         {/* Issue Response Sheet */}
         {pendingAmendment && <IssueResponseSheet open={isAmendmentSheetOpen} onOpenChange={setIsAmendmentSheetOpen} response={selectedAmendmentId === pendingAmendment.id ? amendmentResponse : ""} onResponseChange={value => {
