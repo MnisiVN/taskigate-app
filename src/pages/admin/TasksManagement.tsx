@@ -216,17 +216,22 @@ const TasksManagement = () => {
           </div>
           <div className="flex items-center gap-2">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="open">Open</SelectItem>
-                <SelectItem value="assigned">Assigned</SelectItem>
+                <SelectItem value="assigned_not_funded">Assigned (Not Funded)</SelectItem>
+                <SelectItem value="assigned_funded">Assigned (Funded)</SelectItem>
                 <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="awaiting_review">Awaiting Review</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
                 <SelectItem value="cancelled">Cancelled</SelectItem>
+                <SelectItem value="cancelled_pending_refund">Cancelled (Pending Refund)</SelectItem>
                 <SelectItem value="disputed">Disputed</SelectItem>
+                <SelectItem value="escalated">Escalated</SelectItem>
+                <SelectItem value="amendment_requested">Amendment Requested</SelectItem>
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => refetch()}>
@@ -485,12 +490,16 @@ const TasksManagement = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="open">Open</SelectItem>
-                    <SelectItem value="assigned">Assigned</SelectItem>
+                    <SelectItem value="assigned_not_funded">Assigned (Not Funded)</SelectItem>
+                    <SelectItem value="assigned_funded">Assigned (Funded)</SelectItem>
                     <SelectItem value="in_progress">In Progress</SelectItem>
-                    <SelectItem value="completion_requested">Completion Requested</SelectItem>
+                    <SelectItem value="awaiting_review">Awaiting Review</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
                     <SelectItem value="cancelled">Cancelled</SelectItem>
+                    <SelectItem value="cancelled_pending_refund">Cancelled (Pending Refund)</SelectItem>
                     <SelectItem value="disputed">Disputed</SelectItem>
+                    <SelectItem value="escalated">Escalated</SelectItem>
+                    <SelectItem value="amendment_requested">Amendment Requested</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
