@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play, CreditCard, FileEdit } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play, CreditCard, FileEdit, Gavel } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,7 +24,7 @@ import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { ReviewSheet } from "@/components/ReviewSheet";
-type TabKey = "active" | "awaiting_payment" | "review_bids" | "awaiting_review" | "disputed" | "amendments" | "completed";
+type TabKey = "active" | "awaiting_payment" | "review_bids" | "awaiting_review" | "disputed" | "amendments" | "escalated" | "completed";
 interface TabConfig {
   key: TabKey;
   label: string;
@@ -57,6 +57,10 @@ const tabs: TabConfig[] = [{
   label: "Issues",
   icon: FileEdit
 }, {
+  key: "escalated",
+  label: "Escalated",
+  icon: Gavel
+}, {
   key: "completed",
   label: "Completed",
   icon: CheckCheck
@@ -69,6 +73,7 @@ const filterToTabMap: Record<string, TabKey | "all"> = {
   awaiting_review: "awaiting_review",
   disputed: "disputed",
   issue_raised: "amendments",
+  escalated: "escalated",
   completed: "completed",
 };
 
@@ -226,6 +231,8 @@ export default function MyTasks() {
         return tasksData.clientDisputed || [];
       case "amendments":
         return tasksData.clientIssueRaised || [];
+      case "escalated":
+        return tasksData.clientEscalated || [];
       default:
         return [];
     }
@@ -293,6 +300,8 @@ export default function MyTasks() {
         return tasksData.clientDisputed?.length || 0;
       case "amendments":
         return tasksData.clientIssueRaised?.length || 0;
+      case "escalated":
+        return tasksData.clientEscalated?.length || 0;
       default:
         return 0;
     }
