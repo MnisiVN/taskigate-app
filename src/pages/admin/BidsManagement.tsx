@@ -226,7 +226,7 @@ const BidsManagement = () => {
         />
 
         <Dialog open={!!viewBid} onOpenChange={() => setViewBid(null)}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
+          <DialogContent className="max-w-2xl max-h-[90vh] w-full overflow-hidden">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-3">
                 <span>Bid Details</span>
@@ -234,8 +234,8 @@ const BidsManagement = () => {
               </DialogTitle>
             </DialogHeader>
             {viewBid && (
-              <ScrollArea className="max-h-[70vh] w-full overflow-x-hidden">
-                <div className="space-y-6 pr-4 overflow-hidden">
+              <ScrollArea className="max-h-[70vh]">
+                <div className="space-y-6 pr-4 w-full max-w-full box-border">
                   {/* Bid Amount & ETA */}
                   <div className="grid grid-cols-[1fr_1fr] gap-3">
                     <div className="flex items-center gap-2 p-3 bg-muted rounded-lg overflow-hidden">
