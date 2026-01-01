@@ -292,25 +292,36 @@ Deno.serve(async (req) => {
       }, 400);
     }
 
-    // 5. Update task status immediately (use admin for bypass RLS write)
+    // 5. Update task AND escrow status immediately (use admin for bypass RLS write)
     const updateStart = Date.now();
-    const { error: updateError } = await supabaseAdmin
-      .from("tasks")
-      .update({ status: "in_progress" })
-      .eq("id", taskId);
+    const [taskUpdateResult, escrowUpdateResult] = await Promise.all([
+      supabaseAdmin
+        .from("tasks")
+        .update({ status: "in_progress" })
+        .eq("id", taskId),
+      supabaseAdmin
+        .from("escrows")
+        .update({ status: "in_progress" })
+        .eq("id", escrow.id)
+    ]);
 
-    if (updateError) {
-      console.error(`[${correlationId}] Failed to update task status:`, updateError);
+    if (taskUpdateResult.error) {
+      console.error(`[${correlationId}] Failed to update task status:`, taskUpdateResult.error);
       return json({ 
         error: "Update failed", 
         message: "Failed to update task status. Please try again.",
         correlationId 
       }, 500);
     }
+
+    if (escrowUpdateResult.error) {
+      console.warn(`[${correlationId}] Failed to update escrow status (non-blocking):`, escrowUpdateResult.error);
+    }
+
     timings.update = Date.now() - updateStart;
     timings.total = Date.now() - startTime;
 
-    console.log(`[${correlationId}] ✅ Task ${taskId} status updated to in_progress. Timings:`, timings);
+    console.log(`[${correlationId}] ✅ Task ${taskId} and escrow ${escrow.id} updated to in_progress. Timings:`, timings);
 
     // Alert on slow operations
     if (timings.total > 500) {
