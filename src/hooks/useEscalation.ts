@@ -39,9 +39,7 @@ export const useEscalateIssue = (options?: {
     },
     onSuccess: async (data) => {
       options?.onStatusChange?.("Issue escalated! Our support team will review within 48 hours.");
-      toast.success("Issue escalated", {
-        description: "Our support team will review and make a decision within 48 hours.",
-      });
+      // No toast - using overlay messages for success feedback
       
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['tasks', data.taskId] }),
