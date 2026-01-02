@@ -221,11 +221,16 @@ export const TaskDetailsRevamped = ({
       setAutoApprovalTimer("");
       return;
     }
-    const completionRequestedAt = task.completion_requested_at;
-    if (!completionRequestedAt) return;
+    
+    // Determine the start time for the countdown:
+    // - If escalation was resolved, use marketplace_decided_at
+    // - Otherwise use completion_requested_at
+    const resolvedEscalation = amendments?.find(a => a.status === "resolved" && a.marketplace_decided_at);
+    const countdownStartTime = resolvedEscalation?.marketplace_decided_at || task.completion_requested_at;
+    if (!countdownStartTime) return;
     const updateTimer = () => {
-      const requestedTime = new Date(completionRequestedAt);
-      const deadline = new Date(requestedTime.getTime() + 24 * 60 * 60 * 1000); // 24 hours
+      const startTime = new Date(countdownStartTime);
+      const deadline = new Date(startTime.getTime() + 24 * 60 * 60 * 1000); // 24 hours from start
       const now = new Date();
       const diff = differenceInMilliseconds(deadline, now);
       if (diff <= 0) {
