@@ -142,7 +142,7 @@ const EscalationsManagement = () => {
       header: 'Status',
       render: (row) => {
         const amendment = row.amendments?.[0];
-        const isResolved = amendment?.status === 'marketplace_resolved';
+        const isResolved = amendment?.status === 'resolved' && amendment?.marketplace_decided_at;
         return isResolved ? (
           <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
             <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -184,7 +184,7 @@ const EscalationsManagement = () => {
       header: '',
       render: (row) => {
         const amendment = row.amendments?.[0];
-        const isResolved = amendment?.status === 'marketplace_resolved';
+        const isResolved = amendment?.status === 'resolved' && amendment?.marketplace_decided_at;
         return (
           <Button
             size="sm"

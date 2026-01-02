@@ -85,11 +85,12 @@ export const useAdminEscalations = (statusFilter?: 'pending' | 'resolved' | 'all
       if (isPending) {
         tasksQuery = tasksQuery.eq('status', 'escalated');
       } else if (isResolved) {
-        // For resolved, we need tasks that have marketplace_resolved amendments
+        // For resolved, we need tasks that have resolved amendments (with marketplace_decided_at set)
         const { data: resolvedAmendments } = await supabase
           .from('amendments')
           .select('task_id')
-          .eq('status', 'marketplace_resolved');
+          .eq('status', 'resolved')
+          .not('marketplace_decided_at', 'is', null);
         
         const resolvedTaskIds = [...new Set((resolvedAmendments || []).map(a => a.task_id))];
         if (resolvedTaskIds.length === 0) return [];
@@ -100,7 +101,7 @@ export const useAdminEscalations = (statusFilter?: 'pending' | 'resolved' | 'all
         const { data: allAmendments } = await supabase
           .from('amendments')
           .select('task_id')
-          .in('status', ['escalated', 'marketplace_resolved']);
+          .or('status.eq.escalated,and(status.eq.resolved,marketplace_decided_at.not.is.null)');
         
         const amendmentTaskIds = [...new Set((allAmendments || []).map(a => a.task_id))];
         tasksQuery = tasksQuery.or(`status.eq.escalated${amendmentTaskIds.length > 0 ? `,id.in.(${amendmentTaskIds.join(',')})` : ''}`);
@@ -117,13 +118,13 @@ export const useAdminEscalations = (statusFilter?: 'pending' | 'resolved' | 'all
       const acceptedBidIds = tasks.filter(t => t.accepted_bid_id).map(t => t.accepted_bid_id);
 
       // Determine which amendment statuses to fetch
-      let amendmentStatuses: string[] = [];
+      let amendmentFilter: string;
       if (isPending) {
-        amendmentStatuses = ['escalated'];
+        amendmentFilter = 'status.eq.escalated';
       } else if (isResolved) {
-        amendmentStatuses = ['marketplace_resolved'];
+        amendmentFilter = 'and(status.eq.resolved,marketplace_decided_at.not.is.null)';
       } else {
-        amendmentStatuses = ['escalated', 'marketplace_resolved'];
+        amendmentFilter = 'or(status.eq.escalated,and(status.eq.resolved,marketplace_decided_at.not.is.null))';
       }
 
       // Fetch related data in parallel
@@ -132,7 +133,7 @@ export const useAdminEscalations = (statusFilter?: 'pending' | 'resolved' | 'all
         supabase.from('amendments')
           .select('*')
           .in('task_id', taskIds)
-          .in('status', amendmentStatuses)
+          .or(amendmentFilter)
           .order('escalated_at', { ascending: false }),
         acceptedBidIds.length > 0
           ? supabase.from('bids').select('id, tasker_id').in('id', acceptedBidIds)
