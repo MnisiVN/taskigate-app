@@ -739,7 +739,7 @@ export const TaskDetailsRevamped = ({
         },
         secondaryAction: {
           icon: null,
-          label: "Revise Proposal",
+          label: "Revise Issue",
           onClick: () => setIsRaiseIssueModalOpen(true),
           variant: "destructive" as const
         },
