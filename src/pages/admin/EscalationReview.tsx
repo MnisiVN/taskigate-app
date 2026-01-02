@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 import { 
   AlertCircle, 
   MapPin, 
@@ -30,8 +31,11 @@ import {
   CheckCircle,
   XCircle,
   Scale,
-  ExternalLink,
-  ArrowLeft
+  Eye,
+  ArrowLeft,
+  Calendar,
+  FileText,
+  Clock as ClockIcon
 } from 'lucide-react';
 import { useAdminEscalationDetails, useAdminSendEscalationMessage } from '@/hooks/useAdminEscalationDetails';
 import { useResolveEscalation } from '@/hooks/useEscalation';
@@ -49,6 +53,7 @@ const EscalationReview = () => {
   
   const [messageText, setMessageText] = useState('');
   const [showDecisionPanel, setShowDecisionPanel] = useState(false);
+  const [showTaskDialog, setShowTaskDialog] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'history' | 'evidence' | 'messages'>('overview');
   const [decisionValues, setDecisionValues] = useState({
     discount: '',
@@ -296,13 +301,13 @@ const EscalationReview = () => {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base">Task Details</CardTitle>
-                    <Link 
-                      to={`/tasks/${details.task.id}`} 
-                      target="_blank"
+                    <button 
+                      onClick={() => setShowTaskDialog(true)}
                       className="text-xs text-primary hover:underline flex items-center gap-1"
                     >
-                      View Task <ExternalLink className="w-3 h-3" />
-                    </Link>
+                      <Eye className="w-3 h-3" />
+                      View Full Task
+                    </button>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -872,6 +877,153 @@ const EscalationReview = () => {
               )}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Task Details Dialog */}
+      <Dialog open={showTaskDialog} onOpenChange={setShowTaskDialog}>
+        <DialogContent className="max-w-3xl max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3">
+              <span>Task Details</span>
+              <Badge variant="outline">{details.task.status?.replace(/_/g, ' ')}</Badge>
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[70vh] pr-4">
+            <div className="space-y-6">
+              {/* Task Title & Description */}
+              <div>
+                <h3 className="text-lg font-semibold mb-2">{details.task.title}</h3>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{details.task.description}</p>
+              </div>
+
+              <Separator />
+
+              {/* Task Meta */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Budget</p>
+                    <p className="font-semibold">R{details.task.budget?.toLocaleString()}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Location</p>
+                    <p className="font-medium">{details.task.location || 'Remote'}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Created</p>
+                    <p className="font-medium">{format(new Date(details.task.created_at), 'dd MMM yyyy')}</p>
+                  </div>
+                </div>
+                {details.task.category_slug && (
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Category</p>
+                      <p className="font-medium">{details.task.category_slug.replace(/-/g, ' ')}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <Separator />
+
+              {/* Client Info */}
+              <div>
+                <h4 className="text-sm font-semibold mb-3">Client</h4>
+                <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={details.client?.avatar_url || undefined} />
+                    <AvatarFallback>
+                      {details.client?.first_name?.[0]}{details.client?.last_name?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-medium">{details.client?.first_name} {details.client?.last_name}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{details.client?.user_id?.slice(0, 8)}...</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tasker Info */}
+              {details.tasker && (
+                <div>
+                  <h4 className="text-sm font-semibold mb-3">Assigned Tasker</h4>
+                  <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={details.tasker?.avatar_url || undefined} />
+                      <AvatarFallback>
+                        {details.tasker?.first_name?.[0]}{details.tasker?.last_name?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-medium">{details.tasker?.first_name} {details.tasker?.last_name}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{details.tasker?.user_id?.slice(0, 8)}...</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Escrow Info */}
+              {details.escrow && (
+                <>
+                  <Separator />
+                  <div>
+                    <h4 className="text-sm font-semibold mb-3">Escrow</h4>
+                    <div className="p-3 bg-muted rounded-lg space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Status</span>
+                        <Badge variant="outline">{details.escrow.status?.replace(/_/g, ' ')}</Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Amount</span>
+                        <span className="font-semibold">R{details.escrow.amount?.toLocaleString()}</span>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Task Attachments */}
+              {details.task.attachments && details.task.attachments.length > 0 && (
+                <>
+                  <Separator />
+                  <div>
+                    <h4 className="text-sm font-semibold mb-3">Task Attachments</h4>
+                    <div className="grid grid-cols-4 gap-2">
+                      {details.task.attachments.map((url, i) => (
+                        <a 
+                          key={i} 
+                          href={url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="aspect-square rounded-lg bg-muted overflow-hidden hover:opacity-80 transition-opacity border"
+                        >
+                          <img src={url} alt={`Attachment ${i + 1}`} className="object-cover w-full h-full" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Debug Info */}
+              <Separator />
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p><strong>Task ID:</strong> {details.task.id}</p>
+                <p><strong>Client ID:</strong> {details.client?.user_id}</p>
+                {details.bid && <p><strong>Bid ID:</strong> {details.bid.id}</p>}
+                {details.escrow && <p><strong>Escrow ID:</strong> {details.escrow.id}</p>}
+              </div>
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </AdminLayout>
