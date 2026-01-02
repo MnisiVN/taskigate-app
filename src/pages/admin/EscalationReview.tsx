@@ -458,62 +458,92 @@ const EscalationReview = () => {
             {/* Messages Tab */}
             <TabsContent value="messages" className="flex-1 min-h-0 flex flex-col m-0 data-[state=inactive]:hidden">
               <ScrollArea className="flex-1 min-h-0 py-4">
-                <div className="space-y-3">
+                <div className="space-y-3 px-1">
                   {details.escalationMessages.map((msg) => {
                     const isAdmin = msg.sender_id !== details.client.user_id && 
                                     msg.sender_id !== details.tasker?.user_id;
                     const isClient = msg.sender_id === details.client.user_id;
-                    const senderProfile = isClient ? details.client : details.tasker;
+                    const isTasker = msg.sender_id === details.tasker?.user_id;
+                    const senderProfile = isClient ? details.client : (isTasker ? details.tasker : null);
+                    
+                    // Admin messages on right, client/tasker on left
+                    const isOwnSide = isAdmin;
+                    
+                    // Get bubble classes based on role
+                    const getBubbleClasses = () => {
+                      const roundedCorner = isOwnSide ? "rounded-tr-sm" : "rounded-tl-sm";
+                      if (isClient) {
+                        return `bg-blue-500 text-white ${roundedCorner}`;
+                      }
+                      if (isTasker) {
+                        return `bg-green-500 text-white ${roundedCorner}`;
+                      }
+                      // Admin/Support - purple
+                      return `bg-purple-500 text-white ${roundedCorner}`;
+                    };
+
+                    // Get role badge classes
+                    const getRoleBadgeClasses = () => {
+                      if (isClient) return 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200';
+                      if (isTasker) return 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200';
+                      return 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200';
+                    };
+
+                    const senderName = isAdmin 
+                      ? "Support Team" 
+                      : `${senderProfile?.first_name || ''} ${senderProfile?.last_name || ''}`.trim() || 'Unknown';
                     
                     return (
                       <div 
                         key={msg.id} 
                         className={cn(
                           "flex gap-2",
-                          isAdmin && "justify-center"
+                          isOwnSide ? "flex-row-reverse" : "flex-row"
                         )}
                       >
-                        {!isAdmin && (
-                          <Avatar className="h-8 w-8 shrink-0">
-                            <AvatarImage src={senderProfile?.avatar_url || undefined} />
-                            <AvatarFallback className="text-xs">
-                              {getInitials(senderProfile?.first_name || null, senderProfile?.last_name || null)}
-                            </AvatarFallback>
-                          </Avatar>
-                        )}
-                        <div className={cn(
-                          "max-w-[80%] rounded-lg p-2",
-                          isAdmin 
-                            ? "bg-primary/10 text-primary border border-primary/20" 
-                            : isClient 
-                              ? "bg-muted" 
-                              : "bg-secondary"
-                        )}>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-xs font-medium">
-                              {isAdmin ? 'Admin' : `${senderProfile?.first_name || 'Unknown'}`}
+                        <Avatar className="h-8 w-8 shrink-0">
+                          <AvatarImage src={senderProfile?.avatar_url || undefined} />
+                          <AvatarFallback className={cn(
+                            "text-xs",
+                            isClient && "bg-blue-100 text-blue-700",
+                            isTasker && "bg-green-100 text-green-700",
+                            isAdmin && "bg-purple-100 text-purple-700"
+                          )}>
+                            {isAdmin ? 'ST' : getInitials(senderProfile?.first_name || null, senderProfile?.last_name || null)}
+                          </AvatarFallback>
+                        </Avatar>
+
+                        <div className={`max-w-[75%] min-w-0 ${isOwnSide ? "flex flex-col items-end" : ""}`}>
+                          <div className={`flex items-baseline gap-1.5 mb-0.5 ${isOwnSide ? "flex-row-reverse" : ""}`}>
+                            <span className="text-xs font-medium text-foreground">
+                              {senderName}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${getRoleBadgeClasses()}`}>
+                              {isClient ? 'Client' : isTasker ? 'Tasker' : 'Support'}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
                               {format(new Date(msg.created_at), 'HH:mm')}
                             </span>
                           </div>
-                          <p className="text-sm">{msg.body}</p>
-                          {msg.attachments && msg.attachments.length > 0 && (
-                            <div className="flex gap-1 mt-1 flex-wrap">
-                              {msg.attachments.map((url, i) => (
-                                <a 
-                                  key={i} 
-                                  href={url} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="text-xs text-primary hover:underline flex items-center gap-1"
-                                >
-                                  <ImageIcon className="w-3 h-3" />
-                                  Attachment {i + 1}
-                                </a>
-                              ))}
-                            </div>
-                          )}
+                          <div className={`inline-block rounded-2xl px-3 py-2 max-w-full ${getBubbleClasses()}`}>
+                            <p className="text-sm whitespace-pre-wrap break-words">{msg.body}</p>
+                            {msg.attachments && msg.attachments.length > 0 && (
+                              <div className="flex gap-1 mt-1 flex-wrap">
+                                {msg.attachments.map((url, i) => (
+                                  <a 
+                                    key={i} 
+                                    href={url} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-white/80 hover:text-white underline flex items-center gap-1"
+                                  >
+                                    <ImageIcon className="w-3 h-3" />
+                                    Attachment {i + 1}
+                                  </a>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
