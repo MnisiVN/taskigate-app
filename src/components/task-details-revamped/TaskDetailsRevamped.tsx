@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar, DollarSign, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar, DollarSign, RefreshCw, Wallet } from "lucide-react";
 import { getIssueTypeConfig, type IssueTypeConfig } from "@/lib/issueTypes";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1187,25 +1187,6 @@ export const TaskDetailsRevamped = ({
                               </div>
                             </div>}
 
-                          {isAssignedTasker && task.status !== "completed" && <div className="pt-2 border-t border-border space-y-1">
-                              {approvedDiscount > 0 && (
-                                <div className="flex items-center justify-between text-sm">
-                                  <span className="text-muted-foreground">Discount applied</span>
-                                  <span className="text-destructive">-R{approvedDiscount.toFixed(2)}</span>
-                                </div>
-                              )}
-                              <div className="flex items-center justify-between text-sm">
-                                <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
-                                <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
-                              </div>
-                              <div className="flex items-center justify-between text-sm font-semibold">
-                                <span className="text-foreground flex items-center gap-1.5">
-                                  <Clock className="h-4 w-4 text-muted-foreground" />
-                                  You'll earn
-                                </span>
-                                <span className="text-success">R{taskerEarnings.toFixed(2)}</span>
-                              </div>
-                            </div>}
                         </div>
                       </TaskSection>
                     </div>
@@ -1774,6 +1755,54 @@ export const TaskDetailsRevamped = ({
                     {totalBidCount}
                   </Badge>}>
                 <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} />
+              </TaskSection>
+            </>}
+
+          {/* Payment to be Received - For assigned tasker on non-completed tasks */}
+          {isAssignedTasker && task.status !== "completed" && task.status !== "cancelled" && task.status !== "cancelled_pending_refund" && acceptedBid && <>
+              <div className="h-2 bg-background" />
+              <TaskSection 
+                title={<div className="flex items-center justify-between w-full">
+                  <span>Payment to be Received</span>
+                </div>} 
+                icon={<Wallet className="h-5 w-5 text-primary" />}
+              >
+                <div className="space-y-3">
+                  <div className="p-3 bg-muted/30 rounded-xl">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium">Total Amount</span>
+                      <span className="text-lg font-bold">R{acceptedBid.amount.toFixed(2)}</span>
+                    </div>
+                    <div className="flex items-center text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3 mr-2" />
+                      <span>Payment will be released upon task completion</span>
+                    </div>
+                  </div>
+                  <div className="p-3 bg-muted/30 rounded-xl">
+                    <p className="text-xs font-medium text-muted-foreground mb-2">Your Earnings Breakdown</p>
+                    <div className="space-y-1 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Task Amount</span>
+                        <span>R{acceptedBid.amount.toFixed(2)}</span>
+                      </div>
+                      {approvedDiscount > 0 && (
+                        <div className="flex justify-between text-destructive">
+                          <span>Discount Applied</span>
+                          <span>-R{approvedDiscount.toFixed(2)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Platform Fee ({platformFeePercent}%)</span>
+                        <span>-R{platformFee.toFixed(2)}</span>
+                      </div>
+                      <Separator className="my-2" />
+                      <div className="flex justify-between font-semibold text-success">
+                        <span>You'll Earn</span>
+                        <span>R{taskerEarnings.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </TaskSection>
             </>}
 
