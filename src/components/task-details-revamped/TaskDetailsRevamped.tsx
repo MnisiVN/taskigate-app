@@ -1188,6 +1188,12 @@ export const TaskDetailsRevamped = ({
                             </div>}
 
                           {isAssignedTasker && task.status !== "completed" && <div className="pt-2 border-t border-border space-y-1">
+                              {approvedDiscount > 0 && (
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="text-muted-foreground">Discount applied</span>
+                                  <span className="text-destructive">-R{approvedDiscount.toFixed(2)}</span>
+                                </div>
+                              )}
                               <div className="flex items-center justify-between text-sm">
                                 <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
                                 <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
