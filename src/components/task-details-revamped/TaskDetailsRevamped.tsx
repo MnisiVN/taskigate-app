@@ -304,6 +304,15 @@ export const TaskDetailsRevamped = ({
   const hasBindingResolution = resolvedAmendment && 
     (resolvedAmendment.marketplace_decision === 'discount' || 
      resolvedAmendment.marketplace_decision === 'extend_inspection');
+  
+  // Get approved discount amount from any resolved amendment with marketplace_decision === 'discount'
+  // or from a declined amendment that was accepted with a discount
+  const approvedDiscount = amendments?.find(
+    a => a.status === "resolved" && 
+         a.marketplace_decision === 'discount' && 
+         a.proposed_refund && 
+         a.proposed_refund > 0
+  )?.proposed_refund || 0;
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
 
   // Fallback query to fetch tasker profile if acceptedBid.profiles is missing
@@ -349,9 +358,10 @@ export const TaskDetailsRevamped = ({
   // After bid acceptance, use stored fee; before acceptance or for legacy escrows without stored fee, use calculated
   const platformFeePercent = storedFeePercent != null ? storedFeePercent : calculatedFeePercent;
 
-  // Calculate earnings for tasker
-  const taskerEarnings = acceptedBid ? acceptedBid.amount * (1 - platformFeePercent / 100) : 0;
-  const platformFee = acceptedBid ? acceptedBid.amount * (platformFeePercent / 100) : 0;
+  // Calculate earnings for tasker (subtract any approved discount)
+  const baseAmount = acceptedBid ? acceptedBid.amount - approvedDiscount : 0;
+  const taskerEarnings = baseAmount * (1 - platformFeePercent / 100);
+  const platformFee = baseAmount * (platformFeePercent / 100);
 
   // Handlers
   const handleAcceptBid = async (bidId: string) => {
@@ -1724,6 +1734,12 @@ export const TaskDetailsRevamped = ({
                         </div>}
 
                       {isAssignedTasker && <div className="pt-2 border-t border-border space-y-1">
+                          {approvedDiscount > 0 && (
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-muted-foreground">Discount applied</span>
+                              <span className="text-destructive">-R{approvedDiscount.toFixed(2)}</span>
+                            </div>
+                          )}
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">Platform fee ({platformFeePercent}%)</span>
                             <span className="text-muted-foreground">-R{platformFee.toFixed(2)}</span>
@@ -1789,14 +1805,20 @@ export const TaskDetailsRevamped = ({
                           <span className="text-muted-foreground">Total Amount</span>
                           <span>R{escrowDetails.amount}</span>
                         </div>
+                        {approvedDiscount > 0 && (
+                          <div className="flex justify-between text-destructive">
+                            <span>Discount Applied</span>
+                            <span>-R{approvedDiscount.toFixed(2)}</span>
+                          </div>
+                        )}
                         <div className="flex justify-between text-muted-foreground">
                           <span>Platform Fee ({escrowDetails.platform_fee_percent}%)</span>
-                          <span>-R{(escrowDetails.amount * escrowDetails.platform_fee_percent / 100).toFixed(2)}</span>
+                          <span>-R{((escrowDetails.amount - approvedDiscount) * escrowDetails.platform_fee_percent / 100).toFixed(2)}</span>
                         </div>
                         <Separator className="my-2" />
                         <div className="flex justify-between font-semibold text-success">
                           <span>Tasker Received</span>
-                          <span>R{(escrowDetails.amount * (1 - escrowDetails.platform_fee_percent / 100)).toFixed(2)}</span>
+                          <span>R{((escrowDetails.amount - approvedDiscount) * (1 - escrowDetails.platform_fee_percent / 100)).toFixed(2)}</span>
                         </div>
                       </div>
                     </div>}
