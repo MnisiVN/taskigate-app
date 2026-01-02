@@ -658,17 +658,19 @@ const EscalationReview = () => {
           </Tabs>
         </div>
 
-      </div>
 
-      {/* Floating Make Decision Button */}
-      <Button
-        onClick={() => setShowDecisionPanel(true)}
-        className="fixed bottom-6 right-6 h-12 px-6 shadow-lg"
-        size="lg"
-      >
-        <Gavel className="w-5 h-5 mr-2" />
-        Make Decision
-      </Button>
+        {/* Sticky Bottom Bar */}
+        <div className="border-t bg-background p-4 flex justify-end shrink-0">
+          <Button
+            onClick={() => setShowDecisionPanel(true)}
+            size="lg"
+            className="h-11 px-6"
+          >
+            <Gavel className="w-5 h-5 mr-2" />
+            Make Decision
+          </Button>
+        </div>
+      </div>
 
       {/* Decision Dialog */}
       <Dialog open={showDecisionPanel} onOpenChange={setShowDecisionPanel}>
