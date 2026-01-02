@@ -305,13 +305,17 @@ export const TaskDetailsRevamped = ({
     (resolvedAmendment.marketplace_decision === 'discount' || 
      resolvedAmendment.marketplace_decision === 'extend_inspection');
   
-  // Get approved discount amount from any resolved amendment with marketplace_decision === 'discount'
-  // or from a declined amendment that was accepted with a discount
+  // Get approved discount amount from:
+  // 1. Marketplace/escalation decision with discount
+  // 2. Tasker directly accepting an issue with proposed_refund
   const approvedDiscount = amendments?.find(
-    a => a.status === "resolved" && 
-         a.marketplace_decision === 'discount' && 
-         a.proposed_refund && 
-         a.proposed_refund > 0
+    a => (a.proposed_refund && a.proposed_refund > 0) && 
+         (
+           // Marketplace decided discount
+           (a.status === "resolved" && a.marketplace_decision === 'discount') ||
+           // Tasker directly accepted issue with discount
+           (a.status === "accepted")
+         )
   )?.proposed_refund || 0;
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
 
