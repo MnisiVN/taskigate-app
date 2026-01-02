@@ -1425,112 +1425,120 @@ export const TaskDetailsRevamped = ({
                             const bgClass = isApproved ? "bg-success/[0.08]" : isRejected ? "bg-destructive/[0.08]" : issueConfig.bgClass;
                             const borderClass = isApproved ? "border-success" : isRejected ? "border-destructive" : issueConfig.borderClass;
                             
+                            // Check if this amendment was resolved via escalation (has marketplace decision)
+                            const hasEscalationDecision = amendment.marketplace_decision && amendment.escalated_at;
+                            
                             return (
                               <div key={amendment.id} className="space-y-3">
                                 
-                                {/* Issue Category */}
-                                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <AlertCircle className="h-3.5 w-3.5 text-success" />
-                                    <p className="text-xs font-semibold text-success">Issue</p>
-                                  </div>
-                                  <p className="text-sm text-foreground">
-                                    {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                                  </p>
-                                </div>
-                                
-                                {/* Client's Description */}
-                                {amendment.reason_details && (
-                                  <div className="p-4 rounded-xl bg-success/5 border border-success/20">
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <FileText className="h-3.5 w-3.5 text-success" />
-                                      <p className="text-xs font-semibold text-success">Client's Description</p>
+                                {/* Show original issue details ONLY if not resolved via escalation */}
+                                {!hasEscalationDecision && (
+                                  <>
+                                    {/* Issue Category */}
+                                    <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                      <div className="flex items-center gap-2 mb-1">
+                                        <AlertCircle className="h-3.5 w-3.5 text-success" />
+                                        <p className="text-xs font-semibold text-success">Issue</p>
+                                      </div>
+                                      <p className="text-sm text-foreground">
+                                        {amendment.reason_category.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                                      </p>
                                     </div>
-                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
-                                  </div>
-                                )}
-                                
-                                {/* Changes Requested - for rework */}
-                                {amendment.proposed_changes && (
-                                  <div className="p-4 rounded-xl bg-success/5 border border-success/20">
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <RefreshCw className="h-3.5 w-3.5 text-success" />
-                                      <p className="text-xs font-semibold text-success">Changes Requested</p>
-                                    </div>
-                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
-                                  </div>
-                                )}
-                                
-                                {/* Timeline - for rework requests - split into two panels like pending amendments */}
-                                {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
-                                  <div className="grid grid-cols-2 gap-3">
-                                    {amendment.proposed_days_to_deliver != null && (
+                                    
+                                    {/* Client's Description */}
+                                    {amendment.reason_details && (
                                       <div className="p-4 rounded-xl bg-success/5 border border-success/20">
                                         <div className="flex items-center gap-2 mb-1">
-                                          <Calendar className="h-3.5 w-3.5 text-success" />
-                                          <p className="text-xs font-semibold text-success">Days to fix</p>
+                                          <FileText className="h-3.5 w-3.5 text-success" />
+                                          <p className="text-xs font-semibold text-success">Client's Description</p>
                                         </div>
-                                        <p className="text-sm text-foreground font-medium">{amendment.proposed_days_to_deliver} day{amendment.proposed_days_to_deliver > 1 ? 's' : ''}</p>
+                                        <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.reason_details}</p>
                                       </div>
                                     )}
-                                    {amendment.proposed_days_to_inspect != null && (
+                                    
+                                    {/* Changes Requested - for rework */}
+                                    {amendment.proposed_changes && (
                                       <div className="p-4 rounded-xl bg-success/5 border border-success/20">
                                         <div className="flex items-center gap-2 mb-1">
-                                          <Clock className="h-3.5 w-3.5 text-success" />
-                                          <p className="text-xs font-semibold text-success">Days to review</p>
+                                          <RefreshCw className="h-3.5 w-3.5 text-success" />
+                                          <p className="text-xs font-semibold text-success">Changes Requested</p>
                                         </div>
-                                        <p className="text-sm text-foreground font-medium">{amendment.proposed_days_to_inspect} day{amendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
+                                        <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.proposed_changes}</p>
                                       </div>
                                     )}
-                                  </div>
-                                )}
-                                
-                                {/* Proposed Discount - for discount requests */}
-                                {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
-                                  <div className="p-4 rounded-xl bg-success/5 border border-success/20">
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <DollarSign className="h-3.5 w-3.5 text-success" />
-                                      <p className="text-xs font-semibold text-success">Proposed Discount</p>
-                                    </div>
-                                    <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
-                                  </div>
-                                )}
-                                
-                                {/* Evidence Photos */}
-                                {amendment.attachments && Array.isArray(amendment.attachments) && amendment.attachments.length > 0 && (
-                                  <div className="p-4 rounded-xl bg-success/5 border border-success/20">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <FileText className="h-3.5 w-3.5 text-success" />
-                                      <p className="text-xs font-semibold text-success">Evidence Photos</p>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-2">
-                                      {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
-                                        <div 
-                                          key={photoIdx} 
-                                          className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
-                                          onClick={() => {
-                                            setPhotoGalleryPhotos(amendment.attachments as string[]);
-                                            setPhotoGalleryInitialIndex(photoIdx);
-                                            setPhotoGalleryInitialView("fullscreen");
-                                            setIsPhotoGalleryOpen(true);
-                                          }}
-                                        >
-                                          <img src={photo} alt={`Evidence ${photoIdx + 1}`} className="w-full h-full object-cover rounded-xl" loading="lazy" />
+                                    
+                                    {/* Timeline - for rework requests - split into two panels like pending amendments */}
+                                    {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
+                                      <div className="grid grid-cols-2 gap-3">
+                                        {amendment.proposed_days_to_deliver != null && (
+                                          <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                            <div className="flex items-center gap-2 mb-1">
+                                              <Calendar className="h-3.5 w-3.5 text-success" />
+                                              <p className="text-xs font-semibold text-success">Days to fix</p>
+                                            </div>
+                                            <p className="text-sm text-foreground font-medium">{amendment.proposed_days_to_deliver} day{amendment.proposed_days_to_deliver > 1 ? 's' : ''}</p>
+                                          </div>
+                                        )}
+                                        {amendment.proposed_days_to_inspect != null && (
+                                          <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                            <div className="flex items-center gap-2 mb-1">
+                                              <Clock className="h-3.5 w-3.5 text-success" />
+                                              <p className="text-xs font-semibold text-success">Days to review</p>
+                                            </div>
+                                            <p className="text-sm text-foreground font-medium">{amendment.proposed_days_to_inspect} day{amendment.proposed_days_to_inspect > 1 ? 's' : ''}</p>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                    
+                                    {/* Proposed Discount - for discount requests */}
+                                    {amendment.proposed_refund != null && amendment.proposed_refund > 0 && (
+                                      <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                        <div className="flex items-center gap-2 mb-1">
+                                          <DollarSign className="h-3.5 w-3.5 text-success" />
+                                          <p className="text-xs font-semibold text-success">Proposed Discount</p>
                                         </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                )}
-                                
-                                {/* Tasker Response */}
-                                {amendment.tasker_response && (
-                                  <div className="p-4 rounded-xl bg-accent border border-accent-foreground/20">
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <MessageCircle className="h-3.5 w-3.5 text-accent-foreground" />
-                                      <p className="text-xs font-semibold text-accent-foreground">Tasker Response</p>
-                                    </div>
-                                    <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
-                                  </div>
+                                        <p className="text-sm text-foreground font-medium">R{amendment.proposed_refund.toFixed(2)}</p>
+                                      </div>
+                                    )}
+                                    
+                                    {/* Evidence Photos */}
+                                    {amendment.attachments && Array.isArray(amendment.attachments) && amendment.attachments.length > 0 && (
+                                      <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                                        <div className="flex items-center gap-2 mb-2">
+                                          <FileText className="h-3.5 w-3.5 text-success" />
+                                          <p className="text-xs font-semibold text-success">Evidence Photos</p>
+                                        </div>
+                                        <div className="grid grid-cols-4 gap-2">
+                                          {(amendment.attachments as string[]).map((photo: string, photoIdx: number) => (
+                                            <div 
+                                              key={photoIdx} 
+                                              className="aspect-square overflow-hidden cursor-pointer hover:opacity-90 transition-opacity rounded-xl"
+                                              onClick={() => {
+                                                setPhotoGalleryPhotos(amendment.attachments as string[]);
+                                                setPhotoGalleryInitialIndex(photoIdx);
+                                                setPhotoGalleryInitialView("fullscreen");
+                                                setIsPhotoGalleryOpen(true);
+                                              }}
+                                            >
+                                              <img src={photo} alt={`Evidence ${photoIdx + 1}`} className="w-full h-full object-cover rounded-xl" loading="lazy" />
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+                                    
+                                    {/* Tasker Response */}
+                                    {amendment.tasker_response && (
+                                      <div className="p-4 rounded-xl bg-accent border border-accent-foreground/20">
+                                        <div className="flex items-center gap-2 mb-1">
+                                          <MessageCircle className="h-3.5 w-3.5 text-accent-foreground" />
+                                          <p className="text-xs font-semibold text-accent-foreground">Tasker Response</p>
+                                        </div>
+                                        <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
+                                      </div>
+                                    )}
+                                  </>
                                 )}
                                 
                                 {/* Escalation Outcome - Show when support has made a decision */}
