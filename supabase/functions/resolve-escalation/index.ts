@@ -190,16 +190,40 @@ Deno.serve(async (req) => {
         }
         
       } else if (decisionType === 'rework') {
-        // Admin orders rework - accept the existing TradeSafe amendment
-        // Task goes back to in_progress for tasker to redo work
-        console.log('Decision: rework - accepting existing TradeSafe amendment');
-        tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
+        // Admin orders rework - create and accept a new TradeSafe amendment
+        // (original was cancelled when tasker declined, triggering escalation)
+        console.log('Decision: rework - creating new TradeSafe amendment with original value');
+        
+        const createResult = await createTradeSafeAmendment(
+          accessToken,
+          allocationId,
+          escrow.amount, // Same value - no financial change
+          `Admin resolution: Rework ordered - ${decision || 'Tasker must redo work'}`
+        );
+        
+        if (createResult.success) {
+          tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
+        } else {
+          tradeSafeResult = { success: false, error: createResult.error };
+        }
         
       } else if (decisionType === 'extend_inspection') {
-        // Admin grants more review time - accept the existing TradeSafe amendment
-        // Task stays in awaiting_review with extended deadline
-        console.log('Decision: extend_inspection - accepting existing TradeSafe amendment');
-        tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
+        // Admin grants more review time - create and accept a new TradeSafe amendment
+        // (original was cancelled when tasker declined, triggering escalation)
+        console.log('Decision: extend_inspection - creating new TradeSafe amendment with original value');
+        
+        const createResult = await createTradeSafeAmendment(
+          accessToken,
+          allocationId,
+          escrow.amount, // Same value - no financial change
+          `Admin resolution: Inspection extended - ${decision || 'Client given more review time'}`
+        );
+        
+        if (createResult.success) {
+          tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
+        } else {
+          tradeSafeResult = { success: false, error: createResult.error };
+        }
       }
       
       console.log('TradeSafe sync result:', tradeSafeResult);
