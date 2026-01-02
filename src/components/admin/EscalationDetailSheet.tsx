@@ -179,7 +179,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             <Skeleton className="h-24 w-full" />
           </div>
         ) : details ? (
-          <Tabs defaultValue="overview" className="flex-1 flex flex-col overflow-hidden">
+          <Tabs defaultValue="overview" className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <TabsList className="mx-4 mt-4 shrink-0">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="history">Issue History</TabsTrigger>
@@ -188,7 +188,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsList>
 
             {/* Overview Tab */}
-            <TabsContent value="overview" className="flex-1 overflow-auto p-4 space-y-4 m-0">
+            <TabsContent value="overview" className="flex-1 min-h-0 overflow-auto p-4 space-y-4 m-0">
               {/* Issue Summary Card */}
               <Card className={cn("border-2", issueConfig.borderClass)}>
                 <CardHeader className="pb-2">
@@ -353,7 +353,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* History Tab */}
-            <TabsContent value="history" className="flex-1 overflow-auto p-4 m-0">
+            <TabsContent value="history" className="flex-1 min-h-0 overflow-auto p-4 m-0">
               <div className="space-y-4">
                 {details.amendments.map((amendment, index) => {
                   const type = inferIssueType(amendment);
@@ -419,7 +419,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* Messages Tab - Dedicated Escalation Resolution Chat */}
-            <TabsContent value="messages" className="flex-1 flex flex-col overflow-hidden m-0">
+            <TabsContent value="messages" className="flex-1 min-h-0 flex flex-col overflow-hidden m-0">
               <div className="px-4 pt-2 pb-2 border-b bg-muted/30">
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   <span>Legend:</span>
@@ -530,8 +530,8 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* Evidence Tab - Split into 3 sections */}
-            <TabsContent value="evidence" className="flex-1 flex flex-col overflow-hidden m-0">
-              <ScrollArea className="flex-1">
+            <TabsContent value="evidence" className="flex-1 min-h-0 flex flex-col overflow-hidden m-0">
+              <ScrollArea className="flex-1 min-h-0">
                 <div className="p-4 space-y-4">
                 {/* Section 1: Original Task Images */}
                 <Card>
