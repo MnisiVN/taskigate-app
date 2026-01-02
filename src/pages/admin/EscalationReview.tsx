@@ -704,19 +704,17 @@ const EscalationReview = () => {
           </Tabs>
         </div>
 
-
-      </div>
-
-      {/* Sticky Bottom Bar - Within content area only */}
-      <div className="sticky bottom-0 border-t bg-background p-4 flex justify-end z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] shrink-0 -mx-4 -mb-4 px-4">
-        <Button
-          onClick={() => setShowDecisionPanel(true)}
-          size="lg"
-          className="h-11 px-6"
-        >
-          <Gavel className="w-5 h-5 mr-2" />
-          Make Decision
-        </Button>
+        {/* Fixed Bottom Bar - Within content area only */}
+        <div className="border-t bg-background p-4 flex justify-end shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+          <Button
+            onClick={() => setShowDecisionPanel(true)}
+            size="lg"
+            className="h-11 px-6"
+          >
+            <Gavel className="w-5 h-5 mr-2" />
+            Make Decision
+          </Button>
+        </div>
       </div>
 
       {/* Decision Dialog */}
