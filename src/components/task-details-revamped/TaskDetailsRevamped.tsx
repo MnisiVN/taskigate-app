@@ -430,17 +430,16 @@ export const TaskDetailsRevamped = ({
     setIsRaiseIssueModalOpen(false);
     setAmendmentLoading({
       isLoading: true,
-      message: 'Submitting amendment request...'
+      message: 'Submitting issue...'
     });
     try {
       await createAmendment.mutateAsync({
         ...data,
         taskId: task.id
       });
-      // Hook callback will update message to "Amendment request submitted!"
       setAmendmentLoading({
         isLoading: true,
-        message: 'Redirecting to amendments...'
+        message: 'Issue submitted! Redirecting...'
       });
       // Brief delay to show success message before navigation
       await new Promise(resolve => setTimeout(resolve, 600));
@@ -1808,7 +1807,7 @@ export const TaskDetailsRevamped = ({
             setIsEscalationModalOpen(false);
             setAmendmentLoading({
               isLoading: true,
-              message: 'Escalating to marketplace review...'
+              message: 'Escalating issue to support...'
             });
             try {
               const latestDeclinedAmendment = amendments?.find(a => 
@@ -1821,7 +1820,7 @@ export const TaskDetailsRevamped = ({
               });
               setAmendmentLoading({
                 isLoading: true,
-                message: 'Redirecting to escalated tasks...'
+                message: 'Issue escalated! Redirecting...'
               });
               await new Promise(resolve => setTimeout(resolve, 600));
               navigate('/my-tasks?tab=escalated');

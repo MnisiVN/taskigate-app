@@ -34,7 +34,7 @@ export const EscalationConfirmModal = ({
       <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription>
-          Escalation submits this issue for marketplace review. This should only be used when you and the tasker cannot reach an agreement.
+          This will submit the issue to our support team for review. Use this when you and the tasker cannot reach an agreement.
         </AlertDescription>
       </Alert>
 
@@ -43,7 +43,7 @@ export const EscalationConfirmModal = ({
           <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
           <div>
             <p className="text-sm font-medium">48-hour resolution</p>
-            <p className="text-xs text-muted-foreground">Our team will review and make a binding decision</p>
+            <p className="text-xs text-muted-foreground">Our support team will review and make a binding decision</p>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export const EscalationConfirmModal = ({
         onClick={handleConfirm}
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Escalating..." : "Escalate to Review"}
+        {isSubmitting ? "Escalating..." : "Escalate to Support"}
       </Button>
     </div>
   );
@@ -95,9 +95,9 @@ export const EscalationConfirmModal = ({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
           <DrawerHeader>
-            <DrawerTitle>Escalate to Marketplace Review</DrawerTitle>
+            <DrawerTitle>Escalate to Support</DrawerTitle>
             <DrawerDescription>
-              Request a binding decision from our team
+              Request a binding decision from our support team
             </DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-4">
@@ -115,9 +115,9 @@ export const EscalationConfirmModal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[450px]">
         <DialogHeader>
-          <DialogTitle>Escalate to Marketplace Review</DialogTitle>
+          <DialogTitle>Escalate to Support</DialogTitle>
           <DialogDescription>
-            Request a binding decision from our team
+            Request a binding decision from our support team
           </DialogDescription>
         </DialogHeader>
         {content}
