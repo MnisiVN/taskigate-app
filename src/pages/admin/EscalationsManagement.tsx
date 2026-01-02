@@ -57,6 +57,9 @@ interface EscalatedTask {
 const EscalationsManagement = () => {
   const [statusFilter, setStatusFilter] = useState<EscalationStatusFilter>('pending');
   const { data: escalations, isLoading, refetch } = useAdminEscalations(statusFilter);
+  // Always fetch pending for stats (independent of filter)
+  const { data: pendingEscalations } = useAdminEscalations('pending');
+  const { data: resolvedEscalations } = useAdminEscalations('resolved');
   const navigate = useNavigate();
 
   const handleOpenReview = (taskId: string) => {
@@ -200,8 +203,8 @@ const EscalationsManagement = () => {
     },
   ];
 
-  // Group escalations by issue type for stats
-  const issueTypeCounts = (escalations || []).reduce((acc, task) => {
+  // Group PENDING escalations by issue type for stats (always use pending data)
+  const issueTypeCounts = (pendingEscalations || []).reduce((acc, task) => {
     const amendment = task.amendments?.[0];
     if (amendment) {
       const type = inferIssueType(amendment);
@@ -209,6 +212,9 @@ const EscalationsManagement = () => {
     }
     return acc;
   }, {} as Record<IssueType, number>);
+
+  const pendingCount = pendingEscalations?.length || 0;
+  const resolvedCount = resolvedEscalations?.length || 0;
 
   if (isLoading) {
     return (
@@ -235,17 +241,31 @@ const EscalationsManagement = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Total Pending
+                Pending
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-destructive" />
-                <span className="text-2xl font-bold">{escalations?.length || 0}</span>
+                <span className="text-2xl font-bold">{pendingCount}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Resolved
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-500" />
+                <span className="text-2xl font-bold">{resolvedCount}</span>
               </div>
             </CardContent>
           </Card>
