@@ -91,9 +91,13 @@ const EscalationReview = () => {
 
   // Find the escalated amendment (or fallback to first)
   const escalatedAmendment = details?.amendments?.find(a => a.status === 'escalated');
-  const latestAmendment = escalatedAmendment || details?.amendments?.[0];
+  const resolvedAmendment = details?.amendments?.find(a => a.status === 'resolved' && a.marketplace_decided_at);
+  const latestAmendment = escalatedAmendment || resolvedAmendment || details?.amendments?.[0];
   const issueType = latestAmendment ? inferIssueType(latestAmendment) : 'discount';
   const issueConfig = ISSUE_TYPE_CONFIG[issueType];
+  
+  // Check if this escalation has already been resolved
+  const isResolved = !!(latestAmendment?.status === 'resolved' && latestAmendment?.marketplace_decided_at);
 
   // Real-time subscription for escalation messages
   useRealtimeSubscription({
@@ -574,30 +578,32 @@ const EscalationReview = () => {
                 )}
               </ScrollArea>
               
-              {/* Message Input */}
-              <div className="py-4 border-t shrink-0">
-                <div className="flex gap-2">
-                  <Textarea
-                    placeholder="Send a message to both parties..."
-                    value={messageText}
-                    onChange={(e) => setMessageText(e.target.value)}
-                    className="min-h-[60px] resize-none"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSendMessage();
-                      }
-                    }}
-                  />
-                  <Button 
-                    onClick={handleSendMessage}
-                    disabled={!messageText.trim() || sendMessage.isPending}
-                    className="shrink-0"
-                  >
-                    <Send className="w-4 h-4" />
-                  </Button>
+              {/* Message Input - Only show if not resolved */}
+              {!isResolved && (
+                <div className="py-4 border-t shrink-0">
+                  <div className="flex gap-2">
+                    <Textarea
+                      placeholder="Send a message to both parties..."
+                      value={messageText}
+                      onChange={(e) => setMessageText(e.target.value)}
+                      className="min-h-[60px] resize-none"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSendMessage();
+                        }
+                      }}
+                    />
+                    <Button 
+                      onClick={handleSendMessage}
+                      disabled={!messageText.trim() || sendMessage.isPending}
+                      className="shrink-0"
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </TabsContent>
 
             {/* Evidence Tab */}
@@ -704,17 +710,35 @@ const EscalationReview = () => {
           </Tabs>
         </div>
 
-        {/* Fixed Bottom Bar - Within content area only */}
-        <div className="border-t bg-background p-4 flex justify-end shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
-          <Button
-            onClick={() => setShowDecisionPanel(true)}
-            size="lg"
-            className="h-11 px-6"
-          >
-            <Gavel className="w-5 h-5 mr-2" />
-            Make Decision
-          </Button>
-        </div>
+        {/* Fixed Bottom Bar - Only show if not resolved */}
+        {!isResolved && (
+          <div className="border-t bg-background p-4 flex justify-end shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+            <Button
+              onClick={() => setShowDecisionPanel(true)}
+              size="lg"
+              className="h-11 px-6"
+            >
+              <Gavel className="w-5 h-5 mr-2" />
+              Make Decision
+            </Button>
+          </div>
+        )}
+
+        {/* Resolved Banner - Show when already resolved */}
+        {isResolved && (
+          <div className="border-t bg-green-50 dark:bg-green-950/30 p-4 shrink-0">
+            <div className="flex items-center gap-3">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              <div className="flex-1">
+                <p className="font-medium text-green-800 dark:text-green-200">Escalation Resolved</p>
+                <p className="text-sm text-green-600 dark:text-green-400">
+                  {latestAmendment?.marketplace_decided_at && 
+                    `Decided on ${format(new Date(latestAmendment.marketplace_decided_at), 'MMM d, yyyy \'at\' HH:mm')}`}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Decision Dialog */}
