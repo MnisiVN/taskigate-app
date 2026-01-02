@@ -210,7 +210,7 @@ const EscalationReview = () => {
 
   return (
     <AdminLayout>
-      <div className="h-full flex flex-col relative pb-20">
+      <div className="h-full flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b shrink-0">
           <div className="flex items-center gap-4">
@@ -707,8 +707,8 @@ const EscalationReview = () => {
 
       </div>
 
-      {/* Sticky Bottom Bar - Within content area */}
-      <div className="absolute bottom-0 left-0 right-0 border-t bg-background p-4 flex justify-end z-10 shadow-lg">
+      {/* Sticky Bottom Bar - Within content area only */}
+      <div className="sticky bottom-0 border-t bg-background p-4 flex justify-end z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] shrink-0 -mx-4 -mb-4 px-4">
         <Button
           onClick={() => setShowDecisionPanel(true)}
           size="lg"
