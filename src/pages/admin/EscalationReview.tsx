@@ -457,7 +457,21 @@ const EscalationReview = () => {
 
             {/* Messages Tab */}
             <TabsContent value="messages" className="flex-1 min-h-0 flex flex-col m-0 data-[state=inactive]:hidden">
-              <ScrollArea className="flex-1 min-h-0 py-4">
+              {/* Color coding legend */}
+              <div className="flex items-center gap-4 text-xs text-muted-foreground p-2 rounded-lg bg-muted/50 mb-2 mx-1">
+                <span>Participants:</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-blue-500" /> Client
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-green-500" /> Tasker
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-purple-500" /> Support
+                </span>
+              </div>
+
+              <ScrollArea className="flex-1 min-h-0 py-2">
                 <div className="space-y-3 px-1">
                   {details.escalationMessages.map((msg) => {
                     const isAdmin = msg.sender_id !== details.client.user_id && 
