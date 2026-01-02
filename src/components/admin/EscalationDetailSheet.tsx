@@ -192,7 +192,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-5xl p-0 flex flex-col">
+      <SheetContent className="w-full sm:max-w-5xl p-0 flex flex-col overflow-hidden">
         <SheetHeader className="p-4 border-b shrink-0">
           <SheetTitle className="flex items-center gap-2">
             <Gavel className="w-5 h-5" />
