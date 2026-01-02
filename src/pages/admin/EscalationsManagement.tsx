@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
 import { Badge } from '@/components/ui/badge';
@@ -5,17 +6,27 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAdminEscalations } from '@/hooks/useAdminTasks';
 import { format } from 'date-fns';
-import { AlertCircle, RefreshCw, Clock, Eye, DollarSign } from 'lucide-react';
+import { AlertCircle, RefreshCw, Clock, Eye, DollarSign, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ISSUE_TYPE_CONFIG, inferIssueType, IssueType } from '@/lib/issueTypes';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+type EscalationStatusFilter = 'pending' | 'resolved' | 'all';
 
 interface EscalatedTask {
   id: string;
   title: string;
   category_slug?: string;
   budget: number;
+  status?: string;
   client?: { 
     user_id?: string;
     first_name: string | null; 
@@ -30,9 +41,12 @@ interface EscalatedTask {
   };
   amendments?: Array<{
     id: string;
+    status?: string;
     issue_type?: string;
     escalated_reason?: string;
     escalated_at?: string;
+    marketplace_decided_at?: string;
+    marketplace_decision?: string;
     proposed_refund?: number;
     proposed_days_to_deliver?: number;
     proposed_days_to_inspect?: number;
@@ -41,7 +55,8 @@ interface EscalatedTask {
 }
 
 const EscalationsManagement = () => {
-  const { data: escalations, isLoading, refetch } = useAdminEscalations();
+  const [statusFilter, setStatusFilter] = useState<EscalationStatusFilter>('pending');
+  const { data: escalations, isLoading, refetch } = useAdminEscalations(statusFilter);
   const navigate = useNavigate();
 
   const handleOpenReview = (taskId: string) => {
@@ -123,6 +138,25 @@ const EscalationsManagement = () => {
       },
     },
     {
+      key: 'status',
+      header: 'Status',
+      render: (row) => {
+        const amendment = row.amendments?.[0];
+        const isResolved = amendment?.status === 'marketplace_resolved';
+        return isResolved ? (
+          <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
+            <CheckCircle2 className="w-3 h-3 mr-1" />
+            Resolved
+          </Badge>
+        ) : (
+          <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20">
+            <Clock className="w-3 h-3 mr-1" />
+            Pending
+          </Badge>
+        );
+      },
+    },
+    {
       key: 'escalated_at',
       header: 'Escalated',
       render: (row) => {
@@ -148,16 +182,21 @@ const EscalationsManagement = () => {
     {
       key: 'actions',
       header: '',
-      render: (row) => (
-        <Button
-          size="sm"
-          onClick={() => handleOpenReview(row.id)}
-          className="h-8"
-        >
-          <Eye className="w-4 h-4 mr-1" />
-          Review
-        </Button>
-      ),
+      render: (row) => {
+        const amendment = row.amendments?.[0];
+        const isResolved = amendment?.status === 'marketplace_resolved';
+        return (
+          <Button
+            size="sm"
+            variant={isResolved ? "outline" : "default"}
+            onClick={() => handleOpenReview(row.id)}
+            className="h-8"
+          >
+            <Eye className="w-4 h-4 mr-1" />
+            {isResolved ? 'View' : 'Review'}
+          </Button>
+        );
+      },
     },
   ];
 
@@ -258,15 +297,32 @@ const EscalationsManagement = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Escalated Tasks</CardTitle>
+              <CardTitle>
+                {statusFilter === 'pending' ? 'Pending Escalations' : 
+                 statusFilter === 'resolved' ? 'Resolved Escalations' : 'All Escalations'}
+              </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
-                Click "Review" to see full details and make a decision
+                {statusFilter === 'resolved' 
+                  ? 'Historical view of resolved escalations for reference'
+                  : 'Click "Review" to see full details and make a decision'}
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={() => refetch()}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Refresh
-            </Button>
+            <div className="flex items-center gap-2">
+              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as EscalationStatusFilter)}>
+                <SelectTrigger className="w-[140px] h-9">
+                  <SelectValue placeholder="Filter status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="resolved">Resolved</SelectItem>
+                  <SelectItem value="all">All</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Refresh
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {escalations && escalations.length > 0 ? (
@@ -278,10 +334,21 @@ const EscalationsManagement = () => {
               />
             ) : (
               <div className="text-center py-12">
-                <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium">No escalations</h3>
+                {statusFilter === 'resolved' ? (
+                  <CheckCircle2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                ) : (
+                  <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                )}
+                <h3 className="text-lg font-medium">
+                  {statusFilter === 'pending' ? 'No pending escalations' :
+                   statusFilter === 'resolved' ? 'No resolved escalations' : 'No escalations'}
+                </h3>
                 <p className="text-muted-foreground">
-                  There are no escalated issues requiring review.
+                  {statusFilter === 'pending' 
+                    ? 'There are no escalated issues requiring review.'
+                    : statusFilter === 'resolved'
+                    ? 'No historical escalation records found.'
+                    : 'There are no escalation records.'}
                 </p>
               </div>
             )}
