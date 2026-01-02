@@ -180,7 +180,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
           </div>
         ) : details ? (
           <Tabs defaultValue="overview" className="flex-1 flex flex-col overflow-hidden">
-            <TabsList className="mx-4 shrink-0">
+            <TabsList className="mx-4 mt-4 shrink-0">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="history">Issue History</TabsTrigger>
               <TabsTrigger value="evidence">Evidence</TabsTrigger>
