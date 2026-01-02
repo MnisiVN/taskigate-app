@@ -281,8 +281,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-3 md:px-4 lg:px-6 py-3 md:py-4 bg-muted/30">
-        {/* Action Buttons */}
-        {taskDetails && (
+        {/* Action Buttons - Only show for task threads */}
+        {taskDetails && threadType === 'task' && (
           <div className="mb-3 md:mb-4">
             <Button 
               variant="outline" 
@@ -296,16 +296,18 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
           </div>
         )}
 
-        {/* Protection Notice */}
-        <div className="mb-3 md:mb-4 rounded-lg border border-border/50">
-          <div className="flex items-start gap-2 p-3">
-            <Shield className="h-3 w-3 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              For your protection, keep communication and payments within the platform. Content may be moderated if it violates our{" "}
-              <button className="text-primary hover:underline">Community Guidelines</button>.
-            </p>
+        {/* Protection Notice - Only show for task threads */}
+        {threadType === 'task' && (
+          <div className="mb-3 md:mb-4 rounded-lg border border-border/50">
+            <div className="flex items-start gap-2 p-3">
+              <Shield className="h-3 w-3 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                For your protection, keep communication and payments within the platform. Content may be moderated if it violates our{" "}
+                <button className="text-primary hover:underline">Community Guidelines</button>.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
         
         {isLoading && <MessageSkeleton />}
         
