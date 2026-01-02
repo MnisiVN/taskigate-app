@@ -66,6 +66,7 @@ const BidsManagement = lazy(() => import("./pages/admin/BidsManagement"));
 const DisputesManagement = lazy(() => import("./pages/admin/DisputesManagement"));
 const IssuesManagement = lazy(() => import("./pages/admin/IssuesManagement"));
 const EscalationsManagement = lazy(() => import("./pages/admin/EscalationsManagement"));
+const EscalationReview = lazy(() => import("./pages/admin/EscalationReview"));
 const TaskTemplatesManagement = lazy(() => import("./pages/admin/TaskTemplatesManagement"));
 const EscrowsManagement = lazy(() => import("./pages/admin/EscrowsManagement"));
 const WalletsManagement = lazy(() => import("./pages/admin/WalletsManagement"));
@@ -189,6 +190,7 @@ const App: React.FC = () => (
                     <Route path="/admin/tasks" element={<ProtectedRoute requiredRole="admin"><TasksManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/bids" element={<ProtectedRoute requiredRole="admin"><BidsManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/escalations" element={<ProtectedRoute requiredRole="admin"><EscalationsManagement /></ProtectedRoute>} />
+                    <Route path="/admin/tasks/escalations/:taskId" element={<ProtectedRoute requiredRole="admin"><EscalationReview /></ProtectedRoute>} />
                     <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/issues" element={<ProtectedRoute requiredRole="admin"><IssuesManagement /></ProtectedRoute>} />
                     <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />

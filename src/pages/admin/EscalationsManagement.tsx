@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
 import { Badge } from '@/components/ui/badge';
@@ -6,10 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAdminEscalations } from '@/hooks/useAdminTasks';
 import { format } from 'date-fns';
-import { AlertCircle, Gavel, RefreshCw, Clock, Eye, DollarSign } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { AlertCircle, RefreshCw, Clock, Eye, DollarSign } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EscalationDetailSheet } from '@/components/admin/EscalationDetailSheet';
 import { ISSUE_TYPE_CONFIG, inferIssueType, IssueType } from '@/lib/issueTypes';
 import { cn } from '@/lib/utils';
 
@@ -44,12 +42,10 @@ interface EscalatedTask {
 
 const EscalationsManagement = () => {
   const { data: escalations, isLoading, refetch } = useAdminEscalations();
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const navigate = useNavigate();
 
   const handleOpenReview = (taskId: string) => {
-    setSelectedTaskId(taskId);
-    setSheetOpen(true);
+    navigate(`/admin/tasks/escalations/${taskId}`);
   };
 
   const columns: Column<EscalatedTask>[] = [
@@ -292,19 +288,6 @@ const EscalationsManagement = () => {
           </CardContent>
         </Card>
       </div>
-
-      {/* Escalation Detail Sheet */}
-      <EscalationDetailSheet
-        taskId={selectedTaskId}
-        open={sheetOpen}
-        onOpenChange={(open) => {
-          setSheetOpen(open);
-          if (!open) {
-            setSelectedTaskId(null);
-            refetch(); // Refresh list when closing
-          }
-        }}
-      />
     </AdminLayout>
   );
 };
