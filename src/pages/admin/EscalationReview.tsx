@@ -89,7 +89,9 @@ const EscalationReview = () => {
     });
   }, [activeTab]);
 
-  const latestAmendment = details?.amendments?.[0];
+  // Find the escalated amendment (or fallback to first)
+  const escalatedAmendment = details?.amendments?.find(a => a.status === 'escalated');
+  const latestAmendment = escalatedAmendment || details?.amendments?.[0];
   const issueType = latestAmendment ? inferIssueType(latestAmendment) : 'discount';
   const issueConfig = ISSUE_TYPE_CONFIG[issueType];
 
