@@ -45,9 +45,28 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
   const { uploadMultipleFiles, uploading } = useFileUpload();
   const { typingUsers, setTyping } = useTypingIndicator(taskId);
 
+  // For escalation threads, taskId is actually the amendment ID - we need to get the real task
+  const { data: escalationData } = useQuery({
+    queryKey: ['escalation-task-info', taskId],
+    queryFn: async () => {
+      const { data: amendment, error } = await supabase
+        .from('amendments')
+        .select('task_id')
+        .eq('id', taskId)
+        .single();
+      
+      if (error) return null;
+      return amendment;
+    },
+    enabled: threadType === 'escalation',
+  });
+
+  // Determine the actual task ID to use
+  const realTaskId = threadType === 'escalation' ? escalationData?.task_id : taskId;
+
   // Fetch task details for header
   const { data: taskDetails, isLoading: isLoadingTaskDetails } = useQuery({
-    queryKey: ['task-details-header', taskId],
+    queryKey: ['task-details-header', realTaskId],
     queryFn: async () => {
       const { data: task, error: taskError } = await supabase
         .from('tasks')
@@ -64,7 +83,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
             avatar_url
           )
         `)
-        .eq('id', taskId)
+        .eq('id', realTaskId)
         .single();
       
       if (taskError) throw taskError;
@@ -95,7 +114,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
       
       return result;
     },
-    enabled: !!taskId,
+    enabled: !!realTaskId,
   });
 
   // Real-time subscription for messages
