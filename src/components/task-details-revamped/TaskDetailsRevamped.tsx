@@ -1469,7 +1469,7 @@ export const TaskDetailsRevamped = ({
                                     
                                     {/* Timeline - for rework requests - split into two panels like pending amendments */}
                                     {(amendment.proposed_days_to_deliver || amendment.proposed_days_to_inspect) && (
-                                      <div className="grid grid-cols-2 gap-3">
+                                      <div className={`grid gap-3 ${amendment.proposed_days_to_deliver != null && amendment.proposed_days_to_inspect != null ? 'grid-cols-2' : 'grid-cols-1'}`}>
                                         {amendment.proposed_days_to_deliver != null && (
                                           <div className="p-4 rounded-xl bg-success/5 border border-success/20">
                                             <div className="flex items-center gap-2 mb-1">
