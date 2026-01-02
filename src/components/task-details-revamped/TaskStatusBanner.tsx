@@ -1,4 +1,16 @@
-import { Clock, Eye, Shield, CheckCircle2, AlertCircle, FileText, Gavel } from "lucide-react";
+import { Clock, Eye, Shield, CheckCircle2, AlertCircle, FileText, Gavel, Scale } from "lucide-react";
+import { format } from "date-fns";
+
+interface ResolvedAmendment {
+  id: string;
+  marketplace_decision: string | null;
+  marketplace_decided_at: string | null;
+  issue_type?: string | null;
+  proposed_refund?: number | null;
+  proposed_days_to_inspect?: number | null;
+  proposed_changes?: string | null;
+}
+
 interface TaskStatusBannerProps {
   status: string;
   escrowStatus?: string;
@@ -9,6 +21,7 @@ interface TaskStatusBannerProps {
   autoApprovalTimer?: string;
   hasPendingAmendment?: boolean;
   completionRequestedAt?: string;
+  resolvedAmendment?: ResolvedAmendment | null;
 }
 export const TaskStatusBanner = ({
   status,
@@ -18,9 +31,67 @@ export const TaskStatusBanner = ({
   isTaskOwner,
   isAssignedTasker,
   autoApprovalTimer,
-  hasPendingAmendment
+  hasPendingAmendment,
+  resolvedAmendment
 }: TaskStatusBannerProps) => {
   const getStatusConfig = () => {
+    // ESCALATED STATUS - Show outcome if resolved
+    if (status === "escalated") {
+      if (resolvedAmendment?.marketplace_decision) {
+        const isApproved = resolvedAmendment.marketplace_decision.includes('approved');
+        const isDenied = resolvedAmendment.marketplace_decision.includes('denied');
+        const decidedAt = resolvedAmendment.marketplace_decided_at 
+          ? format(new Date(resolvedAmendment.marketplace_decided_at), "MMM d, yyyy")
+          : null;
+        
+        if (isApproved) {
+          return {
+            dotColor: "bg-emerald-500",
+            textColor: "text-emerald-600 dark:text-emerald-400",
+            title: "Issue Resolved — Approved",
+            subtitle: <>
+                <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
+                <span>Support reviewed and approved the issue request{decidedAt ? ` on ${decidedAt}` : ''}. The agreed resolution is being applied.</span>
+              </>
+          };
+        }
+        
+        if (isDenied) {
+          return {
+            dotColor: "bg-amber-500",
+            textColor: "text-amber-600 dark:text-amber-400",
+            title: "Issue Resolved — Denied",
+            subtitle: <>
+                <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
+                <span>Support reviewed and did not approve the issue request{decidedAt ? ` on ${decidedAt}` : ''}. Work continues as originally agreed.</span>
+              </>
+          };
+        }
+        
+        // Generic resolved
+        return {
+          dotColor: "bg-blue-500",
+          textColor: "text-blue-600 dark:text-blue-400",
+          title: "Issue Resolved",
+          subtitle: <>
+              <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              <span>Support has reviewed and resolved this escalation{decidedAt ? ` on ${decidedAt}` : ''}.</span>
+            </>
+        };
+      }
+      
+      // Still pending escalation review
+      return {
+        dotColor: "bg-purple-500",
+        textColor: "text-purple-600 dark:text-purple-400",
+        title: "Under Review by Support",
+        subtitle: <>
+            <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
+            <span>This issue has been escalated to our support team. We aim to review and resolve within 48 hours.</span>
+          </>
+      };
+    }
+
     // OPEN STATUS
     if (status === "open") {
       if (isTaskOwner) {

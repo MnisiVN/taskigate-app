@@ -27,6 +27,7 @@ import { TaskTimingSection } from "./TaskTimingSection";
 import { TaskBudgetDisplay } from "./TaskBudgetDisplay";
 import { TaskLifecycleTimeline } from "./TaskLifecycleTimeline";
 import { SimilarTasksSection } from "./SimilarTasksSection";
+import { EscalationResolutionCard } from "./EscalationResolutionCard";
 import { TaskLocationCard } from "@/components/task-details/TaskLocationCard";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { BidSubmissionForm } from "@/components/BidSubmissionForm";
@@ -291,6 +292,7 @@ export const TaskDetailsRevamped = ({
   const canBidButProfileIncomplete = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker && !isProfileComplete;
   const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
   const pendingAmendment = amendments?.find(a => a.status === "pending");
+  const resolvedAmendment = amendments?.find(a => a.status === "resolved" && a.marketplace_decision) || null;
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
 
   // Fallback query to fetch tasker profile if acceptedBid.profiles is missing
@@ -961,7 +963,7 @@ export const TaskDetailsRevamped = ({
                   <div className="-mx-4 border-t border-border" />
 
                   {/* Status Banner */}
-                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} />
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} />
 
                   {/* Pricing Info */}
                   <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
@@ -996,6 +998,18 @@ export const TaskDetailsRevamped = ({
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title="Progress">
                         <TaskLifecycleTimeline status={task.status as any} escrowStatus={escrowDetails?.status} createdAt={task.createdAt} updatedAt={task.updated_at} statusHistory={statusHistory} />
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Escalation Resolution - Show when task was escalated and resolved */}
+              {resolvedAmendment && (task.status === "escalated" || task.status === "completed" || task.status === "in_progress") && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Escalation Outcome">
+                        <EscalationResolutionCard amendment={resolvedAmendment} />
                       </TaskSection>
                     </div>
                   </div>
@@ -1578,7 +1592,7 @@ export const TaskDetailsRevamped = ({
               <div className="lg:sticky lg:top-6 space-y-4">
                 {/* Status & Pricing Card */}
                 <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
-                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} />
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} />
                   
                   <div className="border-t border-border pt-4">
                     <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
