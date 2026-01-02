@@ -727,7 +727,22 @@ export const TaskDetailsRevamped = ({
     );
 
     // Client - Awaiting review WITH declined amendment (3 options: Accept, Revise, Escalate)
-    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && latestDeclinedAmendment && !resolvedAmendment) {
+    // After escalation resolved - only show Accept & Release (no issue buttons since resolution is binding)
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && resolvedAmendment) {
+      return {
+        budget: task.budget,
+        budgetLabel: "Task Amount",
+        primaryAction: {
+          label: "Accept & Release",
+          icon: <CheckCircle className="h-5 w-5" />,
+          onClick: handleCompleteTask,
+          loading: completeTask.isPending,
+          variant: "success" as const
+        },
+      };
+    }
+
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && latestDeclinedAmendment) {
       return {
         budget: task.budget,
         budgetLabel: "Task Amount",
@@ -753,7 +768,7 @@ export const TaskDetailsRevamped = ({
     }
 
     // Client - Awaiting review (can approve or decline)
-    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && !resolvedAmendment) {
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested")) {
       return {
         budget: task.budget,
         budgetLabel: "Task Amount",
