@@ -727,7 +727,7 @@ export const TaskDetailsRevamped = ({
     );
 
     // Client - Awaiting review WITH declined amendment (3 options: Accept, Revise, Escalate)
-    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && latestDeclinedAmendment) {
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && latestDeclinedAmendment && !resolvedAmendment) {
       return {
         budget: task.budget,
         budgetLabel: "Task Amount",
@@ -753,7 +753,7 @@ export const TaskDetailsRevamped = ({
     }
 
     // Client - Awaiting review (can approve or decline)
-    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested")) {
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && !resolvedAmendment) {
       return {
         budget: task.budget,
         budgetLabel: "Task Amount",
