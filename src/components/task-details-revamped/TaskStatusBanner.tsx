@@ -22,6 +22,7 @@ interface TaskStatusBannerProps {
   hasPendingAmendment?: boolean;
   completionRequestedAt?: string;
   resolvedAmendment?: ResolvedAmendment | null;
+  hasActiveEscalation?: boolean;
 }
 export const TaskStatusBanner = ({
   status,
@@ -32,55 +33,57 @@ export const TaskStatusBanner = ({
   isAssignedTasker,
   autoApprovalTimer,
   hasPendingAmendment,
-  resolvedAmendment
+  resolvedAmendment,
+  hasActiveEscalation
 }: TaskStatusBannerProps) => {
   const getStatusConfig = () => {
-    // ESCALATED STATUS - Show outcome if resolved
-    if (status === "escalated") {
-      if (resolvedAmendment?.marketplace_decision) {
-        const isApproved = resolvedAmendment.marketplace_decision.includes('approved');
-        const isDenied = resolvedAmendment.marketplace_decision.includes('denied');
-        const decidedAt = resolvedAmendment.marketplace_decided_at 
-          ? format(new Date(resolvedAmendment.marketplace_decided_at), "MMM d, yyyy")
-          : null;
-        
-        if (isApproved) {
-          return {
-            dotColor: "bg-emerald-500",
-            textColor: "text-emerald-600 dark:text-emerald-400",
-            title: "Issue Resolved — Approved",
-            subtitle: <>
-                <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                <span>Support reviewed and approved the issue request{decidedAt ? ` on ${decidedAt}` : ''}. The agreed resolution is being applied.</span>
-              </>
-          };
-        }
-        
-        if (isDenied) {
-          return {
-            dotColor: "bg-amber-500",
-            textColor: "text-amber-600 dark:text-amber-400",
-            title: "Issue Resolved — Denied",
-            subtitle: <>
-                <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                <span>Support reviewed and did not approve the issue request{decidedAt ? ` on ${decidedAt}` : ''}. Work continues as originally agreed.</span>
-              </>
-          };
-        }
-        
-        // Generic resolved
+    // RESOLVED ESCALATION - show outcome regardless of current task status
+    // (the task status may move back to awaiting_review / amendment_approved after support decides)
+    if (resolvedAmendment?.marketplace_decision) {
+      const isApproved = resolvedAmendment.marketplace_decision.includes('approved');
+      const isDenied = resolvedAmendment.marketplace_decision.includes('denied');
+      const decidedAt = resolvedAmendment.marketplace_decided_at
+        ? format(new Date(resolvedAmendment.marketplace_decided_at), "MMM d, yyyy")
+        : null;
+
+      if (isApproved) {
         return {
-          dotColor: "bg-blue-500",
-          textColor: "text-blue-600 dark:text-blue-400",
-          title: "Issue Resolved",
+          dotColor: "bg-emerald-500",
+          textColor: "text-emerald-600 dark:text-emerald-400",
+          title: "Issue Resolved — Approved",
           subtitle: <>
               <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>Support has reviewed and resolved this escalation{decidedAt ? ` on ${decidedAt}` : ''}.</span>
+              <span>Support reviewed and approved the issue request{decidedAt ? ` on ${decidedAt}` : ''}. The agreed resolution is being applied.</span>
             </>
         };
       }
-      
-      // Still pending escalation review
+
+      if (isDenied) {
+        return {
+          dotColor: "bg-amber-500",
+          textColor: "text-amber-600 dark:text-amber-400",
+          title: "Issue Resolved — Denied",
+          subtitle: <>
+              <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
+              <span>Support reviewed and did not approve the issue request{decidedAt ? ` on ${decidedAt}` : ''}. Work continues as originally agreed.</span>
+            </>
+        };
+      }
+
+      // Generic resolved
+      return {
+        dotColor: "bg-blue-500",
+        textColor: "text-blue-600 dark:text-blue-400",
+        title: "Issue Resolved",
+        subtitle: <>
+            <Scale className="h-3 w-3 flex-shrink-0 mt-0.5" />
+            <span>Support has reviewed and resolved this escalation{decidedAt ? ` on ${decidedAt}` : ''}.</span>
+          </>
+      };
+    }
+
+    // ESCALATED STATUS - still pending review by support
+    if (status === "escalated" || hasActiveEscalation) {
       return {
         dotColor: "bg-purple-500",
         textColor: "text-purple-600 dark:text-purple-400",

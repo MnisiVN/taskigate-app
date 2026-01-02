@@ -103,6 +103,19 @@ export const EscalationResolutionCard = ({ amendment }: EscalationResolutionCard
           <span className="font-medium">{issueConfig.label}</span>
         </div>
 
+        {/* Support decision / notes */}
+        {amendment.marketplace_decision && (
+          <div className="rounded-lg border border-border bg-muted/30 p-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <FileText className="h-3.5 w-3.5" />
+              <span>Support decision</span>
+            </div>
+            <p className="mt-2 text-sm text-foreground whitespace-pre-line">
+              {amendment.marketplace_decision}
+            </p>
+          </div>
+        )}
+
         {/* Resolution details based on issue type */}
         {isApproved && (
           <div className="bg-muted/50 rounded-lg p-3 space-y-2">
