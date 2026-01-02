@@ -164,7 +164,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-3xl p-0 flex flex-col">
+      <SheetContent className="w-full sm:max-w-5xl p-0 flex flex-col">
         <SheetHeader className="p-4 border-b shrink-0">
           <SheetTitle className="flex items-center gap-2">
             <Gavel className="w-5 h-5" />
@@ -180,11 +180,11 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
           </div>
         ) : details ? (
           <Tabs defaultValue="overview" className="flex-1 flex flex-col overflow-hidden">
-            <TabsList className="mx-4 mt-2 shrink-0">
+            <TabsList className="mx-4 shrink-0">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="history">Issue History</TabsTrigger>
-              <TabsTrigger value="messages">Resolution Chat ({details.escalationMessages.length})</TabsTrigger>
               <TabsTrigger value="evidence">Evidence</TabsTrigger>
+              <TabsTrigger value="messages">Resolution Chat ({details.escalationMessages.length})</TabsTrigger>
             </TabsList>
 
             {/* Overview Tab */}
