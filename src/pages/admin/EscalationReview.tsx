@@ -249,7 +249,14 @@ const EscalationReview = () => {
                       <issueConfig.icon className={cn("w-5 h-5", issueConfig.colorClass)} />
                       <CardTitle className="text-base">{issueConfig.label}</CardTitle>
                     </div>
-                    <Badge variant="destructive">Escalated</Badge>
+                    {isResolved ? (
+                      <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
+                        {latestAmendment?.marketplace_decision?.includes('approved') ? 'Approved' : 
+                         latestAmendment?.marketplace_decision?.includes('denied') ? 'Denied' : 'Resolved'}
+                      </Badge>
+                    ) : (
+                      <Badge variant="destructive">Escalated</Badge>
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
