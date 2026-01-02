@@ -299,6 +299,11 @@ export const TaskDetailsRevamped = ({
   const pendingAmendment = amendments?.find(a => a.status === "pending");
   const activeEscalation = amendments?.find(a => a.escalated_at && !a.marketplace_decision) || null;
   const resolvedAmendment = amendments?.find(a => a.status === "resolved" && a.marketplace_decision) || null;
+  // Check if the resolution is binding (discount or extend_inspection)
+  // Rework resolutions are NOT binding - client can raise new issues on the rework result
+  const hasBindingResolution = resolvedAmendment && 
+    (resolvedAmendment.marketplace_decision === 'discount' || 
+     resolvedAmendment.marketplace_decision === 'extend_inspection');
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
 
   // Fallback query to fetch tasker profile if acceptedBid.profiles is missing
@@ -733,7 +738,7 @@ export const TaskDetailsRevamped = ({
 
     // Client - Awaiting review WITH declined amendment (3 options: Accept, Revise, Escalate)
     // After escalation resolved - only show Accept & Release (no issue buttons since resolution is binding)
-    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && resolvedAmendment) {
+    if (isTaskOwner && (task.status === "awaiting_review" || task.status === "completion_requested") && hasBindingResolution) {
       return {
         budget: task.budget,
         budgetLabel: "Task Amount",
