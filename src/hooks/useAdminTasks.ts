@@ -67,16 +67,46 @@ export const useAdminTasks = (filters?: {
 };
 
 // Hook to fetch escalated tasks for admin review
-export const useAdminEscalations = () => {
+export const useAdminEscalations = (statusFilter?: 'pending' | 'resolved' | 'all') => {
   return useQuery({
-    queryKey: ['admin-escalations'],
+    queryKey: ['admin-escalations', statusFilter],
     queryFn: async () => {
-      // Fetch tasks with status 'escalated'
-      const { data: tasks, error: tasksError } = await supabase
+      // Determine which task statuses and amendment statuses to fetch
+      const isPending = !statusFilter || statusFilter === 'pending';
+      const isResolved = statusFilter === 'resolved';
+      const isAll = statusFilter === 'all';
+
+      // Fetch tasks - for pending we want 'escalated' status, for resolved we need to find tasks with resolved amendments
+      let tasksQuery = supabase
         .from('tasks')
         .select('*')
-        .eq('status', 'escalated')
         .order('updated_at', { ascending: false });
+
+      if (isPending) {
+        tasksQuery = tasksQuery.eq('status', 'escalated');
+      } else if (isResolved) {
+        // For resolved, we need tasks that have marketplace_resolved amendments
+        const { data: resolvedAmendments } = await supabase
+          .from('amendments')
+          .select('task_id')
+          .eq('status', 'marketplace_resolved');
+        
+        const resolvedTaskIds = [...new Set((resolvedAmendments || []).map(a => a.task_id))];
+        if (resolvedTaskIds.length === 0) return [];
+        
+        tasksQuery = tasksQuery.in('id', resolvedTaskIds);
+      } else {
+        // For 'all', get both escalated tasks and tasks with any escalation-related amendments
+        const { data: allAmendments } = await supabase
+          .from('amendments')
+          .select('task_id')
+          .in('status', ['escalated', 'marketplace_resolved']);
+        
+        const amendmentTaskIds = [...new Set((allAmendments || []).map(a => a.task_id))];
+        tasksQuery = tasksQuery.or(`status.eq.escalated${amendmentTaskIds.length > 0 ? `,id.in.(${amendmentTaskIds.join(',')})` : ''}`);
+      }
+
+      const { data: tasks, error: tasksError } = await tasksQuery;
 
       if (tasksError) throw tasksError;
       if (!tasks || tasks.length === 0) return [];
@@ -86,13 +116,23 @@ export const useAdminEscalations = () => {
       const taskIds = tasks.map(t => t.id);
       const acceptedBidIds = tasks.filter(t => t.accepted_bid_id).map(t => t.accepted_bid_id);
 
+      // Determine which amendment statuses to fetch
+      let amendmentStatuses: string[] = [];
+      if (isPending) {
+        amendmentStatuses = ['escalated'];
+      } else if (isResolved) {
+        amendmentStatuses = ['marketplace_resolved'];
+      } else {
+        amendmentStatuses = ['escalated', 'marketplace_resolved'];
+      }
+
       // Fetch related data in parallel
       const [profilesResult, amendmentsResult, bidsResult] = await Promise.all([
         supabase.rpc('get_public_profiles', { profile_user_ids: clientIds }),
         supabase.from('amendments')
           .select('*')
           .in('task_id', taskIds)
-          .eq('status', 'escalated')
+          .in('status', amendmentStatuses)
           .order('escalated_at', { ascending: false }),
         acceptedBidIds.length > 0
           ? supabase.from('bids').select('id, tasker_id').in('id', acceptedBidIds)
@@ -129,7 +169,10 @@ export const useAdminEscalations = () => {
         return acc;
       }, {} as Record<string, any[]>);
 
-      return tasks.map(task => {
+      // Filter tasks that actually have matching amendments
+      const tasksWithAmendments = tasks.filter(task => amendmentsByTask[task.id]?.length > 0);
+
+      return tasksWithAmendments.map(task => {
         const bid = task.accepted_bid_id ? bidMap.get(task.accepted_bid_id) : null;
         const taskerId = bid?.tasker_id;
         
