@@ -27,16 +27,16 @@ export const AmendmentResponseSheet = ({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>Respond to Amendment</DrawerTitle>
+          <DrawerTitle>Respond to Client's Issue</DrawerTitle>
         </DrawerHeader>
         
         <div className="px-4 pb-6 space-y-4">
           <div>
-            <Label htmlFor="amendment-response" className="text-sm font-medium text-gray-900 mb-2 block">
+            <Label htmlFor="issue-response" className="text-sm font-medium text-foreground mb-2 block">
               Your Response
             </Label>
             <Textarea
-              id="amendment-response"
+              id="issue-response"
               placeholder="Explain how you'll address the issue or why you disagree..."
               value={response}
               onChange={(e) => onResponseChange(e.target.value)}

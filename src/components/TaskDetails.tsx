@@ -2587,7 +2587,7 @@ export const TaskDetails = ({
                     setIsAmendmentSheetOpen(true);
                   }
                 }}>
-                      Respond to Amendment
+                      Respond to Issue
                     </Button>
                   </div>
                 </div>

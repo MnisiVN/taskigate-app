@@ -97,12 +97,12 @@ export const useCreateAmendment = (options?: {
         };
       });
 
-      options?.onStatusChange?.("Submitting amendment request...");
+      options?.onStatusChange?.("Submitting issue...");
 
       return { previousAmendments, previousTask, previousMyTasks, taskId };
     },
     onSuccess: async (data, variables) => {
-      options?.onStatusChange?.("Amendment request submitted!");
+      options?.onStatusChange?.("Issue submitted!");
       
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['amendments', variables.taskId] }),
@@ -123,7 +123,7 @@ export const useCreateAmendment = (options?: {
         queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
       }
       
-      toast.error("Couldn't create amendment request", {
+      toast.error("Couldn't submit issue", {
         description: error.message || "Please try again.",
       });
     },
@@ -210,14 +210,14 @@ export const useRespondToAmendment = (options?: {
         };
       });
 
-      options?.onStatusChange?.(accepted ? "Accepting amendment..." : "Declining amendment...");
+      options?.onStatusChange?.(accepted ? "Accepting issue resolution..." : "Declining issue resolution...");
 
       return { previousAmendments, previousTask, previousMyTasks, taskId };
     },
     onSuccess: async (data) => {
       options?.onStatusChange?.(data.accepted 
-        ? "Amendment accepted! Redirecting..." 
-        : "Amendment declined! Redirecting...");
+        ? "Issue accepted! Redirecting..." 
+        : "Issue declined! Redirecting...");
       
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['amendments', data.taskId] }),
@@ -239,7 +239,7 @@ export const useRespondToAmendment = (options?: {
         queryClient.setQueryData(['my-tasks'], context.previousMyTasks);
       }
       
-      toast.error("Couldn't respond to amendment", {
+      toast.error("Couldn't respond to issue", {
         description: error.message || "Please try again.",
       });
     },

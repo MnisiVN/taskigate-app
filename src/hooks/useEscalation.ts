@@ -33,14 +33,14 @@ export const useEscalateIssue = (options?: {
         return { ...old, status: 'escalated' };
       });
 
-      options?.onStatusChange?.("Escalating to marketplace review...");
+      options?.onStatusChange?.("Escalating issue to support...");
 
       return { previousTask, taskId };
     },
     onSuccess: async (data) => {
-      options?.onStatusChange?.("Issue escalated! Our team will review within 48 hours.");
+      options?.onStatusChange?.("Issue escalated! Our support team will review within 48 hours.");
       toast.success("Issue escalated", {
-        description: "Our team will review and make a decision within 48 hours.",
+        description: "Our support team will review and make a decision within 48 hours.",
       });
       
       await Promise.all([
