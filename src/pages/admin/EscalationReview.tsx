@@ -9,10 +9,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { 
   AlertCircle, 
   MapPin, 
@@ -25,8 +30,6 @@ import {
   CheckCircle,
   XCircle,
   Scale,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   ArrowLeft
 } from 'lucide-react';
@@ -655,139 +658,144 @@ const EscalationReview = () => {
           </Tabs>
         </div>
 
-        {/* Decision Panel */}
-        <div className="border-t mt-4 shrink-0">
-          <button
-            onClick={() => setShowDecisionPanel(!showDecisionPanel)}
-            className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors"
-          >
-            <div className="flex items-center gap-2">
+      </div>
+
+      {/* Floating Make Decision Button */}
+      <Button
+        onClick={() => setShowDecisionPanel(true)}
+        className="fixed bottom-6 right-6 h-12 px-6 shadow-lg"
+        size="lg"
+      >
+        <Gavel className="w-5 h-5 mr-2" />
+        Make Decision
+      </Button>
+
+      {/* Decision Dialog */}
+      <Dialog open={showDecisionPanel} onOpenChange={setShowDecisionPanel}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
               <Gavel className="w-5 h-5" />
-              <span className="font-medium">Make Decision</span>
-            </div>
-            {showDecisionPanel ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
-          </button>
-
-          {showDecisionPanel && (
-            <div className="p-4 pt-0 space-y-4">
-              <Separator />
-              
-              {/* Outcome Selection */}
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant={decisionValues.outcome === 'approve' ? 'default' : 'outline'}
-                  onClick={() => setDecisionValues(prev => ({ ...prev, outcome: 'approve' }))}
-                  className="h-auto py-3 flex-col gap-1"
-                >
-                  <CheckCircle className="w-5 h-5" />
-                  <span className="text-sm">
-                    {issueType === 'discount' && 'Approve Discount'}
-                    {issueType === 'rework' && 'Approve Rework'}
-                    {issueType === 'extend_inspection' && 'Approve Extension'}
-                  </span>
-                </Button>
-                <Button
-                  variant={decisionValues.outcome === 'deny' ? 'destructive' : 'outline'}
-                  onClick={() => setDecisionValues(prev => ({ ...prev, outcome: 'deny' }))}
-                  className="h-auto py-3 flex-col gap-1"
-                >
-                  <XCircle className="w-5 h-5" />
-                  <span className="text-sm">Deny & Accept Work</span>
-                </Button>
-              </div>
-
-              {/* Type-specific inputs (only show if approving) */}
-              {decisionValues.outcome === 'approve' && (
-                <>
-                  {issueType === 'discount' && (
-                    <div className="space-y-2">
-                      <Label>Fair Discount Amount (R)</Label>
-                      <Input
-                        type="number"
-                        placeholder={`Client requested: R${latestAmendment?.proposed_refund || 0}`}
-                        value={decisionValues.discount}
-                        onChange={(e) => setDecisionValues(prev => ({ ...prev, discount: e.target.value }))}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Task budget: R{details.task.budget?.toLocaleString()} • Escrow: R{details.escrow?.amount?.toLocaleString() || 'N/A'}
-                      </p>
-                    </div>
-                  )}
-
-                  {issueType === 'rework' && (
-                    <div className="space-y-2">
-                      <Label>Days to Complete Rework</Label>
-                      <div className="flex gap-2">
-                        {[1, 2, 3, 5, 7].map(days => (
-                          <Button
-                            key={days}
-                            variant={decisionValues.daysToDeliver === String(days) ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setDecisionValues(prev => ({ ...prev, daysToDeliver: String(days) }))}
-                          >
-                            {days}d
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {issueType === 'extend_inspection' && (
-                    <div className="space-y-2">
-                      <Label>Additional Review Days</Label>
-                      <div className="flex gap-2">
-                        {[1, 2, 3, 5, 7].map(days => (
-                          <Button
-                            key={days}
-                            variant={decisionValues.daysToInspect === String(days) ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setDecisionValues(prev => ({ ...prev, daysToInspect: String(days) }))}
-                          >
-                            {days}d
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* Decision Explanation */}
-              <div className="space-y-2">
-                <Label>Explanation (sent to both parties)</Label>
-                <Textarea
-                  placeholder="Explain your decision..."
-                  value={decisionValues.explanation}
-                  onChange={(e) => setDecisionValues(prev => ({ ...prev, explanation: e.target.value }))}
-                  rows={2}
-                />
-              </div>
-
-              {/* Submit */}
-              <Button 
-                onClick={handleResolve}
-                disabled={resolveEscalation.isPending}
-                className="w-full"
-                variant={decisionValues.outcome === 'deny' ? 'destructive' : 'default'}
+              Make Decision
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 pt-2">
+            {/* Outcome Selection */}
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant={decisionValues.outcome === 'approve' ? 'default' : 'outline'}
+                onClick={() => setDecisionValues(prev => ({ ...prev, outcome: 'approve' }))}
+                className="h-auto py-3 flex-col gap-1"
               >
-                {resolveEscalation.isPending ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    Resolving...
-                  </>
-                ) : (
-                  <>
-                    <Gavel className="w-4 h-4 mr-2" />
-                    {decisionValues.outcome === 'approve' 
-                      ? `Approve ${issueConfig.shortLabel}` 
-                      : 'Deny & Accept Work'}
-                  </>
-                )}
+                <CheckCircle className="w-5 h-5" />
+                <span className="text-sm">
+                  {issueType === 'discount' && 'Approve Discount'}
+                  {issueType === 'rework' && 'Approve Rework'}
+                  {issueType === 'extend_inspection' && 'Approve Extension'}
+                </span>
+              </Button>
+              <Button
+                variant={decisionValues.outcome === 'deny' ? 'destructive' : 'outline'}
+                onClick={() => setDecisionValues(prev => ({ ...prev, outcome: 'deny' }))}
+                className="h-auto py-3 flex-col gap-1"
+              >
+                <XCircle className="w-5 h-5" />
+                <span className="text-sm">Deny & Accept Work</span>
               </Button>
             </div>
-          )}
-        </div>
-      </div>
+
+            {/* Type-specific inputs (only show if approving) */}
+            {decisionValues.outcome === 'approve' && (
+              <>
+                {issueType === 'discount' && (
+                  <div className="space-y-2">
+                    <Label>Fair Discount Amount (R)</Label>
+                    <Input
+                      type="number"
+                      placeholder={`Client requested: R${latestAmendment?.proposed_refund || 0}`}
+                      value={decisionValues.discount}
+                      onChange={(e) => setDecisionValues(prev => ({ ...prev, discount: e.target.value }))}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Task budget: R{details.task.budget?.toLocaleString()} • Escrow: R{details.escrow?.amount?.toLocaleString() || 'N/A'}
+                    </p>
+                  </div>
+                )}
+
+                {issueType === 'rework' && (
+                  <div className="space-y-2">
+                    <Label>Days to Complete Rework</Label>
+                    <div className="flex gap-2">
+                      {[1, 2, 3, 5, 7].map(days => (
+                        <Button
+                          key={days}
+                          variant={decisionValues.daysToDeliver === String(days) ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setDecisionValues(prev => ({ ...prev, daysToDeliver: String(days) }))}
+                        >
+                          {days}d
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {issueType === 'extend_inspection' && (
+                  <div className="space-y-2">
+                    <Label>Additional Review Days</Label>
+                    <div className="flex gap-2">
+                      {[1, 2, 3, 5, 7].map(days => (
+                        <Button
+                          key={days}
+                          variant={decisionValues.daysToInspect === String(days) ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setDecisionValues(prev => ({ ...prev, daysToInspect: String(days) }))}
+                        >
+                          {days}d
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Decision Explanation */}
+            <div className="space-y-2">
+              <Label>Explanation (sent to both parties)</Label>
+              <Textarea
+                placeholder="Explain your decision..."
+                value={decisionValues.explanation}
+                onChange={(e) => setDecisionValues(prev => ({ ...prev, explanation: e.target.value }))}
+                rows={2}
+              />
+            </div>
+
+            {/* Submit */}
+            <Button 
+              onClick={handleResolve}
+              disabled={resolveEscalation.isPending}
+              className="w-full"
+              variant={decisionValues.outcome === 'deny' ? 'destructive' : 'default'}
+            >
+              {resolveEscalation.isPending ? (
+                <>
+                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                  Resolving...
+                </>
+              ) : (
+                <>
+                  <Gavel className="w-4 h-4 mr-2" />
+                  {decisionValues.outcome === 'approve' 
+                    ? `Approve ${issueConfig.shortLabel}` 
+                    : 'Deny & Accept Work'}
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
