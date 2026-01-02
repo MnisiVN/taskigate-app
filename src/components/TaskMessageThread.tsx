@@ -330,32 +330,33 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 ? `${message.sender.first_name || ""} ${message.sender.last_name || ""}`.trim()
                 : (threadType === 'escalation' && isAdmin) ? "Support Team" : "Unknown";
               
-              // Bubble colors for escalation threads - different colors per role
+              // Bubble colors for escalation threads - always based on ROLE, not isOwn
               const getBubbleClasses = () => {
-                if (isOwn) {
-                  return "bg-primary text-primary-foreground rounded-tr-sm";
-                }
                 if (threadType === 'escalation') {
+                  const roundedCorner = isOwn ? "rounded-tr-sm" : "rounded-tl-sm";
                   if (isClient) {
-                    return "bg-blue-500 text-white rounded-tl-sm";
+                    return `bg-blue-500 text-white ${roundedCorner}`;
                   }
                   if (isTasker) {
-                    return "bg-green-500 text-white rounded-tl-sm";
+                    return `bg-green-500 text-white ${roundedCorner}`;
                   }
                   // Admin/Support
-                  return "bg-purple-500 text-white rounded-tl-sm";
+                  return `bg-purple-500 text-white ${roundedCorner}`;
+                }
+                // Non-escalation threads
+                if (isOwn) {
+                  return "bg-primary text-primary-foreground rounded-tr-sm";
                 }
                 return "bg-card text-card-foreground rounded-tl-sm border border-border";
               };
               
+              // Avatar colors based on role for escalation threads
               const avatarColorClasses = threadType === 'escalation'
-                ? isOwn
-                  ? "bg-primary/10 text-primary"
-                  : isClient 
-                    ? "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"
-                    : isTasker 
-                      ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200"
-                      : "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"
+                ? isClient 
+                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"
+                  : isTasker 
+                    ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200"
+                    : "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"
                 : "bg-primary/10 text-primary";
 
               return (
@@ -366,7 +367,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                   <Avatar className="h-7 w-7 md:h-8 md:w-8 shrink-0">
                     <AvatarImage src={message.sender?.avatar_url || undefined} />
                     <AvatarFallback className={`text-xs ${avatarColorClasses}`}>
-                      {isAdmin && threadType === 'escalation' && !isOwn ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
+                      {isAdmin && threadType === 'escalation' ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
                     </AvatarFallback>
                   </Avatar>
 
