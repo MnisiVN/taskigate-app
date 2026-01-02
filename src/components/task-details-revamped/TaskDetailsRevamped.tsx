@@ -1003,18 +1003,6 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Escalation Resolution - Show when support has made a decision */}
-              {resolvedAmendment && <>
-                  <div className="h-2 bg-background lg:hidden" />
-                  <div className="lg:mt-4">
-                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Escalation Outcome">
-                        <EscalationResolutionCard amendment={resolvedAmendment} />
-                      </TaskSection>
-                    </div>
-                  </div>
-                </>}
-
               {/* Timing & Schedule Section */}
               {(task.dateOption || task.hasPreferredTime || task.isUrgent) && <>
                   <div className="h-2 bg-background lg:hidden" />
@@ -1517,6 +1505,11 @@ export const TaskDetailsRevamped = ({
                                     </div>
                                     <p className="text-sm text-foreground whitespace-pre-wrap">{amendment.tasker_response}</p>
                                   </div>
+                                )}
+                                
+                                {/* Escalation Outcome - Show when support has made a decision */}
+                                {resolvedAmendment && resolvedAmendment.id === amendment.id && (
+                                  <EscalationResolutionCard amendment={resolvedAmendment} />
                                 )}
                               </div>
                             );
