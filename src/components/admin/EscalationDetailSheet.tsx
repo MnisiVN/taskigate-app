@@ -60,6 +60,10 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
     explanation: '',
     outcome: 'approve' as 'approve' | 'deny',
   });
+
+  const overviewScrollRef = useRef<HTMLDivElement>(null);
+  const historyScrollRef = useRef<HTMLDivElement>(null);
+  const evidenceScrollRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Reset state when sheet opens/closes
@@ -83,6 +87,27 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
     if (activeTab !== 'messages') return;
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeTab, details?.escalationMessages]);
+
+  // When switching tabs, reset scroll so content always starts at the top
+  useEffect(() => {
+    if (!open) return;
+    if (activeTab === 'messages') return;
+
+    const el =
+      activeTab === 'overview'
+        ? overviewScrollRef.current
+        : activeTab === 'history'
+          ? historyScrollRef.current
+          : activeTab === 'evidence'
+            ? evidenceScrollRef.current
+            : null;
+
+    if (!el) return;
+
+    requestAnimationFrame(() => {
+      el.scrollTo({ top: 0 });
+    });
+  }, [activeTab, open]);
 
   const latestAmendment = details?.amendments?.[0];
   const issueType = latestAmendment ? inferIssueType(latestAmendment) : 'discount';
@@ -191,7 +216,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsList>
 
             {/* Overview Tab */}
-            <TabsContent value="overview" className="flex-1 min-h-0 overflow-auto p-4 space-y-4 m-0">
+            <TabsContent ref={overviewScrollRef} value="overview" className="flex-1 min-h-0 overflow-auto p-4 space-y-4 m-0">
               {/* Issue Summary Card */}
               <Card className={cn("border-2", issueConfig.borderClass)}>
                 <CardHeader className="pb-2">
@@ -356,7 +381,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* History Tab */}
-            <TabsContent value="history" className="flex-1 min-h-0 overflow-auto p-4 m-0">
+            <TabsContent ref={historyScrollRef} value="history" className="flex-1 min-h-0 overflow-auto p-4 m-0">
               <div className="space-y-4">
                 {details.amendments.map((amendment, index) => {
                   const type = inferIssueType(amendment);
@@ -533,7 +558,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* Evidence Tab - Split into 3 sections */}
-            <TabsContent value="evidence" className="flex-1 min-h-0 overflow-auto p-4 m-0">
+            <TabsContent ref={evidenceScrollRef} value="evidence" className="flex-1 min-h-0 overflow-auto p-4 m-0">
               <div className="space-y-4">
                 {/* Section 1: Original Task Images */}
                 <Card>
