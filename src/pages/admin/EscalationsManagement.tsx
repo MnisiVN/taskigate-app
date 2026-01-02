@@ -55,7 +55,7 @@ interface EscalatedTask {
 }
 
 const EscalationsManagement = () => {
-  const [statusFilter, setStatusFilter] = useState<EscalationStatusFilter>('pending');
+  const [statusFilter, setStatusFilter] = useState<EscalationStatusFilter>('all');
   const { data: escalations, isLoading, refetch } = useAdminEscalations(statusFilter);
   // Always fetch pending for stats (independent of filter)
   const { data: pendingEscalations } = useAdminEscalations('pending');
@@ -235,9 +235,27 @@ const EscalationsManagement = () => {
     <AdminLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold">Escalations</h1>
-          <p className="text-muted-foreground">Review and resolve escalated issues</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">Escalations</h1>
+            <p className="text-muted-foreground">Review and resolve escalated issues</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as EscalationStatusFilter)}>
+              <SelectTrigger className="w-[140px] h-9">
+                <SelectValue placeholder="Filter status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="resolved">Resolved</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
@@ -314,66 +332,33 @@ const EscalationsManagement = () => {
         </div>
 
         {/* Data Table */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>
-                {statusFilter === 'pending' ? 'Pending Escalations' : 
-                 statusFilter === 'resolved' ? 'Resolved Escalations' : 'All Escalations'}
-              </CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">
-                {statusFilter === 'resolved' 
-                  ? 'Historical view of resolved escalations for reference'
-                  : 'Click "Review" to see full details and make a decision'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as EscalationStatusFilter)}>
-                <SelectTrigger className="w-[140px] h-9">
-                  <SelectValue placeholder="Filter status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="resolved">Resolved</SelectItem>
-                  <SelectItem value="all">All</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Refresh
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {escalations && escalations.length > 0 ? (
-              <AdminDataTable
-                columns={columns}
-                data={escalations as EscalatedTask[]}
-                searchPlaceholder="Search escalations..."
-                searchKey="title"
-              />
+        {escalations && escalations.length > 0 ? (
+          <AdminDataTable
+            columns={columns}
+            data={escalations as EscalatedTask[]}
+            searchPlaceholder="Search escalations..."
+            searchKey="title"
+          />
+        ) : (
+          <div className="text-center py-12">
+            {statusFilter === 'resolved' ? (
+              <CheckCircle2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             ) : (
-              <div className="text-center py-12">
-                {statusFilter === 'resolved' ? (
-                  <CheckCircle2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                ) : (
-                  <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                )}
-                <h3 className="text-lg font-medium">
-                  {statusFilter === 'pending' ? 'No pending escalations' :
-                   statusFilter === 'resolved' ? 'No resolved escalations' : 'No escalations'}
-                </h3>
-                <p className="text-muted-foreground">
-                  {statusFilter === 'pending' 
-                    ? 'There are no escalated issues requiring review.'
-                    : statusFilter === 'resolved'
-                    ? 'No historical escalation records found.'
-                    : 'There are no escalation records.'}
-                </p>
-              </div>
+              <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             )}
-          </CardContent>
-        </Card>
+            <h3 className="text-lg font-medium">
+              {statusFilter === 'pending' ? 'No pending escalations' :
+               statusFilter === 'resolved' ? 'No resolved escalations' : 'No escalations'}
+            </h3>
+            <p className="text-muted-foreground">
+              {statusFilter === 'pending' 
+                ? 'There are no escalated issues requiring review.'
+                : statusFilter === 'resolved'
+                ? 'No historical escalation records found.'
+                : 'There are no escalation records.'}
+            </p>
+          </div>
+        )}
       </div>
     </AdminLayout>
   );
