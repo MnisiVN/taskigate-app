@@ -52,6 +52,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
   
   const [messageText, setMessageText] = useState('');
   const [showDecisionPanel, setShowDecisionPanel] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'history' | 'evidence' | 'messages'>('overview');
   const [decisionValues, setDecisionValues] = useState({
     discount: '',
     daysToDeliver: '3',
@@ -64,6 +65,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
   // Reset state when sheet opens/closes
   useEffect(() => {
     if (open) {
+      setActiveTab('overview');
       setShowDecisionPanel(false);
       setDecisionValues({
         discount: '',
@@ -76,10 +78,11 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
     }
   }, [open, taskId]);
 
-  // Scroll to bottom when messages change
+  // Scroll to bottom when messages change (only while on the chat tab)
   useEffect(() => {
+    if (activeTab !== 'messages') return;
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [details?.escalationMessages]);
+  }, [activeTab, details?.escalationMessages]);
 
   const latestAmendment = details?.amendments?.[0];
   const issueType = latestAmendment ? inferIssueType(latestAmendment) : 'discount';
@@ -179,7 +182,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             <Skeleton className="h-24 w-full" />
           </div>
         ) : details ? (
-          <Tabs defaultValue="overview" className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <TabsList className="mx-4 mt-4 shrink-0">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="history">Issue History</TabsTrigger>
@@ -530,9 +533,8 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* Evidence Tab - Split into 3 sections */}
-            <TabsContent value="evidence" className="flex-1 min-h-0 flex flex-col overflow-hidden m-0">
-              <ScrollArea className="flex-1 min-h-0">
-                <div className="p-4 space-y-4">
+            <TabsContent value="evidence" className="flex-1 min-h-0 overflow-auto p-4 m-0">
+              <div className="space-y-4">
                 {/* Section 1: Original Task Images */}
                 <Card>
                   <CardHeader className="pb-2">
@@ -629,8 +631,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
                     )}
                   </CardContent>
                 </Card>
-                </div>
-              </ScrollArea>
+              </div>
             </TabsContent>
           </Tabs>
         ) : (
