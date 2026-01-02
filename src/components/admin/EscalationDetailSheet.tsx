@@ -530,7 +530,7 @@ export const EscalationDetailSheet = ({ taskId, open, onOpenChange }: Escalation
             </TabsContent>
 
             {/* Evidence Tab - Split into 3 sections */}
-            <TabsContent value="evidence" className="flex-1 overflow-auto p-4 m-0">
+            <TabsContent value="evidence" className="flex-1 overflow-auto p-4 pt-4 m-0">
               <div className="space-y-4">
                 {/* Section 1: Original Task Images */}
                 <Card>
