@@ -5,7 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Search, MessageSquare, ChevronRight, Clock } from "lucide-react";
+import { ArrowLeft, Search, MessageSquare, ChevronRight, Clock, Shield } from "lucide-react";
 import { useTaskConversations } from "@/hooks/useTaskConversations";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { formatDistanceToNow } from "date-fns";
@@ -151,8 +151,13 @@ export default function Messages() {
       {!isLoading && filteredConversations && filteredConversations.length > 0 && (
         <div className="px-4 pt-4 space-y-2 pb-4">
           {filteredConversations.map(conv => {
-            const isOnline = conv.other_user_id ? onlineUsers.has(conv.other_user_id) : false;
+            const isEscalation = conv.thread_type === 'escalation';
+            const isOnline = !isEscalation && conv.other_user_id ? onlineUsers.has(conv.other_user_id) : false;
             const isSelected = selectedConversation?.id === conv.id;
+            
+            // For escalation, show "Support Chat" as the name
+            const displayName = isEscalation ? "Support Chat" : conv.other_user_name;
+            const displayInitials = isEscalation ? null : conv.other_user_name.split(" ").map(n => n[0]).join("");
             
             return (
               <button 
@@ -173,20 +178,33 @@ export default function Messages() {
               >
                 {/* Avatar with online indicator */}
                 <div className="relative shrink-0">
-                  <Avatar className="h-12 w-12 border-2 border-background">
-                    <AvatarImage src={conv.other_user_avatar || undefined} />
-                    <AvatarFallback className="bg-muted/20 text-muted-foreground font-semibold text-sm">
-                      {conv.other_user_name.split(" ").map(n => n[0]).join("")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-background ${isOnline ? "bg-success" : "bg-muted"}`} />
+                  {isEscalation ? (
+                    <div className="h-12 w-12 rounded-full bg-purple-100 dark:bg-purple-900/50 border-2 border-background flex items-center justify-center">
+                      <Shield className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                    </div>
+                  ) : (
+                    <Avatar className="h-12 w-12 border-2 border-background">
+                      <AvatarImage src={conv.other_user_avatar || undefined} />
+                      <AvatarFallback className="bg-muted/20 text-muted-foreground font-semibold text-sm">
+                        {displayInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  {!isEscalation && (
+                    <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-background ${isOnline ? "bg-success" : "bg-muted"}`} />
+                  )}
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0 text-left">
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="font-semibold text-foreground truncate">
-                      {conv.other_user_name}
+                    <h3 className="font-semibold text-foreground truncate flex items-center gap-1.5">
+                      {displayName}
+                      {isEscalation && (
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 border-purple-200 dark:border-purple-800">
+                          Escalation
+                        </Badge>
+                      )}
                     </h3>
                     <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
                       <Clock className="h-3 w-3" />
