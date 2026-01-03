@@ -48,48 +48,48 @@ export const BannerCarousel = () => {
       id: "2",
       title: "Verified Taskers Near You",
       subtitle: profile?.location ? `Background checked professionals in ${profile.location}` : "Background checked professionals in all major cities",
-      bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
-      textColor: "text-white",
+      bgColor: "bg-gradient-to-br from-primary to-primary/80",
+      textColor: "text-primary-foreground",
       buttonText: "Find Taskers",
       image: verifiedTaskersImage,
       badge: "✓ ID Verified",
-      badgeColor: "bg-white/20 text-white border-white/30",
+      badgeColor: "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
       route: "/discover"
     },
     {
       id: "3",
       title: "Refer & Earn R50!",
       subtitle: "Invite friends and get rewards. Everyone wins! 🎁",
-      bgColor: "bg-gradient-to-br from-pink-500 to-rose-500",
-      textColor: "text-white",
+      bgColor: "bg-gradient-to-br from-success to-success/80",
+      textColor: "text-success-foreground",
       buttonText: "Share Now",
       image: rewardsImage,
       badge: "R50 BONUS",
-      badgeColor: "bg-yellow-400 text-pink-900 border-yellow-500",
+      badgeColor: "bg-warning text-warning-foreground border-warning",
       route: "/referrals"
     },
     {
       id: "4",
       title: "TradeSafe Escrow",
       subtitle: "We've got your back — your payment is protected.",
-      bgColor: "bg-[hsl(342,100%,45%)]",
-      textColor: "text-white",
+      bgColor: "bg-destructive",
+      textColor: "text-destructive-foreground",
       buttonText: "Learn More",
       image: tradesafeLogo,
       badge: "100% Secure",
-      badgeColor: "bg-white/20 text-white border-white/30",
+      badgeColor: "bg-destructive-foreground/20 text-destructive-foreground border-destructive-foreground/30",
       route: "/support"
     },
     {
       id: "5",
       title: "Get it done with confidence",
       subtitle: "Pay with TradeSafe and get what you paid for, every time.",
-      bgColor: "bg-[hsl(342,100%,45%)]",
-      textColor: "text-white",
+      bgColor: "bg-destructive",
+      textColor: "text-destructive-foreground",
       buttonText: "Learn More",
       image: escrowIllustration,
       badge: "Protected",
-      badgeColor: "bg-white/20 text-white border-white/30",
+      badgeColor: "bg-destructive-foreground/20 text-destructive-foreground border-destructive-foreground/30",
       stepsLayout: true,
       steps: [
         "Pay securely with TradeSafe",
@@ -156,7 +156,7 @@ export const BannerCarousel = () => {
                   <div className="flex items-center gap-2 mb-2">
                     {banner.steps.map((step, idx) => (
                       <div key={idx} className="flex items-center gap-1">
-                        <div className="shrink-0 w-4 h-4 rounded-full bg-white text-[hsl(342,100%,45%)] flex items-center justify-center text-[9px] font-bold">
+                      <div className="shrink-0 w-4 h-4 rounded-full bg-destructive-foreground text-destructive flex items-center justify-center text-[9px] font-bold">
                           {idx + 1}
                         </div>
                         <p className="text-[8px] leading-tight opacity-95">
@@ -172,7 +172,7 @@ export const BannerCarousel = () => {
                 <Button 
                   size="sm"
                   onClick={() => handleBannerClick(banner)}
-                  className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
+                  className="bg-background text-foreground hover:bg-background/90 shadow-lg w-fit font-bold px-2.5 py-1 rounded-full text-[11px] h-auto"
                 >
                   {banner.buttonText}
                   <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -205,7 +205,7 @@ export const BannerCarousel = () => {
                   <Button 
                     size="sm"
                     onClick={() => handleBannerClick(banner)}
-                    className="bg-white text-gray-900 hover:bg-white/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
+                    className="bg-background text-foreground hover:bg-background/90 shadow-lg w-fit font-bold mt-2 px-2.5 py-1 rounded-full text-[11px] h-auto"
                   >
                     {banner.buttonText}
                     <ArrowRight className="w-3.5 h-3.5 ml-1" />
