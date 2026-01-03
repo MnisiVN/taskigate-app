@@ -624,8 +624,13 @@ const TaskerHome = () => {
                         <Sparkles className="w-4 h-4 text-primary" />
                         <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
                       </div>
-                      <div className="text-sm text-muted-foreground text-center py-4">
-                        No recommended tasks at the moment. Complete your profile and add skills to get better matches!
+                      <div className="border border-border rounded-xl bg-card p-6 text-center">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                          <Sparkles className="w-6 h-6 text-primary" />
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          No recommended tasks at the moment. Complete your profile and add skills to get better matches!
+                        </p>
                       </div>
                     </div>;
               }
