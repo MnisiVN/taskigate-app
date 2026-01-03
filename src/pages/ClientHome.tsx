@@ -212,8 +212,8 @@ const ClientHome = () => {
     icon: Briefcase,
     label: "My Tasks",
     description: "Track your jobs",
-    iconBg: "bg-blue-500/10",
-    iconColor: "text-blue-500"
+    iconBg: "bg-secondary",
+    iconColor: "text-foreground"
   }, {
     icon: Wallet,
     label: "Payments",
@@ -225,7 +225,7 @@ const ClientHome = () => {
     label: "My Reviews",
     description: "Rate your taskers",
     iconBg: "bg-warning/10",
-    iconColor: "text-warning"
+    iconColor: "text-warning-foreground"
   }];
   const promos = [{
     icon: Shield,
@@ -687,20 +687,20 @@ const ClientHome = () => {
                   bg: "bg-primary/10",
                   color: "text-primary"
                 }, {
-                  bg: "bg-amber-500/10",
-                  color: "text-amber-600"
+                  bg: "bg-warning/10",
+                  color: "text-warning-foreground"
                 }, {
-                  bg: "bg-emerald-500/10",
-                  color: "text-emerald-600"
+                  bg: "bg-success/10",
+                  color: "text-success"
                 }, {
-                  bg: "bg-blue-500/10",
-                  color: "text-blue-600"
+                  bg: "bg-secondary",
+                  color: "text-foreground"
                 }, {
-                  bg: "bg-rose-500/10",
-                  color: "text-rose-600"
+                  bg: "bg-destructive/10",
+                  color: "text-destructive"
                 }, {
-                  bg: "bg-violet-500/10",
-                  color: "text-violet-600"
+                  bg: "bg-muted",
+                  color: "text-muted-foreground"
                 }];
                 const colorStyle = categoryColors[idx % categoryColors.length];
                 return <button key={cat.id} onClick={() => navigate('/post-task', {

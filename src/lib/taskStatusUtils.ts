@@ -12,16 +12,16 @@ export interface StatusConfig {
 /**
  * Centralized status configuration for consistent display across the app
  * 
- * Color scheme:
- * - Blue (info): Open - available for bids
- * - Amber (warning): Assigned Not Funded - awaiting payment
- * - Indigo (active): Assigned Funded, In Progress - work in motion
- * - Orange (pending): Awaiting Client Review - needs client attention
- * - Emerald (success): Completed - successfully done
- * - Red (destructive): Disputed, Escalated - serious issues
- * - Rose (issue): Issue Raised - needs tasker response
- * - Teal (resolved): Issue Resolved - moving forward
- * - Gray (outline): Cancelled - inactive
+ * Color scheme (using theme tokens):
+ * - Primary (info): Open - available for bids
+ * - Warning: Assigned Not Funded, Awaiting Payment - needs attention
+ * - Primary (active): Assigned Funded, In Progress - work in motion
+ * - Warning (pending): Awaiting Client Review - needs client attention
+ * - Success: Completed - successfully done
+ * - Destructive: Disputed, Escalated - serious issues
+ * - Destructive (issue): Issue Raised - needs tasker response
+ * - Success (resolved): Issue Resolved - moving forward
+ * - Muted (outline): Cancelled - inactive
  */
 export const getStatusConfig = (status: TaskStatus | string): StatusConfig => {
   const statusLower = status?.toLowerCase().replace(/\s+/g, "_") || '';
@@ -31,30 +31,30 @@ export const getStatusConfig = (status: TaskStatus | string): StatusConfig => {
       return {
         label: 'Open',
         variant: 'info',
-        colorClasses: 'bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400',
-        textColorClass: 'text-blue-600 dark:text-blue-400',
+        colorClasses: 'bg-primary/10 text-primary border-primary/20',
+        textColorClass: 'text-primary',
       };
     case 'assigned_not_funded':
       return {
         label: 'Awaiting Payment',
         variant: 'warning',
-        colorClasses: 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400',
-        textColorClass: 'text-amber-600 dark:text-amber-400',
+        colorClasses: 'bg-warning/10 text-warning-foreground border-warning/20',
+        textColorClass: 'text-warning-foreground',
       };
     case 'assigned_funded':
       return {
         label: 'Ready to Start',
         variant: 'active',
-        colorClasses: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-400',
-        textColorClass: 'text-indigo-600 dark:text-indigo-400',
+        colorClasses: 'bg-primary/15 text-primary border-primary/30',
+        textColorClass: 'text-primary',
       };
     // Legacy status - fallback to assigned_not_funded behavior
     case 'assigned':
       return {
         label: 'Assigned',
         variant: 'warning',
-        colorClasses: 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400',
-        textColorClass: 'text-amber-600 dark:text-amber-400',
+        colorClasses: 'bg-warning/10 text-warning-foreground border-warning/20',
+        textColorClass: 'text-warning-foreground',
       };
     // Legacy status - fallback to assigned_funded behavior
     case 'funded':
@@ -62,66 +62,66 @@ export const getStatusConfig = (status: TaskStatus | string): StatusConfig => {
       return {
         label: 'Ready to Start',
         variant: 'active',
-        colorClasses: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-400',
-        textColorClass: 'text-indigo-600 dark:text-indigo-400',
+        colorClasses: 'bg-primary/15 text-primary border-primary/30',
+        textColorClass: 'text-primary',
       };
     case 'in_progress':
       return {
         label: 'In Progress',
         variant: 'active',
-        colorClasses: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-400',
-        textColorClass: 'text-indigo-600 dark:text-indigo-400',
+        colorClasses: 'bg-primary/15 text-primary border-primary/30',
+        textColorClass: 'text-primary',
       };
     case 'completion_requested':
     case 'awaiting_review':
       return {
         label: 'Client Review',
         variant: 'pending',
-        colorClasses: 'bg-orange-500/10 text-orange-600 border-orange-500/20 dark:text-orange-400',
-        textColorClass: 'text-orange-600 dark:text-orange-400',
+        colorClasses: 'bg-warning/15 text-warning-foreground border-warning/30',
+        textColorClass: 'text-warning-foreground',
       };
     case 'completed':
       return {
         label: 'Completed',
         variant: 'success',
-        colorClasses: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400',
-        textColorClass: 'text-emerald-600 dark:text-emerald-400',
+        colorClasses: 'bg-success/10 text-success border-success/20',
+        textColorClass: 'text-success',
       };
     case 'disputed':
       return {
         label: 'Disputed',
         variant: 'destructive',
-        colorClasses: 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400',
-        textColorClass: 'text-red-600 dark:text-red-400',
+        colorClasses: 'bg-destructive/10 text-destructive border-destructive/20',
+        textColorClass: 'text-destructive',
       };
     case 'escalated':
       return {
         label: 'Escalated',
         variant: 'destructive',
-        colorClasses: 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400',
-        textColorClass: 'text-red-600 dark:text-red-400',
+        colorClasses: 'bg-destructive/10 text-destructive border-destructive/20',
+        textColorClass: 'text-destructive',
       };
     case 'cancelled':
     case 'cancelled_pending_refund':
       return {
         label: 'Cancelled',
         variant: 'outline',
-        colorClasses: 'bg-gray-500/10 text-gray-600 border-gray-500/20 dark:text-gray-400',
-        textColorClass: 'text-gray-600 dark:text-gray-400',
+        colorClasses: 'bg-muted/50 text-muted-foreground border-border',
+        textColorClass: 'text-muted-foreground',
       };
     case 'issue_raised':
       return {
         label: 'Issue Raised',
         variant: 'issue',
-        colorClasses: 'bg-rose-500/10 text-rose-600 border-rose-500/20 dark:text-rose-400',
-        textColorClass: 'text-rose-600 dark:text-rose-400',
+        colorClasses: 'bg-destructive/10 text-destructive border-destructive/20',
+        textColorClass: 'text-destructive',
       };
     case 'amendment_approved':
       return {
         label: 'Issue Resolved',
         variant: 'resolved',
-        colorClasses: 'bg-teal-500/10 text-teal-600 border-teal-500/20 dark:text-teal-400',
-        textColorClass: 'text-teal-600 dark:text-teal-400',
+        colorClasses: 'bg-success/15 text-success border-success/30',
+        textColorClass: 'text-success',
       };
     default:
       return {

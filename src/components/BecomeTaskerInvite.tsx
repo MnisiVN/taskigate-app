@@ -7,19 +7,19 @@ export const BecomeTaskerInvite = () => {
   const navigate = useNavigate();
 
   const benefits = [
-    { icon: Wallet, label: "Set your rates", color: "text-emerald-500", bg: "bg-emerald-500/15" },
-    { icon: Clock, label: "Flexible hours", color: "text-blue-500", bg: "bg-blue-500/15" },
-    { icon: Heart, label: "Do what you love", color: "text-rose-500", bg: "bg-rose-500/15" },
+    { icon: Wallet, label: "Set your rates", color: "text-success", bg: "bg-success/15" },
+    { icon: Clock, label: "Flexible hours", color: "text-primary", bg: "bg-primary/15" },
+    { icon: Heart, label: "Do what you love", color: "text-destructive", bg: "bg-destructive/15" },
   ];
 
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 via-emerald-500/5 to-amber-500/5 border border-primary/20"
+      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 via-success/5 to-warning/5 border border-primary/20"
     >
       {/* Decorative elements */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-amber-400/20 to-transparent rounded-full blur-2xl" />
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-warning/20 to-transparent rounded-full blur-2xl" />
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-primary/20 to-transparent rounded-full blur-2xl" />
       
       {/* Content */}

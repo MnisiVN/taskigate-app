@@ -37,27 +37,27 @@ const getNotificationIcon = (type: string) => {
 const getNotificationColor = (type: string) => {
   switch (type) {
     case 'new_bid':
-      return 'bg-emerald-500/10 text-emerald-600';
+      return 'bg-success/10 text-success';
     case 'bid_accepted':
-      return 'bg-green-500/10 text-green-600';
+      return 'bg-success/10 text-success';
     case 'bid_rejected':
-      return 'bg-red-500/10 text-red-600';
+      return 'bg-destructive/10 text-destructive';
     case 'new_message':
-      return 'bg-blue-500/10 text-blue-600';
+      return 'bg-primary/10 text-primary';
     case 'task_assigned':
     case 'task_status_changed':
-      return 'bg-violet-500/10 text-violet-600';
+      return 'bg-secondary text-foreground';
     case 'task_completed':
-      return 'bg-green-500/10 text-green-600';
+      return 'bg-success/10 text-success';
     case 'completion_requested':
-      return 'bg-amber-500/10 text-amber-600';
+      return 'bg-warning/10 text-warning-foreground';
     case 'completion_approved':
-      return 'bg-green-500/10 text-green-600';
+      return 'bg-success/10 text-success';
     case 'completion_rejected':
-      return 'bg-red-500/10 text-red-600';
+      return 'bg-destructive/10 text-destructive';
     case 'dispute_created':
     case 'dispute_resolved':
-      return 'bg-orange-500/10 text-orange-600';
+      return 'bg-warning/10 text-warning-foreground';
     default:
       return 'bg-muted text-muted-foreground';
   }
