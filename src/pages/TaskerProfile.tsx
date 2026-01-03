@@ -28,7 +28,7 @@ export default function TaskerProfile() {
     error
   } = useTaskerDetails(taskerId);
   const [showInviteModal, setShowInviteModal] = useState(false);
-  const { data: activeStrikeCount } = useActiveStrikeCount(taskerId);
+  const { data: activeStrikeCount = 0 } = useActiveStrikeCount(taskerId);
   const { data: suspensionStatus } = useSuspensionStatus(taskerId);
   const isClient = profile?.role === 'client';
   const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
