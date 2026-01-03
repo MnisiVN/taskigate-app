@@ -475,30 +475,37 @@ const TaskerHome = () => {
 
               {/* Mobile-only: Wallet Balance Card */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
-                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 hover:shadow-md active:scale-[0.99] transition-all">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-medium text-muted-foreground">Wallet Balance</span>
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Wallet className="w-5 h-5 text-primary" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-left">
-                      <div>
-                        <div className="text-[10px] text-muted-foreground">Total</div>
-                        <div className="text-sm font-bold text-foreground">
-                          {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-2xl bg-gradient-to-br from-primary/10 via-background to-success/10 p-5 hover:shadow-lg active:scale-[0.99] transition-all relative overflow-hidden">
+                    {/* Decorative circles */}
+                    <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/5" />
+                    <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-success/5" />
+                    
+                    <div className="relative">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center shadow-sm">
+                          <Wallet className="w-5 h-5 text-primary" />
+                        </div>
+                        <div className="text-left">
+                          <div className="text-[11px] text-muted-foreground uppercase tracking-wide">Total Balance</div>
+                          <div className="text-xl font-bold text-foreground">
+                            {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
+                          </div>
                         </div>
                       </div>
-                      <div>
-                        <div className="text-[10px] text-muted-foreground">Available</div>
-                        <div className="text-sm font-bold text-success">
-                          {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
+                      
+                      <div className="flex items-center gap-3 pt-3 border-t border-border/50">
+                        <div className="flex-1 text-left">
+                          <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Available</div>
+                          <div className="text-base font-semibold text-success">
+                            {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
+                          </div>
                         </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-muted-foreground">Held</div>
-                        <div className="text-sm font-bold text-amber-600">
-                          {walletLoading ? "..." : formatCurrency(heldBalance)}
+                        <div className="w-px h-8 bg-border/50" />
+                        <div className="flex-1 text-left">
+                          <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Held</div>
+                          <div className="text-base font-semibold text-amber-600">
+                            {walletLoading ? "..." : formatCurrency(heldBalance)}
+                          </div>
                         </div>
                       </div>
                     </div>
