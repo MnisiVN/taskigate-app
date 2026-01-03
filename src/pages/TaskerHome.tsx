@@ -493,14 +493,13 @@ const TaskerHome = () => {
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-3 pt-3 border-t border-border/50">
+                      <div className="flex items-center gap-3 pt-3">
                         <div className="flex-1 text-left">
                           <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Available</div>
                           <div className="text-base font-semibold text-success">
                             {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
                           </div>
                         </div>
-                        <div className="w-px h-8 bg-border/50" />
                         <div className="flex-1 text-right">
                           <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Held</div>
                           <div className="text-base font-semibold text-amber-600">
