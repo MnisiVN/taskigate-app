@@ -1030,18 +1030,6 @@ export const TaskDetailsRevamped = ({
                 </div>
               </div>
 
-              {/* Task Lifecycle Timeline */}
-              {task.createdAt && <>
-                  <div className="h-2 bg-background lg:hidden" />
-                  <div className="lg:mt-4">
-                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Progress">
-                        <TaskLifecycleTimeline status={task.status as any} escrowStatus={escrowDetails?.status} createdAt={task.createdAt} updatedAt={task.updated_at} statusHistory={statusHistory} />
-                      </TaskSection>
-                    </div>
-                  </div>
-                </>}
-
               {/* Timing & Schedule Section */}
               {(task.dateOption || task.hasPreferredTime || task.isUrgent) && <>
                   <div className="h-2 bg-background lg:hidden" />
@@ -1049,6 +1037,18 @@ export const TaskDetailsRevamped = ({
                     <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
                       <TaskSection title="When Needed" icon={<Calendar className="h-5 w-5" />}>
                         <TaskTimingSection dateOption={task.dateOption} specificDate={task.specificDate} hasPreferredTime={task.hasPreferredTime} preferredTime={task.preferredTime} isUrgent={task.isUrgent} />
+                      </TaskSection>
+                    </div>
+                  </div>
+                </>}
+
+              {/* Task Lifecycle Timeline */}
+              {task.createdAt && <>
+                  <div className="h-2 bg-background lg:hidden" />
+                  <div className="lg:mt-4">
+                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
+                      <TaskSection title="Progress">
+                        <TaskLifecycleTimeline status={task.status as any} escrowStatus={escrowDetails?.status} createdAt={task.createdAt} updatedAt={task.updated_at} statusHistory={statusHistory} />
                       </TaskSection>
                     </div>
                   </div>
