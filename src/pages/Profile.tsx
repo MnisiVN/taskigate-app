@@ -144,11 +144,6 @@ const Profile = () => {
     label: "KYC Verification",
     path: "/kyc",
     description: "Verify your identity"
-  }, {
-    icon: FileText,
-    label: "Documents",
-    path: "/documents",
-    description: "Your files and records"
   }];
 
   const supportItems = [{
