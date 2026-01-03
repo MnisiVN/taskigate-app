@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban, Wallet, Send } from "lucide-react";
+import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban, Wallet, Send, Heart } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,6 +23,7 @@ import { useLiveRating } from "@/hooks/useLiveRating";
 import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { usePendingBidsCount } from "@/hooks/usePendingBidsCount";
 import { useWallet } from "@/hooks/useWallet";
+import { useFavoriteTasks } from "@/hooks/useFavoriteTasks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TaskerHomeSkeleton } from "@/components/skeletons/HomePageSkeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
@@ -113,6 +114,10 @@ const TaskerHome = () => {
     data: pendingBidsCount = 0,
     isLoading: pendingBidsLoading
   } = usePendingBidsCount(user?.id);
+  const {
+    favoriteTasks,
+    isLoadingTasks: favoritesLoading
+  } = useFavoriteTasks();
   const navigate = useNavigate();
 
   // Unified page loading state - show skeleton until all critical data is loaded
@@ -758,6 +763,56 @@ const TaskerHome = () => {
                         </button>)}
                   </div>
                 </div>}
+
+              {/* Saved/Favorite Tasks */}
+              {favoriteTasks && favoriteTasks.length > 0 && (
+                <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Heart className="w-3.5 h-3.5 text-primary fill-primary" />
+                      </div>
+                      <h2 className="text-[15px] font-bold text-foreground">Saved Tasks</h2>
+                    </div>
+                    <button onClick={() => navigate('/favorites')} className="text-xs text-primary font-semibold">View All →</button>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
+                    {favoriteTasks.slice(0, 3).map((task: any) => (
+                      <button 
+                        key={task.id} 
+                        onClick={() => navigate(`/tasks/${task.id}`)} 
+                        {...prefetchOnHover(task.id)} 
+                        className="min-w-[260px] lg:min-w-0 border-2 border-primary/30 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden"
+                      >
+                        <div className="p-3 flex flex-col gap-2">
+                          <div className="flex items-center gap-2">
+                            {task.is_urgent && (
+                              <Badge variant="destructive" className="text-[10px]">Urgent</Badge>
+                            )}
+                            <Badge variant="outline" className="text-[10px] capitalize">
+                              {task.status?.replace(/_/g, ' ')}
+                            </Badge>
+                          </div>
+                          <div className="text-[13px] font-semibold text-foreground line-clamp-2">{task.title}</div>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <MapPin className="w-3 h-3" />
+                            <span className="line-clamp-1">{task.location || 'Remote'}</span>
+                          </div>
+                          <div className="flex items-center justify-between mt-1 pt-2 border-t border-border">
+                            <div className="text-xs text-muted-foreground flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}
+                            </div>
+                            <div className="text-sm font-bold text-primary">
+                              R{task.budget?.toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Mobile-only: Earnings Summary */}
               <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">

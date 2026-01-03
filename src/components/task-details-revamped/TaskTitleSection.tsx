@@ -1,7 +1,10 @@
-import { useState } from "react";
 import { Heart, Tag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFavoriteTasks } from "@/hooks/useFavoriteTasks";
+import { useAuth } from "@/contexts/AuthContext";
+
 interface TaskTitleSectionProps {
+  taskId: string;
   title: string;
   category?: string;
   subcategory?: string;
@@ -14,7 +17,9 @@ interface TaskTitleSectionProps {
   onShare?: () => void;
   onCategoryClick?: () => void;
 }
+
 export const TaskTitleSection = ({
+  taskId,
   title,
   category,
   subcategory,
@@ -27,16 +32,25 @@ export const TaskTitleSection = ({
   onShare,
   onCategoryClick
 }: TaskTitleSectionProps) => {
-  const [isLiked, setIsLiked] = useState(false);
+  const { user } = useAuth();
+  const { isFavorite, toggleFavorite, isPending } = useFavoriteTasks();
+  
+  const isLiked = isFavorite(taskId);
 
   // Determine if we should show "Budget vs Agreed" format
   const hasAcceptedBid = acceptedBidAmount != null && acceptedBidAmount > 0;
   const showBudgetComparison = hasAcceptedBid && originalBudget && originalBudget !== budget;
+
   const handleLikeClick = () => {
-    setIsLiked(!isLiked);
-    onShare?.();
+    if (!user) {
+      onShare?.();
+      return;
+    }
+    toggleFavorite(taskId);
   };
-  return <div>
+
+  return (
+    <div>
       {/* Title Row */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1">
@@ -51,7 +65,13 @@ export const TaskTitleSection = ({
             </button>
           )}
         </div>
-        <Button variant="ghost" size="icon" className="shrink-0 h-10 w-10 text-muted-foreground hover:text-primary" onClick={handleLikeClick}>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="shrink-0 h-10 w-10 text-muted-foreground hover:text-primary" 
+          onClick={handleLikeClick}
+          disabled={isPending}
+        >
           <Heart className={`h-8 w-8 transition-colors ${isLiked ? "fill-primary text-primary" : ""}`} />
         </Button>
       </div>
@@ -91,5 +111,6 @@ export const TaskTitleSection = ({
           </div>
         )}
       </div>
-    </div>;
+    </div>
+  );
 };
