@@ -370,7 +370,7 @@ export default function Discover() {
                 )}
               </Button>
             </DrawerTrigger>
-            <DrawerContent className="max-h-[85vh]">
+            <DrawerContent className="max-h-[92vh]">
               <DrawerHeader className="pb-2">
                 <DrawerTitle className="text-center">Filter Tasks</DrawerTitle>
               </DrawerHeader>
