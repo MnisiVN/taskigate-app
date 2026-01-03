@@ -77,7 +77,6 @@ export const useFavoriteTasks = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorite-task-ids'] });
       queryClient.invalidateQueries({ queryKey: ['favorite-tasks'] });
-      toast.success('Added to favorites');
     },
     onError: () => {
       toast.error('Failed to add to favorites');
@@ -100,7 +99,6 @@ export const useFavoriteTasks = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorite-task-ids'] });
       queryClient.invalidateQueries({ queryKey: ['favorite-tasks'] });
-      toast.success('Removed from favorites');
     },
     onError: () => {
       toast.error('Failed to remove from favorites');
