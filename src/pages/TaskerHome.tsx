@@ -481,7 +481,7 @@ const TaskerHome = () => {
                     <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-success/5" />
                     
                     <div className="relative">
-                      <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center justify-between mb-2">
                         <div className="text-left">
                           <div className="text-[11px] text-muted-foreground uppercase tracking-wide">Total Wallet Balance</div>
                           <div className="text-xl font-bold text-foreground">
@@ -493,7 +493,7 @@ const TaskerHome = () => {
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-3 pt-3">
+                      <div className="flex items-center gap-3 pt-1">
                         <div className="flex-1 text-left">
                           <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Available</div>
                           <div className="text-base font-semibold text-success">
