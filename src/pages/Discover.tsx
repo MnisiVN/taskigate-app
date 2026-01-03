@@ -271,15 +271,17 @@ export default function Discover() {
     localStorage.removeItem('discoverFilterPreferences');
   }, [clearFilters]);
 
-  // Combined filter count including local filters (distance, categories, subcategories)
+  // Combined filter count including local filters (distance, categories, subcategories, urgent, no bids)
   const totalActiveFiltersCount = useMemo(() => {
     let count = activeFiltersCount;
     if (selectedCategories.length > 0) count++;
     if (selectedSubcategories.length > 0) count++;
     if (filterCoords && filterDistance !== 50) count++; // Count distance if coords set and not default
     if (filterCoords && filterSuburb) count++; // Count location filter
+    if (filters.isUrgent === true) count++; // Count urgent only filter
+    if (filters.tasksWithNoBids) count++; // Count no bids yet filter
     return count;
-  }, [activeFiltersCount, selectedCategories.length, selectedSubcategories.length, filterCoords, filterDistance, filterSuburb]);
+  }, [activeFiltersCount, selectedCategories.length, selectedSubcategories.length, filterCoords, filterDistance, filterSuburb, filters.isUrgent, filters.tasksWithNoBids]);
 
   // Determine which tasks to display - use recommended tasks when that filter is active
   // Also filter out the user's own tasks and tasks already assigned to them - they should only appear in "My Tasks"
