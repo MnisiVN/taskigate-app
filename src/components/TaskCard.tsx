@@ -76,6 +76,9 @@ export const TaskCard = ({
   const terminalStatuses = ['completed', 'cancelled', 'cancelled_pending_refund'];
   const isTerminal = terminalStatuses.includes(status.toLowerCase());
   
+  // Check if task is still open for bidding (only show bid count for open tasks)
+  const isOpenForBidding = status.toLowerCase() === 'open';
+  
   return (
     <div
       className={cn(
@@ -171,7 +174,7 @@ export const TaskCard = ({
                 </div>
               )}
 
-              {bidCount > 0 && (
+              {bidCount > 0 && isOpenForBidding && (
                 <span className="text-[11px] lg:text-base font-medium text-primary">
                   {bidCount} {bidCount === 1 ? "bid" : "bids"}
                 </span>
