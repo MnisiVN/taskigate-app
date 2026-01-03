@@ -102,22 +102,25 @@ const Profile = () => {
     description: "View payment history"
   }];
 
-  const activityItems = [{
-    icon: Calendar,
-    label: "Calendar",
-    path: "/calendar",
-    description: "Schedule and deadlines"
-  }, {
-    icon: Star,
-    label: userRole === 'tasker' ? "My Reviews" : "Rate Taskers",
-    path: "/reviews",
-    description: userRole === 'tasker' ? "Your ratings and feedback" : "Review completed tasks"
-  }, {
-    icon: Heart,
-    label: "Favorites",
-    path: "/favorites",
-    description: userRole === 'tasker' ? "Saved tasks" : "Saved taskers"
-  }];
+  const activityItems = [
+    ...(userRole === 'tasker' ? [{
+      icon: Calendar,
+      label: "Calendar",
+      path: "/calendar",
+      description: "Schedule and deadlines"
+    }] : []),
+    {
+      icon: Star,
+      label: userRole === 'tasker' ? "My Reviews" : "Rate Taskers",
+      path: "/reviews",
+      description: userRole === 'tasker' ? "Your ratings and feedback" : "Review completed tasks"
+    }, {
+      icon: Heart,
+      label: "Favorites",
+      path: "/favorites",
+      description: userRole === 'tasker' ? "Saved tasks" : "Saved taskers"
+    }
+  ];
 
   const settingsItems = [{
     icon: Bell,
