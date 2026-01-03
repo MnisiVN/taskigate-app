@@ -40,6 +40,9 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [signupStep, setSignupStep] = useState(1);
   const [step1Data, setStep1Data] = useState<SignupStep1Data | null>(null);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
+  const [resetEmailSent, setResetEmailSent] = useState(false);
   const navigate = useNavigate();
   const {
     signIn,
@@ -93,6 +96,30 @@ const Auth = () => {
       setIsLoading(false);
     }
   };
+
+  const handleForgotPassword = async () => {
+    if (!forgotPasswordEmail) {
+      toast.error("Please enter your email address");
+      return;
+    }
+    
+    setIsLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(forgotPasswordEmail, {
+        redirectTo: `${window.location.origin}/auth?reset=true`,
+      });
+      
+      if (error) throw error;
+      
+      setResetEmailSent(true);
+      toast.success("Password reset email sent! Check your inbox.");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to send reset email");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const onStep1Submit = (data: SignupStep1Data) => {
     setStep1Data(data);
     setSignupStep(2);
@@ -485,6 +512,90 @@ const Auth = () => {
       </div>;
   }
 
+  // Forgot Password View
+  if (showForgotPassword) {
+    return <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+      <MobileBackground />
+      
+      {/* Desktop Hero Section */}
+      <div className="hidden lg:flex lg:w-1/2">
+        <AuthHeroSection variant="login" />
+      </div>
+
+      {/* Form Section */}
+      <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
+        {/* Mobile Logo - outside form */}
+        <img src={logo} alt="Taskigate" className="w-32 h-auto drop-shadow-lg lg:hidden mx-auto" />
+        
+        {/* Forgot Password Card */}
+        <div className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-4 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
+          <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
+          
+          <div className="relative text-left">
+            <h2 className="text-2xl font-bold">
+              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Reset Password</span>
+            </h2>
+            <p className="text-[13px] text-muted-foreground mt-1">
+              {resetEmailSent 
+                ? "Check your email for a password reset link."
+                : "Enter your email and we'll send you a link to reset your password."}
+            </p>
+          </div>
+
+          {!resetEmailSent ? (
+            <>
+              <div className="relative flex flex-col gap-1.5">
+                <label className="text-[13px] font-medium">Email</label>
+                <div className="flex items-center gap-2 bg-input border border-border rounded-xl px-3 py-2.5 transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                  <Mail className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
+                  <input 
+                    type="email" 
+                    value={forgotPasswordEmail}
+                    onChange={(e) => setForgotPasswordEmail(e.target.value)}
+                    placeholder="you@example.com" 
+                    className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground" 
+                  />
+                </div>
+              </div>
+
+              <button 
+                type="button" 
+                onClick={handleForgotPassword}
+                disabled={isLoading} 
+                className="relative w-full py-3 rounded-full text-primary-foreground text-[14px] font-semibold disabled:opacity-50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] overflow-hidden group" 
+                style={{ background: "var(--gradient-button)" }}
+              >
+                <span className="relative z-10">{isLoading ? "Sending..." : "Send Reset Link"}</span>
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+              </button>
+            </>
+          ) : (
+            <div className="relative flex flex-col items-center gap-3 py-4">
+              <CheckCircle className="w-12 h-12 text-primary" />
+              <p className="text-[13px] text-center text-muted-foreground">
+                We've sent a password reset link to <strong>{forgotPasswordEmail}</strong>
+              </p>
+            </div>
+          )}
+
+          <button 
+            type="button" 
+            onClick={() => {
+              setShowForgotPassword(false);
+              setResetEmailSent(false);
+              setForgotPasswordEmail("");
+            }} 
+            className="relative text-[13px] text-primary font-medium hover:underline text-center"
+          >
+            ← Back to Login
+          </button>
+        </div>
+
+        <TradeSafeBadge />
+      </div>
+    </div>;
+  }
+
   // Login View
   return <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
       <MobileBackground />
@@ -546,7 +657,7 @@ const Auth = () => {
               <input {...loginForm.register("rememberMe")} type="checkbox" className="w-[18px] h-[18px] rounded border border-border accent-primary" />
               <span className="text-[12px]">Remember me</span>
             </label>
-            <button type="button" className="text-[12px] text-primary font-medium hover:underline">
+            <button type="button" onClick={() => setShowForgotPassword(true)} className="text-[12px] text-primary font-medium hover:underline">
               Forgot password?
             </button>
           </div>
