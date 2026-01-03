@@ -271,6 +271,16 @@ export default function Discover() {
     localStorage.removeItem('discoverFilterPreferences');
   }, [clearFilters]);
 
+  // Combined filter count including local filters (distance, categories, subcategories)
+  const totalActiveFiltersCount = useMemo(() => {
+    let count = activeFiltersCount;
+    if (selectedCategories.length > 0) count++;
+    if (selectedSubcategories.length > 0) count++;
+    if (filterCoords && filterDistance !== 50) count++; // Count distance if coords set and not default
+    if (filterCoords && filterSuburb) count++; // Count location filter
+    return count;
+  }, [activeFiltersCount, selectedCategories.length, selectedSubcategories.length, filterCoords, filterDistance, filterSuburb]);
+
   // Determine which tasks to display - use recommended tasks when that filter is active
   // Also filter out the user's own tasks and tasks already assigned to them - they should only appear in "My Tasks"
   const displayedTasks = useMemo(() => {
@@ -437,9 +447,9 @@ export default function Discover() {
             <DrawerTrigger asChild>
               <Button variant="outline" size="icon" className="relative rounded-xl">
                 <SlidersHorizontal className="w-[18px] h-[18px]" />
-                {activeFiltersCount > 0 && (
+                {totalActiveFiltersCount > 0 && (
                   <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
-                    {activeFiltersCount}
+                    {totalActiveFiltersCount}
                   </Badge>
                 )}
               </Button>
@@ -618,9 +628,9 @@ export default function Discover() {
               </div>
 
               <DrawerFooter className="pt-2 border-t border-border">
-                {activeFiltersCount > 0 ? (
+                {totalActiveFiltersCount > 0 ? (
                   <Button variant="outline" onClick={clearAllFilters} className="w-full">
-                    Clear All ({activeFiltersCount})
+                    Clear All ({totalActiveFiltersCount})
                   </Button>
                 ) : (
                   <p className="text-xs text-center text-muted-foreground py-2">
@@ -755,7 +765,7 @@ export default function Discover() {
               <p className="text-sm text-muted-foreground text-center mb-6">
                 Try adjusting your filters or search query
               </p>
-              {activeFiltersCount > 0 && <Button variant="outline" onClick={clearAllFilters}>
+              {totalActiveFiltersCount > 0 && <Button variant="outline" onClick={clearAllFilters}>
                   Clear All Filters
                 </Button>}
               {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4">
