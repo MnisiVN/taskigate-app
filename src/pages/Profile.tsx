@@ -100,11 +100,6 @@ const Profile = () => {
     label: "Transactions",
     path: "/transactions",
     description: "View payment history"
-  }, {
-    icon: TrendingUp,
-    label: "Analytics",
-    path: "/analytics",
-    description: "Performance insights"
   }];
 
   const activityItems = [{
