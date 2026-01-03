@@ -4,13 +4,14 @@ import { useTaskerDetails } from "@/hooks/useTaskerDetails";
 import { useAuth } from "@/contexts/AuthContext";
 import { useActiveStrikeCount } from "@/hooks/useStrikes";
 import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
+import { useFavoriteTaskersList } from "@/hooks/useFavoriteTaskersList";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
-import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Calendar, AlertTriangle, Ban } from "lucide-react";
+import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Calendar, AlertTriangle, Ban, Heart } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
 export default function TaskerProfile() {
@@ -34,10 +35,12 @@ export default function TaskerProfile() {
   const {
     data: suspensionStatus
   } = useSuspensionStatus(taskerId);
+  const { isFavorite, toggleFavorite, isPending: isFavoritePending } = useFavoriteTaskersList();
   const isClient = profile?.role === 'client';
   const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
   const hasActiveStrikes = (activeStrikeCount ?? 0) > 0;
   const isSuspended = suspensionStatus?.isSuspended;
+  const isLiked = taskerId ? isFavorite(taskerId) : false;
 
   // Group skills by category
   const skillsByCategory = tasker?.skills.reduce((acc, skill) => {
@@ -148,6 +151,25 @@ export default function TaskerProfile() {
                     {tasker.user_type}
                   </Badge>}
               </div>
+
+              {/* Favorite Button */}
+              {isClient && taskerId && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => toggleFavorite(taskerId)}
+                  disabled={isFavoritePending}
+                  className="shrink-0 h-10 w-10 rounded-full"
+                >
+                  <Heart 
+                    className={`h-5 w-5 transition-colors ${
+                      isLiked 
+                        ? "fill-rose-500 text-rose-500" 
+                        : "text-muted-foreground hover:text-rose-500"
+                    }`} 
+                  />
+                </Button>
+              )}
             </div>
 
             {/* Quick Actions */}

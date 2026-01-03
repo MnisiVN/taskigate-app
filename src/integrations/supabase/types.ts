@@ -284,6 +284,27 @@ export type Database = {
         }
         Relationships: []
       }
+      favorite_taskers: {
+        Row: {
+          created_at: string
+          id: string
+          tasker_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          tasker_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          tasker_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       favorite_tasks: {
         Row: {
           created_at: string
