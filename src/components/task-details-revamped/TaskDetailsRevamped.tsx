@@ -1591,6 +1591,16 @@ export const TaskDetailsRevamped = ({
               {/* Similar Tasks Section */}
               <SimilarTasksSection taskId={task.id} categorySlug={task.categorySlug} />
 
+              {/* Cancellation Policy for Taskers viewing Open Tasks */}
+              {isTasker && task.status === 'open' && !isTaskOwner && (
+                <div className="bg-card px-4 py-4 lg:mt-4 lg:rounded-2xl lg:border lg:border-border">
+                  <h3 className="text-sm font-semibold mb-1">Cancellation policy</h3>
+                  <p className="text-sm text-muted-foreground">
+                    If you are responsible for cancelling this task, a Cancellation Fee will be deducted from your next payment payout(s).
+                  </p>
+                </div>
+              )}
+
               {/* Divider */}
               {shouldShowBecomeTaskerInvite && <div className="h-2 bg-background lg:hidden" />}
 
