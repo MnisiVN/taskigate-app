@@ -116,8 +116,27 @@ export default function TaskerProfile() {
 
       <div className="max-w-3xl mx-auto p-4 space-y-3">
         {/* Profile Header */}
-        <Card className="rounded-xl overflow-hidden">
+        <Card className="rounded-xl overflow-hidden relative">
           <CardContent className="pt-4 pb-4">
+            {/* Favorite Button - Top Right */}
+            {isClient && taskerId && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => toggleFavorite(taskerId)}
+                disabled={isFavoritePending}
+                className="absolute top-3 right-3 shrink-0 h-9 w-9 rounded-full"
+              >
+                <Heart 
+                  className={`h-5 w-5 transition-colors ${
+                    isLiked 
+                      ? "fill-rose-500 text-rose-500" 
+                      : "text-muted-foreground hover:text-rose-500"
+                  }`} 
+                />
+              </Button>
+            )}
+
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3">
               <Avatar className="h-16 w-16 border-2 border-border shrink-0">
                 <AvatarImage src={tasker.avatar_url || undefined} />
@@ -151,25 +170,6 @@ export default function TaskerProfile() {
                     {tasker.user_type}
                   </Badge>}
               </div>
-
-              {/* Favorite Button */}
-              {isClient && taskerId && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => toggleFavorite(taskerId)}
-                  disabled={isFavoritePending}
-                  className="shrink-0 h-10 w-10 rounded-full"
-                >
-                  <Heart 
-                    className={`h-5 w-5 transition-colors ${
-                      isLiked 
-                        ? "fill-rose-500 text-rose-500" 
-                        : "text-muted-foreground hover:text-rose-500"
-                    }`} 
-                  />
-                </Button>
-              )}
             </div>
 
             {/* Quick Actions */}
