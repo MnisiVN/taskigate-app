@@ -121,7 +121,7 @@ const Profile = () => {
     icon: Heart,
     label: "Favorites",
     path: "/favorites",
-    description: "Saved taskers and tasks"
+    description: userRole === 'tasker' ? "Saved tasks" : "Saved taskers and tasks"
   }, {
     icon: Shield,
     label: "Disputes",
