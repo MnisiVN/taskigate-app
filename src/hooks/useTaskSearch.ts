@@ -5,7 +5,7 @@ type Task = Tables<'tasks'> & {
   bid_count?: number;
 };
 
-interface SearchFilters {
+export interface SearchFilters {
   searchQuery: string;
   categorySlug: string;
   minBudget: number;
@@ -19,20 +19,40 @@ interface SearchFilters {
   invitedOnly: boolean;
 }
 
+const DEFAULT_FILTERS: SearchFilters = {
+  searchQuery: '',
+  categorySlug: '',
+  minBudget: 0,
+  maxBudget: 100000,
+  locationType: '',
+  isUrgent: null,
+  sortBy: 'recommended',
+  availableTasksOnly: false,
+  tasksWithNoBids: false,
+  location: '',
+  invitedOnly: false,
+};
+
+// Load initial filters from localStorage
+const getInitialFilters = (): SearchFilters => {
+  try {
+    const saved = localStorage.getItem('discoverFilterPreferences');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return {
+        ...DEFAULT_FILTERS,
+        isUrgent: parsed.isUrgent ?? null,
+        tasksWithNoBids: parsed.tasksWithNoBids ?? false,
+      };
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return DEFAULT_FILTERS;
+};
+
 export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userId?: string | null) => {
-  const [filters, setFilters] = useState<SearchFilters>({
-    searchQuery: '',
-    categorySlug: '',
-    minBudget: 0,
-    maxBudget: 100000,
-    locationType: '',
-    isUrgent: null,
-    sortBy: 'recommended',
-    availableTasksOnly: false,
-    tasksWithNoBids: false,
-    location: '',
-    invitedOnly: false,
-  });
+  const [filters, setFilters] = useState<SearchFilters>(getInitialFilters);
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
 
@@ -169,20 +189,23 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
   };
 
   const clearFilters = () => {
-    setFilters({
-      searchQuery: '',
-      categorySlug: '',
-      minBudget: 0,
-      maxBudget: 100000,
-      locationType: '',
-      isUrgent: null,
-      sortBy: 'recommended',
-      availableTasksOnly: false,
-      tasksWithNoBids: false,
-      location: '',
-      invitedOnly: false,
-    });
+    setFilters(DEFAULT_FILTERS);
   };
+
+  // Persist isUrgent and tasksWithNoBids to localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('discoverFilterPreferences');
+      const current = saved ? JSON.parse(saved) : {};
+      localStorage.setItem('discoverFilterPreferences', JSON.stringify({
+        ...current,
+        isUrgent: filters.isUrgent,
+        tasksWithNoBids: filters.tasksWithNoBids,
+      }));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [filters.isUrgent, filters.tasksWithNoBids]);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
