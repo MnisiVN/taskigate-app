@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import tasktigerThinking from "@/assets/mascot/tasktiger-thinking.png";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useOpenTasks } from "@/hooks/useTasks";
 import { useTaskSearch } from "@/hooks/useTaskSearch";
@@ -761,20 +760,17 @@ export default function Discover() {
         /* Tasks Content */
         <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto py-4 space-y-6">
           {tasksLoading ? <TaskListSkeleton /> : filteredTasks.length === 0 ? <div className="flex flex-col items-center justify-center py-12 px-[9px]">
-              {/* TaskTiger Thinking Mascot */}
-              <img 
-                src={tasktigerThinking} 
-                alt="TaskTiger is thinking" 
-                className="w-28 h-28 object-contain mb-4 drop-shadow-md"
-              />
+              <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+                <Search className="w-10 h-10 text-muted-foreground" />
+              </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">No tasks found</h3>
               <p className="text-sm text-muted-foreground text-center mb-6">
                 Try adjusting your filters or search query
               </p>
-              {totalActiveFiltersCount > 0 && <Button variant="outline" onClick={clearAllFilters} className="rounded-full">
+              {totalActiveFiltersCount > 0 && <Button variant="outline" onClick={clearAllFilters}>
                   Clear All Filters
                 </Button>}
-              {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4 rounded-full">
+              {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4">
                   <Plus className="w-4 h-4 mr-2" />
                   Post a Task
                 </Button>}

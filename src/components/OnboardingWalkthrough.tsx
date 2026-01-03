@@ -6,16 +6,12 @@ import {
   Shield, 
   Star, 
   Wallet, 
+  Search,
   CheckCircle,
   ArrowRight,
   ArrowLeft,
   Sparkles
 } from 'lucide-react';
-
-// Import TaskTiger mascots
-import tasktigerWelcome from '@/assets/mascot/tasktiger-welcome.png';
-import tasktigerMain from '@/assets/mascot/tasktiger-main.png';
-import tasktigerSuccess from '@/assets/mascot/tasktiger-success.png';
 
 interface OnboardingWalkthroughProps {
   onComplete: () => void;
@@ -24,7 +20,6 @@ interface OnboardingWalkthroughProps {
 const steps = [
   {
     icon: Sparkles,
-    mascot: tasktigerWelcome,
     title: "Welcome to Taskigate",
     description: "South Africa's trusted marketplace connecting clients with skilled taskers. Let's show you around!",
     color: "bg-primary",
@@ -32,7 +27,6 @@ const steps = [
   },
   {
     icon: Briefcase,
-    mascot: tasktigerMain,
     title: "Post or Find Tasks",
     description: "Need help? Post a task and receive bids from verified taskers. Looking for work? Browse available tasks and submit competitive bids.",
     color: "bg-blue-500",
@@ -40,7 +34,6 @@ const steps = [
   },
   {
     icon: Shield,
-    mascot: tasktigerMain,
     title: "Secure Payments",
     description: "Your money is protected with TradeSafe escrow. Funds are only released when you're satisfied with the completed work.",
     color: "bg-emerald-500",
@@ -48,7 +41,6 @@ const steps = [
   },
   {
     icon: Star,
-    mascot: tasktigerMain,
     title: "Build Your Reputation",
     description: "Earn ratings and reviews to build trust. Top performers unlock lower fees and exclusive benefits through our tier system.",
     color: "bg-amber-500",
@@ -56,7 +48,6 @@ const steps = [
   },
   {
     icon: Wallet,
-    mascot: tasktigerMain,
     title: "Manage Your Wallet",
     description: "Add funds, track earnings, and withdraw securely. All your financial activity in one place with full transparency.",
     color: "bg-purple-500",
@@ -64,7 +55,6 @@ const steps = [
   },
   {
     icon: CheckCircle,
-    mascot: tasktigerSuccess,
     title: "You're All Set!",
     description: "Start by posting your first task or browsing available opportunities. We're here to help you succeed!",
     color: "bg-success",
@@ -96,6 +86,7 @@ export function OnboardingWalkthrough({ onComplete }: OnboardingWalkthroughProps
   };
 
   const step = steps[currentStep];
+  const Icon = step.icon;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -140,16 +131,11 @@ export function OnboardingWalkthrough({ onComplete }: OnboardingWalkthroughProps
               transition={{ duration: 0.3 }}
               className="text-center"
             >
-              {/* TaskTiger Mascot */}
+              {/* Icon */}
               <div className="flex justify-center mb-6">
-                <motion.img 
-                  src={step.mascot} 
-                  alt="TaskTiger"
-                  className="w-28 h-28 object-contain drop-shadow-lg"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.1, duration: 0.3 }}
-                />
+                <div className={`w-20 h-20 rounded-2xl ${step.color}/10 flex items-center justify-center`}>
+                  <Icon className={`w-10 h-10 ${step.iconColor}`} />
+                </div>
               </div>
 
               {/* Title */}
