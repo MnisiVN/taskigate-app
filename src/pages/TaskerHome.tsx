@@ -481,15 +481,15 @@ const TaskerHome = () => {
                     <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-success/5" />
                     
                     <div className="relative">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center shadow-sm">
-                          <Wallet className="w-5 h-5 text-primary" />
-                        </div>
+                      <div className="flex items-center justify-between mb-4">
                         <div className="text-left">
                           <div className="text-[11px] text-muted-foreground uppercase tracking-wide">Total Balance</div>
                           <div className="text-xl font-bold text-foreground">
                             {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
                           </div>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center shadow-sm">
+                          <Wallet className="w-5 h-5 text-primary" />
                         </div>
                       </div>
                       
