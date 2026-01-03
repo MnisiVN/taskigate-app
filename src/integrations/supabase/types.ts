@@ -2023,6 +2023,12 @@ export type Database = {
         | "refund"
         | "withdrawal"
         | "fee"
+        | "hold"
+        | "release_hold"
+        | "release_payout"
+        | "credit"
+        | "debit"
+        | "adjustment"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2217,6 +2223,12 @@ export const Constants = {
         "refund",
         "withdrawal",
         "fee",
+        "hold",
+        "release_hold",
+        "release_payout",
+        "credit",
+        "debit",
+        "adjustment",
       ],
     },
   },
