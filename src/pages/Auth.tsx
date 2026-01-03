@@ -43,11 +43,21 @@ const Auth = () => {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
   const [resetEmailSent, setResetEmailSent] = useState(false);
+  const [logoLoaded, setLogoLoaded] = useState(false);
   const navigate = useNavigate();
   const {
     signIn,
     signUp
   } = useAuth();
+
+  // Preload logo image
+  useEffect(() => {
+    const img = new Image();
+    img.src = logo;
+    img.onload = () => setLogoLoaded(true);
+    // If already cached, it loads instantly
+    if (img.complete) setLogoLoaded(true);
+  }, []);
 
   // Show referral banner if code is present
   useEffect(() => {
@@ -237,6 +247,20 @@ const Auth = () => {
       <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
     </div>;
 
+  // Logo component with reserved space to prevent layout shift
+  const LogoWithReservedSpace = ({ size = "default" }: { size?: "default" | "small" }) => (
+    <div 
+      className={`flex items-center justify-center lg:hidden ${size === "small" ? "h-8" : "h-10"}`}
+      style={{ minHeight: size === "small" ? "32px" : "40px" }}
+    >
+      <img 
+        src={logo} 
+        alt="Taskigate" 
+        className={`${size === "small" ? "h-8" : "w-32 h-auto"} drop-shadow-lg transition-opacity duration-200 ${logoLoaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </div>
+  );
+
   // Signup Step 1
   if (!isLogin && signupStep === 1) {
     return <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
@@ -252,7 +276,7 @@ const Auth = () => {
           {/* Mobile Header */}
           <div className="text-center mb-4 lg:hidden">
             <div className="inline-flex items-center gap-2 mb-4">
-              <img src={logo} alt="Taskigate" className="h-8 w-auto" />
+              <LogoWithReservedSpace size="small" />
             </div>
             <h1 className="text-3xl font-bold mb-2">
               <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Join Taskigate</span>
@@ -387,7 +411,7 @@ const Auth = () => {
           {/* Mobile Header */}
           <div className="text-center mb-4 lg:hidden">
             <div className="inline-flex items-center gap-2 mb-4">
-              <img src={logo} alt="Taskigate" className="h-8 w-auto" />
+              <LogoWithReservedSpace size="small" />
             </div>
             <h1 className="text-3xl font-bold mb-2">
               <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Almost there!</span>
@@ -610,7 +634,7 @@ const Auth = () => {
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
         {/* Mobile Logo - outside form */}
-        <img src={logo} alt="Taskigate" className="w-32 h-auto drop-shadow-lg lg:hidden mx-auto" />
+        <LogoWithReservedSpace />
         
         {/* Forgot Password Card */}
         <div className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-4 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
@@ -693,7 +717,7 @@ const Auth = () => {
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
         {/* Mobile Logo - outside form */}
-        <img src={logo} alt="Taskigate" className="w-32 h-auto drop-shadow-lg lg:hidden mx-auto" />
+        <LogoWithReservedSpace />
         
         {/* Enhanced form card */}
         <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
