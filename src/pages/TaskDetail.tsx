@@ -34,8 +34,12 @@ export default function TaskDetailsPage() {
       if (!data) throw new Error("Task not found");
 
       // Fetch client profile separately using RPC to avoid RLS join issues
-      const { data: clientProfileData } = await supabase
+      const { data: clientProfileData, error: profileError } = await supabase
         .rpc('get_public_profile', { profile_user_id: data.client_id });
+      
+      if (profileError) {
+        console.error('Error fetching client profile:', profileError);
+      }
       
       const clientProfile = clientProfileData?.[0] || null;
 
