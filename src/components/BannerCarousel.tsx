@@ -68,36 +68,6 @@ export const BannerCarousel = () => {
       badgeColor: "bg-warning text-warning-foreground border-warning",
       route: "/referrals"
     },
-    {
-      id: "4",
-      title: "TradeSafe Escrow",
-      subtitle: "We've got your back — your payment is protected.",
-      bgColor: "bg-destructive",
-      textColor: "text-destructive-foreground",
-      buttonText: "Learn More",
-      image: tradesafeLogo,
-      badge: "100% Secure",
-      badgeColor: "bg-destructive-foreground/20 text-destructive-foreground border-destructive-foreground/30",
-      route: "/support"
-    },
-    {
-      id: "5",
-      title: "Get it done with confidence",
-      subtitle: "Pay with TradeSafe and get what you paid for, every time.",
-      bgColor: "bg-gradient-to-br from-warning to-warning/80",
-      textColor: "text-warning-foreground",
-      buttonText: "Learn More",
-      image: escrowIllustration,
-      badge: "Protected",
-      badgeColor: "bg-warning-foreground/20 text-warning-foreground border-warning-foreground/30",
-      stepsLayout: true,
-      steps: [
-        "Pay securely with TradeSafe",
-        "Confirm that your task was completed",
-        "We release the funds"
-      ],
-      route: "/support"
-    },
   ];
 
   const handleBannerClick = (banner: Banner) => {
