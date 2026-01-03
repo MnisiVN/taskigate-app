@@ -214,7 +214,7 @@ export default function Discover() {
   const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
 
   // Determine which tasks to display - use recommended tasks when that filter is active
-  // Also filter out the user's own tasks - they should only appear in "My Tasks"
+  // Also filter out the user's own tasks and tasks already assigned to them - they should only appear in "My Tasks"
   const displayedTasks = useMemo(() => {
     let tasks: any[];
     if (activeQuickFilter === 'recommended' && profile?.role === 'tasker' && recommendedTasks) {
@@ -222,9 +222,15 @@ export default function Discover() {
     } else {
       tasks = filteredTasks;
     }
-    // Filter out user's own tasks
+    // Filter out user's own tasks and tasks assigned to this tasker
     if (user?.id) {
-      tasks = tasks.filter(task => task.client_id !== user.id);
+      tasks = tasks.filter(task => {
+        // Filter out tasks posted by this user
+        if (task.client_id === user.id) return false;
+        // Filter out tasks already assigned to this tasker
+        if (task.accepted_bid?.tasker_id === user.id) return false;
+        return true;
+      });
     }
     return tasks;
   }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks, user?.id]);
