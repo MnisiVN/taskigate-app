@@ -160,7 +160,7 @@ export const TaskCard = ({
             <span className="text-sm font-medium text-primary">{category}</span>
           </div>
 
-          {/* Middle section - Posted time & Status */}
+          {/* Middle section - Posted time & Budget */}
           <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
             <div className="flex items-center gap-1.5 text-[11px] lg:text-base text-muted-foreground">
               {postedAt && (
@@ -181,15 +181,10 @@ export const TaskCard = ({
               )}
             </div>
             
-            <Badge
-              variant="outline"
-              className={cn("rounded-full text-[10px] lg:text-base px-2 lg:px-4 py-0.5 lg:py-1 border font-medium", getStatusColorClasses(status))}
-            >
-              {getStatusLabel(status)}
-            </Badge>
+            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
           </div>
 
-          {/* Bottom section - Distance & Budget */}
+          {/* Bottom section - Distance & Status */}
           <div className="flex items-center justify-between gap-2 lg:mt-2">
             <div className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-base text-muted-foreground min-w-0 flex-1">
               {distance && (
@@ -199,7 +194,12 @@ export const TaskCard = ({
                 </div>
               )}
             </div>
-            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
+            <Badge
+              variant="outline"
+              className={cn("rounded-full text-[10px] lg:text-base px-2 lg:px-4 py-0.5 lg:py-1 border font-medium", getStatusColorClasses(status))}
+            >
+              {getStatusLabel(status)}
+            </Badge>
           </div>
         </div>
       </div>
