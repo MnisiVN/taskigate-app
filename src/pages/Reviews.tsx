@@ -9,6 +9,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { format } from "date-fns";
 
 interface TaskToReview {
   id: string;
@@ -24,19 +26,85 @@ interface TaskToReview {
   };
 }
 
+interface ReceivedReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  rater: {
+    first_name: string;
+    last_name: string;
+    avatar_url: string | null;
+  };
+  task_title: string;
+}
+
 const Reviews = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const queryClient = useQueryClient();
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<Record<string, string>>({});
-  
-  const { data: tasksToReview, isLoading } = useQuery({
+
+  const isTasker = profile?.role === 'tasker' || profile?.role === 'admin';
+
+  // Query for reviews received (for taskers)
+  const { data: receivedReviews, isLoading: isLoadingReceived } = useQuery({
+    queryKey: ['received-reviews', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+
+      const { data: reviews, error } = await supabase
+        .from('reviews')
+        .select('id, rating, comment, created_at, context_id, rater_id')
+        .eq('ratee_id', user.id)
+        .eq('context_type', 'task')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      if (!reviews || reviews.length === 0) return [];
+
+      // Get rater profiles
+      const raterIds = [...new Set(reviews.map(r => r.rater_id))];
+      const { data: profiles } = await supabase
+        .rpc('get_public_profiles', { profile_user_ids: raterIds });
+
+      const profileMap = new Map(profiles?.map((p: any) => [p.user_id, p]) || []);
+
+      // Get task titles
+      const taskIds = [...new Set(reviews.map(r => r.context_id))];
+      const { data: tasks } = await supabase
+        .from('tasks')
+        .select('id, title')
+        .in('id', taskIds);
+
+      const taskMap = new Map(tasks?.map(t => [t.id, t.title]) || []);
+
+      return reviews.map(review => {
+        const raterProfile = profileMap.get(review.rater_id) as any;
+        return {
+          id: review.id,
+          rating: review.rating,
+          comment: review.comment,
+          created_at: review.created_at,
+          rater: {
+            first_name: raterProfile?.first_name || 'Anonymous',
+            last_name: raterProfile?.last_name || '',
+            avatar_url: raterProfile?.avatar_url || null,
+          },
+          task_title: taskMap.get(review.context_id) || 'Task'
+        };
+      }) as ReceivedReview[];
+    },
+    enabled: !!user?.id && isTasker,
+  });
+
+  // Query for tasks to review (for clients)
+  const { data: tasksToReview, isLoading: isLoadingTasks } = useQuery({
     queryKey: ['tasks-to-review', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
 
-      // Get completed tasks where user is client
       const { data: completedTasks, error: tasksError } = await supabase
         .from('tasks')
         .select(`
@@ -55,7 +123,6 @@ const Reviews = () => {
       if (tasksError) throw tasksError;
       if (!completedTasks || completedTasks.length === 0) return [];
 
-      // Get existing reviews
       const { data: existingReviews, error: reviewsError } = await supabase
         .from('reviews')
         .select('context_id')
@@ -65,12 +132,9 @@ const Reviews = () => {
       if (reviewsError) throw reviewsError;
 
       const reviewedTaskIds = new Set(existingReviews?.map(r => r.context_id) || []);
-
-      // Filter out already reviewed tasks
       const unreviewedTasks = completedTasks.filter(task => !reviewedTaskIds.has(task.id));
       if (unreviewedTasks.length === 0) return [];
 
-      // Get tasker IDs and fetch profiles using RPC
       const taskerIds = unreviewedTasks
         .map(task => (task.bids as any)?.tasker_id)
         .filter(Boolean);
@@ -80,10 +144,7 @@ const Reviews = () => {
       const { data: profiles, error: profilesError } = await supabase
         .rpc('get_public_profiles', { profile_user_ids: taskerIds });
 
-      if (profilesError) {
-        console.error('Error fetching profiles:', profilesError);
-        throw profilesError;
-      }
+      if (profilesError) throw profilesError;
 
       const profileMap = new Map(profiles?.map((p: any) => [p.user_id, p]) || []);
 
@@ -105,7 +166,7 @@ const Reviews = () => {
         };
       }) as TaskToReview[];
     },
-    enabled: !!user?.id,
+    enabled: !!user?.id && !isTasker,
   });
 
   const submitReviewMutation = useMutation({
@@ -151,6 +212,22 @@ const Reviews = () => {
     submitReviewMutation.mutate({ taskId, rating, comment });
   };
 
+  const isLoading = isTasker ? isLoadingReceived : isLoadingTasks;
+
+  // Render stars for a given rating
+  const renderStars = (rating: number) => (
+    <div className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`h-4 w-4 ${
+            rating >= star ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'
+          }`}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <ResponsiveShell hideBottomNav>
       <div className="min-h-screen bg-background">
@@ -165,14 +242,18 @@ const Reviews = () => {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <span className="text-base font-normal text-foreground">Rate Your Taskers</span>
+            <span className="text-base font-normal text-foreground">
+              {isTasker ? 'My Reviews' : 'Rate Your Taskers'}
+            </span>
           </div>
         </div>
 
         {/* Desktop Header */}
         <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
           <h1 className="text-2xl font-bold text-foreground">Reviews</h1>
-          <p className="text-sm text-muted-foreground mt-1">Rate your completed tasks and taskers</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {isTasker ? 'Reviews from your clients' : 'Rate your completed tasks and taskers'}
+          </p>
         </div>
         
         <main className="px-4 py-6 lg:px-6 lg:py-6">
@@ -181,93 +262,145 @@ const Reviews = () => {
               <div className="flex justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
-            ) : tasksToReview && tasksToReview.length > 0 ? (
-              <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
-                {tasksToReview.map((task) => (
-                  <Card key={task.id} className="p-4">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="w-12 h-12 rounded-full overflow-hidden border border-border flex-shrink-0">
-                        <img 
-                          src={task.tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
-                          alt={task.tasker.first_name}
-                          className="w-full h-full object-cover"
-                        />
+            ) : isTasker ? (
+              // Tasker view: show received reviews
+              receivedReviews && receivedReviews.length > 0 ? (
+                <div className="space-y-4">
+                  {receivedReviews.map((review) => (
+                    <Card key={review.id} className="p-4">
+                      <div className="flex items-start gap-4">
+                        <Avatar className="h-12 w-12 border border-border">
+                          <AvatarImage src={review.rater.avatar_url || undefined} />
+                          <AvatarFallback>
+                            {review.rater.first_name[0]}{review.rater.last_name[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h3 className="font-semibold text-foreground">
+                                {review.rater.first_name} {review.rater.last_name}
+                              </h3>
+                              <p className="text-sm text-muted-foreground">{review.task_title}</p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              {renderStars(review.rating)}
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {format(new Date(review.created_at), 'dd MMM yyyy')}
+                              </p>
+                            </div>
+                          </div>
+                          {review.comment && (
+                            <p className="mt-3 text-sm text-foreground">{review.comment}</p>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-foreground">{task.title}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Completed by {task.tasker.first_name} {task.tasker.last_name}
-                        </p>
-                        <p className="text-sm text-muted-foreground">R{task.budget}</p>
-                      </div>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card className="p-12 text-center">
+                  <div className="flex justify-center mb-4">
+                    <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Star className="h-8 w-8 text-primary" />
                     </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Rate this tasker
-                        </label>
-                        <div className="flex gap-2">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              onClick={() => handleRatingClick(task.id, star)}
-                              className="transition-transform hover:scale-110"
-                            >
-                              <Star
-                                className={`h-8 w-8 ${
-                                  (ratings[task.id] || 0) >= star
-                                    ? 'fill-yellow-400 text-yellow-400'
-                                    : 'text-muted-foreground'
-                                }`}
-                              />
-                            </button>
-                          ))}
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">No Reviews Yet</h3>
+                  <p className="text-muted-foreground">
+                    Complete tasks to start receiving reviews from clients.
+                  </p>
+                </Card>
+              )
+            ) : (
+              // Client view: show tasks to review
+              tasksToReview && tasksToReview.length > 0 ? (
+                <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
+                  {tasksToReview.map((task) => (
+                    <Card key={task.id} className="p-4">
+                      <div className="flex items-start gap-4 mb-4">
+                        <div className="w-12 h-12 rounded-full overflow-hidden border border-border flex-shrink-0">
+                          <img 
+                            src={task.tasker.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
+                            alt={task.tasker.first_name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold text-foreground">{task.title}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            Completed by {task.tasker.first_name} {task.tasker.last_name}
+                          </p>
+                          <p className="text-sm text-muted-foreground">R{task.budget}</p>
                         </div>
                       </div>
 
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Leave a comment (optional)
-                        </label>
-                        <Textarea
-                          placeholder="Share your experience with this tasker..."
-                          value={comments[task.id] || ''}
-                          onChange={(e) => setComments(prev => ({ ...prev, [task.id]: e.target.value }))}
-                          className="min-h-[100px]"
-                        />
-                      </div>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Rate this tasker
+                          </label>
+                          <div className="flex gap-2">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                onClick={() => handleRatingClick(task.id, star)}
+                                className="transition-transform hover:scale-110"
+                              >
+                                <Star
+                                  className={`h-8 w-8 ${
+                                    (ratings[task.id] || 0) >= star
+                                      ? 'fill-yellow-400 text-yellow-400'
+                                      : 'text-muted-foreground'
+                                  }`}
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
 
-                      <Button
-                        onClick={() => handleSubmitReview(task.id)}
-                        disabled={!ratings[task.id] || submitReviewMutation.isPending}
-                        className="w-full"
-                      >
-                        {submitReviewMutation.isPending ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Submitting...
-                          </>
-                        ) : (
-                          'Submit Review'
-                        )}
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <Card className="p-12 text-center">
-                <div className="flex justify-center mb-4">
-                  <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Star className="h-8 w-8 text-primary" />
-                  </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Leave a comment (optional)
+                          </label>
+                          <Textarea
+                            placeholder="Share your experience with this tasker..."
+                            value={comments[task.id] || ''}
+                            onChange={(e) => setComments(prev => ({ ...prev, [task.id]: e.target.value }))}
+                            className="min-h-[100px]"
+                          />
+                        </div>
+
+                        <Button
+                          onClick={() => handleSubmitReview(task.id)}
+                          disabled={!ratings[task.id] || submitReviewMutation.isPending}
+                          className="w-full"
+                        >
+                          {submitReviewMutation.isPending ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            'Submit Review'
+                          )}
+                        </Button>
+                      </div>
+                    </Card>
+                  ))}
                 </div>
-                <h3 className="text-lg font-semibold mb-2">No Tasks to Review</h3>
-                <p className="text-muted-foreground">
-                  You don't have any completed tasks that need reviews.
-                </p>
-              </Card>
+              ) : (
+                <Card className="p-12 text-center">
+                  <div className="flex justify-center mb-4">
+                    <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Star className="h-8 w-8 text-primary" />
+                    </div>
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">No Tasks to Review</h3>
+                  <p className="text-muted-foreground">
+                    You don't have any completed tasks that need reviews.
+                  </p>
+                </Card>
+              )
             )}
           </div>
         </main>
