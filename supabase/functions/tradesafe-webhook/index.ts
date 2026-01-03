@@ -311,23 +311,38 @@ async function processLedgerAction(
     switch (action) {
       case 'funded':
       case 'hold':
-        // Client's funds are held in escrow - create HOLD entry on client wallet
+        // Escrow funded - create HOLD entry on TASKER's wallet (their pending earnings)
         await createLedgerEntry(supabase, correlationId, {
-          userId: clientId,
+          userId: taskerId,
           type: 'hold',
           amount: amount,
-          direction: 'OUT',
+          direction: 'IN',
           refType: 'escrow',
           refId: escrowRow.id,
           externalProvider: 'TRADESAFE',
           externalEventId: `${eventId}-hold`,
           externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId, pending_earnings: true }
         });
         break;
 
       case 'released':
-        // Release payout to tasker - create RELEASE entry on tasker wallet
+        // Task completed - release tasker's held earnings to available balance
+        // First, release the hold (move from held to available)
+        await createLedgerEntry(supabase, correlationId, {
+          userId: taskerId,
+          type: 'release_hold',
+          amount: amount,
+          direction: 'OUT',
+          refType: 'escrow',
+          refId: escrowRow.id,
+          externalProvider: 'TRADESAFE',
+          externalEventId: `${eventId}-release-hold`,
+          externalReference: transactionId ?? reference ?? undefined,
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+        });
+        
+        // Then credit the tasker's available balance
         await createLedgerEntry(supabase, correlationId, {
           userId: taskerId,
           type: 'release',
@@ -340,36 +355,22 @@ async function processLedgerAction(
           externalReference: transactionId ?? reference ?? undefined,
           meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
         });
-        
-        // Also release the hold on client wallet
+        break;
+
+      case 'refunded':
+      case 'release_hold':
+        // Refund/cancel - remove tasker's pending earnings (they won't receive it)
         await createLedgerEntry(supabase, correlationId, {
-          userId: clientId,
-          type: 'release_payout',
+          userId: taskerId,
+          type: 'release_hold',
           amount: amount,
           direction: 'OUT',
           refType: 'escrow',
           refId: escrowRow.id,
           externalProvider: 'TRADESAFE',
-          externalEventId: `${eventId}-release-payout`,
+          externalEventId: `${eventId}-cancel-hold`,
           externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
-        });
-        break;
-
-      case 'refunded':
-      case 'release_hold':
-        // Refund to client - release hold back to available
-        await createLedgerEntry(supabase, correlationId, {
-          userId: clientId,
-          type: 'release_hold',
-          amount: amount,
-          direction: 'IN',
-          refType: 'escrow',
-          refId: escrowRow.id,
-          externalProvider: 'TRADESAFE',
-          externalEventId: `${eventId}-refund`,
-          externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId, refund: true }
+          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId, cancelled: true }
         });
         break;
     }
