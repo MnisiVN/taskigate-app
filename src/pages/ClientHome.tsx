@@ -8,7 +8,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useMyTasks } from "@/hooks/useTasks";
-import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
+import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,9 +50,10 @@ const ClientHome = () => {
     loading: tasksLoading
   } = useMyTasks();
   const {
-    balance: tradeSafeBalance,
-    loading: balanceLoading
-  } = useTradeSafeBalance();
+    wallet,
+    loading: balanceLoading,
+    availableBalance
+  } = useWallet();
   const {
     unreadCount
   } = useNotifications();
@@ -248,7 +249,7 @@ const ClientHome = () => {
           <div className="flex flex-col text-left">
             <span className="text-[11px] text-muted-foreground">Available Balance</span>
             <span className="text-xl font-bold text-foreground">
-              {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+              {balanceLoading ? "..." : formatCurrency(availableBalance)}
             </span>
           </div>
           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -410,7 +411,7 @@ const ClientHome = () => {
                     <div className="flex flex-col text-left">
                       <span className="text-[11px] text-muted-foreground">Available Balance</span>
                       <span className="text-xl font-bold text-foreground">
-                        {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+                        {balanceLoading ? "..." : formatCurrency(availableBalance)}
                       </span>
                     </div>
                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">

@@ -10,7 +10,58 @@ export const useTradeSafeMonthlyEarnings = () => {
   const { data, isLoading: loading, error: queryError } = useQuery({
     queryKey: ['tradesafe-monthly-earnings', user?.id],
     queryFn: async () => {
-      // Get user's TradeSafe token ID from profile
+      const now = new Date();
+      
+      // This month: 1st of current month to now
+      const thisMonthStart = startOfMonth(now);
+      const thisMonthEnd = now;
+      
+      // Previous month: 1st of last month to end of last month
+      const prevMonthStart = startOfMonth(subMonths(now, 1));
+      const prevMonthEnd = endOfMonth(subMonths(now, 1));
+
+      // First try to get earnings from local wallet ledger
+      const { data: wallet } = await supabase
+        .from('wallets')
+        .select('id')
+        .eq('user_id', user!.id)
+        .maybeSingle();
+
+      if (wallet?.id) {
+        // Get ledger entries for the past 2 months
+        const { data: ledgerEntries, error: ledgerError } = await supabase
+          .from('wallet_ledger')
+          .select('amount, type, direction, occurred_at, created_at')
+          .eq('wallet_id', wallet.id)
+          .eq('status', 'posted')
+          .eq('direction', 'IN')
+          .in('type', ['release', 'top_up', 'refund'])
+          .gte('occurred_at', prevMonthStart.toISOString())
+          .order('occurred_at', { ascending: false });
+
+        if (!ledgerError && ledgerEntries && ledgerEntries.length > 0) {
+          console.log('Using local wallet ledger for monthly earnings');
+          
+          let thisMonthTotal = 0;
+          let lastMonthTotal = 0;
+
+          for (const entry of ledgerEntries) {
+            const entryDate = new Date(entry.occurred_at || entry.created_at);
+            
+            if (isWithinInterval(entryDate, { start: thisMonthStart, end: thisMonthEnd })) {
+              thisMonthTotal += Math.abs(entry.amount);
+            } else if (isWithinInterval(entryDate, { start: prevMonthStart, end: prevMonthEnd })) {
+              lastMonthTotal += Math.abs(entry.amount);
+            }
+          }
+
+          return { monthlyEarnings: thisMonthTotal, previousMonthEarnings: lastMonthTotal };
+        }
+      }
+
+      // Fallback to TradeSafe API only if no local ledger data
+      console.log('No local ledger data, falling back to TradeSafe API for monthly earnings');
+
       const { data: profile } = await supabase
         .from('profiles')
         .select('tradesafe_token_id')
@@ -21,18 +72,8 @@ export const useTradeSafeMonthlyEarnings = () => {
         return { monthlyEarnings: 0, previousMonthEarnings: 0 };
       }
 
-      // Fetch statement entries (max 100 per API limit)
+      // Fetch statement entries from TradeSafe (max 100 per API limit)
       const statement = await tradeSafeClient.getStatement(profile.tradesafe_token_id, 100);
-      
-      const now = new Date();
-      
-      // This month: 1st of current month to now
-      const thisMonthStart = startOfMonth(now);
-      const thisMonthEnd = now;
-      
-      // Previous month: 1st of last month to end of last month
-      const prevMonthStart = startOfMonth(subMonths(now, 1));
-      const prevMonthEnd = endOfMonth(subMonths(now, 1));
       
       let thisMonthTotal = 0;
       let lastMonthTotal = 0;
