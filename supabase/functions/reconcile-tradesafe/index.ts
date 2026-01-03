@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
                 localBalance: wallet.balance,
                 localHeldBalance: wallet.held_balance || 0,
                 tradeSafeBalance: 0,
-                difference: wallet.balance + (wallet.held_balance || 0),
+                difference: wallet.balance,  // Only available balance matters for TradeSafe comparison
                 type: 'token_not_found',
                 details: `Token ${profile.tradesafe_token_id} not found in TradeSafe. User: ${profile.first_name || ''} ${profile.last_name || ''}`
               });
@@ -207,9 +207,12 @@ Deno.serve(async (req) => {
           }
 
           const tokenData = tokenResult.data;
-          const localTotal = Number(wallet.balance) + Number(wallet.held_balance || 0);
+          // Compare local AVAILABLE balance with TradeSafe balance
+          // held_balance is pending earnings from escrows (calculated locally), not in TradeSafe wallet yet
+          const localAvailable = Number(wallet.balance);
+          const localHeld = Number(wallet.held_balance || 0);
           const tradeSafeBalance = Number(tokenData?.balance || 0);
-          const difference = Math.abs(localTotal - tradeSafeBalance);
+          const difference = Math.abs(localAvailable - tradeSafeBalance);
 
           // Allow for small rounding differences (1 cent)
           if (difference > 0.01) {
@@ -217,12 +220,12 @@ Deno.serve(async (req) => {
               userId: profile.user_id,
               walletId: wallet.id,
               tokenId: profile.tradesafe_token_id,
-              localBalance: wallet.balance,
-              localHeldBalance: wallet.held_balance || 0,
+              localBalance: localAvailable,
+              localHeldBalance: localHeld,
               tradeSafeBalance,
               difference,
               type: 'balance_mismatch',
-              details: `Local total: ${localTotal.toFixed(2)}, TradeSafe: ${tradeSafeBalance.toFixed(2)}`
+              details: `Local available: ${localAvailable.toFixed(2)}, Local held: ${localHeld.toFixed(2)}, TradeSafe: ${tradeSafeBalance.toFixed(2)}`
             });
 
             // Optionally fetch and compare recent transactions
