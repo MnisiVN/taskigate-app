@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban } from "lucide-react";
+import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban, Wallet, Send } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
@@ -21,6 +21,7 @@ import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useLiveRating } from "@/hooks/useLiveRating";
 import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
+import { usePendingBidsCount } from "@/hooks/usePendingBidsCount";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TaskerHomeSkeleton } from "@/components/skeletons/HomePageSkeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
@@ -100,6 +101,10 @@ const TaskerHome = () => {
   const {
     data: liveRating
   } = useLiveRating(user?.id);
+  const {
+    data: pendingBidsCount = 0,
+    isLoading: pendingBidsLoading
+  } = usePendingBidsCount(user?.id);
   const navigate = useNavigate();
 
   // Unified page loading state - show skeleton until all critical data is loaded
@@ -130,12 +135,12 @@ const TaskerHome = () => {
   const currentTierLabel = tierThresholds[effectiveTier].label;
   const nextTierLabel = tierInfo.nextTier ? tierInfo.nextTier.charAt(0).toUpperCase() + tierInfo.nextTier.slice(1) : null;
   const stats = [{
-    label: "Wallet Balance",
-    value: balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0),
-    icon: DollarSign,
-    iconBg: "bg-emerald-500/10",
-    iconColor: "text-emerald-600",
-    onClick: () => navigate('/wallet')
+    label: "Pending Bids",
+    value: pendingBidsLoading ? "..." : pendingBidsCount.toString(),
+    icon: Send,
+    iconBg: "bg-amber-500/10",
+    iconColor: "text-amber-600",
+    onClick: () => navigate('/tasker-my-tasks?tab=bids')
   }, {
     label: "Active Jobs",
     value: activeTasks.length.toString(),
@@ -223,9 +228,21 @@ const TaskerHome = () => {
               <div className="text-lg font-bold text-foreground">{stat.value}</div>
             </button>)}
         </div>
+        
+        {/* Wallet Balance Card */}
+        {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
+            <div className="flex flex-col text-left">
+              <span className="text-[11px] text-muted-foreground">Available Balance</span>
+              <span className="text-xl font-bold text-foreground">
+                {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+              </span>
+            </div>
+            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+              <Wallet className="w-6 h-6 text-primary" />
+            </div>
+          </button>}
       </div>
 
-      {/* Earnings Summary - Compact */}
       <div className="border border-success/50 rounded-xl bg-card p-3">
         <div className="flex items-center justify-between mb-1">
           <div className="text-xs text-muted-foreground">This Week's Earnings</div>
@@ -445,6 +462,19 @@ const TaskerHome = () => {
                       <div className="text-xl font-bold text-foreground">{stat.value}</div>
                     </button>)}
                 </div>
+                
+                {/* Mobile-only: Wallet Balance Card */}
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all mt-3">
+                    <div className="flex flex-col text-left">
+                      <span className="text-[11px] text-muted-foreground">Available Balance</span>
+                      <span className="text-xl font-bold text-foreground">
+                        {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+                      </span>
+                    </div>
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Wallet className="w-6 h-6 text-primary" />
+                    </div>
+                  </button>}
               </div>
 
               {/* Mobile-only: Complete Your Profile */}
