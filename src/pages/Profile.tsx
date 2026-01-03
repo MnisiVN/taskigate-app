@@ -109,14 +109,14 @@ const Profile = () => {
     description: "Schedule and deadlines"
   }, {
     icon: Star,
-    label: "Reviews",
+    label: userRole === 'tasker' ? "My Reviews" : "Rate Taskers",
     path: "/reviews",
-    description: "Your ratings and feedback"
+    description: userRole === 'tasker' ? "Your ratings and feedback" : "Review completed tasks"
   }, {
     icon: Heart,
     label: "Favorites",
     path: "/favorites",
-    description: userRole === 'tasker' ? "Saved tasks" : "Saved taskers and tasks"
+    description: userRole === 'tasker' ? "Saved tasks" : "Saved taskers"
   }];
 
   const settingsItems = [{
