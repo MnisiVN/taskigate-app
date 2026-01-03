@@ -1,5 +1,5 @@
-import { LoadingSpinner } from "./loading-spinner";
 import { cn } from "@/lib/utils";
+import tasktigerWorking from "@/assets/mascot/tasktiger-working.png";
 
 interface LoadingOverlayProps {
   isOpen: boolean;
@@ -16,9 +16,16 @@ export const LoadingOverlay = ({ isOpen, message, className }: LoadingOverlayPro
       className
     )}>
       <div className="flex flex-col items-center gap-4">
-        <LoadingSpinner size="md" />
+        {/* TaskTiger Working Mascot */}
+        <div className="relative">
+          <img 
+            src={tasktigerWorking} 
+            alt="TaskTiger is working..." 
+            className="w-32 h-32 object-contain animate-bounce drop-shadow-lg"
+          />
+        </div>
         {message && (
-          <p className="text-foreground text-lg font-medium animate-pulse">
+          <p className="text-foreground text-lg font-medium animate-pulse text-center">
             {message}
           </p>
         )}
