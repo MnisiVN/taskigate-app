@@ -21,7 +21,7 @@ import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LocationAutocomplete } from "@/components/LocationAutocomplete";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail, Target } from "lucide-react";
@@ -94,6 +94,11 @@ export default function Discover() {
   // Track selected categories and subcategories for multi-select
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
+
+  // Location filter state
+  const [filterSuburb, setFilterSuburb] = useState("");
+  const [filterDistance, setFilterDistance] = useState(50); // Default 50km
+  const distanceOptions = [5, 10, 15, 25, 50, 100];
 
   // Search mode state
   const [isSearchMode, setIsSearchMode] = useState(locationState?.focusSearch || false);
@@ -388,24 +393,45 @@ export default function Discover() {
                   />
                 </div>
 
-                {/* Location Filter */}
+                {/* Suburb Filter */}
                 <div>
-                  <Label className="mb-2 block text-sm font-medium">Location</Label>
-                  <Select 
-                    value={filters.location || "all"} 
-                    onValueChange={value => updateFilter('location', value === "all" ? "" : value)}
-                  >
-                    <SelectTrigger className="bg-background">
-                      <SelectValue placeholder="Any location" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Any location</SelectItem>
-                      <SelectItem value="johannesburg">Johannesburg</SelectItem>
-                      <SelectItem value="cape town">Cape Town</SelectItem>
-                      <SelectItem value="durban">Durban</SelectItem>
-                      <SelectItem value="pretoria">Pretoria</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="mb-2 block text-sm font-medium">Suburb</Label>
+                  <LocationAutocomplete
+                    value={filterSuburb}
+                    onChange={setFilterSuburb}
+                    onSelect={(selection) => {
+                      setFilterSuburb(selection.display_name);
+                      updateFilter('location', selection.display_name);
+                    }}
+                    placeholder="Search suburb or city..."
+                    className="bg-background"
+                  />
+                </div>
+
+                {/* Distance Filter */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="text-sm font-medium">Distance</Label>
+                    <span className="text-xs text-muted-foreground">
+                      {filterDistance >= 100 ? '100km+' : `${filterDistance}km`}
+                    </span>
+                  </div>
+                  <Slider 
+                    min={0} 
+                    max={5} 
+                    step={1} 
+                    value={[distanceOptions.indexOf(filterDistance)]} 
+                    onValueChange={([index]) => {
+                      setFilterDistance(distanceOptions[index]);
+                    }} 
+                  />
+                  <div className="flex justify-between mt-1 px-0.5">
+                    {distanceOptions.map((km) => (
+                      <span key={km} className="text-[10px] text-muted-foreground">
+                        {km >= 100 ? '100+' : km}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Budget Range */}
