@@ -116,43 +116,60 @@ Deno.serve(async (req) => {
 
     const difference = tradeSafeBalance - previousBalance;
 
-    // Update local wallet to match TradeSafe
-    // Put all balance in available balance (not held)
-    const { error: updateError } = await supabase
-      .from('wallets')
-      .update({
-        balance: tradeSafeBalance,
-        held_balance: 0,
-        version: wallet.version + 1,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', wallet.id);
+    // Calculate what the available balance should be
+    // TradeSafe balance = total funds in their system
+    // Our available = TradeSafe balance - held_balance (pending earnings from escrows)
+    const currentHeldBalance = wallet.held_balance || 0;
+    const newAvailableBalance = Math.max(0, tradeSafeBalance - currentHeldBalance);
 
-    if (updateError) {
-      console.error('Failed to update wallet:', updateError);
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Failed to update wallet balance',
-          userId: targetUserId 
-        }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // Use recalculate_wallet_balance to ensure consistency with ledger
+    // This preserves held_balance calculated from ledger entries
+    const { error: recalcError } = await supabase.rpc('recalculate_wallet_balance', {
+      p_wallet_id: wallet.id
+    });
+
+    if (recalcError) {
+      console.error('Failed to recalculate wallet:', recalcError);
+      // Fall back to direct update preserving held_balance
+      const { error: updateError } = await supabase
+        .from('wallets')
+        .update({
+          balance: newAvailableBalance,
+          // DO NOT reset held_balance - it represents pending earnings from active escrows
+          version: wallet.version + 1,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', wallet.id);
+
+      if (updateError) {
+        console.error('Failed to update wallet:', updateError);
+        return new Response(
+          JSON.stringify({ 
+            success: false, 
+            error: 'Failed to update wallet balance',
+            userId: targetUserId 
+          }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
-    // Log the sync in wallet_ledger if there was a difference
-    if (Math.abs(difference) > 0.01) {
+    // Log the sync in wallet_ledger if there was a significant difference in available balance
+    const availableDifference = newAvailableBalance - wallet.balance;
+    if (Math.abs(availableDifference) > 0.01) {
       await supabase.rpc('insert_ledger_entry', {
         p_wallet_id: wallet.id,
-        p_type: difference > 0 ? 'top_up' : 'withdrawal',
-        p_amount: Math.abs(difference),
-        p_direction: difference > 0 ? 'IN' : 'OUT',
+        p_type: availableDifference > 0 ? 'top_up' : 'withdrawal',
+        p_amount: Math.abs(availableDifference),
+        p_direction: availableDifference > 0 ? 'IN' : 'OUT',
         p_external_provider: 'tradesafe_sync',
         p_external_event_id: `sync_${Date.now()}`,
         p_meta: JSON.stringify({
           sync_type: 'manual',
-          previous_balance: previousBalance,
+          previous_available: wallet.balance,
+          previous_held: currentHeldBalance,
           tradesafe_balance: tradeSafeBalance,
+          new_available: newAvailableBalance,
           synced_by: user.id,
           synced_at: new Date().toISOString()
         })
