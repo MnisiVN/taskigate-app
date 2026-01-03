@@ -496,25 +496,26 @@ const Auth = () => {
 
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
-        {/* Mobile Logo & Header */}
-        <div className="mb-4 lg:hidden">
-          <img src={logo} alt="Taskigate" className="w-32 h-auto mb-4 mx-auto drop-shadow-lg" />
-          <h2 className="text-2xl font-bold"><span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Welcome back</span> 👋</h2>
-          <p className="text-[13px] text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
-        </div>
-
-        {/* Desktop Header */}
-        <div className="hidden lg:block text-center lg:text-left mb-4 lg:max-w-md lg:mx-auto lg:w-full">
-          <h1 className="text-3xl font-bold mb-2">
-            <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Welcome back</span>
-          </h1>
-          <p className="text-sm text-muted-foreground">Login to manage your tasks or find your next opportunity.</p>
-        </div>
-
         {/* Enhanced form card */}
         <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
           {/* Subtle gradient overlay on card */}
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
+          
+          {/* Mobile Logo & Header */}
+          <div className="relative mb-2 lg:hidden text-center">
+            <img src={logo} alt="Taskigate" className="w-32 h-auto mb-4 mx-auto drop-shadow-lg" />
+            <h2 className="text-2xl font-bold"><span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Welcome back</span> 👋</h2>
+            <p className="text-[13px] text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
+          </div>
+
+          {/* Desktop Header */}
+          <div className="relative hidden lg:block text-center lg:text-left mb-2">
+            <h1 className="text-2xl font-bold mb-1">
+              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Welcome back</span>
+            </h1>
+            <p className="text-sm text-muted-foreground">Login to manage your tasks or find your next opportunity.</p>
+          </div>
+
           
 
           <div className="relative flex flex-col gap-1.5">
