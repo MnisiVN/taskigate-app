@@ -249,13 +249,13 @@ const TaskerHome = () => {
               <div>
                 <div className="text-[10px] text-muted-foreground">Total</div>
                 <div className="text-sm font-bold text-foreground">
-                  {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : tradeSafeBalance || 0)}
+                  {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
                 </div>
               </div>
               <div>
                 <div className="text-[10px] text-muted-foreground">Available</div>
                 <div className="text-sm font-bold text-success">
-                  {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : tradeSafeBalance || 0)}
+                  {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
                 </div>
               </div>
               <div>
@@ -290,11 +290,17 @@ const TaskerHome = () => {
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
-            {incompleteItems.slice(0, 3).map(item => <button key={item.label} onClick={() => navigate(item.action || '/profile-page')} className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left">
+            {incompleteItems.slice(0, 3).map(item => (
+              <button 
+                key={item.label} 
+                onClick={() => navigate(item.action || '/profile-page')} 
+                className="flex items-center gap-2 p-2 rounded-xl bg-background hover:bg-muted transition-colors text-left"
+              >
                 <Circle className="w-3 h-3 text-blue-600" />
                 <span className="text-xs text-foreground flex-1">{item.label}</span>
                 <ChevronRight className="w-3 h-3 text-muted-foreground" />
-              </button>)}
+              </button>
+            ))}
           </div>
         </div>}
 
@@ -370,19 +376,20 @@ const TaskerHome = () => {
 
   // Show unified skeleton while critical data loads
   if (isPageLoading) {
-    return <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+    return (
+      <div className="min-h-screen bg-background flex flex-col lg:pl-64">
         <TaskerHomeSkeleton />
         <BottomNav />
-      </div>;
+      </div>
+    );
   }
-  return <motion.div initial={{
-    opacity: 0
-  }} animate={{
-    opacity: 1
-  }} transition={{
-    duration: 0.3,
-    ease: "easeOut"
-  }} className="min-h-screen bg-background flex flex-col lg:pl-64">
+
+  return <motion.div 
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="min-h-screen bg-background flex flex-col lg:pl-64"
+  >
       {/* Suspension Banner - Full Width at Top */}
       {suspensionStatus?.isSuspended && <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
           <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl mx-auto flex items-center gap-3">
@@ -468,30 +475,36 @@ const TaskerHome = () => {
 
               {/* Mobile-only: Wallet Balance Card */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
-                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 hover:shadow-md active:scale-[0.99] transition-all">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-medium text-muted-foreground">Wallet Balance</span>
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Wallet className="w-5 h-5 text-primary" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-left">
-                      <div>
-                        <div className="text-[10px] text-muted-foreground">Total</div>
-                        <div className="text-sm font-bold text-foreground">
-                          {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : tradeSafeBalance || 0)}
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-2xl bg-gradient-to-br from-primary/10 via-background to-success/10 p-5 hover:shadow-lg active:scale-[0.99] transition-all relative overflow-hidden">
+                    {/* Decorative circles */}
+                    <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/5" />
+                    <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-success/5" />
+                    
+                    <div className="relative">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="text-left">
+                          <div className="text-[11px] text-muted-foreground uppercase tracking-wide">Total Wallet Balance</div>
+                          <div className="text-xl font-bold text-foreground">
+                            {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
+                          </div>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center shadow-sm">
+                          <Wallet className="w-5 h-5 text-primary" />
                         </div>
                       </div>
-                      <div>
-                        <div className="text-[10px] text-muted-foreground">Available</div>
-                        <div className="text-sm font-bold text-success">
-                          {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : tradeSafeBalance || 0)}
+                      
+                      <div className="flex items-center gap-3 pt-1">
+                        <div className="flex-1 text-left">
+                          <div className="text-[10px] text-muted-foreground tracking-wide mb-0.5">Available</div>
+                          <div className="text-base font-semibold text-success">
+                            {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
+                          </div>
                         </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-muted-foreground">Held</div>
-                        <div className="text-sm font-bold text-amber-600">
-                          {walletLoading ? "..." : formatCurrency(heldBalance)}
+                        <div className="flex-1 text-right">
+                          <div className="text-[10px] text-muted-foreground tracking-wide mb-0.5">Held in Escrow</div>
+                          <div className="text-base font-semibold text-amber-600">
+                            {walletLoading ? "..." : formatCurrency(heldBalance)}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -611,14 +624,22 @@ const TaskerHome = () => {
                         <Sparkles className="w-4 h-4 text-primary" />
                         <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
                       </div>
-                      <div className="text-sm text-muted-foreground text-center py-4">
-                        No recommended tasks at the moment. Complete your profile and add skills to get better matches!
+                      <div className="border border-border rounded-xl bg-card p-6 text-center">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                          <Sparkles className="w-6 h-6 text-primary" />
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          No recommended tasks at the moment. Complete your profile and add skills to get better matches!
+                        </p>
                       </div>
                     </div>;
               }
               return <div className="px-3 lg:px-0 md:px-6 pb-3 border-t border-border pt-3">
                     <div className="flex items-center justify-between mb-2">
-                      
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-primary" />
+                        <h2 className="text-[15px] font-semibold text-foreground">Recommended For You</h2>
+                      </div>
                       <button onClick={() => navigate('/discover?filter=recommended')} className="text-xs text-primary font-semibold">View All →</button>
                     </div>
                     <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
@@ -630,9 +651,10 @@ const TaskerHome = () => {
                     const accentColor = matchScore >= 70 ? 'hsl(var(--success))' : matchScore >= 50 ? 'hsl(45, 93%, 47%)' : 'hsl(var(--muted-foreground))';
                     return <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="border border-border rounded-xl bg-card p-0 flex items-stretch gap-0 active:scale-[0.98] transition-transform text-left overflow-hidden lg:pl-0 lg:pr-3 lg:py-0 lg:gap-3 lg:border-primary/50">
                             {/* Left accent bar - mobile only */}
-                            <div className="w-1.5 rounded-l-xl flex-shrink-0 lg:hidden" style={{
-                        backgroundColor: accentColor
-                      }} />
+                            <div 
+                              className="w-1.5 rounded-l-xl flex-shrink-0 lg:hidden"
+                              style={{ backgroundColor: accentColor }}
+                            />
                             
                             {/* Desktop image - hidden on mobile */}
                             <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="hidden lg:block w-24 flex-shrink-0" className="w-full h-full object-cover" />
@@ -672,13 +694,13 @@ const TaskerHome = () => {
                                 </div>
                                 <div className="text-sm font-bold text-primary lg:text-[11px] lg:font-semibold lg:border lg:border-border lg:px-2 lg:py-0.5 lg:rounded-full lg:bg-success lg:text-success-foreground">
                                   {formatTaskBudget({
-                              budget: task.budget,
-                              budget_type: task.budget_type,
-                              min_budget: task.min_budget,
-                              max_budget: task.max_budget,
-                              hourly_rate: task.hourly_rate,
-                              estimated_hours: task.estimated_hours
-                            }, (task as any).accepted_bid?.amount ?? null)}
+                                budget: task.budget,
+                                budget_type: task.budget_type,
+                                min_budget: task.min_budget,
+                                max_budget: task.max_budget,
+                                hourly_rate: task.hourly_rate,
+                                estimated_hours: task.estimated_hours
+                              }, (task as any).accepted_bid?.amount ?? null)}
                                 </div>
                               </div>
                             </div>
