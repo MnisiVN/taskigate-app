@@ -307,14 +307,14 @@ export const TaskDetailsRevamped = ({
   
   // Get approved discount amount from:
   // 1. Marketplace/escalation decision with discount (marketplace_decision contains 'discount')
-  // 2. Tasker directly accepting an issue with proposed_refund
+  // 2. Tasker directly accepting an issue with proposed_refund (status: accepted or amendment_approved)
   const approvedDiscount = amendments?.find(
     a => (a.proposed_refund && a.proposed_refund > 0) && 
          (
            // Marketplace decided discount (check if decision text contains 'discount')
            (a.status === "resolved" && a.marketplace_decision?.toLowerCase().includes('discount')) ||
            // Tasker directly accepted issue with discount
-           (a.status === "accepted")
+           (a.status === "accepted" || a.status === "amendment_approved")
          )
   )?.proposed_refund || 0;
   const taskDispute = disputes?.find(d => d.context_type === 'task' && d.context_id === task.id);
