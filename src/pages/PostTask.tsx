@@ -189,6 +189,7 @@ const PostTask = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [locationCoords, setLocationCoords] = useState<{ lat: number; lng: number } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     data: categories,
@@ -616,6 +617,8 @@ const PostTask = () => {
         category_slug: subcategorySlug,
         location: formData.locationType === "remote" ? "Remote" : formData.location || "",
         location_type: formData.locationType,
+        latitude: formData.locationType === "in-person" && locationCoords ? locationCoords.lat : null,
+        longitude: formData.locationType === "in-person" && locationCoords ? locationCoords.lng : null,
         budget: budget,
         budget_type: formData.budgetType,
         min_budget: formData.budgetType === "fixed" ? parseFloat(formData.minBudget || "0") : null,
@@ -1039,7 +1042,15 @@ const PostTask = () => {
                     <Label htmlFor="location" className="text-sm font-medium">
                       Task Location <span className="text-destructive">*</span>
                     </Label>
-                    <LocationAutocomplete value={form.watch("location") || ""} onChange={value => form.setValue("location", value)} placeholder="Enter suburb or address" />
+                    <LocationAutocomplete 
+                      value={form.watch("location") || ""} 
+                      onChange={value => form.setValue("location", value)} 
+                      onSelect={(selection) => {
+                        form.setValue("location", selection.display_name);
+                        setLocationCoords({ lat: selection.lat, lng: selection.lng });
+                      }}
+                      placeholder="Enter suburb or address" 
+                    />
                     {form.formState.errors.location && <p className="text-xs text-destructive flex items-center gap-1">
                         <AlertCircle className="h-3 w-3" />
                         {form.formState.errors.location.message}

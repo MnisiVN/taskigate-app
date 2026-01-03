@@ -1461,8 +1461,10 @@ export type Database = {
           hourly_rate: number | null
           id: string
           is_urgent: boolean
+          latitude: number | null
           location: string | null
           location_type: string | null
+          longitude: number | null
           max_budget: number | null
           min_budget: number | null
           preferred_tasker_id: string | null
@@ -1492,8 +1494,10 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           is_urgent?: boolean
+          latitude?: number | null
           location?: string | null
           location_type?: string | null
+          longitude?: number | null
           max_budget?: number | null
           min_budget?: number | null
           preferred_tasker_id?: string | null
@@ -1523,8 +1527,10 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           is_urgent?: boolean
+          latitude?: number | null
           location?: string | null
           location_type?: string | null
+          longitude?: number | null
           max_budget?: number | null
           min_budget?: number | null
           preferred_tasker_id?: string | null

@@ -97,8 +97,22 @@ export default function Discover() {
 
   // Location filter state
   const [filterSuburb, setFilterSuburb] = useState("");
+  const [filterCoords, setFilterCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [filterDistance, setFilterDistance] = useState(50); // Default 50km
   const distanceOptions = [5, 10, 15, 25, 50, 100];
+
+  // Haversine formula to calculate distance between two coordinates in km
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
 
   // Search mode state
   const [isSearchMode, setIsSearchMode] = useState(locationState?.focusSearch || false);
@@ -237,8 +251,29 @@ export default function Discover() {
         return true;
       });
     }
+    
+    // Apply distance filter if coordinates are set
+    if (filterCoords && filterDistance) {
+      tasks = tasks.filter(task => {
+        // If task has no coordinates, include it (fallback to text-based location)
+        if (!task.latitude || !task.longitude) return true;
+        
+        const distance = calculateDistance(
+          filterCoords.lat,
+          filterCoords.lng,
+          task.latitude,
+          task.longitude
+        );
+        
+        // For 100km+, include all tasks (no upper limit)
+        if (filterDistance >= 100) return true;
+        
+        return distance <= filterDistance;
+      });
+    }
+    
     return tasks;
-  }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks, user?.id]);
+  }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks, user?.id, filterCoords, filterDistance]);
 
   // Get visible tasks with simple slicing (no virtual scrolling)
   const visibleTasks = useMemo(() => {
@@ -401,6 +436,7 @@ export default function Discover() {
                     onChange={setFilterSuburb}
                     onSelect={(selection) => {
                       setFilterSuburb(selection.display_name);
+                      setFilterCoords({ lat: selection.lat, lng: selection.lng });
                       updateFilter('location', selection.display_name);
                     }}
                     placeholder="Search suburb or city..."
