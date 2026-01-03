@@ -1054,17 +1054,6 @@ export const TaskDetailsRevamped = ({
                   </div>
                 </>}
 
-              {/* Budget Details Section - Show type-specific info */}
-              {task.budgetType && <>
-                  <div className="h-2 bg-background lg:hidden" />
-                  <div className="lg:mt-4">
-                    <div className="lg:bg-card lg:rounded-2xl lg:border lg:border-border">
-                      <TaskSection title="Budget Details">
-                        <TaskBudgetDisplay budgetType={task.budgetType} budget={task.rawBudget} minBudget={task.minBudget} maxBudget={task.maxBudget} hourlyRate={task.hourlyRate} estimatedHours={task.estimatedHours} acceptedBidAmount={task.acceptedBidAmount} />
-                      </TaskSection>
-                    </div>
-                  </div>
-                </>}
 
               {/* Requirements Section */}
               {task.requirements && task.requirements.length > 0 && <>
