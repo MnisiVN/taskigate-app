@@ -496,6 +496,9 @@ const Auth = () => {
 
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
+        {/* Mobile Logo - outside form */}
+        <img src={logo} alt="Taskigate" className="w-32 h-auto drop-shadow-lg lg:hidden" />
+        
         {/* Enhanced form card */}
         <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
           {/* Subtle gradient overlay on card */}
