@@ -494,7 +494,7 @@ export default function Discover() {
                     <Label 
                       htmlFor="sort-recommended" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors",
+                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'recommended' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
@@ -506,7 +506,7 @@ export default function Discover() {
                     <Label 
                       htmlFor="sort-newest" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors",
+                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'newest' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
@@ -518,7 +518,7 @@ export default function Discover() {
                     <Label 
                       htmlFor="sort-closest" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors",
+                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'closest' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
@@ -530,7 +530,7 @@ export default function Discover() {
                     <Label 
                       htmlFor="sort-budget-high" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors",
+                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'budget_high' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
