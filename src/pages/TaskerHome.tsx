@@ -171,11 +171,11 @@ const TaskerHome = () => {
   }, {
     title: profile?.kyc_status === 'verified' ? "You're Verified! ✓" : "Boost Your Earnings",
     subtitle: profile?.kyc_status === 'verified' ? "Enjoy priority jobs and instant payouts 💰" : "Get verified for priority jobs and instant payouts 💰",
-    bgColor: "bg-gradient-to-br from-primary to-primary/80",
-    textColor: "text-primary-foreground",
+    bgColor: "bg-gradient-to-br from-secondary to-muted",
+    textColor: "text-foreground",
     buttonText: profile?.kyc_status === 'verified' ? "View Profile" : "Get Verified",
     badge: profile?.kyc_status === 'verified' ? "Verified" : "Not Verified",
-    badgeColor: profile?.kyc_status === 'verified' ? "bg-success text-success-foreground border-success" : "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30",
+    badgeColor: profile?.kyc_status === 'verified' ? "bg-success text-success-foreground border-success" : "bg-muted text-muted-foreground border-muted",
     image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400",
     onClick: () => navigate('/profile-page')
   }, {
