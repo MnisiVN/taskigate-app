@@ -496,7 +496,7 @@ export default function MyTasks() {
                         <div className="flex items-center justify-between mt-1 lg:mt-2">
                           <div className="flex items-center gap-1.5 lg:gap-2">
                             <TaskStatusBadge status={task.status} size="sm" />
-                            {bidCount > 0 && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
+                            {bidCount > 0 && task.status === 'open' && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
                                 {bidCount} {bidCount === 1 ? "bid" : "bids"}
                               </span>}
                           </div>

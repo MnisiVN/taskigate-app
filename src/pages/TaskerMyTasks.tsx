@@ -546,7 +546,7 @@ export default function TaskerMyTasks() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
                             {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                            {!isRecommended && bidCount > 0 && (
+                            {!isRecommended && bidCount > 0 && task.status === 'open' && (
                               <span className="text-xs font-medium text-primary whitespace-nowrap">
                                 {bidCount} {bidCount === 1 ? "bid" : "bids"}
                               </span>
