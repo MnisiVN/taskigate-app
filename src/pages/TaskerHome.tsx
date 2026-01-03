@@ -22,6 +22,7 @@ import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useLiveRating } from "@/hooks/useLiveRating";
 import { getTierProgress, calculateEffectiveTier, tierThresholds, type TierRequirements } from "@/lib/tierUtils";
 import { usePendingBidsCount } from "@/hooks/usePendingBidsCount";
+import { useWallet } from "@/hooks/useWallet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TaskerHomeSkeleton } from "@/components/skeletons/HomePageSkeleton";
 import { LazyImage } from "@/components/ui/lazy-image";
@@ -42,8 +43,15 @@ const TaskerHome = () => {
   } = useMyTasks();
   const {
     balance: tradeSafeBalance,
-    loading: balanceLoading
+    loading: tradeSafeLoading
   } = useTradeSafeBalance();
+  const {
+    wallet,
+    loading: walletLoading,
+    availableBalance,
+    heldBalance,
+    totalBalance
+  } = useWallet();
   const {
     data: recommendedTasks,
     isLoading: recommendedLoading
@@ -230,15 +238,32 @@ const TaskerHome = () => {
         </div>
         
         {/* Wallet Balance Card */}
-        {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
-            <div className="flex flex-col text-left">
-              <span className="text-[11px] text-muted-foreground">Available Balance</span>
-              <span className="text-xl font-bold text-foreground">
-                {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
-              </span>
+        {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 hover:shadow-md active:scale-[0.99] transition-all">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-medium text-muted-foreground">Wallet Balance</span>
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-primary" />
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-              <Wallet className="w-6 h-6 text-primary" />
+            <div className="grid grid-cols-3 gap-2 text-left">
+              <div>
+                <div className="text-[10px] text-muted-foreground">Total</div>
+                <div className="text-sm font-bold text-foreground">
+                  {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-muted-foreground">Available</div>
+                <div className="text-sm font-bold text-success">
+                  {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-muted-foreground">Held</div>
+                <div className="text-sm font-bold text-amber-600">
+                  {walletLoading ? "..." : formatCurrency(heldBalance)}
+                </div>
+              </div>
             </div>
           </button>}
       </div>
@@ -450,15 +475,32 @@ const TaskerHome = () => {
 
               {/* Mobile-only: Wallet Balance Card */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
-                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
-                    <div className="flex flex-col text-left">
-                      <span className="text-[11px] text-muted-foreground">Available Balance</span>
-                      <span className="text-xl font-bold text-foreground">
-                        {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
-                      </span>
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 hover:shadow-md active:scale-[0.99] transition-all">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-medium text-muted-foreground">Wallet Balance</span>
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Wallet className="w-5 h-5 text-primary" />
+                      </div>
                     </div>
-                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Wallet className="w-6 h-6 text-primary" />
+                    <div className="grid grid-cols-3 gap-2 text-left">
+                      <div>
+                        <div className="text-[10px] text-muted-foreground">Total</div>
+                        <div className="text-sm font-bold text-foreground">
+                          {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? totalBalance : (tradeSafeBalance || 0))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-muted-foreground">Available</div>
+                        <div className="text-sm font-bold text-success">
+                          {walletLoading && tradeSafeLoading ? "..." : formatCurrency(wallet ? availableBalance : (tradeSafeBalance || 0))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-muted-foreground">Held</div>
+                        <div className="text-sm font-bold text-amber-600">
+                          {walletLoading ? "..." : formatCurrency(heldBalance)}
+                        </div>
+                      </div>
                     </div>
                   </button>}
               </div>
