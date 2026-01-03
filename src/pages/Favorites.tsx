@@ -6,7 +6,6 @@ import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { useFavoriteTasks } from "@/hooks/useFavoriteTasks";
 import { useFavoriteTaskersList } from "@/hooks/useFavoriteTaskersList";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
@@ -15,8 +14,14 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const Favorites = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { profile } = useAuth();
+  const isClient = profile?.role === 'client';
+  const isTasker = profile?.role === 'tasker';
+
+  // Tasks favorites (for taskers)
   const { favoriteTasks, isLoadingTasks, toggleFavorite, isPending } = useFavoriteTasks();
+  
+  // Taskers favorites (for clients)
   const { favoriteTaskerIds, isLoading: isLoadingTaskerIds, toggleFavorite: toggleTaskerFavorite, isPending: isTaskerPending } = useFavoriteTaskersList();
 
   // Fetch full tasker profiles for favorites
@@ -33,7 +38,7 @@ const Favorites = () => {
       if (error) throw error;
       return data || [];
     },
-    enabled: favoriteTaskerIds.length > 0,
+    enabled: isClient && favoriteTaskerIds.length > 0,
   });
   
   return (
@@ -50,42 +55,27 @@ const Favorites = () => {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <span className="text-base font-normal text-foreground">Favorites</span>
+            <span className="text-base font-normal text-foreground">
+              {isClient ? 'Saved Taskers' : 'Saved Tasks'}
+            </span>
           </div>
         </div>
 
         {/* Desktop Header */}
         <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
-          <h1 className="text-2xl font-bold text-foreground">Favorites</h1>
-          <p className="text-sm text-muted-foreground mt-1">Your saved tasks and taskers</p>
+          <h1 className="text-2xl font-bold text-foreground">
+            {isClient ? 'Saved Taskers' : 'Saved Tasks'}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {isClient ? 'Your favorite taskers' : 'Your favorite tasks'}
+          </p>
         </div>
         
         <main className="px-4 py-6 lg:px-6 lg:py-6">
           <div className="max-w-4xl mx-auto">
-            <Tabs defaultValue="taskers" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="taskers" className="flex items-center gap-2">
-                  <User className="h-4 w-4" />
-                  Taskers
-                  {favoriteTaskerIds.length > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
-                      {favoriteTaskerIds.length}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="tasks" className="flex items-center gap-2">
-                  <Heart className="h-4 w-4" />
-                  Tasks
-                  {favoriteTasks && favoriteTasks.length > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
-                      {favoriteTasks.length}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              </TabsList>
-
-              {/* Taskers Tab */}
-              <TabsContent value="taskers">
+            {/* Client View - Show Taskers */}
+            {isClient && (
+              <>
                 {isLoadingTaskerIds || isLoadingTaskers ? (
                   <div className="flex justify-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -148,7 +138,7 @@ const Favorites = () => {
                         <User className="h-8 w-8 text-primary" />
                       </div>
                     </div>
-                    <h3 className="text-lg font-semibold mb-2">No Favorite Taskers Yet</h3>
+                    <h3 className="text-lg font-semibold mb-2">No Saved Taskers Yet</h3>
                     <p className="text-muted-foreground">
                       Save taskers you like for quick access.
                     </p>
@@ -160,10 +150,12 @@ const Favorites = () => {
                     </Button>
                   </Card>
                 )}
-              </TabsContent>
+              </>
+            )}
 
-              {/* Tasks Tab */}
-              <TabsContent value="tasks">
+            {/* Tasker View - Show Tasks */}
+            {isTasker && (
+              <>
                 {isLoadingTasks ? (
                   <div className="flex justify-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -231,7 +223,7 @@ const Favorites = () => {
                         <Heart className="h-8 w-8 text-primary" />
                       </div>
                     </div>
-                    <h3 className="text-lg font-semibold mb-2">No Favorite Tasks Yet</h3>
+                    <h3 className="text-lg font-semibold mb-2">No Saved Tasks Yet</h3>
                     <p className="text-muted-foreground">
                       Save tasks you're interested in for quick access.
                     </p>
@@ -243,8 +235,8 @@ const Favorites = () => {
                     </Button>
                   </Card>
                 )}
-              </TabsContent>
-            </Tabs>
+              </>
+            )}
           </div>
         </main>
       </div>
