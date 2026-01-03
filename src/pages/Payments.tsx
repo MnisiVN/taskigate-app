@@ -78,12 +78,12 @@ const Payments = () => {
   
   const getTransactionIcon = (transaction: any) => {
     if (transaction.isReferralReward) {
-      return <Gift className="w-4 h-4 text-violet-500" />;
+      return <Gift className="w-4 h-4 text-primary" />;
     }
     if (transaction.type === 'CREDIT') {
-      return <ArrowDownLeft className="w-4 h-4 text-green-500" />;
+      return <ArrowDownLeft className="w-4 h-4 text-success" />;
     }
-    return <ArrowUpRight className="w-4 h-4 text-red-500" />;
+    return <ArrowUpRight className="w-4 h-4 text-destructive" />;
   };
 
   const getTransactionBgColor = (transaction: any) => {

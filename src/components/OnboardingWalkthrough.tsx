@@ -29,29 +29,29 @@ const steps = [
     icon: Briefcase,
     title: "Post or Find Tasks",
     description: "Need help? Post a task and receive bids from verified taskers. Looking for work? Browse available tasks and submit competitive bids.",
-    color: "bg-blue-500",
-    iconColor: "text-blue-500"
+    color: "bg-secondary",
+    iconColor: "text-foreground"
   },
   {
     icon: Shield,
     title: "Secure Payments",
     description: "Your money is protected with TradeSafe escrow. Funds are only released when you're satisfied with the completed work.",
-    color: "bg-emerald-500",
-    iconColor: "text-emerald-500"
+    color: "bg-success",
+    iconColor: "text-success"
   },
   {
     icon: Star,
     title: "Build Your Reputation",
     description: "Earn ratings and reviews to build trust. Top performers unlock lower fees and exclusive benefits through our tier system.",
-    color: "bg-amber-500",
-    iconColor: "text-amber-500"
+    color: "bg-warning",
+    iconColor: "text-warning-foreground"
   },
   {
     icon: Wallet,
     title: "Manage Your Wallet",
     description: "Add funds, track earnings, and withdraw securely. All your financial activity in one place with full transparency.",
-    color: "bg-purple-500",
-    iconColor: "text-purple-500"
+    color: "bg-muted",
+    iconColor: "text-muted-foreground"
   },
   {
     icon: CheckCircle,

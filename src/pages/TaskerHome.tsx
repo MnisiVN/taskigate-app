@@ -731,13 +731,13 @@ const TaskerHome = () => {
                       </div>
                       <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1 mt-1.5">
                         {monthlyStats.avgRatingReceived || '—'}
-                        {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+                        {monthlyStats.avgRatingReceived && <Star className="w-4 h-4 text-warning fill-warning" />}
                       </div>
                     </div>
                     <div className="border border-border rounded-xl bg-card p-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-violet-500/10">
-                          <Quote className="w-4 h-4 text-violet-500" />
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-secondary">
+                          <Quote className="w-4 h-4 text-foreground" />
                         </div>
                         <div className="text-xs font-medium text-muted-foreground">Reviews Received</div>
                       </div>
@@ -750,8 +750,8 @@ const TaskerHome = () => {
               {(earnersLoading || topEarners && topEarners.length > 0) && <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-amber-500/10 flex items-center justify-center">
-                        <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                      <div className="w-6 h-6 rounded-full bg-warning/10 flex items-center justify-center">
+                        <Trophy className="w-3.5 h-3.5 text-warning-foreground" />
                       </div>
                       <h2 className="text-[15px] md:text-base font-bold text-foreground">Top Earners This Week</h2>
                     </div>
