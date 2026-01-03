@@ -91,15 +91,43 @@ export default function Discover() {
   // Create a Set for O(1) lookup
   const userBidTaskIdSet = useMemo(() => new Set(userBidTaskIds), [userBidTaskIds]);
 
+  // Load saved filter preferences from localStorage
+  const savedFilters = useMemo(() => {
+    try {
+      const saved = localStorage.getItem('discoverFilterPreferences');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
   // Track selected categories and subcategories for multi-select
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    savedFilters?.selectedCategories || []
+  );
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>(
+    savedFilters?.selectedSubcategories || []
+  );
 
   // Location filter state
-  const [filterSuburb, setFilterSuburb] = useState("");
-  const [filterCoords, setFilterCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [filterDistance, setFilterDistance] = useState(50); // Default 50km
+  const [filterSuburb, setFilterSuburb] = useState(savedFilters?.filterSuburb || "");
+  const [filterCoords, setFilterCoords] = useState<{ lat: number; lng: number } | null>(
+    savedFilters?.filterCoords || null
+  );
+  const [filterDistance, setFilterDistance] = useState(savedFilters?.filterDistance || 50);
   const distanceOptions = [5, 10, 15, 25, 50, 100];
+
+  // Save filter preferences to localStorage whenever they change
+  useEffect(() => {
+    const filterPreferences = {
+      selectedCategories,
+      selectedSubcategories,
+      filterSuburb,
+      filterCoords,
+      filterDistance,
+    };
+    localStorage.setItem('discoverFilterPreferences', JSON.stringify(filterPreferences));
+  }, [selectedCategories, selectedSubcategories, filterSuburb, filterCoords, filterDistance]);
 
   // Haversine formula to calculate distance between two coordinates in km
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -232,6 +260,17 @@ export default function Discover() {
   // Track active quick filter
   const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
 
+  // Clear all filters including localStorage preferences
+  const clearAllFilters = useCallback(() => {
+    clearFilters();
+    setSelectedCategories([]);
+    setSelectedSubcategories([]);
+    setFilterSuburb("");
+    setFilterCoords(null);
+    setFilterDistance(50);
+    localStorage.removeItem('discoverFilterPreferences');
+  }, [clearFilters]);
+
   // Determine which tasks to display - use recommended tasks when that filter is active
   // Also filter out the user's own tasks and tasks already assigned to them - they should only appear in "My Tasks"
   const displayedTasks = useMemo(() => {
@@ -309,10 +348,10 @@ export default function Discover() {
     // If clicking the same filter, deactivate it
     if (activeQuickFilter === filterType) {
       setActiveQuickFilter(null);
-      clearFilters();
+      clearAllFilters();
       return;
     }
-    clearFilters();
+    clearAllFilters();
     setActiveQuickFilter(filterType);
     switch (filterType) {
       case 'nearYou':
@@ -580,7 +619,7 @@ export default function Discover() {
 
               <DrawerFooter className="pt-2 border-t border-border">
                 {activeFiltersCount > 0 ? (
-                  <Button variant="outline" onClick={clearFilters} className="w-full">
+                  <Button variant="outline" onClick={clearAllFilters} className="w-full">
                     Clear All ({activeFiltersCount})
                   </Button>
                 ) : (
@@ -716,7 +755,7 @@ export default function Discover() {
               <p className="text-sm text-muted-foreground text-center mb-6">
                 Try adjusting your filters or search query
               </p>
-              {activeFiltersCount > 0 && <Button variant="outline" onClick={clearFilters}>
+              {activeFiltersCount > 0 && <Button variant="outline" onClick={clearAllFilters}>
                   Clear All Filters
                 </Button>}
               {profile?.role === 'client' && <Button onClick={() => navigate('/post-task')} className="mt-4">
