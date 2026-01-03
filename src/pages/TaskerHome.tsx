@@ -448,6 +448,21 @@ const TaskerHome = () => {
             {/* Main Content Column */}
             <div className="flex-1 lg:min-w-0">
 
+              {/* Mobile-only: Wallet Balance Card */}
+              <div className="lg:hidden px-3 md:px-6 pb-3">
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
+                    <div className="flex flex-col text-left">
+                      <span className="text-[11px] text-muted-foreground">Available Balance</span>
+                      <span className="text-xl font-bold text-foreground">
+                        {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
+                      </span>
+                    </div>
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Wallet className="w-6 h-6 text-primary" />
+                    </div>
+                  </button>}
+              </div>
+
               {/* Mobile-only: Stats Cards */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
                 <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Your Stats</h2>
@@ -462,19 +477,6 @@ const TaskerHome = () => {
                       <div className="text-xl font-bold text-foreground">{stat.value}</div>
                     </button>)}
                 </div>
-                
-                {/* Mobile-only: Wallet Balance Card */}
-                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all mt-3">
-                    <div className="flex flex-col text-left">
-                      <span className="text-[11px] text-muted-foreground">Available Balance</span>
-                      <span className="text-xl font-bold text-foreground">
-                        {balanceLoading ? "..." : formatCurrency(tradeSafeBalance || 0)}
-                      </span>
-                    </div>
-                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Wallet className="w-6 h-6 text-primary" />
-                    </div>
-                  </button>}
               </div>
 
               {/* Mobile-only: Complete Your Profile */}
