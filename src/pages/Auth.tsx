@@ -43,21 +43,11 @@ const Auth = () => {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
   const [resetEmailSent, setResetEmailSent] = useState(false);
-  const [logoLoaded, setLogoLoaded] = useState(false);
   const navigate = useNavigate();
   const {
     signIn,
     signUp
   } = useAuth();
-
-  // Preload logo image
-  useEffect(() => {
-    const img = new Image();
-    img.src = logo;
-    img.onload = () => setLogoLoaded(true);
-    // If already cached, it loads instantly
-    if (img.complete) setLogoLoaded(true);
-  }, []);
 
   // Show referral banner if code is present
   useEffect(() => {
@@ -247,16 +237,17 @@ const Auth = () => {
       <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
     </div>;
 
-  // Logo component with reserved space to prevent layout shift
+  // Logo component with fixed height to prevent layout shift - no loading transitions
   const LogoWithReservedSpace = ({ size = "default" }: { size?: "default" | "small" }) => (
     <div 
-      className={`flex items-center justify-center lg:hidden py-6 ${size === "small" ? "h-auto" : "h-auto"}`}
-      style={{ minHeight: size === "small" ? "56px" : "72px" }}
+      className={`flex items-center justify-center lg:hidden ${size === "small" ? "py-4" : "py-6"}`}
+      style={{ minHeight: size === "small" ? "56px" : "80px" }}
     >
       <img 
         src={logo} 
         alt="Taskigate" 
-        className={`${size === "small" ? "h-8" : "w-32 h-auto"} drop-shadow-lg transition-opacity duration-200 ${logoLoaded ? "opacity-100" : "opacity-0"}`}
+        className={`${size === "small" ? "h-8" : "w-32"} drop-shadow-lg`}
+        style={{ height: size === "small" ? "32px" : "auto", width: size === "small" ? "auto" : "128px" }}
       />
     </div>
   );
