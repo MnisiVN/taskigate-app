@@ -501,7 +501,7 @@ const TaskerHome = () => {
                           </div>
                         </div>
                         <div className="flex-1 text-right">
-                          <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Held</div>
+                          <div className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Held in Escrow</div>
                           <div className="text-base font-semibold text-amber-600">
                             {walletLoading ? "..." : formatCurrency(heldBalance)}
                           </div>
