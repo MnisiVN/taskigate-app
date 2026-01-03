@@ -46,13 +46,14 @@ const Reviews = () => {
           budget,
           updated_at,
           accepted_bid_id,
-          bids!fk_tasks_accepted_bid!inner(tasker_id, profiles!inner(user_id, first_name, last_name, avatar_url))
+          bids!fk_tasks_accepted_bid(tasker_id)
         `)
         .eq('client_id', user.id)
         .eq('status', 'completed')
         .not('accepted_bid_id', 'is', null);
 
       if (tasksError) throw tasksError;
+      if (!completedTasks || completedTasks.length === 0) return [];
 
       // Get existing reviews
       const { data: existingReviews, error: reviewsError } = await supabase
@@ -63,28 +64,46 @@ const Reviews = () => {
 
       if (reviewsError) throw reviewsError;
 
-      const reviewedTaskIds = new Set(existingReviews.map(r => r.context_id));
+      const reviewedTaskIds = new Set(existingReviews?.map(r => r.context_id) || []);
 
       // Filter out already reviewed tasks
-      return completedTasks
-        .filter(task => !reviewedTaskIds.has(task.id))
-        .map(task => {
-          const bid = task.bids as any; // bids is a single object, not an array
-          const taskerProfile = bid.profiles;
-          return {
-            id: task.id,
-            title: task.title,
-            description: task.description,
-            budget: task.budget,
-            completed_at: task.updated_at,
-            tasker: {
-              user_id: taskerProfile.user_id,
-              first_name: taskerProfile.first_name,
-              last_name: taskerProfile.last_name,
-              avatar_url: taskerProfile.avatar_url
-            }
-          };
-        }) as TaskToReview[];
+      const unreviewedTasks = completedTasks.filter(task => !reviewedTaskIds.has(task.id));
+      if (unreviewedTasks.length === 0) return [];
+
+      // Get tasker IDs and fetch profiles using RPC
+      const taskerIds = unreviewedTasks
+        .map(task => (task.bids as any)?.tasker_id)
+        .filter(Boolean);
+      
+      if (taskerIds.length === 0) return [];
+
+      const { data: profiles, error: profilesError } = await supabase
+        .rpc('get_public_profiles', { profile_user_ids: taskerIds });
+
+      if (profilesError) {
+        console.error('Error fetching profiles:', profilesError);
+        throw profilesError;
+      }
+
+      const profileMap = new Map(profiles?.map((p: any) => [p.user_id, p]) || []);
+
+      return unreviewedTasks.map(task => {
+        const bid = task.bids as any;
+        const taskerProfile = profileMap.get(bid?.tasker_id) as { first_name?: string; last_name?: string; avatar_url?: string } | undefined;
+        return {
+          id: task.id,
+          title: task.title,
+          description: task.description,
+          budget: task.budget,
+          completed_at: task.updated_at,
+          tasker: {
+            user_id: bid?.tasker_id || '',
+            first_name: taskerProfile?.first_name || 'Unknown',
+            last_name: taskerProfile?.last_name || '',
+            avatar_url: taskerProfile?.avatar_url || null
+          }
+        };
+      }) as TaskToReview[];
     },
     enabled: !!user?.id,
   });
