@@ -36,7 +36,7 @@ export default function TaskerProfile() {
   } = useSuspensionStatus(taskerId);
   const isClient = profile?.role === 'client';
   const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
-  const hasActiveStrikes = activeStrikeCount && activeStrikeCount > 0;
+  const hasActiveStrikes = (activeStrikeCount ?? 0) > 0;
   const isSuspended = suspensionStatus?.isSuspended;
 
   // Group skills by category
