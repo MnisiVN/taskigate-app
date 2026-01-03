@@ -104,3 +104,6 @@ verify_jwt = true
 
 [functions.resolve-escalation]
 verify_jwt = true
+
+[functions.backfill-task-coordinates]
+verify_jwt = false
