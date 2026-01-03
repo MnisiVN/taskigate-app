@@ -36,14 +36,8 @@ export const TaskClientCard = ({
   
   return (
     <div className="bg-gradient-to-r from-success/5 to-success/10 rounded-xl p-3 md:p-4 border border-success/20">
-      <div className="flex items-center space-x-3">
-        <Avatar className="w-12 h-12 md:w-14 md:h-14">
-          <AvatarImage src={avatarUrl || ''} alt={formattedName} />
-          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
+      <div className="flex items-center justify-between">
+        <div className="flex-1 min-w-0 mr-3">
           <p className="text-base md:text-xl font-medium text-foreground">
             {formattedName}
           </p>
@@ -64,6 +58,12 @@ export const TaskClientCard = ({
             </div>
           )}
         </div>
+        <Avatar className="w-12 h-12 md:w-14 md:h-14 flex-shrink-0">
+          <AvatarImage src={avatarUrl || ''} alt={formattedName} />
+          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
       </div>
     </div>
   );
