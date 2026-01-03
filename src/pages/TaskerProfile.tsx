@@ -10,7 +10,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
-import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Send, Calendar, AlertTriangle, Ban } from "lucide-react";
+import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Calendar, AlertTriangle, Ban } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
 export default function TaskerProfile() {
@@ -28,8 +28,12 @@ export default function TaskerProfile() {
     error
   } = useTaskerDetails(taskerId);
   const [showInviteModal, setShowInviteModal] = useState(false);
-  const { data: activeStrikeCount = 0 } = useActiveStrikeCount(taskerId);
-  const { data: suspensionStatus } = useSuspensionStatus(taskerId);
+  const {
+    data: activeStrikeCount
+  } = useActiveStrikeCount(taskerId);
+  const {
+    data: suspensionStatus
+  } = useSuspensionStatus(taskerId);
   const isClient = profile?.role === 'client';
   const taskerName = tasker ? `${tasker.first_name || ''} ${tasker.last_name || ''}`.trim() || 'Tasker' : 'Tasker';
   const hasActiveStrikes = activeStrikeCount && activeStrikeCount > 0;
@@ -90,18 +94,18 @@ export default function TaskerProfile() {
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => {
-              if (window.history.length > 1) {
-                navigate(-1);
-              } else {
-                navigate('/discover');
-              }
-            }} className="rounded-full">
+            if (window.history.length > 1) {
+              navigate(-1);
+            } else {
+              navigate('/discover');
+            }
+          }} className="rounded-full">
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <h1 className="text-lg font-semibold">Tasker Profile</h1>
           </div>
           {isClient && <Button size="sm" className="rounded-xl" onClick={() => setShowInviteModal(true)}>
-              <Send className="h-4 w-4 mr-2" />
+              
               Invite to Bid
             </Button>}
         </div>
@@ -152,8 +156,7 @@ export default function TaskerProfile() {
         </Card>
 
         {/* Suspension Banner */}
-        {isSuspended && (
-          <Card className="rounded-xl border-destructive/50 bg-destructive/10">
+        {isSuspended && <Card className="rounded-xl border-destructive/50 bg-destructive/10">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-destructive/20 flex items-center justify-center shrink-0">
@@ -168,12 +171,10 @@ export default function TaskerProfile() {
                 </div>
               </div>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {/* Strike Warning */}
-        {hasActiveStrikes && !isSuspended && (
-          <Card className="rounded-xl border-warning/30 bg-warning/5">
+        {hasActiveStrikes && !isSuspended && <Card className="rounded-xl border-warning/30 bg-warning/5">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-warning/10 flex items-center justify-center shrink-0">
@@ -189,8 +190,7 @@ export default function TaskerProfile() {
                 </div>
               </div>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
