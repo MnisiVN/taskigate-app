@@ -250,8 +250,8 @@ const Auth = () => {
   // Logo component with reserved space to prevent layout shift
   const LogoWithReservedSpace = ({ size = "default" }: { size?: "default" | "small" }) => (
     <div 
-      className={`flex items-center justify-center lg:hidden ${size === "small" ? "h-8" : "h-10"}`}
-      style={{ minHeight: size === "small" ? "32px" : "40px" }}
+      className={`flex items-center justify-center lg:hidden py-6 ${size === "small" ? "h-auto" : "h-auto"}`}
+      style={{ minHeight: size === "small" ? "56px" : "72px" }}
     >
       <img 
         src={logo} 
