@@ -122,11 +122,6 @@ const Profile = () => {
     label: "Favorites",
     path: "/favorites",
     description: userRole === 'tasker' ? "Saved tasks" : "Saved taskers and tasks"
-  }, {
-    icon: Shield,
-    label: "Disputes",
-    path: "/disputes",
-    description: "Manage disputes"
   }];
 
   const settingsItems = [{
