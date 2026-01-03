@@ -69,6 +69,25 @@ const Auth = () => {
       agreeToTerms: false
     }
   });
+
+  // Watch password for strength indicator
+  const password = step2Form.watch("password") || "";
+  
+  // Calculate password strength
+  const getPasswordStrength = (pwd: string): { score: number; label: string } => {
+    if (!pwd) return { score: 0, label: "" };
+    
+    let score = 0;
+    if (pwd.length >= 8) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[0-9]/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+    
+    const labels = ["", "Weak", "Fair", "Good", "Strong"];
+    return { score, label: labels[score] };
+  };
+  
+  const passwordStrength = getPasswordStrength(password);
   const onLoginSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
@@ -437,6 +456,58 @@ const Auth = () => {
                 </button>
               </div>
               {step2Form.formState.errors.password && <p className="text-xs text-destructive">{step2Form.formState.errors.password.message}</p>}
+              {/* Password Strength Indicator */}
+              {password && (
+                <div className="flex flex-col gap-1.5 mt-1">
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4].map((level) => (
+                      <div
+                        key={level}
+                        className={`h-1.5 flex-1 rounded-full transition-all ${
+                          level <= passwordStrength.score
+                            ? passwordStrength.score === 1
+                              ? "bg-destructive"
+                              : passwordStrength.score === 2
+                              ? "bg-orange-500"
+                              : passwordStrength.score === 3
+                              ? "bg-yellow-500"
+                              : "bg-green-500"
+                            : "bg-muted"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className={`text-xs font-medium ${
+                      passwordStrength.score === 1
+                        ? "text-destructive"
+                        : passwordStrength.score === 2
+                        ? "text-orange-500"
+                        : passwordStrength.score === 3
+                        ? "text-yellow-600"
+                        : passwordStrength.score === 4
+                        ? "text-green-500"
+                        : "text-muted-foreground"
+                    }`}>
+                      {passwordStrength.label}
+                    </span>
+                  </div>
+                  <ul className="text-xs text-muted-foreground space-y-0.5">
+                    <li className={password.length >= 8 ? "text-green-500" : ""}>
+                      {password.length >= 8 ? "✓" : "○"} At least 8 characters
+                    </li>
+                    <li className={/[A-Z]/.test(password) ? "text-green-500" : ""}>
+                      {/[A-Z]/.test(password) ? "✓" : "○"} One uppercase letter
+                    </li>
+                    <li className={/[0-9]/.test(password) ? "text-green-500" : ""}>
+                      {/[0-9]/.test(password) ? "✓" : "○"} One number
+                    </li>
+                    <li className={/[^A-Za-z0-9]/.test(password) ? "text-green-500" : ""}>
+                      {/[^A-Za-z0-9]/.test(password) ? "✓" : "○"} One special character
+                    </li>
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
