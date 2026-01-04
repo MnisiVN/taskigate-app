@@ -61,9 +61,11 @@ export const useTaskerMonthlyStats = (userId: string | undefined) => {
           .from("wallet_ledger")
           .select("amount")
           .eq("wallet_id", wallet.id)
-          .eq("type", "release")
-          .gte("created_at", monthStart)
-          .lte("created_at", monthEnd);
+          .eq("status", "posted")
+          .eq("direction", "IN")
+          .in("type", ["release", "top_up", "refund"])
+          .gte("occurred_at", monthStart)
+          .lte("occurred_at", monthEnd);
 
         earningsThisMonth = ledgerEntries?.reduce((sum, entry) => sum + entry.amount, 0) || 0;
       }
