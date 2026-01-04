@@ -27,7 +27,7 @@ const DEFAULT_FILTERS: SearchFilters = {
   locationType: '',
   isUrgent: null,
   sortBy: 'recommended',
-  availableTasksOnly: false,
+  availableTasksOnly: true,
   tasksWithNoBids: false,
   location: '',
   invitedOnly: false,
