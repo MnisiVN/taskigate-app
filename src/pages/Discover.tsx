@@ -295,15 +295,14 @@ export default function Discover() {
   // Determine which tasks to display - use recommended tasks when that filter is active
   // Also filter out the user's own tasks and tasks already assigned to them - they should only appear in "My Tasks"
   const displayedTasks = useMemo(() => {
-    let tasks: any[];
-    if (activeQuickFilter === 'recommended' && profile?.role === 'tasker' && recommendedTasks) {
-      tasks = recommendedTasks as any[];
-    } else {
-      tasks = filteredTasks;
-    }
+    let result: any[];
+    
+    // Start with filtered tasks from useTaskSearch
+    result = [...filteredTasks];
+    
     // Filter out user's own tasks and tasks assigned to this tasker
     if (user?.id) {
-      tasks = tasks.filter(task => {
+      result = result.filter(task => {
         // Filter out tasks posted by this user
         if (task.client_id === user.id) return false;
         // Filter out tasks already assigned to this tasker
@@ -312,9 +311,63 @@ export default function Discover() {
       });
     }
     
+    // Apply quick filter-specific filtering
+    if (activeQuickFilter) {
+      const now = new Date();
+      const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
+      
+      switch (activeQuickFilter) {
+        case 'recommended':
+          // For taskers, use recommended tasks; otherwise show all sorted by recommendation
+          if (profile?.role === 'tasker' && recommendedTasks) {
+            result = (recommendedTasks as any[]).filter(task => {
+              if (user?.id) {
+                if (task.client_id === user.id) return false;
+                if (task.accepted_bid?.tasker_id === user.id) return false;
+              }
+              return true;
+            });
+          }
+          break;
+        case 'nearYou':
+          // Filter to tasks with location that match user's area
+          if (profile?.location) {
+            const userCity = profile.location.split(',')[0].trim().toLowerCase();
+            result = result.filter(task => {
+              if (!task.location) return false;
+              const taskCity = task.location.split(',')[0].trim().toLowerCase();
+              return taskCity.includes(userCity) || userCity.includes(taskCity);
+            });
+          }
+          break;
+        case 'new':
+          // Filter to tasks created in last 2 days
+          result = result.filter(task => new Date(task.created_at) > twoDaysAgo);
+          break;
+        case 'trending':
+          // Filter to tasks with bids
+          result = result.filter(task => (task.bid_count || 0) > 0);
+          break;
+        case 'urgent':
+          // Filter to urgent tasks only
+          result = result.filter(task => task.is_urgent);
+          break;
+        case 'remote':
+          // Filter to remote tasks only
+          result = result.filter(task => task.location_type === 'remote');
+          break;
+        case 'invited':
+          // Filter to tasks where user is preferred tasker
+          if (user?.id) {
+            result = result.filter(task => task.preferred_tasker_id === user.id);
+          }
+          break;
+      }
+    }
+    
     // Apply distance filter if coordinates are set
     if (filterCoords && filterDistance) {
-      tasks = tasks.filter(task => {
+      result = result.filter(task => {
         // If task has no coordinates, include it (fallback to text-based location)
         if (!task.latitude || !task.longitude) return true;
         
@@ -332,8 +385,8 @@ export default function Discover() {
       });
     }
     
-    return tasks;
-  }, [activeQuickFilter, profile?.role, recommendedTasks, filteredTasks, user?.id, filterCoords, filterDistance]);
+    return result;
+  }, [activeQuickFilter, profile?.role, profile?.location, recommendedTasks, filteredTasks, user?.id, filterCoords, filterDistance]);
 
   // Calculate quick filter counts to conditionally show chips
   const quickFilterCounts = useMemo(() => {
