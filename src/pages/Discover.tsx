@@ -490,7 +490,7 @@ export default function Discover() {
                     <Button
                       variant={filters.locationType === 'in-person' ? 'default' : 'outline'}
                       size="sm"
-                      className="flex-1 rounded-full"
+                      className="flex-1 rounded-xl"
                       onClick={() => updateFilter('locationType', filters.locationType === 'in-person' ? '' : 'in-person')}
                     >
                       In-person
@@ -498,7 +498,7 @@ export default function Discover() {
                     <Button
                       variant={filters.locationType === 'remote' ? 'default' : 'outline'}
                       size="sm"
-                      className="flex-1 rounded-full"
+                      className="flex-1 rounded-xl"
                       onClick={() => updateFilter('locationType', filters.locationType === 'remote' ? '' : 'remote')}
                     >
                       Remotely
@@ -506,7 +506,7 @@ export default function Discover() {
                     <Button
                       variant={!filters.locationType ? 'default' : 'outline'}
                       size="sm"
-                      className="flex-1 rounded-full"
+                      className="flex-1 rounded-xl"
                       onClick={() => updateFilter('locationType', '')}
                     >
                       All
