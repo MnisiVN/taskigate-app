@@ -33,8 +33,10 @@ export const useTaskerMonthlyStats = (userId: string | undefined) => {
       // Deduplicate task IDs
       const completedTaskIds = [...new Set(completionEvents?.map(e => e.task_id) || [])];
 
-      // 2. Filter to tasks where this user was the tasker (via accepted bid)
+      // 2. Filter to tasks where this user was the tasker (via accepted bid) and get bid amounts
       let tasksCompleted = 0;
+      let bidBasedEarnings = 0;
+      
       if (completedTaskIds.length > 0) {
         const { data: taskerTasks, error: tasksError } = await supabase
           .from("tasks")
@@ -42,7 +44,8 @@ export const useTaskerMonthlyStats = (userId: string | undefined) => {
             id,
             accepted_bid_id,
             bids!fk_tasks_accepted_bid!inner (
-              tasker_id
+              tasker_id,
+              amount
             )
           `)
           .in("id", completedTaskIds)
@@ -52,6 +55,11 @@ export const useTaskerMonthlyStats = (userId: string | undefined) => {
           console.error("Error fetching tasker tasks:", tasksError);
         } else {
           tasksCompleted = taskerTasks?.length || 0;
+          // Calculate earnings from the bid amounts of completed tasks
+          bidBasedEarnings = taskerTasks?.reduce((sum, task) => {
+            const bidAmount = Number((task.bids as any)?.amount || 0);
+            return sum + bidAmount;
+          }, 0) || 0;
         }
       }
 
@@ -139,12 +147,16 @@ export const useTaskerMonthlyStats = (userId: string | undefined) => {
         ? (reviewsReceived.reduce((sum, r) => sum + r.rating, 0) / reviewsReceived.length).toFixed(1)
         : null;
 
+      // Use bid-based earnings as primary (directly linked to completed tasks)
+      // Fall back to ledger/TradeSafe earnings only if bid-based is 0
+      const finalEarnings = bidBasedEarnings > 0 ? bidBasedEarnings : earningsThisMonth;
+
       return {
         tasksCompleted,
-        earningsThisMonth,
+        earningsThisMonth: finalEarnings,
         avgRatingReceived: avgRating,
         reviewsCount: reviewsReceived?.length || 0,
-        usedFallback,
+        usedFallback: bidBasedEarnings === 0 && usedFallback,
       };
     },
     enabled: !!userId,
