@@ -199,12 +199,20 @@ const Settings = () => {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate(-1)}
+              onClick={() => {
+                if (mobileShowMenu) {
+                  navigate(-1);
+                } else {
+                  setMobileShowMenu(true);
+                }
+              }}
               className="shrink-0 h-9 w-9"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <span className="text-base font-normal text-foreground">Account Settings</span>
+            <span className="text-base font-normal text-foreground">
+              {mobileShowMenu ? 'Account Settings' : menuItems.find(m => m.id === activeSection)?.label || 'Settings'}
+            </span>
           </div>
         </div>
 
@@ -281,17 +289,7 @@ const Settings = () => {
                     </div>
                   </>
                 ) : (
-                  <div className="space-y-4">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setMobileShowMenu(true)}
-                      className="gap-2 p-0"
-                    >
-                      <ArrowLeft className="h-4 w-4" />
-                      Back to Settings
-                    </Button>
-                    
+                  <div>
                     <SectionContent
                       activeSection={activeSection}
                       profile={profile}
