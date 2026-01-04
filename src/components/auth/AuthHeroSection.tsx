@@ -58,6 +58,9 @@ const AuthHeroSection = ({ variant = 'login' }: AuthHeroSectionProps) => {
         <img 
           src={logo} 
           alt="Taskigate" 
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
           className="w-48 h-auto mb-8 drop-shadow-xl" 
         />
 

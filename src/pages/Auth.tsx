@@ -52,16 +52,35 @@ const Auth = () => {
     signUp
   } = useAuth();
 
-  // Preload logo image
+  // Preload logo image (wait for full decode to avoid flashing)
   useEffect(() => {
+    let done = false;
+
     const img = new Image();
+    const markLoaded = () => {
+      if (done) return;
+      done = true;
+      setLogoLoaded(true);
+    };
+
+    img.onload = async () => {
+      try {
+        if (img.decode) await img.decode();
+      } catch {
+        // ignore
+      }
+      markLoaded();
+    };
+    img.onerror = markLoaded; // Still proceed if fails
     img.src = logo;
-    img.onload = () => setLogoLoaded(true);
-    img.onerror = () => setLogoLoaded(true); // Still proceed if fails
-    
-    // Fallback timeout to prevent infinite loading
-    const timeout = setTimeout(() => setLogoLoaded(true), 3000);
-    return () => clearTimeout(timeout);
+
+    // Fallback timeout to prevent infinite loading (more generous for slow networks)
+    const timeout = setTimeout(markLoaded, 15000);
+
+    return () => {
+      done = true;
+      clearTimeout(timeout);
+    };
   }, []);
 
   // Mark page ready when logo is loaded
@@ -269,6 +288,9 @@ const Auth = () => {
       <img 
         src={logo} 
         alt="Taskigate" 
+        loading="eager"
+        decoding="sync"
+        fetchPriority="high"
         className={`${size === "small" ? "h-8" : "w-32"} drop-shadow-lg`}
         style={{ height: size === "small" ? "32px" : "auto", width: size === "small" ? "auto" : "128px" }}
       />
