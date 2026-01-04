@@ -718,7 +718,7 @@ export const BidSubmissionForm = ({
             Cancel
           </Button>
           <Button type="submit" disabled={createBid.isPending || uploading} className="flex-1 h-11 font-medium rounded-full bg-success hover:bg-success/90 text-white">
-            {uploading ? "Uploading..." : createBid.isPending ? "Submitting..." : "Submit Bid"}
+            {uploading ? "Uploading..." : createBid.isPending ? "Submitting..." : "Submit Offer"}
           </Button>
         </div>
       </form>

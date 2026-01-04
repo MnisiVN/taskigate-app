@@ -59,7 +59,7 @@ export const AcceptedBidBanner = ({
               </div>
               <div>
                 <h3 className="font-bold text-base">
-                  {isTasker ? "Bid Accepted! 🎉" : "Awaiting Payment"}
+                  {isTasker ? "Offer Accepted! 🎉" : "Awaiting Payment"}
                 </h3>
                 <p className="text-xs text-muted-foreground">
                   {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
@@ -79,7 +79,7 @@ export const AcceptedBidBanner = ({
                 <div className="bg-background/50 backdrop-blur-sm rounded-lg p-3 border border-border/50">
                   <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
                     <DollarSign className="h-3.5 w-3.5" />
-                    <p className="text-xs font-medium">Bid Amount</p>
+                    <p className="text-xs font-medium">Offer Amount</p>
                   </div>
                   <p className="text-xl font-bold">R{bidAmount.toFixed(2)}</p>
                 </div>
@@ -93,7 +93,7 @@ export const AcceptedBidBanner = ({
                 </div>
               </div>
 
-              {/* Bid Comparison & Profitability */}
+              {/* Offer Comparison & Profitability */}
               <div className="grid grid-cols-2 gap-3">
                 {bidDifference !== null && (
                   <div className="bg-background/50 backdrop-blur-sm rounded-lg p-3 border border-border/50">
@@ -103,7 +103,7 @@ export const AcceptedBidBanner = ({
                       ) : (
                         <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
                       )}
-                      <p className="text-xs font-medium">vs Avg Bid</p>
+                      <p className="text-xs font-medium">vs Avg Offer</p>
                     </div>
                     <p className={cn(
                       "text-sm font-bold",

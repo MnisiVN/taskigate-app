@@ -601,7 +601,7 @@ export const TaskDetailsRevamped = ({
         budget: task.budget,
         budgetLabel: "Budget",
         primaryAction: {
-          label: "Submit Bid",
+          label: "Submit Offer",
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setIsBidDialogOpen(true)
         },
@@ -614,7 +614,7 @@ export const TaskDetailsRevamped = ({
         budget: task.budget,
         budgetLabel: "Budget",
         primaryAction: {
-          label: "Submit Bid",
+          label: "Submit Offer",
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
@@ -627,9 +627,9 @@ export const TaskDetailsRevamped = ({
     if (task.status === "open" && !isTaskOwner && userBid) {
       return {
         budget: `R${userBid.amount}`,
-        budgetLabel: "Your Bid",
+        budgetLabel: "Your Offer",
         primaryAction: {
-          label: "Bid Submitted",
+          label: "Offer Submitted",
           icon: <CheckCircle className="h-5 w-5" />,
           onClick: () => {},
           disabled: true,
@@ -644,7 +644,7 @@ export const TaskDetailsRevamped = ({
         budget: task.budget,
         budgetLabel: "Budget",
         primaryAction: {
-          label: `Review Bids (${totalBidCount})`,
+          label: `Review Offers (${totalBidCount})`,
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setBidsExpanded(true),
           disabled: totalBidCount === 0
