@@ -141,7 +141,7 @@ export const TaskCard = ({
         <LazyImage 
           src={displayImage} 
           alt={title} 
-          containerClassName="w-20 lg:w-full h-full lg:h-48 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl flex-shrink-0"
+          containerClassName="w-20 lg:w-full h-full lg:h-48 rounded-l-xl lg:rounded-l-none lg:rounded-t-xl flex-shrink-0 border-r border-border/30 lg:border-r-0 lg:border-b lg:border-border/30"
           className="w-full h-full object-cover"
         />
 
