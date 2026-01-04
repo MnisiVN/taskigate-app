@@ -455,9 +455,11 @@ export default function Discover() {
           </div>
           
           <Drawer>
+            <DrawerTrigger asChild>
               <Button variant="outline" size="icon" className="rounded-xl">
                 <SlidersHorizontal className="w-[18px] h-[18px]" />
               </Button>
+            </DrawerTrigger>
             <DrawerContent className="max-h-[92vh]">
               <DrawerHeader className="pb-2">
                 <DrawerTitle className="text-center">Filter Tasks</DrawerTitle>
