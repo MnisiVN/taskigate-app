@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { SettingsTab } from "@/components/profile/SettingsTab";
+import { NotificationsSettingsTab } from "@/components/profile/NotificationsSettingsTab";
 import { Separator } from "@/components/ui/separator";
 
 type SettingsSection = 'personal' | 'bank-account' | 'payment-policy' | 'notifications' | 'security' | 'language' | 'terms';
@@ -530,21 +531,7 @@ const SectionContent = ({
       );
 
     case 'notifications':
-      return (
-        <Card className="p-6">
-          <div className="space-y-4">
-            <div>
-              <h3 className="font-semibold text-lg">Notification Preferences</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Manage how you receive notifications
-              </p>
-            </div>
-            <Button onClick={() => navigate('/notifications-settings')} className="w-full">
-              Manage Notifications
-            </Button>
-          </div>
-        </Card>
-      );
+      return <NotificationsSettingsTab />;
 
     case 'security':
       return (
