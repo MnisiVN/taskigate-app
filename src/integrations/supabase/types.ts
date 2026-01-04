@@ -1791,6 +1791,10 @@ export type Database = {
           tasker_id: string
         }[]
       }
+      calculate_held_balance_from_escrows: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
       create_notification: {
         Args: {
           p_bid_id?: string
