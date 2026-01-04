@@ -3,13 +3,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Eye, EyeOff, Mail, Lock, User, MapPin, Phone, CreditCard, CheckCircle, DollarSign, Building2, Shield, Users, BadgeCheck, Gift } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, MapPin, Phone, CreditCard, CheckCircle, DollarSign, Building2, Shield, Users, BadgeCheck, Gift, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import logo from "@/assets/logo-taskigate.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
+
 import AuthHeroSection from "@/components/auth/AuthHeroSection";
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -279,7 +279,7 @@ const Auth = () => {
   if (!isPageReady) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <LoadingSpinner size="sm" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
