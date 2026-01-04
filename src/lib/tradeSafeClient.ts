@@ -77,7 +77,7 @@ export const tradeSafeClient = {
   updateSettings: async (tokenId: string, settings: any) => {
     try {
       const mutation = `
-        mutation UpdateTokenSettings($id: ID!, $input: TokenUpdateInput!) {
+        mutation UpdateTokenSettings($id: ID!, $input: TokenInput!) {
           tokenUpdate(id: $id, input: $input) {
             id
             settings {
@@ -105,7 +105,7 @@ export const tradeSafeClient = {
   addBankAccount: async (tokenId: string, account: BankAccount) => {
     try {
       const mutation = `
-        mutation AddBankAccount($id: ID!, $input: TokenUpdateInput!) {
+        mutation AddBankAccount($id: ID!, $input: TokenInput!) {
           tokenUpdate(id: $id, input: $input) {
             id
             bankAccount {
