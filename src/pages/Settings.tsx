@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { useTradeSafeToken } from "@/hooks/useTradeSafeToken";
 import { 
   User, Lock, Globe, Shield, LogOut, ArrowLeft, Bell, 
-  Camera, Loader2, Phone, MapPin, CreditCard, Building2,
+  Camera, Loader2, Phone, MapPin, Building2,
   FileText, ChevronRight
 } from "lucide-react";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
@@ -19,7 +19,7 @@ import { SettingsTab } from "@/components/profile/SettingsTab";
 import { NotificationsSettingsTab } from "@/components/profile/NotificationsSettingsTab";
 import { Separator } from "@/components/ui/separator";
 
-type SettingsSection = 'personal' | 'bank-account' | 'payment-policy' | 'notifications' | 'security' | 'language' | 'terms';
+type SettingsSection = 'personal' | 'bank-account' | 'notifications' | 'security' | 'language' | 'terms';
 
 interface ProfileData {
   first_name: string | null;
@@ -490,7 +490,6 @@ const SectionContent = ({
       );
 
     case 'bank-account':
-    case 'payment-policy':
       if (tokenLoading) {
         return (
           <Card className="p-8 flex items-center justify-center">

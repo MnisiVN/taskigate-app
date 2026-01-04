@@ -5,9 +5,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useWallet } from "@/hooks/useWallet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Zap } from "lucide-react";
+import { AlertCircle, Zap, Building2 } from "lucide-react";
 import { tradeSafeClient, TokenData } from "@/lib/tradeSafeClient";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
 interface WithdrawTabProps {
   tokenId: string;
@@ -17,6 +18,7 @@ interface WithdrawTabProps {
 
 export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawTabProps) => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [amount, setAmount] = useState('');
   const [useRTC, setUseRTC] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -71,16 +73,24 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
 
   if (!hasBankAccount) {
     return (
-      <Alert>
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          <p className="font-medium mb-2">Bank Account Required</p>
-          <p className="text-sm">
-            You need to add a bank account before you can withdraw funds. 
-            Bank details can be added once in the Settings tab.
-          </p>
-        </AlertDescription>
-      </Alert>
+      <div className="space-y-4">
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            <p className="font-medium mb-2">Bank Account Required</p>
+            <p className="text-sm">
+              You need to add a bank account before you can withdraw funds.
+            </p>
+          </AlertDescription>
+        </Alert>
+        <Button 
+          onClick={() => navigate('/settings')}
+          className="w-full gap-2"
+        >
+          <Building2 className="h-4 w-4" />
+          Add Bank Account
+        </Button>
+      </div>
     );
   }
 
