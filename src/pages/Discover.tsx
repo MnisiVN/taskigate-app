@@ -276,7 +276,7 @@ export default function Discover() {
     setSelectedSubcategories([]);
     setFilterSuburb("");
     setFilterCoords(null);
-    setFilterDistance(50);
+    setFilterDistance(100);
     localStorage.removeItem('discoverFilterPreferences');
   }, [clearFilters]);
 
@@ -285,7 +285,7 @@ export default function Discover() {
     let count = activeFiltersCount;
     if (selectedCategories.length > 0) count++;
     if (selectedSubcategories.length > 0) count++;
-    if (filterCoords && filterDistance !== 50) count++; // Count distance if coords set and not default
+    if (filterCoords && filterDistance !== 100) count++; // Count distance if coords set and not default
     if (filterCoords && filterSuburb) count++; // Count location filter
     if (filters.isUrgent === true) count++; // Count urgent only filter
     if (filters.tasksWithNoBids) count++; // Count no bids yet filter
@@ -504,7 +504,7 @@ export default function Discover() {
                   <div className="flex items-center justify-between mb-2">
                     <Label className="text-sm font-medium">Distance</Label>
                     <span className="text-xs text-muted-foreground">
-                      {filterDistance}km
+                      {filterDistance >= 100 ? '100km+' : `${filterDistance}km`}
                     </span>
                   </div>
                   <Slider 
@@ -519,7 +519,7 @@ export default function Discover() {
                   <div className="flex justify-between mt-1 px-0.5">
                     {distanceOptions.map((km) => (
                       <span key={km} className="text-[10px] text-muted-foreground">
-                        {km}
+                        {km >= 100 ? '100+' : km}
                       </span>
                     ))}
                   </div>
