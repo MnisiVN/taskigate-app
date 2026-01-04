@@ -504,7 +504,7 @@ export default function Discover() {
                   <div className="flex items-center justify-between mb-2">
                     <Label className="text-sm font-medium">Distance</Label>
                     <span className="text-xs text-muted-foreground">
-                      {filterDistance >= 100 ? '100km+' : `${filterDistance}km`}
+                      {filterDistance}km
                     </span>
                   </div>
                   <Slider 
@@ -519,7 +519,7 @@ export default function Discover() {
                   <div className="flex justify-between mt-1 px-0.5">
                     {distanceOptions.map((km) => (
                       <span key={km} className="text-[10px] text-muted-foreground">
-                        {km >= 100 ? '100+' : km}
+                        {km}
                       </span>
                     ))}
                   </div>
