@@ -316,10 +316,19 @@ const WalletsManagement = () => {
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: 'Available Balance',
       render: (wallet: any) => (
         <span className="font-bold text-lg">
           R{wallet.balance?.toLocaleString()}
+        </span>
+      ),
+    },
+    {
+      key: 'held_balance',
+      header: 'Held Balance',
+      render: (wallet: any) => (
+        <span className="font-medium text-lg text-muted-foreground">
+          R{(wallet.held_balance ?? 0).toLocaleString()}
         </span>
       ),
     },
