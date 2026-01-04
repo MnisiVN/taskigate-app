@@ -44,6 +44,7 @@ const getInitialFilters = (): SearchFilters => {
         isUrgent: parsed.isUrgent ?? null,
         tasksWithNoBids: parsed.tasksWithNoBids ?? false,
         sortBy: parsed.sortBy ?? 'recommended',
+        availableTasksOnly: parsed.availableTasksOnly ?? true,
       };
     }
   } catch {
@@ -193,7 +194,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
     setFilters(DEFAULT_FILTERS);
   };
 
-  // Persist isUrgent, tasksWithNoBids, and sortBy to localStorage
+  // Persist isUrgent, tasksWithNoBids, sortBy, and availableTasksOnly to localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem('discoverFilterPreferences');
@@ -203,11 +204,12 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
         isUrgent: filters.isUrgent,
         tasksWithNoBids: filters.tasksWithNoBids,
         sortBy: filters.sortBy,
+        availableTasksOnly: filters.availableTasksOnly,
       }));
     } catch {
       // Ignore storage errors
     }
-  }, [filters.isUrgent, filters.tasksWithNoBids, filters.sortBy]);
+  }, [filters.isUrgent, filters.tasksWithNoBids, filters.sortBy, filters.availableTasksOnly]);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
