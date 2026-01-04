@@ -34,7 +34,8 @@ const Settings = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   
-  const [activeSection, setActiveSection] = useState<SettingsSection>('personal');
+  const [activeSection, setActiveSection] = useState<SettingsSection>('notifications');
+  const [mobileShowMenu, setMobileShowMenu] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -248,14 +249,17 @@ const Settings = () => {
 
               {/* Mobile: Menu Cards when no section selected, or show section content */}
               <div className="lg:hidden">
-                {activeSection === 'personal' ? (
+                {mobileShowMenu ? (
                   <>
                     {/* Mobile Menu */}
                     <div className="space-y-3 mb-6">
                       {menuItems.map((item) => (
                         <button
                           key={item.id}
-                          onClick={() => setActiveSection(item.id)}
+                          onClick={() => {
+                            setActiveSection(item.id);
+                            setMobileShowMenu(false);
+                          }}
                           className={`w-full p-4 flex items-center gap-4 rounded-xl border transition-colors text-left ${
                             activeSection === item.id
                               ? 'bg-primary/5 border-primary/30'
@@ -281,7 +285,7 @@ const Settings = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setActiveSection('personal')}
+                      onClick={() => setMobileShowMenu(true)}
                       className="gap-2 p-0"
                     >
                       <ArrowLeft className="h-4 w-4" />
