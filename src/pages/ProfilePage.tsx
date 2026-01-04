@@ -31,7 +31,7 @@ interface ProfileData {
   avatar_url: string | null;
 }
 
-type TabValue = 'profile' | 'skills' | 'areas' | 'portfolio' | 'availability' | 'strikes';
+type TabValue = 'skills' | 'areas' | 'portfolio' | 'availability' | 'strikes';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -41,7 +41,7 @@ const ProfilePage = () => {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<TabValue>('profile');
+  const [activeTab, setActiveTab] = useState<TabValue>('skills');
   const [profile, setProfile] = useState<ProfileData>({
     first_name: "",
     last_name: "",
@@ -149,7 +149,6 @@ const ProfilePage = () => {
   const maxBioLength = 500;
 
   const tabs: { value: TabValue; icon: typeof User; label: string }[] = [
-    { value: 'profile', icon: User, label: 'Profile' },
     { value: 'skills', icon: Wrench, label: 'Skills' },
     { value: 'areas', icon: MapPinned, label: 'Areas' },
     { value: 'portfolio', icon: Images, label: 'Portfolio' },
@@ -287,16 +286,6 @@ const ProfilePage = () => {
           {/* Tab Content */}
           {isTasker && userId ? (
             <>
-              {activeTab === 'profile' && (
-                <ProfileFormFields
-                  profile={profile}
-                  setProfile={setProfile}
-                  saving={saving}
-                  bioLength={bioLength}
-                  maxBioLength={maxBioLength}
-                  handleSave={handleSave}
-                />
-              )}
               {activeTab === 'skills' && <SkillsSection userId={userId} />}
               {activeTab === 'areas' && <ServiceAreasSection userId={userId} />}
               {activeTab === 'portfolio' && <PortfolioSection userId={userId} />}
