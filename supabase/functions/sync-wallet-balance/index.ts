@@ -123,15 +123,22 @@ Deno.serve(async (req) => {
     let updatedAvailableBalance = previousBalance;
 
     if (Math.abs(difference) > 0.01) {
-      // Use direct insert with proper enum casting instead of RPC to avoid type issues
+      // IMPORTANT: recalculate_wallet_balance only considers ledger rows with:
+      // - status = 'posted'
+      // - type in ('top_up','release','refund','credit') for IN
+      // - type in ('withdrawal','deposit','fee','debit') for OUT
+      // So we must write a compatible ledger entry (credit/debit, posted) for the sync to “stick”.
+      const syncEntryType = difference > 0 ? 'credit' : 'debit';
+      const syncDirection = difference > 0 ? 'IN' : 'OUT';
+
       const { error: ledgerError } = await supabase
         .from('wallet_ledger')
         .insert({
           wallet_id: wallet.id,
-          type: difference > 0 ? 'adjustment' : 'adjustment',
+          type: syncEntryType,
           amount: Math.abs(difference),
-          direction: difference > 0 ? 'IN' : 'OUT',
-          status: 'completed',
+          direction: syncDirection,
+          status: 'posted',
           external_provider: 'tradesafe_sync',
           external_event_id: `sync_${Date.now()}`,
           occurred_at: new Date().toISOString(),
