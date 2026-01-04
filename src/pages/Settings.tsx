@@ -174,7 +174,6 @@ const Settings = () => {
   const menuItems: { id: SettingsSection; icon: typeof User; label: string; description: string }[] = [
     { id: 'personal', icon: User, label: 'Personal Information', description: 'Update your personal details' },
     { id: 'bank-account', icon: Building2, label: 'Bank Account', description: 'Manage your bank details' },
-    { id: 'payment-policy', icon: CreditCard, label: 'Payment Policy', description: 'Configure payout settings' },
     { id: 'notifications', icon: Bell, label: 'Notifications', description: 'Manage notification preferences' },
     { id: 'security', icon: Lock, label: 'Privacy & Security', description: 'Password and security settings' },
     { id: 'language', icon: Globe, label: 'Language & Region', description: 'English (South Africa)' },
