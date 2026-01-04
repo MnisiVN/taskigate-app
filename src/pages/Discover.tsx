@@ -455,16 +455,9 @@ export default function Discover() {
           </div>
           
           <Drawer>
-            <DrawerTrigger asChild>
-              <Button variant="outline" size="icon" className="relative rounded-xl">
+              <Button variant="outline" size="icon" className="rounded-xl">
                 <SlidersHorizontal className="w-[18px] h-[18px]" />
-                {totalActiveFiltersCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
-                    {totalActiveFiltersCount}
-                  </Badge>
-                )}
               </Button>
-            </DrawerTrigger>
             <DrawerContent className="max-h-[92vh]">
               <DrawerHeader className="pb-2">
                 <DrawerTitle className="text-center">Filter Tasks</DrawerTitle>
