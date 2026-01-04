@@ -24,7 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { LocationAutocomplete } from "@/components/LocationAutocomplete";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail, Target } from "lucide-react";
+import { Search, Mic, SlidersHorizontal, TrendingUp, Sparkles, Clock, Wifi, Plus, Calendar, MapPin, ArrowDown, ArrowUp, Loader2, Mail, Target, Star, DollarSign } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useMemo, useState, useRef, useEffect, useCallback } from "react";
@@ -576,54 +576,78 @@ export default function Discover() {
                   <RadioGroup 
                     value={filters.sortBy} 
                     onValueChange={(value: any) => updateFilter('sortBy', value)}
-                    className="grid grid-cols-2 gap-2"
+                    className="space-y-2"
                   >
                     <Label 
                       htmlFor="sort-recommended" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
+                        "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'recommended' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
                       <RadioGroupItem value="recommended" id="sort-recommended" className="sr-only" />
-                      <Sparkles className="h-4 w-4 text-primary" />
-                      <span className="text-sm">Best Match</span>
+                      <Star className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">Recommended</span>
                     </Label>
                     
                     <Label 
                       htmlFor="sort-newest" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
+                        "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'newest' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
                       <RadioGroupItem value="newest" id="sort-newest" className="sr-only" />
-                      <Clock className="h-4 w-4 text-blue-500" />
-                      <span className="text-sm">Newest</span>
+                      <Clock className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">Most recently posted</span>
+                    </Label>
+                    
+                    <Label 
+                      htmlFor="sort-due-soon" 
+                      className={cn(
+                        "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors",
+                        filters.sortBy === 'due_soon' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
+                      )}
+                    >
+                      <RadioGroupItem value="due_soon" id="sort-due-soon" className="sr-only" />
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">Due soon</span>
                     </Label>
                     
                     <Label 
                       htmlFor="sort-closest" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
+                        "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'closest' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
                       <RadioGroupItem value="closest" id="sort-closest" className="sr-only" />
-                      <MapPin className="h-4 w-4 text-green-500" />
-                      <span className="text-sm">Nearest</span>
+                      <MapPin className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">Closest to me</span>
+                    </Label>
+                    
+                    <Label 
+                      htmlFor="sort-budget-low" 
+                      className={cn(
+                        "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors",
+                        filters.sortBy === 'budget_low' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
+                      )}
+                    >
+                      <RadioGroupItem value="budget_low" id="sort-budget-low" className="sr-only" />
+                      <DollarSign className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">Lowest price</span>
                     </Label>
                     
                     <Label 
                       htmlFor="sort-budget-high" 
                       className={cn(
-                        "flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-colors",
+                        "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors",
                         filters.sortBy === 'budget_high' ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
                       )}
                     >
                       <RadioGroupItem value="budget_high" id="sort-budget-high" className="sr-only" />
-                      <ArrowUp className="h-4 w-4 text-amber-500" />
-                      <span className="text-sm">Highest Pay</span>
+                      <DollarSign className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">Highest price</span>
                     </Label>
                   </RadioGroup>
                 </div>
