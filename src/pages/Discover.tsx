@@ -119,14 +119,23 @@ export default function Discover() {
 
   // Save filter preferences to localStorage whenever they change
   useEffect(() => {
-    const filterPreferences = {
-      selectedCategories,
-      selectedSubcategories,
-      filterSuburb,
-      filterCoords,
-      filterDistance,
-    };
-    localStorage.setItem('discoverFilterPreferences', JSON.stringify(filterPreferences));
+    try {
+      const saved = localStorage.getItem('discoverFilterPreferences');
+      const current = saved ? JSON.parse(saved) : {};
+      localStorage.setItem(
+        'discoverFilterPreferences',
+        JSON.stringify({
+          ...current,
+          selectedCategories,
+          selectedSubcategories,
+          filterSuburb,
+          filterCoords,
+          filterDistance,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
   }, [selectedCategories, selectedSubcategories, filterSuburb, filterCoords, filterDistance]);
 
   // Haversine formula to calculate distance between two coordinates in km
