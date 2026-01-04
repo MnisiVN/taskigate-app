@@ -157,12 +157,12 @@ export const CategoryMultiSelect = ({
         <SheetTrigger asChild>
           <Button
             variant="outline"
-            className={cn("w-full", className)}
+            className={cn("w-full justify-between", className)}
             role="combobox"
             aria-expanded={open}
           >
-            <span className="truncate">{displayText}</span>
-            <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <span className="truncate text-left">{displayText}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </SheetTrigger>
         <SheetContent side="bottom" className="h-screen h-[100dvh] max-h-screen max-h-[100dvh] z-[100] flex flex-col p-0">
