@@ -35,7 +35,7 @@ export const BannerCarousel = () => {
     {
       id: "1",
       title: "Need a Hand Today?",
-      subtitle: "Post a task and get bids in minutes. Quick. Easy. Reliable.",
+      subtitle: "Post a task and get offers in minutes. Quick. Easy. Reliable.",
       bgColor: "bg-gradient-to-br from-primary/90 to-primary",
       textColor: "text-primary-foreground",
       buttonText: "Post Task",

@@ -176,7 +176,7 @@ export const TaskCard = ({
 
               {bidCount > 0 && isOpenForBidding && (
                 <span className="text-[11px] lg:text-base font-medium text-primary">
-                  {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                  {bidCount} {bidCount === 1 ? "offer" : "offers"}
                 </span>
               )}
             </div>

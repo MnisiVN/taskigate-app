@@ -168,7 +168,7 @@ export const BidsReviewSheet = ({
             </div>
           </div>
           <Badge variant="secondary" className="text-[10px] rounded-full">
-            {totalBidCount} bid{totalBidCount !== 1 ? 's' : ''}
+            {totalBidCount} offer{totalBidCount !== 1 ? 's' : ''}
           </Badge>
         </div>
       </div>
@@ -299,7 +299,7 @@ export const BidsReviewSheet = ({
         <DrawerContent className="max-h-[92vh]">
           
           <DrawerHeader className="pb-2 pt-0">
-            <DrawerTitle className="text-lg text-center">Review Bids</DrawerTitle>
+            <DrawerTitle className="text-lg text-center">Review Offers</DrawerTitle>
           </DrawerHeader>
           <BidsContent />
         </DrawerContent>
@@ -308,7 +308,7 @@ export const BidsReviewSheet = ({
   return <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[85vh] p-0 overflow-hidden">
         <DialogHeader className="p-4 pb-2">
-          <DialogTitle>Review Bids</DialogTitle>
+          <DialogTitle>Review Offers</DialogTitle>
         </DialogHeader>
         <BidsContent />
       </DialogContent>

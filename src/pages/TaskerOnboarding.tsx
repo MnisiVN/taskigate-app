@@ -36,7 +36,7 @@ export default function TaskerOnboarding() {
       // All steps completed
       toast({
         title: "Onboarding Complete!",
-        description: "Your tasker profile is now ready. Start bidding on tasks!",
+        description: "Your tasker profile is now ready. Start making offers on tasks!",
       });
       navigate("/discover");
     }

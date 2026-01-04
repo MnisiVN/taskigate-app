@@ -284,7 +284,7 @@ export const TaskDetails = ({
   const canBid = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker;
   const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
   const handleAcceptBid = async (bidId: string) => {
-    setLoadingMessage("Accepting bid...");
+    setLoadingMessage("Accepting offer...");
     setProcessingBid(true);
     try {
       const result = await updateBidStatus.mutateAsync({
@@ -323,7 +323,7 @@ export const TaskDetails = ({
         setProcessingBid(false);
       }
     } catch (error: any) {
-      console.error("Error accepting bid:", error);
+      console.error("Error accepting offer:", error);
       const errorMsg = error?.message || String(error);
       const errorLower = errorMsg.toLowerCase();
       let friendlyMsg: string;
@@ -355,7 +355,7 @@ export const TaskDetails = ({
       } else if (errorLower.includes("payment") || errorLower.includes("checkout")) {
         friendlyMsg = "Payment setup failed. Please try again or contact support.";
       } else if (errorLower.includes("already")) {
-        friendlyMsg = "This bid has already been processed.";
+        friendlyMsg = "This offer has already been processed.";
       } else if (errorLower.includes("token") || errorLower.includes("profile incomplete")) {
         friendlyMsg = "Account verification failed. Please ensure your profile is complete.";
       } else if (errorLower.includes("tradesafe")) {
@@ -363,7 +363,7 @@ export const TaskDetails = ({
         actionLabel = "Retry";
         onAction = () => handleAcceptBid((error as any).bidId || "");
       } else {
-        friendlyMsg = `Failed to accept bid: ${errorMsg}`;
+        friendlyMsg = `Failed to accept offer: ${errorMsg}`;
       }
       toast.error(friendlyMsg, {
         duration: 15000,
@@ -384,7 +384,7 @@ export const TaskDetails = ({
         status: "rejected"
       });
     } catch (error: any) {
-      const friendlyMsg = "We couldn't reject this bid. Please try again.";
+      const friendlyMsg = "We couldn't reject this offer. Please try again.";
       toast.error(friendlyMsg);
     } finally {
       setProcessingBid(false);
@@ -609,13 +609,13 @@ export const TaskDetails = ({
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center space-x-3">
                             <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
-                            <span className="text-sm md:text-base font-medium text-primary">Open for Bids</span>
+                            <span className="text-sm md:text-base font-medium text-primary">Open for Offers</span>
                           </div>
                           <span className="text-xs md:text-sm text-muted-foreground">{task.timeAgo}</span>
                         </div>
                         <p className="text-xs md:text-sm text-foreground mt-2">
                           <Eye className="inline h-3 w-3 md:h-4 md:w-4 mr-1" />
-                          {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"} received
+                          {totalBidCount} {totalBidCount === 1 ? "offer" : "offers"} received
                         </p>
                       </div>
                     </Card>
@@ -706,7 +706,7 @@ export const TaskDetails = ({
                             {canBid ? <div className="flex flex-col gap-3">
                                 <Button className="w-full py-6 rounded-lg font-medium text-base" onClick={() => setIsBidDialogOpen(true)}>
                                   <Gavel className="h-5 w-5 mr-2" />
-                                  Submit Your Bid
+                                  Submit Your Offer
                                 </Button>
                                 <Button variant="outline" size="lg" className="w-full py-6" onClick={() => setIsMessageSheetOpen(true)}>
                                   <MessageSquare className="h-5 w-5 mr-2" />
@@ -715,7 +715,7 @@ export const TaskDetails = ({
                               </div> : userBid ? <div className="flex flex-col gap-3">
                                 <div className="p-4 bg-success/10 border border-success/20 rounded-lg text-center">
                                   <Check className="h-6 w-6 mx-auto mb-2 text-success" />
-                                  <p className="font-semibold text-success">Bid Submitted</p>
+                                  <p className="font-semibold text-success">Offer Submitted</p>
                                   <p className="text-2xl font-bold text-foreground mt-1">R{userBid.amount}</p>
                                 </div>
                                 <Button variant="outline" size="lg" className="w-full py-6" onClick={() => setIsMessageSheetOpen(true)}>
@@ -723,7 +723,7 @@ export const TaskDetails = ({
                                   Message Client
                                 </Button>
                               </div> : shouldShowBecomeTaskerInvite ? <Button className="w-full py-6 text-base" onClick={() => navigate("/become-tasker")}>
-                                Become a Tasker to Submit Bids
+                                Become a Tasker to Submit Offers
                               </Button> : null}
                           </CardContent>
                         </Card>
@@ -737,10 +737,10 @@ export const TaskDetails = ({
                           <Card>
                             <CardContent className="p-4">
                               <div className="flex items-center justify-between mb-3">
-                                <h3 className="text-sm font-semibold text-foreground">Bids Received</h3>
+                                <h3 className="text-sm font-semibold text-foreground">Offers Received</h3>
                                 <div className="flex items-center space-x-2">
                                   <span className="text-sm text-muted-foreground">
-                                    {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+                                    {totalBidCount} {totalBidCount === 1 ? "offer" : "offers"}
                                   </span>
                                   <ChevronDown className="h-4 w-4 text-muted-foreground" />
                                 </div>
@@ -780,7 +780,7 @@ export const TaskDetails = ({
                                   </div>)}
 
                                 {totalBidCount > 2 && <button className="w-full py-2 text-sm text-primary font-medium">
-                                    View All Bids ({totalBidCount})
+                                    View All Offers ({totalBidCount})
                                   </button>}
                               </div>
                             </CardContent>
@@ -799,7 +799,7 @@ export const TaskDetails = ({
                       </Button>
                       <Button className="flex-1 h-12 rounded-lg font-medium" onClick={() => setIsBidDialogOpen(true)}>
                         <Gavel className="h-4 w-4 mr-2" />
-                        Submit Bid
+                        Submit Offer
                       </Button>
                     </div> : userBid ? <div className="flex space-x-3">
                       <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
@@ -807,11 +807,11 @@ export const TaskDetails = ({
                       </Button>
                       <Button variant="outline" className="flex-1 h-12" disabled>
                         <Check className="h-4 w-4 mr-2" />
-                        Bid Submitted
+                        Offer Submitted
                       </Button>
                     </div> : shouldShowBecomeTaskerInvite ? <div className="flex space-x-3">
                       <Button className="flex-1 h-12" onClick={() => navigate("/become-tasker")}>
-                        Become a Tasker to Bid
+                        Become a Tasker to Make Offers
                       </Button>
                     </div> : null}
                 </div>
@@ -827,16 +827,16 @@ export const TaskDetails = ({
                   {/* Status Banner */}
                   <section className="px-[5px] md:px-0 py-2 md:py-0">
                     <div className="px-4 md:px-6 py-3 md:py-4 bg-primary/10 border border-primary/20 rounded-lg">
-                      <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
                           <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
-                          <span className="text-sm font-medium text-primary">Receiving Bids</span>
+                          <span className="text-sm font-medium text-primary">Receiving Offers</span>
                         </div>
                         <span className="text-xs text-muted-foreground">{task.timeAgo}</span>
                       </div>
                       <div className="mt-2 text-xs text-foreground">
                         <Eye className="inline h-3 w-3 mr-1" />
-                        {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"} received
+                        {totalBidCount} {totalBidCount === 1 ? "offer" : "offers"} received
                       </div>
                     </div>
                   </section>
@@ -911,23 +911,23 @@ export const TaskDetails = ({
                       {totalBidCount > 0 && bids && bids.length > 0 && <section className="px-[5px] md:hidden">
                           <Card>
                             <CardContent className="p-[5px]">
-                              <h3 className="text-sm font-semibold text-foreground mb-3">Bid Statistics</h3>
+                              <h3 className="text-sm font-semibold text-foreground mb-3">Offer Statistics</h3>
                               <div className="grid grid-cols-3 gap-3">
                                 <div className="p-3 bg-primary/5 rounded-lg">
                                   <div className="text-lg font-bold text-primary">
                                     R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
                                   </div>
-                                  <div className="text-xs text-muted-foreground">Avg Bid</div>
+                                  <div className="text-xs text-muted-foreground">Avg Offer</div>
                                 </div>
                                 <div className="p-3 bg-primary/5 rounded-lg">
                                   <div className="text-lg font-bold text-primary">{totalBidCount}</div>
-                                  <div className="text-xs text-muted-foreground">Total Bids</div>
+                                  <div className="text-xs text-muted-foreground">Total Offers</div>
                                 </div>
                                 <div className="p-3 bg-primary/5 rounded-lg">
                                   <div className="text-lg font-bold text-primary">
                                     R{Math.min(...bids.map(bid => bid.amount))}
                                   </div>
-                                  <div className="text-xs text-muted-foreground">Lowest Bid</div>
+                                  <div className="text-xs text-muted-foreground">Lowest Offer</div>
                                 </div>
                               </div>
                             </CardContent>
@@ -938,7 +938,7 @@ export const TaskDetails = ({
                       <section className="px-[5px] md:px-0">
                         <div className="bg-background rounded-lg p-4 md:p-6 shadow-card border border-border">
                           <div className="flex items-center justify-between mb-3 md:mb-4">
-                            <h3 className="text-sm md:text-lg font-semibold text-foreground">Bids Received</h3>
+                            <h3 className="text-sm md:text-lg font-semibold text-foreground">Offers Received</h3>
                             {totalBidCount > 0 && <span className="px-2 md:px-3 py-1 md:py-1.5 bg-accent text-accent-foreground text-xs md:text-sm rounded-full font-medium">
                                 {totalBidCount} New
                               </span>}
@@ -1023,13 +1023,13 @@ export const TaskDetails = ({
                               e.stopPropagation();
                               setBidsExpanded(true);
                             }} className="text-sm text-primary font-medium hover:underline">
-                                        View All {totalBidCount} Bids
+                                        View All {totalBidCount} Offers
                                       </button>
                                     </div>}
                                 </div>}
                             </> : <div className="text-center py-8 text-muted-foreground">
                               <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                              <p className="text-sm">No bids yet. Check back soon!</p>
+                              <p className="text-sm">No offers yet. Check back soon!</p>
                             </div>}
                         </div>
                       </section>
@@ -1041,7 +1041,7 @@ export const TaskDetails = ({
                           <div className="flex gap-3">
                             <Button className="flex-1 py-6 text-base" onClick={() => setBidsExpanded(true)} disabled={totalBidCount === 0}>
                               <Check className="h-5 w-5 mr-2" />
-                              Review All Bids ({totalBidCount})
+                              Review All Offers ({totalBidCount})
                             </Button>
                             <Button variant="outline" size="lg" className="px-6" onClick={() => setIsCancelDialogOpen(true)}>
                               <Trash2 className="h-5 w-5 mr-2" />
@@ -1057,23 +1057,23 @@ export const TaskDetails = ({
                       {/* Task Performance Stats */}
                       {isTaskOwner && totalBidCount > 0 && bids && bids.length > 0 && <section>
                           <div className="bg-background rounded-lg p-[5px] shadow-card border border-border">
-                            <h3 className="text-base font-semibold text-foreground mb-3">Bid Statistics</h3>
+                            <h3 className="text-base font-semibold text-foreground mb-3">Offer Statistics</h3>
                             <div className="grid grid-cols-3 gap-3">
                               <div className="p-4 bg-primary/5 rounded-lg">
                                 <div className="text-2xl font-bold text-primary">
                                   R{Math.round(bids.reduce((acc, bid) => acc + bid.amount, 0) / bids.length)}
                                 </div>
-                                <div className="text-sm text-muted-foreground">Avg Bid</div>
+                                <div className="text-sm text-muted-foreground">Avg Offer</div>
                               </div>
                               <div className="p-4 bg-primary/5 rounded-lg">
                                 <div className="text-2xl font-bold text-primary">{totalBidCount}</div>
-                                <div className="text-sm text-muted-foreground">Total Bids</div>
+                                <div className="text-sm text-muted-foreground">Total Offers</div>
                               </div>
                               <div className="p-4 bg-primary/5 rounded-lg">
                                 <div className="text-2xl font-bold text-primary">
                                   R{Math.min(...bids.map(bid => bid.amount))}
                                 </div>
-                                <div className="text-sm text-muted-foreground">Lowest Bid</div>
+                                <div className="text-sm text-muted-foreground">Lowest Offer</div>
                               </div>
                             </div>
                           </div>
@@ -1110,7 +1110,7 @@ export const TaskDetails = ({
                 <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-[5px] py-3 z-40 safe-area-bottom">
                   <Button className="w-full h-12" onClick={() => setBidsExpanded(true)} disabled={totalBidCount === 0}>
                     <Check className="h-4 w-4 mr-2" />
-                    Review Bids ({totalBidCount})
+                    Review Offers ({totalBidCount})
                   </Button>
                 </div>
               </div>;
@@ -1130,7 +1130,7 @@ export const TaskDetails = ({
                           <div className="w-2 h-2 bg-warning rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-warning">Awaiting Payment</span>
                         </div>
-                        <span className="text-xs text-muted-foreground">Bid accepted {task.timeAgo}</span>
+                        <span className="text-xs text-muted-foreground">Offer accepted {task.timeAgo}</span>
                       </div>
                       <div className="mt-2 text-xs text-muted-foreground">
                         <Clock className="inline h-3 w-3 mr-1" />
@@ -1182,11 +1182,11 @@ export const TaskDetails = ({
                     </div>
                   </section>
 
-                  {/* Your Accepted Bid */}
+                  {/* Your Accepted Offer */}
                   <section className="px-[5px]">
                     <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                       <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-sm font-semibold text-foreground">Your Accepted Bid</h2>
+                        <h2 className="text-sm font-semibold text-foreground">Your Accepted Offer</h2>
                         <span className="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
                           <Check className="inline h-3 w-3 mr-1" />
                           Accepted
@@ -1195,7 +1195,7 @@ export const TaskDetails = ({
 
                       <div className="bg-gradient-to-r from-success/5 to-success/10 rounded-lg p-3 border border-success/20">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm font-medium text-foreground">Your Bid Amount</span>
+                          <span className="text-sm font-medium text-foreground">Your Offer Amount</span>
                           <span className="text-lg font-bold text-success">
                             {acceptedBid ? `R${acceptedBid.amount}` : task.budget}
                           </span>
@@ -1278,11 +1278,11 @@ export const TaskDetails = ({
                     </div>
                   </section>
 
-                  {/* Other Bids */}
+                  {/* Other Offers */}
                   {otherBids && otherBids.length > 0 && <section className="px-[5px]">
                       <div className="bg-background rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center justify-between mb-3">
-                          <h2 className="text-sm font-semibold text-foreground">Other Bids ({totalBidCount - 1})</h2>
+                          <h2 className="text-sm font-semibold text-foreground">Other Offers ({totalBidCount - 1})</h2>
                           <button className="text-xs text-primary font-medium">View All</button>
                         </div>
 
@@ -1351,7 +1351,7 @@ export const TaskDetails = ({
                           <div className="w-2 h-2 bg-warning rounded-full animate-pulse"></div>
                           <span className="text-sm font-medium text-warning">Awaiting Your Payment</span>
                         </div>
-                        <span className="text-xs text-muted-foreground">Bid accepted {task.timeAgo}</span>
+                        <span className="text-xs text-muted-foreground">Offer accepted {task.timeAgo}</span>
                       </div>
                       <div className="mt-2 text-xs text-muted-foreground">
                         <Clock className="inline h-3 w-3 mr-1" />
@@ -1372,7 +1372,7 @@ export const TaskDetails = ({
 
                   {/* Assigned Tasker Card */}
                   {acceptedBid && acceptedBid.profiles && <section className="px-[5px] md:px-0">
-                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Bid" etaDays={acceptedBid.eta_days} />
+                      <AssignedTaskerCard tasker={acceptedBid.profiles} bidAmount={acceptedBid.amount} bidMessage={acceptedBid.message} timeEstimate={(acceptedBid as any).time_estimate} onMessageClick={() => setIsMessageSheetOpen(true)} showMessageButton={true} title="Your Accepted Offer" etaDays={acceptedBid.eta_days} />
                     </section>}
 
                   {/* Task Photos Card */}
@@ -1421,12 +1421,12 @@ export const TaskDetails = ({
                     </div>
                   </section>
 
-                  {/* Other Bids */}
+                  {/* Other Offers */}
                   {otherBids && otherBids.length > 0 && <section className="px-[5px] md:px-0 py-2 md:py-0">
                       <div className="bg-card rounded-lg p-4 shadow-card border border-border">
                         <div className="flex items-center justify-between mb-3">
                           <h2 className="text-sm md:text-base font-semibold text-foreground">
-                            Other Bids ({totalBidCount - 1})
+                            Other Offers ({totalBidCount - 1})
                           </h2>
                           <button className="text-xs text-primary font-medium hover:underline" onClick={() => setBidsExpanded(true)}>
                             View All
@@ -1568,12 +1568,12 @@ export const TaskDetails = ({
                     </section>
                   )}
 
-                  {/* Your Bid Reminder */}
+                  {/* Your Offer Reminder */}
                   {acceptedBid && <section className="px-[5px]">
                       <Card className="bg-card border-border">
                         <CardHeader className="pb-3">
                           <div className="flex items-center justify-between">
-                            <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Bid</CardTitle>
+                            <CardTitle className="text-sm font-semibold text-foreground">Your Accepted Offer</CardTitle>
                             <Badge className="bg-success/10 text-success border-success/20">
                               <Check className="h-3 w-3 mr-1" />
                               Accepted
@@ -1582,7 +1582,7 @@ export const TaskDetails = ({
                         </CardHeader>
                         <CardContent className="space-y-3">
                           <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                            <span className="text-sm text-muted-foreground">Bid Amount</span>
+                            <span className="text-sm text-muted-foreground">Offer Amount</span>
                             <span className="text-xl font-bold text-foreground">R{acceptedBid.amount}</span>
                           </div>
                           <div className="flex items-center justify-between">

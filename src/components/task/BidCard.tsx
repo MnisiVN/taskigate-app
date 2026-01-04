@@ -93,7 +93,7 @@ export function BidCard({ bid, onAccept, onViewProfile, showActions = true, isOw
                   onClick={() => onAccept?.(bid.id)}
                   className="flex-1"
                 >
-                  Accept Bid
+                  Accept Offer
                 </Button>
                 <Button
                   size="sm"
@@ -108,7 +108,7 @@ export function BidCard({ bid, onAccept, onViewProfile, showActions = true, isOw
             {isOwn && (
               <div className="pt-1">
                 <Badge variant="default" className="text-xs">
-                  Your Bid
+                  Your Offer
                 </Badge>
               </div>
             )}

@@ -81,13 +81,13 @@ const BidsManagement = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Bid status updated');
+      toast.success('Offer status updated');
       queryClient.invalidateQueries({ queryKey: ['admin-bids'] });
       setSelectedBid(null);
       setNewStatus('');
     },
     onError: (error) => {
-      toast.error('Failed to update bid status');
+      toast.error('Failed to update offer status');
       console.error(error);
     }
   });
@@ -151,7 +151,7 @@ const BidsManagement = () => {
     },
     {
       key: 'amount',
-      header: 'Bid Amount',
+      header: 'Offer Amount',
       render: (bid: any) => (
         <div>
           <span className="font-semibold">R{bid.amount?.toLocaleString()}</span>
@@ -194,8 +194,8 @@ const BidsManagement = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Bids Management</h1>
-            <p className="text-muted-foreground">Manage all platform bids</p>
+            <h1 className="text-3xl font-bold">Offers Management</h1>
+            <p className="text-muted-foreground">Manage all platform offers</p>
           </div>
           <div className="flex items-center gap-2">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -221,7 +221,7 @@ const BidsManagement = () => {
           columns={columns}
           data={bids || []}
           isLoading={isLoading}
-          searchPlaceholder="Search bids..."
+          searchPlaceholder="Search offers..."
           searchKeys={['tasker', 'task', 'message'] as any}
         />
 
@@ -229,19 +229,19 @@ const BidsManagement = () => {
           <DialogContent className="max-w-2xl max-h-[90vh] w-full overflow-hidden">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-3">
-                <span>Bid Details</span>
+                <span>Offer Details</span>
                 {viewBid && getBidStatusBadge(viewBid.status)}
               </DialogTitle>
             </DialogHeader>
             {viewBid && (
               <ScrollArea className="max-h-[70vh]">
                 <div className="space-y-6 pr-4 w-full max-w-full box-border">
-                  {/* Bid Amount & ETA */}
+                  {/* Offer Amount & ETA */}
                   <div className="grid grid-cols-[1fr_1fr] gap-3">
                     <div className="flex items-center gap-2 p-3 bg-muted rounded-lg overflow-hidden">
                       <DollarSign className="h-5 w-5 text-muted-foreground shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs text-muted-foreground">Bid Amount</p>
+                        <p className="text-xs text-muted-foreground">Offer Amount</p>
                         <p className="text-lg font-bold truncate">R{viewBid.amount?.toLocaleString()}</p>
                       </div>
                     </div>
@@ -398,7 +398,7 @@ const BidsManagement = () => {
         <Dialog open={!!selectedBid} onOpenChange={() => setSelectedBid(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Change Bid Status</DialogTitle>
+              <DialogTitle>Change Offer Status</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">

@@ -28,7 +28,7 @@ const steps = [
   {
     icon: Briefcase,
     title: "Post or Find Tasks",
-    description: "Need help? Post a task and receive bids from verified taskers. Looking for work? Browse available tasks and submit competitive bids.",
+    description: "Need help? Post a task and receive offers from verified taskers. Looking for work? Browse available tasks and submit competitive offers.",
     color: "bg-secondary",
     iconColor: "text-foreground"
   },
