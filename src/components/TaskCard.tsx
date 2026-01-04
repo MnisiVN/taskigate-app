@@ -138,7 +138,7 @@ export const TaskCard = ({
         return null;
       })()}
 
-      <div className="flex h-24 lg:h-auto lg:flex-col">
+      <div className="flex h-28 lg:h-auto lg:flex-col">
         {/* Image - Left Side Full Height attached to edges (top on desktop) */}
         <LazyImage 
           src={displayImage} 
