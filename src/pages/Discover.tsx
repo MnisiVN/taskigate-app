@@ -483,6 +483,37 @@ export default function Discover() {
                   />
                 </div>
 
+                {/* To Be Done Filter */}
+                <div>
+                  <Label className="mb-2 block text-sm font-medium text-muted-foreground uppercase text-xs tracking-wide">To be done</Label>
+                  <div className="flex gap-2">
+                    <Button
+                      variant={filters.locationType === 'in-person' ? 'default' : 'outline'}
+                      size="sm"
+                      className="flex-1 rounded-full"
+                      onClick={() => updateFilter('locationType', filters.locationType === 'in-person' ? '' : 'in-person')}
+                    >
+                      In-person
+                    </Button>
+                    <Button
+                      variant={filters.locationType === 'remote' ? 'default' : 'outline'}
+                      size="sm"
+                      className="flex-1 rounded-full"
+                      onClick={() => updateFilter('locationType', filters.locationType === 'remote' ? '' : 'remote')}
+                    >
+                      Remotely
+                    </Button>
+                    <Button
+                      variant={!filters.locationType ? 'default' : 'outline'}
+                      size="sm"
+                      className="flex-1 rounded-full"
+                      onClick={() => updateFilter('locationType', '')}
+                    >
+                      All
+                    </Button>
+                  </div>
+                </div>
+
                 {/* Suburb Filter */}
                 <div>
                   <Label className="mb-2 block text-sm font-medium">Suburb</Label>
