@@ -114,7 +114,7 @@ export default function Discover() {
   const [filterCoords, setFilterCoords] = useState<{ lat: number; lng: number } | null>(
     savedFilters?.filterCoords || null
   );
-  const [filterDistance, setFilterDistance] = useState(savedFilters?.filterDistance || 50);
+  const [filterDistance, setFilterDistance] = useState(savedFilters?.filterDistance ?? 100);
   const distanceOptions = [5, 10, 15, 25, 50, 100];
 
   // Save filter preferences to localStorage whenever they change
