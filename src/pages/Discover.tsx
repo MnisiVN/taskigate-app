@@ -403,9 +403,31 @@ export default function Discover() {
     const now = new Date();
     const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
     
+    // Calculate nearYou count properly - match by city
+    let nearYouCount = 0;
+    if (profile?.location) {
+      const userCity = profile.location.split(',')[0].trim().toLowerCase();
+      nearYouCount = baseTasks.filter(task => {
+        if (!task.location) return false;
+        const taskCity = task.location.split(',')[0].trim().toLowerCase();
+        return taskCity.includes(userCity) || userCity.includes(taskCity);
+      }).length;
+    }
+    
+    // Recommended only for taskers with actual recommended tasks
+    const recommendedCount = profile?.role === 'tasker' && recommendedTasks 
+      ? recommendedTasks.filter(task => {
+          if (user?.id) {
+            if ((task as any).client_id === user.id) return false;
+            if ((task as any).accepted_bid?.tasker_id === user.id) return false;
+          }
+          return true;
+        }).length 
+      : 0;
+    
     return {
-      recommended: profile?.role === 'tasker' && recommendedTasks ? recommendedTasks.length : baseTasks.length,
-      nearYou: profile?.location ? baseTasks.filter(t => t.location).length : 0,
+      recommended: recommendedCount,
+      nearYou: nearYouCount,
       trending: baseTasks.filter(t => ((t as any).bid_count || 0) > 0).length,
       new: baseTasks.filter(t => new Date(t.created_at) > twoDaysAgo).length,
       urgent: baseTasks.filter(t => t.is_urgent).length,
