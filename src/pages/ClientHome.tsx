@@ -694,13 +694,13 @@ const ClientHome = () => {
                   bg: "bg-success/10",
                   color: "text-success"
                 }, {
-                  bg: "bg-secondary/10",
+                  bg: "bg-secondary",
                   color: "text-foreground"
                 }, {
                   bg: "bg-destructive/10",
                   color: "text-destructive"
                 }, {
-                  bg: "bg-muted/10",
+                  bg: "bg-muted",
                   color: "text-muted-foreground"
                 }];
                 const colorStyle = categoryColors[idx % categoryColors.length];
