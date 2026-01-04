@@ -161,45 +161,28 @@ Deno.serve(async (req) => {
         );
       }
 
-      const { error: recalcError } = await supabase.rpc('recalculate_wallet_balance', {
-        p_wallet_id: wallet.id,
-      });
+      // IMPORTANT: Do NOT call recalculate_wallet_balance here!
+      // That function recalculates BOTH balance AND held_balance from ledger entries.
+      // Since held_balance entries (type='hold') may not exist in ledger, it would reset held_balance to 0.
+      // Instead, directly update ONLY the available balance while preserving held_balance.
+      const { error: updateError } = await supabase
+        .from('wallets')
+        .update({
+          balance: tradeSafeBalance,
+          version: wallet.version + 1,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', wallet.id);
 
-      if (recalcError) {
-        console.error('Failed to recalculate wallet after sync:', recalcError);
-        // Fall back to a direct update of available balance, preserving held_balance.
-        const { error: updateError } = await supabase
-          .from('wallets')
-          .update({
-            balance: tradeSafeBalance,
-            version: wallet.version + 1,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', wallet.id);
-
-        if (updateError) {
-          console.error('Failed to update wallet after sync fallback:', updateError);
-          return new Response(
-            JSON.stringify({ success: false, error: 'Failed to update wallet balance', userId: targetUserId }),
-            { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        updatedAvailableBalance = tradeSafeBalance;
-      } else {
-        const { data: refreshedWallet, error: refreshedError } = await supabase
-          .from('wallets')
-          .select('balance')
-          .eq('id', wallet.id)
-          .single();
-
-        if (refreshedError) {
-          console.warn('Could not fetch refreshed wallet after sync, using TradeSafe value:', refreshedError);
-          updatedAvailableBalance = tradeSafeBalance;
-        } else {
-          updatedAvailableBalance = Number(refreshedWallet?.balance ?? tradeSafeBalance);
-        }
+      if (updateError) {
+        console.error('Failed to update wallet balance after sync:', updateError);
+        return new Response(
+          JSON.stringify({ success: false, error: 'Failed to update wallet balance', userId: targetUserId }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
+
+      updatedAvailableBalance = tradeSafeBalance;
     }
 
     const result: SyncResult = {
