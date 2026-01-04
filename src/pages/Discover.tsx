@@ -843,7 +843,8 @@ export default function Discover() {
                       isNew={isNew} 
                       bidCount={bidCount} 
                       isInvited={isInvited} 
-                      hasUserBid={hasUserBid} 
+                      hasUserBid={hasUserBid}
+                      neededBy={task.specific_date} 
                     />
                   </div>
                 );

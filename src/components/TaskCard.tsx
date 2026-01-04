@@ -1,7 +1,7 @@
-import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles, Mail } from "lucide-react";
+import { MapPin, Clock, LucideIcon, AlertCircle, Sparkles, Mail, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatTaskBudget, TaskBudgetData } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useMemo } from "react";
@@ -28,6 +28,7 @@ interface TaskCardProps {
   isInvited?: boolean;
   hasUserBid?: boolean;
   isOwner?: boolean; // Hide priority badges for task owner
+  neededBy?: string | null; // Date string or null for flexible
 }
 import { getStatusColorClasses, getStatusLabel } from "@/lib/taskStatusUtils";
 
@@ -52,6 +53,7 @@ export const TaskCard = ({
   isInvited = false,
   hasUserBid = false,
   isOwner = false,
+  neededBy,
 }: TaskCardProps) => {
   const { prefetchOnHover } = usePrefetchTaskDetails();
   
@@ -160,8 +162,8 @@ export const TaskCard = ({
             <span className="text-sm font-medium text-primary">{category}</span>
           </div>
 
-          {/* Middle section - Posted time & Budget */}
-          <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
+          {/* Middle section - Posted time & Needed by */}
+          <div className="flex flex-col gap-0.5 lg:gap-1 lg:mt-3">
             <div className="flex items-center gap-1.5 text-[11px] lg:text-base text-muted-foreground">
               {postedAt && (
                 <div className="flex items-center gap-0.5 lg:gap-1.5">
@@ -181,6 +183,17 @@ export const TaskCard = ({
               )}
             </div>
             
+            {/* Needed by row */}
+            <div className="flex items-center gap-0.5 lg:gap-1.5 text-[11px] lg:text-base text-muted-foreground">
+              <Calendar className="w-3 h-3 lg:w-5 lg:h-5" />
+              <span>
+                {neededBy ? format(new Date(neededBy), "d MMM yyyy") : "Flexible"}
+              </span>
+            </div>
+          </div>
+          
+          {/* Budget */}
+          <div className="mb-1">
             <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
           </div>
 
