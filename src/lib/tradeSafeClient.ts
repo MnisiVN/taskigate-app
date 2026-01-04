@@ -14,8 +14,10 @@ export interface TokenData {
   reference?: string;
   settings?: any;
   bankAccount?: {
-    name: string;
+    name?: string;
     accountNumber: string;
+    accountType?: string;
+    bank?: string; // UniversalBranchCode enum value (e.g., "CAPITEC", "FNB")
   };
 }
 

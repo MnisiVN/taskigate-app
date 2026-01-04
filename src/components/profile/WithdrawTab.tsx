@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useWallet } from "@/hooks/useWallet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Zap, Building2 } from "lucide-react";
+import { AlertCircle, Zap, Building2, Info, Clock } from "lucide-react";
 import { tradeSafeClient, TokenData } from "@/lib/tradeSafeClient";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +16,25 @@ interface WithdrawTabProps {
   onWithdrawSuccess: () => void;
 }
 
+// Banks that support Real Time Clearance (RTC)
+const RTC_SUPPORTED_BANKS = [
+  "ABSA",
+  "AFRICAN_BANK",
+  "ALBARAKA",
+  "BIDVEST",
+  "CAPITEC",
+  "MERCANTILE", // Capitec Business / Mercantile Bank
+  "DISCOVERY",
+  "FNB",
+  "INVESTEC",
+  "NEDBANK",
+  "POSTBANK",
+  "SASFIN",
+];
+
+// Standard Bank uses standard withdraw fee only (no RTC)
+const STANDARD_BANK_ENUM = "STANDARD";
+
 export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawTabProps) => {
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -25,6 +44,15 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
   const { heldBalance } = useWallet();
 
   const hasBankAccount = tokenData.bankAccount !== undefined && tokenData.bankAccount !== null;
+
+  // Check if user's bank supports RTC
+  const userBankCode = tokenData.bankAccount?.bank;
+  const isRTCSupported = useMemo(() => {
+    if (!userBankCode) return false;
+    // Standard Bank doesn't support RTC
+    if (userBankCode === STANDARD_BANK_ENUM) return false;
+    return RTC_SUPPORTED_BANKS.includes(userBankCode);
+  }, [userBankCode]);
 
   const handleWithdraw = async () => {
     const withdrawAmount = parseFloat(amount);
@@ -50,7 +78,8 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
 
     try {
       setLoading(true);
-      await tradeSafeClient.withdraw(tokenId, withdrawAmount, useRTC);
+      // Only use RTC if supported
+      await tradeSafeClient.withdraw(tokenId, withdrawAmount, useRTC && isRTCSupported);
       
       toast({
         title: "Withdrawal successful",
@@ -96,7 +125,7 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
 
   const standardFee = 5.00;
   const rtcFee = 15.00;
-  const fee = useRTC ? rtcFee : standardFee;
+  const fee = (useRTC && isRTCSupported) ? rtcFee : standardFee;
   const total = parseFloat(amount) || 0;
   const netAmount = total - fee;
 
@@ -148,22 +177,48 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
         </div>
       </div>
 
-      {/* Instant EFT Toggle */}
-      <div className="flex items-center justify-between p-4 border rounded-lg">
-        <div className="flex items-center gap-3">
-          <Zap className="h-5 w-5 text-primary" />
-          <div>
-            <p className="font-medium text-sm">Instant EFT (RTC)</p>
-            <p className="text-xs text-muted-foreground">
-              Receive funds immediately (R {rtcFee.toFixed(2)} fee)
-            </p>
+      {/* Instant EFT Toggle - Only show for supported banks */}
+      {isRTCSupported && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between p-4 border rounded-lg">
+            <div className="flex items-center gap-3">
+              <Zap className="h-5 w-5 text-primary" />
+              <div>
+                <p className="font-medium text-sm">Instant EFT (RTC)</p>
+                <p className="text-xs text-muted-foreground">
+                  Receive funds faster (R {rtcFee.toFixed(2)} fee)
+                </p>
+              </div>
+            </div>
+            <Switch
+              checked={useRTC}
+              onCheckedChange={setUseRTC}
+            />
           </div>
+          
+          {/* RTC Info Notes */}
+          {useRTC && (
+            <div className="space-y-2">
+              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-start gap-2">
+                <Clock className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+                <p className="text-xs text-blue-700 dark:text-blue-400">
+                  RTC withdrawals are still subject to bi-daily payment runs and cut-off times. The RTC fee is deducted from your withdrawal amount.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
-        <Switch
-          checked={useRTC}
-          onCheckedChange={setUseRTC}
-        />
-      </div>
+      )}
+
+      {/* Standard Bank notice */}
+      {userBankCode === STANDARD_BANK_ENUM && (
+        <div className="p-3 bg-muted rounded-lg flex items-start gap-2">
+          <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+          <p className="text-xs text-muted-foreground">
+            Instant EFT (RTC) is not available for Standard Bank accounts. Standard withdrawal fees apply.
+          </p>
+        </div>
+      )}
 
       {/* Fee Breakdown */}
       {total > 0 && (
@@ -174,7 +229,7 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">
-              {useRTC ? 'Instant EFT fee' : 'Standard fee'}
+              {(useRTC && isRTCSupported) ? 'Instant EFT fee' : 'Standard fee'}
             </span>
             <span>R {fee.toFixed(2)}</span>
           </div>
@@ -194,8 +249,10 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
       </Button>
 
       <p className="text-xs text-muted-foreground">
-        Standard withdrawals typically arrive within 1-2 business days. 
-        Instant EFT (RTC) transfers are completed immediately.
+        {(useRTC && isRTCSupported) 
+          ? "Instant EFT transfers are processed during bi-daily payment runs."
+          : "Standard withdrawals typically arrive within 1-2 business days."
+        }
       </p>
     </div>
   );
