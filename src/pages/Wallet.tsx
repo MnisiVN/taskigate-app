@@ -198,7 +198,7 @@ const Wallet = () => {
                 
                 {/* Held Balance */}
                 {(heldBalance || 0) > 0 && (
-                  <div className="flex items-center gap-3 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+                  <div className="flex items-center gap-3 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
                     <Lock className="h-4 w-4 text-amber-600" />
                     <div className="flex-1">
                       <p className="text-xs text-muted-foreground">In Escrow</p>
