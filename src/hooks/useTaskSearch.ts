@@ -43,6 +43,7 @@ const getInitialFilters = (): SearchFilters => {
         ...DEFAULT_FILTERS,
         isUrgent: parsed.isUrgent ?? null,
         tasksWithNoBids: parsed.tasksWithNoBids ?? false,
+        sortBy: parsed.sortBy ?? 'recommended',
       };
     }
   } catch {
@@ -122,7 +123,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
       result = result.filter(task => task.preferred_tasker_id === userId);
     }
 
-    // Sort and filter based on sortBy
+    // Sort based on sortBy - NEVER filter, only sort
     switch (filters.sortBy) {
       case 'recommended':
         // Combination of recency and bid activity
@@ -133,13 +134,11 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
         });
         break;
       case 'newest':
-        // Filter to tasks created in last 48 hours
-        const twoDaysAgo = new Date();
-        twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-        result = result.filter(task => new Date(task.created_at) > twoDaysAgo);
+        // Sort by creation date, newest first
         result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         break;
       case 'due_soon':
+        // Sort by specific_date ascending, tasks without dates go to the end
         result.sort((a, b) => {
           const aDate = a.specific_date ? new Date(a.specific_date).getTime() : Infinity;
           const bDate = b.specific_date ? new Date(b.specific_date).getTime() : Infinity;
@@ -147,37 +146,39 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
         });
         break;
       case 'closest':
-        // Filter to tasks in the same city/region as user
+        // Sort by location proximity to user, tasks without location go to the end
         if (userLocation) {
-          // Extract city from user location (e.g., "Johannesburg, Gauteng" -> "Johannesburg")
           const userCity = userLocation.split(',')[0].trim().toLowerCase();
-          result = result.filter(task => {
-            if (!task.location || task.location_type !== 'in-person') return false;
-            const taskCity = task.location.split(',')[0].trim().toLowerCase();
-            return taskCity.includes(userCity) || userCity.includes(taskCity);
+          result.sort((a, b) => {
+            const aMatches = a.location?.split(',')[0]?.trim().toLowerCase().includes(userCity) || 
+                            userCity.includes(a.location?.split(',')[0]?.trim().toLowerCase() || '');
+            const bMatches = b.location?.split(',')[0]?.trim().toLowerCase().includes(userCity) ||
+                            userCity.includes(b.location?.split(',')[0]?.trim().toLowerCase() || '');
+            if (aMatches && !bMatches) return -1;
+            if (!aMatches && bMatches) return 1;
+            // Secondary sort: tasks with location before those without
+            if (a.location && !b.location) return -1;
+            if (!a.location && b.location) return 1;
+            return 0;
           });
         } else {
-          // If no user location, just show tasks with location
-          result = result.filter(task => task.location && task.location_type === 'in-person');
+          // No user location - just sort tasks with location first
+          result.sort((a, b) => {
+            if (a.location && !b.location) return -1;
+            if (!a.location && b.location) return 1;
+            return 0;
+          });
         }
-        result.sort((a, b) => {
-          if (a.location && !b.location) return -1;
-          if (!a.location && b.location) return 1;
-          return 0;
-        });
         break;
       case 'budget_high':
-        result.sort((a, b) => b.budget - a.budget);
+        result.sort((a, b) => (b.budget ?? 0) - (a.budget ?? 0));
         break;
       case 'budget_low':
-        result.sort((a, b) => a.budget - b.budget);
+        result.sort((a, b) => (a.budget ?? 0) - (b.budget ?? 0));
         break;
       case 'popular':
-        // Filter to tasks with at least 1 bid
-        result = result.filter(task => (task.bid_count || 0) > 0);
+        // Sort by bid count descending
         result.sort((a, b) => (b.bid_count || 0) - (a.bid_count || 0));
-        // Limit to top 10 trending tasks
-        result = result.slice(0, 10);
         break;
     }
 
@@ -192,7 +193,7 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
     setFilters(DEFAULT_FILTERS);
   };
 
-  // Persist isUrgent and tasksWithNoBids to localStorage
+  // Persist isUrgent, tasksWithNoBids, and sortBy to localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem('discoverFilterPreferences');
@@ -201,11 +202,12 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
         ...current,
         isUrgent: filters.isUrgent,
         tasksWithNoBids: filters.tasksWithNoBids,
+        sortBy: filters.sortBy,
       }));
     } catch {
       // Ignore storage errors
     }
-  }, [filters.isUrgent, filters.tasksWithNoBids]);
+  }, [filters.isUrgent, filters.tasksWithNoBids, filters.sortBy]);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
