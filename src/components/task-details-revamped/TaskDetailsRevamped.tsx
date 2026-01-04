@@ -1651,12 +1651,12 @@ export const TaskDetailsRevamped = ({
                   <TaskClientCard name={task.postedBy?.name || 'User'} avatarUrl={task.postedBy?.avatar} rating={task.postedBy?.rating} reviewCount={task.postedBy?.reviewCount} location={task.postedBy?.location} memberSince={task.postedBy?.memberSince} />
                 </div>
 
-                {/* Bids Section - Only for task owner on open tasks */}
+                {/* Offers Section - Only for task owner on open tasks */}
                 {isTaskOwner && task.status === "open" && <div className="bg-card rounded-2xl border border-border p-5">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                         <Gavel className="h-4 w-4" />
-                        Bids Received
+                        Offers Received
                       </h3>
                       <Badge className="text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
                         {totalBidCount}
@@ -1757,11 +1757,11 @@ export const TaskDetailsRevamped = ({
           </div>
         </div>
 
-        {/* Mobile: Bids Section - Only for task owner on open tasks */}
+        {/* Mobile: Offers Section - Only for task owner on open tasks */}
         <div className="lg:hidden">
           {isTaskOwner && task.status === "open" && <>
               <div className="h-2 bg-background" />
-              <TaskSection title="Bids Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-auto text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
+              <TaskSection title="Offers Received" icon={<Gavel className="h-5 w-5" />} badge={<Badge className="ml-auto text-[10px] px-1.5 py-0.5 h-5 bg-primary/10 text-primary border-primary/20">
                     {totalBidCount}
                   </Badge>}>
                 <TaskBidsPreview bids={bids || []} totalBidCount={totalBidCount} onBidClick={bidId => navigate(`/bid/${bidId}?taskId=${task.id}`)} onViewAllClick={() => setBidsExpanded(true)} isTaskOwner={isTaskOwner} isTasker={isTasker} taskId={task.id} />
