@@ -123,23 +123,28 @@ Deno.serve(async (req) => {
     let updatedAvailableBalance = previousBalance;
 
     if (Math.abs(difference) > 0.01) {
-      const { error: ledgerError } = await supabase.rpc('insert_ledger_entry', {
-        p_wallet_id: wallet.id,
-        p_type: difference > 0 ? 'top_up' : 'withdrawal',
-        p_amount: Math.abs(difference),
-        p_direction: difference > 0 ? 'IN' : 'OUT',
-        p_external_provider: 'tradesafe_sync',
-        p_external_event_id: `sync_${Date.now()}`,
-        p_meta: JSON.stringify({
-          sync_type: 'manual',
-          previous_available: previousBalance,
-          previous_held: currentHeldBalance,
-          tradesafe_balance: tradeSafeBalance,
-          delta: difference,
-          synced_by: user.id,
-          synced_at: new Date().toISOString(),
-        }),
-      });
+      // Use direct insert with proper enum casting instead of RPC to avoid type issues
+      const { error: ledgerError } = await supabase
+        .from('wallet_ledger')
+        .insert({
+          wallet_id: wallet.id,
+          type: difference > 0 ? 'adjustment' : 'adjustment',
+          amount: Math.abs(difference),
+          direction: difference > 0 ? 'IN' : 'OUT',
+          status: 'completed',
+          external_provider: 'tradesafe_sync',
+          external_event_id: `sync_${Date.now()}`,
+          occurred_at: new Date().toISOString(),
+          meta: {
+            sync_type: 'manual',
+            previous_available: previousBalance,
+            previous_held: currentHeldBalance,
+            tradesafe_balance: tradeSafeBalance,
+            delta: difference,
+            synced_by: user.id,
+            synced_at: new Date().toISOString(),
+          },
+        });
 
       if (ledgerError) {
         console.error('Failed to insert sync ledger entry:', ledgerError);
