@@ -480,10 +480,10 @@ const TaskerHome = () => {
 
               {/* Mobile-only: Wallet Balance Card */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
-                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-2xl bg-gradient-to-br from-primary/20 via-card to-success/15 p-5 hover:shadow-md active:scale-[0.99] transition-all relative overflow-hidden shadow-sm">
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-2xl bg-gradient-to-br from-primary/10 via-background to-success/10 p-5 hover:shadow-lg active:scale-[0.99] transition-all relative overflow-hidden">
                     {/* Decorative circles */}
-                    <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/10" />
-                    <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-success/10" />
+                    <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/5" />
+                    <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-success/5" />
                     
                     <div className="relative">
                       <div className="flex items-center justify-between mb-2">
