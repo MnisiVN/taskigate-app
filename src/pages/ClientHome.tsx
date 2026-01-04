@@ -685,22 +685,22 @@ const ClientHome = () => {
                     </div>) : personalizedCategories && personalizedCategories.length > 0 ? personalizedCategories.map((cat, idx) => {
                 const Icon = getCategoryIcon(cat.icon);
                 const categoryColors = [{
-                  bg: "bg-primary/5",
+                  bg: "bg-primary/10",
                   color: "text-primary"
                 }, {
-                  bg: "bg-warning/5",
+                  bg: "bg-warning/10",
                   color: "text-warning-foreground"
                 }, {
-                  bg: "bg-success/5",
+                  bg: "bg-success/10",
                   color: "text-success"
                 }, {
-                  bg: "bg-secondary/50",
+                  bg: "bg-secondary/10",
                   color: "text-foreground"
                 }, {
-                  bg: "bg-destructive/5",
+                  bg: "bg-destructive/10",
                   color: "text-destructive"
                 }, {
-                  bg: "bg-muted/50",
+                  bg: "bg-muted/10",
                   color: "text-muted-foreground"
                 }];
                 const colorStyle = categoryColors[idx % categoryColors.length];
