@@ -196,17 +196,19 @@ const TaskerHome = () => {
     badgeColor: profile?.kyc_status === 'verified' ? "bg-success text-success-foreground border-success" : "bg-muted text-muted-foreground border-muted",
     image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400",
     onClick: () => navigate('/profile-page')
-  }, {
-    title: "Top Performer 🏆",
-    subtitle: liveRating?.rating && liveRating.rating >= 4.5 ? "You're a top-rated tasker!" : "Keep building your rating!",
-    bgColor: "bg-gradient-to-br from-success to-success/80",
-    textColor: "text-success-foreground",
-    buttonText: "View Stats",
-    badge: liveRating?.rating ? `${liveRating.rating.toFixed(1)}★` : "New",
-    badgeColor: "bg-warning text-warning-foreground border-warning",
-    image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400",
-    onClick: () => navigate('/profile-page')
-  }];
+  }, 
+  // Only show rating card if user is top rated (4.5+)
+  ...(currentRating >= 4.5 ? [{
+    title: `${currentRating.toFixed(1)} ★ Rating`,
+    subtitle: `You're a top-rated tasker with ${liveRating?.totalReviews || profile?.total_reviews || 0} reviews!`,
+    bgColor: "bg-gradient-to-br from-warning to-amber-500",
+    textColor: "text-warning-foreground",
+    buttonText: "View Reviews",
+    badge: "Top Rated",
+    badgeColor: "bg-background/20 text-warning-foreground border-background/30",
+    image: "https://images.unsplash.com/photo-1533227268428-f9ed0900fb3b?w=400",
+    onClick: () => navigate('/reviews')
+  }] : [])];
   const promos = [{
     icon: Award,
     text: "Get KYC verified",
