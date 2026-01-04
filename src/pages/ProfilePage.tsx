@@ -445,6 +445,7 @@ interface ProfileCompletionCardProps {
 }
 
 const ProfileCompletionCard = ({ userId, isTasker }: ProfileCompletionCardProps) => {
+  const navigate = useNavigate();
   const { completion, loading } = useProfileCompletion(userId || undefined);
 
   if (loading || !completion) return null;
@@ -484,8 +485,6 @@ const ProfileCompletionCard = ({ userId, isTasker }: ProfileCompletionCardProps)
       </Card>
     );
   }
-
-  const navigate = useNavigate();
 
   return (
     <Card className="p-4 border-warning/30 bg-warning/5">
