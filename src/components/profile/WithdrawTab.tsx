@@ -124,8 +124,8 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
   }
 
   const standardFee = 5.00;
-  const rtcFee = 15.00;
-  const fee = (useRTC && isRTCSupported) ? rtcFee : standardFee;
+  // RTC fee TBC - using standard fee until pricing confirmed
+  const fee = standardFee;
   const total = parseFloat(amount) || 0;
   const netAmount = total - fee;
 
@@ -169,7 +169,7 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
               <div>
                 <p className="font-medium text-sm">Instant EFT (RTC)</p>
                 <p className="text-xs text-muted-foreground">
-                  Receive funds faster (R {rtcFee.toFixed(2)} fee)
+                  Receive funds faster
                 </p>
               </div>
             </div>
@@ -179,11 +179,14 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
             />
           </div>
           
-          {/* RTC Info Note - Condensed */}
+          {/* RTC Info Notes - Summarized */}
           {useRTC && (
-            <p className="text-xs text-muted-foreground px-1">
-              RTC is subject to bi-daily payment runs & cut-off times. Fee deducted from amount.
-            </p>
+            <div className="p-3 bg-muted/50 rounded-2xl flex items-start gap-2">
+              <Clock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+              <p className="text-xs text-muted-foreground">
+                RTC is subject to TradeSafe's bi-daily payment runs & cut-off times. A clearance fee will be deducted from your withdrawal amount.
+              </p>
+            </div>
           )}
         </div>
       )}
