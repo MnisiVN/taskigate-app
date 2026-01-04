@@ -130,30 +130,13 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
   const netAmount = total - fee;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Balance Display */}
-      <div className="space-y-3">
-        <div className="p-4 bg-muted rounded-lg">
-          <p className="text-sm text-muted-foreground mb-1">Available Balance</p>
-          <p className="text-2xl font-bold">
-            R {tokenData.balance.toFixed(2)}
-          </p>
-        </div>
-        
-        {/* Held Balance Info */}
-        {(heldBalance || 0) > 0 && (
-          <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center gap-3">
-            <div className="p-1.5 bg-amber-500/20 rounded">
-              <svg className="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <div className="flex-1">
-              <p className="text-xs text-muted-foreground">In Escrow (not withdrawable)</p>
-              <p className="text-sm font-semibold text-amber-600">R {(heldBalance || 0).toFixed(2)}</p>
-            </div>
-          </div>
-        )}
+      <div className="p-4 bg-muted rounded-2xl">
+        <p className="text-sm text-muted-foreground mb-1">Available Balance</p>
+        <p className="text-2xl font-bold">
+          R {tokenData.balance.toFixed(2)}
+        </p>
       </div>
 
       {/* Amount Input */}
@@ -169,7 +152,7 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
             placeholder="0.00"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="pl-8"
+            className="pl-8 rounded-xl"
             min="0"
             max={tokenData.balance}
             step="0.01"
@@ -179,8 +162,8 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
 
       {/* Instant EFT Toggle - Only show for supported banks */}
       {isRTCSupported && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between p-4 border rounded-lg">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between p-4 border rounded-2xl">
             <div className="flex items-center gap-3">
               <Zap className="h-5 w-5 text-primary" />
               <div>
@@ -196,33 +179,28 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
             />
           </div>
           
-          {/* RTC Info Notes */}
+          {/* RTC Info Note - Condensed */}
           {useRTC && (
-            <div className="space-y-2">
-              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-start gap-2">
-                <Clock className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-                <p className="text-xs text-blue-700 dark:text-blue-400">
-                  RTC withdrawals are still subject to bi-daily payment runs and cut-off times. The RTC fee is deducted from your withdrawal amount.
-                </p>
-              </div>
-            </div>
+            <p className="text-xs text-muted-foreground px-1">
+              RTC is subject to bi-daily payment runs & cut-off times. Fee deducted from amount.
+            </p>
           )}
         </div>
       )}
 
       {/* Standard Bank notice */}
       {userBankCode === STANDARD_BANK_ENUM && (
-        <div className="p-3 bg-muted rounded-lg flex items-start gap-2">
+        <div className="p-3 bg-muted rounded-2xl flex items-start gap-2">
           <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground">
-            Instant EFT (RTC) is not available for Standard Bank accounts. Standard withdrawal fees apply.
+            Instant EFT is not available for Standard Bank. Standard fees apply.
           </p>
         </div>
       )}
 
       {/* Fee Breakdown */}
       {total > 0 && (
-        <div className="p-4 bg-muted/50 rounded-lg space-y-2 text-sm">
+        <div className="p-4 bg-muted/50 rounded-2xl space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Withdrawal amount</span>
             <span>R {total.toFixed(2)}</span>
@@ -243,15 +221,15 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
       <Button 
         onClick={handleWithdraw}
         disabled={loading || !amount || parseFloat(amount) <= 0 || parseFloat(amount) > tokenData.balance}
-        className="w-full"
+        className="w-full rounded-xl"
       >
         {loading ? 'Processing...' : 'Withdraw Funds'}
       </Button>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground text-center">
         {(useRTC && isRTCSupported) 
-          ? "Instant EFT transfers are processed during bi-daily payment runs."
-          : "Standard withdrawals typically arrive within 1-2 business days."
+          ? "Processed during bi-daily payment runs."
+          : "Arrives within 1-2 business days."
         }
       </p>
     </div>
