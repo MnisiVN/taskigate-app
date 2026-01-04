@@ -94,9 +94,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    const previousBalance = (wallet.balance || 0) + (wallet.held_balance || 0);
+    // We reconcile AVAILABLE balance only (TradeSafe currently exposes available balance)
+    const previousBalance = Number(wallet.balance || 0);
 
-    // Fetch TradeSafe balance
+    // Fetch TradeSafe balance (available)
     const accessToken = await getTradeSafeAccessToken();
 
     let tradeSafeBalance: number;
@@ -108,92 +109,105 @@ Deno.serve(async (req) => {
           success: false,
           error: e?.message || 'Could not fetch TradeSafe balance',
           userId: targetUserId,
-          tokenId: profile.tradesafe_token_id
+          tokenId: profile.tradesafe_token_id,
         }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     const difference = tradeSafeBalance - previousBalance;
+    const currentHeldBalance = Number(wallet.held_balance || 0);
 
-    // Calculate what the available balance should be
-    // TradeSafe balance = total funds in their system
-    // Our available = TradeSafe balance - held_balance (pending earnings from escrows)
-    const currentHeldBalance = wallet.held_balance || 0;
-    const newAvailableBalance = Math.max(0, tradeSafeBalance - currentHeldBalance);
+    // If we need to adjust, write a compensating ledger entry and recalc.
+    // This ensures the wallet table stays consistent with the ledger-based accounting model.
+    let updatedAvailableBalance = previousBalance;
 
-    // Use recalculate_wallet_balance to ensure consistency with ledger
-    // This preserves held_balance calculated from ledger entries
-    const { error: recalcError } = await supabase.rpc('recalculate_wallet_balance', {
-      p_wallet_id: wallet.id
-    });
-
-    if (recalcError) {
-      console.error('Failed to recalculate wallet:', recalcError);
-      // Fall back to direct update preserving held_balance
-      const { error: updateError } = await supabase
-        .from('wallets')
-        .update({
-          balance: newAvailableBalance,
-          // DO NOT reset held_balance - it represents pending earnings from active escrows
-          version: wallet.version + 1,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', wallet.id);
-
-      if (updateError) {
-        console.error('Failed to update wallet:', updateError);
-        return new Response(
-          JSON.stringify({ 
-            success: false, 
-            error: 'Failed to update wallet balance',
-            userId: targetUserId 
-          }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-    }
-
-    // Log the sync in wallet_ledger if there was a significant difference in available balance
-    const availableDifference = newAvailableBalance - wallet.balance;
-    if (Math.abs(availableDifference) > 0.01) {
-      await supabase.rpc('insert_ledger_entry', {
+    if (Math.abs(difference) > 0.01) {
+      const { error: ledgerError } = await supabase.rpc('insert_ledger_entry', {
         p_wallet_id: wallet.id,
-        p_type: availableDifference > 0 ? 'top_up' : 'withdrawal',
-        p_amount: Math.abs(availableDifference),
-        p_direction: availableDifference > 0 ? 'IN' : 'OUT',
+        p_type: difference > 0 ? 'top_up' : 'withdrawal',
+        p_amount: Math.abs(difference),
+        p_direction: difference > 0 ? 'IN' : 'OUT',
         p_external_provider: 'tradesafe_sync',
         p_external_event_id: `sync_${Date.now()}`,
         p_meta: JSON.stringify({
           sync_type: 'manual',
-          previous_available: wallet.balance,
+          previous_available: previousBalance,
           previous_held: currentHeldBalance,
           tradesafe_balance: tradeSafeBalance,
-          new_available: newAvailableBalance,
+          delta: difference,
           synced_by: user.id,
-          synced_at: new Date().toISOString()
-        })
+          synced_at: new Date().toISOString(),
+        }),
       });
+
+      if (ledgerError) {
+        console.error('Failed to insert sync ledger entry:', ledgerError);
+        return new Response(
+          JSON.stringify({ success: false, error: 'Failed to record sync adjustment', userId: targetUserId }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const { error: recalcError } = await supabase.rpc('recalculate_wallet_balance', {
+        p_wallet_id: wallet.id,
+      });
+
+      if (recalcError) {
+        console.error('Failed to recalculate wallet after sync:', recalcError);
+        // Fall back to a direct update of available balance, preserving held_balance.
+        const { error: updateError } = await supabase
+          .from('wallets')
+          .update({
+            balance: tradeSafeBalance,
+            version: wallet.version + 1,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', wallet.id);
+
+        if (updateError) {
+          console.error('Failed to update wallet after sync fallback:', updateError);
+          return new Response(
+            JSON.stringify({ success: false, error: 'Failed to update wallet balance', userId: targetUserId }),
+            { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        updatedAvailableBalance = tradeSafeBalance;
+      } else {
+        const { data: refreshedWallet, error: refreshedError } = await supabase
+          .from('wallets')
+          .select('balance')
+          .eq('id', wallet.id)
+          .single();
+
+        if (refreshedError) {
+          console.warn('Could not fetch refreshed wallet after sync, using TradeSafe value:', refreshedError);
+          updatedAvailableBalance = tradeSafeBalance;
+        } else {
+          updatedAvailableBalance = Number(refreshedWallet?.balance ?? tradeSafeBalance);
+        }
+      }
     }
 
     const result: SyncResult = {
       success: true,
       userId: targetUserId,
       previousBalance,
-      newBalance: tradeSafeBalance,
+      newBalance: updatedAvailableBalance,
       tradeSafeBalance,
       difference,
-      message: Math.abs(difference) < 0.01 
-        ? 'Wallet already in sync' 
-        : `Wallet synced. ${difference > 0 ? 'Added' : 'Removed'} R${Math.abs(difference).toFixed(2)}`
+      message:
+        Math.abs(difference) < 0.01
+          ? 'Wallet already in sync'
+          : `Wallet synced. ${difference > 0 ? 'Added' : 'Removed'} R${Math.abs(difference).toFixed(2)}`,
     };
 
     console.log('Wallet sync completed:', result);
 
-    return new Response(
-      JSON.stringify(result),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify(result), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
 
   } catch (error) {
     console.error('Sync wallet error:', error);
