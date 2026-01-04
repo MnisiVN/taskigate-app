@@ -612,7 +612,7 @@ export default function BidDetails() {
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <h1 className="text-base font-semibold">Bid Details</h1>
+              <h1 className="text-base font-semibold">Offer Details</h1>
             </div>
             {taskId && (
               <Button
@@ -641,7 +641,7 @@ export default function BidDetails() {
                   <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
-                  <h1 className="text-xl font-bold">Bid Details</h1>
+                  <h1 className="text-xl font-bold">Offer Details</h1>
                   <p className="text-sm text-muted-foreground">{bid.tasks?.title}</p>
                 </div>
               </div>
