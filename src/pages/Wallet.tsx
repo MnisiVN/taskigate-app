@@ -360,7 +360,7 @@ const Wallet = () => {
 
         {/* Withdraw Bottom Sheet */}
         <Drawer open={withdrawOpen} onOpenChange={setWithdrawOpen}>
-          <DrawerContent className="max-h-[85vh]">
+          <DrawerContent className="max-h-[92vh]">
             <DrawerHeader className="text-left">
               <DrawerTitle className="flex items-center gap-2">
                 <div className="p-2 bg-primary/10 rounded-xl">
