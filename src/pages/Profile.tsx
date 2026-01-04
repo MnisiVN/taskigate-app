@@ -123,11 +123,6 @@ const Profile = () => {
   ];
 
   const settingsItems = [{
-    icon: Bell,
-    label: "Notifications",
-    path: "/notifications-settings",
-    description: "Manage your alerts"
-  }, {
     icon: Settings,
     label: "Account Settings",
     path: "/settings",
