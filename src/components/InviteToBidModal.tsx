@@ -59,8 +59,8 @@ export const InviteToBidModal = ({
       const { error: notifError } = await supabase.rpc('create_notification', {
         p_user_id: taskerId,
         p_type: 'new_bid',
-        p_title: "You're Invited to Bid!",
-        p_message: `You've been invited to bid on "${taskTitle}"`,
+        p_title: "You're Invited to Make an Offer!",
+        p_message: `You've been invited to submit an offer on "${taskTitle}"`,
         p_task_id: taskId,
         p_metadata: { preferred_tasker: true },
       });
@@ -83,7 +83,7 @@ export const InviteToBidModal = ({
       
       toast({
         title: 'Invitation Sent!',
-        description: `${taskerName} has been invited to bid on your task.`,
+        description: `${taskerName} has been invited to submit an offer on your task.`,
       });
     } catch (error) {
       console.error('Error inviting tasker:', error);
@@ -123,11 +123,11 @@ export const InviteToBidModal = ({
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <div>
-                <h1 className="font-semibold">Invite to Bid</h1>
+                <h1 className="font-semibold">Invite to Make an Offer</h1>
                 <p className="text-sm text-muted-foreground">{taskerName}</p>
               </div>
             </div>
-            <Button 
+            <Button
               variant="ghost" 
               size="icon" 
               onClick={() => onOpenChange(false)}
@@ -149,7 +149,7 @@ export const InviteToBidModal = ({
           ) : openTasks && openTasks.length > 0 ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Select a task to invite {taskerName} to bid on:
+                Select a task to invite {taskerName} to submit an offer on:
               </p>
               <div className="space-y-3">
                 {openTasks.map(task => {

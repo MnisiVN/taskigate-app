@@ -59,7 +59,7 @@ interface TabConfig {
 const tabs: TabConfig[] = [
   {
     key: "pending_bids",
-    label: "Bids Submitted",
+    label: "Offers Submitted",
     icon: Clock,
   },
   {
@@ -409,7 +409,7 @@ export default function TaskerMyTasks() {
               {searchQuery
                 ? "Try adjusting your search terms"
                 : activeTab === "all"
-                  ? "No tasks available. Browse tasks to place bids."
+                  ? "No tasks available. Browse tasks to submit offers."
                   : `No tasks in "${tabs.find((t) => t.key === activeTab)?.label}" status`}
             </p>
               {!searchQuery && activeTab === "all" && (

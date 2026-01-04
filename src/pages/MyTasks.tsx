@@ -42,7 +42,7 @@ const tabs: TabConfig[] = [{
   icon: CreditCard
 }, {
   key: "review_bids",
-  label: "Review Bids",
+  label: "Review Offers",
   icon: ClipboardList
 }, {
   key: "awaiting_review",

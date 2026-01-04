@@ -137,7 +137,7 @@ export const TaskBidsPreview = ({
           <div className="h-12 w-12 mx-auto mb-3 rounded-full bg-primary/10 flex items-center justify-center">
             <Gavel className="h-6 w-6 text-primary" />
           </div>
-          <p className="text-sm font-medium text-foreground">No bids yet</p>
+          <p className="text-sm font-medium text-foreground">No offers yet</p>
           <p className="text-xs text-muted-foreground mt-1 mb-4">
             Invite trusted taskers to get quotes faster
           </p>
@@ -154,7 +154,7 @@ export const TaskBidsPreview = ({
       );
     }
     
-    // Tasker - encourage them to be first to bid
+    // Tasker - encourage them to be first to submit an offer
     if (isTasker) {
       return (
         <div className="text-center py-8">
@@ -163,7 +163,7 @@ export const TaskBidsPreview = ({
           </div>
           <p className="text-sm font-medium text-foreground">Be the first!</p>
           <p className="text-xs text-muted-foreground mt-1">
-            No bids yet — submit yours to stand out
+            No offers yet — submit yours to stand out
           </p>
         </div>
       );
@@ -263,7 +263,7 @@ export const TaskBidsPreview = ({
           onClick={onViewAllClick}
         >
           <Gavel className="h-4 w-4 mr-2" />
-          View all {totalBidCount} bids
+          View all {totalBidCount} offers
         </Button>
       )}
     </div>

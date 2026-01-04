@@ -173,8 +173,8 @@ export default function BidDetails() {
         } catch (checkoutError) {
           console.error('Error fetching checkout link:', checkoutError);
           toast({
-            title: "Bid Accepted",
-            description: "Bid accepted, but couldn't load payment page. Redirecting to task...",
+            title: "Offer Accepted",
+            description: "Offer accepted, but couldn't load payment page. Redirecting to task...",
             variant: "default",
           });
           navigate(`/tasks/${taskId}`);
@@ -183,16 +183,16 @@ export default function BidDetails() {
       }
       
       toast({
-        title: "Bid Accepted",
-        description: "You've successfully accepted this bid. Please proceed to payment.",
+        title: "Offer Accepted",
+        description: "You've successfully accepted this offer. Please proceed to payment.",
       });
       navigate(`/tasks/${taskId}`);
     } catch (error: any) {
-      console.error('Error accepting bid:', error);
+      console.error('Error accepting offer:', error);
       const backendError = error?.message || error?.error;
       const backendMessage = error?.context?.body?.message || error?.context?.body?.error;
       
-      let title = "Failed to Accept Bid";
+      let title = "Failed to Accept Offer";
       let description = "An unexpected error occurred. Please try again.";
       
       if (backendMessage) {
@@ -273,12 +273,12 @@ export default function BidDetails() {
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <h1 className="text-base font-semibold">Bid Not Found</h1>
+              <h1 className="text-base font-semibold">Offer Not Found</h1>
             </div>
           </div>
           <div className="p-4">
             <div className="bg-white dark:bg-card rounded-xl p-6 text-center">
-              <p className="text-muted-foreground">Bid not found</p>
+              <p className="text-muted-foreground">Offer not found</p>
               {error && (
                 <p className="text-xs text-destructive mt-2">
                   {error instanceof Error ? error.message : 'An error occurred'}
@@ -303,7 +303,7 @@ export default function BidDetails() {
         return {
           dotColor: "bg-success",
           textColor: "text-success",
-          title: "Bid Accepted",
+          title: "Offer Accepted",
           subtitle: isTasker ? (
             <>
               <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-success" />
@@ -312,7 +312,7 @@ export default function BidDetails() {
           ) : (
             <>
               <Shield className="h-3 w-3 flex-shrink-0 mt-0.5 text-success" />
-              <span>You've accepted this bid. Complete payment to start the task — funds are protected in escrow.</span>
+              <span>You've accepted this offer. Complete payment to start the task — funds are protected in escrow.</span>
             </>
           )
         };
@@ -322,15 +322,15 @@ export default function BidDetails() {
         return {
           dotColor: "bg-blue-500",
           textColor: "text-blue-600 dark:text-blue-400",
-          title: "Bid Pending Review",
+          title: "Offer Pending Review",
           subtitle: isTasker ? (
             <>
               <Clock className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>Your bid has been submitted — The client is reviewing your proposal and will respond soon.</span>
+              <span>Your offer has been submitted — The client is reviewing your proposal and will respond soon.</span>
             </>
           ) : (
             <>
-              <span>Review this bid and accept to proceed — You can also message the tasker for more details.</span>
+              <span>Review this offer and accept to proceed — You can also message the tasker for more details.</span>
             </>
           )
         };
@@ -340,11 +340,11 @@ export default function BidDetails() {
         return {
           dotColor: "bg-muted-foreground",
           textColor: "text-muted-foreground",
-          title: "Bid Declined",
+          title: "Offer Declined",
           subtitle: (
             <>
               <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>This bid was not accepted by the client. You can submit bids on other available tasks.</span>
+              <span>This offer was not accepted by the client. You can submit offers on other available tasks.</span>
             </>
           )
         };
@@ -354,11 +354,11 @@ export default function BidDetails() {
         return {
           dotColor: "bg-muted-foreground",
           textColor: "text-muted-foreground",
-          title: "Bid Withdrawn",
+          title: "Offer Withdrawn",
           subtitle: (
             <>
               <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>This bid has been withdrawn and is no longer active.</span>
+              <span>This offer has been withdrawn and is no longer active.</span>
             </>
           )
         };

@@ -277,7 +277,7 @@ export const BidSubmissionForm = ({
     }
     const bidAmount = parseFloat(amount);
     if (isNaN(bidAmount) || bidAmount <= 0) {
-      toast.error("Please enter a valid bid amount");
+      toast.error("Please enter a valid offer amount");
       return;
     }
     const days = selectedEta === "custom" ? parseInt(etaDays) : parseInt(etaDays);
@@ -292,7 +292,7 @@ export const BidSubmissionForm = ({
         }
       } = await supabase.auth.getUser();
       if (!user) {
-        toast.error("You must be logged in to submit a bid");
+        toast.error("You must be logged in to submit an offer");
         return;
       }
       console.log('📤 Submitting bid with', uploadedFiles.length, 'files to upload');
@@ -306,7 +306,7 @@ export const BidSubmissionForm = ({
       onClose?.();
 
       // Notify parent to show loading overlay
-      onLoadingChange?.(true, "Submitting bid...");
+      onLoadingChange?.(true, "Submitting offer...");
 
       // Submit bid in background
       createBid.mutateAsync({
@@ -328,13 +328,13 @@ export const BidSubmissionForm = ({
           navigate('/my-tasks?tab=pending_bids');
         })
         .catch((error: any) => {
-          console.error('❌ Bid submission error:', error);
+          console.error('❌ Offer submission error:', error);
           const errorMsg = error?.message?.toLowerCase() || '';
-          let friendlyMsg = "We couldn't submit your bid. Please try again.";
+          let friendlyMsg = "We couldn't submit your offer. Please try again.";
           if (errorMsg.includes('duplicate') || errorMsg.includes('already')) {
-            friendlyMsg = "You've already submitted a bid for this task.";
+            friendlyMsg = "You've already submitted an offer for this task.";
           } else if (errorMsg.includes('permission') || errorMsg.includes('auth')) {
-            friendlyMsg = "Your session expired. Please sign in again to submit your bid.";
+            friendlyMsg = "Your session expired. Please sign in again to submit your offer.";
           } else if (errorMsg.includes('network') || errorMsg.includes('fetch')) {
             friendlyMsg = "Connection problem. Please check your internet and try again.";
           } else if (errorMsg.includes('upload') || errorMsg.includes('storage')) {
@@ -361,7 +361,7 @@ export const BidSubmissionForm = ({
         <Alert>
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            You need to have tasker access to submit bids. Your account doesn't currently have tasker permissions.
+            You need to have tasker access to submit offers. Your account doesn't currently have tasker permissions.
           </AlertDescription>
         </Alert>
       </div>;
@@ -376,7 +376,7 @@ export const BidSubmissionForm = ({
           <AlertDescription className="mt-2 space-y-3">
             <p>
               Your account is currently suspended due to reaching 3 or more active strikes. 
-              You cannot submit bids or accept new tasks during this period.
+              You cannot submit offers or accept new tasks during this period.
             </p>
             <div className="bg-background/50 rounded-lg p-3 space-y-1">
               <div className="flex justify-between text-sm">
@@ -413,7 +413,7 @@ export const BidSubmissionForm = ({
           <AlertTitle className="font-semibold">Complete Your Profile</AlertTitle>
           <AlertDescription className="mt-2 space-y-3">
             <p>
-              Your profile must be 100% complete before you can submit bids. 
+              Your profile must be 100% complete before you can submit offers. 
               This ensures clients can trust and verify your qualifications.
             </p>
             <div className="bg-background/50 rounded-lg p-3 space-y-3">

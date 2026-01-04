@@ -102,7 +102,7 @@ const getProgressMessage = (status: TaskStatus, escrowStatus?: string): string =
   
   switch (status) {
     case 'open':
-      return 'Your task is live and waiting for taskers to submit their bids.';
+      return 'Your task is live and waiting for taskers to submit their offers.';
     case 'assigned':
       return 'A tasker has been selected. Awaiting payment to begin work.';
     case 'in_escrow':
