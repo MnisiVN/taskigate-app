@@ -549,19 +549,19 @@ export default function Discover() {
                   
                   <div className="flex items-center justify-between py-2 border-b border-border">
                     <div>
-                      <span className="text-sm">No bids yet</span>
-                      <p className="text-xs text-muted-foreground">Show only fresh tasks</p>
+                      <span className="text-sm">Available tasks only</span>
+                      <p className="text-xs text-muted-foreground">Show only open tasks</p>
                     </div>
                     <Switch 
-                      checked={filters.tasksWithNoBids} 
-                      onCheckedChange={checked => updateFilter('tasksWithNoBids', checked)} 
+                      checked={filters.availableTasksOnly} 
+                      onCheckedChange={checked => updateFilter('availableTasksOnly', checked)} 
                     />
                   </div>
 
                   <div className="flex items-center justify-between py-2">
                     <div>
-                      <span className="text-sm">Urgent only</span>
-                      <p className="text-xs text-muted-foreground">Tasks needing quick response</p>
+                      <span className="text-sm">Tasks with no offers only</span>
+                      <p className="text-xs text-muted-foreground">Show only fresh tasks</p>
                     </div>
                     <Switch 
                       checked={filters.isUrgent || false} 
