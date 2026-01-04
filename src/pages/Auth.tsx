@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import logo from "@/assets/logo-taskigate.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import AuthHeroSection from "@/components/auth/AuthHeroSection";
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -43,11 +44,33 @@ const Auth = () => {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
   const [resetEmailSent, setResetEmailSent] = useState(false);
+  const [isPageReady, setIsPageReady] = useState(false);
+  const [logoLoaded, setLogoLoaded] = useState(false);
   const navigate = useNavigate();
   const {
     signIn,
     signUp
   } = useAuth();
+
+  // Preload logo image
+  useEffect(() => {
+    const img = new Image();
+    img.src = logo;
+    img.onload = () => setLogoLoaded(true);
+    img.onerror = () => setLogoLoaded(true); // Still proceed if fails
+    
+    // Fallback timeout to prevent infinite loading
+    const timeout = setTimeout(() => setLogoLoaded(true), 3000);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  // Mark page ready when logo is loaded
+  useEffect(() => {
+    if (logoLoaded) {
+      const timer = setTimeout(() => setIsPageReady(true), 100);
+      return () => clearTimeout(timer);
+    }
+  }, [logoLoaded]);
 
   // Show referral banner if code is present
   useEffect(() => {
@@ -251,6 +274,15 @@ const Auth = () => {
       />
     </div>
   );
+
+  // Show loading screen until page is ready
+  if (!isPageReady) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <LoadingSpinner size="sm" />
+      </div>
+    );
+  }
 
   // Signup Step 1
   if (!isLogin && signupStep === 1) {
