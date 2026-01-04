@@ -203,7 +203,7 @@ export const TaskStickyBottomBar = ({
         </div>
         {profileIncomplete && (
           <p className="text-xs text-center text-muted-foreground mt-2">
-            <a href="/tasker-onboarding" className="text-primary hover:underline">Complete your profile</a> to submit bids
+            <a href="/tasker-onboarding" className="text-primary hover:underline">Complete your profile</a> to submit offers
           </p>
         )}
       </div>

@@ -92,7 +92,7 @@ export const TaskTitleSection = ({
             </div>
           )}
           <span className="font-medium text-primary text-sm">
-            {totalBidCount} {totalBidCount === 1 ? "bid" : "bids"}
+            {totalBidCount} {totalBidCount === 1 ? "offer" : "offers"}
           </span>
         </div>
 

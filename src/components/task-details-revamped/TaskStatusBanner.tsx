@@ -101,20 +101,20 @@ export const TaskStatusBanner = ({
         return {
           dotColor: "bg-primary",
           textColor: "text-primary",
-          title: "Receiving Bids",
+          title: "Receiving Offers",
           subtitle: <>
               <Eye className="h-3 w-3 flex-shrink-0 mt-0.5" />
-              <span>{bidCount} {bidCount === 1 ? "bid" : "bids"} received — Taskers are reviewing your task and preparing competitive offers for you.</span>
+              <span>{bidCount} {bidCount === 1 ? "offer" : "offers"} received — Taskers are reviewing your task and preparing competitive offers for you.</span>
             </>
         };
       }
       return {
         dotColor: "bg-blue-500",
         textColor: "text-blue-600 dark:text-blue-400",
-        title: "Open for Bids",
+        title: "Open for Offers",
         subtitle: <>
             <Eye className="h-3 w-3 flex-shrink-0 mt-0.5" />
-            <span>{bidCount} {bidCount === 1 ? "bid" : "bids"} received — Submit your bid now to be considered for this task.</span>
+            <span>{bidCount} {bidCount === 1 ? "offer" : "offers"} received — Submit your offer now to be considered for this task.</span>
           </>
       };
     }

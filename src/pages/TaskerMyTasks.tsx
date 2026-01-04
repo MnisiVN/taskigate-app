@@ -548,7 +548,7 @@ export default function TaskerMyTasks() {
                             {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
                             {!isRecommended && bidCount > 0 && task.status === 'open' && (
                               <span className="text-xs font-medium text-primary whitespace-nowrap">
-                                {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                                {bidCount} {bidCount === 1 ? "offer" : "offers"}
                               </span>
                             )}
                           </div>

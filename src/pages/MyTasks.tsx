@@ -497,7 +497,7 @@ export default function MyTasks() {
                           <div className="flex items-center gap-1.5 lg:gap-2">
                             <TaskStatusBadge status={task.status} size="sm" />
                             {bidCount > 0 && task.status === 'open' && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
-                                {bidCount} {bidCount === 1 ? "bid" : "bids"}
+                                {bidCount} {bidCount === 1 ? "offer" : "offers"}
                               </span>}
                           </div>
                           {task.profiles && <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
