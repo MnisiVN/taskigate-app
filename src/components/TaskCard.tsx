@@ -162,8 +162,8 @@ export const TaskCard = ({
             <span className="text-sm font-medium text-primary">{category}</span>
           </div>
 
-          {/* Middle section - Posted time & Needed by */}
-          <div className="flex flex-col gap-0.5 lg:gap-1 lg:mt-3">
+          {/* Middle section - Posted time & Budget */}
+          <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
             <div className="flex items-center gap-1.5 text-[11px] lg:text-base text-muted-foreground">
               {postedAt && (
                 <div className="flex items-center gap-0.5 lg:gap-1.5">
@@ -183,18 +183,15 @@ export const TaskCard = ({
               )}
             </div>
             
-            {/* Needed by row */}
-            <div className="flex items-center gap-0.5 lg:gap-1.5 text-[11px] lg:text-base text-muted-foreground">
-              <Calendar className="w-3 h-3 lg:w-5 lg:h-5" />
-              <span>
-                {neededBy ? format(new Date(neededBy), "d MMM yyyy") : "Flexible"}
-              </span>
-            </div>
+            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
           </div>
           
-          {/* Budget */}
-          <div className="mb-1">
-            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
+          {/* Needed by row */}
+          <div className="flex items-center gap-0.5 lg:gap-1.5 text-[11px] lg:text-base text-muted-foreground mb-1">
+            <Calendar className="w-3 h-3 lg:w-5 lg:h-5" />
+            <span>
+              {neededBy ? format(new Date(neededBy), "d MMM yyyy") : "Flexible"}
+            </span>
           </div>
 
           {/* Bottom section - Distance & Status */}
