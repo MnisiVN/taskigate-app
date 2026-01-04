@@ -29,28 +29,28 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
 
   const hasBankAccount = tokenData.bankAccount !== undefined && tokenData.bankAccount !== null;
 
-  // South African banks with their universal/online branch codes
+  // South African banks with TradeSafe UniversalBranchCode enum values
   const rsaBanks = [
-    { name: "ABSA Bank", code: "632005" },
-    { name: "African Bank", code: "430000" },
-    { name: "Bidvest Bank", code: "462005" },
-    { name: "Capitec Bank", code: "470010" },
-    { name: "Discovery Bank", code: "679000" },
-    { name: "FNB (First National Bank)", code: "250655" },
-    { name: "Investec Bank", code: "580105" },
-    { name: "Nedbank", code: "198765" },
-    { name: "Standard Bank", code: "051001" },
-    { name: "TymeBank", code: "678910" },
-    { name: "Grindrod Bank", code: "584000" },
-    { name: "Sasfin Bank", code: "683000" },
-    { name: "Mercantile Bank", code: "450105" },
-    { name: "Bank Zero", code: "888000" },
+    { name: "ABSA Bank", code: "632005", enumValue: "ABSA" },
+    { name: "African Bank", code: "430000", enumValue: "AFRICAN_BANK" },
+    { name: "Bidvest Bank", code: "462005", enumValue: "BIDVEST" },
+    { name: "Capitec Bank", code: "470010", enumValue: "CAPITEC" },
+    { name: "Discovery Bank", code: "679000", enumValue: "DISCOVERY" },
+    { name: "FNB (First National Bank)", code: "250655", enumValue: "FNB" },
+    { name: "Investec Bank", code: "580105", enumValue: "INVESTEC" },
+    { name: "Nedbank", code: "198765", enumValue: "NEDBANK" },
+    { name: "Standard Bank", code: "051001", enumValue: "STANDARD" },
+    { name: "TymeBank", code: "678910", enumValue: "TYMEBANK" },
+    { name: "Grindrod Bank", code: "584000", enumValue: "GRINDROD" },
+    { name: "Sasfin Bank", code: "683000", enumValue: "SASFIN" },
+    { name: "Mercantile Bank", code: "450105", enumValue: "MERCANTILE" },
+    { name: "Bank Zero", code: "888000", enumValue: "BANK_ZERO" },
   ];
 
-  const handleBankChange = (selectedBank: string) => {
-    setBank(selectedBank);
+  const handleBankChange = (selectedBankEnum: string) => {
+    setBank(selectedBankEnum);
     // Auto-populate branch code based on selected bank
-    const bankData = rsaBanks.find(b => b.name === selectedBank);
+    const bankData = rsaBanks.find(b => b.enumValue === selectedBankEnum);
     if (bankData) {
       setBranchCode(bankData.code);
     }
@@ -72,7 +72,7 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
       const bankAccount: BankAccount = {
         accountNumber,
         accountType,
-        bank,
+        bank, // This is now the enum value (e.g., "CAPITEC")
         branchCode
       };
 
@@ -165,7 +165,7 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
                   </SelectTrigger>
                   <SelectContent>
                     {rsaBanks.map((bankItem) => (
-                      <SelectItem key={bankItem.name} value={bankItem.name}>
+                      <SelectItem key={bankItem.enumValue} value={bankItem.enumValue}>
                         {bankItem.name}
                       </SelectItem>
                     ))}
