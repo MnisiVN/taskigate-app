@@ -609,8 +609,8 @@ const ClientHome = () => {
                           estimated_hours: task.estimated_hours
                         }, task.accepted_bid?.amount ?? null)}
                             </div>
-                            {task.bid_count > 0 && <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
-                                {task.bid_count} bids
+                            {task.bid_count > 0 && !task.accepted_bid_id && <div className="text-[11px] font-semibold border border-border px-2 py-1 rounded-full text-muted-foreground bg-input">
+                                {task.bid_count} {task.bid_count === 1 ? 'offer' : 'offers'}
                               </div>}
                           </div>
                           <div className="flex items-center justify-between mt-1">
