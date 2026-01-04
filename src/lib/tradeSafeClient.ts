@@ -1,5 +1,12 @@
 import { supabase } from '@/integrations/supabase/client';
 
+export interface TokenUserInput {
+  givenName: string;
+  familyName: string;
+  email: string;
+  mobile: string;
+}
+
 export interface TokenData {
   id: string;
   balance: number;
@@ -35,6 +42,48 @@ export interface StatementEntry {
   createdAt?: string;
   status?: string;
   reference?: string;
+}
+
+async function getCurrentTokenUserInput(): Promise<TokenUserInput> {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error('You must be logged in to update TradeSafe settings');
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('first_name, last_name, phone')
+    .eq('user_id', user.id)
+    .single();
+
+  if (profileError || !profile) {
+    throw new Error('Profile not found');
+  }
+
+  if (!profile.phone) {
+    throw new Error('Phone number is required before adding a bank account');
+  }
+
+  const email = user.email ?? '';
+  if (!email) {
+    throw new Error('Email is required before adding a bank account');
+  }
+
+  let formattedPhone = profile.phone;
+  if (formattedPhone.startsWith('0')) {
+    formattedPhone = `+27${formattedPhone.substring(1)}`;
+  }
+
+  return {
+    givenName: profile.first_name ?? '',
+    familyName: profile.last_name ?? '',
+    email,
+    mobile: formattedPhone,
+  };
 }
 
 export const tradeSafeClient = {
@@ -90,8 +139,10 @@ export const tradeSafeClient = {
         }
       `;
 
+      const user = await getCurrentTokenUserInput();
+
       const { data, error } = await supabase.functions.invoke('tradesafe-query', {
-        body: { query: mutation, variables: { id: tokenId, input: { settings } } }
+        body: { query: mutation, variables: { id: tokenId, input: { user, settings } } }
       });
 
       if (error) throw error;
@@ -117,14 +168,17 @@ export const tradeSafeClient = {
         }
       `;
 
+      const user = await getCurrentTokenUserInput();
+
       const bankAccountInput = {
         accountNumber: account.accountNumber,
         accountType: account.accountType || 'CHEQUE',
-        bank: account.bank || account.bankName
+        bank: account.bank || account.bankName,
+        branchCode: account.branchCode,
       };
 
       const { data, error } = await supabase.functions.invoke('tradesafe-query', {
-        body: { query: mutation, variables: { id: tokenId, input: { bankAccount: bankAccountInput } } }
+        body: { query: mutation, variables: { id: tokenId, input: { user, bankAccount: bankAccountInput } } }
       });
 
       if (error) throw error;
@@ -134,7 +188,6 @@ export const tradeSafeClient = {
       throw error;
     }
   },
-
   getStatement: async (tokenId: string, limit?: number | string, page?: number | string): Promise<StatementEntry[]> => {
     try {
       const query = `
