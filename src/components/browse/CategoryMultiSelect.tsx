@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Search, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Category {
   id: number;
@@ -156,7 +157,7 @@ export const CategoryMultiSelect = ({
         <SheetTrigger asChild>
           <Button
             variant="outline"
-            className={className}
+            className={cn("w-full", className)}
             role="combobox"
             aria-expanded={open}
           >
