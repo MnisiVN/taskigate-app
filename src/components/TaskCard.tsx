@@ -151,7 +151,7 @@ export const TaskCard = ({
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full p-2.5 lg:p-5">
           {/* Top section - Title */}
           <div>
-            <h3 className="font-bold text-sm lg:text-2xl text-foreground line-clamp-2 leading-tight">{title}</h3>
+            <h3 className="font-bold text-xs lg:text-2xl text-foreground line-clamp-2 leading-tight">{title}</h3>
             {/* Description - Desktop only */}
             <p className="hidden lg:block text-base text-muted-foreground mt-2 line-clamp-2">{description}</p>
           </div>
@@ -164,7 +164,7 @@ export const TaskCard = ({
 
           {/* Middle section - Posted time & Budget */}
           <div className="flex items-center justify-between gap-1.5 mb-1 lg:mt-3">
-            <div className="flex items-center gap-1.5 text-[11px] lg:text-base text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-[10px] lg:text-base text-muted-foreground">
               {postedAt && (
                 <div className="flex items-center gap-0.5 lg:gap-1.5">
                   <Clock className="w-3 h-3 lg:w-5 lg:h-5" />
@@ -177,17 +177,17 @@ export const TaskCard = ({
               )}
 
               {bidCount > 0 && isOpenForBidding && (
-                <span className="text-[11px] lg:text-base font-medium text-primary">
+                <span className="text-[10px] lg:text-base font-medium text-primary">
                   {bidCount} {bidCount === 1 ? "offer" : "offers"}
                 </span>
               )}
             </div>
             
-            <span className="text-sm lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
+            <span className="text-xs lg:text-2xl font-bold text-primary flex-shrink-0">{displayBudget}</span>
           </div>
           
           {/* Needed by row */}
-          <div className="flex items-center gap-0.5 lg:gap-1.5 text-[11px] lg:text-base text-muted-foreground mb-1">
+          <div className="flex items-center gap-0.5 lg:gap-1.5 text-[10px] lg:text-base text-muted-foreground mb-1">
             <Calendar className="w-3 h-3 lg:w-5 lg:h-5" />
             <span>
               {neededBy ? format(new Date(neededBy), "d MMM yyyy") : "Flexible"}
@@ -196,7 +196,7 @@ export const TaskCard = ({
 
           {/* Bottom section - Distance & Status */}
           <div className="flex items-center justify-between gap-2 lg:mt-2">
-            <div className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-base text-muted-foreground min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 lg:gap-2 text-[10px] lg:text-base text-muted-foreground min-w-0 flex-1">
               {distance && (
                 <div className="flex items-center gap-0.5 lg:gap-1.5 min-w-0 overflow-hidden">
                   <MapPin className="w-3.5 h-3.5 lg:w-5 lg:h-5 flex-shrink-0" />
@@ -206,7 +206,7 @@ export const TaskCard = ({
             </div>
             <Badge
               variant="outline"
-              className={cn("rounded-full text-[10px] lg:text-base px-2 lg:px-4 py-0.5 lg:py-1 border font-medium", getStatusColorClasses(status))}
+              className={cn("rounded-full text-[9px] lg:text-base px-1.5 lg:px-4 py-0.5 lg:py-1 border font-medium", getStatusColorClasses(status))}
             >
               {getStatusLabel(status)}
             </Badge>
