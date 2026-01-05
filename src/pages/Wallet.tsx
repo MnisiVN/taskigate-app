@@ -31,7 +31,8 @@ const Wallet = () => {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   
   const { availableBalance, heldBalance } = useWallet();
-  const balance = tokenData?.balance ?? availableBalance ?? 0;
+  // Prefer the local wallet table balance so realtime wallet updates reflect immediately.
+  const balance = availableBalance ?? tokenData?.balance ?? 0;
 
   // Fetch referral rewards from wallet_ledger
   const { data: ledgerEntries = [] } = useWalletLedger(50);

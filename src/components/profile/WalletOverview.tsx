@@ -78,9 +78,8 @@ export const WalletOverview = ({
     );
   }
 
-  const displayBalance = tokenData?.balance ?? availableBalance ?? 0;
-
-
+  // Prefer the local wallet table balance so realtime wallet updates reflect immediately.
+  const displayBalance = availableBalance ?? tokenData?.balance ?? 0;
   return (
     <>
       <div className="space-y-6">
