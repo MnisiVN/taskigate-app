@@ -73,8 +73,9 @@ const Payments = () => {
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const loading = tokenLoading;
-  const balance = tokenData?.balance || wallet?.balance || 0;
-  const heldBalance = wallet?.held_balance || 0;
+  // Prefer the local wallet table balance so realtime wallet updates reflect immediately.
+  const balance = wallet?.balance ?? tokenData?.balance ?? 0;
+  const heldBalance = wallet?.held_balance ?? 0;
   
   const getTransactionIcon = (transaction: any) => {
     if (transaction.isReferralReward) {
