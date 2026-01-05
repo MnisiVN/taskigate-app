@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -80,6 +81,13 @@ export const WithdrawTab = ({ tokenId, tokenData, onWithdrawSuccess }: WithdrawT
       setLoading(true);
       // Only use RTC if supported
       await tradeSafeClient.withdraw(tokenId, withdrawAmount, useRTC && isRTCSupported);
+      
+      // Sync local wallet balance with TradeSafe after withdrawal
+      try {
+        await supabase.functions.invoke('sync-wallet-balance');
+      } catch (syncError) {
+        console.error('Failed to sync wallet after withdrawal:', syncError);
+      }
       
       toast({
         title: "Withdrawal successful",
