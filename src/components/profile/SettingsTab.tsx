@@ -123,7 +123,7 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
           </Alert>
         ) : (
           <>
-            <Alert>
+            <Alert className="rounded-xl">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription className="text-sm">
                 Bank account can only be added once and cannot be changed. 
