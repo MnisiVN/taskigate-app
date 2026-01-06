@@ -7,15 +7,15 @@ const PostTaskOptions = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
+      <div className="sticky top-0 z-10 bg-primary text-primary-foreground px-4 py-3">
         <div className="flex items-center gap-3 max-w-lg mx-auto">
           <button
             onClick={() => navigate(-1)}
             className="p-1"
           >
-            <ArrowLeft className="w-5 h-5 text-foreground" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-lg font-bold text-foreground">Post a Task</h1>
+          <h1 className="text-lg font-bold">Post a Task</h1>
         </div>
       </div>
 

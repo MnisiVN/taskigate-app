@@ -111,20 +111,20 @@ export const InviteToBidModal = ({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="h-full rounded-t-none p-0 flex flex-col">
         {/* Header with back button and X */}
-        <div className="sticky top-0 z-10 bg-background border-b border-border">
+        <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
           <div className="flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
               <Button 
                 variant="ghost" 
                 size="icon" 
                 onClick={() => onOpenChange(false)}
-                className="rounded-full"
+                className="rounded-full text-primary-foreground hover:bg-primary-foreground/20"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <div>
                 <h1 className="font-semibold">Invite to Make an Offer</h1>
-                <p className="text-sm text-muted-foreground">{taskerName}</p>
+                <p className="text-sm text-primary-foreground/70">{taskerName}</p>
               </div>
             </div>
             <Button

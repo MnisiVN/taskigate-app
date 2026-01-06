@@ -10,13 +10,13 @@ export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
   return (
     <div className="min-h-screen bg-background animate-fade-in">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-card border-b border-border">
+      <div className="sticky top-0 z-40 bg-primary text-primary-foreground">
         <div className="flex items-center h-14 px-4">
           <Button
             variant="ghost"
             size="icon"
             onClick={onBack}
-            className="h-9 w-9"
+            className="h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>

@@ -159,30 +159,30 @@ export const SidebarNav = () => {
         </CollapsibleContent>
       </Collapsible>;
   };
-  return <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-64 bg-sidebar border-r border-border flex-col z-40">
+  return <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-64 bg-primary border-r border-primary-foreground/20 flex-col z-40">
       {/* Logo */}
-      <div className="h-16 flex items-center px-6 border-b border-border">
-        <h1 className="text-xl font-bold text-foreground">Taskigate</h1>
+      <div className="h-16 flex items-center px-6 border-b border-primary-foreground/20">
+        <h1 className="text-xl font-bold text-primary-foreground">Taskigate</h1>
       </div>
 
       {/* User Profile - clickable to edit profile */}
-      {user && <div className="p-4 border-b border-border cursor-pointer hover:bg-accent/30 transition-colors" onClick={() => navigate('/profile-page')}>
+      {user && <div className="p-4 border-b border-primary-foreground/20 cursor-pointer hover:bg-primary-foreground/10 transition-colors" onClick={() => navigate('/profile-page')}>
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10">
-              {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt={userName} /> : <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+              {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt={userName} /> : <AvatarFallback className="bg-primary-foreground text-primary text-sm">
                   {userInitials}
                 </AvatarFallback>}
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{userName || 'User'}</p>
-              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+              <p className="text-sm font-medium text-primary-foreground truncate">{userName || 'User'}</p>
+              <p className="text-xs text-primary-foreground/70 truncate">{user?.email}</p>
             </div>
           </div>
         </div>}
 
       {/* Quick Actions */}
       <div className="px-4 py-3">
-        <Button onClick={() => navigate('/post-task-options')} className="w-full justify-start gap-2" size="sm">
+        <Button onClick={() => navigate('/post-task-options')} className="w-full justify-start gap-2 bg-primary-foreground text-primary hover:bg-primary-foreground/90" size="sm">
           <PlusCircle className="h-4 w-4" />
           Post a Task
         </Button>
@@ -199,20 +199,20 @@ export const SidebarNav = () => {
         
 
         {/* Collapsible Sections */}
-        <div className="mt-4 pt-4 border-t border-border space-y-1">
+        <div className="mt-4 pt-4 border-t border-primary-foreground/20 space-y-1">
           {renderCollapsibleSection("Finances", Wallet, financesItems, financesOpen, setFinancesOpen)}
           {renderCollapsibleSection("Activity", Calendar, activityItems, activityOpen, setActivityOpen)}
           {renderCollapsibleSection("Settings", Settings, settingsItems, settingsOpen, setSettingsOpen)}
         </div>
 
         {/* Help Center */}
-        <div className="mt-4 pt-4 border-t border-border">
-          <NavLink to="/support" className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 hover:bg-accent/50">
+        <div className="mt-4 pt-4 border-t border-primary-foreground/20">
+          <NavLink to="/support" className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 hover:bg-primary-foreground/10">
             {({
             isActive
           }) => <>
-                <HelpCircle className={cn("w-5 h-5", isActive ? "text-primary" : "text-muted-foreground")} />
-                <span className={cn("text-sm font-medium", isActive ? "text-primary" : "text-muted-foreground")}>
+                <HelpCircle className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-primary-foreground/70")} />
+                <span className={cn("text-sm font-medium", isActive ? "text-primary-foreground" : "text-primary-foreground/70")}>
                   Help Center
                 </span>
               </>}
@@ -221,8 +221,8 @@ export const SidebarNav = () => {
       </nav>
 
       {/* Logout Button */}
-      {user && <div className="p-4 border-t border-border">
-          <Button variant="ghost" onClick={handleLogout} className="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10">
+      {user && <div className="p-4 border-t border-primary-foreground/20">
+          <Button variant="ghost" onClick={handleLogout} className="w-full justify-start gap-2 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
             <LogOut className="h-4 w-4" />
             Log out
           </Button>

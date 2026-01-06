@@ -68,19 +68,19 @@ const AllTemplates = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="bg-card border-b sticky top-0 left-0 right-0 z-50">
+      <div className="bg-primary text-primary-foreground sticky top-0 left-0 right-0 z-50">
         <div className="flex items-center gap-3 p-4">
           <Button 
             variant="ghost" 
             size="icon" 
             onClick={handleBack} 
-            className="shrink-0 h-9 w-9"
+            className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex-1">
             <h1 className="text-lg font-semibold">Task Templates</h1>
-            <p className="text-xs text-muted-foreground">Choose a template to quickly post your task</p>
+            <p className="text-xs text-primary-foreground/70">Choose a template to quickly post your task</p>
           </div>
         </div>
       </div>
