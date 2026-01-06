@@ -56,7 +56,6 @@ export const useTaskMessages = (
     enabled: !!threadId,
     ...CACHE_REALTIME,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
     retry: 2,
   });
 };
