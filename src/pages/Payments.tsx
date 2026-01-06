@@ -19,7 +19,7 @@ import { tradeSafeClient } from "@/lib/tradeSafeClient";
 const Payments = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { wallet, loading: walletLoading } = useWallet();
+  const { availableBalance, heldBalance, loading: walletLoading } = useWallet();
   const [addFundsOpen, setAddFundsOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
 
@@ -74,8 +74,7 @@ const Payments = () => {
 
   const loading = tokenLoading;
   // Prefer the local wallet table balance so realtime wallet updates reflect immediately.
-  const balance = wallet?.balance ?? tokenData?.balance ?? 0;
-  const heldBalance = wallet?.held_balance ?? 0;
+  const balance = availableBalance ?? tokenData?.balance ?? 0;
   
   const getTransactionIcon = (transaction: any) => {
     if (transaction.isReferralReward) {
