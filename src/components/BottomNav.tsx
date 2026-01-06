@@ -12,7 +12,7 @@ const navItems = [
 
 export const BottomNav = () => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[72px] bg-background dark:bg-card border-t border-border md:h-16 lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[72px] bg-primary text-primary-foreground md:h-16 lg:hidden">
       <div className="max-w-lg md:max-w-3xl mx-auto h-full flex items-center justify-around px-2">
         {navItems.map((item) => (
           <NavLink
@@ -24,11 +24,11 @@ export const BottomNav = () => {
               <>
                 <item.icon className={cn(
                   "w-[22px] h-[22px] md:w-5 md:h-5 transition-all duration-200",
-                  isActive ? "text-primary dark:text-teal-400" : "text-muted-foreground"
+                  isActive ? "text-primary-foreground" : "text-primary-foreground/60"
                 )} />
                 <span className={cn(
                   "text-[11px] md:text-xs font-medium transition-all duration-200",
-                  isActive ? "text-primary dark:text-teal-400" : "text-muted-foreground"
+                  isActive ? "text-primary-foreground" : "text-primary-foreground/60"
                 )}>
                   {item.label}
                 </span>

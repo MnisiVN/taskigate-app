@@ -16,7 +16,7 @@ export const TopNav = ({
   rightIcon: RightIcon
 }: TopNavProps) => {
   return (
-    <header className="sticky top-0 z-40 w-full bg-background border-b border-border">
+    <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground">
       <div className="max-w-lg mx-auto px-4 h-[60px]">
         <div className="flex items-center justify-between gap-3 h-full">
           {/* Left Icon or Avatar */}
@@ -35,12 +35,12 @@ export const TopNav = ({
 
           {/* Search Bar */}
           <div className="flex-1 relative">
-            <div className="flex items-center gap-2 bg-input border border-border px-3 py-2 rounded-full">
-              <Search className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            <div className="flex items-center gap-2 bg-primary-foreground/20 border border-primary-foreground/30 px-3 py-2 rounded-full">
+              <Search className="w-4 h-4 text-primary-foreground/70 flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Search for electricians…"
-                className="w-full bg-transparent border-0 text-xs text-muted-foreground focus:outline-none placeholder:text-muted-foreground"
+                className="w-full bg-transparent border-0 text-xs text-primary-foreground focus:outline-none placeholder:text-primary-foreground/70"
               />
             </div>
           </div>

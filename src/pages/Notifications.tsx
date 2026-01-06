@@ -153,19 +153,19 @@ const Notifications = () => {
       className="min-h-screen bg-background flex flex-col"
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background border-b border-border">
+      <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 active:bg-muted rounded-full transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 active:bg-primary-foreground/20 rounded-full transition-colors"
             >
               <ArrowLeft className="w-6 h-6" />
             </button>
             <div>
               <h1 className="text-lg font-semibold">Notifications</h1>
               {unreadCount > 0 && (
-                <p className="text-xs text-muted-foreground">{unreadCount} unread</p>
+                <p className="text-xs text-primary-foreground/70">{unreadCount} unread</p>
               )}
             </div>
           </div>

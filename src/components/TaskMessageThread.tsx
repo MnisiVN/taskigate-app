@@ -247,7 +247,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
     <div className="flex flex-col h-full w-full">
       {/* Header - conditionally rendered */}
       {!hideHeader && (
-        <div className="flex-shrink-0 bg-background border-b border-border">
+        <div className="flex-shrink-0 bg-primary text-primary-foreground">
           <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
             {onBack && (
               <Button
@@ -267,7 +267,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 )}
               </div>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground">Task Conversation</p>
+                <p className="text-xs text-primary-foreground/70">Task Conversation</p>
                 {taskDetails && (
                   <p className={`text-xs font-medium shrink-0 ${getStatusDisplay(taskDetails.status).color}`}>
                     {getStatusDisplay(taskDetails.status).label}

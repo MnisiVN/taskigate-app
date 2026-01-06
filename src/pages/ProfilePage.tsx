@@ -185,13 +185,13 @@ const ProfilePage = () => {
         className="min-h-screen bg-background pb-6"
       >
         {/* Mobile Header */}
-        <div className="bg-background border-b sticky top-0 z-10 lg:hidden">
+        <div className="bg-primary text-primary-foreground sticky top-0 z-10 lg:hidden">
           <div className="max-w-2xl mx-auto px-4 py-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => navigate(-1)}
-              className="gap-2 hover:bg-transparent p-0"
+              className="gap-2 hover:bg-primary-foreground/20 p-0 text-primary-foreground"
             >
               <ArrowLeft className="h-5 w-5" />
               <span className="text-base">Profile</span>
