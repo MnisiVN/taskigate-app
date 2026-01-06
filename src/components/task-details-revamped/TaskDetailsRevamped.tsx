@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileText, MapPin, CheckSquare, User, Gavel, MessageCircle, CreditCard, CheckCircle, AlertCircle, Shield, Clock, X, Timer, Star, Loader2, Calendar, DollarSign, RefreshCw, Wallet } from "lucide-react";
 import { getIssueTypeConfig, type IssueTypeConfig } from "@/lib/issueTypes";
@@ -59,7 +59,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { formatDistanceToNow, differenceInMilliseconds } from "date-fns";
+import { differenceInMilliseconds } from "date-fns";
 interface TaskDetailsRevampedProps {
   task: {
     id: string;
@@ -299,6 +299,11 @@ export const TaskDetailsRevamped = ({
   const pendingAmendment = amendments?.find(a => a.status === "pending");
   const activeEscalation = amendments?.find(a => a.escalated_at && !a.marketplace_decision) || null;
   const resolvedAmendment = amendments?.find(a => a.status === "resolved" && a.marketplace_decision) || null;
+  
+  // Compute status updated time from the most recent status history entry
+  const statusUpdatedAt = statusHistory && statusHistory.length > 0
+    ? formatDistanceToNow(new Date(statusHistory[statusHistory.length - 1].changed_at), { addSuffix: true }).replace('about ', '')
+    : null;
   // Check if the resolution is binding (discount or extend_inspection)
   // Rework resolutions are NOT binding - client can raise new issues on the rework result
   const hasBindingResolution = resolvedAmendment && 
@@ -1005,7 +1010,7 @@ export const TaskDetailsRevamped = ({
                   <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} />
 
                   {/* Pricing Info */}
-                  <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
+                  <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} statusUpdatedAt={statusUpdatedAt || undefined} />
                 </div>
               </div>
 
@@ -1624,7 +1629,7 @@ export const TaskDetailsRevamped = ({
                   <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} />
                   
                   <div className="border-t border-border pt-4">
-                    <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} timeAgo={task.timeAgo} />
+                    <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} statusUpdatedAt={statusUpdatedAt || undefined} />
                   </div>
 
                   {/* Desktop CTA Buttons */}
