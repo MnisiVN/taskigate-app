@@ -5,7 +5,7 @@ import {
   ArrowLeft, 
   Search, 
   ChevronRight,
-  HelpCircle,
+  CircleHelp,
   CreditCard,
   Shield,
   Users,
@@ -27,7 +27,7 @@ import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 const helpCategories = [
   {
     id: "getting-started",
-    icon: HelpCircle,
+    icon: CircleHelp,
     title: "Getting Started",
     description: "Learn the basics of using Taskable",
   },
@@ -308,7 +308,7 @@ const Help = () => {
                 </Card>
               ) : (
                 <Card className="p-8 text-center">
-                  <HelpCircle className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                  <CircleHelp className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                   <h3 className="font-medium mb-1">No results found</h3>
                   <p className="text-sm text-muted-foreground mb-4">
                     Try a different search term or browse our topics
