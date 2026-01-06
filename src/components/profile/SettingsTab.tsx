@@ -150,24 +150,24 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
                 <Building2 className="h-4 w-4 text-primary" />
                 Your Bank Details
               </div>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-muted-foreground text-xs">Bank</p>
-                  <p className="font-medium">
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Bank</span>
+                  <span className="font-medium">
                     {bankDisplayNames[tokenData.bankAccount?.bank || ""] || tokenData.bankAccount?.bank || "—"}
-                  </p>
+                  </span>
                 </div>
-                <div>
-                  <p className="text-muted-foreground text-xs">Account Number</p>
-                  <p className="font-medium font-mono">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Account Number</span>
+                  <span className="font-medium font-mono">
                     {maskAccountNumber(tokenData.bankAccount?.accountNumber || "")}
-                  </p>
+                  </span>
                 </div>
-                <div>
-                  <p className="text-muted-foreground text-xs">Account Type</p>
-                  <p className="font-medium">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Account Type</span>
+                  <span className="font-medium">
                     {getAccountTypeLabel(tokenData.bankAccount?.accountType)}
-                  </p>
+                  </span>
                 </div>
               </div>
             </div>
