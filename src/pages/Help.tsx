@@ -218,22 +218,14 @@ const Help = () => {
           {!selectedCategory && searchQuery === "" ? (
             <>
               {/* Quick Actions */}
-              <div className="grid grid-cols-2 gap-3 mb-6">
+              <div className="mb-6">
                 <Button 
                   variant="outline" 
-                  className="h-auto py-4 flex flex-col gap-2"
+                  className="w-full h-auto py-4 flex items-center justify-center gap-2"
                   onClick={() => navigate('/support')}
                 >
                   <MessageSquare className="h-5 w-5 text-primary" />
                   <span className="text-sm">Contact Support</span>
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="h-auto py-4 flex flex-col gap-2"
-                  onClick={() => navigate('/my-tasks?tab=issues')}
-                >
-                  <Shield className="h-5 w-5 text-primary" />
-                  <span className="text-sm">My Issues</span>
                 </Button>
               </div>
 
