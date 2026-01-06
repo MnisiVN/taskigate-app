@@ -6,9 +6,42 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-import { Shield, AlertCircle, Check } from "lucide-react";
+import { Shield, AlertCircle, Check, Building2 } from "lucide-react";
 import { tradeSafeClient, TokenData, BankAccount } from "@/lib/tradeSafeClient";
 import { useToast } from "@/hooks/use-toast";
+
+// Helper to mask account number (show last 4 digits)
+const maskAccountNumber = (accountNumber: string) => {
+  if (!accountNumber || accountNumber.length <= 4) return accountNumber;
+  return "••••" + accountNumber.slice(-4);
+};
+
+// Map bank enum values to display names
+const bankDisplayNames: Record<string, string> = {
+  ABSA: "ABSA Bank",
+  AFRICAN_BANK: "African Bank",
+  BIDVEST: "Bidvest Bank",
+  CAPITEC: "Capitec Bank",
+  DISCOVERY: "Discovery Bank",
+  FNB: "FNB",
+  INVESTEC: "Investec Bank",
+  NEDBANK: "Nedbank",
+  STANDARD: "Standard Bank",
+  TYMEBANK: "TymeBank",
+  GRINDROD: "Grindrod Bank",
+  SASFIN: "Sasfin Bank",
+  MERCANTILE: "Mercantile Bank",
+  BANK_ZERO: "Bank Zero",
+};
+
+const getAccountTypeLabel = (type?: string) => {
+  switch (type) {
+    case "CHEQUE": return "Cheque/Current";
+    case "SAVINGS": return "Savings";
+    case "CREDIT": return "Credit";
+    default: return type || "Unknown";
+  }
+};
 
 interface SettingsTabProps {
   tokenId: string;
@@ -110,17 +143,47 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
         </div>
 
         {hasBankAccount ? (
-          <Alert className="rounded-xl">
-            <Check className="h-4 w-4" />
-            <AlertDescription>
-              <p className="font-medium mb-1">Bank Account Connected</p>
-              <p className="text-sm">
-                Your bank account has been saved. For security reasons, bank details 
-                cannot be changed once added. If you need to use a different account, 
-                please contact support.
-              </p>
-            </AlertDescription>
-          </Alert>
+          <>
+            {/* Bank Details Summary */}
+            <div className="bg-muted/50 rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <Building2 className="h-4 w-4 text-primary" />
+                Your Bank Details
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-muted-foreground text-xs">Bank</p>
+                  <p className="font-medium">
+                    {bankDisplayNames[tokenData.bankAccount?.bank || ""] || tokenData.bankAccount?.bank || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">Account Number</p>
+                  <p className="font-medium font-mono">
+                    {maskAccountNumber(tokenData.bankAccount?.accountNumber || "")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">Account Type</p>
+                  <p className="font-medium">
+                    {getAccountTypeLabel(tokenData.bankAccount?.accountType)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <Alert className="rounded-xl">
+              <Check className="h-4 w-4" />
+              <AlertDescription>
+                <p className="font-medium mb-1">Bank Account Connected</p>
+                <p className="text-sm">
+                  Your bank account has been saved. For security reasons, bank details 
+                  cannot be changed once added. If you need to use a different account, 
+                  please contact support.
+                </p>
+              </AlertDescription>
+            </Alert>
+          </>
         ) : (
           <>
             <Alert className="rounded-xl">
