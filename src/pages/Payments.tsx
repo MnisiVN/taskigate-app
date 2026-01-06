@@ -73,7 +73,7 @@ const Payments = () => {
     }))
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const loading = tokenLoading;
+  const loading = tokenLoading || walletLoading;
   // Prefer the local wallet table balance so realtime wallet updates reflect immediately.
   const balance = availableBalance ?? tokenData?.balance ?? 0;
   
