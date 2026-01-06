@@ -186,16 +186,16 @@ const ProfilePage = () => {
       >
         {/* Mobile Header */}
         <div className="bg-primary text-primary-foreground sticky top-0 z-10 lg:hidden">
-          <div className="max-w-2xl mx-auto px-4 py-3">
+          <div className="flex items-center gap-2 px-4 py-3">
             <Button
               variant="ghost"
-              size="sm"
+              size="icon"
               onClick={() => navigate(-1)}
-              className="gap-2 hover:bg-primary-foreground/20 p-0 text-primary-foreground"
+              className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
             >
               <ArrowLeft className="h-5 w-5" />
-              <span className="text-base">Profile</span>
             </Button>
+            <h1 className="text-lg font-semibold">Profile</h1>
           </div>
         </div>
 
