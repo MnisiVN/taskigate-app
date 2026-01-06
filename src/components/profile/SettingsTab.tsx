@@ -110,7 +110,7 @@ export const SettingsTab = ({ tokenId, tokenData, onUpdate }: SettingsTabProps) 
         </div>
 
         {hasBankAccount ? (
-          <Alert>
+          <Alert className="rounded-xl">
             <Check className="h-4 w-4" />
             <AlertDescription>
               <p className="font-medium mb-1">Bank Account Connected</p>
