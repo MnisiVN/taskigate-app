@@ -5,6 +5,7 @@ import {
   ArrowLeft, 
   Search, 
   ChevronRight,
+  HelpCircle,
   CircleHelp,
   CreditCard,
   Shield,
@@ -27,7 +28,7 @@ import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 const helpCategories = [
   {
     id: "getting-started",
-    icon: CircleHelp,
+    icon: HelpCircle,
     title: "Getting Started",
     description: "Learn the basics of using Taskable",
   },
@@ -57,7 +58,7 @@ const helpCategories = [
   },
   {
     id: "disputes",
-    icon: MessageSquare,
+    icon: CircleHelp,
     title: "Issues & Disputes",
     description: "Resolving problems with tasks",
   },
