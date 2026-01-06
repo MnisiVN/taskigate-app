@@ -42,6 +42,7 @@ const NotificationsSettings = lazy(() => import("./pages/NotificationsSettings")
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Support = lazy(() => import("./pages/Support"));
+const Help = lazy(() => import("./pages/Help"));
 const Install = lazy(() => import("./pages/Install"));
 const TaskDetail = lazy(() => import("./pages/TaskDetail"));
 const BidDetails = lazy(() => import("./pages/BidDetails"));
@@ -175,6 +176,7 @@ const App: React.FC = () => (
                       <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
                       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                       <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+                      <Route path="/help" element={<ProtectedRoute><Help /></ProtectedRoute>} />
                       <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
                       <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
                       <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
