@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useWalletLedger, getLedgerEntryLabel, isReferralReward } from "@/hooks/useWalletLedger";
 import { useTradeSafeToken } from "@/hooks/useTradeSafeToken";
 import { tradeSafeClient } from "@/lib/tradeSafeClient";
+import { PaymentsPageSkeleton } from "@/components/skeletons/CommonSkeletons";
 
 const Payments = () => {
   const navigate = useNavigate();
@@ -92,6 +93,10 @@ const Payments = () => {
     }
     return 'bg-muted/30';
   };
+
+  if (loading) {
+    return <PaymentsPageSkeleton />;
+  }
 
   return <div className="min-h-screen bg-background flex flex-col pb-6">
       {/* Header */}
