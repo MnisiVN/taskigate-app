@@ -228,17 +228,15 @@ const Settings = () => {
             <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-6">
               {/* Sidebar Navigation (Desktop) */}
               <div className="hidden lg:block space-y-2">
-                {menuItems.map((item) => (
+              {menuItems.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => setActiveSection(item.id)}
-                    className={`w-full p-3 flex items-center gap-3 rounded-lg text-left transition-colors ${
-                      activeSection === item.id
-                        ? 'bg-primary/10 text-primary'
-                        : 'hover:bg-accent/50 text-foreground'
-                    }`}
+                    className="w-full p-3 flex items-center gap-3 rounded-lg text-left transition-colors hover:bg-accent/5 text-foreground"
                   >
-                    <item.icon className="h-5 w-5" />
+                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                      <item.icon className="h-5 w-5 text-primary" />
+                    </div>
                     <span className="font-medium text-sm">{item.label}</span>
                   </button>
                 ))}
@@ -268,16 +266,10 @@ const Settings = () => {
                             setActiveSection(item.id);
                             setMobileShowMenu(false);
                           }}
-                          className={`w-full p-4 flex items-center gap-4 rounded-xl border transition-colors text-left ${
-                            activeSection === item.id
-                              ? 'bg-primary/5 border-primary/30'
-                              : 'bg-card border-border hover:bg-accent/5'
-                          }`}
+                          className="w-full p-4 flex items-center gap-4 rounded-xl border border-border bg-card hover:bg-accent/5 transition-colors text-left"
                         >
-                          <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
-                            activeSection === item.id ? 'bg-primary/10' : 'bg-muted'
-                          }`}>
-                            <item.icon className={`h-5 w-5 ${activeSection === item.id ? 'text-primary' : 'text-muted-foreground'}`} />
+                          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                            <item.icon className="h-5 w-5 text-primary" />
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">{item.label}</p>
