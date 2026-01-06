@@ -458,21 +458,7 @@ const ProfileCompletionCard = ({ userId, isTasker }: ProfileCompletionCardProps)
   const displayComplete = displayPercentage === 100;
 
   if (displayComplete) {
-    return (
-      <Card className="p-4 border-success/30 bg-success/5">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-full bg-success/10 flex items-center justify-center">
-            <CheckCircle2 className="h-5 w-5 text-success" />
-          </div>
-          <div>
-            <p className="font-semibold text-success">Profile Complete!</p>
-            <p className="text-xs text-muted-foreground">
-              {isTasker ? "You're all set to receive task recommendations" : "Your profile is up to date"}
-            </p>
-          </div>
-        </div>
-      </Card>
-    );
+    return null;
   }
 
   return (
