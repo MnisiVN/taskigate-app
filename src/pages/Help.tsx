@@ -57,9 +57,9 @@ const helpCategories = [
     description: "Posting tasks and hiring taskers",
   },
   {
-    id: "disputes",
+    id: "issues",
     icon: CircleHelp,
-    title: "Issues & Disputes",
+    title: "Issues & Escalations",
     description: "Resolving problems with tasks",
   },
 ];
@@ -136,17 +136,17 @@ const faqItems = [
     answer: "If the tasker requests completion but you're not satisfied, you can decline and explain why. You can request amendments or, if you can't resolve it, escalate to our support team who will review the case."
   },
   {
-    category: "disputes",
+    category: "issues",
     question: "How do I raise an issue with a task?",
     answer: "On the task details page, tap 'Raise Issue'. Select the type of issue, provide details and evidence, and submit. The tasker will be notified and have a chance to respond. If you can't resolve it together, you can escalate to our team."
   },
   {
-    category: "disputes",
-    question: "How are disputes resolved?",
-    answer: "Our support team reviews all evidence from both parties. We aim to resolve disputes fairly based on the task requirements, communication history, and evidence provided. Resolutions may include full or partial refunds, or releasing payment to the tasker."
+    category: "issues",
+    question: "How are escalations resolved?",
+    answer: "Our support team reviews all evidence from both parties. We aim to resolve escalations fairly based on the task requirements, communication history, and evidence provided. Resolutions may include full or partial refunds, or releasing payment to the tasker."
   },
   {
-    category: "disputes",
+    category: "issues",
     question: "What is the review period?",
     answer: "After a tasker requests completion, clients have a review period (typically 3 days) to approve the work or raise any issues. If no action is taken, the completion is auto-approved and funds are released."
   },
@@ -230,10 +230,10 @@ const Help = () => {
                 <Button 
                   variant="outline" 
                   className="h-auto py-4 flex flex-col gap-2"
-                  onClick={() => navigate('/disputes')}
+                  onClick={() => navigate('/my-tasks?tab=issues')}
                 >
                   <Shield className="h-5 w-5 text-primary" />
-                  <span className="text-sm">My Disputes</span>
+                  <span className="text-sm">My Issues</span>
                 </Button>
               </div>
 
