@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -261,5 +261,6 @@ export const useAmendments = (taskId: string) => {
       return data;
     },
     enabled: !!taskId,
+    placeholderData: keepPreviousData,
   });
 };

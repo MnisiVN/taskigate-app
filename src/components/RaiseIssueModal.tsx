@@ -1,4 +1,5 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
+import { useFormMode } from "@/contexts/FormModeContext";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -144,6 +145,15 @@ export const RaiseIssueModal = ({
   taskId,
 }: RaiseIssueModalProps) => {
   const isMobile = useIsMobile();
+  const { registerForm } = useFormMode();
+
+  // Register form when modal is open to prevent disruptive refetches
+  useEffect(() => {
+    if (open) {
+      const unregister = registerForm();
+      return unregister;
+    }
+  }, [open, registerForm]);
   const [issueType, setIssueType] = useState<string>("discount");
   const [reasonCategory, setReasonCategory] = useState("");
   const [reasonDetails, setReasonDetails] = useState("");

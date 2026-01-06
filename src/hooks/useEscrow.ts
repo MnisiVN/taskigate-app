@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useMutation, keepPreviousData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { CACHE_FINANCIAL } from '@/lib/cacheConfig';
@@ -86,6 +86,7 @@ export const useEscrow = (taskId?: string) => {
     },
     enabled: !!taskId,
     ...CACHE_FINANCIAL,
+    placeholderData: keepPreviousData,
   });
 
   // Subscribe to real-time updates and invalidate cache

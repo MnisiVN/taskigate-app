@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { TaskDetailsRevamped } from "@/components/task-details-revamped";
 import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
@@ -130,6 +130,7 @@ export default function TaskDetailsPage() {
     },
     enabled: !!taskId,
     ...CACHE_TASK,
+    placeholderData: keepPreviousData,
   });
 
   if (isLoading) {
