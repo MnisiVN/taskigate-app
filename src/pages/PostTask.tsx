@@ -22,6 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
+import { useFormMode } from "@/contexts/FormModeContext";
 const categoryColors = [{
   bg: "bg-blue-100 dark:bg-blue-900/30",
   text: "text-blue-600 dark:text-blue-400"
@@ -156,6 +157,14 @@ const PostTask = () => {
   } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const { registerForm } = useFormMode();
+  
+  // Register this component as an active form to prevent disruptive query invalidations
+  useEffect(() => {
+    const unregister = registerForm();
+    return unregister;
+  }, [registerForm]);
+  
   const templateData = location.state as {
     templateTitle?: string;
     templateCategory?: string;

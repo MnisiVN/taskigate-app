@@ -51,7 +51,6 @@ export const Header = () => {
     },
     enabled: !!user?.id,
     refetchOnWindowFocus: false,
-    refetchOnMount: true, // Refetch when stale - prevents missing profile data
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });

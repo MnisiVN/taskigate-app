@@ -59,30 +59,32 @@ export const CACHE_FINANCIAL_LONG = {
 // ============================================
 // TIER 4: Task & Bid Data
 // Frequently changes, real-time synced
+// Increased staleTime to reduce disruptive refetches
 // ============================================
 export const CACHE_TASK = {
-  staleTime: 1 * MINUTES,
-  gcTime: 5 * MINUTES,
+  staleTime: 3 * MINUTES,
+  gcTime: 10 * MINUTES,
 } as const;
 
 // ============================================
 // TIER 5: Messages & Notifications
-// Near real-time critical
+// Near real-time critical but non-disruptive
+// Increased staleTime - realtime sync handles urgent updates
 // ============================================
 export const CACHE_REALTIME = {
-  staleTime: 30 * SECONDS,
-  gcTime: 3 * MINUTES,
+  staleTime: 2 * MINUTES,
+  gcTime: 5 * MINUTES,
 } as const;
 
 export const CACHE_REALTIME_SHORT = {
-  staleTime: 30 * SECONDS,
-  gcTime: 2 * MINUTES,
+  staleTime: 1 * MINUTES,
+  gcTime: 3 * MINUTES,
 } as const;
 
 // ============================================
 // Default cache settings (used by QueryClient)
 // ============================================
 export const CACHE_DEFAULT = {
-  staleTime: 2 * MINUTES,
+  staleTime: 3 * MINUTES,
   gcTime: 10 * MINUTES,
 } as const;

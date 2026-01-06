@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Task } from "./useTasks";
 import { useRealtimeSubscription } from "./useRealtimeSubscription";
@@ -53,6 +53,7 @@ export const useMyTasks = (userId?: string | null) => {
   const query = useQuery({
     queryKey: ['my-tasks', userId],
     ...CACHE_TASK,
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
     retry: 2,
     queryFn: async () => {

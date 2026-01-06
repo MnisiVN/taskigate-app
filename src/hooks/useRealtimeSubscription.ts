@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFormMode } from '@/contexts/FormModeContext';
 
 interface RealtimeSubscriptionOptions {
   table: string;
@@ -18,6 +19,7 @@ export const useRealtimeSubscription = ({
   enabled = true,
 }: RealtimeSubscriptionOptions) => {
   const queryClient = useQueryClient();
+  const { isFormActive } = useFormMode();
 
   useEffect(() => {
     if (!enabled) return;
@@ -42,10 +44,12 @@ export const useRealtimeSubscription = ({
             
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
+              // If form is active, mark as stale without immediate refetch
+              const refetchType = isFormActive ? 'none' as const : 'active' as const;
               queryKeys.forEach((queryKey) => {
-                queryClient.invalidateQueries({ queryKey });
+                queryClient.invalidateQueries({ queryKey, refetchType });
               });
-            }, 500);
+            }, 1000); // Increased debounce from 500ms to 1000ms
           }
         )
         .subscribe((status) => {
@@ -64,27 +68,36 @@ export const useRealtimeSubscription = ({
         console.log(`🔌 Unsubscribed from ${table} changes`);
       }
     };
-  }, [table, filter, enabled, queryClient]);
+  }, [table, filter, enabled, queryClient, isFormActive]);
 };
 
 /**
  * Global real-time cache sync hook - subscribe to all important tables
  * and intelligently invalidate caches based on events.
- * Note: This hook MUST be used inside AuthProvider.
+ * Note: This hook MUST be used inside AuthProvider and FormModeProvider.
  */
 export const useGlobalRealtimeSync = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { isFormActive } = useFormMode();
   const channelsRef = useRef<RealtimeChannel[]>([]);
   const debounceTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const isFormActiveRef = useRef(isFormActive);
 
-  const debouncedInvalidate = useCallback((key: string, queryKeys: unknown[][], delay = 300) => {
+  // Keep ref in sync with state
+  useEffect(() => {
+    isFormActiveRef.current = isFormActive;
+  }, [isFormActive]);
+
+  const debouncedInvalidate = useCallback((key: string, queryKeys: unknown[][], delay = 2000) => {
     const existingTimer = debounceTimers.current.get(key);
     if (existingTimer) clearTimeout(existingTimer);
     
     const timer = setTimeout(() => {
+      // If form is active, mark as stale without immediate refetch
+      const refetchType = isFormActiveRef.current ? 'none' as const : 'active' as const;
       queryKeys.forEach((queryKey) => {
-        queryClient.invalidateQueries({ queryKey });
+        queryClient.invalidateQueries({ queryKey, refetchType });
       });
       debounceTimers.current.delete(key);
     }, delay);

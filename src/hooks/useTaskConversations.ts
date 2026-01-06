@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
 import { CACHE_TASK } from "@/lib/cacheConfig";
@@ -281,8 +281,8 @@ export const useTaskConversations = () => {
       return conversations;
     },
     ...CACHE_TASK,
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
     retry: 2,
   });
 };

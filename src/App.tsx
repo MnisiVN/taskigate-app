@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "./contexts/AuthContext";
+import { FormModeProvider } from "./contexts/FormModeContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
 import { useRoutePreload } from "./hooks/useRoutePreload";
@@ -133,91 +134,93 @@ const App: React.FC = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <AuthProvider>
-        <GlobalRealtimeSync>
-          <TooltipProvider>
-            <OfflineIndicator />
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <ScrollToTop />
-              <RoutePreloader>
-                <Suspense fallback={<PageLoadingFallback />}>
-                  <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/auth" element={<Auth />} />
-                    <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
-                    <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
-                    <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
-                    <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
-                    <Route path="/task/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
-                    <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
-                    <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
-                    <Route path="/post-task-options" element={<ProtectedRoute><PostTaskOptions /></ProtectedRoute>} />
-                    <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
-                    <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
-                    <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
-                    <Route path="/tasker-my-tasks" element={<ProtectedRoute><TaskerMyTasks /></ProtectedRoute>} />
-                    <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
-                    <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                    <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-                    <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
-                    <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
-                    <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
-                    <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
-                    <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-                    <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
-                    <Route path="/my-reviews" element={<ProtectedRoute><MyReviews /></ProtectedRoute>} />
-                    <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
-                    <Route path="/disputes" element={<ProtectedRoute><Disputes /></ProtectedRoute>} />
-                    <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
-                    <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
-                    <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                    <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
-                    <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
-                    <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
-                    <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
-                    <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
-                    <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
-                    <Route path="/kyc" element={<ProtectedRoute><IdentityVerification /></ProtectedRoute>} />
-                    {/* Redirect old route to new one */}
-                    <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
-                    <Route path="/install" element={<Install />} />
-                    {/* Admin Routes */}
-                    <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
-                    <Route path="/admin/users" element={<ProtectedRoute requiredRole="admin"><UsersManagement /></ProtectedRoute>} />
-                    <Route path="/admin/users/kyc" element={<ProtectedRoute requiredRole="admin"><KYCVerification /></ProtectedRoute>} />
-                    <Route path="/admin/users/strikes" element={<ProtectedRoute requiredRole="admin"><StrikesManagement /></ProtectedRoute>} />
-                    <Route path="/admin/tasks" element={<ProtectedRoute requiredRole="admin"><TasksManagement /></ProtectedRoute>} />
-                    <Route path="/admin/tasks/bids" element={<ProtectedRoute requiredRole="admin"><BidsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/tasks/escalations" element={<ProtectedRoute requiredRole="admin"><EscalationsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/tasks/escalations/:taskId" element={<ProtectedRoute requiredRole="admin"><EscalationReview /></ProtectedRoute>} />
-                    <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
-                    <Route path="/admin/tasks/issues" element={<ProtectedRoute requiredRole="admin"><IssuesManagement /></ProtectedRoute>} />
-                    <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />
-                    <Route path="/admin/finance/platform" element={<ProtectedRoute requiredRole="admin"><PlatformFinance /></ProtectedRoute>} />
-                    <Route path="/admin/finance/escrows" element={<ProtectedRoute requiredRole="admin"><EscrowsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/finance/wallets" element={<ProtectedRoute requiredRole="admin"><WalletsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/finance/referrals" element={<ProtectedRoute requiredRole="admin"><ReferralsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/catalog/categories" element={<ProtectedRoute requiredRole="admin"><CategoriesManagement /></ProtectedRoute>} />
-                    <Route path="/admin/catalog/subcategories" element={<ProtectedRoute requiredRole="admin"><SubcategoriesManagement /></ProtectedRoute>} />
-                    <Route path="/admin/catalog/price-hints" element={<ProtectedRoute requiredRole="admin"><PriceHintsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/settings" element={<ProtectedRoute requiredRole="admin"><PlatformSettings /></ProtectedRoute>} />
-                    <Route path="/admin/settings/audit" element={<ProtectedRoute requiredRole="admin"><AuditLog /></ProtectedRoute>} />
-                    <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><PlatformAnalytics /></ProtectedRoute>} />
-                    <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
-                    <Route path="/admin/finance/reconciliation" element={<ProtectedRoute requiredRole="admin"><ReconciliationManagement /></ProtectedRoute>} />
-                    <Route path="/admin/system/webhooks" element={<ProtectedRoute requiredRole="admin"><WebhookInbox /></ProtectedRoute>} />
-                    <Route path="/admin/system/jobs" element={<ProtectedRoute requiredRole="admin"><JobsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/content/notifications" element={<ProtectedRoute requiredRole="admin"><NotificationsManagement /></ProtectedRoute>} />
-                    <Route path="/admin/content/reviews" element={<ProtectedRoute requiredRole="admin"><ReviewsManagement /></ProtectedRoute>} />
-                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </Suspense>
-              </RoutePreloader>
-            </BrowserRouter>
-          </TooltipProvider>
-        </GlobalRealtimeSync>
+        <FormModeProvider>
+          <GlobalRealtimeSync>
+            <TooltipProvider>
+              <OfflineIndicator />
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <ScrollToTop />
+                <RoutePreloader>
+                  <Suspense fallback={<PageLoadingFallback />}>
+                    <Routes>
+                      <Route path="/" element={<Index />} />
+                      <Route path="/auth" element={<Auth />} />
+                      <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
+                      <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
+                      <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
+                      <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+                      <Route path="/task/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+                      <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
+                      <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
+                      <Route path="/post-task-options" element={<ProtectedRoute><PostTaskOptions /></ProtectedRoute>} />
+                      <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
+                      <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
+                      <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
+                      <Route path="/tasker-my-tasks" element={<ProtectedRoute><TaskerMyTasks /></ProtectedRoute>} />
+                      <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+                      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                      <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+                      <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+                      <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+                      <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+                      <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+                      <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
+                      <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
+                      <Route path="/my-reviews" element={<ProtectedRoute><MyReviews /></ProtectedRoute>} />
+                      <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+                      <Route path="/disputes" element={<ProtectedRoute><Disputes /></ProtectedRoute>} />
+                      <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+                      <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
+                      <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                      <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+                      <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+                      <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
+                      <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+                      <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+                      <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
+                      <Route path="/kyc" element={<ProtectedRoute><IdentityVerification /></ProtectedRoute>} />
+                      {/* Redirect old route to new one */}
+                      <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
+                      <Route path="/install" element={<Install />} />
+                      {/* Admin Routes */}
+                      <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
+                      <Route path="/admin/users" element={<ProtectedRoute requiredRole="admin"><UsersManagement /></ProtectedRoute>} />
+                      <Route path="/admin/users/kyc" element={<ProtectedRoute requiredRole="admin"><KYCVerification /></ProtectedRoute>} />
+                      <Route path="/admin/users/strikes" element={<ProtectedRoute requiredRole="admin"><StrikesManagement /></ProtectedRoute>} />
+                      <Route path="/admin/tasks" element={<ProtectedRoute requiredRole="admin"><TasksManagement /></ProtectedRoute>} />
+                      <Route path="/admin/tasks/bids" element={<ProtectedRoute requiredRole="admin"><BidsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/tasks/escalations" element={<ProtectedRoute requiredRole="admin"><EscalationsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/tasks/escalations/:taskId" element={<ProtectedRoute requiredRole="admin"><EscalationReview /></ProtectedRoute>} />
+                      <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
+                      <Route path="/admin/tasks/issues" element={<ProtectedRoute requiredRole="admin"><IssuesManagement /></ProtectedRoute>} />
+                      <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />
+                      <Route path="/admin/finance/platform" element={<ProtectedRoute requiredRole="admin"><PlatformFinance /></ProtectedRoute>} />
+                      <Route path="/admin/finance/escrows" element={<ProtectedRoute requiredRole="admin"><EscrowsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/finance/wallets" element={<ProtectedRoute requiredRole="admin"><WalletsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/finance/referrals" element={<ProtectedRoute requiredRole="admin"><ReferralsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/catalog/categories" element={<ProtectedRoute requiredRole="admin"><CategoriesManagement /></ProtectedRoute>} />
+                      <Route path="/admin/catalog/subcategories" element={<ProtectedRoute requiredRole="admin"><SubcategoriesManagement /></ProtectedRoute>} />
+                      <Route path="/admin/catalog/price-hints" element={<ProtectedRoute requiredRole="admin"><PriceHintsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/settings" element={<ProtectedRoute requiredRole="admin"><PlatformSettings /></ProtectedRoute>} />
+                      <Route path="/admin/settings/audit" element={<ProtectedRoute requiredRole="admin"><AuditLog /></ProtectedRoute>} />
+                      <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><PlatformAnalytics /></ProtectedRoute>} />
+                      <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
+                      <Route path="/admin/finance/reconciliation" element={<ProtectedRoute requiredRole="admin"><ReconciliationManagement /></ProtectedRoute>} />
+                      <Route path="/admin/system/webhooks" element={<ProtectedRoute requiredRole="admin"><WebhookInbox /></ProtectedRoute>} />
+                      <Route path="/admin/system/jobs" element={<ProtectedRoute requiredRole="admin"><JobsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/content/notifications" element={<ProtectedRoute requiredRole="admin"><NotificationsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/content/reviews" element={<ProtectedRoute requiredRole="admin"><ReviewsManagement /></ProtectedRoute>} />
+                      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </RoutePreloader>
+              </BrowserRouter>
+            </TooltipProvider>
+          </GlobalRealtimeSync>
+        </FormModeProvider>
       </AuthProvider>
     </ThemeProvider>
   </QueryClientProvider>
