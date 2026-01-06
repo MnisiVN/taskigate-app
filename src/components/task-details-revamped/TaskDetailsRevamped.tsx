@@ -1094,7 +1094,7 @@ export const TaskDetailsRevamped = ({
 
               {/* Posted By Section - Mobile Only (on desktop it's in sidebar) */}
               <div className="lg:hidden">
-                <TaskSection title="Posted By">
+                <TaskSection title={<>Posted By<span className="text-xs text-muted-foreground font-normal ml-auto">{task.timeAgo}</span></>}>
                   <TaskClientCard name={task.postedBy?.name || 'User'} avatarUrl={task.postedBy?.avatar} rating={task.postedBy?.rating} reviewCount={task.postedBy?.reviewCount} location={task.postedBy?.location} memberSince={task.postedBy?.memberSince} />
                 </TaskSection>
               </div>
@@ -1647,7 +1647,7 @@ export const TaskDetailsRevamped = ({
 
                 {/* Posted By Card */}
                 <div className="bg-card rounded-2xl border border-border p-5">
-                  <h3 className="text-sm font-semibold text-foreground mb-3">Posted By</h3>
+                  <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center justify-between">Posted By<span className="text-xs text-muted-foreground font-normal">{task.timeAgo}</span></h3>
                   <TaskClientCard name={task.postedBy?.name || 'User'} avatarUrl={task.postedBy?.avatar} rating={task.postedBy?.rating} reviewCount={task.postedBy?.reviewCount} location={task.postedBy?.location} memberSince={task.postedBy?.memberSince} />
                 </div>
 
