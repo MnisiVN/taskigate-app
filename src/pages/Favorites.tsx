@@ -45,17 +45,17 @@ const Favorites = () => {
     <ResponsiveShell hideBottomNav>
       <div className="min-h-screen bg-background">
         {/* Mobile Header */}
-        <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
-          <div className="flex items-center gap-2 p-4">
+        <div className="bg-primary text-primary-foreground sticky top-0 z-10 lg:hidden">
+          <div className="flex items-center gap-2 px-4 py-3">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => navigate(-1)}
-              className="shrink-0 h-9 w-9"
+              className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <span className="text-base font-normal text-foreground">
+            <span className="text-base font-semibold">
               {isClient ? 'Saved Taskers' : 'Saved Tasks'}
             </span>
           </div>

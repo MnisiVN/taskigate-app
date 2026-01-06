@@ -161,8 +161,19 @@ export const WalletPageSkeleton = () => (
 // Transactions page skeleton (full page)
 export const TransactionsPageSkeleton = () => (
   <div className="min-h-screen bg-background animate-fade-in">
-    {/* Header skeleton */}
-    <div className="bg-card border-b border-border px-6 py-4 flex items-center justify-between">
+    {/* Mobile Header skeleton */}
+    <div className="bg-primary sticky top-0 z-10 lg:hidden">
+      <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-9 w-9 rounded-lg bg-primary-foreground/20" />
+          <Skeleton className="h-5 w-28 bg-primary-foreground/20" />
+        </div>
+        <Skeleton className="h-9 w-32 rounded-lg bg-primary-foreground/20" />
+      </div>
+    </div>
+    
+    {/* Desktop Header skeleton */}
+    <div className="hidden lg:flex items-center justify-between border-b border-border bg-card px-6 py-4">
       <div>
         <Skeleton className="h-8 w-32 mb-1" />
         <Skeleton className="h-4 w-48" />
@@ -172,7 +183,7 @@ export const TransactionsPageSkeleton = () => (
     
     <div className="px-4 py-4 lg:px-6 lg:py-6">
       <div className="max-w-4xl mx-auto space-y-2 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
-        {[...Array(8)].map((_, i) => (
+        {[...Array(10)].map((_, i) => (
           <div key={i} className="bg-card rounded-xl border border-border p-3">
             <div className="flex items-center gap-3">
               <Skeleton className="h-9 w-9 rounded-full" />
