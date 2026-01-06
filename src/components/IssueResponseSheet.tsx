@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useFormMode } from "@/contexts/FormModeContext";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Label } from "@/components/ui/label";
@@ -74,7 +75,16 @@ export const IssueResponseSheet = ({
   issue,
   maxAmount = 0,
 }: IssueResponseSheetProps) => {
+  const { registerForm } = useFormMode();
   const [showCounterOffer, setShowCounterOffer] = useState(false);
+
+  // Register form when sheet is open to prevent disruptive refetches
+  useEffect(() => {
+    if (open) {
+      const unregister = registerForm();
+      return unregister;
+    }
+  }, [open, registerForm]);
   const [counterOfferType, setCounterOfferType] = useState<'discount' | 'rework' | 'extend_inspection'>('discount');
   const [counterRefund, setCounterRefund] = useState("0");
   const [counterDaysToDeliver, setCounterDaysToDeliver] = useState("3");

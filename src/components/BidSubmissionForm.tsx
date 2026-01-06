@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useFormMode } from "@/contexts/FormModeContext";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -75,6 +76,14 @@ export const BidSubmissionForm = ({
   onLoadingChange,
   isMobile = false
 }: BidSubmissionFormProps) => {
+  const { registerForm } = useFormMode();
+  
+  // Register this form to prevent disruptive refetches
+  useEffect(() => {
+    const unregister = registerForm();
+    return unregister;
+  }, [registerForm]);
+
   const {
     user,
     profile: userProfile,

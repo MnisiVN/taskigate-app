@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useFormMode } from "@/contexts/FormModeContext";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -59,10 +60,19 @@ export const CompletionEvidenceModal = ({
   onLoadingChange,
 }: CompletionEvidenceModalProps) => {
   const isMobile = useIsMobile();
+  const { registerForm } = useFormMode();
   const [notes, setNotes] = useState("");
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Register form when modal is open to prevent disruptive refetches
+  useEffect(() => {
+    if (open) {
+      const unregister = registerForm();
+      return unregister;
+    }
+  }, [open, registerForm]);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;

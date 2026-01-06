@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useFormMode } from "@/contexts/FormModeContext";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Star, Loader2 } from "lucide-react";
 import confetti from "canvas-confetti";
@@ -71,9 +72,18 @@ export function ReviewSheet({
 }: ReviewSheetProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { registerForm } = useFormMode();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [comment, setComment] = useState("");
+
+  // Register form when sheet is open to prevent disruptive refetches
+  useEffect(() => {
+    if (open) {
+      const unregister = registerForm();
+      return unregister;
+    }
+  }, [open, registerForm]);
 
   const submitReviewMutation = useMutation({
     mutationFn: async () => {
