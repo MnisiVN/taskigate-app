@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowDownLeft, ArrowUpRight, Loader2, ArrowLeft, Filter } from "lucide-react";
 import { format } from "date-fns";
@@ -14,19 +14,20 @@ import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { TransactionsPageSkeleton } from "@/components/skeletons/CommonSkeletons";
+import { CACHE_FINANCIAL } from "@/lib/cacheConfig";
 
 const Transactions = () => {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { toast } = useToast();
-  const [tokenId, setTokenId] = useState<string>("");
   const [filterType, setFilterType] = useState<"all" | "credit" | "debit">("all");
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Fetch token ID from profile
-  useEffect(() => {
-    const fetchTokenId = async () => {
-      if (!user?.id) return;
+  // Fetch token ID from profile using React Query for caching
+  const { data: tokenId = "", isLoading: isTokenLoading } = useQuery({
+    queryKey: ['tradesafe-token-id', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return "";
       
       const { data: profileData } = await supabase
         .from('profiles')
@@ -34,13 +35,11 @@ const Transactions = () => {
         .eq('user_id', user.id)
         .single();
       
-      if (profileData?.tradesafe_token_id) {
-        setTokenId(profileData.tradesafe_token_id);
-      }
-    };
-    
-    fetchTokenId();
-  }, [user?.id]);
+      return profileData?.tradesafe_token_id || "";
+    },
+    enabled: !!user?.id,
+    ...CACHE_FINANCIAL,
+  });
 
   // Infinite query for transactions
   const {
@@ -48,7 +47,7 @@ const Transactions = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isLoading,
+    isLoading: isTransactionsLoading,
     isError,
   } = useInfiniteQuery({
     queryKey: ['tradesafe-transactions', tokenId],
@@ -67,7 +66,11 @@ const Transactions = () => {
     },
     enabled: !!tokenId,
     initialPageParam: 1,
+    ...CACHE_FINANCIAL,
   });
+
+  // Combined loading state
+  const isLoading = isTokenLoading || (!!tokenId && isTransactionsLoading);
 
   // Intersection observer for infinite scroll
   useEffect(() => {
@@ -118,7 +121,8 @@ const Transactions = () => {
     return reference || 'Payment Sent';
   };
 
-  if (isLoading && !tokenId) {
+  // Show skeleton while loading token or transactions
+  if (isTokenLoading || (!!tokenId && isTransactionsLoading && !data)) {
     return (
       <ResponsiveShell hideBottomNav>
         <TransactionsPageSkeleton />
@@ -135,23 +139,23 @@ const Transactions = () => {
         className="min-h-screen bg-background"
       >
         {/* Mobile Header */}
-        <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
-          <div className="flex items-center justify-between p-4">
+        <div className="bg-primary text-primary-foreground sticky top-0 z-10 lg:hidden">
+          <div className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate(-1)}
-                className="shrink-0 h-9 w-9"
+                className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <span className="text-base font-semibold text-foreground">Transactions</span>
+              <span className="text-base font-semibold">Transactions</span>
             </div>
             
             {/* Filter Dropdown */}
             <Select value={filterType} onValueChange={(v) => setFilterType(v as "all" | "credit" | "debit")}>
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-32 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue />
               </SelectTrigger>
