@@ -81,14 +81,22 @@ export const TransactionsListSkeleton = ({ count = 8 }: { count?: number }) => (
 
 // Wallet page skeleton (full page)
 export const WalletPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
-    {/* Header skeleton */}
-    <div className="bg-card border-b border-border px-6 py-4">
+  <div className="min-h-screen bg-background animate-fade-in flex flex-col pb-6">
+    {/* Mobile Header skeleton */}
+    <div className="bg-primary sticky top-0 z-10 lg:hidden">
+      <div className="flex items-center gap-2 px-4 py-3">
+        <Skeleton className="h-9 w-9 rounded-lg bg-primary-foreground/20" />
+        <Skeleton className="h-5 w-16 bg-primary-foreground/20" />
+      </div>
+    </div>
+    
+    {/* Desktop Header skeleton */}
+    <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
       <Skeleton className="h-8 w-24 mb-1" />
       <Skeleton className="h-4 w-48" />
     </div>
     
-    <div className="px-4 py-4 lg:px-6 lg:py-6">
+    <div className="flex-1 overflow-y-auto px-4 py-4 lg:px-6 lg:py-6">
       <div className="max-w-4xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0">
         {/* Left Column */}
         <div className="space-y-4">
