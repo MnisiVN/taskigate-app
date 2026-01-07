@@ -283,54 +283,71 @@ const KYCVerification = () => {
                       ))}
                     </div>
                   ) : (() => {
-                    const filteredCases = cases?.filter((kycCase) => {
+                    const filteredCases = (cases || []).filter((kycCase) => {
                       if (!searchQuery.trim()) return true;
                       const query = searchQuery.toLowerCase();
                       const fullName = `${kycCase.profile?.first_name || ''} ${kycCase.profile?.last_name || ''}`.toLowerCase();
-                      const email = kycCase.profile?.id_number?.toLowerCase() || '';
-                      return fullName.includes(query) || email.includes(query);
+                      const idNumber = kycCase.profile?.id_number?.toLowerCase() || '';
+                      return fullName.includes(query) || idNumber.includes(query);
                     });
-                    return filteredCases?.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-center">
-                      <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-                      <p className="text-muted-foreground">{searchQuery ? 'No matching cases' : `No ${tab === 'all' ? '' : tab} cases found`}</p>
-                    </div>
-                  ) : (
-                    <div className="divide-y">
-                      {filteredCases?.map((kycCase) => (
-                        <button
-                          key={kycCase.user_id}
-                          onClick={() => setSelectedCase(kycCase)}
-                          className={cn(
-                            'w-full flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors',
-                            selectedCase?.user_id === kycCase.user_id && 'bg-muted'
-                          )}
-                        >
-                          <Avatar className="h-10 w-10 flex-shrink-0">
-                            <AvatarImage src={kycCase.profile?.avatar_url || undefined} />
-                            <AvatarFallback className="text-xs">
-                              {kycCase.profile?.first_name?.[0]}{kycCase.profile?.last_name?.[0]}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="font-medium truncate">
-                                {kycCase.profile?.first_name} {kycCase.profile?.last_name}
-                              </p>
-                              {getStatusBadge(kycCase.caseStatus, 'sm')}
+
+                    if (filteredCases.length === 0) {
+                      return (
+                        <div className="flex flex-col items-center justify-center py-12 text-center">
+                          <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+                          <p className="text-muted-foreground">
+                            {searchQuery
+                              ? 'No matching cases'
+                              : `No ${tab === 'all' ? '' : tab} cases found`}
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="divide-y">
+                        {filteredCases.map((kycCase) => (
+                          <button
+                            key={kycCase.user_id}
+                            onClick={() => setSelectedCase(kycCase)}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors',
+                              selectedCase?.user_id === kycCase.user_id && 'bg-muted'
+                            )}
+                          >
+                            <Avatar className="h-10 w-10 flex-shrink-0">
+                              <AvatarImage src={kycCase.profile?.avatar_url || undefined} />
+                              <AvatarFallback className="text-xs">
+                                {kycCase.profile?.first_name?.[0]}
+                                {kycCase.profile?.last_name?.[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="font-medium truncate">
+                                  {kycCase.profile?.first_name} {kycCase.profile?.last_name}
+                                </p>
+                                {getStatusBadge(kycCase.caseStatus, 'sm')}
+                              </div>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                                <Files className="h-3 w-3" />
+                                <span>
+                                  {kycCase.documents.length} doc
+                                  {kycCase.documents.length !== 1 ? 's' : ''}
+                                </span>
+                                <span>•</span>
+                                <span>
+                                  {formatDistanceToNow(new Date(kycCase.latestActivity), {
+                                    addSuffix: true,
+                                  })}
+                                </span>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                              <Files className="h-3 w-3" />
-                              <span>{kycCase.documents.length} doc{kycCase.documents.length !== 1 ? 's' : ''}</span>
-                              <span>•</span>
-                              <span>{formatDistanceToNow(new Date(kycCase.latestActivity), { addSuffix: true })}</span>
-                            </div>
-                          </div>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                        </button>
-                      ))}
-                    </div>
-                  );
+                            <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    );
                   })()}
                 </ScrollArea>
               </CardContent>
