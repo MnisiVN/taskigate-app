@@ -74,8 +74,15 @@ export const useResolveEscalation = (options?: {
       daysToInspect?: number;
       notes?: string;
     }) => {
+      // Map 'discount' to 'discountAmount' for the edge function
+      const { discount, ...rest } = params;
+      const body = {
+        ...rest,
+        discountAmount: discount,
+      };
+
       const { data, error } = await supabase.functions.invoke('resolve-escalation', {
-        body: params,
+        body,
       });
 
       if (error) throw error;
