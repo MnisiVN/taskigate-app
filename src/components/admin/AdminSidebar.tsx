@@ -171,6 +171,8 @@ export const AdminSidebar = () => {
           Overview
         </NavLink>
 
+        <div className="h-px bg-muted-foreground/10 my-2" />
+
         {/* Analytics Link */}
         <NavLink to="/admin/analytics" className={({
         isActive
@@ -179,9 +181,7 @@ export const AdminSidebar = () => {
           Analytics
         </NavLink>
 
-        <div className="pt-2">
-          <div className="h-px bg-muted-foreground/20 mb-2" />
-        </div>
+        <div className="h-px bg-muted-foreground/10 my-2" />
 
         {/* Collapsible Sections */}
         {navSections.map(section => {
