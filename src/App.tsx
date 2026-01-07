@@ -30,7 +30,7 @@ const Messages = lazy(() => import("./pages/Messages"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const Wallet = lazy(() => import("./pages/Wallet"));
-const Payments = lazy(() => import("./pages/Payments"));
+
 const Transactions = lazy(() => import("./pages/Transactions"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const Calendar = lazy(() => import("./pages/Calendar"));
@@ -164,7 +164,7 @@ const App: React.FC = () => (
                       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                       <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
                       <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
-                      <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+                      
                       <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
                       <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
                       <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />

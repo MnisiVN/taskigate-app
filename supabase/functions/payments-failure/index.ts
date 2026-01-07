@@ -39,9 +39,9 @@ Deno.serve(async (req) => {
       isWalletDeposit = true;
     }
 
-    // Redirect: wallet -> /payments, task -> /my-tasks?tab=awaiting_payment
+    // Redirect: wallet -> /wallet, task -> /my-tasks?tab=awaiting_payment
     const redirectUrl = isWalletDeposit 
-      ? `${appOrigin}/payments` 
+      ? `${appOrigin}/wallet` 
       : `${appOrigin}/my-tasks?tab=awaiting_payment`;
 
     console.log("❌ Payment failed. Redirecting to:", redirectUrl);

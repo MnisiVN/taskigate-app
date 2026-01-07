@@ -13,7 +13,7 @@ const routeComponents = {
   '/profile': () => import('@/pages/Profile'),
   '/profile-page': () => import('@/pages/ProfilePage'),
   '/wallet': () => import('@/pages/Wallet'),
-  '/payments': () => import('@/pages/Payments'),
+  
   '/notifications': () => import('@/pages/Notifications'),
   '/notifications-settings': () => import('@/pages/NotificationsSettings'),
   '/categories': () => import('@/pages/Categories'),
@@ -37,9 +37,9 @@ const routeComponents = {
 
 // Navigation patterns: current route -> likely next routes (in order of likelihood)
 const navigationPatterns: Record<string, string[]> = {
-  '/': ['/discover', '/my-tasks', '/post-task-options', '/messages', '/wallet', '/payments'],
+  '/': ['/discover', '/my-tasks', '/post-task-options', '/messages', '/wallet'],
   '/tasker': ['/discover', '/tasker-my-tasks', '/messages', '/wallet', '/leaderboard', '/tier-progress'],
-  '/client-home': ['/discover', '/my-tasks', '/post-task-options', '/messages', '/payments'],
+  '/client-home': ['/discover', '/my-tasks', '/post-task-options', '/messages', '/wallet'],
   '/discover': ['/task', '/messages', '/my-tasks', '/tasker-my-tasks'],
   '/my-tasks': ['/task', '/messages', '/post-task-options'],
   '/tasker-my-tasks': ['/task', '/messages', '/wallet'],
