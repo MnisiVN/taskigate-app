@@ -304,11 +304,21 @@ export const TaskDetailsRevamped = ({
   const statusUpdatedAt = statusHistory && statusHistory.length > 0
     ? formatDistanceToNow(new Date(statusHistory[statusHistory.length - 1].changed_at), { addSuffix: true }).replace('about ', '')
     : null;
-  // Check if the resolution is binding (discount or extend_inspection)
+  // Check if the resolution is binding (discount or extension approved)
   // Rework resolutions are NOT binding - client can raise new issues on the rework result
-  const hasBindingResolution = resolvedAmendment && 
-    (resolvedAmendment.marketplace_decision === 'discount' || 
-     resolvedAmendment.marketplace_decision === 'extend_inspection');
+  // Binding resolutions include:
+  // 1. Marketplace/escalation decided discount or extend_inspection
+  // 2. Tasker directly accepted an issue with discount (proposed_refund > 0) or extension (proposed_days_to_inspect > 0)
+  const taskerAcceptedWithDiscountOrExtension = amendments?.find(
+    a => (a.status === "accepted" || a.status === "amendment_approved") && 
+         ((a.proposed_refund && a.proposed_refund > 0) || (a.proposed_days_to_inspect && a.proposed_days_to_inspect > 0))
+  );
+  const hasBindingResolution = !!(
+    (resolvedAmendment && 
+      (resolvedAmendment.marketplace_decision === 'discount' || 
+       resolvedAmendment.marketplace_decision === 'extend_inspection')) ||
+    taskerAcceptedWithDiscountOrExtension
+  );
   
   // Get approved discount amount from:
   // 1. Marketplace/escalation decision with discount (marketplace_decision contains 'discount')
