@@ -801,7 +801,7 @@ export const TaskDetailsRevamped = ({
         },
         tertiaryAction: {
           icon: null,
-          label: "Escalate to Review",
+          label: "Escalate Issue",
           onClick: () => setIsEscalationModalOpen(true),
         },
       };
