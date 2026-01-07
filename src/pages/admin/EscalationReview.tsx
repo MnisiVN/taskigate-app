@@ -42,6 +42,7 @@ import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { ISSUE_TYPE_CONFIG, inferIssueType } from '@/lib/issueTypes';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 
 const EscalationReview = () => {
   const { taskId } = useParams<{ taskId: string }>();
@@ -103,6 +104,16 @@ const EscalationReview = () => {
   // Check if this escalation has already been resolved
   const isResolved = !!(latestAmendment?.status === 'resolved' && latestAmendment?.marketplace_decided_at);
 
+  // Default discount value to the client's requested refund when data loads
+  useEffect(() => {
+    if (latestAmendment?.proposed_refund && !decisionValues.discount) {
+      setDecisionValues(prev => ({
+        ...prev,
+        discount: String(latestAmendment.proposed_refund),
+      }));
+    }
+  }, [latestAmendment?.proposed_refund]);
+
   // Real-time subscription for escalation messages
   useRealtimeSubscription({
     table: 'messages',
@@ -135,7 +146,20 @@ const EscalationReview = () => {
     if (issueType === 'discount') {
       if (isApproved) {
         decisionType = 'discount';
-        discount = Number(decisionValues.discount) || latestAmendment.proposed_refund || 0;
+        const discountValue = Number(decisionValues.discount);
+        const maxDiscount = details.escrow?.amount || details.task.budget;
+        
+        // Validate discount amount
+        if (!discountValue || discountValue <= 0) {
+          toast.error('Please enter a valid discount amount');
+          return;
+        }
+        if (discountValue > maxDiscount) {
+          toast.error('Discount cannot exceed escrow amount');
+          return;
+        }
+        
+        discount = discountValue;
         decision = `Discount approved: R${discount.toFixed(2)} will be refunded to the client. ${decisionValues.explanation}`;
       } else {
         decisionType = 'accept_as_is';
@@ -786,16 +810,22 @@ const EscalationReview = () => {
               <>
                 {issueType === 'discount' && (
                   <div className="space-y-2">
-                    <Label>Fair Discount Amount (R)</Label>
+                    <Label>Fair Discount Amount (R) <span className="text-destructive">*</span></Label>
                     <Input
                       type="number"
+                      min={1}
+                      max={details.escrow?.amount || details.task.budget}
                       placeholder={`Client requested: R${latestAmendment?.proposed_refund || 0}`}
                       value={decisionValues.discount}
                       onChange={(e) => setDecisionValues(prev => ({ ...prev, discount: e.target.value }))}
+                      required
                     />
                     <p className="text-xs text-muted-foreground">
                       Task budget: R{details.task.budget?.toLocaleString()} • Escrow: R{details.escrow?.amount?.toLocaleString() || 'N/A'}
                     </p>
+                    {decisionValues.discount && Number(decisionValues.discount) > (details.escrow?.amount || details.task.budget) && (
+                      <p className="text-xs text-destructive">Discount cannot exceed escrow amount</p>
+                    )}
                   </div>
                 )}
 
