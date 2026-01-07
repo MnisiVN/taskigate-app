@@ -22,6 +22,7 @@ interface TaskStatusBannerProps {
   completionRequestedAt?: string;
   resolvedAmendment?: ResolvedAmendment | null;
   hasActiveEscalation?: boolean;
+  hasBindingResolution?: boolean;
 }
 export const TaskStatusBanner = ({
   status,
@@ -33,7 +34,8 @@ export const TaskStatusBanner = ({
   autoApprovalTimer,
   hasPendingAmendment,
   resolvedAmendment,
-  hasActiveEscalation
+  hasActiveEscalation,
+  hasBindingResolution = false
 }: TaskStatusBannerProps) => {
   const getStatusConfig = () => {
     // RESOLVED ESCALATION - show outcome regardless of current task status
@@ -149,6 +151,17 @@ export const TaskStatusBanner = ({
         };
       }
       if (isTaskOwner) {
+        // Show different message when there's a binding resolution (no further issues allowed)
+        if (hasBindingResolution) {
+          return {
+            dotColor: "bg-orange-500",
+            textColor: "text-orange-600 dark:text-orange-400",
+            title: "Awaiting Your Approval",
+            subtitle: autoApprovalTimer 
+              ? <span>A binding resolution has been applied. Please approve the work before auto-approval in {autoApprovalTimer}.</span>
+              : <span>A binding resolution has been applied. Please review and approve the completed work.</span>
+          };
+        }
         return {
           dotColor: "bg-orange-500",
           textColor: "text-orange-600 dark:text-orange-400",
