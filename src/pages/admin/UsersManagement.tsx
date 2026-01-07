@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
 import { useAdminUsers, AdminUser, useSuspendUser, useUnsuspendUser } from '@/hooks/useAdminUsers';
 import { Badge } from '@/components/ui/badge';
@@ -190,8 +189,7 @@ const UsersManagement = () => {
   const isSuspended = selectedUser?.suspended_until && new Date(selectedUser.suspended_until) > new Date();
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Users Management</h1>
@@ -456,8 +454,7 @@ const UsersManagement = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
-    </AdminLayout>
+    </div>
   );
 };
 

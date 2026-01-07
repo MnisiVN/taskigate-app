@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminCategories, useUpdateCategory } from '@/hooks/useAdminCatalog';
 import { Badge } from '@/components/ui/badge';
@@ -108,8 +108,7 @@ const CategoriesManagement = () => {
   ];
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Categories Management</h1>
@@ -190,9 +189,8 @@ const CategoriesManagement = () => {
               </Button>
             </DialogFooter>
           </DialogContent>
-        </Dialog>
-      </div>
-    </AdminLayout>
+      </Dialog>
+    </div>
   );
 };
 

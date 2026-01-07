@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminAuditLog } from '@/hooks/useAdminSettings';
 import { Badge } from '@/components/ui/badge';
@@ -124,8 +124,7 @@ const AuditLog = () => {
   ];
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Audit Log</h1>
@@ -277,9 +276,8 @@ const AuditLog = () => {
               </div>
             </ScrollArea>
           )}
-        </DialogContent>
       </Dialog>
-    </AdminLayout>
+    </div>
   );
 };
 
