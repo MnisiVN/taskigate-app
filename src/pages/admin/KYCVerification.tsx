@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { 
   useAdminKYCCases, 
   useApproveCase, 
@@ -209,8 +208,7 @@ const KYCVerification = () => {
   const hasPendingDocuments = selectedCase?.documents.some(d => d.status === 'pending' || d.status === 'revision_requested');
 
   return (
-    <AdminLayout>
-      <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden">
         {/* Header */}
         <div className="flex-shrink-0 pb-2 flex items-center justify-between">
           <div>
@@ -588,7 +586,6 @@ const KYCVerification = () => {
           </div>
         </div>
       </div>
-
       {/* Action Dialog */}
       <Dialog open={!!actionDialog.type} onOpenChange={(open) => !open && setActionDialog({ type: null, target: 'case' })}>
         <DialogContent>
@@ -646,7 +643,7 @@ const KYCVerification = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </AdminLayout>
+    </div>
   );
 };
 

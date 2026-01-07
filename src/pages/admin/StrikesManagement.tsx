@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
 import { useAdminStrikes, Strike, useIssueStrike, useRevokeStrike } from '@/hooks/useAdminStrikes';
 import { Badge } from '@/components/ui/badge';
@@ -171,8 +170,7 @@ const StrikesManagement = () => {
   };
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Strikes Management</h1>
@@ -321,7 +319,6 @@ const StrikesManagement = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
   );
 };
 

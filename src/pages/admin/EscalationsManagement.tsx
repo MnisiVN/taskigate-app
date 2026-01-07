@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -218,22 +217,19 @@ const EscalationsManagement = () => {
 
   if (isLoading) {
     return (
-      <AdminLayout>
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-2xl font-bold">Escalations</h1>
-            <p className="text-muted-foreground">Review and resolve escalated issues</p>
-          </div>
-          <Skeleton className="h-32 w-full" />
-          <Skeleton className="h-64 w-full" />
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold">Escalations</h1>
+          <p className="text-muted-foreground">Review and resolve escalated issues</p>
         </div>
-      </AdminLayout>
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
     );
   }
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -360,7 +356,6 @@ const EscalationsManagement = () => {
           </div>
         )}
       </div>
-    </AdminLayout>
   );
 };
 

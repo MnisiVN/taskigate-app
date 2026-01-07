@@ -1,4 +1,4 @@
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminReferrals, useProcessReferralReward } from '@/hooks/useAdminFinance';
 import { Badge } from '@/components/ui/badge';
@@ -118,7 +118,7 @@ const ReferralsManagement = () => {
   const totalRewards = referrals?.filter(r => r.reward_claimed).reduce((sum, r) => sum + (r.reward_amount || 0), 0) || 0;
 
   return (
-    <AdminLayout>
+    <div className="space-y-6">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -194,7 +194,8 @@ const ReferralsManagement = () => {
           searchKeys={['referral_code', 'referrer_id', 'referred_id'] as any}
         />
       </div>
-    </AdminLayout>
+    </div>
+  );
   );
 };
 

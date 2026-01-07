@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminEscrows, useUpdateEscrowStatus } from '@/hooks/useAdminFinance';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -142,7 +141,7 @@ const EscrowsManagement = () => {
     .reduce((sum, e) => sum + e.amount, 0) || 0;
 
   return (
-    <AdminLayout>
+    <div className="space-y-6">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -282,7 +281,7 @@ const EscrowsManagement = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
+    </div>
   );
 };
 

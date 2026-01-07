@@ -1,15 +1,10 @@
-import { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import { AdminSidebar } from './AdminSidebar';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
-interface AdminLayoutProps {
-  children: ReactNode;
-}
-
-export const AdminLayout = ({ children }: AdminLayoutProps) => {
+export const AdminLayout = () => {
   const { user, loading: authLoading } = useAuth();
   const { data: isAdmin, isLoading: roleLoading } = useAdminRole();
 
@@ -34,7 +29,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       <AdminSidebar />
       <main className="flex-1 overflow-hidden flex flex-col">
         <div className="p-4 flex-1 overflow-hidden flex flex-col">
-          {children}
+          <Outlet />
         </div>
       </main>
     </div>
