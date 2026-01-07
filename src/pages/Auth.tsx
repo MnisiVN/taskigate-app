@@ -282,8 +282,8 @@ const Auth = () => {
   // Logo component with fixed height to prevent layout shift - no loading transitions
   const LogoWithReservedSpace = ({ size = "default" }: { size?: "default" | "small" }) => (
     <div 
-      className={`flex items-center justify-center lg:hidden ${size === "small" ? "py-4" : "py-6"}`}
-      style={{ minHeight: size === "small" ? "56px" : "80px" }}
+      className={`flex items-center justify-center lg:hidden ${size === "small" ? "py-2" : "py-3"}`}
+      style={{ minHeight: size === "small" ? "48px" : "64px" }}
     >
       <img 
         src={logo} 
