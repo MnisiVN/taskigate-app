@@ -40,10 +40,10 @@ const navSections: NavSection[] = [{
     icon: ClipboardList,
     label: 'All Tasks'
   }, {
-  to: '/admin/tasks/bids',
+    to: '/admin/tasks/bids',
     icon: FileEdit,
     label: 'Task Bids'
-}, {
+  }, {
     to: '/admin/tasks/escalations',
     icon: AlertTriangle,
     label: 'Task Escalations'
@@ -171,7 +171,7 @@ export const AdminSidebar = () => {
           Overview
         </NavLink>
 
-        <div className="h-px bg-muted-foreground/10 my-2" />
+        
 
         {/* Analytics Link */}
         <NavLink to="/admin/analytics" className={({
@@ -185,9 +185,8 @@ export const AdminSidebar = () => {
 
         {/* Collapsible Sections */}
         {navSections.map(section => {
-          const isOpen = openSection === section.title || (openSection === null && isSectionActive(section));
-          return (
-            <Collapsible key={section.title} open={isOpen} onOpenChange={() => toggleSection(section.title)}>
+        const isOpen = openSection === section.title || openSection === null && isSectionActive(section);
+        return <Collapsible key={section.title} open={isOpen} onOpenChange={() => toggleSection(section.title)}>
               <CollapsibleTrigger asChild>
                 <button className={cn('w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors', isSectionActive(section) ? 'text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
                   <div className="flex items-center gap-3">
@@ -199,15 +198,14 @@ export const AdminSidebar = () => {
               </CollapsibleTrigger>
             <CollapsibleContent className="pl-4 mt-1 space-y-1">
               {section.items.map(item => <NavLink key={item.to} to={item.to} end className={({
-            isActive
-          }) => cn('flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors', isActive ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
+              isActive
+            }) => cn('flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors', isActive ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
                   <item.icon className="w-4 h-4" />
                   {item.label}
                 </NavLink>)}
             </CollapsibleContent>
-          </Collapsible>
-          );
-        })}
+          </Collapsible>;
+      })}
       </nav>
 
       {/* Footer */}
