@@ -318,7 +318,7 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
                         isPending && !isCompletedStageAwaitingApproval && "text-muted-foreground/50"
                       )}
                     >
-                      {isCompletedStageAwaitingApproval ? "Awaiting Approval" : stage.label}
+                      {stage.label}
                     </span>
                   </div>
                 </TooltipTrigger>
