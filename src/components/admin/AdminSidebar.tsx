@@ -180,7 +180,7 @@ export const AdminSidebar = () => {
         </NavLink>
 
         <div className="pt-2">
-          <div className="h-px bg-border mb-2" />
+          <div className="h-px bg-muted-foreground/20 mb-2" />
         </div>
 
         {/* Collapsible Sections */}
