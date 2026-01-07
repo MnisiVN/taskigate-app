@@ -779,8 +779,11 @@ const SectionContent = ({
                     </div>
                   </div>
                 </div>
-                <DrawerFooter className="pt-2">
-                  <Button onClick={handleChangePassword} disabled={changingPassword}>
+                <DrawerFooter className="pt-2 flex-row gap-3">
+                  <DrawerClose asChild>
+                    <Button variant="outline" className="flex-1">Cancel</Button>
+                  </DrawerClose>
+                  <Button onClick={handleChangePassword} disabled={changingPassword} className="flex-1">
                     {changingPassword ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -790,9 +793,6 @@ const SectionContent = ({
                       "Update Password"
                     )}
                   </Button>
-                  <DrawerClose asChild>
-                    <Button variant="outline">Cancel</Button>
-                  </DrawerClose>
                 </DrawerFooter>
               </div>
             </DrawerContent>
