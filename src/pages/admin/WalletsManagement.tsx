@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminWallets, useWalletLedger, useAdjustWalletBalance } from '@/hooks/useAdminFinance';
 import { Input } from '@/components/ui/input';
@@ -427,7 +426,7 @@ const WalletsManagement = () => {
   const totalBalance = wallets?.reduce((sum, w) => sum + w.balance, 0) || 0;
 
   return (
-    <AdminLayout>
+    <div className="space-y-6">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -641,7 +640,7 @@ const WalletsManagement = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
+    </div>
   );
 };
 

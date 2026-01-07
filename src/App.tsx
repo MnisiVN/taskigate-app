@@ -15,6 +15,7 @@ import { useDataPrefetch } from "./hooks/useDataPrefetch";
 import { Loader2 } from "lucide-react";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { CACHE_DEFAULT } from "@/lib/cacheConfig";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 
 // Eager-loaded pages (critical path)
 import Index from "./pages/Index";
@@ -58,7 +59,6 @@ const Referrals = lazy(() => import("./pages/Referrals"));
 const BrowseTaskers = lazy(() => import("./pages/BrowseTaskers"));
 const IdentityVerification = lazy(() => import("./pages/IdentityVerification"));
 
-// Admin pages
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const UsersManagement = lazy(() => import("./pages/admin/UsersManagement"));
@@ -187,34 +187,38 @@ const App: React.FC = () => (
                       {/* Redirect old route to new one */}
                       <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
                       <Route path="/install" element={<Install />} />
-                      {/* Admin Routes */}
-                      <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
-                      <Route path="/admin/users" element={<ProtectedRoute requiredRole="admin"><UsersManagement /></ProtectedRoute>} />
-                      <Route path="/admin/users/kyc" element={<ProtectedRoute requiredRole="admin"><KYCVerification /></ProtectedRoute>} />
-                      <Route path="/admin/users/strikes" element={<ProtectedRoute requiredRole="admin"><StrikesManagement /></ProtectedRoute>} />
-                      <Route path="/admin/tasks" element={<ProtectedRoute requiredRole="admin"><TasksManagement /></ProtectedRoute>} />
-                      <Route path="/admin/tasks/bids" element={<ProtectedRoute requiredRole="admin"><BidsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/tasks/escalations" element={<ProtectedRoute requiredRole="admin"><EscalationsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/tasks/escalations/:taskId" element={<ProtectedRoute requiredRole="admin"><EscalationReview /></ProtectedRoute>} />
-                      <Route path="/admin/tasks/disputes" element={<ProtectedRoute requiredRole="admin"><DisputesManagement /></ProtectedRoute>} />
-                      <Route path="/admin/tasks/issues" element={<ProtectedRoute requiredRole="admin"><IssuesManagement /></ProtectedRoute>} />
-                      <Route path="/admin/tasks/templates" element={<ProtectedRoute requiredRole="admin"><TaskTemplatesManagement /></ProtectedRoute>} />
-                      <Route path="/admin/finance/platform" element={<ProtectedRoute requiredRole="admin"><PlatformFinance /></ProtectedRoute>} />
-                      <Route path="/admin/finance/escrows" element={<ProtectedRoute requiredRole="admin"><EscrowsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/finance/wallets" element={<ProtectedRoute requiredRole="admin"><WalletsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/finance/referrals" element={<ProtectedRoute requiredRole="admin"><ReferralsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
-                      <Route path="/admin/finance/reconciliation" element={<ProtectedRoute requiredRole="admin"><ReconciliationManagement /></ProtectedRoute>} />
-                      <Route path="/admin/catalog/categories" element={<ProtectedRoute requiredRole="admin"><CategoriesManagement /></ProtectedRoute>} />
-                      <Route path="/admin/catalog/subcategories" element={<ProtectedRoute requiredRole="admin"><SubcategoriesManagement /></ProtectedRoute>} />
-                      <Route path="/admin/catalog/price-hints" element={<ProtectedRoute requiredRole="admin"><PriceHintsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/settings" element={<ProtectedRoute requiredRole="admin"><PlatformSettings /></ProtectedRoute>} />
-                      <Route path="/admin/settings/audit" element={<ProtectedRoute requiredRole="admin"><AuditLog /></ProtectedRoute>} />
-                      <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><PlatformAnalytics /></ProtectedRoute>} />
-                      <Route path="/admin/system/webhooks" element={<ProtectedRoute requiredRole="admin"><WebhookInbox /></ProtectedRoute>} />
-                      <Route path="/admin/system/jobs" element={<ProtectedRoute requiredRole="admin"><JobsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/content/notifications" element={<ProtectedRoute requiredRole="admin"><NotificationsManagement /></ProtectedRoute>} />
-                      <Route path="/admin/content/reviews" element={<ProtectedRoute requiredRole="admin"><ReviewsManagement /></ProtectedRoute>} />
+                      
+                      {/* Admin Routes - Nested under AdminLayout */}
+                      <Route path="/admin" element={<AdminLayout />}>
+                        <Route index element={<AdminDashboard />} />
+                        <Route path="users" element={<UsersManagement />} />
+                        <Route path="users/kyc" element={<KYCVerification />} />
+                        <Route path="users/strikes" element={<StrikesManagement />} />
+                        <Route path="tasks" element={<TasksManagement />} />
+                        <Route path="tasks/bids" element={<BidsManagement />} />
+                        <Route path="tasks/escalations" element={<EscalationsManagement />} />
+                        <Route path="tasks/escalations/:taskId" element={<EscalationReview />} />
+                        <Route path="tasks/disputes" element={<DisputesManagement />} />
+                        <Route path="tasks/issues" element={<IssuesManagement />} />
+                        <Route path="tasks/templates" element={<TaskTemplatesManagement />} />
+                        <Route path="finance/platform" element={<PlatformFinance />} />
+                        <Route path="finance/escrows" element={<EscrowsManagement />} />
+                        <Route path="finance/wallets" element={<WalletsManagement />} />
+                        <Route path="finance/referrals" element={<ReferralsManagement />} />
+                        <Route path="finance/wallet-history" element={<PlatformWalletHistory />} />
+                        <Route path="finance/reconciliation" element={<ReconciliationManagement />} />
+                        <Route path="catalog/categories" element={<CategoriesManagement />} />
+                        <Route path="catalog/subcategories" element={<SubcategoriesManagement />} />
+                        <Route path="catalog/price-hints" element={<PriceHintsManagement />} />
+                        <Route path="settings" element={<PlatformSettings />} />
+                        <Route path="settings/audit" element={<AuditLog />} />
+                        <Route path="analytics" element={<PlatformAnalytics />} />
+                        <Route path="system/webhooks" element={<WebhookInbox />} />
+                        <Route path="system/jobs" element={<JobsManagement />} />
+                        <Route path="content/notifications" element={<NotificationsManagement />} />
+                        <Route path="content/reviews" element={<ReviewsManagement />} />
+                      </Route>
+                      
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
