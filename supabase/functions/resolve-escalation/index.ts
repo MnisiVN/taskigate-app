@@ -94,20 +94,26 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Update the amendment with marketplace decision
-    const { error: updateError } = await supabaseAdmin
+    // Update the amendment with marketplace decision and verify the update
+    const amendmentUpdatePayload = {
+      status: 'resolved',
+      marketplace_decision: decision,
+      marketplace_decided_at: new Date().toISOString(),
+      marketplace_decided_by: user.id,
+      // Update with actual resolution values
+      proposed_refund: decisionType === 'discount' ? discountAmount : amendment.proposed_refund,
+      proposed_days_to_deliver: decisionType === 'rework' ? daysToDeliver : amendment.proposed_days_to_deliver,
+      proposed_days_to_inspect: daysToInspect || amendment.proposed_days_to_inspect,
+    };
+    
+    console.log('Updating amendment with payload:', amendmentUpdatePayload);
+    
+    const { data: updatedAmendment, error: updateError } = await supabaseAdmin
       .from('amendments')
-      .update({
-        status: 'resolved',
-        marketplace_decision: decision,
-        marketplace_decided_at: new Date().toISOString(),
-        marketplace_decided_by: user.id,
-        // Update with actual resolution values
-        proposed_refund: decisionType === 'discount' ? discountAmount : amendment.proposed_refund,
-        proposed_days_to_deliver: decisionType === 'rework' ? daysToDeliver : amendment.proposed_days_to_deliver,
-        proposed_days_to_inspect: daysToInspect || amendment.proposed_days_to_inspect,
-      })
-      .eq('id', amendmentId);
+      .update(amendmentUpdatePayload)
+      .eq('id', amendmentId)
+      .select('id, status, marketplace_decided_at, marketplace_decision')
+      .single();
 
     if (updateError) {
       console.error('Failed to update amendment:', updateError);
@@ -116,6 +122,24 @@ Deno.serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    
+    // Verify the update was successful
+    if (!updatedAmendment || updatedAmendment.status !== 'resolved' || !updatedAmendment.marketplace_decided_at) {
+      console.error('Amendment update verification failed:', {
+        expected: { status: 'resolved', marketplace_decided_at: 'not null' },
+        actual: updatedAmendment
+      });
+      return new Response(
+        JSON.stringify({ error: 'Amendment update verification failed - status not updated correctly' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    console.log('Amendment updated successfully:', {
+      id: updatedAmendment.id,
+      status: updatedAmendment.status,
+      marketplace_decided_at: updatedAmendment.marketplace_decided_at
+    });
 
     // ======================== TradeSafe Integration ========================
     let tradeSafeResult: { success: boolean; error?: string | null } = { success: false, error: null };
