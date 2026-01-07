@@ -156,6 +156,9 @@ const getStageTimestamp = (
 export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updatedAt, statusHistory }: TaskLifecycleTimelineProps) {
   const currentStageIndex = getStageIndex(status, escrowStatus);
   const isTerminal = isTerminalStatus(status);
+  
+  // Check if we're in completion_requested state - show "Completed" as outlined/pending approval
+  const isAwaitingApproval = status === 'completion_requested' || status === 'awaiting_review';
 
   const getTooltipContent = (stageIndex: number, stage: Stage) => {
     const isCompleted = stageIndex < currentStageIndex;
@@ -274,6 +277,9 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
             const isPending = index > currentStageIndex;
             const Icon = stage.icon;
             
+            // Special case: when awaiting approval, show "Completed" stage as outlined with primary color
+            const isCompletedStageAwaitingApproval = stage.key === 'completed' && isAwaitingApproval;
+            
             return (
               <Tooltip key={stage.key}>
                 <TooltipTrigger asChild>
@@ -283,8 +289,9 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
                       className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 border-2",
                         isCompleted && "bg-primary border-primary shadow-lg shadow-primary/25",
-                        isCurrent && "bg-background border-primary shadow-lg shadow-primary/20 ring-4 ring-primary/10",
-                        isPending && "bg-background border-muted-foreground/20",
+                        isCurrent && !isCompletedStageAwaitingApproval && "bg-background border-primary shadow-lg shadow-primary/20 ring-4 ring-primary/10",
+                        isCompletedStageAwaitingApproval && "bg-background border-primary border-dashed shadow-lg shadow-primary/20 ring-4 ring-primary/10",
+                        isPending && !isCompletedStageAwaitingApproval && "bg-background border-muted-foreground/20",
                         "group-hover:scale-110"
                       )}
                     >
@@ -293,7 +300,7 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
                       ) : (
                         <Icon className={cn(
                           "h-5 w-5 transition-colors",
-                          isCurrent ? "text-primary" : "text-muted-foreground/40"
+                          (isCurrent || isCompletedStageAwaitingApproval) ? "text-primary" : "text-muted-foreground/40"
                         )} />
                       )}
                     </div>
@@ -303,11 +310,11 @@ export function TaskLifecycleTimeline({ status, escrowStatus, createdAt, updated
                       className={cn(
                         "text-[10px] font-medium text-center leading-tight transition-colors whitespace-nowrap",
                         isCompleted && "text-primary font-semibold",
-                        isCurrent && "text-foreground font-semibold",
-                        isPending && "text-muted-foreground/50"
+                        (isCurrent || isCompletedStageAwaitingApproval) && "text-foreground font-semibold",
+                        isPending && !isCompletedStageAwaitingApproval && "text-muted-foreground/50"
                       )}
                     >
-                      {stage.label}
+                      {isCompletedStageAwaitingApproval ? "Awaiting Approval" : stage.label}
                     </span>
                   </div>
                 </TooltipTrigger>
