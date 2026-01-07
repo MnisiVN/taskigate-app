@@ -59,6 +59,7 @@ const BrowseTaskers = lazy(() => import("./pages/BrowseTaskers"));
 const IdentityVerification = lazy(() => import("./pages/IdentityVerification"));
 
 // Admin pages
+// Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const UsersManagement = lazy(() => import("./pages/admin/UsersManagement"));
 const KYCVerification = lazy(() => import("./pages/admin/KYCVerification"));
@@ -202,14 +203,14 @@ const App: React.FC = () => (
                       <Route path="/admin/finance/escrows" element={<ProtectedRoute requiredRole="admin"><EscrowsManagement /></ProtectedRoute>} />
                       <Route path="/admin/finance/wallets" element={<ProtectedRoute requiredRole="admin"><WalletsManagement /></ProtectedRoute>} />
                       <Route path="/admin/finance/referrals" element={<ProtectedRoute requiredRole="admin"><ReferralsManagement /></ProtectedRoute>} />
+                      <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
+                      <Route path="/admin/finance/reconciliation" element={<ProtectedRoute requiredRole="admin"><ReconciliationManagement /></ProtectedRoute>} />
                       <Route path="/admin/catalog/categories" element={<ProtectedRoute requiredRole="admin"><CategoriesManagement /></ProtectedRoute>} />
                       <Route path="/admin/catalog/subcategories" element={<ProtectedRoute requiredRole="admin"><SubcategoriesManagement /></ProtectedRoute>} />
                       <Route path="/admin/catalog/price-hints" element={<ProtectedRoute requiredRole="admin"><PriceHintsManagement /></ProtectedRoute>} />
                       <Route path="/admin/settings" element={<ProtectedRoute requiredRole="admin"><PlatformSettings /></ProtectedRoute>} />
                       <Route path="/admin/settings/audit" element={<ProtectedRoute requiredRole="admin"><AuditLog /></ProtectedRoute>} />
                       <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><PlatformAnalytics /></ProtectedRoute>} />
-                      <Route path="/admin/finance/wallet-history" element={<ProtectedRoute requiredRole="admin"><PlatformWalletHistory /></ProtectedRoute>} />
-                      <Route path="/admin/finance/reconciliation" element={<ProtectedRoute requiredRole="admin"><ReconciliationManagement /></ProtectedRoute>} />
                       <Route path="/admin/system/webhooks" element={<ProtectedRoute requiredRole="admin"><WebhookInbox /></ProtectedRoute>} />
                       <Route path="/admin/system/jobs" element={<ProtectedRoute requiredRole="admin"><JobsManagement /></ProtectedRoute>} />
                       <Route path="/admin/content/notifications" element={<ProtectedRoute requiredRole="admin"><NotificationsManagement /></ProtectedRoute>} />
