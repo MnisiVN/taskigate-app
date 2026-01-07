@@ -1,3 +1,4 @@
+import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminStatCard } from '@/components/admin/AdminStatCard';
 import { useAdminStats, useRecentActivity, useTaskTrends, useCategoryDistribution } from '@/hooks/useAdminStats';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -49,7 +50,8 @@ const AdminDashboard = () => {
   const { data: categories, isLoading: categoriesLoading } = useCategoryDistribution();
 
   return (
-    <div className="space-y-6">
+    <AdminLayout>
+      <div className="space-y-6">
         {/* Header */}
         <div>
           <h1 className="text-3xl font-bold">Dashboard Overview</h1>
@@ -353,7 +355,8 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
         </div>
-    </div>
+      </div>
+    </AdminLayout>
   );
 };
 
