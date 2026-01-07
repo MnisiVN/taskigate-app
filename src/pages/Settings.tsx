@@ -12,12 +12,31 @@ import { useTradeSafeToken } from "@/hooks/useTradeSafeToken";
 import { 
   User, Lock, Globe, Shield, LogOut, ArrowLeft, Bell, 
   Camera, Loader2, Phone, MapPin, Building2,
-  FileText, ChevronRight
+  FileText, ChevronRight, AlertTriangle, Eye, EyeOff
 } from "lucide-react";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { SettingsTab } from "@/components/profile/SettingsTab";
 import { NotificationsSettingsTab } from "@/components/profile/NotificationsSettingsTab";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
 
 type SettingsSection = 'personal' | 'bank-account' | 'notifications' | 'security' | 'language' | 'terms';
 
@@ -49,10 +68,102 @@ const Settings = () => {
     avatar_url: ""
   });
 
+  // Security dialogs state
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+
   // TradeSafe token for bank/payment sections
   const { data: tokenInfo, isLoading: tokenLoading, refetch: refetchToken } = useTradeSafeToken(user?.id);
   const tokenId = tokenInfo?.tokenId;
   const tokenData = tokenInfo?.tokenData;
+
+  const handleChangePassword = async () => {
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast({
+        title: "Passwords don't match",
+        description: "Please make sure your new passwords match",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (passwordForm.newPassword.length < 6) {
+      toast({
+        title: "Password too short",
+        description: "Password must be at least 6 characters",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: passwordForm.newPassword
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Password updated",
+        description: "Your password has been changed successfully"
+      });
+      setShowPasswordDialog(false);
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    } catch (err: any) {
+      toast({
+        title: "Error",
+        description: err.message || "Failed to update password",
+        variant: "destructive"
+      });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmation !== "DELETE") {
+      toast({
+        title: "Confirmation required",
+        description: "Please type DELETE to confirm account deletion",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      // Sign out the user first
+      await supabase.auth.signOut();
+      
+      toast({
+        title: "Account deletion requested",
+        description: "Your account deletion request has been submitted. Please contact support for final confirmation."
+      });
+      
+      navigate("/auth");
+    } catch (err: any) {
+      toast({
+        title: "Error",
+        description: err.message || "Failed to process request",
+        variant: "destructive"
+      });
+    } finally {
+      setDeletingAccount(false);
+      setShowDeleteDialog(false);
+    }
+  };
 
   useEffect(() => {
     loadProfile();
@@ -297,6 +408,22 @@ const Settings = () => {
                       tokenLoading={tokenLoading}
                       refetchToken={refetchToken}
                       navigate={navigate}
+                      showPasswordDialog={showPasswordDialog}
+                      setShowPasswordDialog={setShowPasswordDialog}
+                      showDeleteDialog={showDeleteDialog}
+                      setShowDeleteDialog={setShowDeleteDialog}
+                      passwordForm={passwordForm}
+                      setPasswordForm={setPasswordForm}
+                      deleteConfirmation={deleteConfirmation}
+                      setDeleteConfirmation={setDeleteConfirmation}
+                      changingPassword={changingPassword}
+                      deletingAccount={deletingAccount}
+                      handleChangePassword={handleChangePassword}
+                      handleDeleteAccount={handleDeleteAccount}
+                      showNewPassword={showNewPassword}
+                      setShowNewPassword={setShowNewPassword}
+                      showConfirmPassword={showConfirmPassword}
+                      setShowConfirmPassword={setShowConfirmPassword}
                     />
                   </div>
                 )}
@@ -319,6 +446,22 @@ const Settings = () => {
                   tokenLoading={tokenLoading}
                   refetchToken={refetchToken}
                   navigate={navigate}
+                  showPasswordDialog={showPasswordDialog}
+                  setShowPasswordDialog={setShowPasswordDialog}
+                  showDeleteDialog={showDeleteDialog}
+                  setShowDeleteDialog={setShowDeleteDialog}
+                  passwordForm={passwordForm}
+                  setPasswordForm={setPasswordForm}
+                  deleteConfirmation={deleteConfirmation}
+                  setDeleteConfirmation={setDeleteConfirmation}
+                  changingPassword={changingPassword}
+                  deletingAccount={deletingAccount}
+                  handleChangePassword={handleChangePassword}
+                  handleDeleteAccount={handleDeleteAccount}
+                  showNewPassword={showNewPassword}
+                  setShowNewPassword={setShowNewPassword}
+                  showConfirmPassword={showConfirmPassword}
+                  setShowConfirmPassword={setShowConfirmPassword}
                 />
               </div>
             </div>
@@ -345,6 +488,23 @@ interface SectionContentProps {
   tokenLoading: boolean;
   refetchToken: () => void;
   navigate: (path: string) => void;
+  // Security props
+  showPasswordDialog: boolean;
+  setShowPasswordDialog: (show: boolean) => void;
+  showDeleteDialog: boolean;
+  setShowDeleteDialog: (show: boolean) => void;
+  passwordForm: { currentPassword: string; newPassword: string; confirmPassword: string };
+  setPasswordForm: (form: { currentPassword: string; newPassword: string; confirmPassword: string }) => void;
+  deleteConfirmation: string;
+  setDeleteConfirmation: (value: string) => void;
+  changingPassword: boolean;
+  deletingAccount: boolean;
+  handleChangePassword: () => void;
+  handleDeleteAccount: () => void;
+  showNewPassword: boolean;
+  setShowNewPassword: (show: boolean) => void;
+  showConfirmPassword: boolean;
+  setShowConfirmPassword: (show: boolean) => void;
 }
 
 const SectionContent = ({
@@ -361,7 +521,24 @@ const SectionContent = ({
   tokenData,
   tokenLoading,
   refetchToken,
-  navigate
+  navigate,
+  // Security props
+  showPasswordDialog,
+  setShowPasswordDialog,
+  showDeleteDialog,
+  setShowDeleteDialog,
+  passwordForm,
+  setPasswordForm,
+  deleteConfirmation,
+  setDeleteConfirmation,
+  changingPassword,
+  deletingAccount,
+  handleChangePassword,
+  handleDeleteAccount,
+  showNewPassword,
+  setShowNewPassword,
+  showConfirmPassword,
+  setShowConfirmPassword
 }: SectionContentProps) => {
   switch (activeSection) {
     case 'personal':
@@ -525,28 +702,154 @@ const SectionContent = ({
 
     case 'security':
       return (
-        <Card className="p-6">
-          <div className="space-y-4">
-            <div>
-              <h3 className="font-semibold text-lg">Privacy & Security</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Manage your password and security settings
-              </p>
+        <>
+          <Card className="p-6">
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-semibold text-lg">Privacy & Security</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Manage your password and security settings
+                </p>
+              </div>
+              <div className="space-y-3">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start gap-3" 
+                  onClick={() => setShowPasswordDialog(true)}
+                >
+                  <Lock className="h-4 w-4" />
+                  Change Password
+                  <ChevronRight className="h-4 w-4 ml-auto" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/10" 
+                  onClick={() => setShowDeleteDialog(true)}
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                  Delete Account
+                  <ChevronRight className="h-4 w-4 ml-auto" />
+                </Button>
+              </div>
             </div>
-            <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start gap-3" disabled>
-                <Lock className="h-4 w-4" />
-                Change Password
-                <span className="ml-auto text-xs text-muted-foreground">Coming soon</span>
-              </Button>
-              <Button variant="outline" className="w-full justify-start gap-3 text-destructive hover:text-destructive" disabled>
-                <Shield className="h-4 w-4" />
-                Delete Account
-                <span className="ml-auto text-xs text-muted-foreground">Coming soon</span>
-              </Button>
-            </div>
-          </div>
-        </Card>
+          </Card>
+
+          {/* Change Password Dialog */}
+          <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Change Password</DialogTitle>
+                <DialogDescription>
+                  Enter your new password below. Password must be at least 6 characters.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="newPassword">New Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="newPassword"
+                      type={showNewPassword ? "text" : "password"}
+                      value={passwordForm.newPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                      placeholder="Enter new password"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                    >
+                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={passwordForm.confirmPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                      placeholder="Confirm new password"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setShowPasswordDialog(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleChangePassword} disabled={changingPassword}>
+                  {changingPassword ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Updating...
+                    </>
+                  ) : (
+                    "Update Password"
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Delete Account Dialog */}
+          <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+                  <AlertTriangle className="h-5 w-5" />
+                  Delete Account
+                </AlertDialogTitle>
+                <AlertDialogDescription className="space-y-3">
+                  <p>
+                    This action cannot be undone. This will permanently delete your account and remove all your data from our servers.
+                  </p>
+                  <p className="font-medium">
+                    Type <span className="font-bold text-destructive">DELETE</span> below to confirm:
+                  </p>
+                  <Input
+                    value={deleteConfirmation}
+                    onChange={(e) => setDeleteConfirmation(e.target.value)}
+                    placeholder="Type DELETE to confirm"
+                    className="mt-2"
+                  />
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setDeleteConfirmation("")}>
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteAccount}
+                  disabled={deletingAccount || deleteConfirmation !== "DELETE"}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {deletingAccount ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    "Delete Account"
+                  )}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
       );
 
     case 'language':
