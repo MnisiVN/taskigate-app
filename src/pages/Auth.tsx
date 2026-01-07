@@ -762,7 +762,7 @@ const Auth = () => {
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
         {/* Enhanced form card */}
-        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-gradient-to-b from-transparent via-card/80 to-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border-x border-b border-border/50 border-t-0 lg:border lg:border-border rounded-[32px] pt-0 px-5 pb-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full mt-0">
+        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-gradient-to-b from-transparent via-card/80 to-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border-x border-b border-border/50 border-t-0 lg:border lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full mt-0">
           {/* Subtle gradient overlay on card */}
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
           {/* Top fade overlay for seamless blend */}
