@@ -1849,7 +1849,7 @@ export const TaskDetailsRevamped = ({
                       <span className="text-sm font-medium">
                         {escrowDetails.status === 'released' ? 'Amount Released' : 'Amount in Escrow'}
                       </span>
-                      <span className="text-lg font-bold">R{escrowDetails.amount}</span>
+                      <span className="text-lg font-bold">R{(escrowDetails.amount + approvedDiscount).toFixed(2)}</span>
                     </div>
                     {escrowDetails.status === 'released' ? <div className="flex items-center text-xs text-success">
                         <CheckCircle className="h-3 w-3 mr-2" />
@@ -1867,8 +1867,8 @@ export const TaskDetailsRevamped = ({
                       <p className="text-xs font-medium text-muted-foreground mb-2">Payment Breakdown</p>
                       <div className="space-y-1 text-sm">
                         <div className="flex justify-between">
-                          <span className="text-muted-foreground">Total Amount</span>
-                          <span>R{escrowDetails.amount}</span>
+                          <span className="text-muted-foreground">Original Amount</span>
+                          <span>R{(escrowDetails.amount + approvedDiscount).toFixed(2)}</span>
                         </div>
                         {approvedDiscount > 0 && (
                           <div className="flex justify-between text-destructive">
@@ -1878,12 +1878,12 @@ export const TaskDetailsRevamped = ({
                         )}
                         <div className="flex justify-between text-muted-foreground">
                           <span>Platform Fee ({escrowDetails.platform_fee_percent}%)</span>
-                          <span>-R{((escrowDetails.amount - approvedDiscount) * escrowDetails.platform_fee_percent / 100).toFixed(2)}</span>
+                          <span>-R{(escrowDetails.amount * escrowDetails.platform_fee_percent / 100).toFixed(2)}</span>
                         </div>
                         <Separator className="my-2" />
                         <div className="flex justify-between font-semibold text-success">
                           <span>Tasker Received</span>
-                          <span>R{((escrowDetails.amount - approvedDiscount) * (1 - escrowDetails.platform_fee_percent / 100)).toFixed(2)}</span>
+                          <span>R{(escrowDetails.amount * (1 - escrowDetails.platform_fee_percent / 100)).toFixed(2)}</span>
                         </div>
                       </div>
                     </div>}
