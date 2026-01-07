@@ -134,11 +134,7 @@ export default function TaskDetailsPage() {
   });
 
   if (isLoading) {
-    return (
-      <ResponsiveShell hideBottomNav>
-        <TaskDetailsSkeleton onBack={() => navigate(-1)} />
-      </ResponsiveShell>
-    );
+    return <TaskDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
   if (error || !task) {
