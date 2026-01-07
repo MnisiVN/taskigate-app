@@ -56,7 +56,7 @@ const stages: Stage[] = [
   { 
     key: 'in_progress', 
     label: 'In Progress', 
-    statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'issue_raised', 'amendment_approved'],
+    statuses: ['in_progress', 'completion_requested', 'awaiting_review', 'issue_raised', 'amendment_approved', 'escalated', 'amendment_requested'],
     icon: Wrench,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500',
@@ -117,6 +117,10 @@ const getProgressMessage = (status: TaskStatus, escrowStatus?: string): string =
       return 'You raised an issue. Waiting for the tasker to respond.';
     case 'amendment_approved':
       return 'Issue resolved. The tasker is making the requested adjustments.';
+    case 'escalated':
+      return 'This task has been escalated to our support team for review.';
+    case 'amendment_requested':
+      return 'An amendment has been requested. Awaiting response.';
     case 'completed':
       return 'Task successfully completed! Thank you for using Taskigate.';
     case 'cancelled':
