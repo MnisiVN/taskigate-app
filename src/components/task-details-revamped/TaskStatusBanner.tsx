@@ -19,6 +19,7 @@ interface TaskStatusBannerProps {
   isAssignedTasker: boolean;
   autoApprovalTimer?: string;
   hasPendingAmendment?: boolean;
+  hasDeclinedAmendment?: boolean;
   completionRequestedAt?: string;
   resolvedAmendment?: ResolvedAmendment | null;
   hasActiveEscalation?: boolean;
@@ -33,6 +34,7 @@ export const TaskStatusBanner = ({
   isAssignedTasker,
   autoApprovalTimer,
   hasPendingAmendment,
+  hasDeclinedAmendment,
   resolvedAmendment,
   hasActiveEscalation,
   hasBindingResolution = false
@@ -169,6 +171,15 @@ export const TaskStatusBanner = ({
           subtitle: autoApprovalTimer 
             ? <span>Review completed work before auto-approval in {autoApprovalTimer}. You can approve, request changes, or raise a concern.</span>
             : <span>The tasker has submitted their work. Please review and approve if satisfied, or raise an issue.</span>
+        };
+      }
+      // Tasker view - check if their decline is awaiting client response
+      if (hasDeclinedAmendment) {
+        return {
+          dotColor: "bg-amber-500",
+          textColor: "text-amber-600 dark:text-amber-400",
+          title: "Issue Declined — Awaiting Client Review",
+          subtitle: <span>You've declined the client's issue. They will review your response and decide next steps.</span>
         };
       }
       return {
