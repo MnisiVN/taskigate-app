@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminTasks, useUpdateTaskStatus } from '@/hooks/useAdminTasks';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -207,8 +206,7 @@ const TasksManagement = () => {
   const acceptedBid = taskBids?.find((b: any) => b.status === 'accepted');
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Tasks Management</h1>
@@ -570,8 +568,7 @@ const TasksManagement = () => {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
-    </AdminLayout>
+    </div>
   );
 };
 

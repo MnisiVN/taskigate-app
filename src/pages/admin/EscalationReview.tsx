@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -180,47 +179,42 @@ const EscalationReview = () => {
 
   if (isLoading) {
     return (
-      <AdminLayout>
-        <div className="space-y-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/tasks/escalations')}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-            <Skeleton className="h-8 w-48" />
-          </div>
-          <Skeleton className="h-32 w-full" />
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-24 w-full" />
+      <div className="space-y-4">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/admin/tasks/escalations')}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <Skeleton className="h-8 w-48" />
         </div>
-      </AdminLayout>
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
     );
   }
 
   if (!details) {
     return (
-      <AdminLayout>
-        <div className="space-y-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/admin/tasks/escalations')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Escalations
-          </Button>
-          <div className="text-center py-12">
-            <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-medium">Escalation not found</h3>
-            <p className="text-muted-foreground">
-              This escalation may have been resolved or doesn't exist.
-            </p>
-          </div>
+      <div className="space-y-4">
+        <Button variant="ghost" size="sm" onClick={() => navigate('/admin/tasks/escalations')}>
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Escalations
+        </Button>
+        <div className="text-center py-12">
+          <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <h3 className="text-lg font-medium">Escalation not found</h3>
+          <p className="text-muted-foreground">
+            This escalation may have been resolved or doesn't exist.
+          </p>
         </div>
-      </AdminLayout>
+      </div>
     );
   }
 
   return (
-    <AdminLayout>
-      <div className="h-full flex flex-col overflow-hidden">
-        {/* Header */}
+    <div className="h-full flex flex-col overflow-hidden">
+      {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b shrink-0">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="sm" onClick={() => navigate('/admin/tasks/escalations')}>
@@ -751,7 +745,6 @@ const EscalationReview = () => {
             </div>
           </div>
         )}
-      </div>
 
       {/* Decision Dialog */}
       <Dialog open={showDecisionPanel} onOpenChange={setShowDecisionPanel}>
@@ -1026,7 +1019,7 @@ const EscalationReview = () => {
           </ScrollArea>
         </DialogContent>
       </Dialog>
-    </AdminLayout>
+    </div>
   );
 };
 
