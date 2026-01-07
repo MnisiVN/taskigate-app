@@ -139,9 +139,9 @@ export const AdminSidebar = () => {
   const {
     signOut
   } = useAuth();
-  const [openSections, setOpenSections] = useState<string[]>(['Users', 'Tasks']);
+  const [openSection, setOpenSection] = useState<string | null>(null);
   const toggleSection = (title: string) => {
-    setOpenSections(prev => prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title]);
+    setOpenSection(prev => prev === title ? null : title);
   };
   const isActive = (path: string) => location.pathname === path;
   const isSectionActive = (section: NavSection) => section.items.some(item => location.pathname.startsWith(item.to));
@@ -184,14 +184,14 @@ export const AdminSidebar = () => {
         </div>
 
         {/* Collapsible Sections */}
-        {navSections.map(section => <Collapsible key={section.title} open={openSections.includes(section.title) || isSectionActive(section)} onOpenChange={() => toggleSection(section.title)}>
+        {navSections.map(section => <Collapsible key={section.title} open={openSection === section.title || isSectionActive(section)} onOpenChange={() => toggleSection(section.title)}>
             <CollapsibleTrigger asChild>
               <button className={cn('w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors', isSectionActive(section) ? 'text-sidebar-foreground' : 'text-sidebar-foreground/70 hover:bg-muted/50 hover:text-sidebar-foreground')}>
                 <div className="flex items-center gap-3">
                   <section.icon className="w-4 h-4" />
                   {section.title}
                 </div>
-                {openSections.includes(section.title) || isSectionActive(section) ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                {openSection === section.title || isSectionActive(section) ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent className="pl-4 mt-1 space-y-1">
