@@ -131,11 +131,41 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Get tasker ID from accepted bid
+    const { data: bid, error: bidError } = await supabaseClient
+      .from('bids')
+      .select('tasker_id')
+      .eq('id', task.accepted_bid_id)
+      .single();
+
+    if (bidError || !bid) {
+      console.error('Error fetching bid:', bidError);
+      return new Response(
+        JSON.stringify({ error: 'Bid not found' }),
+        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const taskerId = bid.tasker_id;
+
+    // Check for any resolved amendment with discount
+    const { data: discountAmendment } = await serviceClient
+      .from('amendments')
+      .select('proposed_refund, marketplace_decision')
+      .eq('task_id', taskId)
+      .eq('status', 'resolved')
+      .eq('marketplace_decision', 'discount')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const discountAmount = discountAmendment?.proposed_refund ?? undefined;
+
     // === IDEMPOTENCY: Check if escrow is already released ===
     if (escrow.status === 'released') {
       console.log(`Escrow for task ${taskId} is already released, updating task status and returning success`);
       // Ensure task is also marked completed
-      await updateLocalDatabase(serviceClient, taskId);
+      await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
       return new Response(
         JSON.stringify({
           success: true,
@@ -169,7 +199,7 @@ Deno.serve(async (req) => {
 
     if (isReleasedOnTradeSafe) {
       console.log('TradeSafe indicates funds are released; syncing local DB now (no webhook dependency)');
-      await updateLocalDatabase(serviceClient, taskId);
+      await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
       await triggerReferralReward(serviceClient, task.client_id);
 
       return new Response(
@@ -213,7 +243,7 @@ Deno.serve(async (req) => {
           console.log(
             `TradeSafe indicates released after mutation error (tx=${recheckInfo.transactionState}, allocation=${recheckInfo.allocationState}). Syncing local DB.`
           );
-          await updateLocalDatabase(serviceClient, taskId);
+          await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
           await triggerReferralReward(serviceClient, task.client_id);
 
           return new Response(
@@ -237,8 +267,8 @@ Deno.serve(async (req) => {
 
     // === IMMEDIATELY UPDATE LOCAL DATABASE ===
     // Don't wait for webhook - update status right now
-    await updateLocalDatabase(serviceClient, taskId);
-    console.log(`Local database updated: task ${taskId} marked as completed, escrow marked as released`);
+    await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
+    console.log(`Local database updated: task ${taskId} marked as completed, escrow marked as released, wallet ledger updated`);
 
     // Trigger referral reward check for the task client
     await triggerReferralReward(serviceClient, task.client_id);
@@ -261,10 +291,75 @@ Deno.serve(async (req) => {
   }
 });
 
+// Helper function to create wallet ledger entries
+// deno-lint-ignore no-explicit-any
+async function createLedgerEntry(
+  serviceClient: any,
+  params: {
+    userId: string;
+    type: string;
+    amount: number;
+    direction: 'IN' | 'OUT';
+    refType?: string;
+    refId?: string;
+    externalProvider?: string;
+    externalEventId?: string;
+    meta?: Record<string, unknown>;
+  }
+): Promise<void> {
+  // Get user's wallet
+  const { data: wallet, error: walletErr } = await serviceClient
+    .from('wallets')
+    .select('id')
+    .eq('user_id', params.userId)
+    .single();
+
+  if (walletErr || !wallet) {
+    console.error(`Wallet not found for user ${params.userId}:`, walletErr);
+    return;
+  }
+
+  // Use the DB function for atomic insert + balance recalculation
+  const { error: ledgerErr } = await serviceClient
+    .rpc('insert_ledger_entry', {
+      p_wallet_id: wallet.id,
+      p_type: params.type,
+      p_amount: params.amount,
+      p_direction: params.direction,
+      p_ref_type: params.refType ?? null,
+      p_ref_id: params.refId ?? null,
+      p_external_provider: params.externalProvider ?? null,
+      p_external_event_id: params.externalEventId ?? null,
+      p_external_reference: null,
+      p_meta: params.meta ?? {},
+      p_occurred_at: new Date().toISOString()
+    });
+
+  if (ledgerErr) {
+    // Skip duplicates (idempotency)
+    if (ledgerErr.code === '23505' || ledgerErr.message?.includes('duplicate')) {
+      console.log(`Duplicate ledger entry skipped: ${params.externalEventId}`);
+      return;
+    }
+    console.error(`Error creating ledger entry:`, ledgerErr);
+  } else {
+    console.log(`Ledger entry created: ${params.type} ${params.direction} ${params.amount} for user ${params.userId}`);
+  }
+}
+
 // Helper function to update local database immediately
 // deno-lint-ignore no-explicit-any
-async function updateLocalDatabase(serviceClient: any, taskId: string): Promise<void> {
+async function updateLocalDatabase(
+  serviceClient: any, 
+  taskId: string,
+  escrowId: string,
+  escrowAmount: number,
+  taskerId: string,
+  clientId: string,
+  discountAmount?: number
+): Promise<void> {
   const now = new Date().toISOString();
+  const eventIdBase = `complete-${taskId}-${Date.now()}`;
   
   // Update task status to completed
   const { error: taskUpdateError } = await serviceClient
@@ -295,6 +390,55 @@ async function updateLocalDatabase(serviceClient: any, taskId: string): Promise<
     console.error('Failed to update escrow status:', escrowUpdateError);
   } else {
     console.log(`Escrow for task ${taskId} status updated to released`);
+  }
+
+  // === CREATE WALLET LEDGER ENTRIES ===
+  
+  // Calculate the amount tasker receives (escrow minus any discount)
+  const taskerAmount = discountAmount ? escrowAmount - discountAmount : escrowAmount;
+  
+  // 1. Release hold on tasker's wallet (move from held to available)
+  await createLedgerEntry(serviceClient, {
+    userId: taskerId,
+    type: 'release_hold',
+    amount: escrowAmount,
+    direction: 'OUT',
+    refType: 'escrow',
+    refId: escrowId,
+    externalProvider: 'COMPLETE_TASK',
+    externalEventId: `${eventIdBase}-release-hold`,
+    meta: { task_id: taskId, escrow_id: escrowId }
+  });
+
+  // 2. Credit tasker's available balance (payment for completed work)
+  await createLedgerEntry(serviceClient, {
+    userId: taskerId,
+    type: 'release',
+    amount: taskerAmount,
+    direction: 'IN',
+    refType: 'task',
+    refId: taskId,
+    externalProvider: 'COMPLETE_TASK',
+    externalEventId: `${eventIdBase}-release`,
+    meta: { task_id: taskId, escrow_id: escrowId, original_amount: escrowAmount, discount: discountAmount ?? 0 }
+  });
+
+  console.log(`Wallet ledger entries created for tasker ${taskerId}: released ${taskerAmount}`);
+
+  // 3. If there was a discount, credit the client's wallet
+  if (discountAmount && discountAmount > 0) {
+    await createLedgerEntry(serviceClient, {
+      userId: clientId,
+      type: 'refund',
+      amount: discountAmount,
+      direction: 'IN',
+      refType: 'task',
+      refId: taskId,
+      externalProvider: 'COMPLETE_TASK',
+      externalEventId: `${eventIdBase}-refund`,
+      meta: { task_id: taskId, escrow_id: escrowId, reason: 'discount' }
+    });
+    console.log(`Discount refund of ${discountAmount} credited to client ${clientId}`);
   }
 }
 
