@@ -170,7 +170,7 @@ export const TaskStatusBanner = ({
             dotColor: "bg-amber-500",
             textColor: "text-amber-600 dark:text-amber-400",
             title: "Issue Declined — Awaiting Your Review",
-            subtitle: <span>The tasker has declined your issue. Review their response and decide whether to accept, escalate, or approve the work.</span>
+            subtitle: <span>The tasker has declined your issue. Review their response and decide whether to accept, escalate, or revise issue.</span>
           };
         }
         return {
