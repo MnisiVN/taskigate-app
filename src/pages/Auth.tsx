@@ -281,18 +281,15 @@ const Auth = () => {
 
   // Logo component with fixed dimensions to prevent layout shift - memoized to prevent re-renders
   const LogoWithReservedSpace = React.memo(({ size = "default" }: { size?: "default" | "small" }) => {
-    // Fixed dimensions - logo is approximately 128x40 aspect ratio
-    const dimensions = size === "small" 
-      ? { width: 32, height: 32, containerHeight: 40 }
-      : { width: 128, height: 40, containerHeight: 56 };
+    const containerHeight = size === "small" ? 40 : 56;
     
     return (
       <div 
         className={`flex items-center justify-center lg:hidden ${size === "small" ? "py-1" : "py-2"}`}
         style={{ 
-          height: dimensions.containerHeight,
-          minHeight: dimensions.containerHeight,
-          contain: "strict",
+          height: containerHeight,
+          minHeight: containerHeight,
+          contain: "layout",
           transform: "translateZ(0)"
         }}
       >
@@ -301,13 +298,8 @@ const Auth = () => {
           alt="Taskigate" 
           loading="eager"
           decoding="sync"
-          fetchPriority="high"
-          width={dimensions.width}
-          height={dimensions.height}
-          className="drop-shadow-lg"
+          className={`drop-shadow-lg ${size === "small" ? "h-8" : "w-32"}`}
           style={{ 
-            width: dimensions.width, 
-            height: dimensions.height,
             willChange: "transform",
             transform: "translateZ(0)"
           }}
