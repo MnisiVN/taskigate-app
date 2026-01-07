@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -190,8 +190,7 @@ const BidsManagement = () => {
   ];
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Offers Management</h1>
@@ -427,9 +426,8 @@ const BidsManagement = () => {
               </Button>
             </DialogFooter>
           </DialogContent>
-        </Dialog>
-      </div>
-    </AdminLayout>
+      </Dialog>
+    </div>
   );
 };
 
