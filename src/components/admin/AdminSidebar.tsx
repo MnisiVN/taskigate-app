@@ -209,7 +209,7 @@ export const AdminSidebar = () => {
       </nav>
 
       {/* Footer */}
-      <div className="p-3 border-t border-muted-foreground/30">
+      <div className="p-3 border-t border-muted-foreground/10">
         <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground hover:bg-muted" onClick={handleLogout}>
           <LogOut className="w-4 h-4 mr-2" />
           Sign Out
