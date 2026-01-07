@@ -69,9 +69,6 @@ interface EscalatedTask {
 const EscalationsManagement = () => {
   const [statusFilter, setStatusFilter] = useState<EscalationStatusFilter>('all');
   const { data: escalations, isLoading, refetch } = useAdminEscalations(statusFilter);
-  // Always fetch pending for stats (independent of filter)
-  const { data: pendingEscalations } = useAdminEscalations('pending');
-  const { data: resolvedEscalations } = useAdminEscalations('resolved');
   const navigate = useNavigate();
 
   const handleOpenReview = (taskId: string) => {
@@ -215,9 +212,15 @@ const EscalationsManagement = () => {
     },
   ];
 
-  // Group PENDING escalations by issue type for stats (always use pending data)
-  const issueTypeCounts = (pendingEscalations || []).reduce((acc, task) => {
-    const amendment = task.primaryAmendment || task.amendments?.[0];
+  const filteredEscalations = (escalations || []) as EscalatedTask[];
+
+  const getPrimaryAmendment = (task: EscalatedTask) => task.primaryAmendment || task.amendments?.[0];
+
+  const isResolvedAmendment = (amendment?: EscalatedTask['primaryAmendment']) =>
+    Boolean(amendment?.status === 'resolved' && amendment?.marketplace_decided_at);
+
+  const issueTypeCounts = filteredEscalations.reduce((acc, task) => {
+    const amendment = getPrimaryAmendment(task);
     if (amendment) {
       const type = inferIssueType(amendment);
       acc[type] = (acc[type] || 0) + 1;
@@ -225,8 +228,8 @@ const EscalationsManagement = () => {
     return acc;
   }, {} as Record<IssueType, number>);
 
-  const pendingCount = pendingEscalations?.length || 0;
-  const resolvedCount = resolvedEscalations?.length || 0;
+  const pendingCount = filteredEscalations.filter((t) => !isResolvedAmendment(getPrimaryAmendment(t))).length;
+  const resolvedCount = filteredEscalations.filter((t) => isResolvedAmendment(getPrimaryAmendment(t))).length;
 
   if (isLoading) {
     return (
