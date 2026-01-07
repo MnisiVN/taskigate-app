@@ -151,7 +151,7 @@ export const AdminSidebar = () => {
   };
   return <aside className="w-64 bg-muted/30 border-r border-border flex flex-col h-screen sticky top-0">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 border-b border-muted-foreground/10">
         <div className="flex items-center gap-2">
           
           <div>
