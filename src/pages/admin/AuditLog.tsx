@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminDataTable } from '@/components/admin/AdminDataTable';
+import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminAuditLog } from '@/hooks/useAdminSettings';
 import { Badge } from '@/components/ui/badge';
@@ -124,7 +124,8 @@ const AuditLog = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <AdminLayout>
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Audit Log</h1>
@@ -185,99 +186,100 @@ const AuditLog = () => {
           isLoading={isLoading}
           emptyMessage="No audit logs found"
         />
+
+        {/* View Details Dialog */}
+        <Dialog open={!!viewLog} onOpenChange={(open) => !open && setViewLog(null)}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+            <DialogHeader>
+              <DialogTitle>Audit Log Details</DialogTitle>
+              <DialogDescription>Detailed view of the audit entry</DialogDescription>
+            </DialogHeader>
+
+            {viewLog && (
+              <ScrollArea className="flex-1 pr-4">
+                <div className="space-y-4">
+                  {/* Badges Row */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="outline" className="flex items-center gap-1">
+                      {getEntityIcon(viewLog.entity_type)}
+                      {viewLog.entity_type}
+                    </Badge>
+                    {getActionBadge(viewLog.action)}
+                  </div>
+
+                  {/* Info Cards */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <Card>
+                      <CardContent className="pt-4">
+                        <div className="flex items-center gap-2 text-muted-foreground mb-2">
+                          <User className="h-4 w-4" />
+                          <span className="text-sm font-medium">Admin</span>
+                        </div>
+                        <p className="font-medium">{viewLog.admin_name || 'Unknown'}</p>
+                        <p className="text-xs text-muted-foreground font-mono mt-1 break-all">
+                          {viewLog.admin_id}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardContent className="pt-4">
+                        <div className="flex items-center gap-2 text-muted-foreground mb-2">
+                          <Hash className="h-4 w-4" />
+                          <span className="text-sm font-medium">Entity</span>
+                        </div>
+                        <p className="font-medium capitalize">{viewLog.entity_type}</p>
+                        <p className="text-xs text-muted-foreground font-mono mt-1 break-all">
+                          {viewLog.entity_id}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Timestamp */}
+                  <Card>
+                    <CardContent className="pt-4">
+                      <div className="flex items-center gap-2 text-muted-foreground mb-2">
+                        <Clock className="h-4 w-4" />
+                        <span className="text-sm font-medium">Timestamp</span>
+                      </div>
+                      <p className="font-medium">
+                        {format(new Date(viewLog.created_at), 'EEEE, dd MMMM yyyy')}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {format(new Date(viewLog.created_at), 'HH:mm:ss (zzz)')}
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  {/* Changes/Diff JSON */}
+                  <div>
+                    <h4 className="text-sm font-medium text-muted-foreground mb-2">Changes (Diff JSON)</h4>
+                    {viewLog.diff_json && Object.keys(viewLog.diff_json).length > 0 ? (
+                      <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm font-mono whitespace-pre-wrap break-all">
+                        {JSON.stringify(viewLog.diff_json, null, 2)}
+                      </pre>
+                    ) : (
+                      <div className="bg-muted p-4 rounded-lg text-muted-foreground text-sm">
+                        No changes recorded
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Audit Log ID */}
+                  <div className="pt-2 border-t">
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-medium">Log ID:</span>{' '}
+                      <span className="font-mono">{viewLog.id}</span>
+                    </p>
+                  </div>
+                </div>
+              </ScrollArea>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
-
-      {/* View Details Dialog */}
-      <Dialog open={!!viewLog} onOpenChange={(open) => !open && setViewLog(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-          <DialogHeader>
-            <DialogTitle>Audit Log Details</DialogTitle>
-            <DialogDescription>Detailed view of the audit entry</DialogDescription>
-          </DialogHeader>
-
-          {viewLog && (
-            <ScrollArea className="flex-1 pr-4">
-              <div className="space-y-4">
-                {/* Badges Row */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="outline" className="flex items-center gap-1">
-                    {getEntityIcon(viewLog.entity_type)}
-                    {viewLog.entity_type}
-                  </Badge>
-                  {getActionBadge(viewLog.action)}
-                </div>
-
-                {/* Info Cards */}
-                <div className="grid grid-cols-2 gap-4">
-                  <Card>
-                    <CardContent className="pt-4">
-                      <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                        <User className="h-4 w-4" />
-                        <span className="text-sm font-medium">Admin</span>
-                      </div>
-                      <p className="font-medium">{viewLog.admin_name || 'Unknown'}</p>
-                      <p className="text-xs text-muted-foreground font-mono mt-1 break-all">
-                        {viewLog.admin_id}
-                      </p>
-                    </CardContent>
-                  </Card>
-
-                  <Card>
-                    <CardContent className="pt-4">
-                      <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                        <Hash className="h-4 w-4" />
-                        <span className="text-sm font-medium">Entity</span>
-                      </div>
-                      <p className="font-medium capitalize">{viewLog.entity_type}</p>
-                      <p className="text-xs text-muted-foreground font-mono mt-1 break-all">
-                        {viewLog.entity_id}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Timestamp */}
-                <Card>
-                  <CardContent className="pt-4">
-                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                      <Clock className="h-4 w-4" />
-                      <span className="text-sm font-medium">Timestamp</span>
-                    </div>
-                    <p className="font-medium">
-                      {format(new Date(viewLog.created_at), 'EEEE, dd MMMM yyyy')}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {format(new Date(viewLog.created_at), 'HH:mm:ss (zzz)')}
-                    </p>
-                  </CardContent>
-                </Card>
-
-                {/* Changes/Diff JSON */}
-                <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-2">Changes (Diff JSON)</h4>
-                  {viewLog.diff_json && Object.keys(viewLog.diff_json).length > 0 ? (
-                    <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm font-mono whitespace-pre-wrap break-all">
-                      {JSON.stringify(viewLog.diff_json, null, 2)}
-                    </pre>
-                  ) : (
-                    <div className="bg-muted p-4 rounded-lg text-muted-foreground text-sm">
-                      No changes recorded
-                    </div>
-                  )}
-                </div>
-
-                {/* Audit Log ID */}
-                <div className="pt-2 border-t">
-                  <p className="text-xs text-muted-foreground">
-                    <span className="font-medium">Log ID:</span>{' '}
-                    <span className="font-mono">{viewLog.id}</span>
-                  </p>
-                </div>
-              </div>
-            </ScrollArea>
-          )}
-      </Dialog>
-    </div>
+    </AdminLayout>
   );
 };
 
