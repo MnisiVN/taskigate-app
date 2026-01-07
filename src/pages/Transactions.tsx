@@ -25,16 +25,21 @@ const Transactions = () => {
 
   // Fetch token ID from profile using React Query for caching
   const { data: tokenId = "", isLoading: isTokenLoading } = useQuery({
-    queryKey: ['tradesafe-token-id', user?.id],
+    queryKey: ["tradesafe-token-id", user?.id],
     queryFn: async () => {
       if (!user?.id) return "";
-      
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('tradesafe_token_id')
-        .eq('user_id', user.id)
-        .single();
-      
+
+      const { data: profileData, error } = await supabase
+        .from("profiles")
+        .select("tradesafe_token_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Failed to fetch TradeSafe token id:", error);
+        return "";
+      }
+
       return profileData?.tradesafe_token_id || "";
     },
     enabled: !!user?.id,
@@ -50,10 +55,11 @@ const Transactions = () => {
     isLoading: isTransactionsLoading,
     isError,
   } = useInfiniteQuery({
-    queryKey: ['tradesafe-transactions', tokenId],
+    // NOTE: Versioned key to avoid mismatched cached data from older implementations
+    queryKey: ["tradesafe-transactions-v2", tokenId],
     queryFn: async ({ pageParam = 1 }) => {
       if (!tokenId) return { items: [], hasMore: false };
-      
+
       const transactions = await tradeSafeClient.getStatement(tokenId, 10, pageParam);
       const items = Array.isArray(transactions) ? transactions : [];
       return { items, hasMore: items.length >= 10 };
