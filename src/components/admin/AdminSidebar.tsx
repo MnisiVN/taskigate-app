@@ -149,13 +149,13 @@ export const AdminSidebar = () => {
     await signOut();
     navigate('/auth');
   };
-  return <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col h-screen sticky top-0">
+  return <aside className="w-64 bg-muted/30 border-r border-border flex flex-col h-screen sticky top-0">
       {/* Header */}
-      <div className="p-4 border-b border-sidebar-border">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center gap-2">
           
           <div>
-            <h1 className="font-bold text-lg text-sidebar-foreground">Admin Panel</h1>
+            <h1 className="font-bold text-lg text-foreground">Admin Panel</h1>
             <p className="text-xs text-muted-foreground">Dashboard</p>
           </div>
         </div>
@@ -166,7 +166,7 @@ export const AdminSidebar = () => {
         {/* Dashboard Link */}
         <NavLink to="/admin" end className={({
         isActive
-      }) => cn('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors', isActive ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground/70 hover:bg-muted/50 hover:text-sidebar-foreground')}>
+      }) => cn('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors', isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
           <LayoutDashboard className="w-4 h-4" />
           Overview
         </NavLink>
@@ -174,13 +174,13 @@ export const AdminSidebar = () => {
         {/* Analytics Link */}
         <NavLink to="/admin/analytics" className={({
         isActive
-      }) => cn('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors', isActive ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground/70 hover:bg-muted/50 hover:text-sidebar-foreground')}>
+      }) => cn('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors', isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
           <BarChart3 className="w-4 h-4" />
           Analytics
         </NavLink>
 
         <div className="pt-2">
-          <div className="h-px bg-sidebar-border mb-2" />
+          <div className="h-px bg-border mb-2" />
         </div>
 
         {/* Collapsible Sections */}
@@ -189,7 +189,7 @@ export const AdminSidebar = () => {
           return (
             <Collapsible key={section.title} open={isOpen} onOpenChange={() => toggleSection(section.title)}>
               <CollapsibleTrigger asChild>
-                <button className={cn('w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors', isSectionActive(section) ? 'text-sidebar-foreground' : 'text-sidebar-foreground/70 hover:bg-muted/50 hover:text-sidebar-foreground')}>
+                <button className={cn('w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors', isSectionActive(section) ? 'text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
                   <div className="flex items-center gap-3">
                     <section.icon className="w-4 h-4" />
                     {section.title}
@@ -200,7 +200,7 @@ export const AdminSidebar = () => {
             <CollapsibleContent className="pl-4 mt-1 space-y-1">
               {section.items.map(item => <NavLink key={item.to} to={item.to} end className={({
             isActive
-          }) => cn('flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors', isActive ? 'bg-primary/10 text-primary font-medium' : 'text-sidebar-foreground/70 hover:bg-muted/50 hover:text-sidebar-foreground')}>
+          }) => cn('flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors', isActive ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
                   <item.icon className="w-4 h-4" />
                   {item.label}
                 </NavLink>)}
@@ -211,8 +211,8 @@ export const AdminSidebar = () => {
       </nav>
 
       {/* Footer */}
-      <div className="p-3 border-t border-sidebar-border">
-        <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-muted/50" onClick={handleLogout}>
+      <div className="p-3 border-t border-border">
+        <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground hover:bg-muted" onClick={handleLogout}>
           <LogOut className="w-4 h-4 mr-2" />
           Sign Out
         </Button>
