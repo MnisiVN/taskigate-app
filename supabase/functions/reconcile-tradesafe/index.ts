@@ -38,12 +38,38 @@ interface EscrowDiscrepancy {
   amount?: number;
 }
 
+interface AmendmentDiscrepancy {
+  amendmentId: string;
+  taskId: string;
+  taskTitle?: string;
+  tradesafeAmendmentId: string | null;
+  localStatus: string;
+  tradeSafeState: string | null;
+  localProposedRefund?: number | null;
+  tradeSafeValue?: number | null;
+  type: 'amendment_status_mismatch' | 'amendment_value_mismatch' | 'amendment_not_found' | 'tradesafe_id_missing';
+  issueType?: string | null;
+  marketplaceDecision?: string | null;
+}
+
+// Map TradeSafe amendment states to local statuses
+const TRADESAFE_AMENDMENT_STATE_TO_LOCAL: Record<string, string> = {
+  'PENDING': 'pending',
+  'ACCEPTED': 'resolved',
+  'CANCELLED': 'cancelled',
+  'REJECTED': 'rejected',
+  'DECLINED': 'rejected',
+};
+
 interface ReconciliationResult {
   reconciled: number;
   discrepancies: Discrepancy[];
   escrowDiscrepancies: EscrowDiscrepancy[];
   escrowsReconciled: number;
   escrowsChecked: number;
+  amendmentsChecked: number;
+  amendmentsReconciled: number;
+  amendmentDiscrepancies: AmendmentDiscrepancy[];
   errors: string[];
   startedAt: string;
   completedAt: string;
@@ -79,6 +105,9 @@ Deno.serve(async (req) => {
     escrowDiscrepancies: [],
     escrowsReconciled: 0,
     escrowsChecked: 0,
+    amendmentsChecked: 0,
+    amendmentsReconciled: 0,
+    amendmentDiscrepancies: [],
     errors: [],
     startedAt,
     completedAt: ''
@@ -91,7 +120,7 @@ Deno.serve(async (req) => {
   );
 
   // Parse optional filters from request
-  let filters: { userId?: string; limit?: number; source?: string; skipWallets?: boolean; skipEscrows?: boolean } = {};
+  let filters: { userId?: string; limit?: number; source?: string; skipWallets?: boolean; skipEscrows?: boolean; skipAmendments?: boolean } = {};
   let triggeredBy: string | null = null;
   
   try {
@@ -348,6 +377,148 @@ Deno.serve(async (req) => {
       }
     }
 
+    // ==================== AMENDMENT RECONCILIATION ====================
+    if (!filters.skipAmendments) {
+      console.log('Starting amendment reconciliation...');
+      
+      // Get all amendments that have a tradesafe_amendment_id (resolved escalations)
+      const { data: amendments, error: amendmentsError } = await supabase
+        .from('amendments')
+        .select(`
+          id,
+          task_id,
+          status,
+          proposed_refund,
+          issue_type,
+          marketplace_decision,
+          tradesafe_amendment_id
+        `)
+        .not('tradesafe_amendment_id', 'is', null)
+        .limit(filters.limit || 100);
+
+      if (amendmentsError) {
+        result.errors.push(`Failed to fetch amendments: ${amendmentsError.message}`);
+      } else {
+        console.log(`Found ${amendments?.length || 0} amendments with TradeSafe IDs to check`);
+        
+        // Also check for amendments that SHOULD have tradesafe_amendment_id but don't
+        const { data: missingTsIdAmendments } = await supabase
+          .from('amendments')
+          .select(`id, task_id, status, issue_type, marketplace_decision`)
+          .is('tradesafe_amendment_id', null)
+          .eq('status', 'resolved')
+          .in('marketplace_decision', ['discount', 'rework', 'extend_inspection'])
+          .limit(filters.limit || 50);
+
+        // Get task titles for context
+        const allTaskIds = [
+          ...(amendments?.map(a => a.task_id) || []),
+          ...(missingTsIdAmendments?.map(a => a.task_id) || [])
+        ];
+        const { data: amendmentTasks } = await supabase
+          .from('tasks')
+          .select('id, title')
+          .in('id', allTaskIds);
+        
+        const amendmentTaskMap = new Map(amendmentTasks?.map(t => [t.id, t.title]) || []);
+
+        result.amendmentsChecked = (amendments?.length || 0) + (missingTsIdAmendments?.length || 0);
+
+        // Check each amendment with TS ID against TradeSafe
+        for (const amendment of amendments || []) {
+          try {
+            const amendmentResult = await fetchTradeSafeAmendment(amendment.tradesafe_amendment_id, accessToken);
+
+            if (amendmentResult.error) {
+              if (amendmentResult.error === 'not_found') {
+                result.amendmentDiscrepancies.push({
+                  amendmentId: amendment.id,
+                  taskId: amendment.task_id,
+                  taskTitle: amendmentTaskMap.get(amendment.task_id),
+                  tradesafeAmendmentId: amendment.tradesafe_amendment_id,
+                  localStatus: amendment.status,
+                  tradeSafeState: 'NOT_FOUND',
+                  localProposedRefund: amendment.proposed_refund,
+                  type: 'amendment_not_found',
+                  issueType: amendment.issue_type,
+                  marketplaceDecision: amendment.marketplace_decision
+                });
+              } else {
+                result.errors.push(`API error for amendment ${amendment.id}: ${amendmentResult.error}`);
+              }
+              continue;
+            }
+
+            const tsData = amendmentResult.data;
+            const tradeSafeState = tsData?.state || 'UNKNOWN';
+            const expectedLocalStatus = TRADESAFE_AMENDMENT_STATE_TO_LOCAL[tradeSafeState] || amendment.status;
+
+            // Check for status mismatch
+            const hasStatusMismatch = expectedLocalStatus !== amendment.status;
+            
+            // Check for value mismatch (only for discount amendments)
+            const hasValueMismatch = amendment.marketplace_decision === 'discount' && 
+              amendment.proposed_refund !== null && 
+              tsData?.value !== null &&
+              Math.abs((amendment.proposed_refund || 0) - (tsData?.value || 0)) > 0.01;
+
+            if (hasStatusMismatch) {
+              result.amendmentDiscrepancies.push({
+                amendmentId: amendment.id,
+                taskId: amendment.task_id,
+                taskTitle: amendmentTaskMap.get(amendment.task_id),
+                tradesafeAmendmentId: amendment.tradesafe_amendment_id,
+                localStatus: amendment.status,
+                tradeSafeState,
+                localProposedRefund: amendment.proposed_refund,
+                tradeSafeValue: tsData?.value,
+                type: 'amendment_status_mismatch',
+                issueType: amendment.issue_type,
+                marketplaceDecision: amendment.marketplace_decision
+              });
+            } else if (hasValueMismatch) {
+              result.amendmentDiscrepancies.push({
+                amendmentId: amendment.id,
+                taskId: amendment.task_id,
+                taskTitle: amendmentTaskMap.get(amendment.task_id),
+                tradesafeAmendmentId: amendment.tradesafe_amendment_id,
+                localStatus: amendment.status,
+                tradeSafeState,
+                localProposedRefund: amendment.proposed_refund,
+                tradeSafeValue: tsData?.value,
+                type: 'amendment_value_mismatch',
+                issueType: amendment.issue_type,
+                marketplaceDecision: amendment.marketplace_decision
+              });
+            } else {
+              result.amendmentsReconciled++;
+            }
+
+          } catch (amendmentError) {
+            const errorMsg = amendmentError instanceof Error ? amendmentError.message : 'Unknown error';
+            result.errors.push(`Error checking amendment ${amendment.id}: ${errorMsg}`);
+          }
+        }
+
+        // Add discrepancies for amendments that should have TradeSafe IDs but don't
+        for (const amendment of missingTsIdAmendments || []) {
+          result.amendmentDiscrepancies.push({
+            amendmentId: amendment.id,
+            taskId: amendment.task_id,
+            taskTitle: amendmentTaskMap.get(amendment.task_id),
+            tradesafeAmendmentId: null,
+            localStatus: amendment.status,
+            tradeSafeState: null,
+            type: 'tradesafe_id_missing',
+            issueType: amendment.issue_type,
+            marketplaceDecision: amendment.marketplace_decision
+          });
+        }
+        
+        console.log(`Amendment reconciliation complete: ${result.amendmentsReconciled} matched, ${result.amendmentDiscrepancies.length} discrepancies`);
+      }
+    }
+
     result.completedAt = new Date().toISOString();
 
     // Update the run record with results
@@ -358,17 +529,20 @@ Deno.serve(async (req) => {
           completed_at: result.completedAt,
           status: 'completed',
           reconciled: result.reconciled,
-          discrepancies_count: result.discrepancies.length + result.escrowDiscrepancies.length,
+          discrepancies_count: result.discrepancies.length + result.escrowDiscrepancies.length + result.amendmentDiscrepancies.length,
           errors_count: result.errors.length,
           discrepancies: result.discrepancies,
           errors: result.errors,
-          // Store escrow data in result_summary JSON field
+          // Store all data in result_summary JSON field
           result_summary: {
             walletsReconciled: result.reconciled,
             walletDiscrepancies: result.discrepancies.length,
             escrowsChecked: result.escrowsChecked,
             escrowsReconciled: result.escrowsReconciled,
-            escrowDiscrepancies: result.escrowDiscrepancies
+            escrowDiscrepancies: result.escrowDiscrepancies,
+            amendmentsChecked: result.amendmentsChecked,
+            amendmentsReconciled: result.amendmentsReconciled,
+            amendmentDiscrepancies: result.amendmentDiscrepancies
           }
         })
         .eq('id', runId);
@@ -386,12 +560,23 @@ Deno.serve(async (req) => {
       escrowsChecked: result.escrowsChecked,
       escrowsReconciled: result.escrowsReconciled,
       escrowDiscrepancies: result.escrowDiscrepancies.length,
+      amendmentsChecked: result.amendmentsChecked,
+      amendmentsReconciled: result.amendmentsReconciled,
+      amendmentDiscrepancies: result.amendmentDiscrepancies.length,
       errors: result.errors.length
     });
 
     // Log detailed discrepancies
     if (result.discrepancies.length > 0) {
       console.warn('WALLET DISCREPANCIES FOUND:', JSON.stringify(result.discrepancies, null, 2));
+    }
+
+    if (result.escrowDiscrepancies.length > 0) {
+      console.warn('ESCROW DISCREPANCIES FOUND:', JSON.stringify(result.escrowDiscrepancies, null, 2));
+    }
+
+    if (result.amendmentDiscrepancies.length > 0) {
+      console.warn('AMENDMENT DISCREPANCIES FOUND:', JSON.stringify(result.amendmentDiscrepancies, null, 2));
     }
 
     if (result.escrowDiscrepancies.length > 0) {
@@ -422,7 +607,7 @@ Deno.serve(async (req) => {
           completed_at: result.completedAt,
           status: 'failed',
           reconciled: result.reconciled,
-          discrepancies_count: result.discrepancies.length + result.escrowDiscrepancies.length,
+          discrepancies_count: result.discrepancies.length + result.escrowDiscrepancies.length + result.amendmentDiscrepancies.length,
           errors_count: result.errors.length,
           discrepancies: result.discrepancies,
           errors: result.errors,
@@ -431,7 +616,10 @@ Deno.serve(async (req) => {
             walletDiscrepancies: result.discrepancies.length,
             escrowsChecked: result.escrowsChecked,
             escrowsReconciled: result.escrowsReconciled,
-            escrowDiscrepancies: result.escrowDiscrepancies
+            escrowDiscrepancies: result.escrowDiscrepancies,
+            amendmentsChecked: result.amendmentsChecked,
+            amendmentsReconciled: result.amendmentsReconciled,
+            amendmentDiscrepancies: result.amendmentDiscrepancies
           }
         })
         .eq('id', runId);
@@ -607,6 +795,74 @@ async function fetchTradeSafeTransaction(transactionId: string, accessToken: str
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : 'Unknown error';
     console.error('Error fetching TradeSafe transaction:', transactionId, errorMsg);
+    return { error: `Network error: ${errorMsg}` };
+  }
+}
+
+interface AmendmentFetchResult {
+  data?: { state: string; id: string; value?: number; accepted?: boolean };
+  error?: string;
+}
+
+async function fetchTradeSafeAmendment(amendmentId: string, accessToken: string): Promise<AmendmentFetchResult> {
+  const graphqlEndpoint = getTradeSafeGraphqlEndpoint();
+
+  const query = `
+    query GetAmendment($id: ID!) {
+      amendment(id: $id) {
+        id
+        state
+        value
+        accepted
+      }
+    }
+  `;
+
+  try {
+    const response = await fetch(graphqlEndpoint, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ query, variables: { id: amendmentId } })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('TradeSafe API error for amendment:', response.status, errorText);
+      return { error: `API error ${response.status}: ${errorText.slice(0, 100)}` };
+    }
+
+    const result = await response.json();
+
+    // Check for GraphQL errors
+    if (result.errors?.length) {
+      const errorMessages = result.errors.map((e: { message: string }) => e.message).join(', ');
+      console.error('TradeSafe GraphQL errors for amendment', amendmentId, ':', result.errors);
+      
+      const isNotFound = result.errors.some((e: { message: string }) => 
+        e.message.toLowerCase().includes('not found') || 
+        e.message.toLowerCase().includes('does not exist') ||
+        e.message.toLowerCase().includes('invalid')
+      );
+      
+      if (isNotFound) {
+        return { error: 'not_found' };
+      }
+      
+      return { error: `GraphQL error: ${errorMessages}` };
+    }
+
+    if (!result.data?.amendment) {
+      console.log('Amendment not found in TradeSafe:', amendmentId);
+      return { error: 'not_found' };
+    }
+
+    return { data: result.data.amendment };
+  } catch (error) {
+    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Error fetching TradeSafe amendment:', amendmentId, errorMsg);
     return { error: `Network error: ${errorMsg}` };
   }
 }
