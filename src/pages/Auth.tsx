@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -279,23 +279,42 @@ const Auth = () => {
       <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
     </div>;
 
-  // Logo component with fixed height to prevent layout shift - no loading transitions
-  const LogoWithReservedSpace = ({ size = "default" }: { size?: "default" | "small" }) => (
-    <div 
-      className={`flex items-center justify-center lg:hidden ${size === "small" ? "py-1" : "py-2"}`}
-      style={{ minHeight: size === "small" ? "40px" : "52px" }}
-    >
-      <img 
-        src={logo} 
-        alt="Taskigate" 
-        loading="eager"
-        decoding="sync"
-        fetchPriority="high"
-        className={`${size === "small" ? "h-8" : "w-32"} drop-shadow-lg`}
-        style={{ height: size === "small" ? "32px" : "auto", width: size === "small" ? "auto" : "128px" }}
-      />
-    </div>
-  );
+  // Logo component with fixed dimensions to prevent layout shift - memoized to prevent re-renders
+  const LogoWithReservedSpace = React.memo(({ size = "default" }: { size?: "default" | "small" }) => {
+    // Fixed dimensions - logo is approximately 128x40 aspect ratio
+    const dimensions = size === "small" 
+      ? { width: 32, height: 32, containerHeight: 40 }
+      : { width: 128, height: 40, containerHeight: 56 };
+    
+    return (
+      <div 
+        className={`flex items-center justify-center lg:hidden ${size === "small" ? "py-1" : "py-2"}`}
+        style={{ 
+          height: dimensions.containerHeight,
+          minHeight: dimensions.containerHeight,
+          contain: "strict",
+          transform: "translateZ(0)"
+        }}
+      >
+        <img 
+          src={logo} 
+          alt="Taskigate" 
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
+          width={dimensions.width}
+          height={dimensions.height}
+          className="drop-shadow-lg"
+          style={{ 
+            width: dimensions.width, 
+            height: dimensions.height,
+            willChange: "transform",
+            transform: "translateZ(0)"
+          }}
+        />
+      </div>
+    );
+  });
 
   // Show loading screen until page is ready
   if (!isPageReady) {
