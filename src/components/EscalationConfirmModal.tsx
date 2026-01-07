@@ -31,7 +31,7 @@ export const EscalationConfirmModal = ({
 
   const content = (
     <div className="space-y-4">
-      <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+      <Alert variant="destructive" className="bg-destructive/10 border-destructive/30 rounded-xl">
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription>
           This will submit the issue to our support team for review. Use this when you and the tasker cannot reach an agreement.
@@ -39,7 +39,7 @@ export const EscalationConfirmModal = ({
       </Alert>
 
       <div className="space-y-3">
-        <div className="flex items-start gap-3 p-3 bg-muted rounded-lg">
+        <div className="flex items-start gap-3 p-3 bg-muted rounded-xl">
           <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
           <div>
             <p className="text-sm font-medium">48-hour resolution</p>
@@ -47,7 +47,7 @@ export const EscalationConfirmModal = ({
           </div>
         </div>
 
-        <div className="flex items-start gap-3 p-3 bg-muted rounded-lg">
+        <div className="flex items-start gap-3 p-3 bg-muted rounded-xl">
           <Shield className="h-5 w-5 text-muted-foreground mt-0.5" />
           <div>
             <p className="text-sm font-medium">Fair & final decision</p>
