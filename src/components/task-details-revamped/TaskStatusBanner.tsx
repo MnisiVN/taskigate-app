@@ -172,14 +172,14 @@ export const TaskStatusBanner = ({
         return {
           dotColor: "bg-rose-500",
           textColor: "text-rose-600 dark:text-rose-400",
-          title: "Issue Raised",
+          title: "Issue Raised — Awaiting Your Response",
           subtitle: <span>The client has raised an issue. Review the details and respond to continue.</span>
         };
       }
       return {
         dotColor: "bg-rose-500",
         textColor: "text-rose-600 dark:text-rose-400",
-        title: "Issue Raised",
+        title: "Issue Raised — Awaiting Tasker Response",
         subtitle: <span>Your issue has been sent to the tasker. They will review and respond shortly.</span>
       };
     }

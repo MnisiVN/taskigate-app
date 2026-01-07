@@ -95,6 +95,22 @@ export function WorkflowActionButtons({
           </Card>
         );
 
+      case 'issue_raised':
+        return (
+          <Card>
+            <CardContent className="p-3">
+              <Button
+                variant="outline"
+                className="w-full"
+                disabled
+              >
+                <Clock className="w-4 h-4 mr-2" />
+                Awaiting Tasker Response
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
       case 'completion_requested':
       case 'awaiting_review':
         return (
