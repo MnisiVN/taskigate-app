@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminCategories, useUpdateCategory } from '@/hooks/useAdminCatalog';
 import { Badge } from '@/components/ui/badge';

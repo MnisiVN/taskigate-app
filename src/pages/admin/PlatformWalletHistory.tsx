@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -72,7 +72,7 @@ const PlatformWalletHistory = () => {
   const pagination = data?.pagination;
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header with Back Button */}
         <div className="flex items-center gap-4">
@@ -253,7 +253,7 @@ const PlatformWalletHistory = () => {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 

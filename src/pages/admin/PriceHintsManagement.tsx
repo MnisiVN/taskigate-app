@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminPriceHints, useUpdatePriceHint } from '@/hooks/useAdminCatalog';
 import { Badge } from '@/components/ui/badge';
@@ -105,7 +105,7 @@ const PriceHintsManagement = () => {
   ];
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -222,7 +222,7 @@ const PriceHintsManagement = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 
