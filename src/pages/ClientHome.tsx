@@ -245,7 +245,7 @@ const ClientHome = () => {
   // Sidebar Content Component (for desktop right column)
   const SidebarContent = () => <div className="space-y-4">
       {/* Wallet Balance Card */}
-      {user && <button onClick={() => navigate('/payments')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
+      {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
           <div className="flex flex-col text-left">
             <span className="text-[11px] text-muted-foreground">Available Balance</span>
             <span className="text-xl font-bold text-foreground">
@@ -262,7 +262,7 @@ const ClientHome = () => {
         <h3 className="text-sm font-semibold text-foreground mb-2">Quick Actions</h3>
         <div className="grid grid-cols-2 gap-2">
           {quickActions.map(action => <button key={action.label} onClick={() => {
-          if (action.label === "Post a Task") navigate("/post-task-options");else if (action.label === "My Tasks") navigate("/my-tasks");else if (action.label === "Payments") navigate("/payments");else if (action.label === "My Reviews") navigate("/reviews");
+          if (action.label === "Post a Task") navigate("/post-task-options");else if (action.label === "My Tasks") navigate("/my-tasks");else if (action.label === "Payments") navigate("/wallet");else if (action.label === "My Reviews") navigate("/reviews");
         }} className="border border-border rounded-xl bg-card p-3 flex flex-col items-center gap-2 min-h-[80px] hover:shadow-md active:scale-95 transition-all">
               <div className={`w-9 h-9 rounded-full ${action.iconBg} flex items-center justify-center flex-shrink-0`}>
                 <action.icon className={`w-4 h-4 ${action.iconColor}`} />
@@ -407,7 +407,7 @@ const ClientHome = () => {
 
               {/* Mobile-only: Wallet Balance */}
               <div className="lg:hidden px-3 md:px-6 pb-3">
-                {user && <button onClick={() => navigate('/payments')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
+                {user && <button onClick={() => navigate('/wallet')} className="w-full border border-border rounded-xl bg-gradient-to-r from-primary/5 to-success/5 p-4 flex items-center justify-between hover:shadow-md active:scale-[0.99] transition-all">
                     <div className="flex flex-col text-left">
                       <span className="text-[11px] text-muted-foreground">Available Balance</span>
                       <span className="text-xl font-bold text-foreground">
@@ -425,7 +425,7 @@ const ClientHome = () => {
                 <h2 className="text-[15px] font-semibold text-foreground mb-2.5">Quick Actions</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
                   {quickActions.map(action => <button key={action.label} onClick={() => {
-                  if (action.label === "Post a Task") navigate("/post-task-options");else if (action.label === "My Tasks") navigate("/my-tasks");else if (action.label === "Payments") navigate("/payments");else if (action.label === "My Reviews") navigate("/reviews");
+                  if (action.label === "Post a Task") navigate("/post-task-options");else if (action.label === "My Tasks") navigate("/my-tasks");else if (action.label === "Payments") navigate("/wallet");else if (action.label === "My Reviews") navigate("/reviews");
                 }} className="border border-border rounded-xl bg-card p-3 flex items-center gap-3 min-h-[76px] hover:shadow-md active:scale-95 transition-all">
                       <div className={`w-10 h-10 rounded-full ${action.iconBg} flex items-center justify-center flex-shrink-0`}>
                         <action.icon className={`w-5 h-5 ${action.iconColor}`} />
