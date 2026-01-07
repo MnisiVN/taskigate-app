@@ -52,16 +52,15 @@ const Transactions = () => {
   } = useInfiniteQuery({
     queryKey: ['tradesafe-transactions', tokenId],
     queryFn: async ({ pageParam = 1 }) => {
-      if (!tokenId) return [];
+      if (!tokenId) return { items: [], hasMore: false };
       
       const transactions = await tradeSafeClient.getStatement(tokenId, 10, pageParam);
-      return transactions;
+      const items = Array.isArray(transactions) ? transactions : [];
+      return { items, hasMore: items.length >= 10 };
     },
     getNextPageParam: (lastPage, allPages) => {
-      // If we got a full page (10 items), there might be more
-      if (!lastPage || !Array.isArray(lastPage) || lastPage.length < 10) {
-        return undefined;
-      }
+      // Return undefined if no more pages
+      if (!lastPage?.hasMore) return undefined;
       return allPages.length + 1;
     },
     enabled: !!tokenId,
@@ -91,7 +90,7 @@ const Transactions = () => {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Flatten all pages into single array
-  const transactions = data?.pages.flat() || [];
+  const transactions = data?.pages.flatMap(page => page.items) || [];
 
   // Filter transactions
   const filteredTransactions = useMemo(() => {
