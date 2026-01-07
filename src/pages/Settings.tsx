@@ -815,7 +815,7 @@ const SectionContent = ({
                     This action cannot be undone. This will permanently delete your account and remove all your data from our servers.
                   </DrawerDescription>
                 </DrawerHeader>
-                <div className="px-4 pb-4 space-y-4">
+                <div className="px-4 pb-6 space-y-4">
                   <p className="text-sm font-medium">
                     Type <span className="font-bold text-destructive">DELETE</span> below to confirm:
                   </p>
@@ -825,11 +825,16 @@ const SectionContent = ({
                     placeholder="Type DELETE to confirm"
                   />
                 </div>
-                <DrawerFooter className="pt-2">
+                <Separator className="mt-6" />
+                <DrawerFooter className="pt-4 flex-row gap-3">
+                  <DrawerClose asChild>
+                    <Button variant="outline" className="flex-1">Cancel</Button>
+                  </DrawerClose>
                   <Button 
                     onClick={handleDeleteAccount}
                     disabled={deletingAccount || deleteConfirmation !== "DELETE"}
                     variant="destructive"
+                    className="flex-1"
                   >
                     {deletingAccount ? (
                       <>
@@ -840,9 +845,6 @@ const SectionContent = ({
                       "Delete Account"
                     )}
                   </Button>
-                  <DrawerClose asChild>
-                    <Button variant="outline">Cancel</Button>
-                  </DrawerClose>
                 </DrawerFooter>
               </div>
             </DrawerContent>
