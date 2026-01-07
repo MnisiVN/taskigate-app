@@ -762,11 +762,9 @@ const Auth = () => {
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
         {/* Enhanced form card */}
-        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-gradient-to-b from-transparent via-card/80 to-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border-x border-b border-border/50 border-t-0 lg:border lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full mt-4">
+        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-gradient-to-b from-card/95 via-card/80 to-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border-x border-b border-border/50 border-t-0 lg:border lg:border-border rounded-[32px] rounded-t-none lg:rounded-[32px] p-5 flex flex-col gap-3.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1),4px_0_20px_-4px_rgba(0,0,0,0.1),-4px_0_20px_-4px_rgba(0,0,0,0.1)] lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
           {/* Subtle gradient overlay on card */}
-          <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
-          {/* Top fade overlay for seamless blend */}
-          <div className="absolute top-0 left-0 right-0 h-16 rounded-t-[32px] bg-gradient-to-b from-background/80 to-transparent pointer-events-none lg:hidden" />
+          <div className="absolute inset-0 rounded-[32px] rounded-t-none lg:rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
           
           {/* Mobile Logo - Inside Form */}
           <div className="relative lg:hidden flex justify-center">
