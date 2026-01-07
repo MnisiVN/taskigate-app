@@ -735,7 +735,7 @@ const SectionContent = ({
                     Enter your new password below. Password must be at least 6 characters.
                   </DrawerDescription>
                 </DrawerHeader>
-                <div className="space-y-4 px-4 pb-4">
+                <div className="space-y-4 px-4 pb-6">
                   <div className="space-y-2">
                     <Label htmlFor="newPassword">New Password</Label>
                     <div className="relative">
