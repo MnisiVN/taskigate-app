@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable';
-import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, Play, History, Calendar, RefreshCcw, KeyRound, Loader2, User, Wallet, Receipt, ArrowRight, Link as LinkIcon } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertTriangle, XCircle, Clock, FileText, Play, History, Calendar, RefreshCcw, KeyRound, Loader2, User, Wallet, Receipt, ArrowRight, Link as LinkIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -41,12 +41,33 @@ interface EscrowDiscrepancy {
   amount?: number;
 }
 
+interface AmendmentDiscrepancy {
+  amendmentId: string;
+  taskId: string;
+  taskTitle?: string;
+  tradesafeAmendmentId: string | null;
+  localStatus: string;
+  tradeSafeState: string | null;
+  localProposedRefund?: number | null;
+  tradeSafeValue?: number | null;
+  type:
+    | 'amendment_status_mismatch'
+    | 'amendment_value_mismatch'
+    | 'amendment_not_found'
+    | 'tradesafe_id_missing';
+  issueType?: string | null;
+  marketplaceDecision?: string | null;
+}
+
 interface ResultSummary {
   walletsReconciled?: number;
   walletDiscrepancies?: number;
   escrowsChecked?: number;
   escrowsReconciled?: number;
   escrowDiscrepancies?: EscrowDiscrepancy[];
+  amendmentsChecked?: number;
+  amendmentsReconciled?: number;
+  amendmentDiscrepancies?: AmendmentDiscrepancy[];
 }
 
 interface ReconciliationRun {
@@ -112,11 +133,16 @@ const ReconciliationManagement = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['reconciliation-runs'] });
-      
-      const totalDiscrepancies = (data.discrepancies?.length || 0) + (data.escrowDiscrepancies?.length || 0);
-      
+
+      const totalDiscrepancies =
+        (data.discrepancies?.length || 0) +
+        (data.escrowDiscrepancies?.length || 0) +
+        (data.amendmentDiscrepancies?.length || 0);
+
       if (totalDiscrepancies === 0 && data.errors?.length === 0) {
-        toast.success(`Reconciliation complete: ${data.reconciled} wallets, ${data.escrowsReconciled || 0} escrows matched`);
+        toast.success(
+          `Reconciliation complete: ${data.reconciled} wallets, ${data.escrowsReconciled || 0} escrows, ${data.amendmentsReconciled || 0} amendments matched`
+        );
       } else if (totalDiscrepancies > 0) {
         toast.warning(`Found ${totalDiscrepancies} discrepancies`);
       }
@@ -384,6 +410,21 @@ const ReconciliationManagement = () => {
     }
   };
 
+  const getAmendmentTypeBadge = (type: AmendmentDiscrepancy['type']) => {
+    switch (type) {
+      case 'amendment_status_mismatch':
+        return <Badge variant="destructive">Status Mismatch</Badge>;
+      case 'amendment_value_mismatch':
+        return <Badge variant="outline">Value Mismatch</Badge>;
+      case 'amendment_not_found':
+        return <Badge variant="secondary">Not Found</Badge>;
+      case 'tradesafe_id_missing':
+        return <Badge variant="outline">Missing TS ID</Badge>;
+      default:
+        return <Badge>{type}</Badge>;
+    }
+  };
+
   const getEscrowStatusBadge = (status: string) => {
     const statusColors: Record<string, string> = {
       'pending_deposit': 'bg-yellow-500',
@@ -562,6 +603,10 @@ const ReconciliationManagement = () => {
     return run.result_summary?.escrowDiscrepancies || [];
   };
 
+  const getAmendmentDiscrepancies = (run: ReconciliationRun): AmendmentDiscrepancy[] => {
+    return run.result_summary?.amendmentDiscrepancies || [];
+  };
+
   return (
     <>
       <div className="space-y-6">
@@ -693,7 +738,7 @@ const ReconciliationManagement = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <Tabs defaultValue="wallets" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="wallets" className="flex items-center gap-2">
                     <Wallet className="h-4 w-4" />
                     Wallets ({selectedRun.discrepancies?.length || 0})
@@ -701,6 +746,10 @@ const ReconciliationManagement = () => {
                   <TabsTrigger value="escrows" className="flex items-center gap-2">
                     <Receipt className="h-4 w-4" />
                     Escrows ({getEscrowDiscrepancies(selectedRun).length})
+                  </TabsTrigger>
+                  <TabsTrigger value="amendments" className="flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    Amendments ({getAmendmentDiscrepancies(selectedRun).length})
                   </TabsTrigger>
                   <TabsTrigger value="errors" className="flex items-center gap-2">
                     <XCircle className="h-4 w-4" />
@@ -918,6 +967,81 @@ const ReconciliationManagement = () => {
                     <div className="text-center py-8 text-muted-foreground">
                       <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
                       <p>All escrows matched successfully!</p>
+                    </div>
+                  )}
+                </TabsContent>
+
+                {/* Amendments Tab */}
+                <TabsContent value="amendments" className="mt-4">
+                  {getAmendmentDiscrepancies(selectedRun).length > 0 ? (
+                    <div>
+                      <h4 className="font-medium mb-2">Amendment Discrepancies</h4>
+                      <ScrollArea className="h-[300px] rounded-md border">
+                        <div className="p-3 space-y-2">
+                          {getAmendmentDiscrepancies(selectedRun).map((a, i) => (
+                            <div key={i} className="p-3 rounded-lg bg-muted/50 border text-sm space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <FileText className="h-4 w-4 text-muted-foreground" />
+                                  <span className="font-medium truncate">
+                                    {a.taskTitle || `Task ${a.taskId.slice(0, 8)}...`}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {a.issueType && <Badge variant="outline">{a.issueType}</Badge>}
+                                  {getAmendmentTypeBadge(a.type)}
+                                  <Link to={`/admin/tasks?search=${a.taskId}`}>
+                                    <Button size="sm" variant="ghost" title="View task">
+                                      <LinkIcon className="h-3 w-3" />
+                                    </Button>
+                                  </Link>
+                                </div>
+                              </div>
+
+                              {a.type === 'tradesafe_id_missing' ? (
+                                <div className="text-xs text-muted-foreground">
+                                  <div className="mb-1">
+                                    <span className="text-muted-foreground">Local status:</span>{' '}
+                                    <Badge variant="outline">{a.localStatus}</Badge>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">Decision:</span> {a.marketplaceDecision || '—'}
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                                  <div>
+                                    <span className="text-muted-foreground">Local:</span>{' '}
+                                    <Badge variant="outline">{a.localStatus}</Badge>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">TradeSafe:</span>{' '}
+                                    <Badge variant="outline">{a.tradeSafeState || 'N/A'}</Badge>
+                                  </div>
+                                </div>
+                              )}
+
+                              {a.type === 'amendment_value_mismatch' && (a.localProposedRefund != null || a.tradeSafeValue != null) && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                                  <div>
+                                    <span className="text-muted-foreground">Local value:</span>{' '}
+                                    {a.localProposedRefund != null ? formatCurrency(a.localProposedRefund) : 'N/A'}
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">TradeSafe value:</span>{' '}
+                                    {a.tradeSafeValue != null ? formatCurrency(a.tradeSafeValue) : 'N/A'}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-green-500" />
+                      <p>No amendment discrepancies!</p>
                     </div>
                   )}
                 </TabsContent>
