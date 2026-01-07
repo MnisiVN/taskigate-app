@@ -1853,7 +1853,7 @@ export const TaskDetailsRevamped = ({
                     </div>
                     {escrowDetails.status === 'released' ? <div className="flex items-center text-xs text-success">
                         <CheckCircle className="h-3 w-3 mr-2" />
-                        <span>Payment successfully released to tasker</span>
+                        <span>Payment successfully released</span>
                       </div> : escrowDetails.status === 'refunded' ? <div className="flex items-center text-xs text-muted-foreground">
                         <Shield className="h-3 w-3 mr-2 text-primary" />
                         <span>Funds refunded to client</span>
