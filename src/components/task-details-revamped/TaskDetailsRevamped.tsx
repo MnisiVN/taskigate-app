@@ -297,6 +297,7 @@ export const TaskDetailsRevamped = ({
   const canBidButProfileIncomplete = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker && !isProfileComplete;
   const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
   const pendingAmendment = amendments?.find(a => a.status === "pending");
+  const declinedAmendment = amendments?.find(a => a.status === "declined" || a.status === "amendment_rejected");
   const activeEscalation = amendments?.find(a => a.escalated_at && !a.marketplace_decision) || null;
   const resolvedAmendment = amendments?.find(a => a.status === "resolved" && a.marketplace_decision) || null;
   
@@ -1017,7 +1018,7 @@ export const TaskDetailsRevamped = ({
                   <div className="-mx-4 border-t border-border" />
 
                   {/* Status Banner */}
-                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} hasBindingResolution={hasBindingResolution} />
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} hasDeclinedAmendment={!!declinedAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} hasBindingResolution={hasBindingResolution} />
 
                   {/* Pricing Info */}
                   <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} statusUpdatedAt={statusUpdatedAt || undefined} />
@@ -1636,7 +1637,7 @@ export const TaskDetailsRevamped = ({
               <div className="lg:sticky lg:top-6 space-y-4">
                 {/* Status & Pricing Card */}
                 <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
-                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} hasBindingResolution={hasBindingResolution} />
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} hasDeclinedAmendment={!!declinedAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} hasBindingResolution={hasBindingResolution} />
                   
                   <div className="border-t border-border pt-4">
                     <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} statusUpdatedAt={statusUpdatedAt || undefined} />
