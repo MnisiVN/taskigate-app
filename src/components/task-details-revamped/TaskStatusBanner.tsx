@@ -164,6 +164,15 @@ export const TaskStatusBanner = ({
               : <span>A binding resolution has been applied. Please review and approve the completed work.</span>
           };
         }
+        // Client view - tasker has declined their issue
+        if (hasDeclinedAmendment) {
+          return {
+            dotColor: "bg-amber-500",
+            textColor: "text-amber-600 dark:text-amber-400",
+            title: "Issue Declined — Awaiting Your Review",
+            subtitle: <span>The tasker has declined your issue. Review their response and decide whether to accept, escalate, or approve the work.</span>
+          };
+        }
         return {
           dotColor: "bg-orange-500",
           textColor: "text-orange-600 dark:text-orange-400",
