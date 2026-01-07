@@ -1007,7 +1007,7 @@ export const TaskDetailsRevamped = ({
                   <div className="-mx-4 border-t border-border" />
 
                   {/* Status Banner */}
-                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} />
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} hasBindingResolution={hasBindingResolution} />
 
                   {/* Pricing Info */}
                   <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} statusUpdatedAt={statusUpdatedAt || undefined} />
@@ -1626,7 +1626,7 @@ export const TaskDetailsRevamped = ({
               <div className="lg:sticky lg:top-6 space-y-4">
                 {/* Status & Pricing Card */}
                 <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
-                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} />
+                  <TaskStatusBanner status={task.status} escrowStatus={escrowDetails?.status} timeAgo={task.timeAgo} bidCount={totalBidCount} isTaskOwner={isTaskOwner} isAssignedTasker={isAssignedTasker} autoApprovalTimer={autoApprovalTimer} hasPendingAmendment={!!pendingAmendment} resolvedAmendment={resolvedAmendment} hasActiveEscalation={!!activeEscalation} hasBindingResolution={hasBindingResolution} />
                   
                   <div className="border-t border-border pt-4">
                     <TaskPricingSection isUrgent={task.isUrgent} isRemote={task.isRemote} location={task.location} statusUpdatedAt={statusUpdatedAt || undefined} />

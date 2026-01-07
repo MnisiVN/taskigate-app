@@ -18,6 +18,7 @@ interface WorkflowActionButtonsProps {
   onCancelTask?: () => void;
   onLeaveReview?: () => void;
   loading?: boolean;
+  hasBindingResolution?: boolean;
 }
 
 export function WorkflowActionButtons({
@@ -32,6 +33,7 @@ export function WorkflowActionButtons({
   onCancelTask,
   onLeaveReview,
   loading = false,
+  hasBindingResolution = false,
 }: WorkflowActionButtonsProps) {
   // Client actions
   if (userRole === 'client' && isTaskOwner) {
@@ -117,7 +119,9 @@ export function WorkflowActionButtons({
           <Card>
             <CardContent className="p-3 space-y-2">
               <p className="text-sm text-muted-foreground mb-3">
-                Please review the completed work and approve or request changes.
+                {hasBindingResolution 
+                  ? "A binding resolution has been applied. Please approve the completed work."
+                  : "Please review the completed work and approve or request changes."}
               </p>
               <Button
                 className="w-full"
@@ -127,15 +131,17 @@ export function WorkflowActionButtons({
                 <CheckCircle className="w-4 h-4 mr-2" />
                 Approve & Release Payment
               </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={onRequestChanges}
-                disabled={loading}
-              >
-                <AlertCircle className="w-4 h-4 mr-2" />
-                Request Changes
-              </Button>
+              {!hasBindingResolution && (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={onRequestChanges}
+                  disabled={loading}
+                >
+                  <AlertCircle className="w-4 h-4 mr-2" />
+                  Request Changes
+                </Button>
+              )}
             </CardContent>
           </Card>
         );
