@@ -1,4 +1,4 @@
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { PlatformWalletCard } from '@/components/admin/PlatformWalletCard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -87,7 +87,7 @@ const PlatformFinance = () => {
     .slice(0, 5);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div>
@@ -343,7 +343,7 @@ const PlatformFinance = () => {
           </Card>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 

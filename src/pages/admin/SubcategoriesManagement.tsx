@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminSubcategories, useUpdateSubcategory, useAdminCategories } from '@/hooks/useAdminCatalog';
 import { Badge } from '@/components/ui/badge';
@@ -109,7 +109,7 @@ const SubcategoriesManagement = () => {
   ];
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -218,7 +218,7 @@ const SubcategoriesManagement = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 

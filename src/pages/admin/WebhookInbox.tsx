@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+
 import { AdminDataTable } from '@/components/admin/AdminDataTable';
 import { useAdminWebhookInbox } from '@/hooks/useAdminWebhooks';
 import { Badge } from '@/components/ui/badge';
@@ -124,7 +124,7 @@ const WebhookInbox = () => {
   const providers = [...new Set(webhooks?.map(w => w.provider) || [])];
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -244,7 +244,7 @@ const WebhookInbox = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 
