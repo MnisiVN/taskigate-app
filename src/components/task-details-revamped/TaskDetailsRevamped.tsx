@@ -314,9 +314,9 @@ export const TaskDetailsRevamped = ({
          ((a.proposed_refund && a.proposed_refund > 0) || (a.proposed_days_to_inspect && a.proposed_days_to_inspect > 0))
   );
   const hasBindingResolution = !!(
-    (resolvedAmendment && 
-      (resolvedAmendment.marketplace_decision === 'discount' || 
-       resolvedAmendment.marketplace_decision === 'extend_inspection')) ||
+    (resolvedAmendment && resolvedAmendment.marketplace_decision && 
+      (resolvedAmendment.marketplace_decision.toLowerCase().includes('discount') || 
+       resolvedAmendment.marketplace_decision.toLowerCase().includes('extend'))) ||
     taskerAcceptedWithDiscountOrExtension
   );
   
