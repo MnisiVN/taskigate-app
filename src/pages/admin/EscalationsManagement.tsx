@@ -51,6 +51,19 @@ interface EscalatedTask {
     proposed_days_to_inspect?: number;
     proposed_changes?: string;
   }>;
+  primaryAmendment?: {
+    id: string;
+    status?: string;
+    issue_type?: string;
+    escalated_reason?: string;
+    escalated_at?: string;
+    marketplace_decided_at?: string;
+    marketplace_decision?: string;
+    proposed_refund?: number;
+    proposed_days_to_deliver?: number;
+    proposed_days_to_inspect?: number;
+    proposed_changes?: string;
+  };
 }
 
 const EscalationsManagement = () => {
@@ -92,7 +105,7 @@ const EscalationsManagement = () => {
       key: 'issue_type',
       header: 'Issue Type',
       render: (row) => {
-        const amendment = row.amendments?.[0];
+        const amendment = row.primaryAmendment || row.amendments?.[0];
         if (!amendment) return <Badge variant="outline">Unknown</Badge>;
         
         const issueType = inferIssueType(amendment);
@@ -110,7 +123,7 @@ const EscalationsManagement = () => {
       key: 'request',
       header: 'Request',
       render: (row) => {
-        const amendment = row.amendments?.[0];
+        const amendment = row.primaryAmendment || row.amendments?.[0];
         if (!amendment) return <span className="text-muted-foreground">-</span>;
         
         const issueType = inferIssueType(amendment);
@@ -143,7 +156,7 @@ const EscalationsManagement = () => {
       key: 'status',
       header: 'Status',
       render: (row) => {
-        const amendment = row.amendments?.[0];
+        const amendment = row.primaryAmendment || row.amendments?.[0];
         const isResolved = amendment?.status === 'resolved' && amendment?.marketplace_decided_at;
         return isResolved ? (
           <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
@@ -162,7 +175,7 @@ const EscalationsManagement = () => {
       key: 'escalated_at',
       header: 'Escalated',
       render: (row) => {
-        const amendment = row.amendments?.[0];
+        const amendment = row.primaryAmendment || row.amendments?.[0];
         return amendment?.escalated_at ? (
           <span className="text-sm text-muted-foreground">
             {format(new Date(amendment.escalated_at), 'MMM d, HH:mm')}
@@ -185,7 +198,7 @@ const EscalationsManagement = () => {
       key: 'actions',
       header: '',
       render: (row) => {
-        const amendment = row.amendments?.[0];
+        const amendment = row.primaryAmendment || row.amendments?.[0];
         const isResolved = amendment?.status === 'resolved' && amendment?.marketplace_decided_at;
         return (
           <Button
@@ -204,7 +217,7 @@ const EscalationsManagement = () => {
 
   // Group PENDING escalations by issue type for stats (always use pending data)
   const issueTypeCounts = (pendingEscalations || []).reduce((acc, task) => {
-    const amendment = task.amendments?.[0];
+    const amendment = task.primaryAmendment || task.amendments?.[0];
     if (amendment) {
       const type = inferIssueType(amendment);
       acc[type] = (acc[type] || 0) + 1;
