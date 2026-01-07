@@ -192,7 +192,22 @@ Deno.serve(async (req) => {
         );
         
         if (createResult.success) {
-          console.log('New TradeSafe amendment created, now accepting it...');
+          console.log('New TradeSafe amendment created:', createResult.amendmentId);
+          
+          // Store the TradeSafe amendment ID in the database for traceability
+          if (createResult.amendmentId) {
+            const { error: tsIdUpdateError } = await supabaseAdmin
+              .from('amendments')
+              .update({ tradesafe_amendment_id: createResult.amendmentId })
+              .eq('id', amendmentId);
+            
+            if (tsIdUpdateError) {
+              console.error('Failed to store TradeSafe amendment ID:', tsIdUpdateError);
+            } else {
+              console.log('TradeSafe amendment ID stored:', createResult.amendmentId);
+            }
+          }
+          
           // Accept the new amendment immediately (admin is the arbiter)
           tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
           
@@ -226,6 +241,20 @@ Deno.serve(async (req) => {
         );
         
         if (createResult.success) {
+          // Store the TradeSafe amendment ID in the database for traceability
+          if (createResult.amendmentId) {
+            const { error: tsIdUpdateError } = await supabaseAdmin
+              .from('amendments')
+              .update({ tradesafe_amendment_id: createResult.amendmentId })
+              .eq('id', amendmentId);
+            
+            if (tsIdUpdateError) {
+              console.error('Failed to store TradeSafe amendment ID:', tsIdUpdateError);
+            } else {
+              console.log('TradeSafe amendment ID stored:', createResult.amendmentId);
+            }
+          }
+          
           tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
         } else {
           tradeSafeResult = { success: false, error: createResult.error };
@@ -244,6 +273,20 @@ Deno.serve(async (req) => {
         );
         
         if (createResult.success) {
+          // Store the TradeSafe amendment ID in the database for traceability
+          if (createResult.amendmentId) {
+            const { error: tsIdUpdateError } = await supabaseAdmin
+              .from('amendments')
+              .update({ tradesafe_amendment_id: createResult.amendmentId })
+              .eq('id', amendmentId);
+            
+            if (tsIdUpdateError) {
+              console.error('Failed to store TradeSafe amendment ID:', tsIdUpdateError);
+            } else {
+              console.log('TradeSafe amendment ID stored:', createResult.amendmentId);
+            }
+          }
+          
           tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
         } else {
           tradeSafeResult = { success: false, error: createResult.error };
