@@ -318,40 +318,12 @@ const Auth = () => {
 
         {/* Form Section */}
         <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-8 lg:mt-0 lg:justify-center lg:bg-background">
-          {/* Mobile Header */}
-          <div className="text-center mb-4 lg:hidden">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <LogoWithReservedSpace size="small" />
-            </div>
-            <h1 className="text-3xl font-bold mb-2">
-              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Join Taskigate</span>
-            </h1>
-            <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
-          </div>
-
           {/* Desktop Header */}
           <div className="hidden lg:block text-center lg:text-left mb-4 lg:max-w-md lg:mx-auto lg:w-full">
             <h1 className="text-3xl font-bold mb-2">
               <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Create your account</span>
             </h1>
             <p className="text-sm text-muted-foreground">Start getting things done today.</p>
-          </div>
-
-          {/* Step indicator */}
-          <div className="flex items-center justify-center gap-8 mb-4 lg:max-w-md lg:mx-auto lg:w-full">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm shadow-lg shadow-primary/30">
-                1
-              </div>
-              <span className="text-sm font-medium text-primary">Personal Info</span>
-            </div>
-            <div className="w-8 h-0.5 bg-border" />
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-semibold text-sm">
-                2
-              </div>
-              <span className="text-sm text-muted-foreground">Account Info</span>
-            </div>
           </div>
 
           {/* Referral Banner */}
@@ -366,6 +338,33 @@ const Auth = () => {
             </div>}
 
           <form onSubmit={step1Form.handleSubmit(onStep1Submit)} className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full">
+            {/* Mobile Header - Inside Form */}
+            <div className="text-center lg:hidden">
+              <div className="inline-flex items-center gap-2 mb-4">
+                <LogoWithReservedSpace size="small" />
+              </div>
+              <h1 className="text-3xl font-bold mb-2">
+                <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Join Taskigate</span>
+              </h1>
+              <p className="text-sm text-muted-foreground">Empowering people to get things done.</p>
+            </div>
+
+            {/* Step indicator */}
+            <div className="flex items-center justify-center gap-8 lg:hidden">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm shadow-lg shadow-primary/30">
+                  1
+                </div>
+                <span className="text-sm font-medium text-primary">Personal Info</span>
+              </div>
+              <div className="w-8 h-0.5 bg-border" />
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-semibold text-sm">
+                  2
+                </div>
+                <span className="text-sm text-muted-foreground">Account Info</span>
+              </div>
+            </div>
             <div>
               <h2 className="text-xl font-bold mb-1">Personal Information</h2>
               <p className="text-sm text-muted-foreground">Tell us about yourself to get started</p>
@@ -453,40 +452,12 @@ const Auth = () => {
 
         {/* Form Section */}
         <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-8 lg:mt-0 lg:justify-center lg:bg-background">
-          {/* Mobile Header */}
-          <div className="text-center mb-4 lg:hidden">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <LogoWithReservedSpace size="small" />
-            </div>
-            <h1 className="text-3xl font-bold mb-2">
-              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Almost there!</span>
-            </h1>
-            <p className="text-sm text-muted-foreground">Just a few more details to get you started.</p>
-          </div>
-
           {/* Desktop Header */}
           <div className="hidden lg:block text-center lg:text-left mb-4 lg:max-w-md lg:mx-auto lg:w-full">
             <h1 className="text-3xl font-bold mb-2">
               <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Almost there!</span>
             </h1>
             <p className="text-sm text-muted-foreground">Just a few more details to get you started.</p>
-          </div>
-
-          {/* Step indicator */}
-          <div className="flex items-center justify-center gap-8 mb-4 lg:max-w-md lg:mx-auto lg:w-full">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-semibold text-sm">
-                <CheckCircle className="w-5 h-5" />
-              </div>
-              <span className="text-sm text-muted-foreground">Personal Info</span>
-            </div>
-            <div className="w-8 h-0.5 bg-primary/30" />
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm shadow-lg shadow-primary/30">
-                2
-              </div>
-              <span className="text-sm font-medium text-primary">Account Info</span>
-            </div>
           </div>
 
           {/* Referral Banner */}
@@ -501,6 +472,33 @@ const Auth = () => {
             </div>}
 
           <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="bg-card/80 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-3xl p-6 flex flex-col gap-4 shadow-xl lg:shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300 lg:max-w-md lg:mx-auto lg:w-full">
+            {/* Mobile Header - Inside Form */}
+            <div className="text-center lg:hidden">
+              <div className="inline-flex items-center gap-2 mb-4">
+                <LogoWithReservedSpace size="small" />
+              </div>
+              <h1 className="text-3xl font-bold mb-2">
+                <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">Almost there!</span>
+              </h1>
+              <p className="text-sm text-muted-foreground">Just a few more details to get you started.</p>
+            </div>
+
+            {/* Step indicator */}
+            <div className="flex items-center justify-center gap-8 lg:hidden">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-semibold text-sm">
+                  <CheckCircle className="w-5 h-5" />
+                </div>
+                <span className="text-sm text-muted-foreground">Personal Info</span>
+              </div>
+              <div className="w-8 h-0.5 bg-primary/30" />
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm shadow-lg shadow-primary/30">
+                  2
+                </div>
+                <span className="text-sm font-medium text-primary">Account Info</span>
+              </div>
+            </div>
             <div>
               <h2 className="text-xl font-bold mb-1">Account Info</h2>
               <p className="text-sm text-muted-foreground">Set up your account details</p>
@@ -678,12 +676,14 @@ const Auth = () => {
 
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
-        {/* Mobile Logo - outside form */}
-        <LogoWithReservedSpace />
-        
         {/* Forgot Password Card */}
         <div className="relative bg-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border border-border/50 lg:border-border rounded-[32px] p-5 flex flex-col gap-4 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full">
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
+          
+          {/* Mobile Logo - Inside Form */}
+          <div className="relative lg:hidden flex justify-center">
+            <LogoWithReservedSpace />
+          </div>
           
           <div className="relative text-left">
             <h2 className="text-2xl font-bold">
@@ -761,15 +761,17 @@ const Auth = () => {
 
       {/* Form Section */}
       <div className="relative flex-1 flex flex-col p-4 lg:p-8 gap-4 overflow-y-auto scrollbar-hide mt-2 lg:mt-0 lg:justify-center lg:bg-background">
-        {/* Mobile Logo - outside form */}
-        <LogoWithReservedSpace />
-        
         {/* Enhanced form card */}
         <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="relative bg-gradient-to-b from-transparent via-card/80 to-card/95 lg:bg-card backdrop-blur-md lg:backdrop-blur-none border-x border-b border-border/50 border-t-0 lg:border lg:border-border rounded-[32px] p-5 flex flex-col gap-3.5 shadow-elevated lg:shadow-lg transition-all duration-300 hover:shadow-2xl hover:border-primary/20 lg:max-w-md lg:mx-auto lg:w-full mt-4">
           {/* Subtle gradient overlay on card */}
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
           {/* Top fade overlay for seamless blend */}
           <div className="absolute top-0 left-0 right-0 h-16 rounded-t-[32px] bg-gradient-to-b from-background/80 to-transparent pointer-events-none lg:hidden" />
+          
+          {/* Mobile Logo - Inside Form */}
+          <div className="relative lg:hidden flex justify-center">
+            <LogoWithReservedSpace />
+          </div>
           
           {/* Mobile Header */}
           <div className="relative mb-2 lg:hidden text-left">
