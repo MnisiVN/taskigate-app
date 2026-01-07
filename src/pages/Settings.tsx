@@ -779,7 +779,8 @@ const SectionContent = ({
                     </div>
                   </div>
                 </div>
-                <DrawerFooter className="pt-2 flex-row gap-3">
+                <Separator className="mt-6" />
+                <DrawerFooter className="pt-4 flex-row gap-3">
                   <DrawerClose asChild>
                     <Button variant="outline" className="flex-1">Cancel</Button>
                   </DrawerClose>
