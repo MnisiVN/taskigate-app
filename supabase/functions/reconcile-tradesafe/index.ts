@@ -407,7 +407,7 @@ Deno.serve(async (req) => {
           .select(`id, task_id, status, issue_type, marketplace_decision`)
           .is('tradesafe_amendment_id', null)
           .eq('status', 'resolved')
-          .in('marketplace_decision', ['discount', 'rework', 'extend_inspection'])
+          .in('issue_type', ['discount', 'rework', 'extend_inspection'])
           .limit(filters.limit || 50);
 
         // Get task titles for context
