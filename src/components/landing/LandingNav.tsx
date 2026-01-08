@@ -27,6 +27,12 @@ export const LandingNav = () => {
             <a href="#trust" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Trust & Safety
             </a>
+            <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              About Us
+            </Link>
+            <Link to="/support" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Contact Us
+            </Link>
           </nav>
 
           {/* Desktop CTAs */}
@@ -81,6 +87,20 @@ export const LandingNav = () => {
                 >
                   Trust & Safety
                 </a>
+                <Link 
+                  to="/about" 
+                  className="text-sm text-muted-foreground hover:text-foreground py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  About Us
+                </Link>
+                <Link 
+                  to="/support" 
+                  className="text-sm text-muted-foreground hover:text-foreground py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Contact Us
+                </Link>
               </nav>
               <div className="flex flex-col gap-2">
                 <Button variant="outline" asChild>
