@@ -11,7 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
-import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Calendar, AlertTriangle, Ban, Heart } from "lucide-react";
+import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Calendar, AlertTriangle, Ban, Heart, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
 export default function TaskerProfile() {
@@ -107,9 +107,8 @@ export default function TaskerProfile() {
             </Button>
             <h1 className="text-lg font-semibold">Tasker Profile</h1>
           </div>
-          {isClient && <Button size="sm" className="rounded-xl" onClick={() => setShowInviteModal(true)}>
-              
-              Invite to Bid
+{isClient && <Button size="icon" variant="ghost" className="rounded-full" onClick={() => setShowInviteModal(true)}>
+              <Mail className="h-5 w-5" />
             </Button>}
         </div>
       </div>
