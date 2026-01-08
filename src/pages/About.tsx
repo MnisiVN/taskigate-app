@@ -165,11 +165,11 @@ const About = () => {
         >
           A passionate team dedicated to transforming how South Africans connect with skilled professionals.
         </motion.p>
-        <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
           {[
             {
               name: "Ntsako Mnisi",
-              role: "Founder & CEO / Acting CTO",
+              role: "Founder & CEO",
               bio: "Visionary entrepreneur passionate about creating economic opportunities for South Africans through technology and innovation.",
               avatar: "NM"
             },
@@ -178,6 +178,12 @@ const About = () => {
               role: "Chief Operations Officer",
               bio: "Operations specialist focused on delivering exceptional user experiences and scaling platform growth.",
               avatar: "NN"
+            },
+            {
+              name: "Ntsako Mnisi",
+              role: "Acting CTO",
+              bio: "Leading the technical vision and development of Taskigate's secure marketplace platform.",
+              avatar: "NM"
             }
           ].map((person, index) => (
             <motion.div
