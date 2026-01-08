@@ -1,12 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export const LandingNav = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
 
+  useEffect(() => {
+    // Check if app is already installed
+    if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone) {
+      setIsInstalled(true);
+      return;
+    }
+
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+
+    const installedHandler = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', installedHandler);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', installedHandler);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setIsInstalled(true);
+    }
+    setDeferredPrompt(null);
+  };
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border">
       <div className="mx-auto px-[15%]">
@@ -37,6 +74,12 @@ export const LandingNav = () => {
 
           {/* Desktop CTAs */}
           <div className="hidden md:flex items-center gap-3">
+            {!isInstalled && deferredPrompt && (
+              <Button variant="outline" size="sm" onClick={handleInstallClick}>
+                <Download className="h-4 w-4 mr-1" />
+                Install App
+              </Button>
+            )}
             <Button variant="ghost" size="sm" asChild>
               <Link to="/auth">Log in</Link>
             </Button>
@@ -103,6 +146,12 @@ export const LandingNav = () => {
                 </Link>
               </nav>
               <div className="flex flex-col gap-2">
+                {!isInstalled && deferredPrompt && (
+                  <Button variant="outline" onClick={handleInstallClick}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Install App
+                  </Button>
+                )}
                 <Button variant="outline" asChild>
                   <Link to="/auth">Log in</Link>
                 </Button>
