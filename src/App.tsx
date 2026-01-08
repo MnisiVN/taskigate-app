@@ -62,6 +62,7 @@ const IdentityVerification = lazy(() => import("./pages/IdentityVerification"));
 const About = lazy(() => import("./pages/About"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const Contact = lazy(() => import("./pages/Contact"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -152,6 +153,10 @@ const App: React.FC = () => (
                   <Suspense fallback={<PageLoadingFallback />}>
                     <Routes>
                       <Route path="/landing" element={<Landing />} />
+                      <Route path="/landing/about" element={<About />} />
+                      <Route path="/landing/terms" element={<Terms />} />
+                      <Route path="/landing/privacy" element={<Privacy />} />
+                      <Route path="/landing/contact" element={<Contact />} />
                       <Route path="/" element={<Index />} />
                       <Route path="/auth" element={<Auth />} />
                       <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
@@ -192,9 +197,10 @@ const App: React.FC = () => (
                       {/* Redirect old route to new one */}
                       <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
                       <Route path="/install" element={<Install />} />
-                      <Route path="/about" element={<About />} />
-                      <Route path="/terms" element={<Terms />} />
-                      <Route path="/privacy" element={<Privacy />} />
+                      {/* Legacy redirects for old landing URLs */}
+                      <Route path="/about" element={<Navigate to="/landing/about" replace />} />
+                      <Route path="/terms" element={<Navigate to="/landing/terms" replace />} />
+                      <Route path="/privacy" element={<Navigate to="/landing/privacy" replace />} />
                       
                       {/* Admin Routes - Nested under AdminLayout */}
                       <Route path="/admin" element={<AdminLayout />}>

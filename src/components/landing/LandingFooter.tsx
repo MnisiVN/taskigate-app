@@ -85,7 +85,7 @@ export const LandingFooter = () => {
             <h4 className="font-semibold text-foreground mb-3 text-sm">Company</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/about" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/landing/about" className="text-muted-foreground hover:text-foreground transition-colors">
                   About Us
                 </Link>
               </li>
@@ -95,17 +95,17 @@ export const LandingFooter = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/support" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Contact Support
+                <Link to="/landing/contact" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Contact Us
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/landing/terms" className="text-muted-foreground hover:text-foreground transition-colors">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/landing/privacy" className="text-muted-foreground hover:text-foreground transition-colors">
                   Privacy Policy
                 </Link>
               </li>
