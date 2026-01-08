@@ -116,7 +116,7 @@ const TierProgressPage = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-primary text-primary-foreground px-3 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-10 bg-primary text-primary-foreground h-14 px-3 flex items-center gap-3">
         <button onClick={() => navigate(-1)} className="p-1">
           <ArrowLeft className="w-5 h-5" />
         </button>

@@ -100,25 +100,12 @@ const MyReviews = () => {
         transition={{ duration: 0.3, ease: "easeOut" }}
         className="min-h-screen bg-background"
       >
-        {/* Mobile Header */}
-        <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
-          <div className="flex items-center gap-2 p-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(-1)}
-              className="shrink-0 h-9 w-9"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <span className="text-base font-normal text-foreground">My Reviews</span>
-          </div>
-        </div>
-
-        {/* Desktop Header */}
-        <div className="hidden lg:block border-b border-border bg-card px-6 py-4">
-          <h1 className="text-2xl font-bold text-foreground">My Reviews</h1>
-          <p className="text-sm text-muted-foreground mt-1">Reviews you've received from clients</p>
+        {/* Header */}
+        <div className="sticky top-0 z-10 bg-primary text-primary-foreground h-14 px-3 flex items-center gap-3">
+          <button onClick={() => navigate(-1)} className="p-1">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-lg font-semibold">My Reviews</h1>
         </div>
 
         <main className="px-4 py-6 lg:px-6 lg:py-6">
