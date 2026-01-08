@@ -113,6 +113,39 @@ export const LandingFooter = () => {
           </div>
         </div>
 
+        {/* App Download Section */}
+        <div className="pt-6 border-t border-border mb-6">
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-sm font-medium text-foreground">Get the App</p>
+            <div className="flex items-center gap-3">
+              <a
+                href="https://apps.apple.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-opacity hover:opacity-80"
+              >
+                <img
+                  src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
+                  alt="Download on the App Store"
+                  className="h-10"
+                />
+              </a>
+              <a
+                href="https://play.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-opacity hover:opacity-80"
+              >
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+                  alt="Get it on Google Play"
+                  className="h-10"
+                />
+              </a>
+            </div>
+          </div>
+        </div>
+
         <div className="pt-6 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Taskigate. All rights reserved.
