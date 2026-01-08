@@ -13,7 +13,7 @@ export const LandingNav = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/landing" className="flex items-center gap-2">
-            <span className="font-anta text-2xl text-primary">Taskigate</span>
+            <span className="font-anta text-2xl font-bold text-primary">Taskigate</span>
           </Link>
 
           {/* Desktop Nav */}
