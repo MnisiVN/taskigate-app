@@ -37,7 +37,6 @@ export const useFavoriteTaskersList = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorite-tasker-ids'] });
-      toast.success('Added to favorites');
     },
     onError: () => {
       toast.error('Failed to add to favorites');
@@ -59,7 +58,6 @@ export const useFavoriteTaskersList = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorite-tasker-ids'] });
-      toast.success('Removed from favorites');
     },
     onError: () => {
       toast.error('Failed to remove from favorites');
