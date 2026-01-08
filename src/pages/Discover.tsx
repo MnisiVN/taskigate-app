@@ -248,22 +248,29 @@ export default function Discover() {
   useEffect(() => {
     if (!user) return;
 
+    console.log('🔔 Setting up discover-new-tasks realtime subscription');
+    
     const channel = supabase
       .channel('discover-new-tasks')
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'tasks' },
         (payload) => {
+          console.log('🔔 New task detected via realtime:', payload.new);
           const newTask = payload.new as any;
-          // Don't count user's own tasks
-          if (newTask.client_id !== user.id) {
+          // Don't count user's own tasks, only count open tasks
+          if (newTask.client_id !== user.id && newTask.status === 'open') {
+            console.log('🔔 Incrementing newTasksCount');
             setNewTasksCount(prev => prev + 1);
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log('🔔 discover-new-tasks subscription status:', status);
+      });
 
     return () => {
+      console.log('🔔 Cleaning up discover-new-tasks subscription');
       supabase.removeChannel(channel);
     };
   }, [user]);
