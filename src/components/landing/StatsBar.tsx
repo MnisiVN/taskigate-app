@@ -35,7 +35,7 @@ export const StatsBar = () => {
   return (
     <section className="bg-primary text-primary-foreground py-6">
       <div className="mx-auto px-[15%]">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           {statItems.map((item, index) => (
             <motion.div
               key={item.label}
@@ -43,13 +43,13 @@ export const StatsBar = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1, duration: 0.4 }}
-              className="text-center"
+              className="text-center bg-primary-foreground/10 backdrop-blur-sm rounded-lg p-4 border border-primary-foreground/20"
             >
-              <item.icon className="h-5 w-5 mx-auto mb-1.5 opacity-80" />
-              <div className="text-xl md:text-2xl font-bold">
+              <item.icon className="h-5 w-5 mx-auto mb-2 opacity-90" />
+              <div className="text-2xl md:text-3xl font-bold">
                 {isLoading ? "—" : `${item.value}${item.suffix}`}
               </div>
-              <div className="text-xs opacity-80">{item.label}</div>
+              <div className="text-xs opacity-80 mt-1">{item.label}</div>
             </motion.div>
           ))}
         </div>
