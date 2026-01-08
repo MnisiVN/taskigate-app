@@ -146,6 +146,65 @@ const About = () => {
         </div>
       </section>
 
+      {/* Leadership Section */}
+      <section className="py-16 px-[10%] lg:px-[15%]">
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-3xl font-bold text-foreground mb-4 text-center"
+        >
+          Meet Our Leadership
+        </motion.h2>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.1 }}
+          className="text-muted-foreground text-center mb-12 max-w-2xl mx-auto"
+        >
+          A passionate team dedicated to transforming how South Africans connect with skilled professionals.
+        </motion.p>
+        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          {[
+            {
+              name: "Thabo Mokoena",
+              role: "Founder & CEO",
+              bio: "Former fintech executive with 15 years in digital payments. Passionate about creating economic opportunities.",
+              avatar: "TM"
+            },
+            {
+              name: "Lerato Ndlovu",
+              role: "Chief Operations Officer",
+              bio: "Operations specialist who scaled multiple startups. Focused on delivering exceptional user experiences.",
+              avatar: "LN"
+            },
+            {
+              name: "James van der Berg",
+              role: "Chief Technology Officer",
+              bio: "Software engineer with a background in secure payment systems and marketplace platforms.",
+              avatar: "JV"
+            }
+          ].map((person, index) => (
+            <motion.div
+              key={person.name}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className="text-center"
+            >
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center mx-auto mb-4 text-primary-foreground text-2xl font-bold">
+                {person.avatar}
+              </div>
+              <h3 className="text-lg font-semibold text-foreground">{person.name}</h3>
+              <p className="text-sm text-primary font-medium mb-2">{person.role}</p>
+              <p className="text-sm text-muted-foreground">{person.bio}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
       {/* Values Section */}
       <section className="py-16 px-[10%] lg:px-[15%]">
         <motion.h2
