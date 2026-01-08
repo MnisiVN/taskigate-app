@@ -12,7 +12,7 @@ const Landing = () => {
   return (
     <div className="min-h-screen bg-background">
       <LandingNav />
-      <main>
+      <main className="max-w-7xl mx-auto">
         <HeroSection />
         <StatsBar />
         <HowItWorks />
