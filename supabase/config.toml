@@ -107,3 +107,6 @@ verify_jwt = true
 
 [functions.backfill-task-coordinates]
 verify_jwt = false
+
+[functions.public-stats]
+verify_jwt = false
