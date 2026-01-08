@@ -6,9 +6,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// 400-point comprehensive scoring system
+// 450-point comprehensive scoring system
 // Location Match: 120 points (biggest driver)
 // Category/Skills Match: 80 points
+// Tier Level Bonus: 50 points (rewards top performers)
 // Urgency: 50 points
 // Competition Level: 40 points
 // Task Quality: 30 points
@@ -70,6 +71,47 @@ serve(async (req) => {
       .select("bio, rating, total_reviews, location")
       .eq("user_id", user.id)
       .single();
+
+    // Get tasker's wallet for 90-day earnings (tier calculation)
+    const { data: wallet } = await supabase
+      .from("wallets")
+      .select("id")
+      .eq("user_id", user.id)
+      .single();
+
+    let earnings90Days = 0;
+    if (wallet) {
+      const ninetyDaysAgo = new Date();
+      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+      
+      const { data: ledgerEntries } = await supabase
+        .from("wallet_ledger")
+        .select("amount")
+        .eq("wallet_id", wallet.id)
+        .eq("status", "posted")
+        .eq("direction", "IN")
+        .in("type", ["release", "top_up", "refund"])
+        .gte("occurred_at", ninetyDaysAgo.toISOString());
+      
+      earnings90Days = ledgerEntries?.reduce((sum, entry) => sum + Math.abs(Number(entry.amount || 0)), 0) || 0;
+    }
+    
+    // Determine tier from 90-day earnings
+    let taskerTier = "buffalo";
+    if (earnings90Days >= 75000) taskerTier = "lion";
+    else if (earnings90Days >= 35000) taskerTier = "elephant";
+    else if (earnings90Days >= 15000) taskerTier = "leopard";
+    else if (earnings90Days >= 5000) taskerTier = "rhino";
+    
+    const tierPoints: Record<string, number> = {
+      lion: 50,
+      elephant: 40,
+      leopard: 30,
+      rhino: 20,
+      buffalo: 10,
+    };
+    const taskerTierScore = tierPoints[taskerTier];
+    console.log('🏆 Tasker tier:', taskerTier, '| 90-day earnings:', earnings90Days, '| Tier score:', taskerTierScore);
 
     // Get tasker's completed tasks for category history
     const { data: completedBids } = await supabase
@@ -216,7 +258,14 @@ serve(async (req) => {
       score += categoryScore;
       
       // ============================================
-      // 3. URGENCY BONUS (50 points max)
+      // 3. TIER LEVEL BONUS (50 points max)
+      // ============================================
+      // Higher tier taskers get priority in recommendations
+      breakdown.tier = taskerTierScore;
+      score += taskerTierScore;
+      
+      // ============================================
+      // 4. URGENCY BONUS (50 points max)
       // ============================================
       let urgencyScore = 0;
       if (task.is_urgent) {
@@ -226,7 +275,7 @@ serve(async (req) => {
       score += urgencyScore;
       
       // ============================================
-      // 4. COMPETITION LEVEL (40 points max)
+      // 5. COMPETITION LEVEL (40 points max)
       // ============================================
       const bidCount = bidCountMap[task.id] || 0;
       let competitionScore = 0;
@@ -240,7 +289,7 @@ serve(async (req) => {
       score += competitionScore;
       
       // ============================================
-      // 5. TASK QUALITY (30 points max)
+      // 6. TASK QUALITY (30 points max)
       // ============================================
       let qualityScore = 0;
       // Has description
@@ -259,7 +308,7 @@ serve(async (req) => {
       score += Math.min(30, qualityScore);
       
       // ============================================
-      // 6. BUDGET FIT (25 points max)
+      // 7. BUDGET FIT (25 points max)
       // ============================================
       const budget = Number(task.budget);
       let budgetScore = 0;
@@ -273,7 +322,7 @@ serve(async (req) => {
       score += budgetScore;
       
       // ============================================
-      // 7. TASKER PROFILE BONUS (20 points max)
+      // 8. TASKER PROFILE BONUS (20 points max)
       // ============================================
       let profileScore = 0;
       if (profile?.bio && profile.bio.length > 20) profileScore += 5;
@@ -286,7 +335,7 @@ serve(async (req) => {
       score += Math.min(20, profileScore);
       
       // ============================================
-      // 8. RECENCY (15 points max)
+      // 9. RECENCY (15 points max)
       // ============================================
       const createdAt = new Date(task.created_at);
       const hoursOld = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60);
@@ -301,7 +350,7 @@ serve(async (req) => {
       score += recencyScore;
       
       // ============================================
-      // 9. CLIENT TRUST SCORE (10 points max)
+      // 10. CLIENT TRUST SCORE (10 points max)
       // ============================================
       let clientScore = 0;
       const clientProfile = task.profiles as any;
@@ -315,7 +364,7 @@ serve(async (req) => {
       score += clientScore;
       
       // ============================================
-      // 10. INVITED TASK BONUS (10 points max)
+      // 11. INVITED TASK BONUS (10 points max)
       // ============================================
       let invitedScore = 0;
       if (task.preferred_tasker_id === user.id) {
@@ -325,10 +374,10 @@ serve(async (req) => {
       breakdown.invited = invitedScore;
       score += invitedScore;
       
-      // Convert to percentage (400 -> 100)
-      const percentageScore = Math.round((score / 400) * 100);
+      // Convert to percentage (450 -> 100)
+      const percentageScore = Math.round((score / 450) * 100);
       scores[task.id] = percentageScore;
-      scoreBreakdowns[task.id] = { raw: score, breakdown };
+      scoreBreakdowns[task.id] = { raw: score, breakdown, tier: taskerTier };
     }
 
     console.log('✅ Calculated scores for', Object.keys(scores).length, 'tasks');
