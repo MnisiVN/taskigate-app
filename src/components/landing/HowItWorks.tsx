@@ -74,7 +74,7 @@ export const HowItWorks = () => {
           </p>
         </motion.div>
 
-        <Tabs defaultValue="clients" className="max-w-4xl mx-auto">
+        <Tabs defaultValue="clients" className="w-full">
           <TabsList className="grid w-full max-w-sm mx-auto grid-cols-2 mb-8">
             <TabsTrigger value="clients">I Need Help</TabsTrigger>
             <TabsTrigger value="taskers">I Want to Earn</TabsTrigger>
