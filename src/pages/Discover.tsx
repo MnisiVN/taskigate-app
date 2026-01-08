@@ -241,26 +241,37 @@ export default function Discover() {
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Track new tasks for notification
-  const [lastKnownTaskCount, setLastKnownTaskCount] = useState<number | null>(null);
   const [newTasksCount, setNewTasksCount] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Detect new tasks
+  // Subscribe to new task inserts directly for immediate notification
   useEffect(() => {
-    if (tasks.length > 0) {
-      if (lastKnownTaskCount === null) {
-        setLastKnownTaskCount(tasks.length);
-      } else if (tasks.length > lastKnownTaskCount) {
-        setNewTasksCount(tasks.length - lastKnownTaskCount);
-      }
-    }
-  }, [tasks.length, lastKnownTaskCount]);
+    if (!user) return;
+
+    const channel = supabase
+      .channel('discover-new-tasks')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'tasks' },
+        (payload) => {
+          const newTask = payload.new as any;
+          // Don't count user's own tasks
+          if (newTask.client_id !== user.id) {
+            setNewTasksCount(prev => prev + 1);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
 
   const handleRefreshForNewTasks = async () => {
     setIsRefreshing(true);
     await refetch();
     setNewTasksCount(0);
-    setLastKnownTaskCount(tasks.length);
     setIsRefreshing(false);
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });

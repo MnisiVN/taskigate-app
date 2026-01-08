@@ -121,6 +121,7 @@ export const useGlobalRealtimeSync = () => {
           console.log('🔄 Task change:', payload.eventType, taskId);
           
           debouncedInvalidate('tasks', [
+            ['tasks'], // Matches all ['tasks', ...] queries including useOpenTasks
             ['my-tasks'],
             ['recommended-tasks'],
             ['tasks', taskId],
