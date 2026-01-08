@@ -43,7 +43,7 @@ export const StatsBar = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1, duration: 0.4 }}
-              className="text-center bg-primary-foreground/10 backdrop-blur-sm rounded-lg p-4 border border-primary-foreground/20"
+              className="text-center bg-primary-foreground/10 backdrop-blur-sm rounded-2xl p-4 border border-primary-foreground/20"
             >
               <item.icon className="h-5 w-5 mx-auto mb-2 opacity-90" />
               <div className="text-2xl md:text-3xl font-bold">
