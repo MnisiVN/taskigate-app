@@ -16,7 +16,7 @@ export const LandingFooter = () => {
             </p>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">Powered by</span>
-              <img src={tradesafeLogo} alt="TradeSafe" className="h-4" />
+              <img src={tradesafeLogo} alt="TradeSafe" className="h-6" />
             </div>
           </div>
 
