@@ -1,7 +1,6 @@
-import { usePlatformStats } from "@/hooks/usePlatformStats";
 import { motion } from "framer-motion";
-import { Users, CheckCircle2, Star, Briefcase } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { usePlatformStats } from "@/hooks/usePlatformStats";
+import { Users, CheckCircle, Star, Briefcase } from "lucide-react";
 
 export const StatsBar = () => {
   const { data: stats, isLoading } = usePlatformStats();
@@ -9,50 +8,48 @@ export const StatsBar = () => {
   const statItems = [
     {
       icon: Users,
-      value: stats?.totalUsers || "0",
-      label: "Registered Users",
+      value: stats?.totalUsers || 0,
+      label: "Active Users",
+      suffix: "+",
     },
     {
       icon: Briefcase,
-      value: stats?.totalTaskers?.toLocaleString() || "0",
+      value: stats?.totalTaskers || 0,
       label: "Verified Taskers",
+      suffix: "+",
     },
     {
-      icon: CheckCircle2,
-      value: stats?.completedTasks?.toLocaleString() || "0",
+      icon: CheckCircle,
+      value: stats?.completedTasks || 0,
       label: "Tasks Completed",
+      suffix: "+",
     },
     {
       icon: Star,
-      value: stats?.averageRating?.toFixed(1) || "0.0",
+      value: stats?.averageRating?.toFixed(1) || "4.8",
       label: "Average Rating",
-      suffix: "★",
+      suffix: "",
     },
   ];
 
   return (
-    <section className="py-12 bg-primary text-primary-foreground">
+    <section className="bg-primary text-primary-foreground py-6">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
           {statItems.map((item, index) => (
             <motion.div
               key={item.label}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              transition={{ delay: index * 0.1, duration: 0.4 }}
               className="text-center"
             >
-              <item.icon className="h-8 w-8 mx-auto mb-3 opacity-80" />
-              {isLoading ? (
-                <Skeleton className="h-10 w-20 mx-auto mb-2 bg-primary-foreground/20" />
-              ) : (
-                <div className="text-3xl md:text-4xl font-bold mb-1">
-                  {item.value}
-                  {item.suffix && <span className="text-2xl">{item.suffix}</span>}
-                </div>
-              )}
-              <div className="text-sm opacity-80">{item.label}</div>
+              <item.icon className="h-5 w-5 mx-auto mb-1.5 opacity-80" />
+              <div className="text-xl md:text-2xl font-bold">
+                {isLoading ? "—" : `${item.value}${item.suffix}`}
+              </div>
+              <div className="text-xs opacity-80">{item.label}</div>
             </motion.div>
           ))}
         </div>

@@ -1,108 +1,95 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import logoTaskigate from "@/assets/logo-taskigate.png";
+import logo from "@/assets/logo-taskigate.png";
 
 export const LandingNav = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const navLinks = [
-    { label: "How It Works", href: "#how-it-works" },
-    { label: "Categories", href: "#categories" },
-    { label: "Trust & Safety", href: "#trust" },
-  ];
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-background/95 backdrop-blur-md shadow-sm border-b border-border"
-          : "bg-transparent"
-      }`}
-    >
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border">
       <div className="container mx-auto px-4">
-        <nav className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/landing" className="flex items-center gap-2">
-            <img
-              src={logoTaskigate}
-              alt="Taskigate"
-              className="h-8 md:h-10 w-auto"
-            />
+            <img src={logo} alt="Taskigate" className="h-8 w-auto" />
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-6">
+            <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              How It Works
+            </a>
+            <a href="#services" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Services
+            </a>
+            <a href="#trust" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Trust & Safety
+            </a>
+          </nav>
 
-          {/* Desktop CTA */}
+          {/* Desktop CTAs */}
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" asChild>
-              <Link to="/auth">Log In</Link>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/auth">Log in</Link>
             </Button>
-            <Button asChild>
-              <Link to="/auth?signup=true">Get Started</Link>
+            <Button size="sm" asChild>
+              <Link to="/auth?signup=true">Sign up</Link>
             </Button>
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-foreground"
-            aria-label="Toggle menu"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </nav>
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
 
         {/* Mobile Menu */}
         <AnimatePresence>
-          {isMobileMenuOpen && (
+          {mobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden overflow-hidden bg-background border-t border-border"
+              className="md:hidden py-4 border-t border-border overflow-hidden"
             >
-              <div className="py-4 space-y-4">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-                <div className="px-4 pt-4 border-t border-border space-y-2">
-                  <Button variant="outline" className="w-full" asChild>
-                    <Link to="/auth">Log In</Link>
-                  </Button>
-                  <Button className="w-full" asChild>
-                    <Link to="/auth?signup=true">Get Started</Link>
-                  </Button>
-                </div>
+              <nav className="flex flex-col gap-2 mb-4">
+                <a 
+                  href="#how-it-works" 
+                  className="text-sm text-muted-foreground hover:text-foreground py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  How It Works
+                </a>
+                <a 
+                  href="#services" 
+                  className="text-sm text-muted-foreground hover:text-foreground py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Services
+                </a>
+                <a 
+                  href="#trust" 
+                  className="text-sm text-muted-foreground hover:text-foreground py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Trust & Safety
+                </a>
+              </nav>
+              <div className="flex flex-col gap-2">
+                <Button variant="outline" asChild>
+                  <Link to="/auth">Log in</Link>
+                </Button>
+                <Button asChild>
+                  <Link to="/auth?signup=true">Sign up</Link>
+                </Button>
               </div>
             </motion.div>
           )}
