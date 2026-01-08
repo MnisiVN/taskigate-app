@@ -59,6 +59,9 @@ const Categories = lazy(() => import("./pages/Categories"));
 const Referrals = lazy(() => import("./pages/Referrals"));
 const BrowseTaskers = lazy(() => import("./pages/BrowseTaskers"));
 const IdentityVerification = lazy(() => import("./pages/IdentityVerification"));
+const About = lazy(() => import("./pages/About"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -189,6 +192,9 @@ const App: React.FC = () => (
                       {/* Redirect old route to new one */}
                       <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
                       <Route path="/install" element={<Install />} />
+                      <Route path="/about" element={<About />} />
+                      <Route path="/terms" element={<Terms />} />
+                      <Route path="/privacy" element={<Privacy />} />
                       
                       {/* Admin Routes - Nested under AdminLayout */}
                       <Route path="/admin" element={<AdminLayout />}>
