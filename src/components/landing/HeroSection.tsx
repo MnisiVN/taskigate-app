@@ -14,7 +14,7 @@ export const HeroSection = () => {
       <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/20 rounded-full blur-3xl" />
       <div className="absolute top-1/2 -left-20 w-60 h-60 bg-secondary/20 rounded-full blur-3xl" />
       
-      <div className="container mx-auto px-4 py-12 lg:py-16">
+      <div className="container mx-auto px-8 py-12 lg:py-16">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
           {/* Left Column - Content */}
           <motion.div
