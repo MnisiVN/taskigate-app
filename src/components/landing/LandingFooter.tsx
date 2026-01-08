@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import tradesafeLogo from "@/assets/tradesafe-logo.svg";
 
 export const LandingFooter = () => {
   return (
@@ -10,9 +11,13 @@ export const LandingFooter = () => {
             <Link to="/landing" className="inline-block mb-3">
               <span className="font-anta text-2xl font-bold text-primary">Taskigate</span>
             </Link>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground mb-4">
               South Africa's trusted task marketplace with secure escrow.
             </p>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Powered by</span>
+              <img src={tradesafeLogo} alt="TradeSafe" className="h-4" />
+            </div>
           </div>
 
           {/* For Clients */}
