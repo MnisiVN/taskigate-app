@@ -62,8 +62,8 @@ export default function TaskerProfile() {
     </div>;
   if (isLoading) {
     return <div className="min-h-screen bg-background pb-20">
-        <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
-          <div className="flex items-center gap-3 p-4">
+        <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
+          <div className="flex items-center gap-3 h-14 px-4">
             <Skeleton className="h-10 w-10 rounded-full" />
             <Skeleton className="h-6 w-32" />
           </div>
@@ -93,8 +93,8 @@ export default function TaskerProfile() {
   }
   return <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
-        <div className="flex items-center justify-between p-4">
+      <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
+        <div className="flex items-center justify-between h-14 px-4">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => {
             if (window.history.length > 1) {
