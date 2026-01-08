@@ -8,7 +8,7 @@ export const HeroSection = () => {
   const { data: stats } = usePlatformStats();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-primary/5 to-background pt-24 md:pt-28">
+    <section className="relative overflow-hidden bg-gradient-to-b from-primary/5 to-background pt-20 md:pt-20">
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/10 to-transparent pointer-events-none" />
       <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/20 rounded-full blur-3xl" />
