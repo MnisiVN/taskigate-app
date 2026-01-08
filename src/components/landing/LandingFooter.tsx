@@ -26,9 +26,9 @@ export const LandingFooter = () => {
                 </Link>
               </li>
               <li>
-                <a href="#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/landing#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
                   How It Works
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/categories" className="text-muted-foreground hover:text-foreground transition-colors">
@@ -36,9 +36,9 @@ export const LandingFooter = () => {
                 </Link>
               </li>
               <li>
-                <a href="#trust" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/landing#trust" className="text-muted-foreground hover:text-foreground transition-colors">
                   Escrow Protection
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/browse-taskers" className="text-muted-foreground hover:text-foreground transition-colors">
@@ -58,9 +58,9 @@ export const LandingFooter = () => {
                 </Link>
               </li>
               <li>
-                <a href="#trust" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/landing#trust" className="text-muted-foreground hover:text-foreground transition-colors">
                   Trust & Safety
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/discover" className="text-muted-foreground hover:text-foreground transition-colors">

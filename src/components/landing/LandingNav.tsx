@@ -55,15 +55,15 @@ export const LandingNav = () => {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-6">
-            <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Link to="/landing#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               How It Works
-            </a>
-            <a href="#services" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            </Link>
+            <Link to="/landing#services" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Services
-            </a>
-            <a href="#trust" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            </Link>
+            <Link to="/landing#trust" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Trust & Safety
-            </a>
+            </Link>
             <Link to="/landing/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               About Us
             </Link>
@@ -112,27 +112,27 @@ export const LandingNav = () => {
               className="md:hidden py-4 border-t border-border overflow-hidden"
             >
               <nav className="flex flex-col gap-2 mb-4">
-                <a 
-                  href="#how-it-works" 
+                <Link 
+                  to="/landing#how-it-works" 
                   className="text-sm text-muted-foreground hover:text-foreground py-2"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   How It Works
-                </a>
-                <a 
-                  href="#services" 
+                </Link>
+                <Link 
+                  to="/landing#services" 
                   className="text-sm text-muted-foreground hover:text-foreground py-2"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Services
-                </a>
-                <a 
-                  href="#trust" 
+                </Link>
+                <Link 
+                  to="/landing#trust" 
                   className="text-sm text-muted-foreground hover:text-foreground py-2"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Trust & Safety
-                </a>
+                </Link>
                 <Link 
                   to="/landing/about" 
                   className="text-sm text-muted-foreground hover:text-foreground py-2"
