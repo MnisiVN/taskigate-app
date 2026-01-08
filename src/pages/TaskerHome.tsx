@@ -1068,7 +1068,10 @@ const TaskerHome = () => {
 
               {/* Mobile-only: Tier Progress */}
               <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
-                <div className="border border-border rounded-xl bg-gradient-to-br from-warning/10 to-card p-3">
+                <div 
+                  onClick={() => navigate('/tier-progress')} 
+                  className="border border-border rounded-xl bg-gradient-to-br from-warning/10 to-card p-3 cursor-pointer hover:border-warning/50 transition-colors"
+                >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Award className="w-5 h-5 text-warning" />
@@ -1087,7 +1090,7 @@ const TaskerHome = () => {
                     <div className="text-xs text-muted-foreground">
                       {nextTierLabel ? `${tierInfo.progress.toFixed(0)}% toward ${nextTierLabel} Tier` : 'Maximum tier reached!'}
                     </div>
-                    <button onClick={() => navigate('/tier-progress')} className="text-xs font-semibold text-primary">Details →</button>
+                    <span className="text-xs font-semibold text-primary">Details →</span>
                   </div>
                 </div>
               </div>
