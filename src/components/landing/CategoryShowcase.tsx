@@ -2,20 +2,15 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getCategoryImage } from "@/lib/categoryImages";
-
-const featuredCategories = [
-  { name: "Plumbing", slug: "plumbing", description: "Leaks & repairs" },
-  { name: "Electrical", slug: "electrical", description: "Wiring & fixtures" },
-  { name: "Cleaning", slug: "cleaning", description: "Home & office" },
-  { name: "Painting", slug: "painting", description: "Interior & exterior" },
-  { name: "Garden", slug: "garden-outdoor", description: "Landscaping" },
-  { name: "Moving", slug: "delivery-moving", description: "Transport" },
-  { name: "Tech Support", slug: "tech-support", description: "IT help" },
-  { name: "Car Care", slug: "car-care", description: "Wash & detail" },
-];
+import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { defaultCategoryImage } from "@/lib/categoryImages";
 
 export const CategoryShowcase = () => {
+  const { data: categories, isLoading } = useServiceCategories();
+  
+  // Take first 8 categories for display
+  const featuredCategories = categories?.slice(0, 8) || [];
+
   return (
     <section className="py-16">
       <div className="mx-auto px-[15%]">
@@ -42,35 +37,39 @@ export const CategoryShowcase = () => {
         </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          {featuredCategories.map((category, index) => (
-            <motion.div
-              key={category.slug}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.05 }}
-            >
-              <Link
-                to={`/auth?redirect=/categories/${category.slug}`}
-                className="group block relative overflow-hidden rounded-lg aspect-[4/3] bg-muted"
+          {isLoading ? (
+            // Loading skeleton
+            Array.from({ length: 8 }).map((_, index) => (
+              <div key={index} className="aspect-[4/3] bg-muted rounded-lg animate-pulse" />
+            ))
+          ) : (
+            featuredCategories.map((category, index) => (
+              <motion.div
+                key={category.slug}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.05 }}
               >
-                <img
-                  src={getCategoryImage(category.slug)}
-                  alt={category.name}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-3">
-                  <h3 className="font-semibold text-white text-sm md:text-base">
-                    {category.name}
-                  </h3>
-                  <p className="text-white/70 text-xs">
-                    {category.description}
-                  </p>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
+                <Link
+                  to={`/auth?redirect=/categories/${category.slug}`}
+                  className="group block relative overflow-hidden rounded-lg aspect-[4/3] bg-muted"
+                >
+                  <img
+                    src={category.image_url || defaultCategoryImage}
+                    alt={category.name}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-3">
+                    <h3 className="font-semibold text-white text-sm md:text-base">
+                      {category.name}
+                    </h3>
+                  </div>
+                </Link>
+              </motion.div>
+            ))
+          )}
         </div>
       </div>
     </section>
