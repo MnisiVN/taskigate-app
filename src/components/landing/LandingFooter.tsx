@@ -14,7 +14,7 @@ export const LandingFooter = () => {
             <p className="text-sm text-muted-foreground mb-4">
               South Africa's trusted task marketplace with secure escrow.
             </p>
-            <img src={tradesafeLogo} alt="TradeSafe" className="h-8 mt-4" />
+            <img src={tradesafeLogo} alt="TradeSafe" className="h-14 mt-4" />
           </div>
 
           {/* For Clients */}
