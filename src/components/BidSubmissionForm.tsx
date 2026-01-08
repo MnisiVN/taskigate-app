@@ -690,7 +690,7 @@ export const BidSubmissionForm = ({
                   <h4 className="text-sm font-medium text-foreground mb-3">Earnings Breakdown</h4>
                   <div className="space-y-2 text-xs lg:text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Your bid amount</span>
+                      <span className="text-muted-foreground">Your offer amount</span>
                       <span className="font-medium text-foreground">R{amount || 0}</span>
                     </div>
                     <div className="flex items-center justify-between">
