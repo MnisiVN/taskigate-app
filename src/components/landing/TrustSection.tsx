@@ -102,13 +102,13 @@ export const TrustSection = () => {
                     <span className="font-medium text-foreground">R850.00</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Platform Fee (5%)</span>
-                    <span className="font-medium text-foreground">R42.50</span>
+                    <span className="text-muted-foreground">Posting Fee</span>
+                    <span className="font-medium text-success">FREE</span>
                   </div>
                   <div className="h-px bg-border my-2" />
                   <div className="flex justify-between">
                     <span className="font-medium text-foreground">Total in Escrow</span>
-                    <span className="font-bold text-primary">R892.50</span>
+                    <span className="font-bold text-primary">R850.00</span>
                   </div>
                 </div>
 
