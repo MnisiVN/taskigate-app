@@ -30,6 +30,21 @@ export const LandingFooter = () => {
                   How It Works
                 </a>
               </li>
+              <li>
+                <Link to="/categories" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Browse Categories
+                </Link>
+              </li>
+              <li>
+                <a href="#trust" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Escrow Protection
+                </a>
+              </li>
+              <li>
+                <Link to="/browse-taskers" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Find Taskers
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -47,6 +62,21 @@ export const LandingFooter = () => {
                   Trust & Safety
                 </a>
               </li>
+              <li>
+                <Link to="/discover" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Browse Tasks
+                </Link>
+              </li>
+              <li>
+                <Link to="/leaderboard" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Leaderboard
+                </Link>
+              </li>
+              <li>
+                <Link to="/tier-progress" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Tier Benefits
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -56,18 +86,28 @@ export const LandingFooter = () => {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link to="/help" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Help
+                  Help Centre
+                </Link>
+              </li>
+              <li>
+                <Link to="/support" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Contact Support
                 </Link>
               </li>
               <li>
                 <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Terms
+                  Terms of Service
                 </a>
               </li>
               <li>
                 <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Privacy
+                  Privacy Policy
                 </a>
+              </li>
+              <li>
+                <Link to="/referrals" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Referral Program
+                </Link>
               </li>
             </ul>
           </div>
