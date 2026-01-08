@@ -1019,16 +1019,18 @@ export default function Discover() {
 
       <BottomNav />
 
-      {/* Floating Action Button */}
-      <button 
-        onClick={() => navigate('/post-task-options')} 
-        className={cn(
-          "fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
-          isFabVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
-        )}
-      >
-        <Plus className="w-5 h-5 text-primary-foreground" />
-      </button>
+      {/* Floating Action Button - Only for clients */}
+      {profile?.role !== 'tasker' && (
+        <button 
+          onClick={() => navigate('/post-task-options')} 
+          className={cn(
+            "fixed right-4 bottom-[88px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
+            isFabVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
+          )}
+        >
+          <Plus className="w-5 h-5 text-primary-foreground" />
+        </button>
+      )}
     </div>
   </>;
 }
