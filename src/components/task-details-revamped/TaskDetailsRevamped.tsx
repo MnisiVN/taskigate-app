@@ -2045,7 +2045,7 @@ export const TaskDetailsRevamped = ({
         {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DrawerContent className="h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh]">
               <DrawerHeader className="px-6 py-2">
-                <DrawerTitle>Submit Your Bid</DrawerTitle>
+                <DrawerTitle>Submit Your Offer</DrawerTitle>
                 <DrawerDescription>Provide your best offer for this task</DrawerDescription>
               </DrawerHeader>
               <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({
@@ -2056,7 +2056,7 @@ export const TaskDetailsRevamped = ({
           </Drawer> : <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
               <DialogHeader className="px-6 py-4 border-b border-border">
-                <DialogTitle>Submit Your Bid</DialogTitle>
+                <DialogTitle>Submit Your Offer</DialogTitle>
                 <DialogDescription>Provide your best offer for this task</DialogDescription>
               </DialogHeader>
               <ScrollArea className="max-h-[calc(90vh-80px)]">

@@ -4741,7 +4741,7 @@ export const TaskDetails = ({
         {isMobile ? <Drawer open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DrawerContent className="h-[95vh]">
               <DrawerHeader className="px-6">
-                <DrawerTitle>Submit Your Bid</DrawerTitle>
+                <DrawerTitle>Submit Your Offer</DrawerTitle>
                 <DrawerDescription>Provide your best offer for this task</DrawerDescription>
               </DrawerHeader>
               <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({ isLoading, message: message || '' })} isMobile={true} />
@@ -4749,7 +4749,7 @@ export const TaskDetails = ({
           </Drawer> : <Dialog open={isBidDialogOpen} onOpenChange={setIsBidDialogOpen}>
             <DialogContent className="max-w-2xl max-h-[90vh]">
               <DialogHeader>
-                <DialogTitle>Submit Your Bid</DialogTitle>
+                <DialogTitle>Submit Your Offer</DialogTitle>
                 <DialogDescription>Provide your best offer for this task</DialogDescription>
               </DialogHeader>
               <BidSubmissionForm taskId={task.id} taskBudget={task.budget} taskTitle={task.title} taskLocation={task.location} onSuccess={() => setIsBidDialogOpen(false)} onClose={() => setIsBidDialogOpen(false)} onLoadingChange={(isLoading, message) => setBidSubmissionLoading({ isLoading, message: message || '' })} isMobile={false} />
