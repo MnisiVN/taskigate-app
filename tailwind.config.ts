@@ -46,6 +46,10 @@ export default {
   				'Liberation Mono',
   				'Courier New',
   				'monospace'
+  			],
+  			anta: [
+  				'Anta',
+  				'sans-serif'
   			]
   		},
   		colors: {

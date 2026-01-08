@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "@/assets/logo-taskigate.png";
 
 export const LandingNav = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -14,7 +13,7 @@ export const LandingNav = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/landing" className="flex items-center gap-2">
-            <img src={logo} alt="Taskigate" className="h-8 w-auto" />
+            <span className="font-anta text-2xl text-primary">Taskigate</span>
           </Link>
 
           {/* Desktop Nav */}
