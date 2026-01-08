@@ -4,8 +4,11 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { Shield, Users, Zap, Heart, Target, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePlatformStats } from "@/hooks/usePlatformStats";
 
 const About = () => {
+  const { data: platformStats } = usePlatformStats();
+
   const values = [
     {
       icon: Shield,
@@ -30,10 +33,10 @@ const About = () => {
   ];
 
   const stats = [
-    { value: "10,000+", label: "Tasks Completed" },
-    { value: "5,000+", label: "Verified Taskers" },
-    { value: "50+", label: "Service Categories" },
-    { value: "4.8★", label: "Average Rating" }
+    { value: platformStats?.completedTasks?.toLocaleString() || "–", label: "Tasks Completed" },
+    { value: platformStats?.totalTaskers?.toLocaleString() || "–", label: "Verified Taskers" },
+    { value: platformStats?.serviceCategories?.toString() || "–", label: "Service Categories" },
+    { value: platformStats?.averageRating ? `${platformStats.averageRating.toFixed(1)}★` : "–", label: "Average Rating" }
   ];
 
   const team = [
