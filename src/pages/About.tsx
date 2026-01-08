@@ -165,25 +165,19 @@ const About = () => {
         >
           A passionate team dedicated to transforming how South Africans connect with skilled professionals.
         </motion.p>
-        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
           {[
             {
-              name: "Thabo Mokoena",
-              role: "Founder & CEO",
-              bio: "Former fintech executive with 15 years in digital payments. Passionate about creating economic opportunities.",
-              avatar: "TM"
+              name: "Ntsako Mnisi",
+              role: "Founder & CEO / Acting CTO",
+              bio: "Visionary entrepreneur passionate about creating economic opportunities for South Africans through technology and innovation.",
+              avatar: "NM"
             },
             {
-              name: "Lerato Ndlovu",
+              name: "Nancy Nemaangani",
               role: "Chief Operations Officer",
-              bio: "Operations specialist who scaled multiple startups. Focused on delivering exceptional user experiences.",
-              avatar: "LN"
-            },
-            {
-              name: "James van der Berg",
-              role: "Chief Technology Officer",
-              bio: "Software engineer with a background in secure payment systems and marketplace platforms.",
-              avatar: "JV"
+              bio: "Operations specialist focused on delivering exceptional user experiences and scaling platform growth.",
+              avatar: "NN"
             }
           ].map((person, index) => (
             <motion.div
