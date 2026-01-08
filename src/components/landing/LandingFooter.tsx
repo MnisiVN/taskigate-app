@@ -4,7 +4,7 @@ import logo from "@/assets/logo-taskigate.png";
 export const LandingFooter = () => {
   return (
     <footer className="bg-muted/50 border-t border-border">
-      <div className="container mx-auto px-4 py-10">
+      <div className="mx-auto px-[15%] py-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">

@@ -34,7 +34,7 @@ export const StatsBar = () => {
 
   return (
     <section className="bg-primary text-primary-foreground py-6">
-      <div className="container mx-auto px-4">
+      <div className="mx-auto px-[15%]">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
           {statItems.map((item, index) => (
             <motion.div
