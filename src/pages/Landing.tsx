@@ -12,12 +12,18 @@ const Landing = () => {
   return (
     <div className="min-h-screen bg-background">
       <LandingNav />
-      <main className="max-w-7xl mx-auto">
+      <main>
         <HeroSection />
         <StatsBar />
-        <HowItWorks />
-        <CategoryShowcase />
-        <TrustSection />
+        <section id="how-it-works">
+          <HowItWorks />
+        </section>
+        <section id="services">
+          <CategoryShowcase />
+        </section>
+        <section id="trust">
+          <TrustSection />
+        </section>
         <TestimonialsSection />
         <CTASection />
       </main>

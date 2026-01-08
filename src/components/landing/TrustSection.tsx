@@ -1,88 +1,126 @@
 import { motion } from "framer-motion";
-import { Shield, Lock, UserCheck, Gavel, HeadphonesIcon, Wallet } from "lucide-react";
-import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
+import { Shield, BadgeCheck, Lock, Headphones } from "lucide-react";
+import tradesafeLogo from "@/assets/tradesafe-logo.svg";
 
 const trustFeatures = [
   {
-    icon: UserCheck,
-    title: "ID Verified Taskers",
-    description: "Every tasker undergoes identity verification before they can accept jobs.",
+    icon: Shield,
+    title: "Secure Escrow",
+    description: "Your money is held safely until you approve the work.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "ID Verified",
+    description: "Every tasker goes through identity verification.",
   },
   {
     icon: Lock,
-    title: "Secure Escrow",
-    description: "Payments are held safely by TradeSafe until you approve the completed work.",
+    title: "Protected",
+    description: "All payments encrypted and secure.",
   },
   {
-    icon: Shield,
-    title: "Buyer Protection",
-    description: "Get a full refund if the work isn't completed as agreed.",
-  },
-  {
-    icon: Gavel,
-    title: "Dispute Resolution",
-    description: "Our team mediates any issues to ensure fair outcomes for everyone.",
-  },
-  {
-    icon: Wallet,
-    title: "Instant Payouts",
-    description: "Taskers get paid immediately when work is approved. No waiting.",
-  },
-  {
-    icon: HeadphonesIcon,
-    title: "24/7 Support",
-    description: "Our support team is always here to help with any questions.",
+    icon: Headphones,
+    title: "Support",
+    description: "Our team mediates any issues fairly.",
   },
 ];
 
 export const TrustSection = () => {
   return (
-    <section id="trust" className="py-20 bg-muted/30">
+    <section className="py-16 bg-muted/30">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <div className="flex items-center justify-center gap-4 mb-6">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-              Trust & Safety
-            </h2>
-          </div>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-            Your security is our priority. We've partnered with TradeSafe to ensure 
-            every transaction is protected.
-          </p>
-          
-          {/* TradeSafe Badge */}
-          <div className="inline-flex items-center gap-3 px-6 py-3 bg-background rounded-lg border border-border">
-            <span className="text-sm text-muted-foreground">Secured by</span>
-            <img src={tradeSafeLogo} alt="TradeSafe" className="h-6" />
-          </div>
-        </motion.div>
+        <div className="grid lg:grid-cols-2 gap-10 items-center">
+          {/* Left - Content */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                Powered by
+              </span>
+              <img src={tradesafeLogo} alt="TradeSafe" className="h-5" />
+            </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {trustFeatures.map((feature, index) => (
-            <motion.div
-              key={feature.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="bg-background rounded-lg p-6 border border-border"
-            >
-              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                <feature.icon className="h-6 w-6 text-primary" />
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+              Your Money Is Safe
+            </h2>
+
+            <p className="text-muted-foreground mb-6">
+              We partner with TradeSafe to protect every transaction. 
+              Funds are only released when you approve the work.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4">
+              {trustFeatures.map((feature, index) => (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex gap-3"
+                >
+                  <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <feature.icon className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground text-sm">
+                      {feature.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {feature.description}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right - Visual */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-lg p-6 lg:p-8">
+              <div className="bg-card rounded-lg border border-border p-5 shadow-lg">
+                <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border">
+                  <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
+                    <Shield className="h-5 w-5 text-success" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-foreground text-sm">Payment Protected</div>
+                    <div className="text-xs text-muted-foreground">Held in escrow</div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Plumbing Repair</span>
+                    <span className="font-medium text-foreground">R850.00</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Platform Fee (5%)</span>
+                    <span className="font-medium text-foreground">R42.50</span>
+                  </div>
+                  <div className="h-px bg-border my-2" />
+                  <div className="flex justify-between">
+                    <span className="font-medium text-foreground">Total in Escrow</span>
+                    <span className="font-bold text-primary">R892.50</span>
+                  </div>
+                </div>
+
+                <div className="mt-4 p-2.5 rounded-lg bg-success/10 border border-success/20">
+                  <div className="flex items-center gap-2 text-success text-xs font-medium">
+                    <Lock className="h-3 w-3" />
+                    Funds secured • Release when satisfied
+                  </div>
+                </div>
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                {feature.title}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {feature.description}
-              </p>
-            </motion.div>
-          ))}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
