@@ -184,6 +184,7 @@ const Profile = () => {
               <div className="flex items-center gap-2 mt-1">
                 <Award className="h-4 w-4 text-primary" />
                 <span className="text-xs font-medium capitalize">{userRole} Account</span>
+                {profile?.kyc_status === 'verified' && <BadgeCheck className="h-4 w-4 text-primary" />}
               </div>
             </div>
           </div>
