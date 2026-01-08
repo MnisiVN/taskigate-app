@@ -312,8 +312,8 @@ export default function TaskerProfile() {
             <CardContent className="pt-6">
               <h3 className="font-semibold text-lg mb-4">Portfolio</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {tasker.portfolio.map(item => <div key={item.id} className="aspect-square rounded-lg overflow-hidden bg-muted">
-                    <img src={item.image_url} alt={item.title || 'Portfolio item'} className="w-full h-full object-cover rounded-lg" />
+                {tasker.portfolio.map(item => <div key={item.id} className="aspect-square rounded-xl overflow-hidden bg-muted">
+                    <img src={item.image_url} alt={item.title || 'Portfolio item'} className="w-full h-full object-cover rounded-xl" />
                   </div>)}
               </div>
             </CardContent>
