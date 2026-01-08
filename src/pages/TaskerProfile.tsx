@@ -325,7 +325,7 @@ export default function TaskerProfile() {
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold text-lg">Reviews</h3>
               <Badge variant="secondary">
-                {tasker.stats.totalReviews} total
+                {tasker.stats.totalReviews}
               </Badge>
             </div>
             
