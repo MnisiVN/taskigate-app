@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import logo from "@/assets/logo-taskigate.png";
 
 export const LandingFooter = () => {
   return (
@@ -9,7 +8,7 @@ export const LandingFooter = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link to="/landing" className="inline-block mb-3">
-              <img src={logo} alt="Taskigate" className="h-7 w-auto" />
+              <span className="font-anta text-2xl font-bold text-primary">Taskigate</span>
             </Link>
             <p className="text-sm text-muted-foreground">
               South Africa's trusted task marketplace with secure escrow.
