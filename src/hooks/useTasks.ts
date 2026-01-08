@@ -109,7 +109,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
 };
 
 export const useOpenTasks = () => {
-  return useTasks({ role: 'tasker' });
+  return useTasks({ status: 'open', role: 'tasker' });
 };
 
 export const useMyTasks = () => {
