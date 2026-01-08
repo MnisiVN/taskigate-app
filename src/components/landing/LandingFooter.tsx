@@ -9,7 +9,7 @@ export const LandingFooter = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link to="/landing" className="inline-block mb-3">
-              <span className="font-anta text-2xl font-bold text-primary">Taskigate</span>
+              <span className="font-anta text-2xl font-bold text-primary">Taskigate.</span>
             </Link>
             <p className="text-sm text-muted-foreground mb-4">
               South Africa's trusted task marketplace with secure escrow.
