@@ -35,8 +35,7 @@ export const CTASection = () => {
             </Button>
             <Button
               size="lg"
-              variant="outline"
-              className="h-12 px-6 font-semibold border-white/30 text-white hover:bg-white/10 hover:text-white"
+              className="h-12 px-6 font-semibold bg-white/20 border border-white/40 text-white hover:bg-white/30"
               asChild
             >
               <Link to="/auth?signup=true&role=tasker">
