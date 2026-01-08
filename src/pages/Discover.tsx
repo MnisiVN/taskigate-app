@@ -240,42 +240,43 @@ export default function Discover() {
   const [displayCount, setDisplayCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Track new tasks for notification (keep list stable; show a refresh CTA instead)
+  // Track new tasks for notification
   const [newTasksCount, setNewTasksCount] = useState(0);
-  const [freezeCreatedAt, setFreezeCreatedAt] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Subscribe to new task inserts and increment a counter (without auto-showing them in the list)
+  // Subscribe to new task inserts directly for immediate notification
   useEffect(() => {
     if (!user) return;
 
+    console.log('🔔 Setting up discover-new-tasks realtime subscription');
+    
     const channel = supabase
       .channel('discover-new-tasks')
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'tasks' },
         (payload) => {
+          console.log('🔔 New task detected via realtime:', payload.new);
           const newTask = payload.new as any;
-
-          // Don't count user's own tasks, only count open tasks (the ones Discover cares about)
+          // Don't count user's own tasks, only count open tasks
           if (newTask.client_id !== user.id && newTask.status === 'open') {
-            // Freeze at the created_at of the first "new" task so it doesn't appear until refresh
-            setFreezeCreatedAt((prev) => prev ?? newTask.created_at ?? new Date().toISOString());
-            setNewTasksCount((prev) => prev + 1);
+            console.log('🔔 Incrementing newTasksCount');
+            setNewTasksCount(prev => prev + 1);
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log('🔔 discover-new-tasks subscription status:', status);
+      });
 
     return () => {
+      console.log('🔔 Cleaning up discover-new-tasks subscription');
       supabase.removeChannel(channel);
     };
   }, [user]);
 
   const handleRefreshForNewTasks = async () => {
     setIsRefreshing(true);
-    // Unfreeze so the list can include the latest tasks after refresh
-    setFreezeCreatedAt(null);
     await refetch();
     setNewTasksCount(0);
     setIsRefreshing(false);
@@ -313,10 +314,10 @@ export default function Discover() {
   // Also filter out the user's own tasks and tasks already assigned to them - they should only appear in "My Tasks"
   const displayedTasks = useMemo(() => {
     let result: any[];
-
+    
     // Start with filtered tasks from useTaskSearch
     result = [...filteredTasks];
-
+    
     // Filter out user's own tasks and tasks assigned to this tasker
     if (user?.id) {
       result = result.filter(task => {
@@ -327,21 +328,12 @@ export default function Discover() {
         return true;
       });
     }
-
-    // When new tasks arrive, keep the current list "frozen" until user taps the CTA
-    if (freezeCreatedAt) {
-      const freezeTs = new Date(freezeCreatedAt).getTime();
-      result = result.filter(task => {
-        if (!task.created_at) return true;
-        return new Date(task.created_at).getTime() < freezeTs;
-      });
-    }
-
+    
     // Apply quick filter-specific filtering
     if (activeQuickFilter) {
       const now = new Date();
       const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
-
+      
       switch (activeQuickFilter) {
         case 'recommended':
           // For taskers, use recommended tasks; otherwise show all sorted by recommendation
@@ -353,15 +345,6 @@ export default function Discover() {
               }
               return true;
             });
-
-            // Keep recommended list frozen too
-            if (freezeCreatedAt) {
-              const freezeTs = new Date(freezeCreatedAt).getTime();
-              result = result.filter(task => {
-                if (!task.created_at) return true;
-                return new Date(task.created_at).getTime() < freezeTs;
-              });
-            }
           }
           break;
         case 'nearYou':
@@ -399,29 +382,29 @@ export default function Discover() {
           break;
       }
     }
-
+    
     // Apply distance filter if coordinates are set
     if (filterCoords && filterDistance) {
       result = result.filter(task => {
         // If task has no coordinates, include it (fallback to text-based location)
         if (!task.latitude || !task.longitude) return true;
-
+        
         const distance = calculateDistance(
           filterCoords.lat,
           filterCoords.lng,
           task.latitude,
           task.longitude
         );
-
+        
         // For 100km+, include all tasks (no upper limit)
         if (filterDistance >= 100) return true;
-
+        
         return distance <= filterDistance;
       });
     }
-
+    
     return result;
-  }, [activeQuickFilter, profile?.role, profile?.location, recommendedTasks, filteredTasks, user?.id, filterCoords, filterDistance, freezeCreatedAt]);
+  }, [activeQuickFilter, profile?.role, profile?.location, recommendedTasks, filteredTasks, user?.id, filterCoords, filterDistance]);
 
   // Calculate quick filter counts to conditionally show chips
   const quickFilterCounts = useMemo(() => {
