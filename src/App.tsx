@@ -23,6 +23,7 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
 // Lazy-loaded pages for code splitting
+const Landing = lazy(() => import("./pages/Landing"));
 const TaskerHome = lazy(() => import("./pages/TaskerHome"));
 const Discover = lazy(() => import("./pages/Discover"));
 const MyTasksRouter = lazy(() => import("./pages/MyTasksRouter"));
@@ -147,6 +148,7 @@ const App: React.FC = () => (
                 <RoutePreloader>
                   <Suspense fallback={<PageLoadingFallback />}>
                     <Routes>
+                      <Route path="/landing" element={<Landing />} />
                       <Route path="/" element={<Index />} />
                       <Route path="/auth" element={<Auth />} />
                       <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
