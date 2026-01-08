@@ -109,11 +109,6 @@ export const LandingFooter = () => {
                   Privacy Policy
                 </a>
               </li>
-              <li>
-                <Link to="/referrals" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Referral Program
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
