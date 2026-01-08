@@ -28,7 +28,7 @@ const trustFeatures = [
 export const TrustSection = () => {
   return (
     <section className="py-16 bg-muted/30">
-      <div className="container mx-auto px-4">
+      <div className="mx-auto px-[15%]">
         <div className="grid lg:grid-cols-2 gap-10 items-center">
           {/* Left - Content */}
           <motion.div
