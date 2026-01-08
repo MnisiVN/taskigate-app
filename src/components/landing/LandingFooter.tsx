@@ -90,6 +90,11 @@ export const LandingFooter = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/landing/faq" className="text-muted-foreground hover:text-foreground transition-colors">
+                  FAQ
+                </Link>
+              </li>
+              <li>
                 <Link to="/help" className="text-muted-foreground hover:text-foreground transition-colors">
                   Help Centre
                 </Link>

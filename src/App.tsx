@@ -63,6 +63,7 @@ const About = lazy(() => import("./pages/About"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Contact = lazy(() => import("./pages/Contact"));
+const FAQ = lazy(() => import("./pages/FAQ"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -157,6 +158,7 @@ const App: React.FC = () => (
                       <Route path="/landing/terms" element={<Terms />} />
                       <Route path="/landing/privacy" element={<Privacy />} />
                       <Route path="/landing/contact" element={<Contact />} />
+                      <Route path="/landing/faq" element={<FAQ />} />
                       <Route path="/" element={<Index />} />
                       <Route path="/auth" element={<Auth />} />
                       <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
@@ -201,6 +203,7 @@ const App: React.FC = () => (
                       <Route path="/about" element={<Navigate to="/landing/about" replace />} />
                       <Route path="/terms" element={<Navigate to="/landing/terms" replace />} />
                       <Route path="/privacy" element={<Navigate to="/landing/privacy" replace />} />
+                      <Route path="/faq" element={<Navigate to="/landing/faq" replace />} />
                       
                       {/* Admin Routes - Nested under AdminLayout */}
                       <Route path="/admin" element={<AdminLayout />}>

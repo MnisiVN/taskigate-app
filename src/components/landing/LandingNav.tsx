@@ -67,6 +67,9 @@ export const LandingNav = () => {
             <Link to="/landing/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               About Us
             </Link>
+            <Link to="/landing/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              FAQ
+            </Link>
             <Link to="/landing/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Contact Us
             </Link>
@@ -136,6 +139,13 @@ export const LandingNav = () => {
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   About Us
+                </Link>
+                <Link 
+                  to="/landing/faq" 
+                  className="text-sm text-muted-foreground hover:text-foreground py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  FAQ
                 </Link>
                 <Link 
                   to="/landing/contact" 
