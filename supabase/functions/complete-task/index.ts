@@ -148,24 +148,22 @@ Deno.serve(async (req) => {
 
     const taskerId = bid.tasker_id;
 
-    // Check for any resolved amendment with discount
-    const { data: discountAmendment } = await serviceClient
-      .from('amendments')
-      .select('proposed_refund, marketplace_decision')
-      .eq('task_id', taskId)
-      .eq('status', 'resolved')
-      .eq('marketplace_decision', 'discount')
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const discountAmount = discountAmendment?.proposed_refund ?? undefined;
+    // Get platform fee percentage (default 14% if not set)
+    const platformFeePercent = escrow.platform_fee_percent ?? 14;
+    
+    // The escrow.amount already reflects any discounts that were applied via amendments
+    // So we just need to calculate platform fee from the current escrow amount
+    const grossAmount = Number(escrow.amount);
+    const platformFee = grossAmount * (platformFeePercent / 100);
+    const taskerNetAmount = grossAmount - platformFee;
+    
+    console.log(`Payment calculation: gross=${grossAmount}, fee=${platformFee} (${platformFeePercent}%), net=${taskerNetAmount}`);
 
     // === IDEMPOTENCY: Check if escrow is already released ===
     if (escrow.status === 'released') {
       console.log(`Escrow for task ${taskId} is already released, updating task status and returning success`);
       // Ensure task is also marked completed
-      await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
+      await updateLocalDatabase(serviceClient, taskId, escrow.id, grossAmount, platformFee, taskerNetAmount, taskerId, task.client_id);
       return new Response(
         JSON.stringify({
           success: true,
@@ -199,7 +197,7 @@ Deno.serve(async (req) => {
 
     if (isReleasedOnTradeSafe) {
       console.log('TradeSafe indicates funds are released; syncing local DB now (no webhook dependency)');
-      await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
+      await updateLocalDatabase(serviceClient, taskId, escrow.id, grossAmount, platformFee, taskerNetAmount, taskerId, task.client_id);
       await triggerReferralReward(serviceClient, task.client_id);
 
       return new Response(
@@ -243,7 +241,7 @@ Deno.serve(async (req) => {
           console.log(
             `TradeSafe indicates released after mutation error (tx=${recheckInfo.transactionState}, allocation=${recheckInfo.allocationState}). Syncing local DB.`
           );
-          await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
+          await updateLocalDatabase(serviceClient, taskId, escrow.id, grossAmount, platformFee, taskerNetAmount, taskerId, task.client_id);
           await triggerReferralReward(serviceClient, task.client_id);
 
           return new Response(
@@ -267,7 +265,7 @@ Deno.serve(async (req) => {
 
     // === IMMEDIATELY UPDATE LOCAL DATABASE ===
     // Don't wait for webhook - update status right now
-    await updateLocalDatabase(serviceClient, taskId, escrow.id, escrow.amount, taskerId, task.client_id, discountAmount);
+    await updateLocalDatabase(serviceClient, taskId, escrow.id, grossAmount, platformFee, taskerNetAmount, taskerId, task.client_id);
     console.log(`Local database updated: task ${taskId} marked as completed, escrow marked as released, wallet ledger updated`);
 
     // Trigger referral reward check for the task client
@@ -353,10 +351,11 @@ async function updateLocalDatabase(
   serviceClient: any, 
   taskId: string,
   escrowId: string,
-  escrowAmount: number,
+  grossAmount: number,
+  platformFee: number,
+  taskerNetAmount: number,
   taskerId: string,
-  clientId: string,
-  discountAmount?: number
+  clientId: string
 ): Promise<void> {
   const now = new Date().toISOString();
   const eventIdBase = `complete-${taskId}-${Date.now()}`;
@@ -393,15 +392,18 @@ async function updateLocalDatabase(
   }
 
   // === CREATE WALLET LEDGER ENTRIES ===
-  
-  // Calculate the amount tasker receives (escrow minus any discount)
-  const taskerAmount = discountAmount ? escrowAmount - discountAmount : escrowAmount;
+  // 
+  // Amounts:
+  // - grossAmount: The escrow amount (already reflects any discounts)
+  // - platformFee: Platform's cut (calculated as grossAmount * fee%)
+  // - taskerNetAmount: What tasker actually receives (grossAmount - platformFee)
   
   // 1. Release hold on tasker's wallet (move from held to available)
+  // Use grossAmount here since that's what was held
   await createLedgerEntry(serviceClient, {
     userId: taskerId,
     type: 'release_hold',
-    amount: escrowAmount,
+    amount: grossAmount,
     direction: 'OUT',
     refType: 'escrow',
     refId: escrowId,
@@ -410,36 +412,46 @@ async function updateLocalDatabase(
     meta: { task_id: taskId, escrow_id: escrowId }
   });
 
-  // 2. Credit tasker's available balance (payment for completed work)
+  // 2. Credit tasker's available balance (NET amount after platform fee)
   await createLedgerEntry(serviceClient, {
     userId: taskerId,
     type: 'release',
-    amount: taskerAmount,
+    amount: taskerNetAmount,
     direction: 'IN',
     refType: 'task',
     refId: taskId,
     externalProvider: 'COMPLETE_TASK',
     externalEventId: `${eventIdBase}-release`,
-    meta: { task_id: taskId, escrow_id: escrowId, original_amount: escrowAmount, discount: discountAmount ?? 0 }
+    meta: { 
+      task_id: taskId, 
+      escrow_id: escrowId, 
+      gross_amount: grossAmount,
+      platform_fee: platformFee,
+      net_amount: taskerNetAmount
+    }
   });
 
-  console.log(`Wallet ledger entries created for tasker ${taskerId}: released ${taskerAmount}`);
-
-  // 3. If there was a discount, credit the client's wallet
-  if (discountAmount && discountAmount > 0) {
+  // 3. Record platform fee as a fee entry (for audit trail)
+  if (platformFee > 0) {
     await createLedgerEntry(serviceClient, {
-      userId: clientId,
-      type: 'refund',
-      amount: discountAmount,
-      direction: 'IN',
+      userId: taskerId,
+      type: 'fee',
+      amount: platformFee,
+      direction: 'OUT',
       refType: 'task',
       refId: taskId,
       externalProvider: 'COMPLETE_TASK',
-      externalEventId: `${eventIdBase}-refund`,
-      meta: { task_id: taskId, escrow_id: escrowId, reason: 'discount' }
+      externalEventId: `${eventIdBase}-fee`,
+      meta: { 
+        task_id: taskId, 
+        escrow_id: escrowId, 
+        fee_type: 'platform_fee',
+        gross_amount: grossAmount
+      }
     });
-    console.log(`Discount refund of ${discountAmount} credited to client ${clientId}`);
   }
+
+  console.log(`Wallet ledger entries created for tasker ${taskerId}: gross=${grossAmount}, fee=${platformFee}, net=${taskerNetAmount}`);
 }
 
 // Helper function to trigger referral reward
