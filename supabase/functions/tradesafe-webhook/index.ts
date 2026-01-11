@@ -132,12 +132,12 @@ Deno.serve(async (req) => {
     console.log(`[${correlationId}] Status mapping`, { event, state, allocationState, balance, mappedEscrow, mappedTask, ledgerAction });
 
     // 1) Try precise match by provider_ref (TradeSafe tx id)
-    let escrowRow: { id: string; status: string; ref_type: string; ref_id: string; amount: number; payee_id: string; payer_id: string } | null = null;
+    let escrowRow: { id: string; status: string; ref_type: string; ref_id: string; amount: number; payee_id: string; payer_id: string; platform_fee_percent?: number } | null = null;
 
     if (transactionId) {
       const { data: escByProvider, error } = await supabase
         .from('escrows')
-        .select('id, status, ref_type, ref_id, amount, payee_id, payer_id')
+        .select('id, status, ref_type, ref_id, amount, payee_id, payer_id, platform_fee_percent')
         .eq('provider_ref', transactionId)
         .maybeSingle();
 
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
       if (ref_type && ref_id) {
         const { data: escByRef, error } = await supabase
           .from('escrows')
-          .select('id, status, ref_type, ref_id, amount, payee_id, payer_id')
+          .select('id, status, ref_type, ref_id, amount, payee_id, payer_id, platform_fee_percent')
           .eq('ref_type', ref_type)
           .eq('ref_id', ref_id)
           .order('created_at', { ascending: false })
@@ -276,7 +276,7 @@ async function processLedgerAction(
   supabase: any,
   correlationId: string,
   action: 'funded' | 'released' | 'refunded' | 'hold' | 'release_hold',
-  escrowRow: { id: string; ref_id: string; amount: number; payee_id: string; payer_id: string },
+  escrowRow: { id: string; ref_id: string; amount: number; payee_id: string; payer_id: string; platform_fee_percent?: number },
   eventId: string,
   transactionId: string | null,
   reference: string | null
@@ -304,73 +304,134 @@ async function processLedgerAction(
       console.error(`[${correlationId}] Error fetching bid:`, bidErr);
     }
 
-    const amount = Number(bid?.amount ?? escrowRow.amount);
+    const grossAmount = Number(escrowRow.amount);
     const taskerId = bid?.tasker_id ?? escrowRow.payee_id;
     const clientId = task.client_id ?? escrowRow.payer_id;
+    
+    // Calculate platform fee and net amount
+    const platformFeePercent = escrowRow.platform_fee_percent ?? 14;
+    const platformFee = grossAmount * (platformFeePercent / 100);
+    const netAmount = grossAmount - platformFee;
+    
+    console.log(`[${correlationId}] Payment calculation: gross=${grossAmount}, fee=${platformFee} (${platformFeePercent}%), net=${netAmount}`);
 
     switch (action) {
       case 'funded':
       case 'hold':
         // Escrow funded - create HOLD entry on TASKER's wallet (their pending earnings)
+        // Use NET amount since that's what they'll actually receive
         await createLedgerEntry(supabase, correlationId, {
           userId: taskerId,
           type: 'hold',
-          amount: amount,
+          amount: netAmount,
           direction: 'IN',
           refType: 'escrow',
           refId: escrowRow.id,
           externalProvider: 'TRADESAFE',
           externalEventId: `${eventId}-hold`,
           externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId, pending_earnings: true }
+          meta: { 
+            task_id: task.id, 
+            escrow_id: escrowRow.id, 
+            correlation_id: correlationId, 
+            pending_earnings: true,
+            gross_amount: grossAmount,
+            platform_fee: platformFee,
+            net_amount: netAmount
+          }
         });
         break;
 
       case 'released':
         // Task completed - release tasker's held earnings to available balance
-        // First, release the hold (move from held to available)
+        // First, release the hold (move from held to available) - use NET since that's what was held
         await createLedgerEntry(supabase, correlationId, {
           userId: taskerId,
           type: 'release_hold',
-          amount: amount,
+          amount: netAmount,
           direction: 'OUT',
           refType: 'escrow',
           refId: escrowRow.id,
           externalProvider: 'TRADESAFE',
           externalEventId: `${eventId}-release-hold`,
           externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+          meta: { 
+            task_id: task.id, 
+            escrow_id: escrowRow.id, 
+            correlation_id: correlationId,
+            gross_amount: grossAmount,
+            platform_fee: platformFee,
+            net_amount: netAmount
+          }
         });
         
-        // Then credit the tasker's available balance
+        // Then credit the tasker's available balance (NET amount)
         await createLedgerEntry(supabase, correlationId, {
           userId: taskerId,
           type: 'release',
-          amount: amount,
+          amount: netAmount,
           direction: 'IN',
           refType: 'task',
           refId: task.id,
           externalProvider: 'TRADESAFE',
           externalEventId: `${eventId}-release`,
           externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId }
+          meta: { 
+            task_id: task.id, 
+            escrow_id: escrowRow.id, 
+            correlation_id: correlationId,
+            gross_amount: grossAmount,
+            platform_fee: platformFee,
+            net_amount: netAmount
+          }
         });
+        
+        // Record platform fee for audit trail
+        if (platformFee > 0) {
+          await createLedgerEntry(supabase, correlationId, {
+            userId: taskerId,
+            type: 'fee',
+            amount: platformFee,
+            direction: 'OUT',
+            refType: 'task',
+            refId: task.id,
+            externalProvider: 'TRADESAFE',
+            externalEventId: `${eventId}-fee`,
+            externalReference: transactionId ?? reference ?? undefined,
+            meta: { 
+              task_id: task.id, 
+              escrow_id: escrowRow.id, 
+              correlation_id: correlationId,
+              fee_type: 'platform_fee',
+              gross_amount: grossAmount
+            }
+          });
+        }
         break;
 
       case 'refunded':
       case 'release_hold':
         // Refund/cancel - remove tasker's pending earnings (they won't receive it)
+        // Use NET since that's what was held
         await createLedgerEntry(supabase, correlationId, {
           userId: taskerId,
           type: 'release_hold',
-          amount: amount,
+          amount: netAmount,
           direction: 'OUT',
           refType: 'escrow',
           refId: escrowRow.id,
           externalProvider: 'TRADESAFE',
           externalEventId: `${eventId}-cancel-hold`,
           externalReference: transactionId ?? reference ?? undefined,
-          meta: { task_id: task.id, escrow_id: escrowRow.id, correlation_id: correlationId, cancelled: true }
+          meta: { 
+            task_id: task.id, 
+            escrow_id: escrowRow.id, 
+            correlation_id: correlationId, 
+            cancelled: true,
+            gross_amount: grossAmount,
+            platform_fee: platformFee,
+            net_amount: netAmount
+          }
         });
         break;
     }

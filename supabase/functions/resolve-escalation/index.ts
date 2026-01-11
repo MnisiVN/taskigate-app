@@ -210,22 +210,21 @@ Deno.serve(async (req) => {
           
           // Accept the new amendment immediately (admin is the arbiter)
           tradeSafeResult = await acceptTradeSafeAmendment(accessToken, allocationId);
-          
-          if (tradeSafeResult.success) {
-            // Update local escrow amount to reflect the discount
-            const { error: escrowUpdateError } = await supabaseAdmin
-              .from('escrows')
-              .update({ amount: newValue })
-              .eq('id', escrow.id);
-            
-            if (escrowUpdateError) {
-              console.error('Failed to update escrow amount:', escrowUpdateError);
-            } else {
-              console.log(`Escrow amount updated from ${escrow.amount} to ${newValue}`);
-            }
-          }
         } else {
           tradeSafeResult = { success: false, error: createResult.error };
+        }
+        
+        // IMPORTANT: Always update local escrow amount regardless of TradeSafe sync result
+        // The admin's decision is the source of truth - local state should reflect it
+        const { error: escrowUpdateError } = await supabaseAdmin
+          .from('escrows')
+          .update({ amount: newValue })
+          .eq('id', escrow.id);
+        
+        if (escrowUpdateError) {
+          console.error('Failed to update escrow amount:', escrowUpdateError);
+        } else {
+          console.log(`Escrow amount updated from ${escrow.amount} to ${newValue} (discount applied)`);
         }
         
       } else if (decisionType === 'rework') {
