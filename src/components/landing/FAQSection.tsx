@@ -135,7 +135,7 @@ export const FAQSection = () => {
           </p>
         </motion.div>
 
-        <div className="max-w-4xl mx-auto space-y-10">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
           {faqCategories.map((category, categoryIndex) => (
             <motion.div
               key={category.title}
