@@ -128,7 +128,7 @@ export const HeroSection = () => {
         }} />
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+      <div className="mx-auto px-4 sm:px-6 lg:px-[15%] py-12 lg:py-20">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left Column - Content */}
           <motion.div
