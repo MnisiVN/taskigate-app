@@ -39,7 +39,7 @@ const clientFeatures = [
 const taskerFeatures = [
   {
     icon: Scale,
-    title: "Fair Bidding",
+    title: "Fair Offers",
     description: "Compete on skills, not just price. Quality wins.",
   },
   {
@@ -125,7 +125,7 @@ export const ValueProposition = () => {
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="font-semibold text-foreground">Your Task</h3>
                     <span className="px-3 py-1 bg-warning/10 text-warning text-xs font-medium rounded-full">
-                      5 New Bids
+                      5 New Offers
                     </span>
                   </div>
                   <div className="space-y-3">
@@ -133,22 +133,22 @@ export const ValueProposition = () => {
                       { name: "John M.", rating: 4.9, price: "R750", eta: "Same day" },
                       { name: "Sarah K.", rating: 4.8, price: "R800", eta: "Tomorrow" },
                       { name: "Mike T.", rating: 5.0, price: "R850", eta: "Same day" },
-                    ].map((bid, i) => (
+                    ].map((offer, i) => (
                       <div key={i} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-semibold text-sm">
-                            {bid.name[0]}
+                            {offer.name[0]}
                           </div>
                           <div>
-                            <p className="font-medium text-foreground text-sm">{bid.name}</p>
+                            <p className="font-medium text-foreground text-sm">{offer.name}</p>
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                              <span className="text-warning">★</span> {bid.rating}
+                              <span className="text-warning">★</span> {offer.rating}
                             </div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-primary">{bid.price}</p>
-                          <p className="text-xs text-muted-foreground">{bid.eta}</p>
+                          <p className="font-semibold text-primary">{offer.price}</p>
+                          <p className="text-xs text-muted-foreground">{offer.eta}</p>
                         </div>
                       </div>
                     ))}
