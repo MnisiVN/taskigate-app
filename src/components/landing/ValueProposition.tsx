@@ -164,39 +164,49 @@ export const ValueProposition = () => {
       <section id="for-taskers" className="py-20 lg:py-28 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Visual (left on desktop) */}
+            {/* Visual (left on desktop) - Big Five Tier Fees */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               className="relative order-2 lg:order-1"
             >
-              <div className="bg-gradient-to-br from-success/10 to-success/5 rounded-3xl p-8 lg:p-12">
+              <div className="bg-gradient-to-br from-success/10 to-success/5 rounded-3xl p-6 lg:p-10">
                 <div className="bg-card border border-border rounded-2xl p-6 shadow-lg">
-                  <div className="flex items-center justify-between mb-6">
-                    <h3 className="font-semibold text-foreground">Your Earnings</h3>
-                    <span className="px-3 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
-                      This Month
-                    </span>
+                  <div className="text-center mb-6">
+                    <h3 className="font-bold text-foreground text-lg mb-1">Big Five Tier System</h3>
+                    <p className="text-sm text-muted-foreground">Earn more, pay less — climb the tiers!</p>
                   </div>
-                  <div className="text-center py-4 mb-4">
-                    <p className="text-4xl font-bold text-success mb-1">R12,450</p>
-                    <p className="text-sm text-muted-foreground">from 18 completed tasks</p>
+                  
+                  <div className="space-y-2">
+                    {[
+                      { emoji: "🦁", name: "Lion", fee: "6%", earnings: "R75k+", theme: "text-amber-500" },
+                      { emoji: "🐘", name: "Elephant", fee: "8%", earnings: "R35k+", theme: "text-slate-500" },
+                      { emoji: "🐆", name: "Leopard", fee: "10%", earnings: "R15k+", theme: "text-yellow-600" },
+                      { emoji: "🦏", name: "Rhino", fee: "12%", earnings: "R5k+", theme: "text-zinc-500" },
+                      { emoji: "🐃", name: "Buffalo", fee: "14%", earnings: "Start", theme: "text-stone-600" },
+                    ].map((tier, i) => (
+                      <div
+                        key={tier.name}
+                        className={`flex items-center justify-between p-3 rounded-lg ${i === 0 ? 'bg-success/10 border border-success/30' : 'bg-muted/30'}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">{tier.emoji}</span>
+                          <div>
+                            <p className={`font-semibold ${i === 0 ? 'text-success' : 'text-foreground'}`}>{tier.name}</p>
+                            <p className="text-xs text-muted-foreground">90-day earnings: {tier.earnings}</p>
+                          </div>
+                        </div>
+                        <div className={`text-right font-bold ${i === 0 ? 'text-success' : 'text-foreground'}`}>
+                          {tier.fee}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="p-3 bg-muted/30 rounded-lg">
-                      <p className="text-lg font-bold text-foreground">23</p>
-                      <p className="text-xs text-muted-foreground">Tasks Done</p>
-                    </div>
-                    <div className="p-3 bg-muted/30 rounded-lg">
-                      <p className="text-lg font-bold text-foreground">4.9</p>
-                      <p className="text-xs text-muted-foreground">Rating</p>
-                    </div>
-                    <div className="p-3 bg-muted/30 rounded-lg">
-                      <p className="text-lg font-bold text-foreground">Gold</p>
-                      <p className="text-xs text-muted-foreground">Tier</p>
-                    </div>
-                  </div>
+                  
+                  <p className="text-xs text-muted-foreground text-center mt-4">
+                    Platform fee based on your 90-day rolling earnings
+                  </p>
                 </div>
               </div>
             </motion.div>
