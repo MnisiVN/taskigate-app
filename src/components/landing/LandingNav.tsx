@@ -82,8 +82,8 @@ export const LandingNav = () => {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-teal-600/95 backdrop-blur-md shadow-lg"
-          : "bg-teal-600"
+          ? "bg-primary/95 backdrop-blur-md shadow-lg"
+          : "bg-primary"
       }`}
     >
       <div className="mx-auto px-4 sm:px-6 lg:px-[15%]">
@@ -117,7 +117,7 @@ export const LandingNav = () => {
             <Button variant="ghost" size="sm" asChild className="text-white/80 hover:text-white hover:bg-white/10">
               <Link to="/auth">Log In</Link>
             </Button>
-            <Button size="sm" asChild className="bg-white text-teal-600 hover:bg-white/90">
+            <Button size="sm" asChild className="bg-white text-primary hover:bg-white/90">
               <Link to="/auth?signup=true">Get Started</Link>
             </Button>
           </div>
