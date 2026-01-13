@@ -30,6 +30,11 @@ const faqCategories = [
         answer:
           "Taskigate works great in your browser on any device. You can also install it as a Progressive Web App (PWA) on your phone for an app-like experience with push notifications and offline access.",
       },
+      {
+        question: "Is my personal information safe?",
+        answer:
+          "Absolutely. We use industry-standard encryption and security practices to protect your data. Your personal details are never shared with other users without your consent, and all payments are processed through secure, PCI-compliant systems.",
+      },
     ],
   },
   {
@@ -55,6 +60,11 @@ const faqCategories = [
         answer:
           "Yes, you can cancel a task before accepting an offer at no cost. If you've already funded escrow but work hasn't started, you can request a refund. Once work begins, cancellation terms depend on the specific situation.",
       },
+      {
+        question: "Can I invite a specific tasker to my task?",
+        answer:
+          "Yes! If you've worked with a tasker before or found someone you'd like to hire, you can send them a direct invitation to your task. They'll receive a notification and can submit an offer exclusively for your job.",
+      },
     ],
   },
   {
@@ -79,6 +89,11 @@ const faqCategories = [
         question: "How do I get more jobs?",
         answer:
           "Maintain high ratings by delivering quality work, respond quickly to task invitations, keep your profile complete and updated, and build a strong portfolio. Verified taskers with good reviews naturally attract more clients.",
+      },
+      {
+        question: "What skills are in demand?",
+        answer:
+          "High-demand categories include home maintenance, plumbing, electrical work, cleaning, deliveries, and tech support. However, there's work for almost any skill—check the categories to see what matches your expertise.",
       },
     ],
   },
