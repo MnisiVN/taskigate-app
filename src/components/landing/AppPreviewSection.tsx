@@ -97,7 +97,7 @@ export const AppPreviewSection = () => {
   }, [emblaApi, isHovered]);
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-primary/10 via-primary/5 to-background overflow-hidden">
+    <section className="py-16 md:py-24 bg-[#0d4a4a] overflow-hidden">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <motion.div
@@ -107,14 +107,14 @@ export const AppPreviewSection = () => {
           transition={{ duration: 0.5 }}
           className="text-center mb-12 md:mb-16"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-white mb-4">
             <Smartphone className="h-4 w-4" />
             <span className="text-sm font-medium">App Preview</span>
           </div>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
             See Taskigate in Action
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg text-white/70 max-w-2xl mx-auto">
             Experience our intuitive mobile app interface designed for seamless task management
           </p>
         </motion.div>
@@ -135,9 +135,9 @@ export const AppPreviewSection = () => {
             className={cn(
               "absolute left-0 md:-left-16 top-1/2 -translate-y-1/2 z-10",
               "w-10 h-10 md:w-12 md:h-12 rounded-full",
-              "bg-background/80 backdrop-blur-sm border border-border",
+              "bg-white/10 backdrop-blur-sm border border-white/20",
               "flex items-center justify-center",
-              "text-foreground hover:bg-primary hover:text-primary-foreground",
+              "text-white hover:bg-white hover:text-primary",
               "transition-all duration-200 shadow-lg",
               "opacity-70 hover:opacity-100"
             )}
@@ -151,9 +151,9 @@ export const AppPreviewSection = () => {
             className={cn(
               "absolute right-0 md:-right-16 top-1/2 -translate-y-1/2 z-10",
               "w-10 h-10 md:w-12 md:h-12 rounded-full",
-              "bg-background/80 backdrop-blur-sm border border-border",
+              "bg-white/10 backdrop-blur-sm border border-white/20",
               "flex items-center justify-center",
-              "text-foreground hover:bg-primary hover:text-primary-foreground",
+              "text-white hover:bg-white hover:text-primary",
               "transition-all duration-200 shadow-lg",
               "opacity-70 hover:opacity-100"
             )}
@@ -220,8 +220,8 @@ export const AppPreviewSection = () => {
                 className={cn(
                   "w-2.5 h-2.5 rounded-full transition-all duration-300",
                   selectedIndex === index
-                    ? "bg-primary w-8"
-                    : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                    ? "bg-white w-8"
+                    : "bg-white/30 hover:bg-white/50"
                 )}
                 aria-label={`Go to slide ${index + 1}`}
               />
@@ -236,10 +236,10 @@ export const AppPreviewSection = () => {
             transition={{ duration: 0.3 }}
             className="text-center mt-6"
           >
-            <h3 className="text-xl font-semibold text-foreground">
+            <h3 className="text-xl font-semibold text-white">
               {slides[selectedIndex].title}
             </h3>
-            <p className="text-muted-foreground mt-1">
+            <p className="text-white/70 mt-1">
               {slides[selectedIndex].description}
             </p>
           </motion.div>
