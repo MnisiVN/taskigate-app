@@ -399,17 +399,23 @@ async function updateLocalDatabase(
   // - taskerNetAmount: What tasker actually receives (grossAmount - platformFee)
   
   // 1. Release hold on tasker's wallet (move from held to available)
-  // Use grossAmount here since that's what was held
+  // Use NET amount - this must match the hold entry amount (which is NET)
   await createLedgerEntry(serviceClient, {
     userId: taskerId,
     type: 'release_hold',
-    amount: grossAmount,
+    amount: taskerNetAmount, // NET amount to match hold entry
     direction: 'OUT',
     refType: 'escrow',
     refId: escrowId,
     externalProvider: 'COMPLETE_TASK',
     externalEventId: `${eventIdBase}-release-hold`,
-    meta: { task_id: taskId, escrow_id: escrowId }
+    meta: { 
+      task_id: taskId, 
+      escrow_id: escrowId,
+      gross_amount: grossAmount,
+      platform_fee: platformFee,
+      net_amount: taskerNetAmount
+    }
   });
 
   // 2. Credit tasker's available balance (NET amount after platform fee)
