@@ -82,15 +82,15 @@ export const LandingNav = () => {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-background/95 backdrop-blur-md shadow-sm border-b border-border"
-          : "bg-transparent"
+          ? "bg-teal-600/95 backdrop-blur-md shadow-lg"
+          : "bg-teal-600"
       }`}
     >
       <div className="mx-auto px-4 sm:px-6 lg:px-[15%]">
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
           <Link to="/landing" className="flex items-center gap-2 z-10">
-            <span className="font-anta text-2xl font-bold text-primary">Taskigate.</span>
+            <span className="font-anta text-2xl font-bold text-white">Taskigate.</span>
           </Link>
 
           {/* Desktop Nav */}
@@ -99,7 +99,7 @@ export const LandingNav = () => {
               <button
                 key={link.href}
                 onClick={() => scrollToSection(link.href)}
-                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+                className="px-4 py-2 text-sm font-medium text-white/80 hover:text-white transition-colors rounded-lg hover:bg-white/10"
               >
                 {link.label}
               </button>
@@ -109,15 +109,15 @@ export const LandingNav = () => {
           {/* Desktop CTAs */}
           <div className="hidden lg:flex items-center gap-3">
             {!isInstalled && deferredPrompt && (
-              <Button variant="ghost" size="sm" onClick={handleInstallClick}>
+              <Button variant="ghost" size="sm" onClick={handleInstallClick} className="text-white/80 hover:text-white hover:bg-white/10">
                 <Download className="h-4 w-4 mr-2" />
                 Install
               </Button>
             )}
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" size="sm" asChild className="text-white/80 hover:text-white hover:bg-white/10">
               <Link to="/auth">Log In</Link>
             </Button>
-            <Button size="sm" asChild>
+            <Button size="sm" asChild className="bg-white text-teal-600 hover:bg-white/90">
               <Link to="/auth?signup=true">Get Started</Link>
             </Button>
           </div>
@@ -126,7 +126,7 @@ export const LandingNav = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden z-10"
+            className="lg:hidden z-10 text-white hover:bg-white/10"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
