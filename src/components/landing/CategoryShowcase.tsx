@@ -40,7 +40,7 @@ export const CategoryShowcase = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
           {isLoading
             ? Array.from({ length: 8 }).map((_, index) => (
                 <div key={index} className="aspect-[4/3] bg-muted rounded-xl animate-pulse" />
