@@ -18,7 +18,7 @@ const faqCategories = [
       {
         question: "How does Taskigate work?",
         answer:
-          "It's simple: Post a task describing what you need, receive bids from verified taskers, choose the best fit, and pay securely through our TradeSafe escrow system. The tasker completes the work, you approve it, and payment is released.",
+          "It's simple: Post a task describing what you need, receive offers from verified taskers, choose the best fit, and pay securely through our TradeSafe escrow system. The tasker completes the work, you approve it, and payment is released.",
       },
       {
         question: "Is Taskigate available in my area?",
@@ -38,12 +38,12 @@ const faqCategories = [
       {
         question: "How do I post a task?",
         answer:
-          "Click 'Post a Task', describe what you need done, set your budget, choose a location, and add any relevant photos. Your task will be visible to qualified taskers who can then submit bids.",
+          "Click 'Post a Task', describe what you need done, set your budget, choose a location, and add any relevant photos. Your task will be visible to qualified taskers who can then submit offers.",
       },
       {
         question: "How do I choose the right tasker?",
         answer:
-          "Review each tasker's profile, ratings, reviews, and bid details. You can see their verification status, completed tasks count, and read feedback from previous clients. Choose the tasker that best fits your needs and budget.",
+          "Review each tasker's profile, ratings, reviews, and offer details. You can see their verification status, completed tasks count, and read feedback from previous clients. Choose the tasker that best fits your needs and budget.",
       },
       {
         question: "What if I'm not satisfied with the work?",
@@ -53,7 +53,7 @@ const faqCategories = [
       {
         question: "Can I cancel a task after posting?",
         answer:
-          "Yes, you can cancel a task before accepting a bid at no cost. If you've already funded escrow but work hasn't started, you can request a refund. Once work begins, cancellation terms depend on the specific situation.",
+          "Yes, you can cancel a task before accepting an offer at no cost. If you've already funded escrow but work hasn't started, you can request a refund. Once work begins, cancellation terms depend on the specific situation.",
       },
     ],
   },
@@ -63,7 +63,7 @@ const faqCategories = [
       {
         question: "How do I become a tasker?",
         answer:
-          "Sign up, complete your profile with your skills and experience, then verify your identity through our KYC process. Once verified, you can start browsing and bidding on tasks that match your expertise.",
+          "Sign up, complete your profile with your skills and experience, then verify your identity through our KYC process. Once verified, you can start browsing and making offers on tasks that match your expertise.",
       },
       {
         question: "How much can I earn?",

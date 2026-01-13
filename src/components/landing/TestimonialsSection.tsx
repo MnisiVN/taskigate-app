@@ -65,7 +65,7 @@ const fallbackTestimonials = [
   {
     id: "2",
     rating: 5,
-    comment: "As a tasker, I love how fair the bidding system is. I've built a steady income on Taskigate.",
+    comment: "As a tasker, I love how fair the offer system is. I've built a steady income on Taskigate.",
     rater: { first_name: "Sarah", last_name: "K", avatar_url: null, location: "Cape Town" },
   },
   {
