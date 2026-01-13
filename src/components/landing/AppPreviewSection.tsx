@@ -97,7 +97,7 @@ export const AppPreviewSection = () => {
   }, [emblaApi, isHovered]);
 
   return (
-    <section className="py-16 md:py-24 bg-[#166534] overflow-hidden">
+    <section className="py-16 md:py-24 bg-primary overflow-hidden">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <motion.div
