@@ -1,17 +1,35 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+const navLinks = [
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "For Clients", href: "#for-clients" },
+  { label: "For Taskers", href: "#for-taskers" },
+  { label: "Categories", href: "#categories" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "FAQs", href: "#faqs" },
+];
+
 export const LandingNav = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
-    // Check if app is already installed
-    if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone) {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone) {
       setIsInstalled(true);
       return;
     }
@@ -26,12 +44,12 @@ export const LandingNav = () => {
       setDeferredPrompt(null);
     };
 
-    window.addEventListener('beforeinstallprompt', handler);
-    window.addEventListener('appinstalled', installedHandler);
+    window.addEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", installedHandler);
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handler);
-      window.removeEventListener('appinstalled', installedHandler);
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", installedHandler);
     };
   }, []);
 
@@ -39,55 +57,66 @@ export const LandingNav = () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
+    if (outcome === "accepted") {
       setIsInstalled(true);
     }
     setDeferredPrompt(null);
   };
+
+  const scrollToSection = (href: string) => {
+    setMobileMenuOpen(false);
+    const element = document.querySelector(href);
+    if (element) {
+      const offset = 80; // Height of sticky nav
+      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: elementPosition - offset,
+        behavior: "smooth",
+      });
+    }
+  };
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border">
-      <div className="mx-auto px-[15%]">
-        <div className="flex items-center justify-between h-16">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? "bg-background/95 backdrop-blur-md shadow-sm border-b border-border"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
-          <Link to="/landing" className="flex items-center gap-2">
+          <Link to="/landing" className="flex items-center gap-2 z-10">
             <span className="font-anta text-2xl font-bold text-primary">Taskigate.</span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6">
-            <Link to="/landing#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              How It Works
-            </Link>
-            <Link to="/landing#services" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Services
-            </Link>
-            <Link to="/landing#trust" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Trust & Safety
-            </Link>
-            <Link to="/landing/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              About Us
-            </Link>
-            <Link to="/landing/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              FAQ
-            </Link>
-            <Link to="/landing/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Contact Us
-            </Link>
+          <nav className="hidden lg:flex items-center gap-1">
+            {navLinks.map((link) => (
+              <button
+                key={link.href}
+                onClick={() => scrollToSection(link.href)}
+                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+              >
+                {link.label}
+              </button>
+            ))}
           </nav>
 
           {/* Desktop CTAs */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             {!isInstalled && deferredPrompt && (
-              <Button variant="outline" size="sm" onClick={handleInstallClick}>
-                <Download className="h-4 w-4 mr-1" />
-                Install App
+              <Button variant="ghost" size="sm" onClick={handleInstallClick}>
+                <Download className="h-4 w-4 mr-2" />
+                Install
               </Button>
             )}
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/auth">Log in</Link>
+              <Link to="/auth">Log In</Link>
             </Button>
             <Button size="sm" asChild>
-              <Link to="/auth?signup=true">Sign up</Link>
+              <Link to="/auth?signup=true">Get Started</Link>
             </Button>
           </div>
 
@@ -95,84 +124,50 @@ export const LandingNav = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="lg:hidden z-10"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
-
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden py-4 border-t border-border overflow-hidden"
-            >
-              <nav className="flex flex-col gap-2 mb-4">
-                <Link 
-                  to="/landing#how-it-works" 
-                  className="text-sm text-muted-foreground hover:text-foreground py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  How It Works
-                </Link>
-                <Link 
-                  to="/landing#services" 
-                  className="text-sm text-muted-foreground hover:text-foreground py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Services
-                </Link>
-                <Link 
-                  to="/landing#trust" 
-                  className="text-sm text-muted-foreground hover:text-foreground py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Trust & Safety
-                </Link>
-                <Link 
-                  to="/landing/about" 
-                  className="text-sm text-muted-foreground hover:text-foreground py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  About Us
-                </Link>
-                <Link 
-                  to="/landing/faq" 
-                  className="text-sm text-muted-foreground hover:text-foreground py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  FAQ
-                </Link>
-                <Link 
-                  to="/landing/contact" 
-                  className="text-sm text-muted-foreground hover:text-foreground py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Contact Us
-                </Link>
-              </nav>
-              <div className="flex flex-col gap-2">
-                {!isInstalled && deferredPrompt && (
-                  <Button variant="outline" onClick={handleInstallClick}>
-                    <Download className="h-4 w-4 mr-2" />
-                    Install App
-                  </Button>
-                )}
-                <Button variant="outline" asChild>
-                  <Link to="/auth">Log in</Link>
-                </Button>
-                <Button asChild>
-                  <Link to="/auth?signup=true">Sign up</Link>
-                </Button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="lg:hidden absolute top-full left-0 right-0 bg-background border-b border-border shadow-lg"
+          >
+            <nav className="container mx-auto px-4 py-4 flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <button
+                  key={link.href}
+                  onClick={() => scrollToSection(link.href)}
+                  className="text-left px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+                >
+                  {link.label}
+                </button>
+              ))}
+              <div className="h-px bg-border my-2" />
+              {!isInstalled && deferredPrompt && (
+                <Button variant="outline" onClick={handleInstallClick} className="justify-start">
+                  <Download className="h-4 w-4 mr-2" />
+                  Install App
+                </Button>
+              )}
+              <Button variant="outline" asChild>
+                <Link to="/auth">Log In</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/auth?signup=true">Get Started</Link>
+              </Button>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

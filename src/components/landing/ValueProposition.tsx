@@ -1,0 +1,256 @@
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import {
+  BadgeCheck,
+  DollarSign,
+  Shield,
+  MapPin,
+  Scale,
+  Sparkles,
+  Wallet,
+  TrendingUp,
+  ArrowRight,
+} from "lucide-react";
+
+const clientFeatures = [
+  {
+    icon: BadgeCheck,
+    title: "Verified Taskers",
+    description: "Every tasker is ID verified for your peace of mind.",
+  },
+  {
+    icon: DollarSign,
+    title: "Transparent Pricing",
+    description: "See quotes upfront with no hidden fees.",
+  },
+  {
+    icon: Shield,
+    title: "Escrow Protection",
+    description: "Your money is safe until you approve the work.",
+  },
+  {
+    icon: MapPin,
+    title: "Local & Remote",
+    description: "Find help nearby or get remote tasks done.",
+  },
+];
+
+const taskerFeatures = [
+  {
+    icon: Scale,
+    title: "Fair Bidding",
+    description: "Compete on skills, not just price. Quality wins.",
+  },
+  {
+    icon: Sparkles,
+    title: "Smart Matching",
+    description: "Get recommended for tasks matching your skills.",
+  },
+  {
+    icon: Wallet,
+    title: "Secure Payouts",
+    description: "Get paid fast with protected transactions.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Build Reputation",
+    description: "Climb the leaderboard and unlock higher tiers.",
+  },
+];
+
+export const ValueProposition = () => {
+  return (
+    <>
+      {/* For Clients Section */}
+      <section id="for-clients" className="py-20 lg:py-28">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            {/* Content */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-sm font-medium rounded-full mb-4">
+                For Clients
+              </span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+                Get Work Done
+                <br />
+                <span className="text-primary">With Confidence</span>
+              </h2>
+              <p className="text-lg text-muted-foreground mb-8">
+                Whether it's home repairs, deliveries, or digital tasks — find trusted professionals and pay only when satisfied.
+              </p>
+
+              <div className="grid sm:grid-cols-2 gap-4 mb-8">
+                {clientFeatures.map((feature, index) => (
+                  <motion.div
+                    key={feature.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="flex items-start gap-3 p-4 bg-muted/30 rounded-xl"
+                  >
+                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <feature.icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{feature.title}</h3>
+                      <p className="text-sm text-muted-foreground">{feature.description}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <Button size="lg" asChild>
+                <Link to="/auth?signup=true&role=client">
+                  Post Your First Task
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+            </motion.div>
+
+            {/* Visual */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-3xl p-8 lg:p-12">
+                <div className="bg-card border border-border rounded-2xl p-6 shadow-lg">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="font-semibold text-foreground">Your Task</h3>
+                    <span className="px-3 py-1 bg-warning/10 text-warning text-xs font-medium rounded-full">
+                      5 New Bids
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    {[
+                      { name: "John M.", rating: 4.9, price: "R750", eta: "Same day" },
+                      { name: "Sarah K.", rating: 4.8, price: "R800", eta: "Tomorrow" },
+                      { name: "Mike T.", rating: 5.0, price: "R850", eta: "Same day" },
+                    ].map((bid, i) => (
+                      <div key={i} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-semibold text-sm">
+                            {bid.name[0]}
+                          </div>
+                          <div>
+                            <p className="font-medium text-foreground text-sm">{bid.name}</p>
+                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                              <span className="text-warning">★</span> {bid.rating}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-primary">{bid.price}</p>
+                          <p className="text-xs text-muted-foreground">{bid.eta}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* For Taskers Section */}
+      <section id="for-taskers" className="py-20 lg:py-28 bg-muted/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            {/* Visual (left on desktop) */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative order-2 lg:order-1"
+            >
+              <div className="bg-gradient-to-br from-success/10 to-success/5 rounded-3xl p-8 lg:p-12">
+                <div className="bg-card border border-border rounded-2xl p-6 shadow-lg">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="font-semibold text-foreground">Your Earnings</h3>
+                    <span className="px-3 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
+                      This Month
+                    </span>
+                  </div>
+                  <div className="text-center py-4 mb-4">
+                    <p className="text-4xl font-bold text-success mb-1">R12,450</p>
+                    <p className="text-sm text-muted-foreground">from 18 completed tasks</p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="p-3 bg-muted/30 rounded-lg">
+                      <p className="text-lg font-bold text-foreground">23</p>
+                      <p className="text-xs text-muted-foreground">Tasks Done</p>
+                    </div>
+                    <div className="p-3 bg-muted/30 rounded-lg">
+                      <p className="text-lg font-bold text-foreground">4.9</p>
+                      <p className="text-xs text-muted-foreground">Rating</p>
+                    </div>
+                    <div className="p-3 bg-muted/30 rounded-lg">
+                      <p className="text-lg font-bold text-foreground">Gold</p>
+                      <p className="text-xs text-muted-foreground">Tier</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Content */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="order-1 lg:order-2"
+            >
+              <span className="inline-block px-4 py-1.5 bg-success/10 text-success text-sm font-medium rounded-full mb-4">
+                For Taskers
+              </span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+                Earn On Your
+                <br />
+                <span className="text-success">Own Terms</span>
+              </h2>
+              <p className="text-lg text-muted-foreground mb-8">
+                Set your rates, choose your jobs, and get paid securely. Build your reputation and grow your income.
+              </p>
+
+              <div className="grid sm:grid-cols-2 gap-4 mb-8">
+                {taskerFeatures.map((feature, index) => (
+                  <motion.div
+                    key={feature.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="flex items-start gap-3 p-4 bg-background rounded-xl border border-border"
+                  >
+                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
+                      <feature.icon className="h-5 w-5 text-success" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{feature.title}</h3>
+                      <p className="text-sm text-muted-foreground">{feature.description}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <Button size="lg" variant="outline" asChild>
+                <Link to="/auth?signup=true&role=tasker">
+                  Start Earning Today
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};

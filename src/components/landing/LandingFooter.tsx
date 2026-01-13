@@ -1,124 +1,181 @@
 import { Link } from "react-router-dom";
+import { Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
 import tradesafeLogo from "@/assets/tradesafe-logo.svg";
+
+const scrollToSection = (href: string) => {
+  const element = document.querySelector(href);
+  if (element) {
+    const offset = 80;
+    const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: elementPosition - offset,
+      behavior: "smooth",
+    });
+  }
+};
 
 export const LandingFooter = () => {
   return (
-    <footer className="bg-muted/50 border-t border-border">
-      <div className="mx-auto px-[15%] py-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+    <footer className="bg-foreground text-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-12">
           {/* Brand */}
-          <div className="col-span-2 md:col-span-1">
-            <Link to="/landing" className="inline-block mb-3">
+          <div className="col-span-2 lg:col-span-1">
+            <Link to="/landing" className="inline-block mb-4">
               <span className="font-anta text-2xl font-bold text-primary">Taskigate.</span>
             </Link>
-            <p className="text-sm text-muted-foreground mb-4">
-              South Africa's trusted task marketplace with secure escrow.
+            <p className="text-sm text-background/70 mb-4">
+              South Africa's trusted task marketplace with secure escrow protection.
             </p>
-            <img src={tradesafeLogo} alt="TradeSafe" className="h-14 mt-4" />
+            <div className="flex items-center gap-3">
+              <a
+                href="#"
+                className="w-8 h-8 rounded-full bg-background/10 flex items-center justify-center hover:bg-background/20 transition-colors"
+              >
+                <Facebook className="h-4 w-4" />
+              </a>
+              <a
+                href="#"
+                className="w-8 h-8 rounded-full bg-background/10 flex items-center justify-center hover:bg-background/20 transition-colors"
+              >
+                <Twitter className="h-4 w-4" />
+              </a>
+              <a
+                href="#"
+                className="w-8 h-8 rounded-full bg-background/10 flex items-center justify-center hover:bg-background/20 transition-colors"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+              <a
+                href="#"
+                className="w-8 h-8 rounded-full bg-background/10 flex items-center justify-center hover:bg-background/20 transition-colors"
+              >
+                <Linkedin className="h-4 w-4" />
+              </a>
+            </div>
           </div>
 
           {/* For Clients */}
           <div>
-            <h4 className="font-semibold text-foreground mb-3 text-sm">For Clients</h4>
-            <ul className="space-y-2 text-sm">
+            <h4 className="font-semibold text-background mb-4">For Clients</h4>
+            <ul className="space-y-3 text-sm">
               <li>
-                <Link to="/auth?signup=true&role=client" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link
+                  to="/auth?signup=true&role=client"
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   Post a Task
                 </Link>
               </li>
               <li>
-                <Link to="/landing#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  onClick={() => scrollToSection("#how-it-works")}
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   How It Works
-                </Link>
+                </button>
               </li>
               <li>
-                <Link to="/categories" className="text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  onClick={() => scrollToSection("#categories")}
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   Browse Categories
-                </Link>
+                </button>
               </li>
               <li>
-                <Link to="/landing#trust" className="text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  onClick={() => scrollToSection("#trust")}
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   Escrow Protection
-                </Link>
-              </li>
-              <li>
-                <Link to="/browse-taskers" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Find Taskers
-                </Link>
+                </button>
               </li>
             </ul>
           </div>
 
           {/* For Taskers */}
           <div>
-            <h4 className="font-semibold text-foreground mb-3 text-sm">For Taskers</h4>
-            <ul className="space-y-2 text-sm">
+            <h4 className="font-semibold text-background mb-4">For Taskers</h4>
+            <ul className="space-y-3 text-sm">
               <li>
-                <Link to="/auth?signup=true&role=tasker" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link
+                  to="/auth?signup=true&role=tasker"
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   Start Earning
                 </Link>
               </li>
               <li>
-                <Link to="/landing#trust" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Trust & Safety
-                </Link>
+                <button
+                  onClick={() => scrollToSection("#for-taskers")}
+                  className="text-background/70 hover:text-background transition-colors"
+                >
+                  Why Join
+                </button>
               </li>
               <li>
-                <Link to="/discover" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Browse Tasks
-                </Link>
+                <button
+                  onClick={() => scrollToSection("#pricing")}
+                  className="text-background/70 hover:text-background transition-colors"
+                >
+                  Fees & Payouts
+                </button>
               </li>
               <li>
-                <Link to="/leaderboard" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Leaderboard
-                </Link>
-              </li>
-              <li>
-                <Link to="/tier-progress" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Tier Benefits
-                </Link>
+                <button
+                  onClick={() => scrollToSection("#faqs")}
+                  className="text-background/70 hover:text-background transition-colors"
+                >
+                  FAQs
+                </button>
               </li>
             </ul>
           </div>
 
           {/* Company */}
           <div>
-            <h4 className="font-semibold text-foreground mb-3 text-sm">Company</h4>
-            <ul className="space-y-2 text-sm">
+            <h4 className="font-semibold text-background mb-4">Company</h4>
+            <ul className="space-y-3 text-sm">
               <li>
-                <Link to="/landing/about" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link
+                  to="/about"
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/landing/faq" className="text-muted-foreground hover:text-foreground transition-colors">
-                  FAQ
+                <Link
+                  to="/contact"
+                  className="text-background/70 hover:text-background transition-colors"
+                >
+                  Contact
                 </Link>
               </li>
               <li>
-                <Link to="/landing/contact" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/landing/terms" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link
+                  to="/terms"
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/landing/privacy" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link
+                  to="/privacy"
+                  className="text-background/70 hover:text-background transition-colors"
+                >
                   Privacy Policy
                 </Link>
               </li>
             </ul>
           </div>
-        </div>
 
-        {/* App Download Section */}
-        <div className="pt-6 border-t border-border mb-6">
-          <div className="flex flex-col items-center gap-3">
-            <p className="text-sm font-medium text-foreground">Get the App</p>
-            <div className="flex items-center gap-3">
+          {/* App Download */}
+          <div className="col-span-2 md:col-span-4 lg:col-span-1">
+            <h4 className="font-semibold text-background mb-4">Get the App</h4>
+            <div className="flex flex-col gap-3">
               <a
                 href="https://apps.apple.com"
                 target="_blank"
@@ -144,16 +201,21 @@ export const LandingFooter = () => {
                 />
               </a>
             </div>
+            <div className="mt-6">
+              <img src={tradesafeLogo} alt="TradeSafe" className="h-8 opacity-70" />
+            </div>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-muted-foreground">
+        {/* Bottom bar */}
+        <div className="pt-8 border-t border-background/10 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-sm text-background/60">
             © {new Date().getFullYear()} Taskigate. All rights reserved.
           </p>
-          <p className="text-xs text-muted-foreground">
-            Made with ❤️ in South Africa
-          </p>
+          <div className="flex items-center gap-6 text-sm text-background/60">
+            <span>🇿🇦 South Africa</span>
+            <span>Made with ❤️ in Johannesburg</span>
+          </div>
         </div>
       </div>
     </footer>
