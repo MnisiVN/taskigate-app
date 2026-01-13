@@ -2,49 +2,41 @@ import { motion } from "framer-motion";
 import { Shield, BadgeCheck, Lock, Headphones, CheckCircle } from "lucide-react";
 import tradesafeLogo from "@/assets/tradesafe-logo.svg";
 import { usePlatformStats } from "@/hooks/usePlatformStats";
-
-const trustFeatures = [
-  {
-    icon: Shield,
-    title: "Secure Escrow",
-    description: "Your money is held safely by TradeSafe until you approve the work.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "ID Verified Taskers",
-    description: "Every tasker goes through identity verification before they can bid.",
-  },
-  {
-    icon: Lock,
-    title: "Encrypted Payments",
-    description: "Bank-grade encryption protects all payment transactions.",
-  },
-  {
-    icon: Headphones,
-    title: "Dispute Support",
-    description: "Our team fairly mediates any issues between clients and taskers.",
-  },
-];
-
+const trustFeatures = [{
+  icon: Shield,
+  title: "Secure Escrow",
+  description: "Your money is held safely by TradeSafe until you approve the work."
+}, {
+  icon: BadgeCheck,
+  title: "ID Verified Taskers",
+  description: "Every tasker goes through identity verification before they can bid."
+}, {
+  icon: Lock,
+  title: "Encrypted Payments",
+  description: "Bank-grade encryption protects all payment transactions."
+}, {
+  icon: Headphones,
+  title: "Dispute Support",
+  description: "Our team fairly mediates any issues between clients and taskers."
+}];
 export const TrustSection = () => {
-  const { data: stats } = usePlatformStats();
-
-  return (
-    <section id="trust" className="py-20 lg:py-28 bg-muted/30">
-      <div className="mx-auto px-4 sm:px-6 lg:px-[15%]">
+  const {
+    data: stats
+  } = usePlatformStats();
+  return <section id="trust" className="py-20 lg:py-28 bg-muted/30">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left - Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Powered by
-              </span>
-              <img src={tradesafeLogo} alt="TradeSafe" className="h-6" />
-            </div>
+          <motion.div initial={{
+          opacity: 0,
+          x: -30
+        }} whileInView={{
+          opacity: 1,
+          x: 0
+        }} viewport={{
+          once: true
+        }}>
+            
 
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
               Trust & Social Proof
@@ -56,15 +48,17 @@ export const TrustSection = () => {
             </p>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              {trustFeatures.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex items-start gap-3 p-4 bg-background rounded-xl border border-border"
-                >
+              {trustFeatures.map((feature, index) => <motion.div key={feature.title} initial={{
+              opacity: 0,
+              y: 20
+            }} whileInView={{
+              opacity: 1,
+              y: 0
+            }} viewport={{
+              once: true
+            }} transition={{
+              delay: index * 0.1
+            }} className="flex items-start gap-3 p-4 bg-background rounded-xl border border-border">
                   <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                     <feature.icon className="h-5 w-5 text-primary" />
                   </div>
@@ -72,38 +66,48 @@ export const TrustSection = () => {
                     <h3 className="font-semibold text-foreground">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                   </div>
-                </motion.div>
-              ))}
+                </motion.div>)}
             </div>
           </motion.div>
 
           {/* Right - Stats & Visual */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
+          <motion.div initial={{
+          opacity: 0,
+          x: 30
+        }} whileInView={{
+          opacity: 1,
+          x: 0
+        }} viewport={{
+          once: true
+        }}>
             <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-3xl p-8 lg:p-12">
               {/* Stats counters */}
               <div className="grid grid-cols-2 gap-4 mb-6">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  className="bg-card border border-border rounded-xl p-5 text-center"
-                >
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.9
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} className="bg-card border border-border rounded-xl p-5 text-center">
                   <p className="text-3xl lg:text-4xl font-bold text-primary mb-1">
                     {stats?.completedTasks?.toLocaleString() || "5,000"}+
                   </p>
                   <p className="text-sm text-muted-foreground">Tasks Completed</p>
                 </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 }}
-                  className="bg-card border border-border rounded-xl p-5 text-center"
-                >
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.9
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.1
+              }} className="bg-card border border-border rounded-xl p-5 text-center">
                   <p className="text-3xl lg:text-4xl font-bold text-success mb-1">
                     {stats?.totalTaskers?.toLocaleString() || "1,200"}+
                   </p>
@@ -114,9 +118,7 @@ export const TrustSection = () => {
               {/* Testimonial quote */}
               <div className="bg-card border border-border rounded-xl p-6">
                 <div className="flex items-center gap-1 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-warning">★</span>
-                  ))}
+                  {[...Array(5)].map((_, i) => <span key={i} className="text-warning">★</span>)}
                 </div>
                 <blockquote className="text-foreground italic mb-4">
                   "Taskigate helped me find a reliable electrician in under 30 minutes. The escrow gave me peace of mind."
@@ -147,6 +149,5 @@ export const TrustSection = () => {
           </motion.div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
