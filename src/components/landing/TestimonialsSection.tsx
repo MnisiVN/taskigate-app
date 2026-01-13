@@ -81,7 +81,7 @@ export const TestimonialsSection = () => {
   const displayTestimonials = testimonials && testimonials.length > 0 ? testimonials : fallbackTestimonials;
 
   return (
-    <section className="py-20 lg:py-28">
+    <section className="py-20 lg:py-28 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
