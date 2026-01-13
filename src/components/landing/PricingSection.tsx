@@ -65,11 +65,11 @@ export const PricingSection = () => {
           >
             <div className="bg-gradient-to-br from-primary to-primary/80 rounded-3xl p-8 lg:p-12 text-primary-foreground">
               <div className="text-center mb-8">
-                <p className="text-primary-foreground/80 text-lg mb-2">Get started for</p>
+                <p className="text-primary-foreground/80 text-lg mb-2">Posting tasks is</p>
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-6xl lg:text-7xl font-bold">R0</span>
+                  <span className="text-6xl lg:text-7xl font-bold">Always Free</span>
                 </div>
-                <p className="text-primary-foreground/80 mt-2">Free to post your first task</p>
+                <p className="text-primary-foreground/80 mt-2">No hidden costs, ever</p>
               </div>
 
               <div className="bg-primary-foreground/10 backdrop-blur rounded-xl p-6 mb-6">
