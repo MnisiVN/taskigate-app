@@ -24,7 +24,7 @@ export const TrustSection = () => {
     data: stats
   } = usePlatformStats();
   return <section id="trust" className="py-20 lg:py-28 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto px-4 sm:px-6 lg:px-[15%]">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left - Content */}
           <motion.div initial={{
