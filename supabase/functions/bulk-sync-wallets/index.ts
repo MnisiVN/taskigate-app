@@ -135,21 +135,44 @@ Deno.serve(async (req) => {
         let newBalance = previousBalance;
         let transactionsImported = 0;
 
-        // Sync balance
+        // Sync balance - only sync available balance, preserve held_balance
         if (syncBalance) {
           const tradeSafeBalance = await fetchTradeSafeBalance(profile.tradesafe_token_id, accessToken);
+          const currentAvailable = wallet.balance || 0;
+          const diff = tradeSafeBalance - currentAvailable;
 
-          await supabase
-            .from('wallets')
-            .update({
-              balance: tradeSafeBalance,
-              held_balance: 0,
-              version: wallet.version + 1,
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', wallet.id);
+          // Only create ledger entry if there's a significant difference
+          if (Math.abs(diff) > 0.01) {
+            const syncEntryType = diff > 0 ? 'credit' : 'debit';
+            const syncDirection = diff > 0 ? 'IN' : 'OUT';
 
-          newBalance = tradeSafeBalance;
+            await supabase.from('wallet_ledger').insert({
+              wallet_id: wallet.id,
+              type: syncEntryType,
+              amount: Math.abs(diff),
+              direction: syncDirection,
+              status: 'posted',
+              external_provider: 'tradesafe_sync',
+              external_event_id: `bulk_sync_${Date.now()}_${wallet.id}`,
+              meta: { 
+                bulk_sync: true, 
+                delta: diff,
+                previous_balance: currentAvailable,
+                tradesafe_balance: tradeSafeBalance
+              }
+            });
+          }
+
+          // Recalculate properly - this will set both balance AND held_balance correctly
+          await supabase.rpc('recalculate_wallet_balance', { p_wallet_id: wallet.id });
+
+          // Fetch updated values
+          const { data: updated } = await supabase.from('wallets')
+            .select('balance, held_balance')
+            .eq('id', wallet.id)
+            .single();
+
+          newBalance = (updated?.balance || 0) + (updated?.held_balance || 0);
         }
 
         // Sync history
