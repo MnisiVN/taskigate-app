@@ -6,42 +6,117 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-const faqs = [
+const faqCategories = [
   {
-    question: "How does the escrow system work?",
-    answer:
-      "When you hire a tasker, your payment is held securely by TradeSafe (South Africa's leading escrow provider). The tasker only receives payment once you approve the completed work. This protects both clients and taskers.",
+    title: "General Questions",
+    faqs: [
+      {
+        question: "What is Taskigate?",
+        answer:
+          "Taskigate is South Africa's trusted task marketplace that connects people who need work done with skilled, verified taskers. From home repairs to deliveries, we make it easy to post tasks and get matched with the right person for the job.",
+      },
+      {
+        question: "How does Taskigate work?",
+        answer:
+          "It's simple: Post a task describing what you need, receive bids from verified taskers, choose the best fit, and pay securely through our TradeSafe escrow system. The tasker completes the work, you approve it, and payment is released.",
+      },
+      {
+        question: "Is Taskigate available in my area?",
+        answer:
+          "Taskigate is currently available across South Africa, with taskers in major cities including Johannesburg, Cape Town, Durban, Pretoria, and Port Elizabeth. We're expanding rapidly to cover more areas.",
+      },
+      {
+        question: "Do I need to download an app?",
+        answer:
+          "Taskigate works great in your browser on any device. You can also install it as a Progressive Web App (PWA) on your phone for an app-like experience with push notifications and offline access.",
+      },
+    ],
   },
   {
-    question: "Is it free to post a task?",
-    answer:
-      "Yes! Posting a task is completely free. You only pay a small platform fee (5-10%) when the task is successfully completed and you release payment to the tasker.",
+    title: "For Clients",
+    faqs: [
+      {
+        question: "How do I post a task?",
+        answer:
+          "Click 'Post a Task', describe what you need done, set your budget, choose a location, and add any relevant photos. Your task will be visible to qualified taskers who can then submit bids.",
+      },
+      {
+        question: "How do I choose the right tasker?",
+        answer:
+          "Review each tasker's profile, ratings, reviews, and bid details. You can see their verification status, completed tasks count, and read feedback from previous clients. Choose the tasker that best fits your needs and budget.",
+      },
+      {
+        question: "What if I'm not satisfied with the work?",
+        answer:
+          "If there's an issue with the completed work, you can request amendments or raise a dispute before releasing payment. Our support team will mediate fairly and help resolve any problems. Your payment is protected in escrow until you're satisfied.",
+      },
+      {
+        question: "Can I cancel a task after posting?",
+        answer:
+          "Yes, you can cancel a task before accepting a bid at no cost. If you've already funded escrow but work hasn't started, you can request a refund. Once work begins, cancellation terms depend on the specific situation.",
+      },
+    ],
   },
   {
-    question: "How are taskers verified?",
-    answer:
-      "All taskers must complete our ID verification process before they can bid on tasks. We verify their identity documents to ensure a safe and trustworthy marketplace.",
+    title: "For Taskers",
+    faqs: [
+      {
+        question: "How do I become a tasker?",
+        answer:
+          "Sign up, complete your profile with your skills and experience, then verify your identity through our KYC process. Once verified, you can start browsing and bidding on tasks that match your expertise.",
+      },
+      {
+        question: "How much can I earn?",
+        answer:
+          "Your earnings depend on the tasks you complete and your rates. Many taskers earn competitive rates for their skills. Set your own prices, choose your jobs, and build your reputation to attract higher-paying clients.",
+      },
+      {
+        question: "What are the tier levels?",
+        answer:
+          "Taskers progress through tiers (Bronze, Silver, Gold, Platinum) based on completed tasks, ratings, and reliability. Higher tiers unlock benefits like priority job matching, lower platform fees, and exclusive access to premium tasks.",
+      },
+      {
+        question: "How do I get more jobs?",
+        answer:
+          "Maintain high ratings by delivering quality work, respond quickly to task invitations, keep your profile complete and updated, and build a strong portfolio. Verified taskers with good reviews naturally attract more clients.",
+      },
+    ],
   },
   {
-    question: "What if I'm not satisfied with the work?",
-    answer:
-      "If there's an issue with the completed work, you can request revisions or raise a dispute. Our support team will mediate fairly and help resolve any problems before payment is released.",
-  },
-  {
-    question: "How do I get paid as a tasker?",
-    answer:
-      "Once the client approves your work, payment is instantly released to your Taskigate wallet. You can withdraw funds to your bank account at any time with fast, secure transfers.",
-  },
-  {
-    question: "Can I choose which tasks to bid on?",
-    answer:
-      "Absolutely! As a tasker, you have full control over which tasks you bid on, your pricing, and your availability. You choose the work that fits your skills and schedule.",
+    title: "Payments & Escrow",
+    faqs: [
+      {
+        question: "How does escrow protection work?",
+        answer:
+          "When you hire a tasker, your payment is held securely by TradeSafe (South Africa's leading escrow provider). The tasker only receives payment once you approve the completed work. This protects both clients and taskers.",
+      },
+      {
+        question: "What payment methods are accepted?",
+        answer:
+          "We accept EFT bank transfers, credit/debit cards, and instant EFT through our secure payment partners. All transactions are processed through TradeSafe for maximum security.",
+      },
+      {
+        question: "When do taskers get paid?",
+        answer:
+          "Once the client approves the completed work, payment is instantly released to your Taskigate wallet. You can then withdraw funds to your bank account anytime with fast, secure transfers.",
+      },
+      {
+        question: "What are the platform fees?",
+        answer:
+          "Posting a task is free. We charge a small platform fee (5-10% depending on your tier) only when a task is successfully completed. This covers payment processing, escrow protection, and platform maintenance.",
+      },
+      {
+        question: "How do I withdraw my earnings?",
+        answer:
+          "Navigate to your Wallet, click Withdraw, enter the amount, and confirm your bank details. Withdrawals are typically processed within 1-2 business days directly to your South African bank account.",
+      },
+    ],
   },
 ];
 
 export const FAQSection = () => {
   return (
-    <section id="faqs" className="py-20 lg:py-28">
+    <section id="faqs" className="py-20 lg:py-28 bg-muted/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -60,30 +135,37 @@ export const FAQSection = () => {
           </p>
         </motion.div>
 
-        <div className="max-w-3xl mx-auto">
-          <Accordion type="single" collapsible className="space-y-4">
-            {faqs.map((faq, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <AccordionItem
-                  value={`item-${index}`}
-                  className="bg-card border border-border rounded-xl px-6 data-[state=open]:border-primary/30"
-                >
-                  <AccordionTrigger className="text-left font-semibold text-foreground hover:text-primary hover:no-underline py-5">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground pb-5 leading-relaxed">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              </motion.div>
-            ))}
-          </Accordion>
+        <div className="max-w-4xl mx-auto space-y-10">
+          {faqCategories.map((category, categoryIndex) => (
+            <motion.div
+              key={category.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: categoryIndex * 0.1 }}
+            >
+              <h3 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-primary" />
+                {category.title}
+              </h3>
+              <Accordion type="single" collapsible className="space-y-3">
+                {category.faqs.map((faq, index) => (
+                  <AccordionItem
+                    key={index}
+                    value={`${category.title}-${index}`}
+                    className="bg-card border border-border rounded-xl px-6 data-[state=open]:border-primary/30"
+                  >
+                    <AccordionTrigger className="text-left font-medium text-foreground hover:text-primary hover:no-underline py-4">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pb-4 leading-relaxed">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
