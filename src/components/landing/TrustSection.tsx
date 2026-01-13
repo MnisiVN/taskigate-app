@@ -39,13 +39,6 @@ export const TrustSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Powered by
-              </span>
-              <img src={tradesafeLogo} alt="TradeSafe" className="h-6" />
-            </div>
-
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
               Trust & Social Proof
             </h2>
