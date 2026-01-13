@@ -152,7 +152,7 @@ export const HeroSection = () => {
               {stats?.completedTasks || 0}+ tasks completed this month
             </motion.div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-foreground leading-[1.1] tracking-tight mb-6">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-foreground leading-[1.1] tracking-tight mb-6">
               <span className="inline-block">
                 Post a Task.
               </span>
@@ -166,7 +166,7 @@ export const HeroSection = () => {
               </span>
             </h1>
 
-            <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+            <p className="text-base lg:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
               Taskigate connects people who need work done with skilled taskers nearby — <span className="text-foreground font-medium">fast</span>, <span className="text-primary font-medium">secure</span>, and <span className="text-success font-medium">fair</span>.
             </p>
 
