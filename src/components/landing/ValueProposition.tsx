@@ -63,7 +63,7 @@ export const ValueProposition = () => {
   return (
     <>
       {/* For Clients Section */}
-      <section id="for-clients" className="py-20 lg:py-28">
+      <section id="for-clients" className="py-20 lg:py-28 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             {/* Content */}
