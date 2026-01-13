@@ -41,8 +41,7 @@ export const CTASection = () => {
             </Button>
             <Button
               size="lg"
-              variant="secondary"
-              className="h-14 px-8 text-base font-semibold"
+              className="h-14 px-8 text-base font-semibold bg-white/10 border border-white/30 hover:bg-white/20"
               asChild
             >
               <Link to="/auth?signup=true&role=tasker">
