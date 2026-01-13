@@ -124,7 +124,7 @@ export const LandingFooter = () => {
 
           {/* App Download */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
-            <h4 className="font-semibold text-background mb-4">Get the App</h4>
+            <h4 className="font-semibold text-background mb-4">Get the Taskigate App</h4>
             <div className="flex flex-col gap-3">
               <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                 <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" className="h-10" />
