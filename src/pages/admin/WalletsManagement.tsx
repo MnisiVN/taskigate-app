@@ -89,19 +89,28 @@ const WalletsManagement = () => {
           description: `${data.message}${diffText}`,
         });
         
-        // Immediately update the cache with new balance
+        // Immediately update the cache with new balance and held_balance
         queryClient.setQueryData(['admin-wallets', undefined], (oldData: any[] | undefined) => {
           if (!oldData) return oldData;
           return oldData.map(w => 
             w.user_id === userId 
-              ? { ...w, balance: data.newBalance, updated_at: new Date().toISOString() }
+              ? { 
+                  ...w, 
+                  balance: data.newBalance, 
+                  held_balance: data.newHeldBalance ?? w.held_balance,
+                  updated_at: new Date().toISOString() 
+                }
               : w
           );
         });
         
         // Update selectedWallet if it's the one being synced
         if (selectedWallet?.user_id === userId) {
-          setSelectedWallet((prev: any) => prev ? { ...prev, balance: data.newBalance } : prev);
+          setSelectedWallet((prev: any) => prev ? { 
+            ...prev, 
+            balance: data.newBalance,
+            held_balance: data.newHeldBalance ?? prev.held_balance
+          } : prev);
         }
       }
     } catch (err: any) {
