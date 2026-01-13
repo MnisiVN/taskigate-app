@@ -129,7 +129,7 @@ export const HeroSection = () => {
       </div>
 
       <div className="mx-auto px-4 sm:px-6 lg:px-[15%] pt-32 pb-12 lg:pt-40 lg:pb-20">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Left Column - Content */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -218,10 +218,10 @@ export const HeroSection = () => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="relative hidden lg:flex items-center justify-center"
+            className="relative flex items-center justify-center order-last lg:order-none"
           >
             {/* Central illustration container */}
-            <div className="relative w-full max-w-lg">
+            <div className="relative w-full max-w-md lg:max-w-lg">
               {/* Background circle */}
               <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-success/10 rounded-full blur-2xl scale-110" />
               
