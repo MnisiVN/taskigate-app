@@ -41,9 +41,9 @@ const Landing = () => {
       <LandingNav />
       <main>
         <HeroSection />
+        <AboutSection />
         <HowItWorks />
         <ValueProposition />
-        <AboutSection />
         <CategoryShowcase />
         <TrustSection />
         <TestimonialsSection />
