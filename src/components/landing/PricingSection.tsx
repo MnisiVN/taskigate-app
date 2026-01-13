@@ -92,7 +92,7 @@ export const PricingSection = () => {
               </div>
 
               <p className="text-center text-sm text-primary-foreground/70">
-                Platform fee (5-10%) only charged upon successful task completion
+                Tasker platform fee (6-14%) based on Big Five tier — charged upon task completion
               </p>
             </div>
           </motion.div>
