@@ -6,6 +6,7 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { ValueProposition } from "@/components/landing/ValueProposition";
 import { CategoryShowcase } from "@/components/landing/CategoryShowcase";
 import { TrustSection } from "@/components/landing/TrustSection";
+import { AppPreviewSection } from "@/components/landing/AppPreviewSection";
 import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { FAQSection } from "@/components/landing/FAQSection";
@@ -46,6 +47,7 @@ const Landing = () => {
         <ValueProposition />
         <CategoryShowcase />
         <TrustSection />
+        <AppPreviewSection />
         <TestimonialsSection />
         <PricingSection />
         <FAQSection />
