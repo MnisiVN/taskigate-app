@@ -132,7 +132,7 @@ export const LandingFooter = () => {
                 <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-10" />
               </a>
               <a href="https://appgallery.huawei.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-                <img src="https://huaweimobileservices.com/wp-content/uploads/2019/12/AppGallery_DownssloadBadge_ENG.png" alt="Explore it on AppGallery" className="h-10" />
+                <img src="https://upload.wikimedia.org/wikipedia/commons/3/33/Huawei_AppGallery_black_badge_EN.svg" alt="Explore it on AppGallery" className="h-10" />
               </a>
             </div>
             <div className="mt-6">
