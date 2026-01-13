@@ -138,20 +138,20 @@ export const LandingFooter = () => {
             <h4 className="font-semibold text-background mb-4">Company</h4>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link
-                  to="/about"
+                <button
+                  onClick={() => scrollToSection("#about")}
                   className="text-background/70 hover:text-background transition-colors"
                 >
                   About Us
-                </Link>
+                </button>
               </li>
               <li>
-                <Link
-                  to="/contact"
+                <button
+                  onClick={() => scrollToSection("#contact")}
                   className="text-background/70 hover:text-background transition-colors"
                 >
                   Contact
-                </Link>
+                </button>
               </li>
               <li>
                 <Link

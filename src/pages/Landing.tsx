@@ -10,6 +10,8 @@ import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { FAQSection } from "@/components/landing/FAQSection";
 import { CTASection } from "@/components/landing/CTASection";
+import { AboutSection } from "@/components/landing/AboutSection";
+import { ContactSection } from "@/components/landing/ContactSection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 const Landing = () => {
@@ -46,6 +48,8 @@ const Landing = () => {
         <TestimonialsSection />
         <PricingSection />
         <FAQSection />
+        <AboutSection />
+        <ContactSection />
         <CTASection />
       </main>
       <LandingFooter />
