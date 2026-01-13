@@ -43,12 +43,12 @@ const Landing = () => {
         <HeroSection />
         <HowItWorks />
         <ValueProposition />
+        <AboutSection />
         <CategoryShowcase />
         <TrustSection />
         <TestimonialsSection />
         <PricingSection />
         <FAQSection />
-        <AboutSection />
         <ContactSection />
         <CTASection />
       </main>

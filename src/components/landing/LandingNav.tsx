@@ -6,11 +6,12 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
   { label: "How It Works", href: "#how-it-works" },
+  { label: "About Us", href: "#about" },
   { label: "For Clients", href: "#for-clients" },
   { label: "For Taskers", href: "#for-taskers" },
-  { label: "Categories", href: "#categories" },
   { label: "Pricing", href: "#pricing" },
   { label: "FAQs", href: "#faqs" },
+  { label: "Contact", href: "#contact" },
 ];
 
 export const LandingNav = () => {
