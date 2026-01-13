@@ -41,12 +41,14 @@ export const CTASection = () => {
             </Button>
             <Button
               size="lg"
-              className="h-14 px-8 text-base font-semibold bg-white/10 border border-white/30 hover:bg-white/20"
+              variant="secondary"
+              className="h-14 px-8 text-base font-semibold"
               asChild
             >
               <Link to="/auth?signup=true&role=tasker">
                 <Users className="mr-2 h-5 w-5" />
                 Join as a Tasker
+                <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
           </div>
