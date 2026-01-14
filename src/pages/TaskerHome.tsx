@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { Bell, Search, DollarSign, Briefcase, TrendingUp, Star, Timer, Award, Target, CheckCircle, Plus, MapPin, Clock, ChevronRight, Sparkles, Users, User, Trophy, Mail, AlertTriangle, MessageCircle, Calendar, ShieldCheck, Play, AlertOctagon, Circle, RefreshCw, Quote, Ban, Wallet, Send, Heart } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useTasks";
 import { useTradeSafeBalance } from "@/hooks/useTradeSafeBalance";
@@ -386,7 +385,6 @@ const TaskerHome = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col lg:pl-64">
         <TaskerHomeSkeleton />
-        <BottomNav />
       </div>
     );
   }
@@ -1153,7 +1151,6 @@ const TaskerHome = () => {
       </div>
 
     </motion.div>
-    <BottomNav />
   </>;
 };
 export default TaskerHome;

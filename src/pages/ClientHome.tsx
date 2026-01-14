@@ -4,7 +4,6 @@ import { Bell, Search, PlusCircle, Briefcase, Wallet, Star, ShieldCheck, Gift, S
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
-import { BottomNav } from "@/components/BottomNav";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useMyTasks } from "@/hooks/useTasks";
@@ -347,7 +346,6 @@ const ClientHome = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col lg:pl-64">
         <ClientHomeSkeleton />
-        <BottomNav />
       </div>
     );
   }
@@ -992,7 +990,6 @@ const ClientHome = () => {
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
     </motion.div>
-    <BottomNav />
   </>;
 };
 export default ClientHome;
