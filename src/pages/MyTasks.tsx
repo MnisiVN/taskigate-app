@@ -496,7 +496,7 @@ export default function MyTasks() {
 
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                           <MapPin className="w-3 h-3" />
-                          <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
+                          <span className={cn("truncate max-w-[180px]", isRemote && "text-primary font-medium")}>
                             {isRemote ? "Remote" : task.location}
                           </span>
                         </div>
