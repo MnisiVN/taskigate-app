@@ -391,12 +391,13 @@ const TaskerHome = () => {
     );
   }
 
-  return <motion.div 
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    transition={{ duration: 0.3, ease: "easeOut" }}
-    className="min-h-screen bg-background flex flex-col lg:pl-64"
-  >
+  return <>
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="min-h-screen bg-background flex flex-col lg:pl-64"
+    >
       {/* Suspension Banner - Full Width at Top */}
       {suspensionStatus?.isSuspended && <div className="bg-destructive text-destructive-foreground px-4 py-3 lg:ml-0">
           <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-5xl mx-auto flex items-center gap-3">
@@ -1151,8 +1152,8 @@ const TaskerHome = () => {
         </div>
       </div>
 
-      <BottomNav />
-
-    </motion.div>;
+    </motion.div>
+    <BottomNav />
+  </>;
 };
 export default TaskerHome;
