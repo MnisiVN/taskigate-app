@@ -1023,7 +1023,7 @@ export default function Discover() {
             </div>
             
             {/* Load more trigger */}
-            <div ref={loadMoreRef} className="py-6 text-center">
+            <div ref={loadMoreRef} className="text-center">
               {hasMore ? (
                 <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
               ) : visibleTasks.length > 0 && (
