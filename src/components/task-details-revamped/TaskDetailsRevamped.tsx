@@ -129,6 +129,8 @@ export const TaskDetailsRevamped = ({
   const [isTaskOwner, setIsTaskOwner] = useState(false);
   const [isTasker, setIsTasker] = useState(false);
   const [isAssignedTasker, setIsAssignedTasker] = useState(false);
+  const [hasInitializedUserContext, setHasInitializedUserContext] = useState(false);
+  const [hasFetchedBidCount, setHasFetchedBidCount] = useState(false);
   const [totalBidCount, setTotalBidCount] = useState<number>(0);
   const [processingBid, setProcessingBid] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Processing...");
@@ -264,38 +266,65 @@ export const TaskDetailsRevamped = ({
 
   // Initialize user state
   useEffect(() => {
+    let cancelled = false;
+
     const initializeUser = async () => {
-      if (!user) return;
+      if (!user) {
+        if (!cancelled) setHasInitializedUserContext(true);
+        return;
+      }
+
       setCurrentUserId(user.id);
       setIsTaskOwner(user.id === task.client_id);
-      const {
-        data: profile
-      } = await supabase.from("profiles").select("role").eq("user_id", user.id).single();
-      setIsTasker(profile?.role === "tasker" || profile?.role === "admin");
-      const acceptedBid = bids?.find(bid => bid.status === "accepted");
-      setIsAssignedTasker(!!acceptedBid && acceptedBid.tasker_id === user.id);
-    };
-    const fetchBidCount = async () => {
-      const {
-        data,
-        error
-      } = await supabase.rpc("get_task_bid_count", {
-        task_uuid: task.id
-      });
-      if (!error && data !== null) {
-        setTotalBidCount(data);
+
+      try {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("user_id", user.id)
+          .single();
+
+        if (cancelled) return;
+
+        setIsTasker(profile?.role === "tasker" || profile?.role === "admin");
+
+        const acceptedBid = bids?.find((bid) => bid.status === "accepted");
+        setIsAssignedTasker(!!acceptedBid && acceptedBid.tasker_id === user.id);
+      } finally {
+        if (!cancelled) setHasInitializedUserContext(true);
       }
     };
+
+    const fetchBidCount = async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_task_bid_count", {
+          task_uuid: task.id,
+        });
+        if (!error && data !== null) {
+          setTotalBidCount(data);
+        }
+      } finally {
+        if (!cancelled) setHasFetchedBidCount(true);
+      }
+    };
+
     initializeUser();
     fetchBidCount();
+
+    return () => {
+      cancelled = true;
+    };
   }, [task.client_id, task.id, task.status, bids, user]);
-  const userBid = bids?.find(bid => bid.tasker_id === currentUserId);
+  const resolvedUserId = currentUserId ?? user?.id ?? null;
+  const resolvedIsTaskOwner = (resolvedUserId !== null && resolvedUserId === task.client_id) || isTaskOwner;
+
+  const userBid = resolvedUserId ? bids?.find((bid) => bid.tasker_id === resolvedUserId) : undefined;
   const acceptedBid = bids?.find(bid => bid.status === "accepted");
   const isTaskAssigned = !!acceptedBid;
   const isProfileComplete = profileCompletion?.isComplete ?? false;
-  const canBid = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker && isProfileComplete;
-  const canBidButProfileIncomplete = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && isTasker && !isProfileComplete;
-  const shouldShowBecomeTaskerInvite = !bidsLoading && currentUserId && !isTaskOwner && !userBid && task.status === "open" && !isTasker;
+  const canBid = !bidsLoading && resolvedUserId && !resolvedIsTaskOwner && !userBid && task.status === "open" && isTasker && isProfileComplete;
+  const canBidButProfileIncomplete = !bidsLoading && resolvedUserId && !resolvedIsTaskOwner && !userBid && task.status === "open" && isTasker && !isProfileComplete;
+  const shouldShowBecomeTaskerInvite = !bidsLoading && resolvedUserId && !resolvedIsTaskOwner && !userBid && task.status === "open" && !isTasker;
   const pendingAmendment = amendments?.find(a => a.status === "pending");
   const declinedAmendment = amendments?.find(a => a.status === "declined" || a.status === "amendment_rejected");
   const activeEscalation = amendments?.find(a => a.escalated_at && !a.marketplace_decision) || null;
@@ -934,7 +963,8 @@ export const TaskDetailsRevamped = ({
     return null;
   };
   const bottomBarConfig = getBottomBarConfig();
-
+  const expectsBottomBar = task.status !== "completed" && task.status !== "cancelled" && task.status !== "cancelled_pending_refund";
+  const showBottomBarSkeleton = expectsBottomBar && !bottomBarConfig && (!hasInitializedUserContext || !hasFetchedBidCount);
   // Get loading overlay message
   const getLoadingMessage = () => {
     if (processingBid) return loadingMessage;
@@ -1892,8 +1922,17 @@ export const TaskDetailsRevamped = ({
             </>}
         </div>
 
-        {/* Sticky Bottom Bar - Height h-12 for primary buttons */}
-        {bottomBarConfig && <TaskStickyBottomBar {...bottomBarConfig} />}
+        {/* Sticky Bottom Bar - Keep layout stable while bottom bar config loads */}
+        {bottomBarConfig ? (
+          <TaskStickyBottomBar {...bottomBarConfig} />
+        ) : showBottomBarSkeleton ? (
+          <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-3 z-50">
+            <div className="flex gap-2">
+              <div className="relative overflow-hidden h-10 w-10 rounded-xl bg-muted before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-foreground/10 before:to-transparent" />
+              <div className="relative overflow-hidden h-10 flex-1 rounded-xl bg-muted before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-foreground/10 before:to-transparent" />
+            </div>
+          </div>
+        ) : null}
 
         {/* Modals */}
         <FullscreenPhotoGallery open={isPhotoGalleryOpen} onClose={() => setIsPhotoGalleryOpen(false)} photos={photoGalleryPhotos.length > 0 ? photoGalleryPhotos : task.photos || []} initialIndex={photoGalleryInitialIndex} initialView={photoGalleryInitialView} />

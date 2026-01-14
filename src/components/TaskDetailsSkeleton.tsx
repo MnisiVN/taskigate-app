@@ -20,9 +20,9 @@ export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <div className="h-5 w-32 rounded bg-primary-foreground/20 animate-pulse" />
+          <div className="relative overflow-hidden h-5 w-32 rounded bg-primary-foreground/15 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-primary-foreground/25 before:to-transparent" />
           <div className="flex-1" />
-          <div className="h-9 w-9 rounded-md bg-primary-foreground/20 animate-pulse" />
+          <div className="relative overflow-hidden h-9 w-9 rounded-md bg-primary-foreground/15 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-primary-foreground/25 before:to-transparent" />
         </div>
       </div>
       
