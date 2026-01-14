@@ -19,7 +19,9 @@ export interface SearchFilters {
   invitedOnly: boolean;
 }
 
-const DEFAULT_FILTERS: SearchFilters = {
+type AppRole = 'client' | 'tasker' | 'admin' | null | undefined;
+
+const getDefaultFilters = (role?: AppRole): SearchFilters => ({
   searchQuery: '',
   categorySlug: '',
   minBudget: 0,
@@ -27,36 +29,64 @@ const DEFAULT_FILTERS: SearchFilters = {
   locationType: '',
   isUrgent: null,
   sortBy: 'recommended',
-  availableTasksOnly: true,
+  // These are tasker-only controls; for clients/admin keep them off
+  availableTasksOnly: role === 'tasker',
   tasksWithNoBids: false,
   location: '',
   invitedOnly: false,
-};
+});
 
 // Load initial filters from localStorage
-const getInitialFilters = (): SearchFilters => {
+const getInitialFilters = (role?: AppRole): SearchFilters => {
+  const defaults = getDefaultFilters(role);
+
   try {
     const saved = localStorage.getItem('discoverFilterPreferences');
     if (saved) {
       const parsed = JSON.parse(saved);
       return {
-        ...DEFAULT_FILTERS,
+        ...defaults,
         isUrgent: parsed.isUrgent ?? null,
-        tasksWithNoBids: parsed.tasksWithNoBids ?? false,
         sortBy: parsed.sortBy ?? 'recommended',
-        availableTasksOnly: parsed.availableTasksOnly ?? true,
+        // Only taskers should restore these prefs
+        ...(role === 'tasker'
+          ? {
+              tasksWithNoBids: parsed.tasksWithNoBids ?? false,
+              availableTasksOnly: parsed.availableTasksOnly ?? true,
+            }
+          : {
+              tasksWithNoBids: false,
+              availableTasksOnly: false,
+            }),
       };
     }
   } catch {
     // Ignore parse errors
   }
-  return DEFAULT_FILTERS;
+
+  return defaults;
 };
 
-export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userId?: string | null) => {
-  const [filters, setFilters] = useState<SearchFilters>(getInitialFilters);
+export const useTaskSearch = (
+  tasks: Task[],
+  userLocation?: string | null,
+  userId?: string | null,
+  role?: AppRole
+) => {
+  const [filters, setFilters] = useState<SearchFilters>(() => getInitialFilters(role));
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // If the user is not a tasker, forcibly disable tasker-only filters
+  useEffect(() => {
+    if (role !== 'tasker' && (filters.availableTasksOnly || filters.tasksWithNoBids)) {
+      setFilters(prev => ({
+        ...prev,
+        availableTasksOnly: false,
+        tasksWithNoBids: false,
+      }));
+    }
+  }, [role, filters.availableTasksOnly, filters.tasksWithNoBids]);
 
   // Debounce search query
   useEffect(() => {
@@ -68,6 +98,15 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
   }, [filters.searchQuery]);
 
   const filteredTasks = useMemo(() => {
+    const effectiveFilters =
+      role === 'tasker'
+        ? filters
+        : {
+            ...filters,
+            availableTasksOnly: false,
+            tasksWithNoBids: false,
+          };
+
     let result = [...tasks];
 
     // Search filter
@@ -82,50 +121,49 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
     }
 
     // Category filter
-    if (filters.categorySlug) {
-      result = result.filter(task => task.category_slug === filters.categorySlug);
+    if (effectiveFilters.categorySlug) {
+      result = result.filter(task => task.category_slug === effectiveFilters.categorySlug);
     }
 
     // Budget filter
-    result = result.filter(task => 
-      task.budget >= filters.minBudget && 
-      task.budget <= filters.maxBudget
+    result = result.filter(
+      task => task.budget >= effectiveFilters.minBudget && task.budget <= effectiveFilters.maxBudget
     );
 
     // Location type filter
-    if (filters.locationType) {
-      result = result.filter(task => task.location_type === filters.locationType);
+    if (effectiveFilters.locationType) {
+      result = result.filter(task => task.location_type === effectiveFilters.locationType);
     }
 
     // Urgency filter
-    if (filters.isUrgent !== null) {
-      result = result.filter(task => task.is_urgent === filters.isUrgent);
+    if (effectiveFilters.isUrgent !== null) {
+      result = result.filter(task => task.is_urgent === effectiveFilters.isUrgent);
     }
 
-    // Available tasks only filter
-    if (filters.availableTasksOnly) {
+    // Available tasks only filter (tasker-only)
+    if (effectiveFilters.availableTasksOnly) {
       result = result.filter(task => task.status === 'open');
     }
 
-    // Tasks with no bids filter
-    if (filters.tasksWithNoBids) {
+    // Tasks with no bids filter (tasker-only)
+    if (effectiveFilters.tasksWithNoBids) {
       result = result.filter(task => !task.bid_count || task.bid_count === 0);
     }
 
     // Location filter
-    if (filters.location) {
-      result = result.filter(task => 
-        task.location?.toLowerCase().includes(filters.location.toLowerCase())
+    if (effectiveFilters.location) {
+      result = result.filter(task =>
+        task.location?.toLowerCase().includes(effectiveFilters.location.toLowerCase())
       );
     }
 
     // Invited only filter - show tasks where user is preferred tasker
-    if (filters.invitedOnly && userId) {
+    if (effectiveFilters.invitedOnly && userId) {
       result = result.filter(task => task.preferred_tasker_id === userId);
     }
 
     // Sort based on sortBy - NEVER filter, only sort
-    switch (filters.sortBy) {
+    switch (effectiveFilters.sortBy) {
       case 'recommended':
         // Combination of recency and bid activity
         result.sort((a, b) => {
@@ -151,10 +189,12 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
         if (userLocation) {
           const userCity = userLocation.split(',')[0].trim().toLowerCase();
           result.sort((a, b) => {
-            const aMatches = a.location?.split(',')[0]?.trim().toLowerCase().includes(userCity) || 
-                            userCity.includes(a.location?.split(',')[0]?.trim().toLowerCase() || '');
-            const bMatches = b.location?.split(',')[0]?.trim().toLowerCase().includes(userCity) ||
-                            userCity.includes(b.location?.split(',')[0]?.trim().toLowerCase() || '');
+            const aMatches =
+              a.location?.split(',')[0]?.trim().toLowerCase().includes(userCity) ||
+              userCity.includes(a.location?.split(',')[0]?.trim().toLowerCase() || '');
+            const bMatches =
+              b.location?.split(',')[0]?.trim().toLowerCase().includes(userCity) ||
+              userCity.includes(b.location?.split(',')[0]?.trim().toLowerCase() || '');
             if (aMatches && !bMatches) return -1;
             if (!aMatches && bMatches) return 1;
             // Secondary sort: tasks with location before those without
@@ -184,44 +224,65 @@ export const useTaskSearch = (tasks: Task[], userLocation?: string | null, userI
     }
 
     return result;
-  }, [tasks, debouncedSearch, filters, userLocation, userId]);
+  }, [tasks, debouncedSearch, filters, userLocation, userId, role]);
 
   const updateFilter = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 
   const clearFilters = () => {
-    setFilters(DEFAULT_FILTERS);
+    setFilters(getDefaultFilters(role));
   };
 
-  // Persist isUrgent, tasksWithNoBids, sortBy, and availableTasksOnly to localStorage
+  // Persist user prefs to localStorage
+  // - taskers: persist availability toggles too
+  // - clients/admin: ignore availability toggles entirely
   useEffect(() => {
     try {
       const saved = localStorage.getItem('discoverFilterPreferences');
       const current = saved ? JSON.parse(saved) : {};
-      localStorage.setItem('discoverFilterPreferences', JSON.stringify({
+
+      const base = {
         ...current,
         isUrgent: filters.isUrgent,
-        tasksWithNoBids: filters.tasksWithNoBids,
         sortBy: filters.sortBy,
-        availableTasksOnly: filters.availableTasksOnly,
-      }));
+      };
+
+      const next =
+        role === 'tasker'
+          ? {
+              ...base,
+              tasksWithNoBids: filters.tasksWithNoBids,
+              availableTasksOnly: filters.availableTasksOnly,
+            }
+          : base;
+
+      localStorage.setItem('discoverFilterPreferences', JSON.stringify(next));
     } catch {
       // Ignore storage errors
     }
-  }, [filters.isUrgent, filters.tasksWithNoBids, filters.sortBy, filters.availableTasksOnly]);
+  }, [filters.isUrgent, filters.tasksWithNoBids, filters.sortBy, filters.availableTasksOnly, role]);
 
   const activeFiltersCount = useMemo(() => {
+    const effectiveFilters =
+      role === 'tasker'
+        ? filters
+        : {
+            ...filters,
+            availableTasksOnly: false,
+            tasksWithNoBids: false,
+          };
+
     let count = 0;
-    if (filters.searchQuery) count++;
-    if (filters.categorySlug) count++;
-    if (filters.minBudget > 0 || filters.maxBudget < 100000) count++;
+    if (effectiveFilters.searchQuery) count++;
+    if (effectiveFilters.categorySlug) count++;
+    if (effectiveFilters.minBudget > 0 || effectiveFilters.maxBudget < 100000) count++;
     // locationType and isUrgent filters do not add to badge count
-    if (filters.availableTasksOnly) count++;
-    if (filters.tasksWithNoBids) count++;
-    if (filters.location) count++;
+    if (role === 'tasker' && effectiveFilters.availableTasksOnly) count++;
+    if (role === 'tasker' && effectiveFilters.tasksWithNoBids) count++;
+    if (effectiveFilters.location) count++;
     return count;
-  }, [filters]);
+  }, [filters, role]);
 
   return {
     filters,
