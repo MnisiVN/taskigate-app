@@ -390,20 +390,16 @@ export default function TaskerMyTasks() {
                         </div>}
 
                       <div className="space-y-1.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                              {task.title}
-                            </h3>
-                          </div>
-                          <div className="shrink-0">
-                            <span className="font-bold text-base text-primary">{displayBudget}</span>
-                          </div>
-                        </div>
+                        <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                          {task.title}
+                        </h3>
 
-                        <div className="flex items-center gap-1.5 text-xs">
-                          <CategoryIcon className="h-3.5 w-3.5 text-primary" />
-                          <span className="text-primary/80 font-medium">{categoryName}</span>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-1.5">
+                            <CategoryIcon className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-primary/80 font-medium">{categoryName}</span>
+                          </div>
+                          <span className="font-bold text-base text-primary">{displayBudget}</span>
                         </div>
 
                         
