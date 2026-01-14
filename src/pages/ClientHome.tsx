@@ -358,7 +358,7 @@ const ClientHome = () => {
       className="min-h-screen bg-background flex flex-col lg:pl-64"
     >
       {/* Header - Full Width */}
-      <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-5 lg:rounded-none rounded-b-xl border-b border-border">
+      <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-4 lg:rounded-none rounded-b-xl border-b border-border">
         <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
           <div className="flex items-center justify-between mb-2.5 pt-3">
             <div className="flex items-center gap-2.5">
@@ -383,10 +383,9 @@ const ClientHome = () => {
           state: {
             focusSearch: true
           }
-        })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 py-2 min-h-[36px] active:bg-muted transition-colors">
+        })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 h-8 active:bg-muted transition-colors">
             <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
             <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for electricians, cleaners, or more…</span>
-            
           </button>
         </div>
       </div>
