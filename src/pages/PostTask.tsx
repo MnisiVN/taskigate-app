@@ -1101,7 +1101,7 @@ const PostTask = () => {
                     </Popover>
                   </div>}
 
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border">
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border min-h-[60px]">
                   <Checkbox id="has-preferred-time" checked={form.watch("hasPreferredTime")} onCheckedChange={checked => form.setValue("hasPreferredTime", checked as boolean)} className="h-4 w-4" />
                   <Label htmlFor="has-preferred-time" className="cursor-pointer text-xs font-medium flex-1">
                     I have a preferred time
@@ -1115,7 +1115,7 @@ const PostTask = () => {
                     <Input id="preferred-time" type="time" {...form.register("preferredTime")} className="h-11 text-sm border-2 focus-visible:ring-offset-0" />
                   </div>}
 
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-warning/30">
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-card border border-warning/30 min-h-[60px]">
                   <Checkbox id="is-urgent" checked={form.watch("isUrgent")} onCheckedChange={checked => form.setValue("isUrgent", checked as boolean)} className="h-4 w-4" />
                   <Label htmlFor="is-urgent" className="cursor-pointer flex-1">
                     <div className="flex items-center gap-2">
