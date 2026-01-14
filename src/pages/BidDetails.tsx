@@ -12,9 +12,10 @@ import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { FullscreenPhotoGallery } from "@/components/FullscreenPhotoGallery";
 import { TaskSection } from "@/components/task-details-revamped/TaskSection";
 import { TaskClientCard } from "@/components/task-details-revamped/TaskClientCard";
-import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, Tag, AlertTriangle, MapPin } from "lucide-react";
+import { ArrowLeft, Star, Clock, CheckCircle2, MessageCircle, ImageIcon, AlertCircle, Shield, Award, Calendar, CheckCircle, User, FileText, Briefcase, CreditCard, ClipboardList, Tag, AlertTriangle, MapPin, TrendingUp, Zap } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { useState } from "react";
+import { calculateBidScore, getBadgeInfo, type BidBadge } from "@/lib/bidBadges";
+import { useState, useMemo } from "react";
 import { cn, formatName } from "@/lib/utils";
 import { useUpdateBidStatus } from "@/hooks/useBids";
 import { useToast } from "@/hooks/use-toast";
@@ -251,6 +252,31 @@ export default function BidDetails() {
   const taskerEarnings = bid?.amount ? bid.amount - platformFee : 0;
 
   const taskerName = formatName(bid?.profiles?.first_name, bid?.profiles?.last_name);
+
+  // Calculate bid badges (use single-bid array since we don't have other bids in detail view)
+  const bidBadges = useMemo(() => {
+    if (!bid) return [];
+    // We calculate with single bid - best-price won't apply, but other badges will
+    const { badges } = calculateBidScore(bid, [bid]);
+    return badges;
+  }, [bid]);
+
+  const getBadgeIcon = (iconName: string) => {
+    switch (iconName) {
+      case "Star":
+        return Star;
+      case "Award":
+        return Award;
+      case "TrendingUp":
+        return TrendingUp;
+      case "Zap":
+        return Zap;
+      case "CheckCircle":
+        return CheckCircle;
+      default:
+        return CheckCircle;
+    }
+  };
 
   if (isLoading) {
     return (
@@ -490,21 +516,26 @@ export default function BidDetails() {
         </div>
       </div>
       
-      {/* Badges */}
-      <div className="flex flex-wrap gap-1.5 mt-3">
-        {bid.profiles?.kyc_status === 'verified' && (
-          <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full bg-success/10 text-success border-success/20">
-            <Shield className="h-3 w-3 mr-1" />
-            Verified
-          </Badge>
-        )}
-        {(taskerLiveRating?.totalReviews ?? 0) > 50 && (
-          <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full bg-warning/10 text-warning border-warning/20">
-            <Award className="h-3 w-3 mr-1" />
-            Top Rated
-          </Badge>
-        )}
-      </div>
+      {/* Badges - use calculated badges */}
+      {bidBadges.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mt-3">
+          {bidBadges.slice(0, 4).map((badge) => {
+            const info = getBadgeInfo(badge);
+            if (!info) return null;
+            const Icon = getBadgeIcon(info.iconName);
+            return (
+              <Badge
+                key={badge}
+                variant="outline"
+                className={cn("text-[10px] px-2 py-0.5 rounded-full", info.className)}
+              >
+                <Icon className="h-3 w-3 mr-1" />
+                {info.label}
+              </Badge>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 

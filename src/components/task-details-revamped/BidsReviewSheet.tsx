@@ -1,14 +1,16 @@
-import { useState, useMemo } from "react";
-import { Star, Clock, CheckCircle, TrendingUp, Award, Zap, ChevronRight, X } from "lucide-react";
+import { useMemo } from "react";
+import { Star, Clock, CheckCircle, TrendingUp, Award, Zap, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { formatDistanceToNow, differenceInHours } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 import { formatName } from "@/lib/utils";
+import { calculateBidScore, getBadgeInfo, type BidBadge } from "@/lib/bidBadges";
+
 interface Bid {
   id: string;
   amount: number;
@@ -26,6 +28,7 @@ interface Bid {
     kyc_status?: string;
   };
 }
+
 interface BidsReviewSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -38,81 +41,20 @@ interface BidsReviewSheetProps {
   onViewBid: (bidId: string) => void;
 }
 
-// Calculate bid score based on multiple factors
-const calculateBidScore = (bid: Bid, allBids: Bid[]): {
-  score: number;
-  badges: string[];
-} => {
-  let score = 0;
-  const badges: string[] = [];
-
-  // Rating score (max 40 points)
-  const rating = bid.profiles?.rating || 0;
-  score += rating / 5 * 40;
-  if (rating >= 4.8) badges.push("top-rated");
-
-  // Reviews score (max 25 points)
-  const reviews = bid.profiles?.total_reviews || 0;
-  const maxReviews = Math.max(...allBids.map(b => b.profiles?.total_reviews || 0), 1);
-  score += Math.min(reviews, maxReviews) / maxReviews * 25;
-  if (reviews >= 50) badges.push("experienced");
-
-  // Price competitiveness (max 20 points)
-  const prices = allBids.map(b => b.amount);
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
-  const priceRange = maxPrice - minPrice || 1;
-  const priceScore = (maxPrice - bid.amount) / priceRange * 20;
-  score += priceScore;
-  if (bid.amount === minPrice && allBids.length > 1) badges.push("best-price");
-
-  // Recency score (max 15 points)
-  const hoursAgo = differenceInHours(new Date(), new Date(bid.created_at));
-  const recencyScore = Math.max(0, 15 - hoursAgo * 0.5);
-  score += recencyScore;
-  if (hoursAgo < 1) badges.push("fast-response");
-
-  // Verified bonus
-  if (bid.profiles?.kyc_status === "verified") badges.push("verified");
-  return {
-    score,
-    badges
-  };
-};
-const getBadgeInfo = (badge: string) => {
-  switch (badge) {
-    case "top-rated":
-      return {
-        label: "Top Rated",
-        icon: Star,
-        className: "bg-warning/10 text-warning border-warning/20"
-      };
-    case "experienced":
-      return {
-        label: "Experienced",
-        icon: Award,
-        className: "bg-primary/10 text-primary border-primary/20"
-      };
-    case "best-price":
-      return {
-        label: "Best Price",
-        icon: TrendingUp,
-        className: "bg-success/10 text-success border-success/20"
-      };
-    case "fast-response":
-      return {
-        label: "Quick Reply",
-        icon: Zap,
-        className: "bg-violet-500/10 text-violet-600 border-violet-500/20"
-      };
-    case "verified":
-      return {
-        label: "Verified",
-        icon: CheckCircle,
-        className: "bg-primary/10 text-primary border-primary/20"
-      };
+const getBadgeIcon = (iconName: string) => {
+  switch (iconName) {
+    case "Star":
+      return Star;
+    case "Award":
+      return Award;
+    case "TrendingUp":
+      return TrendingUp;
+    case "Zap":
+      return Zap;
+    case "CheckCircle":
+      return CheckCircle;
     default:
-      return null;
+      return CheckCircle;
   }
 };
 export const BidsReviewSheet = ({
@@ -249,7 +191,7 @@ export const BidsReviewSheet = ({
                       {bid.badges.slice(0, 3).map(badge => {
                   const info = getBadgeInfo(badge);
                   if (!info) return null;
-                  const Icon = info.icon;
+                  const Icon = getBadgeIcon(info.iconName);
                   return <Badge key={badge} variant="outline" className={cn("text-[9px] px-1.5 py-0 h-5 rounded-full", info.className)}>
                             <Icon className="h-2.5 w-2.5 mr-0.5" />
                             {info.label}
