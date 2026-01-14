@@ -1042,7 +1042,7 @@ export default function Discover() {
         <button 
           onClick={() => navigate('/post-task-options')} 
           className={cn(
-            "fixed right-4 bottom-[72px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
+            "fixed right-4 bottom-[56px] w-12 h-12 rounded-full gradient-primary border border-border flex items-center justify-center shadow-lg active:scale-95 transition-all duration-300 z-40 lg:hidden",
             isFabVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
           )}
         >
