@@ -1031,13 +1031,6 @@ export default function Discover() {
               )}
             </div>
 
-            {/* Post Task CTA for Clients */}
-            {profile?.role === 'client' && <div className="px-[9px] pt-2">
-                <Button onClick={() => navigate('/post-task')} className="w-full" variant="outline">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Post Your Own Task
-                </Button>
-              </div>}
           </>}
         </div>
       )}
