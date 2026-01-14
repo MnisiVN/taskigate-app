@@ -986,7 +986,7 @@ export default function BidDetails() {
               <Button
                 size="lg"
                 onClick={handleAcceptBid}
-                className="w-full h-11 rounded-full whitespace-nowrap bg-success hover:bg-success/90 text-white font-semibold"
+                className="w-full h-11 rounded-xl whitespace-nowrap bg-success hover:bg-success/90 text-white font-semibold"
               >
                 Accept & Pay R{bid.amount}
               </Button>
