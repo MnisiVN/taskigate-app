@@ -9,19 +9,38 @@ interface TaskDetailsSkeletonProps {
 export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
   return (
     <div className="min-h-screen bg-background animate-fade-in">
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-primary text-primary-foreground">
-        <div className="flex items-center h-14 px-4">
+      {/* Mobile Header - matches TaskDetailsRevamped header structure */}
+      <div className="lg:hidden bg-primary fixed top-0 left-0 right-0 z-50">
+        <div className="flex items-center gap-3 px-2 py-2">
           <Button
             variant="ghost"
             size="icon"
             onClick={onBack}
-            className="h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
+            className="h-9 w-9 text-primary-foreground hover:bg-primary/80"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
+          <Skeleton className="h-5 w-32 bg-primary-foreground/20" />
+          <div className="flex-1" />
+          <Skeleton className="h-9 w-9 rounded-md bg-primary-foreground/20" />
         </div>
       </div>
+      
+      {/* Desktop Header */}
+      <div className="hidden lg:block px-6 xl:px-12 pt-6">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onBack}
+          className="-ml-2 bg-background/50 border-border/30 hover:bg-background"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to tasks
+        </Button>
+      </div>
+      
+      {/* Spacer for fixed header on mobile */}
+      <div className="lg:hidden h-[52px]" />
 
       {/* Photo Carousel Skeleton */}
       <div className="mt-0">
