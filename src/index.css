@@ -152,24 +152,10 @@ All colors MUST be HSL.
   }
 
   html {
-    /* Base font size for consistent cross-platform rendering */
-    font-size: 16px;
+    /* Base font size - 14px provides good balance across Windows/Linux */
+    font-size: 14px;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-  }
-
-  /* Mobile: slightly smaller base */
-  @media (max-width: 639px) {
-    html {
-      font-size: 15px;
-    }
-  }
-
-  /* Desktop: consistent 16px base for proper scaling */
-  @media (min-width: 640px) {
-    html {
-      font-size: 16px;
-    }
   }
 
   body {
