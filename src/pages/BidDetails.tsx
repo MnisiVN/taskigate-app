@@ -635,25 +635,25 @@ export default function BidDetails() {
       
       <div className="min-h-screen bg-background flex flex-col">
         {/* Mobile Header */}
-        <div className="bg-card border-b border-border sticky top-0 z-50 lg:hidden">
+        <div className="bg-primary sticky top-0 z-50 lg:hidden">
           <div className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate(-1)}
-                className="shrink-0 h-9 w-9"
+                className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <h1 className="text-base font-semibold">Offer Details</h1>
+              <h1 className="text-base font-semibold text-primary-foreground">Offer Details</h1>
             </div>
             {taskId && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsMessageSheetOpen(true)}
-                className="shrink-0 h-9 w-9"
+                className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
               >
                 <MessageCircle className="h-5 w-5" />
               </Button>
