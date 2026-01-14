@@ -152,18 +152,32 @@ All colors MUST be HSL.
   }
 
   html {
-    font-size: 14px;
+    /* Base font size for consistent cross-platform rendering */
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
+  /* Mobile: slightly smaller base */
+  @media (max-width: 639px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  /* Desktop: consistent 16px base for proper scaling */
   @media (min-width: 640px) {
     html {
-      font-size: 12px;
+      font-size: 16px;
     }
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    /* Improve cross-platform font rendering */
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    text-rendering: optimizeLegibility;
   }
 }
 
