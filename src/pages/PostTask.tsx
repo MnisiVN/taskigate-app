@@ -1133,11 +1133,11 @@ const PostTask = () => {
       {/* Fixed Bottom Navigation for Mobile */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t rounded-t-2xl shadow-elevated z-50 px-4 py-3 safe-area-inset-bottom">
         <div className="flex gap-3 max-w-4xl mx-auto">
-          {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="flex-1 h-12 font-semibold rounded-full">
+          {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="flex-1 h-12 font-semibold rounded-xl">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>}
-          <Button onClick={handleNext} disabled={isSubmitting} className={cn("h-12 font-semibold shadow-glow rounded-full", currentStep === 1 ? "flex-1" : "flex-[2]")}>
+          <Button onClick={handleNext} disabled={isSubmitting} className={cn("h-12 font-semibold shadow-glow rounded-xl", currentStep === 1 ? "flex-1" : "flex-[2]")}>
             {isSubmitting ? <>
                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
                 Posting...
