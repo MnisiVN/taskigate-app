@@ -29,7 +29,7 @@ export const BottomNav = ({ visible }: BottomNavProps) => {
           <NavLink
             key={item.to}
             to={item.to}
-            className="relative flex flex-col items-center justify-center gap-0.5 h-full"
+            className="relative flex flex-col items-center justify-center gap-0 h-full"
           >
             {({ isActive }) => (
               <>
