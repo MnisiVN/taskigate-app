@@ -9,14 +9,14 @@ import { Progress } from "@/components/ui/progress";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play, CreditCard, FileEdit, Gavel } from "lucide-react";
+import { Search, Plus, Clock, ClipboardList, AlertTriangle, CheckCheck, AlertCircle, Loader2, MapPin, Sparkles, Play, CreditCard, FileEdit, Gavel, Calendar } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { cn, formatTaskBudget } from "@/lib/utils";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
@@ -437,6 +437,8 @@ export default function MyTasks() {
                   addSuffix: true
                 }) : "";
                 const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
+                const isActiveTask = !["completed", "cancelled", "cancelled_pending_refund"].includes(task.status);
+                const isRemote = task.location_type === "remote";
                 const acceptedBidAmount = task.accepted_bid_id && task.bids ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount : null;
                 
                 const displayBudget = formatTaskBudget({
@@ -449,62 +451,66 @@ export default function MyTasks() {
                 }, acceptedBidAmount);
                 
                 return (
-                  <div 
-                    key={task.id} 
-                    style={shouldVirtualize ? style : undefined}
-                    className={shouldVirtualize ? "pb-3" : ""}
-                  >
-                    <div 
-                      className="p-3 lg:p-5 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border" 
-                      onClick={() => navigate(`/tasks/${task.id}`)} 
-                      {...prefetchOnHover(task.id)}
-                    >
+                  <div key={task.id} style={shouldVirtualize ? style : undefined}>
+                    <div className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && isActiveTask && "border-warning/50")} onClick={() => navigate(`/tasks/${task.id}`)} {...prefetchOnHover(task.id)}>
+                      {/* New Badge - top right when no urgent - only for active tasks */}
+                      {isNew && !task.is_urgent && isActiveTask && <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+                          <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            New
+                          </Badge>
+                        </div>}
 
-                      <div className="space-y-1.5 lg:space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-sm lg:text-xl leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                              {task.title}
-                            </h3>
+                      {/* Urgent Indicator - top right - only for active tasks */}
+                      {task.is_urgent && isActiveTask && <div className="absolute -top-3 -right-1 z-10">
+                          <Badge variant="destructive" className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse">
+                            <AlertCircle className="h-2.5 w-2.5" />
+                            Urgent
+                          </Badge>
+                        </div>}
+
+                      <div className="space-y-1.5">
+                        <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                          {task.title}
+                        </h3>
+
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-1.5">
+                            <CategoryIcon className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-primary/80 font-medium">{categoryName}</span>
                           </div>
-                          <div className="shrink-0">
-                            <span className="font-bold text-base lg:text-xl text-primary">
-                              {displayBudget}
-                            </span>
-                          </div>
+                          <span className="font-bold text-base text-primary">{displayBudget}</span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-xs lg:text-sm">
-                          <CategoryIcon className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-primary" />
-                          <span className="text-primary/80 font-medium">{categoryName}</span>
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          <span>{timeAgo}</span>
+                        </div>
+                        
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <Calendar className="w-3 h-3" />
+                          <span>
+                            {task.specific_date ? format(new Date(task.specific_date), "d MMM yyyy") : "Flexible"}
+                          </span>
                         </div>
 
-                        <p className="text-xs lg:text-base text-muted-foreground line-clamp-2">{task.description}</p>
-
-                        <div className="flex items-center gap-2 lg:gap-3 text-xs lg:text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1 lg:gap-1.5">
-                            <MapPin className="h-3 w-3 lg:h-4 lg:w-4" />
-                            <span className={cn("truncate max-w-[120px] lg:max-w-[180px]", task.location_type === "remote" && "text-primary font-medium")}>
-                              {task.location_type === "remote" ? "Remote" : task.location}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1 lg:gap-1.5">
-                            <Clock className="h-3 w-3 lg:h-4 lg:w-4" />
-                            <span className="whitespace-nowrap">{timeAgo}</span>
-                          </div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <MapPin className="w-3 h-3" />
+                          <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
+                            {isRemote ? "Remote" : task.location}
+                          </span>
                         </div>
 
-                        <div className="flex items-center justify-between mt-1 lg:mt-2">
-                          <div className="flex items-center gap-1.5 lg:gap-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
                             <TaskStatusBadge status={task.status} size="sm" />
-                            {bidCount > 0 && task.status === 'open' && <span className="text-xs lg:text-sm font-medium text-primary whitespace-nowrap">
+                            {bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
                                 {bidCount} {bidCount === 1 ? "offer" : "offers"}
                               </span>}
                           </div>
-                          {task.profiles && <Avatar className="h-7 w-7 lg:h-9 lg:w-9">
+                          {task.profiles && <Avatar className="h-7 w-7">
                               <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                              <AvatarFallback className="text-xs lg:text-sm">
+                              <AvatarFallback className="text-xs">
                                 {task.profiles.first_name?.[0]}
                                 {task.profiles.last_name?.[0]}
                               </AvatarFallback>
