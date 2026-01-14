@@ -1,6 +1,7 @@
 import { Home, Compass, ClipboardList, MessageCircle, User } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 const navItems = [
   { to: "/", icon: Home, label: "Home" },
@@ -10,9 +11,19 @@ const navItems = [
   { to: "/profile", icon: User, label: "Profile" },
 ];
 
-export const BottomNav = () => {
+interface BottomNavProps {
+  visible?: boolean;
+}
+
+export const BottomNav = ({ visible }: BottomNavProps) => {
+  const scrollVisible = useScrollDirection();
+  const isVisible = visible !== undefined ? visible : scrollVisible;
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 h-14 bg-background dark:bg-card border-t border-border lg:hidden">
+    <nav className={cn(
+      "fixed bottom-0 left-0 right-0 z-50 h-14 bg-background dark:bg-card border-t border-border lg:hidden transition-transform duration-300",
+      isVisible ? "translate-y-0" : "translate-y-full"
+    )}>
       <div className="max-w-lg md:max-w-3xl mx-auto h-full grid grid-cols-5">
         {navItems.map((item) => (
           <NavLink
