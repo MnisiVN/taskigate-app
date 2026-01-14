@@ -30,6 +30,7 @@ import { getEffectivePlatformFeePercent, type TierRequirements } from "@/lib/tie
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { ResponsiveShell } from "@/components/layout/ResponsiveShell";
 import { isSafeImageUrl } from "@/lib/urlValidation";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 export default function BidDetails() {
   const { bidId } = useParams();
@@ -37,6 +38,7 @@ export default function BidDetails() {
   const { toast } = useToast();
   const { user } = useAuth();
   const isMobile = useIsMobile();
+  const isBottomBarVisible = useScrollDirection();
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
   const [photoGalleryInitialIndex, setPhotoGalleryInitialIndex] = useState(0);
   const [photoGalleryInitialView, setPhotoGalleryInitialView] = useState<"fullscreen" | "grid">("fullscreen");
@@ -981,7 +983,10 @@ export default function BidDetails() {
 
         {/* Mobile Bottom Action Bar */}
         {canAcceptBid && !(updateBidStatus.isPending || isProcessing) && (
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom">
+          <div className={cn(
+            "lg:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom transition-transform duration-300",
+            isBottomBarVisible ? "translate-y-0" : "translate-y-full"
+          )}>
             <div className="max-w-2xl mx-auto space-y-2">
               <Button
                 size="lg"

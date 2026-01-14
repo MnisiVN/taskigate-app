@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 interface ActionConfig {
   label: string;
@@ -54,7 +55,8 @@ export const TaskStickyBottomBar = ({
   isVisible = true,
   profileIncomplete = false
 }: TaskStickyBottomBarProps) => {
-  if (!isVisible) return null;
+  const scrollVisible = useScrollDirection();
+  const shouldShow = isVisible && scrollVisible;
 
   const getButtonClasses = (variant?: string) => {
     switch (variant) {
@@ -86,7 +88,10 @@ export const TaskStickyBottomBar = ({
   // New dual button layout
   if (leftAction || rightAction) {
     return (
-      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden">
+      <div className={cn(
+        "fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden transition-transform duration-300",
+        shouldShow ? "translate-y-0" : "translate-y-full"
+      )}>
         <div className="px-4 py-2">
           <div className="flex items-center gap-3">
             {leftAction && (
@@ -143,7 +148,10 @@ export const TaskStickyBottomBar = ({
 
   // Legacy layout with icon buttons
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden">
+    <div className={cn(
+      "fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden transition-transform duration-300",
+      shouldShow ? "translate-y-0" : "translate-y-full"
+    )}>
       <div className="px-4 py-2">
         <div className="flex items-center gap-2">
           {tertiaryAction && (
