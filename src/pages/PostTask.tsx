@@ -1137,7 +1137,7 @@ const PostTask = () => {
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>}
-          <Button onClick={handleNext} disabled={isSubmitting} className={cn("h-12 font-semibold shadow-glow rounded-xl", currentStep === 1 ? "flex-1" : "flex-[2]")}>
+          <Button onClick={handleNext} disabled={isSubmitting} className="flex-1 h-12 font-semibold shadow-glow rounded-xl">
             {isSubmitting ? <>
                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
                 Posting...
