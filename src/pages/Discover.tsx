@@ -697,32 +697,34 @@ export default function Discover() {
                   />
                 </div>
 
-                {/* Task Availability Toggles */}
-                <div className="space-y-3">
-                  <Label className="text-sm font-medium">Task Availability</Label>
-                  
-                  <div className="flex items-center justify-between py-2 border-b border-border">
-                    <div>
-                      <span className="text-sm">Available tasks only</span>
-                      <p className="text-xs text-muted-foreground">Show only open tasks</p>
+                {/* Task Availability Toggles - Only for taskers */}
+                {profile?.role === 'tasker' && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium">Task Availability</Label>
+                    
+                    <div className="flex items-center justify-between py-2 border-b border-border">
+                      <div>
+                        <span className="text-sm">Available tasks only</span>
+                        <p className="text-xs text-muted-foreground">Show only open tasks</p>
+                      </div>
+                      <Switch 
+                        checked={filters.availableTasksOnly} 
+                        onCheckedChange={checked => updateFilter('availableTasksOnly', checked)} 
+                      />
                     </div>
-                    <Switch 
-                      checked={filters.availableTasksOnly} 
-                      onCheckedChange={checked => updateFilter('availableTasksOnly', checked)} 
-                    />
-                  </div>
 
-                  <div className="flex items-center justify-between py-2">
-                    <div>
-                      <span className="text-sm">Tasks with no offers only</span>
-                      <p className="text-xs text-muted-foreground">Show only fresh tasks</p>
+                    <div className="flex items-center justify-between py-2">
+                      <div>
+                        <span className="text-sm">Tasks with no offers only</span>
+                        <p className="text-xs text-muted-foreground">Show only fresh tasks</p>
+                      </div>
+                      <Switch 
+                        checked={filters.tasksWithNoBids || false} 
+                        onCheckedChange={checked => updateFilter('tasksWithNoBids', checked)} 
+                      />
                     </div>
-                    <Switch 
-                      checked={filters.tasksWithNoBids || false} 
-                      onCheckedChange={checked => updateFilter('tasksWithNoBids', checked)} 
-                    />
                   </div>
-                </div>
+                )}
 
                 {/* Sort Options */}
                 <div>
