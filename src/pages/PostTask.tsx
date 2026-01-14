@@ -1131,7 +1131,7 @@ const PostTask = () => {
       </div>
 
       {/* Fixed Bottom Navigation for Mobile */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t shadow-elevated z-50 px-4 py-3 safe-area-inset-bottom">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t rounded-t-2xl shadow-elevated z-50 px-4 py-3 safe-area-inset-bottom">
         <div className="flex gap-3 max-w-4xl mx-auto">
           {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="flex-1 h-12 font-semibold rounded-full">
               <ArrowLeft className="mr-2 h-4 w-4" />
