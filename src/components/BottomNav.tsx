@@ -37,7 +37,7 @@ export const BottomNav = ({ visible }: BottomNavProps) => {
                   <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary dark:bg-teal-400" />
                 )}
                 <item.icon className={cn(
-                  "w-6 h-6",
+                  "w-6 h-6 -mb-0.5",
                   isActive ? "text-primary dark:text-teal-400" : "text-muted-foreground"
                 )} />
                 <span className={cn(
