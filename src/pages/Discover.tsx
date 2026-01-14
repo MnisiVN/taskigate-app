@@ -64,7 +64,7 @@ export default function Discover() {
     updateFilter,
     clearFilters,
     activeFiltersCount
-  } = useTaskSearch(tasks, profile?.location, user?.id);
+  } = useTaskSearch(tasks, profile?.location, user?.id, profile?.role);
 
   // Get recommended tasks with proper scoring (only when user is tasker)
   const {
