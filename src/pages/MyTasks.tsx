@@ -373,27 +373,29 @@ export default function MyTasks() {
       </div>
 
       {/* Quick Filter Badges */}
-      <div className="px-1 py-3 border-b border-border">
+      <div className="px-[9px] py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-2">
-            <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
-              All ({getTaskCount("all")})
-            </Badge>
-            {visibleTabs.map((tab, index) => {
-            const count = getTaskCount(tab.key);
-            const Icon = tab.icon;
-            return <Badge 
-              key={tab.key} 
-              variant={activeTab === tab.key ? "default" : "outline"} 
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors animate-scale-in"
-              style={{ animationDelay: `${index * 50}ms` }}
-              onClick={() => setActiveTab(tab.key)}
-            >
-                  <Icon className="w-3.5 h-3.5 mr-1.5" />
-                  {tab.label} ({count})
-                </Badge>;
-          })}
-          </div>
+          {isPageLoading ? (
+            <div className="flex gap-2">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-7 w-24 bg-muted animate-pulse rounded-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
+                All ({getTaskCount("all")})
+              </Badge>
+              {visibleTabs.map((tab) => {
+                const count = getTaskCount(tab.key);
+                const Icon = tab.icon;
+                return <Badge key={tab.key} variant={activeTab === tab.key ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab(tab.key)}>
+                    <Icon className="w-3.5 h-3.5 mr-1.5" />
+                    {tab.label} ({count})
+                  </Badge>;
+              })}
+            </div>
+          )}
           <ScrollBar orientation="horizontal" className="hidden" />
         </ScrollArea>
       </div>
