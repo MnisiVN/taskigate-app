@@ -41,7 +41,7 @@ export const LandingFooter = () => {
             </div>
           </div>
 
-          {/* For Clients */}
+          {/* Why Us - Clients */}
           <div>
             <h4 className="font-semibold text-background mb-4">For Clients</h4>
             <ul className="space-y-3 text-sm">
@@ -51,13 +51,13 @@ export const LandingFooter = () => {
                 </Link>
               </li>
               <li>
-                <button onClick={() => scrollToSection("#how-it-works")} className="text-background/70 hover:text-background transition-colors">
-                  How It Works
+                <button onClick={() => scrollToSection("#for-clients")} className="text-background/70 hover:text-background transition-colors">
+                  Why Choose Us
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollToSection("#categories")} className="text-background/70 hover:text-background transition-colors">
-                  Browse Categories
+                <button onClick={() => scrollToSection("#how-it-works")} className="text-background/70 hover:text-background transition-colors">
+                  How It Works
                 </button>
               </li>
               <li>
@@ -68,7 +68,7 @@ export const LandingFooter = () => {
             </ul>
           </div>
 
-          {/* For Taskers */}
+          {/* Why Us - Taskers */}
           <div>
             <h4 className="font-semibold text-background mb-4">For Taskers</h4>
             <ul className="space-y-3 text-sm">

@@ -61,9 +61,30 @@ const taskerFeatures = [
 
 export const ValueProposition = () => {
   return (
-    <>
-      {/* For Clients Section */}
-      <section id="for-clients" className="py-20 lg:py-28 bg-background">
+    <section id="why-us" className="scroll-mt-20">
+      {/* Section Header */}
+      <div className="py-16 lg:py-20 bg-muted/50">
+        <div className="mx-auto px-4 sm:px-6 lg:px-[15%] text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-sm font-medium rounded-full mb-4">
+              Why Choose Taskigate
+            </span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Built for <span className="text-primary">Everyone</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Whether you need work done or want to earn — Taskigate has you covered with secure payments, verified users, and fair opportunities.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* For Clients Subsection */}
+      <div id="for-clients" className="py-20 lg:py-28 bg-background scroll-mt-20">
         <div className="mx-auto px-4 sm:px-6 lg:px-[15%]">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             {/* Content */}
@@ -158,10 +179,10 @@ export const ValueProposition = () => {
             </motion.div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* For Taskers Section */}
-      <section id="for-taskers" className="py-20 lg:py-28 bg-muted/30">
+      {/* For Taskers Subsection */}
+      <div id="for-taskers" className="py-20 lg:py-28 bg-muted/30 scroll-mt-20">
         <div className="mx-auto px-4 sm:px-6 lg:px-[15%]">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             {/* Visual (left on desktop) - Big Five Tier Fees */}
@@ -260,7 +281,7 @@ export const ValueProposition = () => {
             </motion.div>
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 };
