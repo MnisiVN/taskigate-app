@@ -20,9 +20,9 @@ export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <Skeleton className="h-5 w-32 bg-primary-foreground/20" />
+          <div className="h-5 w-32 rounded bg-primary-foreground/20 animate-pulse" />
           <div className="flex-1" />
-          <Skeleton className="h-9 w-9 rounded-md bg-primary-foreground/20" />
+          <div className="h-9 w-9 rounded-md bg-primary-foreground/20 animate-pulse" />
         </div>
       </div>
       
