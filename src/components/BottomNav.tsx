@@ -18,12 +18,12 @@ export const BottomNav = () => {
           <NavLink
             key={item.to}
             to={item.to}
-            className="flex flex-col items-center justify-center gap-0.5 py-1.5 transition-all duration-200 min-w-[56px]"
+            className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 transition-all duration-200 min-w-[56px] h-full"
           >
             {({ isActive }) => (
-              <div className="relative flex flex-col items-center justify-center h-full">
+              <>
                 {isActive && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 bg-primary dark:bg-teal-400 rounded-b-full" />
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary dark:bg-teal-400" />
                 )}
                 <item.icon className={cn(
                   "w-6 h-6 transition-all duration-200",
@@ -35,7 +35,7 @@ export const BottomNav = () => {
                 )}>
                   {item.label}
                 </span>
-              </div>
+              </>
             )}
           </NavLink>
         ))}
