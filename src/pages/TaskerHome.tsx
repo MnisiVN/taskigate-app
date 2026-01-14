@@ -55,7 +55,12 @@ const TaskerHome = () => {
   const {
     data: recommendedTasks,
     isLoading: recommendedLoading
-  } = useRecommendedTasks(user?.id);
+  } = useRecommendedTasks({
+    userId: user?.id,
+    userLocation: profile?.location,
+    isAuthenticated: !!user,
+    isLoading: false
+  });
   const {
     unreadCount
   } = useNotifications();

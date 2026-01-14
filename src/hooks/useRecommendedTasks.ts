@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Task } from "./useTasks";
-import { useAuth } from "@/contexts/AuthContext";
 
 interface TaskWithScore extends Task {
   matchScore?: number;
@@ -20,8 +19,15 @@ interface TaskerSkill {
   subcategory_slug?: string;
 }
 
-export const useRecommendedTasks = (userId?: string | null) => {
-  const { loading, profile, user } = useAuth();
+export interface UseRecommendedTasksOptions {
+  userId?: string | null;
+  userLocation?: string | null;
+  isAuthenticated?: boolean;
+  isLoading?: boolean;
+}
+
+export const useRecommendedTasks = (options: UseRecommendedTasksOptions) => {
+  const { userId, userLocation = null, isAuthenticated = false, isLoading = false } = options;
   
   return useQuery({
     queryKey: ['recommended-tasks', userId],
@@ -30,7 +36,7 @@ export const useRecommendedTasks = (userId?: string | null) => {
     refetchOnWindowFocus: false,
     queryFn: async () => {
       // Ensure user is authenticated before calling edge function
-      if (!userId || !user) return [];
+      if (!userId || !isAuthenticated) return [];
 
       // Fetch tasker's service areas with subcategory info
       const { data: serviceAreas } = await supabase
@@ -67,8 +73,8 @@ export const useRecommendedTasks = (userId?: string | null) => {
         subcategory_slug: (s.service_subcategories as any)?.slug
       }));
 
-      // Get tasker's location from profile
-      const taskerLocation = profile?.location || '';
+      // Get tasker's location from passed options
+      const taskerLocation = userLocation || '';
 
       // Get task IDs where user has already bid
       const { data: existingBids } = await supabase
@@ -188,6 +194,6 @@ export const useRecommendedTasks = (userId?: string | null) => {
         return tasksWithNames as unknown as Task[];
       }
     },
-    enabled: !!userId && !!user && !loading,
+    enabled: !!userId && isAuthenticated && !isLoading,
   });
 };
