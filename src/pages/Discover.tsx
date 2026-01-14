@@ -70,7 +70,12 @@ export default function Discover() {
   const {
     data: recommendedTasks,
     isLoading: recommendedLoading
-  } = useRecommendedTasks(profile?.role === 'tasker' ? user?.id : null);
+  } = useRecommendedTasks({
+    userId: profile?.role === 'tasker' ? user?.id : null,
+    userLocation: profile?.location,
+    isAuthenticated: !!user,
+    isLoading: false
+  });
 
   // Fetch user's bids to check which tasks they've already bid on
   const { data: userBidTaskIds = [] } = useQuery({

@@ -7,7 +7,11 @@ import { useRecommendedTasks } from "./useRecommendedTasks";
 import { CACHE_TASK } from "@/lib/cacheConfig";
 
 export const useMyTasks = (userId?: string | null) => {
-  const { data: recommendedTasks } = useRecommendedTasks(userId);
+  const { data: recommendedTasks } = useRecommendedTasks({
+    userId,
+    isAuthenticated: !!userId,
+    isLoading: false
+  });
   
   // Set up real-time subscription for task updates
   useRealtimeSubscription({
