@@ -23,6 +23,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { useFormMode } from "@/contexts/FormModeContext";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 const categoryColors = [{
   bg: "bg-blue-100 dark:bg-blue-900/30",
   text: "text-blue-600 dark:text-blue-400"
@@ -199,6 +200,7 @@ const PostTask = () => {
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [locationCoords, setLocationCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const isBottomBarVisible = useScrollDirection();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     data: categories,
@@ -1131,7 +1133,10 @@ const PostTask = () => {
       </div>
 
       {/* Fixed Bottom Navigation for Mobile */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t rounded-t-2xl shadow-elevated z-50 px-4 py-3 safe-area-inset-bottom">
+      <div className={cn(
+        "md:hidden fixed bottom-0 left-0 right-0 bg-card border-t rounded-t-2xl shadow-elevated z-50 px-4 py-3 safe-area-inset-bottom transition-transform duration-300",
+        isBottomBarVisible ? "translate-y-0" : "translate-y-full"
+      )}>
         <div className="flex gap-3 max-w-4xl mx-auto">
           {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="flex-1 h-12 font-semibold rounded-xl">
               <ArrowLeft className="mr-2 h-4 w-4" />
