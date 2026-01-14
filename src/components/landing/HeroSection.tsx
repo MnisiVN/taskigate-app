@@ -166,7 +166,7 @@ export const HeroSection = () => {
               </span>
             </h1>
 
-            <p className="text-base lg:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+            <p className="text-base lg:text-lg text-muted-foreground mb-8 leading-relaxed">
               Taskigate connects people who need work done with skilled taskers nearby — <span className="text-foreground font-medium">fast</span>, <span className="text-primary font-medium">secure</span>, and <span className="text-success font-medium">fair</span>.
             </p>
 
