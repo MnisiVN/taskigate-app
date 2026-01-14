@@ -976,7 +976,7 @@ export default function Discover() {
             </div> : <>
             {/* Task List */}
             <div 
-              className="px-[9px] space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4"
+              className="px-3 space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4"
             >
               {visibleTasks.map(({ item: task, index }) => {
                 const taskCategory = categories.find(cat => cat.slug === task.category_slug);
