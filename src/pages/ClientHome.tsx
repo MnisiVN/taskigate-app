@@ -352,12 +352,13 @@ const ClientHome = () => {
     );
   }
 
-  return <motion.div 
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    transition={{ duration: 0.3, ease: "easeOut" }}
-    className="min-h-screen bg-background flex flex-col lg:pl-64"
-  >
+  return <>
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="min-h-screen bg-background flex flex-col lg:pl-64"
+    >
       {/* Header - Full Width */}
       <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-4 lg:rounded-none rounded-b-xl border-b border-border">
         <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
@@ -977,8 +978,6 @@ const ClientHome = () => {
         </div>
       </div>
 
-      <BottomNav />
-
       {/* Book Again Sheet */}
       <BookAgainSheet open={bookAgainOpen} onOpenChange={setBookAgainOpen} task={bookAgainTask} onRebookSameTasker={handleRebookSameTasker} onPostSimilarTask={handlePostSimilarTask} />
 
@@ -992,6 +991,8 @@ const ClientHome = () => {
       >
         <Plus className="w-5 h-5 text-primary-foreground" />
       </button>
-    </motion.div>;
+    </motion.div>
+    <BottomNav />
+  </>;
 };
 export default ClientHome;

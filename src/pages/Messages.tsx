@@ -341,9 +341,8 @@ export default function Messages() {
             </div>
           </div>
         </div>
-
-        <BottomNav />
       </motion.div>
+      <BottomNav />
     </>
   );
 }
