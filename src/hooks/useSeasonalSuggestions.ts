@@ -36,9 +36,9 @@ export interface SeasonalSuggestion {
 // South African seasons and relevant services
 const seasonalData: Record<string, SeasonalSuggestion[]> = {
   summer: [ // Dec, Jan, Feb
+    { title: "Pool Cleaning & Maintenance", description: "Get your pool sparkling clean for summer swimming. Professional cleaning, chemical balancing, and equipment checks.", icon: "Waves", subcategory_slug: "pool-maintenance", color: "bg-blue-500/10 text-blue-600", image: poolCleaning },
     { title: "Summer Garden Makeover", description: "Transform your outdoor space this summer with professional landscaping. Perfect weather for new plantings, lawn care, and garden design.", icon: "Flower2", subcategory_slug: "lawn-garden-care", color: "bg-green-500/10 text-green-600", image: gardenMakeover },
     { title: "Summer Outdoor Painting", description: "Take advantage of the dry summer weather for exterior painting. Ideal conditions for long-lasting, beautiful results on your home.", icon: "Paintbrush", subcategory_slug: "exterior-painting", color: "bg-amber-500/10 text-amber-600", image: outdoorPainting },
-    { title: "Summer Deep Cleaning", description: "Get your home sparkling clean for the summer entertaining season. Professional deep cleaning for a fresh, welcoming space.", icon: "Sparkles", subcategory_slug: "deep-cleaning", color: "bg-blue-500/10 text-blue-600", image: poolCleaning },
     { title: "Summer Appliance Service", description: "Beat the summer heat with professionally serviced appliances. Full inspection, cleaning, and maintenance to keep everything running smoothly.", icon: "Wind", subcategory_slug: "appliance-install-repair", color: "bg-cyan-500/10 text-cyan-600", image: airconService },
   ],
   autumn: [ // Mar, Apr, May
