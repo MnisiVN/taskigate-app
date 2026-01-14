@@ -6,7 +6,7 @@ import { CACHE_TASK } from '@/lib/cacheConfig';
 
 const TASK_SELECT = `
   *,
-  bids!bids_task_id_tasks_fkey(count),
+  bids:bids!bids_task_id_tasks_fkey(id),
   accepted_bid: bids!fk_tasks_accepted_bid(
     tasker_id,
     amount
@@ -56,7 +56,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
 
         return (data || []).map(task => ({
           ...task,
-          bid_count: task.bids?.[0]?.count || 0,
+          bid_count: Array.isArray(task.bids) ? task.bids.length : 0,
         }));
       }
 
@@ -74,7 +74,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
 
           return (data || []).map(task => ({
             ...task,
-            bid_count: task.bids?.[0]?.count || 0,
+            bid_count: Array.isArray(task.bids) ? task.bids.length : 0,
           }));
         }
 
@@ -88,7 +88,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
 
         return (data || []).map(task => ({
           ...task,
-          bid_count: task.bids?.[0]?.count || 0,
+          bid_count: Array.isArray(task.bids) ? task.bids.length : 0,
         }));
       }
 

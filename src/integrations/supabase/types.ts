@@ -1860,6 +1860,13 @@ export type Database = {
         }[]
       }
       get_task_bid_count: { Args: { task_uuid: string }; Returns: number }
+      get_task_bid_counts: {
+        Args: { task_uuids: string[] }
+        Returns: {
+          bid_count: number
+          task_id: string
+        }[]
+      }
       get_task_bids: {
         Args: { task_uuid: string }
         Returns: {
