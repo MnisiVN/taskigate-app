@@ -358,7 +358,7 @@ const ClientHome = () => {
       className="min-h-screen bg-background flex flex-col lg:pl-64"
     >
       {/* Header - Full Width */}
-      <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-4 lg:rounded-none rounded-b-xl border-b border-border">
+      <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-5 lg:rounded-none rounded-b-xl border-b border-border">
         <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
           <div className="flex items-center justify-between mb-2.5 pt-3">
             <div className="flex items-center gap-2.5">
