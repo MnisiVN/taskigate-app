@@ -8,23 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
-import {
-  Search,
-  Sparkles,
-  Clock,
-  DollarSign,
-  Play,
-  Wrench,
-  CheckCircle2,
-  CheckCheck,
-  AlertCircle,
-  Compass,
-  Loader2,
-  MapPin,
-  Briefcase,
-  AlertOctagon,
-  AlertTriangle,
-} from "lucide-react";
+import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase, AlertOctagon, AlertTriangle } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,17 +21,7 @@ import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { usePrefetchTaskDetails } from "@/hooks/usePrefetchTaskDetails";
 import { useWindowVirtualScroll } from "@/hooks/useVirtualScroll";
-
-type TabKey =
-  | "pending_bids"
-  | "awaiting_payment"
-  | "ready_to_start"
-  | "active_work"
-  | "awaiting_approval"
-  | "completed"
-  | "disputed"
-  | "issue_raised";
-
+type TabKey = "pending_bids" | "awaiting_payment" | "ready_to_start" | "active_work" | "awaiting_approval" | "completed" | "disputed" | "issue_raised";
 interface TabConfig {
   key: TabKey;
   label: string;
@@ -55,49 +29,39 @@ interface TabConfig {
     className?: string;
   }>;
 }
-
-const tabs: TabConfig[] = [
-  {
-    key: "pending_bids",
-    label: "Offers Submitted",
-    icon: Clock,
-  },
-  {
-    key: "awaiting_payment",
-    label: "Awaiting Payment",
-    icon: DollarSign,
-  },
-  {
-    key: "ready_to_start",
-    label: "Ready to Start",
-    icon: Play,
-  },
-  {
-    key: "active_work",
-    label: "Active Work",
-    icon: Wrench,
-  },
-  {
-    key: "awaiting_approval",
-    label: "Awaiting Approval",
-    icon: CheckCircle2,
-  },
-  {
-    key: "disputed",
-    label: "Disputed",
-    icon: AlertOctagon,
-  },
-  {
-    key: "issue_raised",
-    label: "Issues",
-    icon: AlertTriangle,
-  },
-  {
-    key: "completed",
-    label: "Completed",
-    icon: CheckCheck,
-  },
-];
+const tabs: TabConfig[] = [{
+  key: "pending_bids",
+  label: "Offers Submitted",
+  icon: Clock
+}, {
+  key: "awaiting_payment",
+  label: "Awaiting Payment",
+  icon: DollarSign
+}, {
+  key: "ready_to_start",
+  label: "Ready to Start",
+  icon: Play
+}, {
+  key: "active_work",
+  label: "Active Work",
+  icon: Wrench
+}, {
+  key: "awaiting_approval",
+  label: "Awaiting Approval",
+  icon: CheckCircle2
+}, {
+  key: "disputed",
+  label: "Disputed",
+  icon: AlertOctagon
+}, {
+  key: "issue_raised",
+  label: "Issues",
+  icon: AlertTriangle
+}, {
+  key: "completed",
+  label: "Completed",
+  icon: CheckCheck
+}];
 
 // Map URL filter params to tab keys
 const filterToTabMap: Record<string, TabKey | "all"> = {
@@ -105,24 +69,27 @@ const filterToTabMap: Record<string, TabKey | "all"> = {
   funded: "ready_to_start",
   in_progress: "active_work",
   disputed: "disputed",
-  issue_raised: "issue_raised",
+  issue_raised: "issue_raised"
 };
-
 export default function TaskerMyTasks() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, loading: authLoading } = useAuth();
+  const {
+    user,
+    loading: authLoading
+  } = useAuth();
   const {
     data: tasksData,
     isLoading,
     error,
-    refetch,
+    refetch
   } = useMyTasks(user?.id);
 
   // Match Discover/Home: isLoading is true only when no cached data AND fetch in progress
   const isPageLoading = authLoading || !user?.id || isLoading;
-
-  const { prefetchOnHover } = usePrefetchTaskDetails();
+  const {
+    prefetchOnHover
+  } = usePrefetchTaskDetails();
 
   // Track if we've processed initial URL params to avoid race conditions
   const hasProcessedParams = useRef(false);
@@ -130,28 +97,23 @@ export default function TaskerMyTasks() {
   // Get initial tab from URL tab or filter param
   const tabParam = searchParams.get("tab") as TabKey | null;
   const filterParam = searchParams.get("filter");
-  const initialTab = tabParam && tabs.some(t => t.key === tabParam)
-    ? tabParam
-    : filterParam
-      ? filterToTabMap[filterParam] || "all"
-      : "all";
-
+  const initialTab = tabParam && tabs.some(t => t.key === tabParam) ? tabParam : filterParam ? filterToTabMap[filterParam] || "all" : "all";
   const [activeTab, setActiveTab] = useState<TabKey | "all">(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Update tab when URL tab or filter param changes - delay clearing to prevent race condition
   useEffect(() => {
     if (hasProcessedParams.current) return;
-    
     const tabParam = searchParams.get("tab") as TabKey | null;
     const filterParam = searchParams.get("filter");
-    
     if (tabParam && tabs.some(t => t.key === tabParam)) {
       setActiveTab(tabParam);
       hasProcessedParams.current = true;
       // Delay clearing params until after state is set
       setTimeout(() => {
-        setSearchParams({}, { replace: true });
+        setSearchParams({}, {
+          replace: true
+        });
       }, 0);
     } else if (filterParam) {
       const mappedTab = filterToTabMap[filterParam];
@@ -160,7 +122,9 @@ export default function TaskerMyTasks() {
       }
       hasProcessedParams.current = true;
       setTimeout(() => {
-        setSearchParams({}, { replace: true });
+        setSearchParams({}, {
+          replace: true
+        });
       }, 0);
     }
   }, [searchParams, setSearchParams]);
@@ -170,10 +134,16 @@ export default function TaskerMyTasks() {
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Pull to refresh
-  const { scrollableRef, isPulling, isRefreshing, pullDistance, threshold } = usePullToRefresh({
+  const {
+    scrollableRef,
+    isPulling,
+    isRefreshing,
+    pullDistance,
+    threshold
+  } = usePullToRefresh({
     onRefresh: async () => {
       await refetch();
-    },
+    }
   });
   const getFilteredTasks = () => {
     if (!tasksData) return [];
@@ -209,16 +179,8 @@ export default function TaskerMyTasks() {
       const description = task.description?.toLowerCase() || "";
       const categoryName = task.service_subcategories?.name?.toLowerCase() || task.category?.toLowerCase() || "";
       const budget = task.budget?.toString() || "";
-      const clientName = task.profiles
-        ? `${task.profiles.first_name || ""} ${task.profiles.last_name || ""}`.toLowerCase()
-        : "";
-      return (
-        title.includes(query) ||
-        description.includes(query) ||
-        categoryName.includes(query) ||
-        budget.includes(query) ||
-        clientName.includes(query)
-      );
+      const clientName = task.profiles ? `${task.profiles.first_name || ""} ${task.profiles.last_name || ""}`.toLowerCase() : "";
+      return title.includes(query) || description.includes(query) || categoryName.includes(query) || budget.includes(query) || clientName.includes(query);
     });
   }, [getFilteredTasks, searchQuery]);
 
@@ -227,12 +189,12 @@ export default function TaskerMyTasks() {
     containerRef: virtualContainerRef,
     getVirtualItems,
     totalHeight,
-    shouldVirtualize,
+    shouldVirtualize
   } = useWindowVirtualScroll({
     itemCount: filteredTasks.length,
     estimatedItemHeight: 180,
     overscan: 5,
-    containerOffset: 140,
+    containerOffset: 140
   });
 
   // Get visible tasks for infinite scroll or virtual scroll
@@ -243,10 +205,9 @@ export default function TaskerMyTasks() {
     return filteredTasks.slice(0, displayCount).map((item, index) => ({
       item,
       index,
-      style: {},
+      style: {}
     }));
   }, [filteredTasks, displayCount, shouldVirtualize, getVirtualItems]);
-
   const hasMore = !shouldVirtualize && displayCount < filteredTasks.length;
 
   // Reset display count when filters change
@@ -257,18 +218,14 @@ export default function TaskerMyTasks() {
   // Intersection observer for infinite scroll
   useEffect(() => {
     if (!loadMoreRef.current || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setDisplayCount((prev) => prev + 20);
-        }
-      },
-      { threshold: 0.1 },
-    );
-
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        setDisplayCount(prev => prev + 20);
+      }
+    }, {
+      threshold: 0.1
+    });
     observer.observe(loadMoreRef.current);
-
     return () => observer.disconnect();
   }, [hasMore]);
   const getTaskCount = useCallback((tabKey: TabKey | "all") => {
@@ -316,12 +273,11 @@ export default function TaskerMyTasks() {
     if (!task.profiles) return null;
     return {
       name: `${task.profiles.first_name || ""} ${task.profiles.last_name || ""}`.trim() || "User",
-      avatar: task.profiles.avatar_url,
+      avatar: task.profiles.avatar_url
     };
   };
   if (error) {
-    return (
-      <div className="min-h-screen pb-20 bg-background">
+    return <div className="min-h-screen pb-20 bg-background">
         <div className="bg-primary-solid px-3 py-3 border-b border-border">
           <h1 className="text-lg font-semibold">My Tasks</h1>
         </div>
@@ -332,34 +288,18 @@ export default function TaskerMyTasks() {
           </Alert>
         </div>
         <BottomNav />
-      </div>
-    );
+      </div>;
   }
-  return (
-    <>
+  return <>
       <SidebarNav />
-      <div
-        ref={scrollableRef}
-        className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto pb-20 lg:pb-6 lg:pl-64 lg:px-8"
-      >
-      <PullToRefreshIndicator
-        isPulling={isPulling}
-        isRefreshing={isRefreshing}
-        pullDistance={pullDistance}
-        threshold={threshold}
-      />
+      <div ref={scrollableRef} className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto pb-20 lg:pb-6 lg:pl-64 lg:px-8">
+      <PullToRefreshIndicator isPulling={isPulling} isRefreshing={isRefreshing} pullDistance={pullDistance} threshold={threshold} />
 
       {/* Header with Search */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Input
-              type="search"
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-10 h-8 bg-card border-border rounded-full text-sm"
-            />
+            <Input type="search" placeholder="Search tasks..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 pr-10 h-8 bg-card border-border rounded-full text-sm" />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
           </div>
         </div>
@@ -369,27 +309,16 @@ export default function TaskerMyTasks() {
       <div className="px-[9px] py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-2">
-            <Badge
-              variant={activeTab === "all" ? "default" : "outline"}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-              onClick={() => setActiveTab("all")}
-            >
+            <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
               All ({getTaskCount("all")})
             </Badge>
             {visibleTabs.map((tab, index) => {
               const count = getTaskCount(tab.key);
               const Icon = tab.icon;
-              return (
-                <Badge
-                  key={tab.key}
-                  variant={activeTab === tab.key ? "default" : "outline"}
-                  className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors"
-                  onClick={() => setActiveTab(tab.key)}
-                >
+              return <Badge key={tab.key} variant={activeTab === tab.key ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab(tab.key)}>
                   <Icon className="w-3.5 h-3.5 mr-1.5" />
                   {tab.label} ({count})
-                </Badge>
-              );
+                </Badge>;
             })}
           </div>
           <ScrollBar orientation="horizontal" className="hidden" />
@@ -398,105 +327,67 @@ export default function TaskerMyTasks() {
 
       {/* Task List */}
       <div className="px-3 py-4 md:py-6">
-        {isPageLoading ? (
-          <MyTasksCardListSkeleton count={6} />
-        ) : filteredTasks.length === 0 ? (
-          <div className="text-center py-12">
+        {isPageLoading ? <MyTasksCardListSkeleton count={6} /> : filteredTasks.length === 0 ? <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">{searchQuery ? "No matching tasks" : "No tasks found"}</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              {searchQuery
-                ? "Try adjusting your search terms"
-                : activeTab === "all"
-                  ? "No tasks available. Browse tasks to submit offers."
-                  : `No tasks in "${tabs.find((t) => t.key === activeTab)?.label}" status`}
+              {searchQuery ? "Try adjusting your search terms" : activeTab === "all" ? "No tasks available. Browse tasks to submit offers." : `No tasks in "${tabs.find(t => t.key === activeTab)?.label}" status`}
             </p>
-              {!searchQuery && activeTab === "all" && (
-              <Button onClick={() => navigate("/discover")}>
+              {!searchQuery && activeTab === "all" && <Button onClick={() => navigate("/discover")}>
                 <Compass className="w-4 h-4 mr-2" />
                 Browse Tasks
-              </Button>
-            )}
-          </div>
-        ) : (
-          <>
-            <div 
-              ref={virtualContainerRef}
-              className={cn(
-                "flex flex-col gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4",
-                shouldVirtualize && "relative"
-              )}
-              style={shouldVirtualize ? { height: totalHeight, minHeight: totalHeight } : undefined}
-            >
-              {visibleTasks.map(({ item: task, index, style }) => {
-                if (!task) return null;
-                const categoryName = task.service_subcategories?.name || task.category || "Uncategorized";
-                const categoryIconName = task.service_subcategories?.icon || "Briefcase";
-                const CategoryIcon = getCategoryIcon(categoryIconName);
-                const myBid = getMyBidForTask(task);
-                const acceptedBidAmount =
-                  task.accepted_bid_id && Array.isArray(task.bids)
-                    ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount ?? null
-                    : null;
-
-                const displayBudget = formatTaskBudget(
-                  {
-                    budget: task.budget,
-                    budget_type: task.budget_type,
-                    min_budget: task.min_budget,
-                    max_budget: task.max_budget,
-                    hourly_rate: task.hourly_rate,
-                    estimated_hours: task.estimated_hours,
-                  },
-                  acceptedBidAmount,
-                );
-
-                const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
-                const isRecommended = false;
-                const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
-                const progressValue = task.status === "awaiting_review" ? 85 : 50;
-                const timeAgo = task.created_at
-                  ? formatDistanceToNow(new Date(task.created_at), { addSuffix: true })
-                  : "";
-                const location = task.location || "Not specified";
-                const isRemote = task.location_type === "remote";
-                const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
-
-                return (
-                  <div
-                    key={task.id}
-                    style={shouldVirtualize ? style : undefined}
-                  >
-                    <div
-                      className={cn(
-                        "p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border",
-                        task.is_urgent && "border-warning/50",
-                      )}
-                      onClick={() => navigate(`/tasks/${task.id}`)}
-                      {...prefetchOnHover(task.id)}
-                    >
+              </Button>}
+          </div> : <>
+            <div ref={virtualContainerRef} className={cn("flex flex-col gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4", shouldVirtualize && "relative")} style={shouldVirtualize ? {
+            height: totalHeight,
+            minHeight: totalHeight
+          } : undefined}>
+              {visibleTasks.map(({
+              item: task,
+              index,
+              style
+            }) => {
+              if (!task) return null;
+              const categoryName = task.service_subcategories?.name || task.category || "Uncategorized";
+              const categoryIconName = task.service_subcategories?.icon || "Briefcase";
+              const CategoryIcon = getCategoryIcon(categoryIconName);
+              const myBid = getMyBidForTask(task);
+              const acceptedBidAmount = task.accepted_bid_id && Array.isArray(task.bids) ? task.bids.find((bid: any) => bid?.id === task.accepted_bid_id)?.amount ?? null : null;
+              const displayBudget = formatTaskBudget({
+                budget: task.budget,
+                budget_type: task.budget_type,
+                min_budget: task.min_budget,
+                max_budget: task.max_budget,
+                hourly_rate: task.hourly_rate,
+                estimated_hours: task.estimated_hours
+              }, acceptedBidAmount);
+              const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
+              const isRecommended = false;
+              const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
+              const progressValue = task.status === "awaiting_review" ? 85 : 50;
+              const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), {
+                addSuffix: true
+              }) : "";
+              const location = task.location || "Not specified";
+              const isRemote = task.location_type === "remote";
+              const isNew = task.created_at && Date.now() - new Date(task.created_at).getTime() < 24 * 60 * 60 * 1000;
+              return <div key={task.id} style={shouldVirtualize ? style : undefined}>
+                    <div className={cn("p-3 hover:shadow-elevated hover:border-primary/20 transition-all duration-200 cursor-pointer group relative bg-card rounded-xl border border-border", task.is_urgent && "border-warning/50")} onClick={() => navigate(`/tasks/${task.id}`)} {...prefetchOnHover(task.id)}>
                       {/* New Badge - top right when no urgent */}
-                      {isNew && !task.is_urgent && (
-                        <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
+                      {isNew && !task.is_urgent && <div className="absolute -top-3 -right-1 z-10 animate-fade-in">
                           <Badge className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 bg-green-500 hover:bg-green-500 text-white border-green-600 border">
                             <Sparkles className="h-2.5 w-2.5" />
                             New
                           </Badge>
-                        </div>
-                      )}
+                        </div>}
 
                       {/* Urgent Indicator - top right */}
-                      {task.is_urgent && (
-                        <div className="absolute -top-3 -right-1 z-10">
-                          <Badge
-                            variant="destructive"
-                            className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse"
-                          >
+                      {task.is_urgent && <div className="absolute -top-3 -right-1 z-10">
+                          <Badge variant="destructive" className="shrink-0 rounded-full text-[8px] px-1.5 py-0.5 shadow-sm gap-0.5 animate-pulse">
                             <AlertCircle className="h-2.5 w-2.5" />
                             Urgent
                           </Badge>
-                        </div>
-                      )}
+                        </div>}
 
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
@@ -515,7 +406,7 @@ export default function TaskerMyTasks() {
                           <span className="text-primary/80 font-medium">{categoryName}</span>
                         </div>
 
-                        <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>
+                        
 
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <div className="flex items-center gap-1">
@@ -532,60 +423,44 @@ export default function TaskerMyTasks() {
                         </div>
 
                         {/* Progress bar for active tasks - only adds space when shown */}
-                        {showProgress && (
-                          <div className="space-y-0.5">
+                        {showProgress && <div className="space-y-0.5">
                             <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                               <span>Progress</span>
                               <span>{progressValue}%</span>
                             </div>
                             <Progress value={progressValue} className="h-1" />
-                          </div>
-                        )}
+                          </div>}
 
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
                             {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                            {!isRecommended && bidCount > 0 && task.status === 'open' && (
-                              <span className="text-xs font-medium text-primary whitespace-nowrap">
+                            {!isRecommended && bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
                                 {bidCount} {bidCount === 1 ? "offer" : "offers"}
-                              </span>
-                            )}
+                              </span>}
                           </div>
-                          {task.profiles && (
-                            <Avatar className="h-7 w-7">
-                              <AvatarImage
-                                src={task.profiles.avatar_url || ""}
-                                alt={`${task.profiles.first_name} ${task.profiles.last_name}`}
-                              />
+                          {task.profiles && <Avatar className="h-7 w-7">
+                              <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
                               <AvatarFallback className="text-xs">
                                 {task.profiles.first_name?.[0]}
                                 {task.profiles.last_name?.[0]}
                               </AvatarFallback>
-                            </Avatar>
-                          )}
+                            </Avatar>}
                         </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  </div>;
+            })}
             </div>
 
             {/* Load more trigger */}
             <div ref={loadMoreRef} className="py-6 text-center">
-              {hasMore ? (
-                <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
-              ) : (
-                visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>
-              )}
+              {hasMore ? <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" /> : visibleTasks.length > 0 && <p className="text-sm text-muted-foreground">No more tasks</p>}
             </div>
-          </>
-        )}
+          </>}
       </div>
 
 
       <BottomNav />
       </div>
-    </>
-  );
+    </>;
 }
