@@ -145,12 +145,12 @@ export const FAQSection = () => {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
             Frequently Asked Questions
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground">
             Everything you need to know about using Taskigate.
           </p>
         </motion.div>
 
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
           {faqCategories.map((category, categoryIndex) => (
             <motion.div
               key={category.title}
