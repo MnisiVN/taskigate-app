@@ -718,8 +718,8 @@ export default function Discover() {
                       <p className="text-xs text-muted-foreground">Show only fresh tasks</p>
                     </div>
                     <Switch 
-                      checked={filters.isUrgent || false} 
-                      onCheckedChange={checked => updateFilter('isUrgent', checked)} 
+                      checked={filters.tasksWithNoBids || false} 
+                      onCheckedChange={checked => updateFilter('tasksWithNoBids', checked)} 
                     />
                   </div>
                 </div>
