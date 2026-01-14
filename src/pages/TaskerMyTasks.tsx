@@ -8,14 +8,14 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { Input } from "@/components/ui/input";
-import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase, AlertOctagon, AlertTriangle } from "lucide-react";
+import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase, AlertOctagon, AlertTriangle, Calendar } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyTasks } from "@/hooks/useMyTasks";
 import { cn, formatTaskBudget } from "@/lib/utils";
 import { TaskStatusBadge } from "@/components/task/TaskStatusBadge";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefreshIndicator";
 import { getCategoryIcon } from "@/lib/iconMapping";
@@ -404,18 +404,23 @@ export default function TaskerMyTasks() {
 
                         
 
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3" />
-                            <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
-                              {isRemote ? "Remote" : location}
-                            </span>
-                          </div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          <span>{timeAgo}</span>
+                        </div>
+                        
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <Calendar className="w-3 h-3" />
+                          <span>
+                            {task.specific_date ? format(new Date(task.specific_date), "d MMM yyyy") : "Flexible"}
+                          </span>
+                        </div>
 
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            <span className="whitespace-nowrap">{timeAgo}</span>
-                          </div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <MapPin className="w-3 h-3" />
+                          <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
+                            {isRemote ? "Remote" : location}
+                          </span>
                         </div>
 
                         {/* Progress bar for active tasks - only adds space when shown */}
