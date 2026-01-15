@@ -982,8 +982,7 @@ export const TaskDetailsRevamped = ({
     return null;
   };
   const bottomBarConfig = getBottomBarConfig();
-  const expectsBottomBar = task.status !== "completed" && task.status !== "cancelled" && task.status !== "cancelled_pending_refund";
-  const showBottomBarSkeleton = expectsBottomBar && !bottomBarConfig && (!hasInitializedUserContext || !hasFetchedBidCount);
+
   // Get loading overlay message
   const getLoadingMessage = () => {
     if (processingBid) return loadingMessage;
@@ -1941,17 +1940,8 @@ export const TaskDetailsRevamped = ({
             </>}
         </div>
 
-        {/* Sticky Bottom Bar - Keep layout stable while bottom bar config loads */}
-        {bottomBarConfig ? (
-          <TaskStickyBottomBar {...bottomBarConfig} />
-        ) : showBottomBarSkeleton ? (
-          <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-3 z-50">
-            <div className="flex gap-2">
-              <div className="relative overflow-hidden h-10 w-10 rounded-xl bg-muted before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-foreground/10 before:to-transparent" />
-              <div className="relative overflow-hidden h-10 flex-1 rounded-xl bg-muted before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-foreground/10 before:to-transparent" />
-            </div>
-          </div>
-        ) : null}
+        {/* Sticky Bottom Bar */}
+        {bottomBarConfig ? <TaskStickyBottomBar {...bottomBarConfig} /> : null}
 
         {/* Modals */}
         <FullscreenPhotoGallery open={isPhotoGalleryOpen} onClose={() => setIsPhotoGalleryOpen(false)} photos={photoGalleryPhotos.length > 0 ? photoGalleryPhotos : task.photos || []} initialIndex={photoGalleryInitialIndex} initialView={photoGalleryInitialView} />
