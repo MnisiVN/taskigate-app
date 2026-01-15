@@ -32,32 +32,50 @@ export const MyTasksPageSkeleton = () => (
         </div>
       </div>
 
-      {/* Task List Skeleton - matches MyTasksCardListSkeleton */}
-      <div className="px-3 py-4 md:py-6">
-        <div className="lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 space-y-3 lg:space-y-0">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="bg-card rounded-2xl border border-border overflow-hidden">
-              <div className="p-4 space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-8 w-8 rounded-lg" />
-                    <div className="space-y-1">
-                      <Skeleton className="h-4 w-32" />
-                      <Skeleton className="h-3 w-20" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-5 w-16 rounded-full" />
-                </div>
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-                <div className="flex items-center justify-between pt-2">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-4 w-16" />
-                </div>
-              </div>
+      {/* Task List - matches actual MyTasks card layout exactly */}
+      <div className="px-[9px] py-4 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 space-y-3 lg:space-y-0">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="bg-card rounded-xl border border-border p-3 space-y-2">
+            {/* Row 1: Title + Badge */}
+            <div className="flex items-start justify-between gap-2">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-5 w-12 rounded-md flex-shrink-0" />
             </div>
-          ))}
-        </div>
+            
+            {/* Row 2: Subcategory + Budget */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-40" />
+              </div>
+              <Skeleton className="h-4 w-28 flex-shrink-0" />
+            </div>
+            
+            {/* Row 3: Time ago + Status badge */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="h-3 w-3" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+              <Skeleton className="h-6 w-16 rounded-full" />
+            </div>
+            
+            {/* Row 4: Date */}
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="h-3 w-3" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+            
+            {/* Row 5: Location + Avatar */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="h-3 w-3" />
+                <Skeleton className="h-3 w-44" />
+              </div>
+              <Skeleton className="h-7 w-7 rounded-full flex-shrink-0" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
     <BottomNav />
