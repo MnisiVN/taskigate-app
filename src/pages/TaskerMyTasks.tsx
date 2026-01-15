@@ -416,6 +416,9 @@ export default function TaskerMyTasks() {
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                           <Clock className="w-3 h-3" />
                           <span>{timeAgo}</span>
+                          {!isRecommended && bidCount > 0 && task.status === 'open' && <span className="font-medium text-primary whitespace-nowrap">
+                              · {bidCount} {bidCount === 1 ? "offer" : "offers"}
+                            </span>}
                         </div>
                         
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -450,12 +453,9 @@ export default function TaskerMyTasks() {
                             <Progress value={progressValue} className="h-1" />
                           </div>}
 
-                        <div className="flex items-center gap-1.5">
-                          {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                          {!isRecommended && bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
-                              {bidCount} {bidCount === 1 ? "offer" : "offers"}
-                            </span>}
-                        </div>
+                        {!isRecommended && <div className="flex items-center gap-1.5">
+                          <TaskStatusBadge status={task.status} size="sm" />
+                        </div>}
                       </div>
                     </div>
                   </div>;
