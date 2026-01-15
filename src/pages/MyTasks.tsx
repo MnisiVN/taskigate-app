@@ -364,7 +364,7 @@ export default function MyTasks() {
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Input type="search" placeholder="Search tasks..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 pr-10 h-8 bg-card border-border rounded-full" />
+            <Input type="search" placeholder="Search tasks..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 pr-10 h-10 bg-card border-border rounded-full" />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
           </div>
 
