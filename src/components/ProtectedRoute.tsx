@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdminRole } from '@/hooks/useAdminRole';
-import { AppShellSkeleton } from '@/components/skeletons/AppShellSkeleton';
+import { RouteAwareSkeletonByPath } from '@/components/skeletons/RouteAwareSkeleton';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -12,10 +12,11 @@ interface ProtectedRouteProps {
 export const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
   const { user, profile, loading } = useAuth();
   const { data: isAdmin, isLoading: isAdminLoading } = useAdminRole();
+  const location = useLocation();
 
-  // Show skeleton while checking auth or admin role
+  // Show route-specific skeleton while checking auth or admin role
   if (loading || (requiredRole === 'admin' && isAdminLoading)) {
-    return <AppShellSkeleton />;
+    return <RouteAwareSkeletonByPath pathname={location.pathname} />;
   }
 
   if (!user) {

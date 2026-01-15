@@ -15,7 +15,7 @@ import { useDataPrefetch } from "./hooks/useDataPrefetch";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { CACHE_DEFAULT } from "@/lib/cacheConfig";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { AppShellSkeleton } from "@/components/skeletons/AppShellSkeleton";
+import { RouteAwareSkeleton } from "@/components/skeletons/RouteAwareSkeleton";
 
 // Eager-loaded pages (critical path)
 import Index from "./pages/Index";
@@ -94,8 +94,8 @@ const NotificationsManagement = lazy(() => import("./pages/admin/NotificationsMa
 const ReviewsManagement = lazy(() => import("./pages/admin/ReviewsManagement"));
 const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 
-// Page loading fallback - show skeleton instead of spinner for better UX
-const PageLoadingFallback = () => <AppShellSkeleton />;
+// Page loading fallback - show route-specific skeleton for seamless loading
+const PageLoadingFallback = () => <RouteAwareSkeleton />;
 
 const queryClient = new QueryClient({
   defaultOptions: {
