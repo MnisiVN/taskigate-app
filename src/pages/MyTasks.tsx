@@ -494,19 +494,12 @@ export default function MyTasks() {
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                          <MapPin className="w-3 h-3" />
-                          <span className={cn("truncate max-w-[180px]", isRemote && "text-primary font-medium")}>
-                            {isRemote ? "Remote" : task.location}
-                          </span>
-                        </div>
-
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5">
-                            <TaskStatusBadge status={task.status} size="sm" />
-                            {bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
-                                {bidCount} {bidCount === 1 ? "offer" : "offers"}
-                              </span>}
+                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                            <MapPin className="w-3 h-3" />
+                            <span className={cn("truncate max-w-[180px]", isRemote && "text-primary font-medium")}>
+                              {isRemote ? "Remote" : task.location}
+                            </span>
                           </div>
                           {task.profiles && <Avatar className="h-7 w-7">
                               <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
@@ -515,6 +508,13 @@ export default function MyTasks() {
                                 {task.profiles.last_name?.[0]}
                               </AvatarFallback>
                             </Avatar>}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <TaskStatusBadge status={task.status} size="sm" />
+                          {bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
+                              {bidCount} {bidCount === 1 ? "offer" : "offers"}
+                            </span>}
                         </div>
                       </div>
                     </div>
