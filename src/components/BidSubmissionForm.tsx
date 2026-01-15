@@ -359,11 +359,15 @@ export const BidSubmissionForm = ({
     }
   };
 
-  // Don't render anything until roles are loaded from context
+  // Show form skeleton until roles are loaded from context
   if (authLoading) {
-    return <div className="flex items-center justify-center py-12">
-        <LoadingSpinner size="md" />
-      </div>;
+    return (
+      <div className="px-6 py-6 space-y-4">
+        <div className="h-6 w-40 rounded bg-muted animate-pulse" />
+        <div className="h-24 w-full rounded-xl bg-muted animate-pulse" />
+        <div className="h-12 w-full rounded-xl bg-muted animate-pulse" />
+      </div>
+    );
   }
   if (!isTasker) {
     return <div className="px-6 py-6">

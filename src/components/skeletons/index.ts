@@ -81,6 +81,14 @@ export {
   CategoriesGridSkeleton,
 } from './CommonSkeletons';
 
+// App shell skeletons
+export {
+  AppShellSkeleton,
+  AdminShellSkeleton,
+  AuthSkeleton,
+  FormSkeleton as AppFormSkeleton,
+} from './AppShellSkeleton';
+
 // Re-export existing skeletons for convenience
 export { Skeleton } from '@/components/ui/skeleton';
 export { ConversationSkeleton, ConversationItemSkeleton } from '@/components/messages/ConversationSkeleton';

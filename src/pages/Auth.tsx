@@ -297,11 +297,19 @@ const Auth = () => {
     </div>
   );
 
-  // Show loading screen until page is ready
+  // Show skeleton until page is ready
   if (!isPageReady) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-6">
+          <div className="h-12 w-32 mx-auto rounded-lg bg-muted animate-pulse" />
+          <div className="h-6 w-48 mx-auto rounded bg-muted animate-pulse" />
+          <div className="space-y-4 mt-8">
+            <div className="h-12 w-full rounded-xl bg-muted animate-pulse" />
+            <div className="h-12 w-full rounded-xl bg-muted animate-pulse" />
+            <div className="h-12 w-full rounded-xl bg-muted animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }

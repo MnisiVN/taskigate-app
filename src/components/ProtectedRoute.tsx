@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdminRole } from '@/hooks/useAdminRole';
-import { Loader2 } from 'lucide-react';
+import { AppShellSkeleton } from '@/components/skeletons/AppShellSkeleton';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -13,13 +13,9 @@ export const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) 
   const { user, profile, loading } = useAuth();
   const { data: isAdmin, isLoading: isAdminLoading } = useAdminRole();
 
-  // Show loading while checking auth or admin role
+  // Show skeleton while checking auth or admin role
   if (loading || (requiredRole === 'admin' && isAdminLoading)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (!user) {

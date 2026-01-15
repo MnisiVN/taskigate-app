@@ -1,7 +1,7 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2, RefreshCw, LogOut } from 'lucide-react';
+import { RefreshCw, LogOut } from 'lucide-react';
 import { SidebarNav } from '@/components/layout/SidebarNav';
 import { BottomNav } from '@/components/BottomNav';
 import { TaskerHomeSkeleton, ClientHomeSkeleton } from '@/components/skeletons/HomePageSkeleton';
@@ -31,27 +31,20 @@ const Index = () => {
     }
   }, [profile, loading, navigate]);
 
-  // Show loading while authenticating
-  if (loading || onboardingLoading) {
+  // Show skeleton while authenticating or loading profile
+  if (loading || onboardingLoading || profileStatus === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+      <>
+        <SidebarNav />
+        <ClientHomeSkeleton />
+        <BottomNav />
+      </>
     );
   }
 
   // Redirect to auth if no user
   if (!user) {
     return null;
-  }
-
-  // Show loading while profile is being fetched
-  if (profileStatus === 'loading') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
   }
 
   // Show recovery UI if profile failed to load
