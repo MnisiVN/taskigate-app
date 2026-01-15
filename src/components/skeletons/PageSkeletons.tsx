@@ -2,6 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { BottomNav } from "@/components/BottomNav";
 import { Search, ArrowLeft, SlidersHorizontal } from "lucide-react";
+import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 
 // ==========================================
 // MY TASKS PAGE SKELETON
@@ -23,59 +24,18 @@ export const MyTasksPageSkeleton = () => (
         </div>
       </div>
 
-      {/* Quick Filter Badges - matches MyTasks tabs exactly */}
+      {/* Quick Filter Badges - skeleton placeholders */}
       <div className="px-[9px] py-3 border-b border-border">
         <div className="flex gap-2 overflow-x-hidden">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-7 w-24 bg-muted animate-pulse rounded-full flex-shrink-0" />
+            <Skeleton key={i} className="h-7 w-24 rounded-full flex-shrink-0" />
           ))}
         </div>
       </div>
 
-      {/* Task List - matches actual MyTasks card layout exactly */}
-      <div className="px-[9px] py-4 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 space-y-3 lg:space-y-0">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="bg-card rounded-xl border border-border p-3 space-y-2">
-            {/* Row 1: Title + Badge */}
-            <div className="flex items-start justify-between gap-2">
-              <Skeleton className="h-5 w-48" />
-              <Skeleton className="h-5 w-12 rounded-md flex-shrink-0" />
-            </div>
-            
-            {/* Row 2: Subcategory + Budget */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Skeleton className="h-4 w-4" />
-                <Skeleton className="h-4 w-40" />
-              </div>
-              <Skeleton className="h-4 w-28 flex-shrink-0" />
-            </div>
-            
-            {/* Row 3: Time ago + Status badge */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Skeleton className="h-3 w-3" />
-                <Skeleton className="h-3 w-24" />
-              </div>
-              <Skeleton className="h-6 w-16 rounded-full" />
-            </div>
-            
-            {/* Row 4: Date */}
-            <div className="flex items-center gap-1.5">
-              <Skeleton className="h-3 w-3" />
-              <Skeleton className="h-3 w-20" />
-            </div>
-            
-            {/* Row 5: Location + Avatar */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Skeleton className="h-3 w-3" />
-                <Skeleton className="h-3 w-44" />
-              </div>
-              <Skeleton className="h-7 w-7 rounded-full flex-shrink-0" />
-            </div>
-          </div>
-        ))}
+      {/* Task List - reuses same skeleton as MyTasks page */}
+      <div className="px-3 py-4 md:py-6">
+        <MyTasksCardListSkeleton count={6} />
       </div>
     </div>
     <BottomNav />
