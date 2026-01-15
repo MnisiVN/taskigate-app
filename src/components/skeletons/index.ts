@@ -55,7 +55,6 @@ export {
   BidCardSkeleton,
   BidsPreviewSkeleton,
   TaskDetailSkeleton,
-  BidDetailsSkeleton as BidDetailsPageSkeleton,
 } from './TaskDetailSkeleton';
 
 // Common skeletons
