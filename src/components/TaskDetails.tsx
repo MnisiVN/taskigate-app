@@ -798,22 +798,34 @@ export const TaskDetails = ({
                   "md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 z-50 transition-transform duration-300",
                   isBottomBarVisible ? "translate-y-0" : "translate-y-full"
                 )}>
-                  {canBid ? <div className="flex space-x-3">
-                      <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
-                        <MessageSquare className="h-5 w-5" />
-                      </Button>
-                      <Button className="flex-1 h-12 rounded-lg font-medium" onClick={() => setIsBidDialogOpen(true)}>
-                        <Gavel className="h-4 w-4 mr-2" />
-                        Submit Offer
-                      </Button>
-                    </div> : userBid ? <div className="flex space-x-3">
-                      <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
-                        <MessageSquare className="h-5 w-5" />
-                      </Button>
-                      <Button variant="outline" className="flex-1 h-12" disabled>
-                        <Check className="h-4 w-4 mr-2" />
-                        Offer Submitted
-                      </Button>
+                  {canBid ? <div className="space-y-2">
+                      <div className="flex space-x-3">
+                        <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
+                          <MessageSquare className="h-5 w-5" />
+                        </Button>
+                        <Button className="flex-1 h-12 rounded-lg font-medium" onClick={() => setIsBidDialogOpen(true)}>
+                          <Gavel className="h-4 w-4 mr-2" />
+                          Submit Offer
+                        </Button>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                        <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+                        <span>Secure escrow • Get paid when work is approved</span>
+                      </p>
+                    </div> : userBid ? <div className="space-y-2">
+                      <div className="flex space-x-3">
+                        <Button variant="outline" size="icon" className="w-12 h-12 rounded-lg" onClick={() => setIsMessageSheetOpen(true)}>
+                          <MessageSquare className="h-5 w-5" />
+                        </Button>
+                        <Button variant="outline" className="flex-1 h-12" disabled>
+                          <Check className="h-4 w-4 mr-2" />
+                          Offer Submitted
+                        </Button>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                        <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+                        <span>Offer pending • Client will review shortly</span>
+                      </p>
                     </div> : shouldShowBecomeTaskerInvite ? <div className="flex space-x-3">
                       <Button className="flex-1 h-12" onClick={() => navigate("/become-tasker")}>
                         Become a Tasker to Make Offers
@@ -1113,13 +1125,19 @@ export const TaskDetails = ({
 
                 {/* Bottom Action Bar - Mobile Only */}
                 <div className={cn(
-                  "md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-[5px] py-3 z-40 safe-area-bottom transition-transform duration-300",
+                  "md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border px-4 py-3 z-40 safe-area-bottom transition-transform duration-300",
                   isBottomBarVisible ? "translate-y-0" : "translate-y-full"
                 )}>
-                  <Button className="w-full h-12" onClick={() => setBidsExpanded(true)} disabled={totalBidCount === 0}>
-                    <Check className="h-4 w-4 mr-2" />
-                    Review Offers ({totalBidCount})
-                  </Button>
+                  <div className="space-y-2">
+                    <Button className="w-full h-11" onClick={() => setBidsExpanded(true)} disabled={totalBidCount === 0}>
+                      <Check className="h-4 w-4 mr-2" />
+                      Review Offers ({totalBidCount})
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                      <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+                      <span>Compare offers • Choose the best fit</span>
+                    </p>
+                  </div>
                 </div>
               </div>;
         }
@@ -1936,10 +1954,16 @@ export const TaskDetails = ({
                   "fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 z-50 md:hidden transition-transform duration-300",
                   isBottomBarVisible ? "translate-y-0" : "translate-y-full"
                 )}>
-                  <Button className="w-full bg-primary text-white" onClick={() => navigate(`/messages?taskId=${task.id}`)}>
-                    <MessageSquare className="mr-2 h-5 w-5" />
-                    Message {acceptedBid?.profiles?.first_name || "Tasker"}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button className="w-full h-11 bg-primary text-white" onClick={() => navigate(`/messages?taskId=${task.id}`)}>
+                      <MessageSquare className="mr-2 h-5 w-5" />
+                      Message {acceptedBid?.profiles?.first_name || "Tasker"}
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                      <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+                      <span>Payment secured • Funds protected until completion</span>
+                    </p>
+                  </div>
                 </div>
               </div>;
         }
@@ -2174,10 +2198,16 @@ export const TaskDetails = ({
                   "fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50 md:hidden transition-transform duration-300",
                   isBottomBarVisible ? "translate-y-0" : "translate-y-full"
                 )}>
-                  <Button variant="outline" className="w-full" onClick={() => setIsMessageSheetOpen(true)}>
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    Message {acceptedBid?.profiles?.first_name || "Tasker"}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full h-11" onClick={() => setIsMessageSheetOpen(true)}>
+                      <MessageSquare className="h-4 w-4 mr-2" />
+                      Message {acceptedBid?.profiles?.first_name || "Tasker"}
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                      <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+                      <span>Issue being resolved • Tasker is responding</span>
+                    </p>
+                  </div>
                 </div>
               </div>;
         }
@@ -3032,19 +3062,13 @@ export const TaskDetails = ({
                   "fixed bottom-0 left-0 right-0 bg-card border-t border-border shadow-lg z-50 md:hidden transition-transform duration-300",
                   isBottomBarVisible ? "translate-y-0" : "translate-y-full"
                 )}>
-                  <div className="px-4 py-4">
+                  <div className="px-4 py-3">
                     <div className="space-y-2">
-                      <p className="text-sm text-foreground">
-                        <span className="font-medium">Review Completion:</span>{" "}
-                        <span className="text-muted-foreground">
-                          {reviewDeadline && `Respond by ${format(reviewDeadline, "MMM d, h:mm a")}`}
-                        </span>
-                      </p>
                       <div className="flex items-center gap-2">
-                        <Button variant="outline" className="flex-1 h-12" onClick={() => setIsDeclineModalOpen(true)} disabled={completeTask.isPending}>
+                        <Button variant="outline" className="flex-1 h-11" onClick={() => setIsDeclineModalOpen(true)} disabled={completeTask.isPending}>
                           Decline
                         </Button>
-                        <Button onClick={handleCompleteTask} disabled={completeTask.isPending} className="flex-1 h-12">
+                        <Button onClick={handleCompleteTask} disabled={completeTask.isPending} className="flex-1 h-11">
                           {completeTask.isPending ? <>
                               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                               Accepting...
@@ -3054,6 +3078,10 @@ export const TaskDetails = ({
                             </>}
                         </Button>
                       </div>
+                      <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                        <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+                        <span>Review deadline: {reviewDeadline && format(reviewDeadline, "MMM d, h:mm a")}</span>
+                      </p>
                     </div>
                   </div>
                 </div>
