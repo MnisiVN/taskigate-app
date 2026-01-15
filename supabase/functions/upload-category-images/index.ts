@@ -6,6 +6,18 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Generate consistent prompt for subcategory images - centered, no text
+function generateSubcategoryPrompt(subcategoryName: string, categoryName: string): string {
+  return `Professional flat vector illustration of ${subcategoryName.toLowerCase()} service.
+Style: Clean, modern, minimalist illustration. NOT an icon. NO circular frames, NO badges, NO containers.
+Colors: Primary dark teal (#147474), with light teal/mint (#A8D5D5) accents only.
+Background: Pure solid white (#FFFFFF). No gradients, no patterns.
+Composition: Subject perfectly centered in the frame. Balanced, symmetrical placement.
+CRITICAL: Absolutely NO text, NO words, NO letters, NO labels, NO captions, NO numbers anywhere in the image. Pure illustration only.
+Context: ${categoryName.toLowerCase()} category.
+Do NOT add any circular frames or decorative borders. Subject only, centered on white.`;
+}
+
 // Category configurations with prompts for image generation
 const categoryConfigs: { slug: string; prompt: string; fileName: string }[] = [
   { slug: 'handyman-home', prompt: 'Flat cartoon illustration of home maintenance tools including hammer, wrench, and toolbox, South African inspired warm colors, minimal clean design, white background', fileName: 'handyman-home.png' },
@@ -50,11 +62,12 @@ async function generateImage(prompt: string, apiKey: string): Promise<Uint8Array
           }
         ],
         modalities: ["image", "text"]
-      })
+      }),
     });
 
     if (!response.ok) {
-      console.error(`Image generation failed: ${response.status}`);
+      const errorText = await response.text();
+      console.error("AI Gateway error:", response.status, errorText);
       return null;
     }
 
@@ -62,13 +75,13 @@ async function generateImage(prompt: string, apiKey: string): Promise<Uint8Array
     const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
     
     if (!imageUrl || !imageUrl.startsWith('data:image')) {
-      console.error('No valid image URL in response');
+      console.error("No valid image data in response");
       return null;
     }
 
-    // Extract base64 data and convert to Uint8Array
-    const base64Data = imageUrl.split(',')[1];
-    const binaryString = atob(base64Data);
+    // Convert base64 to Uint8Array
+    const base64 = imageUrl.split(",")[1];
+    const binaryString = atob(base64);
     const bytes = new Uint8Array(binaryString.length);
     for (let i = 0; i < binaryString.length; i++) {
       bytes[i] = binaryString.charCodeAt(i);
@@ -99,7 +112,112 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const bucketName = 'category-images';
 
-    // Get all categories from database
+    // Check for subcategory mode via query param
+    const url = new URL(req.url);
+    const mode = url.searchParams.get('mode') || 'categories';
+    const offset = parseInt(url.searchParams.get('offset') || '0');
+    const limit = parseInt(url.searchParams.get('limit') || '10');
+
+    if (mode === 'subcategories') {
+      // Handle subcategory image generation
+      console.log(`📋 Processing subcategories (offset: ${offset}, limit: ${limit})`);
+
+      const { data: subcategories, error: subError } = await supabase
+        .from('service_subcategories')
+        .select(`
+          id,
+          slug,
+          name,
+          category_id,
+          service_categories!inner (
+            name
+          )
+        `)
+        .eq('is_active', true)
+        .order('id')
+        .range(offset, offset + limit - 1);
+
+      if (subError) {
+        throw new Error(`Failed to fetch subcategories: ${subError.message}`);
+      }
+
+      if (!subcategories || subcategories.length === 0) {
+        return new Response(
+          JSON.stringify({ success: true, message: 'No subcategories to process', processed: 0 }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      console.log(`Found ${subcategories.length} subcategories to process`);
+
+      const results: { slug: string; status: string; url?: string; error?: string }[] = [];
+
+      for (const sub of subcategories) {
+        const categoryName = (sub.service_categories as any)?.name || 'General';
+        console.log(`Processing: ${sub.name} (${sub.slug})`);
+
+        try {
+          const prompt = generateSubcategoryPrompt(sub.name, categoryName);
+          const imageBytes = await generateImage(prompt, lovableApiKey);
+
+          if (!imageBytes) {
+            results.push({ slug: sub.slug, status: 'error', error: 'Image generation failed' });
+            continue;
+          }
+
+          const fileName = `subcategory-${sub.slug}.png`;
+
+          const { error: uploadError } = await supabase.storage
+            .from(bucketName)
+            .upload(fileName, imageBytes, {
+              contentType: 'image/png',
+              upsert: true
+            });
+
+          if (uploadError) {
+            results.push({ slug: sub.slug, status: 'error', error: `Upload failed: ${uploadError.message}` });
+            continue;
+          }
+
+          const { data: urlData } = supabase.storage
+            .from(bucketName)
+            .getPublicUrl(fileName);
+
+          const { error: updateError } = await supabase
+            .from('service_subcategories')
+            .update({ image_url: urlData.publicUrl })
+            .eq('id', sub.id);
+
+          if (updateError) {
+            results.push({ slug: sub.slug, status: 'error', error: `DB update failed: ${updateError.message}` });
+          } else {
+            console.log(`✅ ${sub.slug} -> ${urlData.publicUrl}`);
+            results.push({ slug: sub.slug, status: 'success', url: urlData.publicUrl });
+          }
+
+          // Rate limit delay
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        } catch (error) {
+          results.push({ slug: sub.slug, status: 'error', error: error instanceof Error ? error.message : 'Unknown error' });
+        }
+      }
+
+      const successCount = results.filter(r => r.status === 'success').length;
+      const errorCount = results.filter(r => r.status === 'error').length;
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          mode: 'subcategories',
+          processed: results.length,
+          summary: { success: successCount, errors: errorCount },
+          results
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Default: process categories
     const { data: categories, error: catError } = await supabase
       .from('service_categories')
       .select('id, slug, name');
@@ -112,34 +230,23 @@ serve(async (req) => {
 
     const results: { slug: string; status: string; url?: string; error?: string }[] = [];
 
-    // Process each category
     for (const category of categories || []) {
       const config = categoryConfigs.find(c => c.slug === category.slug);
       
       if (!config) {
         console.log(`⚠️ No config found for: ${category.slug}`);
-        results.push({
-          slug: category.slug,
-          status: 'skipped',
-          error: 'No image config found'
-        });
+        results.push({ slug: category.slug, status: 'skipped', error: 'No image config found' });
         continue;
       }
 
       try {
-        // Generate the image
         const imageBytes = await generateImage(config.prompt, lovableApiKey);
         
         if (!imageBytes) {
-          results.push({
-            slug: category.slug,
-            status: 'error',
-            error: 'Image generation failed'
-          });
+          results.push({ slug: category.slug, status: 'error', error: 'Image generation failed' });
           continue;
         }
 
-        // Upload to storage
         const { error: uploadError } = await supabase.storage
           .from(bucketName)
           .upload(config.fileName, imageBytes, {
@@ -148,57 +255,33 @@ serve(async (req) => {
           });
 
         if (uploadError) {
-          console.error(`Upload error for ${category.slug}:`, uploadError);
-          results.push({
-            slug: category.slug,
-            status: 'error',
-            error: `Upload failed: ${uploadError.message}`
-          });
+          results.push({ slug: category.slug, status: 'error', error: `Upload failed: ${uploadError.message}` });
           continue;
         }
 
-        // Get public URL
         const { data: urlData } = supabase.storage
           .from(bucketName)
           .getPublicUrl(config.fileName);
 
-        const imageUrl = urlData.publicUrl;
-
-        // Update database
         const { error: updateError } = await supabase
           .from('service_categories')
-          .update({ image_url: imageUrl })
+          .update({ image_url: urlData.publicUrl })
           .eq('id', category.id);
 
         if (updateError) {
-          results.push({
-            slug: category.slug,
-            status: 'error',
-            error: `DB update failed: ${updateError.message}`
-          });
+          results.push({ slug: category.slug, status: 'error', error: `DB update failed: ${updateError.message}` });
         } else {
-          console.log(`✅ ${category.slug} -> ${imageUrl}`);
-          results.push({
-            slug: category.slug,
-            status: 'success',
-            url: imageUrl
-          });
+          console.log(`✅ ${category.slug} -> ${urlData.publicUrl}`);
+          results.push({ slug: category.slug, status: 'success', url: urlData.publicUrl });
         }
 
-        // Small delay to avoid rate limiting
         await new Promise(resolve => setTimeout(resolve, 1000));
-
       } catch (error) {
-        console.error(`Error processing ${category.slug}:`, error);
-        results.push({
-          slug: category.slug,
-          status: 'error',
-          error: error instanceof Error ? error.message : 'Unknown error'
-        });
+        results.push({ slug: category.slug, status: 'error', error: error instanceof Error ? error.message : 'Unknown error' });
       }
     }
 
-    // Generate and upload default image
+    // Generate default image
     console.log('🎨 Generating default category image...');
     const defaultImageBytes = await generateImage(
       'Flat cartoon illustration of a generic service icon with tools and helping hands, neutral warm colors, minimal clean design, white background',
@@ -212,22 +295,15 @@ serve(async (req) => {
           contentType: 'image/png',
           upsert: true
         });
-      
-      const { data: defaultUrlData } = supabase.storage
-        .from(bucketName)
-        .getPublicUrl('default-category.png');
-      
-      console.log(`✅ Default image uploaded: ${defaultUrlData.publicUrl}`);
     }
 
     const successCount = results.filter(r => r.status === 'success').length;
     const errorCount = results.filter(r => r.status === 'error').length;
 
-    console.log(`\n📊 Summary: ${successCount} success, ${errorCount} errors, ${results.length - successCount - errorCount} skipped`);
-
     return new Response(
       JSON.stringify({
         success: true,
+        mode: 'categories',
         message: `Processed ${results.length} categories`,
         summary: { success: successCount, errors: errorCount },
         results
@@ -236,9 +312,8 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error('❌ Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
+      JSON.stringify({ success: false, error: error instanceof Error ? error.message : 'Unknown error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
