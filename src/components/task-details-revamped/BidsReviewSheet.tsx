@@ -205,19 +205,13 @@ export const BidsReviewSheet = ({
                     </p>}
                 </div>
 
-                {/* Action Buttons */}
-                {bid.status === "pending" && <div className="px-4 pb-4 flex gap-3">
-                    <Button variant="outline" className="flex-1 h-11 rounded-xl font-semibold border-destructive text-destructive hover:bg-destructive hover:text-white" onClick={e => {
-                e.stopPropagation();
-                onReject(bid.id);
-              }} disabled={processingBid}>
-                      Decline
-                    </Button>
-                    <Button className="flex-1 h-11 rounded-xl font-semibold bg-success hover:bg-success/90 text-white" onClick={e => {
+                {/* Action Button */}
+                {bid.status === "pending" && <div className="px-4 pb-4">
+                    <Button className="w-full h-11 rounded-xl font-semibold bg-success hover:bg-success/90 text-white" onClick={e => {
                 e.stopPropagation();
                 onAccept(bid.id);
               }} disabled={processingBid}>
-                      Accept
+                      Accept Offer
                     </Button>
                   </div>}
 
