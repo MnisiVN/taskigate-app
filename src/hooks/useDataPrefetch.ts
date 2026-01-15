@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -270,15 +270,13 @@ export function useDataPrefetch() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const prefetchersRef = useRef<ReturnType<typeof createPrefetchers> | null>(null);
   const initialPrefetchDone = useRef(false);
 
-  // Create prefetchers with current user
-  if (!prefetchersRef.current || prefetchersRef.current !== createPrefetchers(user?.id, queryClient)) {
-    prefetchersRef.current = createPrefetchers(user?.id, queryClient);
-  }
-
-  const prefetchers = prefetchersRef.current;
+  // Memoize prefetchers to avoid recreating on every render
+  const prefetchers = useMemo(
+    () => createPrefetchers(user?.id, queryClient),
+    [user?.id, queryClient]
+  );
 
   const prefetchDataForRoute = useCallback(async (route: string) => {
     // Skip if already prefetched recently
