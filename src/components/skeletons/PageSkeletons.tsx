@@ -4,7 +4,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Search, ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { MessagesHeaderSkeleton, ConversationListSkeleton } from "@/components/skeletons/MessagesSkeleton";
-
+import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
 // ==========================================
 // MY TASKS PAGE SKELETON
 // Matches: src/pages/MyTasks.tsx exactly
@@ -271,67 +271,6 @@ export const NotificationsPageFullSkeleton = () => (
 // ==========================================
 // PROFILE MENU PAGE SKELETON
 // Matches: src/pages/Profile.tsx exactly
+// Reuses shared skeleton from ProfileSkeleton.tsx
 // ==========================================
-export const ProfilePageFullSkeleton = () => (
-  <>
-    <SidebarNav />
-    <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64">
-      <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 py-6">
-        {/* User Profile Card */}
-        <div className="p-6 mb-2 bg-card rounded-xl border border-border relative">
-          <div className="absolute top-3 right-3">
-            <Skeleton className="h-9 w-9 rounded-lg" />
-          </div>
-          <div className="flex items-center gap-4">
-            <Skeleton className="h-16 w-16 rounded-full" />
-            <div className="flex-1 min-w-0 space-y-2">
-              <Skeleton className="h-6 w-40" />
-              <Skeleton className="h-4 w-48" />
-              <Skeleton className="h-4 w-28" />
-            </div>
-          </div>
-          
-          <div className="my-4 h-px bg-border" />
-          
-          {/* Stats */}
-          <div className="flex items-center justify-around text-center">
-            <div className="flex-1 space-y-1">
-              <Skeleton className="h-8 w-16 mx-auto" />
-              <Skeleton className="h-3 w-12 mx-auto" />
-            </div>
-            <div className="h-12 w-px bg-border" />
-            <div className="flex-1 space-y-1">
-              <Skeleton className="h-8 w-8 mx-auto" />
-              <Skeleton className="h-3 w-16 mx-auto" />
-            </div>
-            <div className="h-12 w-px bg-border" />
-            <div className="flex-1 space-y-1">
-              <Skeleton className="h-8 w-8 mx-auto" />
-              <Skeleton className="h-3 w-12 mx-auto" />
-            </div>
-          </div>
-        </div>
-
-        {/* Menu Sections */}
-        {[...Array(4)].map((_, sectionIndex) => (
-          <div key={sectionIndex} className="mb-2">
-            <Skeleton className="h-4 w-24 mb-3 mx-1" />
-            <div className="bg-card rounded-xl border border-border divide-y divide-border">
-              {[...Array(sectionIndex === 0 ? 3 : 2)].map((_, i) => (
-                <div key={i} className="flex items-center gap-4 p-4">
-                  <Skeleton className="h-10 w-10 rounded-xl" />
-                  <div className="flex-1 space-y-1">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-40" />
-                  </div>
-                  <Skeleton className="h-5 w-5" />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-    <BottomNav />
-  </>
-);
+export const ProfilePageFullSkeleton = ProfileMenuSkeleton;
