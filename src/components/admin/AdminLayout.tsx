@@ -2,18 +2,15 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { AdminSidebar } from './AdminSidebar';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2 } from 'lucide-react';
+import { AdminShellSkeleton } from '@/components/skeletons/AppShellSkeleton';
 
 export const AdminLayout = () => {
   const { user, loading: authLoading } = useAuth();
   const { data: isAdmin, isLoading: roleLoading } = useAdminRole();
 
+  // Show admin skeleton while checking auth/role
   if (authLoading || roleLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <AdminShellSkeleton />;
   }
 
   if (!user) {

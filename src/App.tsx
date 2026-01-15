@@ -12,10 +12,10 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useGlobalRealtimeSync } from "./hooks/useRealtimeSubscription";
 import { useRoutePreload } from "./hooks/useRoutePreload";
 import { useDataPrefetch } from "./hooks/useDataPrefetch";
-import { Loader2 } from "lucide-react";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { CACHE_DEFAULT } from "@/lib/cacheConfig";
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { AppShellSkeleton } from "@/components/skeletons/AppShellSkeleton";
 
 // Eager-loaded pages (critical path)
 import Index from "./pages/Index";
@@ -94,12 +94,8 @@ const NotificationsManagement = lazy(() => import("./pages/admin/NotificationsMa
 const ReviewsManagement = lazy(() => import("./pages/admin/ReviewsManagement"));
 const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 
-// Page loading fallback component - matches ProtectedRoute spinner exactly
-const PageLoadingFallback = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-  </div>
-);
+// Page loading fallback - show skeleton instead of spinner for better UX
+const PageLoadingFallback = () => <AppShellSkeleton />;
 
 const queryClient = new QueryClient({
   defaultOptions: {
