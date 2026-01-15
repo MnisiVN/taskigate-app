@@ -425,11 +425,20 @@ export default function TaskerMyTasks() {
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                          <MapPin className="w-3 h-3" />
-                          <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
-                            {isRemote ? "Remote" : location}
-                          </span>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                            <MapPin className="w-3 h-3" />
+                            <span className={cn("truncate max-w-[120px]", isRemote && "text-primary font-medium")}>
+                              {isRemote ? "Remote" : location}
+                            </span>
+                          </div>
+                          {task.profiles && <Avatar className="h-7 w-7">
+                              <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
+                              <AvatarFallback className="text-xs">
+                                {task.profiles.first_name?.[0]}
+                                {task.profiles.last_name?.[0]}
+                              </AvatarFallback>
+                            </Avatar>}
                         </div>
 
                         {/* Progress bar for active tasks - only adds space when shown */}
@@ -441,20 +450,11 @@ export default function TaskerMyTasks() {
                             <Progress value={progressValue} className="h-1" />
                           </div>}
 
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5">
-                            {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
-                            {!isRecommended && bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
-                                {bidCount} {bidCount === 1 ? "offer" : "offers"}
-                              </span>}
-                          </div>
-                          {task.profiles && <Avatar className="h-7 w-7">
-                              <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                              <AvatarFallback className="text-xs">
-                                {task.profiles.first_name?.[0]}
-                                {task.profiles.last_name?.[0]}
-                              </AvatarFallback>
-                            </Avatar>}
+                        <div className="flex items-center gap-1.5">
+                          {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
+                          {!isRecommended && bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
+                              {bidCount} {bidCount === 1 ? "offer" : "offers"}
+                            </span>}
                         </div>
                       </div>
                     </div>
