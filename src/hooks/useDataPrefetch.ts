@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { setDbImageCache, setDbSubcategoryImageCache } from '@/lib/categoryImages';
 
 // Define data prefetch functions for each route
 const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<typeof useQueryClient>) => ({
@@ -23,7 +24,7 @@ const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<t
       staleTime: 2 * 60 * 1000,
     });
 
-    // Prefetch categories
+    // Prefetch categories and populate image cache
     queryClient.prefetchQuery({
       queryKey: ['service-categories'],
       queryFn: async () => {
@@ -32,6 +33,44 @@ const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<t
           .select('*')
           .eq('is_active', true)
           .order('sort_order');
+        
+        // Populate category image cache
+        if (data) {
+          const cache: Record<string, string> = {};
+          data.forEach((cat: any) => {
+            if (cat.image_url) {
+              cache[cat.slug] = cat.image_url;
+            }
+          });
+          setDbImageCache(cache);
+        }
+        
+        return data;
+      },
+      staleTime: 10 * 60 * 1000,
+    });
+
+    // Prefetch subcategories and populate image cache
+    queryClient.prefetchQuery({
+      queryKey: ['service-subcategories', undefined],
+      queryFn: async () => {
+        const { data } = await supabase
+          .from('service_subcategories')
+          .select('*')
+          .eq('is_active', true)
+          .order('name');
+        
+        // Populate subcategory image cache
+        if (data) {
+          const cache: Record<string, string> = {};
+          data.forEach((sub: any) => {
+            if (sub.image_url) {
+              cache[sub.slug] = sub.image_url;
+            }
+          });
+          setDbSubcategoryImageCache(cache);
+        }
+        
         return data;
       },
       staleTime: 10 * 60 * 1000,
@@ -232,6 +271,7 @@ export function useDataPrefetch() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const prefetchersRef = useRef<ReturnType<typeof createPrefetchers> | null>(null);
+  const initialPrefetchDone = useRef(false);
 
   // Create prefetchers with current user
   if (!prefetchersRef.current || prefetchersRef.current !== createPrefetchers(user?.id, queryClient)) {
@@ -260,6 +300,15 @@ export function useDataPrefetch() {
 
   const prefetchDataForRoutes = useCallback((routes: string[]) => {
     routes.forEach(route => prefetchDataForRoute(route));
+  }, [prefetchDataForRoute]);
+
+  // Immediately prefetch category/subcategory images on app mount
+  useEffect(() => {
+    if (!initialPrefetchDone.current) {
+      initialPrefetchDone.current = true;
+      // Prefetch discover data immediately to populate image caches
+      prefetchDataForRoute('/discover');
+    }
   }, [prefetchDataForRoute]);
 
   // Auto-prefetch data based on current location
