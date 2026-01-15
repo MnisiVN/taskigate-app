@@ -650,6 +650,7 @@ export const TaskDetailsRevamped = ({
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setIsBidDialogOpen(true)
         },
+        helperMessage: "Secure escrow • Get paid when work is approved",
       };
     }
 
@@ -665,6 +666,7 @@ export const TaskDetailsRevamped = ({
           disabled: true,
         },
         profileIncomplete: true,
+        helperMessage: "Complete your profile to start earning",
       };
     }
 
@@ -680,6 +682,7 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "success" as const
         },
+        helperMessage: "Offer pending • Client will review shortly",
       };
     }
 
@@ -693,7 +696,8 @@ export const TaskDetailsRevamped = ({
           icon: <Gavel className="h-5 w-5" />,
           onClick: () => setBidsExpanded(true),
           disabled: totalBidCount === 0
-        }
+        },
+        helperMessage: "Compare offers • Choose the best fit for your task",
       };
     }
 
@@ -711,6 +715,7 @@ export const TaskDetailsRevamped = ({
           loading: processingBid,
           variant: "success" as const
         },
+        helperMessage: "Secure escrow • Funds protected until completion",
       };
     }
 
@@ -726,6 +731,7 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
+        helperMessage: "Client payment in progress • You'll be notified",
       };
     }
 
@@ -742,6 +748,7 @@ export const TaskDetailsRevamped = ({
           loading: loadingStage !== "idle",
           variant: "success" as const
         },
+        helperMessage: "Payment secured • Ready to begin work",
       };
     }
 
@@ -755,7 +762,8 @@ export const TaskDetailsRevamped = ({
           icon: <X className="h-4 w-4" />,
           onClick: () => setIsCancelDialogOpen(true),
           variant: "destructive" as const
-        }
+        },
+        helperMessage: "Cancellation may incur fees • Funds will be refunded",
       };
     }
 
@@ -771,6 +779,7 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsEvidenceModalOpen(true),
           variant: "success" as const
         },
+        helperMessage: "Submit evidence • Client will review your work",
       };
     }
 
@@ -785,7 +794,8 @@ export const TaskDetailsRevamped = ({
           onClick: () => {},
           disabled: true,
           variant: "warning" as const
-        }
+        },
+        helperMessage: "Funds secured in escrow • Tasker is working",
       };
     }
 
@@ -808,6 +818,7 @@ export const TaskDetailsRevamped = ({
           loading: completeTask.isPending,
           variant: "success" as const
         },
+        helperMessage: "Release payment • Resolution was binding",
       };
     }
 
@@ -833,6 +844,7 @@ export const TaskDetailsRevamped = ({
           label: "Escalate Issue",
           onClick: () => setIsEscalationModalOpen(true),
         },
+        helperMessage: "Review work • Resolve any remaining issues",
       };
     }
 
@@ -854,6 +866,7 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsRaiseIssueModalOpen(true),
           variant: "destructive" as const
         },
+        helperMessage: "Review completion • Release payment if satisfied",
       };
     }
 
@@ -869,6 +882,7 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
+        helperMessage: "Pending approval • Payment released upon acceptance",
       };
     }
 
@@ -888,6 +902,7 @@ export const TaskDetailsRevamped = ({
           },
           variant: "success" as const
         },
+        helperMessage: "Address client concerns • Resolve to proceed",
       };
     }
 
@@ -903,6 +918,7 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
+        helperMessage: "Tasker is addressing your concerns",
       };
     }
 
@@ -918,6 +934,7 @@ export const TaskDetailsRevamped = ({
           onClick: () => setIsEvidenceModalOpen(true),
           variant: "success" as const
         },
+        helperMessage: "Submit updated work • Client will review again",
       };
     }
 
@@ -933,6 +950,7 @@ export const TaskDetailsRevamped = ({
           disabled: true,
           variant: "warning" as const
         },
+        helperMessage: "Tasker is making requested changes",
       };
     }
 
@@ -951,7 +969,8 @@ export const TaskDetailsRevamped = ({
           label: "Contact Support",
           icon: <MessageCircle className="h-5 w-5" />,
           onClick: () => navigate('/profile?tab=support')
-        }
+        },
+        helperMessage: "Our team will help resolve this dispute",
       };
     }
 
