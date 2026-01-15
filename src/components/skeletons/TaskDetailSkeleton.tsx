@@ -120,7 +120,7 @@ export const BidsPreviewSkeleton = () => (
 
 // Full task detail skeleton
 export const TaskDetailSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 bg-background animate-fade-in">
     <TaskDetailHeaderSkeleton />
     <PhotoCarouselSkeleton />
     
@@ -151,7 +151,7 @@ export const TaskDetailSkeleton = () => (
 
 // Bid details skeleton
 export const BidDetailsSkeleton = () => (
-  <div className="min-h-screen bg-background p-4 space-y-4 animate-fade-in">
+  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 bg-background p-4 space-y-4 animate-fade-in">
     {/* Header */}
     <div className="flex items-center gap-3">
       <Skeleton className="h-10 w-10 rounded-xl" />

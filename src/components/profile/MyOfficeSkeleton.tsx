@@ -5,7 +5,7 @@ import { QuickActionSkeleton, TaskListSkeleton } from "@/components/dashboard/Da
 
 export const MyOfficeOverviewSkeleton = () => {
   return (
-    <div className="space-y-4 px-[9px] md:px-0">
+    <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] md:px-4 py-4">
       {/* Dashboard Header - Desktop Only */}
       <div className="mb-4 hidden md:block">
         <Skeleton className="h-7 w-40 mb-2" />

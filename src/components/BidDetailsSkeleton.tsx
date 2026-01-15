@@ -10,7 +10,7 @@ interface BidDetailsSkeletonProps {
 
 export const BidDetailsSkeleton = ({ onBack, showMobileHeader = true }: BidDetailsSkeletonProps) => {
   return (
-    <div className="min-h-screen bg-background animate-fade-in">
+    <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 bg-background animate-fade-in">
       {/* Mobile Sticky Header */}
       {showMobileHeader && (
         <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-[1000]">

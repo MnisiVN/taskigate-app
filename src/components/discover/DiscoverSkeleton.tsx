@@ -52,7 +52,7 @@ export const TaskCardSkeleton = ({ className }: { className?: string }) => (
 );
 
 export const TaskListSkeleton = ({ count = 8 }: { count?: number }) => (
-  <div className="min-h-screen space-y-2 px-[9px] lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0 lg:px-0">
+  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-2 px-[9px] py-4 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0 lg:px-4">
     {Array.from({ length: count }).map((_, i) => (
       <TaskCardSkeleton key={i} />
     ))}

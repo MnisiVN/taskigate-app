@@ -46,7 +46,7 @@ export const ConversationListSkeleton = ({ count = 6 }: { count?: number }) => (
 
 // Messages page skeleton (with split view)
 export const MessagesPageSkeleton = () => (
-  <div className="flex min-h-screen animate-fade-in">
+  <div className="flex min-h-screen pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Conversation list */}
     <div className="w-full lg:w-96 border-r border-border">
       <div className="p-3 border-b border-border">
