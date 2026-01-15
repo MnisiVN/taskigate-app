@@ -482,9 +482,15 @@ export default function MyTasks() {
                           <span className="font-bold text-base text-primary">{displayBudget}</span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                          <Clock className="w-3 h-3" />
-                          <span>{timeAgo}</span>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                            <Clock className="w-3 h-3" />
+                            <span>{timeAgo}</span>
+                            {bidCount > 0 && task.status === 'open' && <span className="font-medium text-primary whitespace-nowrap">
+                                · {bidCount} {bidCount === 1 ? "offer" : "offers"}
+                              </span>}
+                          </div>
+                          <TaskStatusBadge status={task.status} size="sm" />
                         </div>
                         
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -508,13 +514,6 @@ export default function MyTasks() {
                                 {task.profiles.last_name?.[0]}
                               </AvatarFallback>
                             </Avatar>}
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <TaskStatusBadge status={task.status} size="sm" />
-                          {bidCount > 0 && task.status === 'open' && <span className="text-xs font-medium text-primary whitespace-nowrap">
-                              {bidCount} {bidCount === 1 ? "offer" : "offers"}
-                            </span>}
                         </div>
                       </div>
                     </div>
