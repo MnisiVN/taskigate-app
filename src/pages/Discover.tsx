@@ -562,7 +562,7 @@ export default function Discover() {
                   searchInputRef.current?.blur();
                 }
               }}
-              className="pl-10 pr-10 h-8 bg-card border-border rounded-full text-sm"
+              className="pl-10 pr-10 h-10 bg-card border-border rounded-full text-sm"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
             {filters.searchQuery && (
