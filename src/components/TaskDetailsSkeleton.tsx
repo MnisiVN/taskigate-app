@@ -172,13 +172,20 @@ export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
       </div>
 
       {/* Bottom padding for sticky bar */}
-      <div className="h-20 lg:hidden" />
+      <div className="h-16 lg:hidden" />
 
-      {/* Sticky Bottom Bar Skeleton - static, no scroll behavior */}
-      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-3 z-50 lg:hidden">
-        <div className="flex gap-2">
-          <Skeleton className="h-10 w-10 rounded-xl" />
-          <Skeleton className="h-10 flex-1 rounded-xl" />
+      {/* Sticky Bottom Bar Skeleton - matches new dual-button layout */}
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 lg:hidden">
+        <div className="px-4 py-2">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-11 flex-1 rounded-xl" />
+            <Skeleton className="h-11 flex-1 rounded-xl" />
+          </div>
+          {/* Helper message skeleton */}
+          <div className="flex items-center justify-center gap-1 mt-1.5">
+            <Skeleton className="h-3 w-3 rounded-full" />
+            <Skeleton className="h-3 w-32" />
+          </div>
         </div>
       </div>
     </div>
