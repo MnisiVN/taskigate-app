@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { BottomNav } from "@/components/BottomNav";
-import { Search, ArrowLeft } from "lucide-react";
+import { Search, ArrowLeft, SlidersHorizontal } from "lucide-react";
 
 // ==========================================
 // MY TASKS PAGE SKELETON
@@ -11,7 +11,7 @@ export const MyTasksPageSkeleton = () => (
   <>
     <SidebarNav />
     <div className="min-h-screen bg-background flex flex-col w-full max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto pb-20 lg:pb-6 lg:pl-64 lg:px-8">
-      {/* Header with Search - matches MyTasks header exactly */}
+      {/* Header with Search - EXACT match to MyTasks.tsx */}
       <div className="bg-primary-solid px-3 py-3 flex flex-col gap-2.5 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
@@ -72,24 +72,29 @@ export const DiscoverPageSkeleton = () => (
   <>
     <SidebarNav />
     <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64">
-      {/* Header - matches Discover header exactly */}
+      {/* Header - EXACT match to Discover.tsx */}
       <div className="bg-primary-solid px-3 py-3 border-b border-border sticky top-0 z-10">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
             <div className="pl-10 pr-10 h-10 bg-card border border-border rounded-full flex items-center">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
-              <span className="text-muted-foreground text-sm">Search services...</span>
+              <span className="text-muted-foreground text-sm">Search for services...</span>
             </div>
           </div>
-          <Skeleton className="h-10 w-10 rounded-full" />
+          {/* Filter button - static */}
+          <div className="relative min-w-[44px] h-10 flex items-center justify-center rounded-full bg-card border border-border">
+            <SlidersHorizontal className="w-5 h-5 text-muted-foreground" />
+          </div>
         </div>
       </div>
 
-      {/* Category/Quick filter chips scroll - matches Discover exactly */}
+      {/* Quick filter chips - matches Discover exactly */}
       <div className="px-3 py-2 border-b border-border">
         <div className="flex gap-2 overflow-x-hidden">
-          {[...Array(7)].map((_, i) => (
-            <div key={i} className="h-8 w-20 bg-muted animate-pulse rounded-full flex-shrink-0" />
+          {['For You', 'Near You', 'Trending', 'New', 'Urgent', 'Remote'].map((label, i) => (
+            <div key={i} className="h-8 px-3 bg-muted rounded-full flex items-center text-xs text-muted-foreground flex-shrink-0">
+              {label}
+            </div>
           ))}
         </div>
       </div>
@@ -130,23 +135,27 @@ export const MessagesPageFullSkeleton = () => (
   <>
     <SidebarNav />
     <div className="min-h-screen pb-20 lg:pb-0 relative bg-background lg:pl-64">
-      {/* Header - matches MessagesHeader exactly */}
+      {/* Header - EXACT match to MessagesHeader in Messages.tsx */}
       <div className="bg-primary-solid px-4 py-3 flex items-center justify-between border-b border-border/50 shrink-0">
         <div className="flex items-center gap-3">
           <div>
             <div className="text-lg font-bold text-primary-foreground">Messages</div>
-            <Skeleton className="h-3 w-24 mt-1 bg-primary-foreground/20" />
+            <Skeleton className="h-3 w-28 mt-1 bg-primary-foreground/20" />
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-14 rounded-full bg-primary-foreground/20" />
-          <Skeleton className="h-8 w-8 rounded-xl bg-primary-foreground/20" />
+          {/* All/Unread filter button skeleton */}
+          <Skeleton className="h-7 w-12 rounded-full bg-primary-foreground/20" />
+          {/* Search icon - static */}
+          <div className="p-2 rounded-xl bg-background/10 backdrop-blur-sm border border-background/20">
+            <Search className="w-5 h-5 text-primary-foreground" />
+          </div>
         </div>
       </div>
 
       {/* Conversation list - matches ConversationListContent */}
       <div className="px-4 pt-4 space-y-2 pb-4">
-        {[...Array(5)].map((_, i) => (
+        {[...Array(6)].map((_, i) => (
           <div key={i} className="w-full flex gap-3 p-3 rounded-2xl border border-border bg-card">
             <Skeleton className="h-12 w-12 rounded-full flex-shrink-0" />
             <div className="flex-1 min-w-0 space-y-2">
@@ -172,9 +181,9 @@ export const MessagesPageFullSkeleton = () => (
 export const WalletPageFullSkeleton = () => (
   <>
     <SidebarNav />
-    <div className="min-h-screen bg-background flex flex-col pb-6 lg:pl-64">
-      {/* Mobile Header */}
-      <div className="bg-primary text-primary-foreground sticky top-0 z-10 lg:hidden">
+    <div className="min-h-screen bg-background flex flex-col pb-20 lg:pb-6 lg:pl-64">
+      {/* Mobile Header - matches Wallet.tsx */}
+      <div className="bg-primary-solid text-primary-foreground sticky top-0 z-10 lg:hidden">
         <div className="flex items-center gap-2 px-4 py-3">
           <div className="shrink-0 h-9 w-9 flex items-center justify-center">
             <ArrowLeft className="h-5 w-5" />
@@ -258,40 +267,44 @@ export const WalletPageFullSkeleton = () => (
 // Matches: src/pages/Notifications.tsx exactly
 // ==========================================
 export const NotificationsPageFullSkeleton = () => (
-  <div className="min-h-screen bg-background flex flex-col">
-    {/* Header - matches Notifications header exactly */}
-    <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
-      <div className="flex items-center justify-between p-4">
-        <div className="flex items-center gap-3">
-          <div className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2">
-            <ArrowLeft className="w-6 h-6" />
+  <>
+    <SidebarNav />
+    <div className="min-h-screen bg-background flex flex-col pb-20 lg:pb-0 lg:pl-64">
+      {/* Header - matches Notifications header exactly */}
+      <div className="sticky top-0 z-10 bg-primary-solid text-primary-foreground">
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <div className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2">
+              <ArrowLeft className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold">Notifications</h1>
+              <Skeleton className="h-3 w-16 mt-1 bg-primary-foreground/20" />
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-semibold">Notifications</h1>
-            <Skeleton className="h-3 w-16 mt-1 bg-primary-foreground/20" />
+          <div className="flex items-center gap-1">
+            <Skeleton className="h-9 w-24 rounded bg-primary-foreground/20" />
+            <Skeleton className="h-9 w-9 rounded bg-primary-foreground/20" />
           </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <Skeleton className="h-9 w-24 rounded bg-primary-foreground/20" />
-          <Skeleton className="h-9 w-9 rounded bg-primary-foreground/20" />
         </div>
       </div>
-    </div>
 
-    {/* Notification items */}
-    <div className="flex-1">
-      {[...Array(6)].map((_, i) => (
-        <div key={i} className="flex items-start gap-3 p-4 border-b border-border">
-          <Skeleton className="w-10 h-10 rounded-full flex-shrink-0" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-1/4" />
+      {/* Notification items */}
+      <div className="flex-1">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="flex items-start gap-3 p-4 border-b border-border">
+            <Skeleton className="w-10 h-10 rounded-full flex-shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-1/4" />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
-  </div>
+    <BottomNav />
+  </>
 );
 
 // ==========================================

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { TaskCardSkeleton, TaskCardHorizontalScrollSkeleton } from "./TaskCardSkeleton";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { BottomNav } from "@/components/BottomNav";
+import { Bell, Search, User } from "lucide-react";
 
 // Stats card skeleton - matches the stat tiles on home pages
 export const StatsCardSkeleton = () => (
@@ -144,66 +145,141 @@ export const CompleteProfileSkeleton = () => (
   </Card>
 );
 
-// Full tasker home skeleton
+// ==========================================
+// TASKER HOME SKELETON
+// Matches: src/pages/TaskerHome.tsx exactly
+// ==========================================
 export const TaskerHomeSkeleton = () => (
   <>
     <SidebarNav />
-    <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
-      {/* Hero/Carousel placeholder */}
-      <Skeleton className="h-32 w-full rounded-xl" />
-      
-      {/* Stats Grid */}
-      <StatsGridSkeleton />
-      
-      {/* Attention Required */}
-      <AttentionRequiredSkeleton />
-      
-      {/* Complete Profile */}
-      <CompleteProfileSkeleton />
-      
-      {/* Earnings Card */}
-      <EarningsCardSkeleton />
-      
-      {/* Task Section */}
-      <TaskSectionSkeleton />
-      
-      {/* Month Stats */}
-      <MonthStatsSkeleton />
-      
-      {/* Tier Progress */}
-      <TierProgressSkeleton />
+    <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+      {/* Header - EXACT match to TaskerHome.tsx */}
+      <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-6 lg:rounded-none rounded-b-xl border-b border-border">
+        <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
+          <div className="flex items-center justify-between mb-3 pt-4">
+            <div className="flex items-center gap-2.5">
+              {/* Profile avatar skeleton */}
+              <Skeleton className="w-9 h-9 rounded-full bg-primary-foreground/20" />
+              <div className="flex flex-col leading-tight gap-1">
+                <Skeleton className="h-4 w-40 bg-primary-foreground/20" />
+                <Skeleton className="h-3 w-28 bg-primary-foreground/20" />
+              </div>
+            </div>
+            {/* Bell icon - static */}
+            <div className="relative min-w-[44px] min-h-[44px] flex items-center justify-center">
+              <Bell className="w-[22px] h-[22px] text-primary-foreground" />
+            </div>
+          </div>
+          
+          {/* Search Bar - static appearance */}
+          <div className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 h-10">
+            <Search className="w-[18px] h-[18px] text-muted-foreground" />
+            <span className="text-[13px] text-muted-foreground">Search for tasks near you...</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Content matching TaskerHome layout */}
+      <div className="flex-1 overflow-y-auto pb-28 px-3 md:px-6 lg:px-8">
+        <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full space-y-4 pt-4">
+          {/* Hero slides */}
+          <div className="flex gap-3 overflow-hidden">
+            {[1, 2].map(i => (
+              <Skeleton key={i} className="h-28 w-[85%] flex-shrink-0 rounded-2xl" />
+            ))}
+          </div>
+          
+          {/* Stats grid - 2x2 */}
+          <StatsGridSkeleton />
+          
+          {/* Wallet balance card */}
+          <WalletBalanceSkeleton />
+          
+          {/* Attention Required */}
+          <AttentionRequiredSkeleton />
+          
+          {/* Complete Profile */}
+          <CompleteProfileSkeleton />
+          
+          {/* Earnings Card */}
+          <EarningsCardSkeleton />
+          
+          {/* Task Section */}
+          <TaskSectionSkeleton />
+          
+          {/* Month Stats */}
+          <MonthStatsSkeleton />
+          
+          {/* Tier Progress */}
+          <TierProgressSkeleton />
+        </div>
+      </div>
     </div>
     <BottomNav />
   </>
 );
 
-// Full client home skeleton
+// ==========================================
+// CLIENT HOME SKELETON
+// Matches: src/pages/ClientHome.tsx exactly
+// ==========================================
 export const ClientHomeSkeleton = () => (
   <>
     <SidebarNav />
-    <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
-      {/* Hero/Carousel placeholder */}
-      <Skeleton className="h-32 w-full rounded-xl" />
-      
-      {/* Quick Actions */}
-      <QuickActionsSkeleton />
-      
-      {/* Active Tasks Section */}
-      <TaskSectionSkeleton cardCount={2} />
-      
-      {/* Wallet Balance */}
-      <WalletBalanceSkeleton />
-      
-      {/* Attention Required */}
-      <AttentionRequiredSkeleton />
-      
-      {/* Month Stats */}
-      <MonthStatsSkeleton />
-      
-      {/* Categories */}
-      <div>
-        <SectionHeaderSkeleton />
-        <CategoryScrollSkeleton />
+    <div className="min-h-screen bg-background flex flex-col lg:pl-64">
+      {/* Header - EXACT match to ClientHome.tsx */}
+      <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-6 lg:rounded-none rounded-b-xl border-b border-border">
+        <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
+          <div className="flex items-center justify-between mb-3 pt-4">
+            <div className="flex items-center gap-2.5">
+              {/* Profile avatar skeleton */}
+              <Skeleton className="w-9 h-9 rounded-full bg-primary-foreground/20" />
+              <div className="flex flex-col leading-tight gap-1">
+                <Skeleton className="h-4 w-32 bg-primary-foreground/20" />
+                <Skeleton className="h-3 w-40 bg-primary-foreground/20" />
+              </div>
+            </div>
+            {/* Bell icon - static */}
+            <div className="relative min-w-[44px] min-h-[44px] flex items-center justify-center">
+              <Bell className="w-[22px] h-[22px] text-primary-foreground" />
+            </div>
+          </div>
+          
+          {/* Search Bar - static appearance */}
+          <div className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 h-10">
+            <Search className="w-[18px] h-[18px] text-muted-foreground" />
+            <span className="text-[13px] text-muted-foreground">What do you need help with?</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Content matching ClientHome layout */}
+      <div className="flex-1 overflow-y-auto pb-28 px-3 md:px-6 lg:px-8">
+        <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full space-y-4 pt-4">
+          {/* Banner Carousel placeholder */}
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          
+          {/* Quick Actions */}
+          <QuickActionsSkeleton />
+          
+          {/* Active Tasks Section */}
+          <TaskSectionSkeleton cardCount={2} />
+          
+          {/* Wallet Balance */}
+          <WalletBalanceSkeleton />
+          
+          {/* Attention Required */}
+          <AttentionRequiredSkeleton />
+          
+          {/* Month Stats */}
+          <MonthStatsSkeleton />
+          
+          {/* Categories */}
+          <div>
+            <SectionHeaderSkeleton />
+            <CategoryScrollSkeleton />
+          </div>
+        </div>
       </div>
     </div>
     <BottomNav />
