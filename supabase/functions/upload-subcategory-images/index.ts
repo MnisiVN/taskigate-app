@@ -6,15 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Generate consistent prompt for brand colors - plain style without circles
+// Generate consistent prompt for brand colors - centered, no text
 function generatePrompt(subcategoryName: string, categoryName: string): string {
   return `Professional flat vector illustration of ${subcategoryName.toLowerCase()} service.
-Style: Clean, modern, minimalist illustration. NOT an icon. NO circular frames, NO circular backgrounds, NO badge shapes, NO containers around the subject.
-Colors: Primary dark teal (#147474), with light teal/mint (#A8D5D5) accents. NO other colors allowed.
-Background: Pure solid white (#FFFFFF). No gradients, no patterns, no shapes in the background.
-Composition: The main subject should fill the frame naturally without any decorative borders, circles, or shapes surrounding it. Direct illustration of the service concept.
-Context: ${categoryName.toLowerCase()} service category.
-Important: Do NOT place the illustration inside any circular or rounded frame. The subject should stand alone on white.`;
+Style: Clean, modern, minimalist illustration. NOT an icon. NO circular frames, NO badges, NO containers.
+Colors: Primary dark teal (#147474), with light teal/mint (#A8D5D5) accents only.
+Background: Pure solid white (#FFFFFF). No gradients, no patterns.
+Composition: Subject perfectly centered in the frame. Balanced, symmetrical placement.
+CRITICAL: Absolutely NO text, NO words, NO letters, NO labels, NO captions, NO numbers anywhere in the image. Pure illustration only.
+Context: ${categoryName.toLowerCase()} category.
+Do NOT add any circular frames or decorative borders. Subject only, centered on white.`;
 }
 
 // Generate image using Lovable AI Gateway
