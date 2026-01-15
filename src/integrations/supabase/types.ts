@@ -984,6 +984,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: number
+          image_url: string | null
           is_active: boolean | null
           name: string
           regulated: boolean | null
@@ -998,6 +999,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id: number
+          image_url?: string | null
           is_active?: boolean | null
           name: string
           regulated?: boolean | null
@@ -1012,6 +1014,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: number
+          image_url?: string | null
           is_active?: boolean | null
           name?: string
           regulated?: boolean | null

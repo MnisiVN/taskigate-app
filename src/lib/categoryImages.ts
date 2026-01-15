@@ -155,17 +155,30 @@ const subcategoryToParent: Record<string, string> = {
 // Cache for database image URLs (populated by useServiceCategories hook)
 let dbImageCache: Record<string, string> | null = null;
 
+// Cache for subcategory image URLs (populated by useServiceSubcategories hook)
+let dbSubcategoryImageCache: Record<string, string> | null = null;
+
 // Function to set database image cache (called by useServiceCategories hook)
 export const setDbImageCache = (cache: Record<string, string>) => {
   dbImageCache = cache;
 };
 
-// Get category image - checks DB cache first, then falls back to default
+// Function to set subcategory image cache (called by useServiceSubcategories hook)
+export const setDbSubcategoryImageCache = (cache: Record<string, string>) => {
+  dbSubcategoryImageCache = cache;
+};
+
+// Get category image - checks subcategory cache first, then DB cache, then falls back to default
 export const getCategoryImage = (categorySlug?: string | null, dbImageUrl?: string | null): string => {
-  // If a direct DB image URL is provided, use it
+  // If a direct DB image URL is provided (highest priority)
   if (dbImageUrl) return dbImageUrl;
   
   if (!categorySlug) return categoryDefault;
+  
+  // Check subcategory cache first (for subcategory-specific images)
+  if (dbSubcategoryImageCache && dbSubcategoryImageCache[categorySlug]) {
+    return dbSubcategoryImageCache[categorySlug];
+  }
   
   // Check DB cache for this category's image
   if (dbImageCache && dbImageCache[categorySlug]) {
