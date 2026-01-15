@@ -144,7 +144,7 @@ export const CompleteProfileSkeleton = () => (
 
 // Full tasker home skeleton
 export const TaskerHomeSkeleton = () => (
-  <div className="min-h-screen space-y-4 px-[9px] py-4 animate-pulse">
+  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
     {/* Hero/Carousel placeholder */}
     <Skeleton className="h-32 w-full rounded-xl" />
     
@@ -173,7 +173,7 @@ export const TaskerHomeSkeleton = () => (
 
 // Full client home skeleton
 export const ClientHomeSkeleton = () => (
-  <div className="min-h-screen space-y-4 px-[9px] py-4 animate-pulse">
+  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
     {/* Hero/Carousel placeholder */}
     <Skeleton className="h-32 w-full rounded-xl" />
     

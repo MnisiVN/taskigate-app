@@ -81,7 +81,7 @@ export const TransactionsListSkeleton = ({ count = 8 }: { count?: number }) => (
 
 // Wallet page skeleton (full page)
 export const WalletPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in flex flex-col pb-6">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in flex flex-col">
     {/* Mobile Header skeleton */}
     <div className="bg-primary sticky top-0 z-10 lg:hidden">
       <div className="flex items-center gap-2 px-4 py-3">
@@ -160,7 +160,7 @@ export const WalletPageSkeleton = () => (
 
 // Transactions page skeleton (full page)
 export const TransactionsPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Mobile Header skeleton */}
     <div className="bg-primary sticky top-0 z-10 lg:hidden">
       <div className="flex items-center justify-between px-4 py-3">
@@ -202,7 +202,7 @@ export const TransactionsPageSkeleton = () => (
 
 // Notifications page skeleton (full page)
 export const NotificationsPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Header skeleton */}
     <div className="bg-background border-b border-border p-4 flex items-center justify-between">
       <div className="flex items-center gap-3">
@@ -239,7 +239,7 @@ export const NotificationsPageSkeleton = () => (
 
 // Calendar page skeleton (full page)
 export const CalendarPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Header skeleton */}
     <div className="bg-card border-b border-border px-6 py-4">
       <Skeleton className="h-8 w-24 mb-1" />
@@ -296,7 +296,7 @@ export const CalendarPageSkeleton = () => (
 
 // Leaderboard skeleton (full page)
 export const LeaderboardPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in pb-20">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Header */}
     <div className="bg-primary px-3 py-4 rounded-b-xl">
       <div className="flex items-center gap-3 mb-4">
@@ -353,7 +353,7 @@ export const LeaderboardPageSkeleton = () => (
 
 // My Reviews page skeleton (full page)
 export const MyReviewsPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Header */}
     <div className="bg-card border-b border-border px-6 py-4">
       <Skeleton className="h-8 w-28 mb-1" />
@@ -411,7 +411,7 @@ export const MyReviewsPageSkeleton = () => (
 
 // Favorites page skeleton (full page)
 export const FavoritesPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Header */}
     <div className="bg-card border-b border-border px-6 py-4">
       <Skeleton className="h-8 w-24 mb-1" />
@@ -453,7 +453,7 @@ export const FavoritesPageSkeleton = () => (
 
 // Disputes page skeleton (full page)
 export const DisputesPageSkeleton = () => (
-  <div className="min-h-screen bg-background animate-fade-in">
+  <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64 animate-fade-in">
     {/* Header */}
     <div className="bg-card border-b border-border px-6 py-4">
       <Skeleton className="h-8 w-24 mb-1" />
