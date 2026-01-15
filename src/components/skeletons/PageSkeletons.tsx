@@ -5,6 +5,9 @@ import { Search, ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { MessagesHeaderSkeleton, ConversationListSkeleton } from "@/components/skeletons/MessagesSkeleton";
 import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
+import { TaskDetailSkeleton } from "@/components/skeletons/TaskDetailSkeleton";
+import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
+
 // ==========================================
 // MY TASKS PAGE SKELETON
 // Matches: src/pages/MyTasks.tsx exactly
@@ -274,3 +277,15 @@ export const NotificationsPageFullSkeleton = () => (
 // Reuses shared skeleton from ProfileSkeleton.tsx
 // ==========================================
 export const ProfilePageFullSkeleton = ProfileMenuSkeleton;
+
+// ==========================================
+// TASK DETAIL PAGE SKELETON
+// Reuses skeleton from TaskDetailSkeleton.tsx
+// ==========================================
+export const TaskDetailPageFullSkeleton = TaskDetailSkeleton;
+
+// ==========================================
+// BID DETAILS PAGE SKELETON
+// Reuses skeleton from BidDetailsSkeleton.tsx
+// ==========================================
+export const BidDetailsPageFullSkeleton = BidDetailsSkeleton;
