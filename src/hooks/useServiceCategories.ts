@@ -12,6 +12,7 @@ export interface ServiceCategory {
   sort_order: number;
   is_active: boolean;
   image_url: string | null;
+  updated_at: string;
 }
 
 export interface ServiceSubcategory {
@@ -26,6 +27,7 @@ export interface ServiceSubcategory {
   scoping_questions: string[];
   is_active: boolean;
   image_url: string | null;
+  updated_at: string;
 }
 
 export interface ServicePriceHint {
@@ -68,7 +70,8 @@ export const useServiceCategories = () => {
       const cache: Record<string, string> = {};
       query.data.forEach((cat) => {
         if (cat.image_url) {
-          cache[cat.slug] = cat.image_url;
+          const sep = cat.image_url.includes("?") ? "&" : "?";
+          cache[cat.slug] = `${cat.image_url}${sep}v=${encodeURIComponent(cat.updated_at)}`;
         }
       });
       setDbImageCache(cache);
@@ -105,7 +108,8 @@ export const useServiceSubcategories = (categoryId?: number) => {
       const cache: Record<string, string> = {};
       query.data.forEach((sub) => {
         if (sub.image_url) {
-          cache[sub.slug] = sub.image_url;
+          const sep = sub.image_url.includes("?") ? "&" : "?";
+          cache[sub.slug] = `${sub.image_url}${sep}v=${encodeURIComponent(sub.updated_at)}`;
         }
       });
       setDbSubcategoryImageCache(cache);

@@ -34,12 +34,13 @@ const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<t
           .eq('is_active', true)
           .order('sort_order');
         
-        // Populate category image cache
+        // Populate category image cache (add cache-buster so the browser fetches latest)
         if (data) {
           const cache: Record<string, string> = {};
           data.forEach((cat: any) => {
             if (cat.image_url) {
-              cache[cat.slug] = cat.image_url;
+              const sep = String(cat.image_url).includes("?") ? "&" : "?";
+              cache[cat.slug] = `${cat.image_url}${sep}v=${encodeURIComponent(cat.updated_at ?? "")}`;
             }
           });
           setDbImageCache(cache);
@@ -60,12 +61,13 @@ const createPrefetchers = (userId: string | undefined, queryClient: ReturnType<t
           .eq('is_active', true)
           .order('name');
         
-        // Populate subcategory image cache
+        // Populate subcategory image cache (add cache-buster so the browser fetches latest)
         if (data) {
           const cache: Record<string, string> = {};
           data.forEach((sub: any) => {
             if (sub.image_url) {
-              cache[sub.slug] = sub.image_url;
+              const sep = String(sub.image_url).includes("?") ? "&" : "?";
+              cache[sub.slug] = `${sub.image_url}${sep}v=${encodeURIComponent(sub.updated_at ?? "")}`;
             }
           });
           setDbSubcategoryImageCache(cache);
