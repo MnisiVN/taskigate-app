@@ -1165,23 +1165,29 @@ const PostTask = () => {
 
       {/* Desktop Navigation */}
       <div className="hidden md:block max-w-4xl mx-auto px-6 py-6">
-        <div className="flex justify-end gap-3">
-          {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="h-11 px-6 rounded-full">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>}
-          <Button onClick={handleNext} disabled={isSubmitting} className="h-11 px-8 shadow-soft rounded-full">
-            {isSubmitting ? <>
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
-                Posting...
-              </> : currentStep === steps.length ? <>
-                <CheckCircle2 className="mr-2 h-4 w-4" />
-                Post Task
-              </> : <>
-                Continue
-                <ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
-              </>}
-          </Button>
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex justify-end gap-3">
+            {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="h-11 px-6 rounded-full">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+              </Button>}
+            <Button onClick={handleNext} disabled={isSubmitting} className="h-11 px-8 shadow-soft rounded-full">
+              {isSubmitting ? <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
+                  Posting...
+                </> : currentStep === steps.length ? <>
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  Post Task
+                </> : <>
+                  Continue
+                  <ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
+                </>}
+            </Button>
+          </div>
+          <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+            <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+            <span>Free to post • Only pay when you accept an offer</span>
+          </p>
         </div>
       </div>
     </div>;
