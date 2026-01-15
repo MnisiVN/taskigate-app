@@ -1,6 +1,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { TaskCardSkeleton, TaskCardHorizontalScrollSkeleton } from "./TaskCardSkeleton";
+import { SidebarNav } from "@/components/layout/SidebarNav";
+import { BottomNav } from "@/components/BottomNav";
 
 // Stats card skeleton - matches the stat tiles on home pages
 export const StatsCardSkeleton = () => (
@@ -144,58 +146,66 @@ export const CompleteProfileSkeleton = () => (
 
 // Full tasker home skeleton
 export const TaskerHomeSkeleton = () => (
-  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
-    {/* Hero/Carousel placeholder */}
-    <Skeleton className="h-32 w-full rounded-xl" />
-    
-    {/* Stats Grid */}
-    <StatsGridSkeleton />
-    
-    {/* Attention Required */}
-    <AttentionRequiredSkeleton />
-    
-    {/* Complete Profile */}
-    <CompleteProfileSkeleton />
-    
-    {/* Earnings Card */}
-    <EarningsCardSkeleton />
-    
-    {/* Task Section */}
-    <TaskSectionSkeleton />
-    
-    {/* Month Stats */}
-    <MonthStatsSkeleton />
-    
-    {/* Tier Progress */}
-    <TierProgressSkeleton />
-  </div>
+  <>
+    <SidebarNav />
+    <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
+      {/* Hero/Carousel placeholder */}
+      <Skeleton className="h-32 w-full rounded-xl" />
+      
+      {/* Stats Grid */}
+      <StatsGridSkeleton />
+      
+      {/* Attention Required */}
+      <AttentionRequiredSkeleton />
+      
+      {/* Complete Profile */}
+      <CompleteProfileSkeleton />
+      
+      {/* Earnings Card */}
+      <EarningsCardSkeleton />
+      
+      {/* Task Section */}
+      <TaskSectionSkeleton />
+      
+      {/* Month Stats */}
+      <MonthStatsSkeleton />
+      
+      {/* Tier Progress */}
+      <TierProgressSkeleton />
+    </div>
+    <BottomNav />
+  </>
 );
 
 // Full client home skeleton
 export const ClientHomeSkeleton = () => (
-  <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
-    {/* Hero/Carousel placeholder */}
-    <Skeleton className="h-32 w-full rounded-xl" />
-    
-    {/* Quick Actions */}
-    <QuickActionsSkeleton />
-    
-    {/* Active Tasks Section */}
-    <TaskSectionSkeleton cardCount={2} />
-    
-    {/* Wallet Balance */}
-    <WalletBalanceSkeleton />
-    
-    {/* Attention Required */}
-    <AttentionRequiredSkeleton />
-    
-    {/* Month Stats */}
-    <MonthStatsSkeleton />
-    
-    {/* Categories */}
-    <div>
-      <SectionHeaderSkeleton />
-      <CategoryScrollSkeleton />
+  <>
+    <SidebarNav />
+    <div className="min-h-screen pb-20 lg:pb-6 lg:pl-64 space-y-4 px-[9px] py-4 animate-pulse">
+      {/* Hero/Carousel placeholder */}
+      <Skeleton className="h-32 w-full rounded-xl" />
+      
+      {/* Quick Actions */}
+      <QuickActionsSkeleton />
+      
+      {/* Active Tasks Section */}
+      <TaskSectionSkeleton cardCount={2} />
+      
+      {/* Wallet Balance */}
+      <WalletBalanceSkeleton />
+      
+      {/* Attention Required */}
+      <AttentionRequiredSkeleton />
+      
+      {/* Month Stats */}
+      <MonthStatsSkeleton />
+      
+      {/* Categories */}
+      <div>
+        <SectionHeaderSkeleton />
+        <CategoryScrollSkeleton />
+      </div>
     </div>
-  </div>
+    <BottomNav />
+  </>
 );
