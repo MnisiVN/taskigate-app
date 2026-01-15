@@ -501,9 +501,9 @@ export default function MyTasks() {
                               {isRemote ? "Remote" : task.location}
                             </span>
                           </div>
-                          {task.profiles && <Avatar className="h-7 w-7">
+                          {task.profiles && <Avatar className="h-5 w-5">
                               <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                              <AvatarFallback className="text-xs">
+                              <AvatarFallback className="text-[8px]">
                                 {task.profiles.first_name?.[0]}
                                 {task.profiles.last_name?.[0]}
                               </AvatarFallback>
