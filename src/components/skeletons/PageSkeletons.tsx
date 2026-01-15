@@ -68,6 +68,38 @@ export const MyTasksPageSkeleton = () => (
 // DISCOVER PAGE SKELETON
 // Matches: src/pages/Discover.tsx exactly
 // ==========================================
+
+// Task card skeleton matching the actual Discover page card layout (horizontal)
+const DiscoverTaskCardSkeleton = () => (
+  <div className="bg-card rounded-xl border border-border overflow-hidden">
+    <div className="flex h-24">
+      {/* Image skeleton - left side */}
+      <Skeleton className="w-20 h-full rounded-l-xl flex-shrink-0" />
+      
+      {/* Content - right side */}
+      <div className="flex-1 flex flex-col justify-between p-2.5 pr-0 min-w-0">
+        {/* Title row with budget */}
+        <div className="flex items-start justify-between gap-2 pr-2.5">
+          <Skeleton className="h-4 w-3/5" />
+          <Skeleton className="h-4 w-20 flex-shrink-0" />
+        </div>
+        
+        {/* Time & date type */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-3 w-14" />
+        </div>
+        
+        {/* Location & status badge row */}
+        <div className="flex items-center justify-between pr-2.5">
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="h-5 w-12 rounded-full" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 export const DiscoverPageSkeleton = () => (
   <>
     <SidebarNav />
@@ -78,7 +110,7 @@ export const DiscoverPageSkeleton = () => (
           <div className="flex-1 relative">
             <div className="pl-10 pr-10 h-10 bg-card border border-border rounded-full flex items-center">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
-              <span className="text-muted-foreground text-sm">Search for services...</span>
+              <span className="text-muted-foreground text-sm">Search tasks, services, locations...</span>
             </div>
           </div>
           {/* Filter button - static */}
@@ -88,39 +120,20 @@ export const DiscoverPageSkeleton = () => (
         </div>
       </div>
 
-      {/* Quick filter chips - matches Discover exactly */}
+      {/* Quick filter chips - SKELETON placeholders */}
       <div className="px-3 py-2 border-b border-border">
         <div className="flex gap-2 overflow-x-hidden">
-          {['For You', 'Near You', 'Trending', 'New', 'Urgent', 'Remote'].map((label, i) => (
-            <div key={i} className="h-8 px-3 bg-muted rounded-full flex items-center text-xs text-muted-foreground flex-shrink-0">
-              {label}
-            </div>
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className="h-8 w-20 rounded-full flex-shrink-0" />
           ))}
         </div>
       </div>
 
-      {/* Task Grid - matches TaskListSkeleton */}
-      <div className="px-3 py-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {[...Array(8)].map((_, i) => (
-            <div key={i} className="bg-card rounded-2xl border border-border overflow-hidden">
-              {/* Image placeholder */}
-              <Skeleton className="aspect-[4/3] w-full" />
-              {/* Content */}
-              <div className="p-3 space-y-2">
-                <div className="flex items-start justify-between">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-4 w-12" />
-                </div>
-                <Skeleton className="h-3 w-full" />
-                <div className="flex items-center gap-2 pt-1">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-3 w-20" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+      {/* Task list - horizontal card layout matching screenshot */}
+      <div className="px-[9px] py-4 space-y-2 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
+        {[...Array(6)].map((_, i) => (
+          <DiscoverTaskCardSkeleton key={i} />
+        ))}
       </div>
     </div>
     <BottomNav />
