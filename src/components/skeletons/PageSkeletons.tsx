@@ -5,7 +5,7 @@ import { Search, ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { MessagesHeaderSkeleton, ConversationListSkeleton } from "@/components/skeletons/MessagesSkeleton";
 import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
-import { TaskDetailSkeleton } from "@/components/skeletons/TaskDetailSkeleton";
+import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
 
 // ==========================================
@@ -280,9 +280,9 @@ export const ProfilePageFullSkeleton = ProfileMenuSkeleton;
 
 // ==========================================
 // TASK DETAIL PAGE SKELETON
-// Reuses skeleton from TaskDetailSkeleton.tsx
+// Reuses skeleton from TaskDetailsSkeleton.tsx
 // ==========================================
-export const TaskDetailPageFullSkeleton = TaskDetailSkeleton;
+export const TaskDetailPageFullSkeleton = TaskDetailsSkeleton;
 
 // ==========================================
 // BID DETAILS PAGE SKELETON

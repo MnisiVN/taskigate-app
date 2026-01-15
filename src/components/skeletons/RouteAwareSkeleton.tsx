@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { ClientHomeSkeleton, TaskerHomeSkeleton } from './HomePageSkeleton';
-import { TaskDetailSkeleton } from './TaskDetailSkeleton';
+import { TaskDetailsSkeleton } from '@/components/TaskDetailsSkeleton';
 import { TaskerProfileSkeleton } from './ProfileSkeleton';
 import { AdminShellSkeleton } from './AppShellSkeleton';
 import { BidDetailsSkeleton } from '@/components/BidDetailsSkeleton';
@@ -62,7 +62,7 @@ const getSkeletonForRoute = (pathname: string): React.ReactNode => {
     default:
       // Pattern matches
       if (pathname.startsWith('/tasks/') || pathname.startsWith('/task/')) {
-        return <TaskDetailSkeleton />;
+        return <TaskDetailsSkeleton />;
       } else if (pathname.startsWith('/bid/')) {
         return <BidDetailsSkeleton />;
       } else if (pathname.startsWith('/taskers/')) {

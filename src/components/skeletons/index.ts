@@ -45,17 +45,8 @@ export {
   MessagesPageSkeleton,
 } from './MessagesSkeleton';
 
-// Task detail skeletons
-export {
-  TaskDetailHeaderSkeleton,
-  PhotoCarouselSkeleton,
-  TaskInfoSkeleton,
-  TaskSectionCardSkeleton,
-  PersonCardSkeleton,
-  BidCardSkeleton,
-  BidsPreviewSkeleton,
-  TaskDetailSkeleton,
-} from './TaskDetailSkeleton';
+// Task detail skeleton - re-exported from main component
+export { TaskDetailsSkeleton } from '@/components/TaskDetailsSkeleton';
 
 // Common skeletons
 export {
@@ -95,4 +86,3 @@ export { MessageSkeleton } from '@/components/messages/MessageSkeleton';
 export { MetricCardSkeleton, MetricCardsScrollSkeleton } from '@/components/dashboard/MetricCardSkeleton';
 export { DashboardCardSkeleton, QuickActionSkeleton } from '@/components/dashboard/DashboardCardSkeleton';
 export { BidDetailsSkeleton } from '@/components/BidDetailsSkeleton';
-export { TaskDetailsSkeleton } from '@/components/TaskDetailsSkeleton';
