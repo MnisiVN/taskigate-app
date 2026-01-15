@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LocationAutocomplete } from "@/components/LocationAutocomplete";
-import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers } from "lucide-react";
+import { MapPin, DollarSign, Image as ImageIcon, Search, CheckCircle2, AlertCircle, TrendingUp, Calendar as CalendarIcon, Clock, X, Upload, ArrowLeft, Lightbulb, Layers, Shield } from "lucide-react";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -1134,26 +1134,32 @@ const PostTask = () => {
 
       {/* Fixed Bottom Navigation for Mobile */}
       <div className={cn(
-        "md:hidden fixed bottom-0 left-0 right-0 bg-card border-t rounded-t-2xl shadow-elevated z-50 px-4 py-3 safe-area-inset-bottom transition-transform duration-300",
+        "md:hidden fixed bottom-0 left-0 right-0 bg-card border-t rounded-t-2xl shadow-elevated z-50 px-4 py-2.5 safe-area-inset-bottom transition-transform duration-300",
         isBottomBarVisible ? "translate-y-0" : "translate-y-full"
       )}>
-        <div className="flex gap-3 max-w-4xl mx-auto">
-          {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="flex-1 h-12 font-semibold rounded-xl">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>}
-          <Button onClick={handleNext} disabled={isSubmitting} className="flex-1 h-12 font-semibold shadow-glow rounded-xl">
-            {isSubmitting ? <>
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
-                Posting...
-              </> : currentStep === steps.length ? <>
-                <CheckCircle2 className="mr-2 h-4 w-4" />
-                Post Task
-              </> : <>
-                Continue
-                <ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
-              </>}
-          </Button>
+        <div className="max-w-4xl mx-auto">
+          <div className="flex gap-3">
+            {currentStep > 1 && <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting} className="flex-1 h-11 font-semibold rounded-xl">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+              </Button>}
+            <Button onClick={handleNext} disabled={isSubmitting} className="flex-1 h-11 font-semibold shadow-glow rounded-xl">
+              {isSubmitting ? <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent mr-2" />
+                  Posting...
+                </> : currentStep === steps.length ? <>
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  Post Task
+                </> : <>
+                  Continue
+                  <ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
+                </>}
+            </Button>
+          </div>
+          <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1 mt-1.5">
+            <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+            <span>Free to post • Only pay when you accept an offer</span>
+          </p>
         </div>
       </div>
 

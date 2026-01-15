@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
@@ -42,6 +42,9 @@ interface TaskStickyBottomBarProps {
   
   // Profile incomplete flag
   profileIncomplete?: boolean;
+  
+  // Helper message displayed below buttons
+  helperMessage?: string;
 }
 
 export const TaskStickyBottomBar = ({
@@ -53,7 +56,8 @@ export const TaskStickyBottomBar = ({
   secondaryAction,
   tertiaryAction,
   isVisible = true,
-  profileIncomplete = false
+  profileIncomplete = false,
+  helperMessage
 }: TaskStickyBottomBarProps) => {
   const scrollVisible = useScrollDirection();
   const shouldShow = isVisible && scrollVisible;
@@ -141,6 +145,12 @@ export const TaskStickyBottomBar = ({
               </Button>
             )}
           </div>
+          {helperMessage && (
+            <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1 mt-1.5">
+              <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+              <span className="truncate">{helperMessage}</span>
+            </p>
+          )}
         </div>
       </div>
     );
@@ -212,6 +222,12 @@ export const TaskStickyBottomBar = ({
         {profileIncomplete && (
           <p className="text-xs text-center text-muted-foreground mt-2">
             Ensure your profile is fully completed to submit offers.
+          </p>
+        )}
+        {!profileIncomplete && helperMessage && (
+          <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1 mt-1.5">
+            <Shield className="h-3 w-3 flex-shrink-0 text-success" />
+            <span className="truncate">{helperMessage}</span>
           </p>
         )}
       </div>
