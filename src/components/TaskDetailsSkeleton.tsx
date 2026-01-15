@@ -1,16 +1,12 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 interface TaskDetailsSkeletonProps {
   onBack?: () => void;
 }
 
 export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
-  const isBottomBarVisible = useScrollDirection();
-  
   return (
     <div className="min-h-screen bg-background animate-fade-in">
       {/* Mobile Header - matches TaskDetailsRevamped header structure */}
@@ -176,13 +172,10 @@ export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
       </div>
 
       {/* Bottom padding for sticky bar */}
-      <div className="h-20" />
+      <div className="h-20 lg:hidden" />
 
-      {/* Sticky Bottom Bar Skeleton */}
-      <div className={cn(
-        "fixed bottom-0 left-0 right-0 bg-card border-t border-border p-3 z-50 lg:hidden transition-transform duration-300",
-        isBottomBarVisible ? "translate-y-0" : "translate-y-full"
-      )}>
+      {/* Sticky Bottom Bar Skeleton - static, no scroll behavior */}
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-3 z-50 lg:hidden">
         <div className="flex gap-2">
           <Skeleton className="h-10 w-10 rounded-xl" />
           <Skeleton className="h-10 flex-1 rounded-xl" />
