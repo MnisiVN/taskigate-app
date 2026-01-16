@@ -143,12 +143,14 @@ export const KYCStatusPage = ({ onStartVerification, onResubmitDocument }: KYCSt
     >
       {/* Header */}
       <div className="relative flex items-center justify-center py-4 px-4 border-b">
-        <button
+        <Button
+          variant="outline"
+          size="icon"
           onClick={() => navigate('/profile')}
-          className="absolute left-4 p-2 rounded-full text-foreground hover:bg-muted transition-colors"
+          className="absolute left-4 h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40"
         >
           <ArrowLeft className="h-6 w-6" />
-        </button>
+        </Button>
         <h1 className="text-xl font-bold">KYC Verification</h1>
         <button
           onClick={() => refetch()}
