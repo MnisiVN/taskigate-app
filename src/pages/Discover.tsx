@@ -969,7 +969,7 @@ export default function Discover() {
         <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto py-4 space-y-6">
           {tasksLoading ? (
             <div className="px-3 space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
-              {[...Array(6)].map((_, i) => (
+              {[...Array(10)].map((_, i) => (
                 <TaskCardSkeleton key={i} />
               ))}
             </div>
