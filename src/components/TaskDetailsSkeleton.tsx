@@ -13,12 +13,12 @@ export const TaskDetailsSkeleton = ({ onBack }: TaskDetailsSkeletonProps) => {
       <div className="lg:hidden bg-primary fixed top-0 left-0 right-0 z-50">
         <div className="flex items-center gap-3 px-2 py-2">
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={onBack}
-            className="h-9 w-9 text-primary-foreground hover:bg-primary/80"
+            className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-6 w-6" />
           </Button>
           <div className="relative overflow-hidden h-5 w-32 rounded bg-primary-foreground/15 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-primary-foreground/25 before:to-transparent" />
           <div className="flex-1" />

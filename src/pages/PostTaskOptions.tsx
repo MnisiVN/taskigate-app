@@ -1,5 +1,6 @@
 import { ArrowLeft, FileText, LayoutTemplate, Clock, Zap, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 const PostTaskOptions = () => {
   const navigate = useNavigate();
@@ -9,12 +10,14 @@ const PostTaskOptions = () => {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground px-4 py-3">
         <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <button
+          <Button
+            variant="outline"
+            size="icon"
             onClick={() => navigate(-1)}
-            className="p-1"
+            className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
           >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
           <h1 className="text-lg font-bold">Post a Task</h1>
         </div>
       </div>

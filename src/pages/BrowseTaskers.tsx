@@ -71,12 +71,12 @@ const BrowseTaskers = () => {
         <div className="sticky top-0 z-40 bg-card border-b border-border">
           <div className="flex items-center gap-3 p-4">
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               onClick={() => navigate(-1)}
-              className="shrink-0"
+              className="h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-6 w-6" />
             </Button>
             <div className="flex-1">
               <h1 className="text-lg font-bold">Find Taskers</h1>

@@ -156,12 +156,14 @@ const Notifications = () => {
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
+              size="icon"
               onClick={() => navigate(-1)}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 active:bg-primary-foreground/20 rounded-full transition-colors"
+              className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
             >
-              <ArrowLeft className="w-6 h-6" />
-            </button>
+              <ArrowLeft className="h-6 w-6" />
+            </Button>
             <div>
               <h1 className="text-lg font-semibold">Notifications</h1>
               {unreadCount > 0 && (

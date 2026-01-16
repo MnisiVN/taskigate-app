@@ -679,12 +679,12 @@ const PostTask = () => {
       {/* Mobile Sticky Header */}
       <div className="md:hidden bg-card border-b sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-3 px-4 py-3">
-          <Button variant="ghost" size="icon" onClick={e => {
+          <Button variant="outline" size="icon" onClick={e => {
           e.preventDefault();
           e.stopPropagation();
           currentStep > 1 ? handleBack() : navigate(-1);
-        }} className="shrink-0 h-10 w-10 rounded-full" type="button">
-            <ArrowLeft className="h-5 w-5" />
+        }} className="h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40" type="button">
+            <ArrowLeft className="h-6 w-6" />
           </Button>
           <div className="flex-1">
             <h1 className="text-base font-semibold">
