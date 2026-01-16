@@ -74,7 +74,7 @@ export function SimilarTasksSection({ taskId, categorySlug }: SimilarTasksSectio
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
                   {/* Image */}
-                  <div className="relative h-28 bg-muted">
+                  <div className="relative h-32 bg-muted">
                     <img 
                       src={imageUrl} 
                       alt={task.title}
