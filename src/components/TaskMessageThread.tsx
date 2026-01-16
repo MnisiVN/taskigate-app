@@ -251,12 +251,12 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
           <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
             {onBack && (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 onClick={onBack}
-                className="shrink-0 h-8 w-8 md:h-9 md:w-9"
+                className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
               >
-                <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
+                <ArrowLeft className="h-6 w-6" />
               </Button>
             )}
             <div className="flex-1 min-w-0">
