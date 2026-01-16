@@ -299,7 +299,7 @@ const Settings = () => {
         <div className="bg-primary text-primary-foreground sticky top-0 z-10 lg:hidden">
           <div className="flex items-center gap-2 p-4">
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               onClick={() => {
                 if (mobileShowMenu) {
@@ -308,9 +308,9 @@ const Settings = () => {
                   setMobileShowMenu(true);
                 }
               }}
-              className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/20"
+              className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-6 w-6" />
             </Button>
             <span className="text-base font-normal">
               {mobileShowMenu ? 'Account Settings' : menuItems.find(m => m.id === activeSection)?.label || 'Settings'}
