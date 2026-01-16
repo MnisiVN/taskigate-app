@@ -70,7 +70,7 @@ export function SimilarTasksSection({ taskId, categorySlug }: SimilarTasksSectio
               return (
                 <Card 
                   key={task.id}
-                  className="flex-shrink-0 w-[260px] overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+                  className="flex-shrink-0 w-[280px] overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
                   onClick={() => navigate(`/tasks/${task.id}`)}
                 >
                   {/* Image */}
