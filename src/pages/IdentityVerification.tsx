@@ -1161,15 +1161,19 @@ const IdentityVerification = () => {
   // Common header with back button
   const Header = ({ title, light = false }: { title: string; light?: boolean }) => (
     <div className="relative flex items-center justify-center py-4 px-4">
-      <button
+      <Button
+        variant="outline"
+        size="icon"
         onClick={handleBack}
         className={cn(
-          "absolute left-4 p-2 rounded-full transition-colors",
-          light ? "text-white hover:bg-white/10" : "text-foreground hover:bg-muted"
+          "absolute left-4 h-10 w-10",
+          light 
+            ? "border-white/30 bg-white/20 text-white hover:bg-white/40" 
+            : "border-border bg-muted/20 text-foreground hover:bg-muted/40"
         )}
       >
         <ArrowLeft className="h-6 w-6" />
-      </button>
+      </Button>
       <h1 className={cn(
         "text-xl font-bold",
         light ? "text-white" : "text-foreground"
@@ -1263,7 +1267,9 @@ const IdentityVerification = () => {
       >
         {/* Back button header */}
         <div className="relative flex items-center justify-center py-4 px-4">
-          <button
+          <Button
+            variant="outline"
+            size="icon"
             onClick={() => {
               if (kycSubmission && kycSubmission.documents.length > 0) {
                 setStep('status');
@@ -1273,10 +1279,10 @@ const IdentityVerification = () => {
                 navigate('/profile');
               }
             }}
-            className="absolute left-4 p-2 rounded-full text-foreground hover:bg-muted transition-colors"
+            className="absolute left-4 h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40"
           >
             <ArrowLeft className="h-6 w-6" />
-          </button>
+          </Button>
         </div>
         
         <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
