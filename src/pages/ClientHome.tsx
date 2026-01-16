@@ -385,7 +385,7 @@ const ClientHome = () => {
           }
         })} className="w-full flex items-center gap-2 bg-card border border-border rounded-full px-3 h-10 active:bg-muted transition-colors">
             <Search className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-            <span className="text-[13px] text-muted-foreground flex-1 text-left">Search for electricians, cleaners, or more…</span>
+            <span className="text-[13px] text-muted-foreground flex-1 text-left">What do you need help with?</span>
           </button>
         </div>
       </div>
