@@ -66,18 +66,7 @@ export default function Messages() {
     enabled: true
   });
 
-  // Show full-page skeleton on initial load
-  if (isLoading && !conversations) {
-    return (
-      <>
-        <SidebarNav />
-        <div className="lg:pl-64">
-          <MessagesPageSkeleton />
-        </div>
-        <BottomNav />
-      </>
-    );
-  }
+  // Note: Loading is now handled inline in ConversationListContent for consistent skeleton
 
   // Filter conversations by search and unread filter
   const filteredConversations = conversations?.filter(conv => {
@@ -142,8 +131,8 @@ export default function Messages() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="px-4 pt-4 space-y-1">
-          {[1, 2, 3, 4].map(i => <ConversationItemSkeleton key={i} />)}
+        <div className="px-4 pt-4 space-y-2 pb-4">
+          {[...Array(10)].map((_, i) => <ConversationItemSkeleton key={i} />)}
         </div>
       )}
 
