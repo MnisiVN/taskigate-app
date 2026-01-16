@@ -11,6 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteToBidModal } from "@/components/InviteToBidModal";
+import { TaskerProfileSkeleton } from "@/components/skeletons/ProfileSkeleton";
 import { ArrowLeft, MapPin, Star, BadgeCheck, MessageCircle, Loader2, AlertCircle, Briefcase, Clock, Users, TrendingUp, Award, Calendar, AlertTriangle, Ban, Heart, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { getCategoryIcon } from "@/lib/iconMapping";
@@ -60,20 +61,9 @@ export default function TaskerProfile() {
   const renderStars = (rating: number) => <div className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map(star => <Star key={star} className={`h-4 w-4 ${star <= rating ? "fill-warning text-warning" : "text-muted-foreground/30"}`} />)}
     </div>;
+  // Show unified skeleton while loading (same as Suspense fallback)
   if (isLoading) {
-    return <div className="min-h-screen bg-background pb-20">
-        <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
-          <div className="flex items-center gap-3 h-14 px-4">
-            <Skeleton className="h-10 w-10 rounded-full" />
-            <Skeleton className="h-6 w-32" />
-          </div>
-        </div>
-        <div className="max-w-3xl mx-auto p-4 space-y-6">
-          <Card><CardContent className="pt-6"><Skeleton className="h-40 w-full" /></CardContent></Card>
-          <Card><CardContent className="pt-6"><Skeleton className="h-24 w-full" /></CardContent></Card>
-          <Card><CardContent className="pt-6"><Skeleton className="h-32 w-full" /></CardContent></Card>
-        </div>
-      </div>;
+    return <TaskerProfileSkeleton />;
   }
   if (error || !tasker) {
     return <div className="min-h-screen bg-background flex items-center justify-center p-4">
