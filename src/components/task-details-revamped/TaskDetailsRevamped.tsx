@@ -1007,14 +1007,14 @@ export const TaskDetailsRevamped = ({
         {/* Mobile Header */}
         {onBack && <div className="lg:hidden bg-primary fixed top-0 left-0 right-0 z-50">
             <div className="flex items-center gap-3 px-2 py-2">
-              <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9 text-primary-foreground hover:bg-primary/80">
-                <ArrowLeft className="h-5 w-5" />
+              <Button variant="outline" size="icon" onClick={onBack} className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40">
+                <ArrowLeft className="h-6 w-6" />
               </Button>
               <h1 className="text-base font-semibold text-primary-foreground truncate flex-1">
                 Task Details
               </h1>
-              <Button variant="ghost" size="icon" onClick={() => setIsMessageSheetOpen(true)} className="h-9 w-9 text-primary-foreground hover:bg-primary/80">
-                <MessageCircle className="h-5 w-5" />
+              <Button variant="outline" size="icon" onClick={() => setIsMessageSheetOpen(true)} className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40">
+                <MessageCircle className="h-6 w-6" />
               </Button>
             </div>
           </div>}
