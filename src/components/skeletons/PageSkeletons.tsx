@@ -3,7 +3,7 @@ import { SidebarNav } from "@/components/layout/SidebarNav";
 import { BottomNav } from "@/components/BottomNav";
 import { Search, ArrowLeft } from "lucide-react";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
-import { MessagesHeaderSkeleton, ConversationListSkeleton } from "@/components/skeletons/MessagesSkeleton";
+import { MessagesPageSkeleton } from "@/components/skeletons/MessagesSkeleton";
 import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
 import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
@@ -57,9 +57,8 @@ export const MyTasksPageSkeleton = () => (
 export const MessagesPageFullSkeleton = () => (
   <>
     <SidebarNav />
-    <div className="min-h-screen pb-20 lg:pb-0 relative bg-background lg:pl-64">
-      <MessagesHeaderSkeleton />
-      <ConversationListSkeleton count={6} />
+    <div className="lg:pl-64">
+      <MessagesPageSkeleton />
     </div>
     <BottomNav />
   </>

@@ -10,8 +10,7 @@ import { useTaskConversations } from "@/hooks/useTaskConversations";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { formatDistanceToNow } from "date-fns";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
-import { ConversationItemSkeleton } from "@/components/messages/ConversationSkeleton";
-import { MessagesPageSkeleton } from "@/components/skeletons/MessagesSkeleton";
+import { ConversationListSkeleton, MessagesPageSkeleton } from "@/components/skeletons/MessagesSkeleton";
 import { usePresence } from "@/hooks/usePresence";
 
 export default function Messages() {
@@ -66,7 +65,19 @@ export default function Messages() {
     enabled: true
   });
 
-  // Note: Loading is now handled inline in ConversationListContent for consistent skeleton
+  // Show a single full-page skeleton on initial load (same as Suspense fallback)
+  if (isLoading && !conversations) {
+    return (
+      <>
+        <SidebarNav />
+        <div className="lg:pl-64">
+          <MessagesPageSkeleton />
+        </div>
+        <BottomNav />
+      </>
+    );
+  }
+
 
   // Filter conversations by search and unread filter
   const filteredConversations = conversations?.filter(conv => {
@@ -130,11 +141,7 @@ export default function Messages() {
       )}
 
       {/* Loading State */}
-      {isLoading && (
-        <div className="px-4 pt-4 space-y-2 pb-4">
-          {[...Array(10)].map((_, i) => <ConversationItemSkeleton key={i} />)}
-        </div>
-      )}
+      {isLoading && <ConversationListSkeleton count={10} />}
 
       {/* Conversations List */}
       {!isLoading && filteredConversations && filteredConversations.length > 0 && (
