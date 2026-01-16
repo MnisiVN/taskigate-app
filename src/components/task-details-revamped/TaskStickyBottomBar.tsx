@@ -162,7 +162,7 @@ export const TaskStickyBottomBar = ({
       "fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 safe-area-bottom lg:hidden transition-transform duration-300",
       shouldShow ? "translate-y-0" : "translate-y-full"
     )}>
-      <div className="px-4 py-2">
+      <div className="px-4 pt-2">
         <div className="flex items-center gap-2">
           {tertiaryAction && (
             <Button
