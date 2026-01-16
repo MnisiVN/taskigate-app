@@ -641,23 +641,23 @@ export default function BidDetails() {
           <div className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 onClick={() => navigate(-1)}
-                className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+                className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft className="h-6 w-6" />
               </Button>
               <h1 className="text-base font-semibold text-primary-foreground">Offer Details</h1>
             </div>
             {taskId && (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 onClick={() => setIsMessageSheetOpen(true)}
-                className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+                className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
               >
-                <MessageCircle className="h-5 w-5" />
+                <MessageCircle className="h-6 w-6" />
               </Button>
             )}
           </div>
