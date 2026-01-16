@@ -1266,7 +1266,7 @@ const IdentityVerification = () => {
         className="min-h-screen flex flex-col"
       >
         {/* Back button header */}
-        <div className="relative flex items-center justify-center py-4 px-4">
+        <div className="flex items-center gap-2 p-4">
           <Button
             variant="outline"
             size="icon"
@@ -1279,7 +1279,7 @@ const IdentityVerification = () => {
                 navigate('/profile');
               }
             }}
-            className="absolute left-4 h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40"
+            className="h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40"
           >
             <ArrowLeft className="h-6 w-6" />
           </Button>
