@@ -7,7 +7,7 @@ import { useTaskConversations } from "@/hooks/useTaskConversations";
 import { TaskMessageThread } from "@/components/TaskMessageThread";
 import { formatDistanceToNow } from "date-fns";
 import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
-import { ConversationItemSkeleton } from "@/components/messages/ConversationSkeleton";
+import { ConversationListSkeleton } from "@/components/skeletons/MessagesSkeleton";
 
 export const MessagesContent = () => {
   const { data: conversations, isLoading } = useTaskConversations();
@@ -44,13 +44,8 @@ export const MessagesContent = () => {
         </p>
       </div>
 
-      {isLoading && (
-        <div className="space-y-1">
-          {[1, 2, 3, 4].map((i) => (
-            <ConversationItemSkeleton key={i} />
-          ))}
-        </div>
-      )}
+      {isLoading && <ConversationListSkeleton count={4} />}
+
 
       {!isLoading && conversations && conversations.length > 0 && (
         <div className="space-y-2">
