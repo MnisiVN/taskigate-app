@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
-import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
+import { MyTasksPageSkeleton } from "@/components/skeletons/PageSkeletons";
 import { Input } from "@/components/ui/input";
 import { Search, Sparkles, Clock, DollarSign, Play, Wrench, CheckCircle2, CheckCheck, AlertCircle, Compass, Loader2, MapPin, Briefcase, AlertOctagon, AlertTriangle, Calendar } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -276,6 +276,11 @@ export default function TaskerMyTasks() {
       avatar: task.profiles.avatar_url
     };
   };
+  // Show unified skeleton while critical data loads (same as Suspense fallback)
+  if (isPageLoading) {
+    return <MyTasksPageSkeleton />;
+  }
+
   if (error) {
     return <div className="min-h-screen pb-20 bg-background">
         <div className="bg-primary-solid px-3 py-3 border-b border-border">
@@ -308,34 +313,27 @@ export default function TaskerMyTasks() {
       {/* Quick Filter Badges */}
       <div className="px-[9px] py-3 border-b border-border">
         <ScrollArea className="w-full whitespace-nowrap">
-          {isPageLoading ? (
-            <div className="flex gap-2">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-7 w-24 bg-muted animate-pulse rounded-full" />
-              ))}
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
-                All ({getTaskCount("all")})
-              </Badge>
-              {visibleTabs.map((tab, index) => {
-                const count = getTaskCount(tab.key);
-                const Icon = tab.icon;
-                return <Badge key={tab.key} variant={activeTab === tab.key ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab(tab.key)}>
-                    <Icon className="w-3.5 h-3.5 mr-1.5" />
-                    {tab.label} ({count})
-                  </Badge>;
-              })}
-            </div>
-          )}
+          {/* Badges are now rendered directly - no loading state needed since we show full-page skeleton first */}
+          <div className="flex gap-2">
+            <Badge variant={activeTab === "all" ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab("all")}>
+              All ({getTaskCount("all")})
+            </Badge>
+            {visibleTabs.map((tab, index) => {
+              const count = getTaskCount(tab.key);
+              const Icon = tab.icon;
+              return <Badge key={tab.key} variant={activeTab === tab.key ? "default" : "outline"} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => setActiveTab(tab.key)}>
+                  <Icon className="w-3.5 h-3.5 mr-1.5" />
+                  {tab.label} ({count})
+                </Badge>;
+            })}
+          </div>
           <ScrollBar orientation="horizontal" className="hidden" />
         </ScrollArea>
       </div>
 
       {/* Task List */}
       <div className="px-3 py-4 md:py-6">
-        {isPageLoading ? <MyTasksCardListSkeleton count={6} /> : filteredTasks.length === 0 ? <div className="text-center py-12">
+        {filteredTasks.length === 0 ? <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold mb-1">{searchQuery ? "No matching tasks" : "No tasks found"}</h3>
             <p className="text-sm text-muted-foreground mb-4">

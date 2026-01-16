@@ -385,13 +385,9 @@ const TaskerHome = () => {
       </div>
     </div>;
 
-  // Show unified skeleton while critical data loads
+  // Show unified skeleton while critical data loads (same as Suspense fallback)
   if (isPageLoading) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col lg:pl-64">
-        <TaskerHomeSkeleton />
-      </div>
-    );
+    return <TaskerHomeSkeleton />
   }
 
   return <>
