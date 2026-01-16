@@ -211,7 +211,7 @@ export const BidsReviewSheet = ({
                 e.stopPropagation();
                 onAccept(bid.id);
               }} disabled={processingBid}>
-                      Accept Offer
+                      Accept & Pay R{bid.amount}
                     </Button>
                   </div>}
 
