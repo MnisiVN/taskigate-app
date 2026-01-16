@@ -11,7 +11,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { CategoryMultiSelect } from "@/components/browse/CategoryMultiSelect";
 import { SubcategoryMultiSelect } from "@/components/browse/SubcategoryMultiSelect";
-import { CategorySkeleton, TaskListSkeleton } from "@/components/discover/DiscoverSkeleton";
+import { CategorySkeleton, TaskListSkeleton, QuickFilterChipsSkeleton } from "@/components/discover/DiscoverSkeleton";
 import { NewTasksNotification } from "@/components/NewTasksNotification";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -832,57 +832,61 @@ export default function Discover() {
 
       {/* Quick Filter Badges - Hide when in search mode with no query */}
       {!(isSearchMode && !filters.searchQuery) && (
-        <div className="border-b border-border">
-          <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto px-[9px] py-3">
-            <ScrollArea className="w-full whitespace-nowrap">
-            <div className="flex gap-2">
-              {quickFilterCounts.recommended > 0 && (
-                <Badge variant={isQuickFilterActive('recommended') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('recommended')}>
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                  Recommended
-                </Badge>
-              )}
-              {quickFilterCounts.nearYou > 0 && (
-                <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
-                  <MapPin className="w-3.5 h-3.5 mr-1.5" />
-                  Near You
-                </Badge>
-              )}
-              {quickFilterCounts.trending > 0 && (
-                <Badge variant={isQuickFilterActive('trending') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('trending')}>
-                  <TrendingUp className="w-3.5 h-3.5 mr-1.5" />
-                  Trending
-                </Badge>
-              )}
-              {quickFilterCounts.new > 0 && (
-                <Badge variant={isQuickFilterActive('new') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('new')}>
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                  New
-                </Badge>
-              )}
-              {quickFilterCounts.urgent > 0 && (
-                <Badge variant={isQuickFilterActive('urgent') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('urgent')}>
-                  <Clock className="w-3.5 h-3.5 mr-1.5" />
-                  Urgent
-                </Badge>
-              )}
-              {quickFilterCounts.remote > 0 && (
-                <Badge variant={isQuickFilterActive('remote') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('remote')}>
-                  <Wifi className="w-3.5 h-3.5 mr-1.5" />
-                  Remote
-                </Badge>
-              )}
-              {quickFilterCounts.invited > 0 && (
-                <Badge variant={isQuickFilterActive('invited') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('invited')}>
-                  <Mail className="w-3.5 h-3.5 mr-1.5" />
-                  Invited
-                </Badge>
-              )}
+        tasksLoading ? (
+          <QuickFilterChipsSkeleton count={6} />
+        ) : (
+          <div className="border-b border-border">
+            <div className="max-w-[375px] md:max-w-3xl lg:max-w-none lg:px-8 mx-auto px-[9px] py-3">
+              <ScrollArea className="w-full whitespace-nowrap">
+              <div className="flex gap-2">
+                {quickFilterCounts.recommended > 0 && (
+                  <Badge variant={isQuickFilterActive('recommended') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('recommended')}>
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                    Recommended
+                  </Badge>
+                )}
+                {quickFilterCounts.nearYou > 0 && (
+                  <Badge variant={isQuickFilterActive('nearYou') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('nearYou')}>
+                    <MapPin className="w-3.5 h-3.5 mr-1.5" />
+                    Near You
+                  </Badge>
+                )}
+                {quickFilterCounts.trending > 0 && (
+                  <Badge variant={isQuickFilterActive('trending') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('trending')}>
+                    <TrendingUp className="w-3.5 h-3.5 mr-1.5" />
+                    Trending
+                  </Badge>
+                )}
+                {quickFilterCounts.new > 0 && (
+                  <Badge variant={isQuickFilterActive('new') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('new')}>
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                    New
+                  </Badge>
+                )}
+                {quickFilterCounts.urgent > 0 && (
+                  <Badge variant={isQuickFilterActive('urgent') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('urgent')}>
+                    <Clock className="w-3.5 h-3.5 mr-1.5" />
+                    Urgent
+                  </Badge>
+                )}
+                {quickFilterCounts.remote > 0 && (
+                  <Badge variant={isQuickFilterActive('remote') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('remote')}>
+                    <Wifi className="w-3.5 h-3.5 mr-1.5" />
+                    Remote
+                  </Badge>
+                )}
+                {quickFilterCounts.invited > 0 && (
+                  <Badge variant={isQuickFilterActive('invited') ? 'default' : 'outline'} className="cursor-pointer rounded-full px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors" onClick={() => handleQuickFilter('invited')}>
+                    <Mail className="w-3.5 h-3.5 mr-1.5" />
+                    Invited
+                  </Badge>
+                )}
+              </div>
+              <ScrollBar orientation="horizontal" className="hidden" />
+            </ScrollArea>
             </div>
-            <ScrollBar orientation="horizontal" className="hidden" />
-          </ScrollArea>
           </div>
-        </div>
+        )
       )}
 
 
