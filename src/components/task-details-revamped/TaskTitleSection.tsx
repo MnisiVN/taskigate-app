@@ -68,7 +68,7 @@ export const TaskTitleSection = ({
         <Button 
           variant="outline" 
           size="icon" 
-          className="shrink-0 h-10 w-10 border-border bg-muted/50 text-muted-foreground hover:text-primary hover:bg-muted" 
+          className="shrink-0 h-10 w-10 border-border bg-transparent text-muted-foreground hover:text-primary hover:bg-muted/50" 
           onClick={handleLikeClick}
           disabled={isPending}
         >
