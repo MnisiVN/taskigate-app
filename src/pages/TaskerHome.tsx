@@ -661,7 +661,7 @@ const TaskerHome = () => {
                             />
                             
                             {/* Desktop image - hidden on mobile */}
-                            <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="hidden lg:block w-24 flex-shrink-0" className="w-full h-full object-cover" />
+                            <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="hidden lg:block w-24 flex-shrink-0" className="w-full h-full object-cover" />
                             
                             <div className="flex-1 min-w-0 flex flex-col gap-1.5 p-3 lg:py-3 lg:px-0 relative">
                               {/* Match Score - Top Right */}
@@ -728,7 +728,7 @@ const TaskerHome = () => {
                   <div className="flex gap-2 overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-3 lg:overflow-visible">
                       {invitedTasks.map((task: any) => <button key={task.id} onClick={() => navigate(`/task/${task.id}`)} {...prefetchOnHover(task.id)} className="min-w-[260px] lg:min-w-0 border-2 border-violet-500/50 rounded-xl bg-card flex flex-col active:scale-[0.98] transition-transform text-left overflow-hidden">
                           <div className="w-full h-[100px] border-b border-border relative">
-                            <LazyImage src={task.attachments?.[0] || getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                            <LazyImage src={getCategoryImage(task.category_slug)} alt={task.title} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                             <div className="absolute top-2 left-2 text-[10px] font-bold px-2 py-1 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white flex items-center gap-1 z-10">
                               <Mail className="w-3 h-3" />
                               You're Invited
