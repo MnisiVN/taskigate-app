@@ -63,8 +63,8 @@ export const TaskCard = ({
     return prefetchOnHover(taskId);
   }, [taskId, prefetchOnHover]);
   
-  // Get category placeholder image if no task image
-  const displayImage = image || getCategoryImage(categorySlug);
+  // Always use category image for consistent card design
+  const displayImage = getCategoryImage(categorySlug);
   
   // Don't show invited styling if user has already bid on this task
   const showInvited = isInvited && !hasUserBid;
