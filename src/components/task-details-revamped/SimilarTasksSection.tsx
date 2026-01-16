@@ -64,7 +64,7 @@ export function SimilarTasksSection({ taskId, categorySlug }: SimilarTasksSectio
           
           <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
             {similarTasks.map((task) => {
-              const imageUrl = task.attachments?.[0] || getCategoryImage(task.category_slug);
+              const imageUrl = getCategoryImage(task.category_slug);
               const isNew = isNewTask(task.created_at);
               
               return (
