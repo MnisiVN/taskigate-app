@@ -1,12 +1,15 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { BottomNav } from "@/components/BottomNav";
-import { Search, ArrowLeft, SlidersHorizontal } from "lucide-react";
+import { Search, ArrowLeft } from "lucide-react";
 import { MyTasksCardListSkeleton } from "@/components/skeletons/TaskCardSkeleton";
 import { MessagesHeaderSkeleton, ConversationListSkeleton } from "@/components/skeletons/MessagesSkeleton";
 import { ProfileMenuSkeleton } from "@/components/skeletons/ProfileSkeleton";
 import { TaskDetailsSkeleton } from "@/components/TaskDetailsSkeleton";
 import { BidDetailsSkeleton } from "@/components/BidDetailsSkeleton";
+
+// Re-export DiscoverPageSkeleton from single source of truth
+export { DiscoverPageSkeleton } from "@/components/discover/DiscoverSkeleton";
 
 // ==========================================
 // MY TASKS PAGE SKELETON
@@ -40,82 +43,6 @@ export const MyTasksPageSkeleton = () => (
       {/* Task List - reuses same skeleton as MyTasks page */}
       <div className="px-3 py-4 md:py-6">
         <MyTasksCardListSkeleton count={6} />
-      </div>
-    </div>
-    <BottomNav />
-  </>
-);
-
-// ==========================================
-// DISCOVER PAGE SKELETON
-// Matches: src/pages/Discover.tsx exactly
-// ==========================================
-
-// Task card skeleton matching the actual Discover page card layout (horizontal)
-const DiscoverTaskCardSkeleton = () => (
-  <div className="bg-card rounded-xl border border-border overflow-hidden">
-    <div className="flex h-24">
-      {/* Image skeleton - left side */}
-      <Skeleton className="w-20 h-full rounded-l-xl flex-shrink-0" />
-      
-      {/* Content - right side */}
-      <div className="flex-1 flex flex-col justify-between p-2.5 pr-0 min-w-0">
-        {/* Title row with budget */}
-        <div className="flex items-start justify-between gap-2 pr-2.5">
-          <Skeleton className="h-4 w-3/5" />
-          <Skeleton className="h-4 w-20 flex-shrink-0" />
-        </div>
-        
-        {/* Time & date type */}
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-3 w-14" />
-        </div>
-        
-        {/* Location & status badge row */}
-        <div className="flex items-center justify-between pr-2.5">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-5 w-12 rounded-full" />
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-export const DiscoverPageSkeleton = () => (
-  <>
-    <SidebarNav />
-    <div className="min-h-screen bg-background pb-20 lg:pb-6 lg:pl-64">
-      {/* Header - EXACT match to Discover.tsx */}
-      <div className="bg-primary-solid px-3 py-3 border-b border-border sticky top-0 z-10">
-        <div className="flex items-center gap-2">
-          <div className="flex-1 relative">
-            <div className="pl-10 pr-10 h-10 bg-card border border-border rounded-full flex items-center">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground" />
-              <span className="text-muted-foreground text-sm">Search tasks, services, locations...</span>
-            </div>
-          </div>
-          {/* Filter button - static */}
-          <div className="relative min-w-[44px] h-10 flex items-center justify-center rounded-full bg-card border border-border">
-            <SlidersHorizontal className="w-5 h-5 text-muted-foreground" />
-          </div>
-        </div>
-      </div>
-
-      {/* Quick filter chips - SKELETON placeholders */}
-      <div className="px-3 py-2 border-b border-border">
-        <div className="flex gap-2 overflow-x-hidden">
-          {[...Array(6)].map((_, i) => (
-            <Skeleton key={i} className="h-8 w-20 rounded-full flex-shrink-0" />
-          ))}
-        </div>
-      </div>
-
-      {/* Task list - horizontal card layout matching screenshot */}
-      <div className="px-[9px] py-4 space-y-2 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-4 lg:space-y-0">
-        {[...Array(6)].map((_, i) => (
-          <DiscoverTaskCardSkeleton key={i} />
-        ))}
       </div>
     </div>
     <BottomNav />
