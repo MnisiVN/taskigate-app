@@ -115,12 +115,12 @@ export const InviteToBidModal = ({
           <div className="flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
               <Button 
-                variant="ghost" 
+                variant="outline" 
                 size="icon" 
                 onClick={() => onOpenChange(false)}
-                className="rounded-full text-primary-foreground hover:bg-primary-foreground/20"
+                className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft className="h-6 w-6" />
               </Button>
               <div>
                 <h1 className="font-semibold">Invite to Make an Offer</h1>

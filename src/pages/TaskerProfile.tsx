@@ -86,14 +86,14 @@ export default function TaskerProfile() {
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground">
         <div className="flex items-center justify-between h-14 px-4">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => {
+            <Button variant="outline" size="icon" onClick={() => {
             if (window.history.length > 1) {
               navigate(-1);
             } else {
               navigate('/discover');
             }
-          }} className="rounded-full">
-              <ArrowLeft className="h-5 w-5" />
+          }} className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40">
+              <ArrowLeft className="h-6 w-6" />
             </Button>
             <h1 className="text-lg font-semibold">Tasker Profile</h1>
           </div>

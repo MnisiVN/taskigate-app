@@ -20,12 +20,12 @@ export const BidDetailsSkeleton = ({ onBack, showMobileHeader = true }: BidDetai
           <div className="md:hidden bg-primary backdrop-blur-sm border-b border-primary-foreground/20 sticky top-0 z-[1000]">
             <div className="flex items-center gap-3 p-4">
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 onClick={onBack}
-                className="shrink-0 h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+                className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft className="h-6 w-6" />
               </Button>
               <Skeleton className="h-5 w-24 bg-primary-foreground/20" />
             </div>

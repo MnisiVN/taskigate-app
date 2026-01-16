@@ -15,12 +15,12 @@ const NotificationsSettings = () => {
         <div className="bg-background border-b border-border sticky top-0 z-10 lg:hidden">
           <div className="flex items-center gap-2 p-4">
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               onClick={() => navigate(-1)}
-              className="shrink-0 h-9 w-9"
+              className="h-10 w-10 border-border bg-muted/20 text-foreground hover:bg-muted/40"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-6 w-6" />
             </Button>
             <span className="text-base font-normal text-foreground">Notifications</span>
           </div>

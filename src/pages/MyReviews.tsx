@@ -102,9 +102,14 @@ const MyReviews = () => {
       >
         {/* Header */}
         <div className="sticky top-0 z-10 bg-primary text-primary-foreground h-14 px-3 flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="p-1">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
           <h1 className="text-lg font-semibold">My Reviews</h1>
         </div>
 

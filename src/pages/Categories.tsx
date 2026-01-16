@@ -4,6 +4,7 @@ import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { getCategoryIcon } from "@/lib/iconMapping";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BottomNav } from "@/components/BottomNav";
+import { Button } from "@/components/ui/button";
 
 const categoryColors = [
   { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-600 dark:text-blue-400" },
@@ -29,9 +30,14 @@ const Categories = () => {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground px-4 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="p-1">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
           <h1 className="text-lg font-bold">All Categories</h1>
         </div>
       </div>
