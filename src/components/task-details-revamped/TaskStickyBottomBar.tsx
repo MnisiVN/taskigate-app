@@ -87,7 +87,7 @@ export const TaskStickyBottomBar = ({
   // New dual button layout
   if (leftAction || rightAction) {
     return <div className={cn("fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 lg:hidden transition-transform duration-300", shouldShow ? "translate-y-0" : "translate-y-full")}>
-        <div className="px-4 pt-2 pb-0">
+        <div className="px-4 pt-2 pb-2">
           <div className="flex items-center gap-3">
             {leftAction && <Button variant={getButtonVariant(leftAction.variant)} className={cn("flex-1 h-11 text-xs sm:text-sm font-semibold rounded-xl min-w-0 truncate", getButtonClasses(leftAction.variant))} onClick={leftAction.onClick} disabled={leftAction.disabled || leftAction.loading}>
                 {leftAction.loading ? <>
@@ -118,7 +118,7 @@ export const TaskStickyBottomBar = ({
 
   // Legacy layout with icon buttons
   return <div className={cn("fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 lg:hidden transition-transform duration-300", shouldShow ? "translate-y-0" : "translate-y-full")}>
-      <div className="pt-2 pb-0 px-0">
+      <div className="pt-2 pb-2 px-0">
         <div className="flex items-center gap-2">
           {tertiaryAction && <Button variant="outline" size={tertiaryAction.label ? "default" : "icon"} className={cn("h-11 rounded-xl border-destructive text-destructive hover:bg-destructive/10", tertiaryAction.label ? "flex-1 min-w-0 px-3" : "w-11 shrink-0")} onClick={tertiaryAction.onClick} disabled={tertiaryAction.disabled}>
               {tertiaryAction.icon}
