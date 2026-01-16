@@ -72,7 +72,7 @@ export const TaskTitleSection = ({
           onClick={handleLikeClick}
           disabled={isPending}
         >
-          <Heart className={`h-6 w-6 transition-colors ${isLiked ? "fill-primary text-primary" : ""}`} />
+          <Heart className={`h-6 w-6 transition-colors ${isLiked ? "text-primary" : ""}`} />
         </Button>
       </div>
 
