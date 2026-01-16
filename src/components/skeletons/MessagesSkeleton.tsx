@@ -38,7 +38,7 @@ export const ConversationItemSkeleton = () => (
 );
 
 // Conversation list skeleton - reusable for fallback and full page
-export const ConversationListSkeleton = ({ count = 6 }: { count?: number }) => (
+export const ConversationListSkeleton = ({ count = 10 }: { count?: number }) => (
   <div className="px-4 pt-4 space-y-2 pb-4 animate-fade-in">
     {Array.from({ length: count }).map((_, i) => (
       <ConversationItemSkeleton key={i} />
@@ -70,6 +70,6 @@ export const MessagesHeaderSkeleton = () => (
 export const MessagesPageSkeleton = () => (
   <div className="min-h-screen pb-20 lg:pb-0 relative bg-background animate-fade-in">
     <MessagesHeaderSkeleton />
-    <ConversationListSkeleton count={6} />
+    <ConversationListSkeleton count={10} />
   </div>
 );
