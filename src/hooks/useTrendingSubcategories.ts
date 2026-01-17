@@ -47,7 +47,8 @@ export const useTrendingSubcategories = (limit: number = 6) => {
           slug,
           name,
           image_url,
-          service_categories!service_subcategories_category_id_fkey (
+          category_id,
+          service_categories (
             name,
             icon
           )
