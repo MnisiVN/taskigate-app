@@ -477,7 +477,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                             {message.body !== "Shared attachments" && message.body}
                           </p>
                           {/* Timestamp and read receipt - inline with text */}
-                          <span className={`inline-flex items-center gap-0.5 text-[10px] ml-auto whitespace-nowrap ${getMetaTextClasses()}`}>
+                          <span className={`inline-flex items-center gap-0.5 text-[10px] ml-auto whitespace-nowrap translate-y-0.5 ${getMetaTextClasses()}`}>
                             {formatMessageTime(messageDate)}
                             {isOwn && (
                               message.read_at ? (
