@@ -804,7 +804,7 @@ const Auth = () => {
           <MobileLogo />
           <div className="text-center mt-6">
             <h1 className="text-2xl font-bold text-foreground">Welcome back 👋</h1>
-            <p className="text-sm text-muted-foreground mt-1">Login to manage your tasks or find opportunities</p>
+            <p className="text-sm text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
           </div>
         </div>
 
@@ -816,7 +816,7 @@ const Auth = () => {
           {/* Desktop Header */}
           <div className="hidden lg:block text-left mb-2">
             <h1 className="text-2xl font-bold text-foreground">Welcome back</h1>
-            <p className="text-sm text-muted-foreground">Login to manage your tasks or find opportunities</p>
+            <p className="text-sm text-muted-foreground">Login to post and manage your tasks or find your next opportunity to earn money.</p>
           </div>
 
           <InputField 
