@@ -372,7 +372,7 @@ const ClientHome = () => {
               </button>
               <div className="flex flex-col leading-tight">
                 <div className="text-[15px] font-semibold text-primary-foreground">Hi {profile?.first_name || 'there'} 👋</div>
-                <div className="text-xs text-primary-foreground/90">Find skilled taskers near you.</div>
+                <div className="text-sm text-primary-foreground/90">Find skilled taskers near you.</div>
               </div>
             </div>
             <button onClick={() => navigate('/notifications')} className="relative min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform">
