@@ -365,7 +365,7 @@ const ClientHome = () => {
       {/* Header - Full Width */}
       <div className="bg-primary-solid px-3 md:px-6 lg:px-8 pb-6 lg:rounded-none rounded-b-xl border-b border-border">
         <div className="max-w-[100vw] sm:max-w-xl md:max-w-3xl lg:max-w-none mx-auto w-full">
-          <div className="flex items-center justify-between mb-5 pt-4">
+          <div className="flex items-center justify-between mb-8 pt-4">
             <div className="flex items-center gap-2.5">
               <button onClick={() => navigate('/profile')} className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center">
                 {profile?.avatar_url ? <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-muted-foreground" />}
