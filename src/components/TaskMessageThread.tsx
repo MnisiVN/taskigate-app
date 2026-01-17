@@ -437,8 +437,9 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                         {/* WhatsApp-style tail using SVG - only on first message of group */}
                         {isFirstInGroup && (
                           <svg
-                            className={`absolute top-0 w-3 h-3 ${isOwn ? '-right-[11px]' : '-left-[11px]'}`}
-                            viewBox="0 0 12 12"
+                            className={`absolute top-0 w-2.5 h-3 ${isOwn ? '-right-2.5' : '-left-2.5'}`}
+                            viewBox="0 0 10 12"
+                            preserveAspectRatio="none"
                             style={{
                               fill: isOwn 
                                 ? 'hsl(142, 70%, 85%)' 
@@ -448,9 +449,9 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                             }}
                           >
                             {isOwn ? (
-                              <path d="M0 0 L0 12 Q4 8 12 0 Z" />
+                              <path d="M0 0 L0 12 C3 9 7 4 10 0 Z" />
                             ) : (
-                              <path d="M12 0 L12 12 Q8 8 0 0 Z" />
+                              <path d="M10 0 L10 12 C7 9 3 4 0 0 Z" />
                             )}
                           </svg>
                         )}
