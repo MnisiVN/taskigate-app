@@ -33,10 +33,11 @@
     <!-- Preload critical assets -->
     <link rel="preload" href="/src/assets/logo-taskigate.png" as="image" />
     
-    <!-- Preconnect to Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anta&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+    <!-- Preload self-hosted fonts for consistent cross-platform rendering -->
+    <link rel="preload" href="/fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/dm-sans-500.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/dm-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/dm-sans-700.woff2" as="font" type="font/woff2" crossorigin>
 
     <meta property="og:title" content="Taskigate - Connect with Local Taskers" />
     <meta property="og:description" content="South African marketplace for tasks and services with secure payments" />
