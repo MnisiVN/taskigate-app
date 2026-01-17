@@ -62,19 +62,15 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
   const locations = parsedAttachments.filter(a => a.type === 'location');
 
   return (
-    <div className="space-y-2 mt-2">
-      {/* Images */}
+    <div className="space-y-1">
+      {/* Images - WhatsApp style, clean without labels */}
       {images.length > 0 && (
-        <div className={`grid gap-2 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+        <div className={`grid gap-1 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
           {images.map((att, idx) => {
-            // Validate URL to prevent XSS via javascript: or data: URIs
             if (!isSafeImageUrl(att.url)) {
               return (
-                <div key={idx} className="relative rounded-xl overflow-hidden bg-destructive/10 aspect-video flex items-center justify-center border-2 border-destructive/30">
-                  <div className="text-center p-2">
-                    <AlertTriangle className="h-6 w-6 text-destructive mx-auto mb-1" />
-                    <span className="text-xs text-destructive">Invalid attachment</span>
-                  </div>
+                <div key={idx} className="relative rounded-lg overflow-hidden bg-destructive/10 aspect-video flex items-center justify-center">
+                  <AlertTriangle className="h-5 w-5 text-destructive" />
                 </div>
               );
             }
@@ -84,60 +80,53 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
                 href={isSafeUrl(att.url) ? att.url : '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative rounded-xl overflow-hidden bg-muted group border-2 border-primary/60"
+                className="relative rounded-lg overflow-hidden bg-muted block"
               >
                 <img
                   src={att.url}
-                  alt={`Attachment ${idx + 1}`}
-                  className="w-full h-auto max-h-64 object-cover transition-transform group-hover:scale-105"
+                  alt=""
+                  className="w-full h-auto max-h-56 object-cover"
                 />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                  <ExternalLink className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
               </a>
             );
           })}
         </div>
       )}
 
-      {/* Documents */}
-      {documents.map((att, idx) => {
-        // Validate URL to prevent XSS
-        if (!isSafeUrl(att.url)) {
-          return (
-            <div
-              key={`doc-${idx}`}
-              className="flex items-center gap-3 p-3 rounded-lg bg-destructive/10 border border-destructive/20"
-            >
-              <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
-              <span className="text-sm text-destructive">Invalid document link</span>
-            </div>
-          );
-        }
-        const fileName = att.url.split('/').pop()?.split('?')[0] || 'Document';
-        const FileIcon = getFileIcon(att.url);
-        return (
-          <a
-            key={`doc-${idx}`}
-            href={att.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border hover:bg-muted transition-colors"
-          >
-            <FileIcon className="h-5 w-5 text-muted-foreground shrink-0" />
-            <span className="text-sm flex-1 truncate">{fileName}</span>
-            <Download className="h-4 w-4 text-muted-foreground shrink-0" />
-          </a>
-        );
-      })}
+      {/* Documents - compact, no labels */}
+      {documents.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {documents.map((att, idx) => {
+            if (!isSafeUrl(att.url)) {
+              return (
+                <div key={`doc-${idx}`} className="flex items-center gap-1.5 p-2 rounded-lg bg-destructive/10">
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                </div>
+              );
+            }
+            const FileIcon = getFileIcon(att.url);
+            return (
+              <a
+                key={`doc-${idx}`}
+                href={att.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 p-2 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 transition-colors"
+              >
+                <FileIcon className="h-4 w-4 shrink-0" />
+                <Download className="h-3 w-3 shrink-0 opacity-60" />
+              </a>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Locations */}
+      {/* Locations - compact map preview */}
       {locations.map((att, idx) => {
         const { lat, lng, address } = att.metadata || {};
         const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
-        // Using OpenStreetMap tiles - no API key required
         const zoom = 14;
-        const staticMapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=${zoom}&size=600x300&markers=${lat},${lng},red`;
+        const staticMapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=${zoom}&size=400x200&markers=${lat},${lng},red`;
         
         return (
           <a
@@ -145,29 +134,20 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
             href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-lg overflow-hidden bg-muted/50 border border-border hover:bg-muted transition-colors"
+            className="block rounded-lg overflow-hidden"
           >
-            <div className="relative w-full h-32">
+            <div className="relative w-full h-28">
               <img 
                 src={staticMapUrl} 
-                alt="Location map" 
+                alt="Location" 
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  // Fallback to a simple placeholder if image fails to load
-                  e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="150"%3E%3Crect fill="%23e5e7eb" width="300" height="150"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="system-ui" font-size="14"%3EMap unavailable%3C/text%3E%3C/svg%3E';
+                  e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="100"%3E%3Crect fill="%23e5e7eb" width="200" height="100"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="system-ui" font-size="12"%3EMap%3C/text%3E%3C/svg%3E';
                 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <div className="absolute bottom-2 left-2 right-2">
-                <div className="flex items-center gap-2 text-white">
-                  <MapPin className="h-4 w-4 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium truncate">
-                      {address || `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`}
-                    </div>
-                  </div>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
-                </div>
+              <div className="absolute bottom-1 left-1 flex items-center gap-1 text-white text-[10px] bg-black/50 rounded px-1.5 py-0.5">
+                <MapPin className="h-3 w-3" />
+                <span className="truncate max-w-[120px]">{address || 'Location'}</span>
               </div>
             </div>
           </a>
