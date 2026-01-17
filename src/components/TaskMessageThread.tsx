@@ -430,8 +430,10 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                         className={`
                           relative px-2.5 py-1.5 shadow-sm
                           ${getBubbleColor()}
-                          ${isOwn ? 'rounded-l-lg rounded-br-lg' : 'rounded-r-lg rounded-bl-lg'}
-                          ${isFirstInGroup ? (isOwn ? 'rounded-tr-none' : 'rounded-tl-none') : (isOwn ? 'rounded-tr-lg' : 'rounded-tl-lg')}
+                          ${isOwn 
+                            ? (isFirstInGroup ? 'rounded-tl-lg rounded-bl-lg rounded-br-lg rounded-tr-none' : 'rounded-lg')
+                            : (isFirstInGroup ? 'rounded-tr-lg rounded-br-lg rounded-bl-lg rounded-tl-none' : 'rounded-lg')
+                          }
                         `}
                       >
                         {/* WhatsApp-style tail using SVG - only on first message of group */}
