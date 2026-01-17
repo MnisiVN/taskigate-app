@@ -226,7 +226,7 @@ export default function Messages() {
                   </div>
                 </div>
 
-                <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 self-center lg:hidden" />
+                <ChevronRight className="w-5 h-5 text-primary shrink-0 self-center lg:hidden" />
               </button>
             );
           })}
