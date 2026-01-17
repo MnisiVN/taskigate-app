@@ -166,10 +166,10 @@ export default function Messages() {
                 })}
                 className={`w-full flex gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] ${
                   isSelected 
-                    ? "bg-primary/10 border-primary/30 ring-2 ring-primary/20" 
+                    ? "bg-primary/10 border-primary ring-2 ring-primary/20" 
                     : conv.unread_count > 0 
-                      ? "bg-primary/5 border-primary/20 hover:border-primary/30" 
-                      : "bg-card border-border hover:bg-accent/50"
+                      ? "bg-primary/5 border-primary/40 hover:border-primary/60" 
+                      : "bg-card border-primary/30 hover:border-primary/50"
                 }`}
               >
                 {/* Avatar with online indicator */}
