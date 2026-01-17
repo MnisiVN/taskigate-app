@@ -291,7 +291,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 {otherUser ? `${otherUser.first_name || ''} ${otherUser.last_name || ''}`.trim() || 'User' : taskTitle}
               </h2>
               <p className="text-xs text-primary-foreground/70">
-                {taskDetails ? `${getStatusDisplay(taskDetails.status).label} • R${acceptedBid?.amount || taskDetails.budget}` : 'Loading...'}
+                last seen today at {new Date().getHours()}:{String(new Date().getMinutes()).padStart(2, '0')}
               </p>
             </div>
           </div>
