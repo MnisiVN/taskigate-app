@@ -294,27 +294,24 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 last seen today at {new Date().getHours()}:{String(new Date().getMinutes()).padStart(2, '0')}
               </p>
             </div>
+            
+            {/* View task icon button */}
+            {taskDetails && threadType === 'task' && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate(`/task/${taskId}`)}
+                className="h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+              >
+                <ExternalLink className="h-5 w-5" />
+              </Button>
+            )}
           </div>
         </div>
       )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-2 md:px-3 py-2 md:py-3 bg-muted/30">
-        {/* Action Buttons - Only show for task threads */}
-        {taskDetails && threadType === 'task' && (
-          <div className="mb-3 md:mb-4">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="text-xs h-9 rounded-full"
-              onClick={() => navigate(`/task/${taskId}`)}
-            >
-              <ExternalLink className="h-3 w-3 mr-1.5" />
-              View task
-            </Button>
-          </div>
-        )}
-
         {/* Protection Notice - Only show for task threads */}
         {threadType === 'task' && (
           <div className="mb-3 md:mb-4 rounded-lg border border-border/50">
