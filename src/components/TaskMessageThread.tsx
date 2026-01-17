@@ -243,22 +243,23 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
   const taskerProfile = acceptedBid?.profiles ? (Array.isArray(acceptedBid.profiles) ? acceptedBid.profiles[0] : acceptedBid.profiles) : null;
   const otherUser = isTaskOwner ? taskerProfile : clientProfile;
 
-  // Check if message should be grouped with previous (same sender, within 1 minute)
+  // Check if message should be grouped with previous (same sender, no response in between)
+  // Tail only shows when other person responded before this message
   const shouldGroupWithPrevious = (current: any, previous: any) => {
     if (!previous) return false;
+    // Different sender = not grouped (show tail)
     if (current.sender_id !== previous.sender_id) return false;
-    const currentTime = new Date(current.created_at).getTime();
-    const prevTime = new Date(previous.created_at).getTime();
-    return (currentTime - prevTime) < 60000; // Within 1 minute
+    // Same sender = grouped (no tail) - regardless of time, day separator handles new days
+    return true;
   };
 
-  // Check if message should be grouped with next
+  // Check if message should be grouped with next (same sender continues)
   const shouldGroupWithNext = (current: any, next: any) => {
     if (!next) return false;
+    // Different sender = not grouped
     if (current.sender_id !== next.sender_id) return false;
-    const currentTime = new Date(current.created_at).getTime();
-    const nextTime = new Date(next.created_at).getTime();
-    return (nextTime - currentTime) < 60000; // Within 1 minute
+    // Same sender = grouped
+    return true;
   };
 
   return (
