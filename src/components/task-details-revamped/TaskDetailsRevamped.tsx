@@ -50,7 +50,7 @@ import { useStartTask } from "@/hooks/useStartTask";
 import { useTradeSafe90DayEarnings } from "@/hooks/useTradeSafe90DayEarnings";
 import { useTaskerMetricsForTier } from "@/hooks/useTaskerMetricsForTier";
 import { useTaskStatusHistory } from "@/hooks/useTaskStatusHistory";
-import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { useServiceCategories, useServiceSubcategories } from "@/hooks/useServiceCategories";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { getEffectivePlatformFeePercent, type TierRequirements } from "@/lib/tierUtils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -170,8 +170,9 @@ export const TaskDetailsRevamped = ({
     message: ''
   });
 
-  // Hooks - useServiceCategories populates the DB image cache for category images
+  // Hooks - populate category and subcategory image caches for correct image display
   useServiceCategories();
+  useServiceSubcategories();
   const {
     data: bids,
     isLoading: bidsLoading
