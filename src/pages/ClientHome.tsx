@@ -702,7 +702,9 @@ const ClientHome = () => {
                         <LazyImage
                           src={sub.image_url}
                           alt={sub.name}
-                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          containerClassName="absolute inset-0 w-full h-full"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          priority
                         />
                       ) : (
                         <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-primary/20 to-primary/40 flex items-center justify-center">
