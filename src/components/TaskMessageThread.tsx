@@ -288,7 +288,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
             
             <div className="flex-1 min-w-0">
               <h2 className="font-semibold text-base truncate">
-                {otherUser ? `${otherUser.first_name || ''} ${otherUser.last_name || ''}`.trim() || 'User' : taskTitle}
+                {otherUser ? `${otherUser.first_name || ''}${otherUser.last_name ? ` ${otherUser.last_name.charAt(0)}.` : ''}`.trim() || 'User' : taskTitle}
               </h2>
               <p className="text-xs text-primary-foreground/70">
                 last seen today at {new Date().getHours()}:{String(new Date().getMinutes()).padStart(2, '0')}
