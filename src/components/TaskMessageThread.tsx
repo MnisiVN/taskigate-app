@@ -405,8 +405,8 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 <div key={message.id}>
                   {/* Date Separator */}
                   {showDateSeparator && (
-                    <div className="flex items-center justify-center my-4">
-                      <span className="text-[11px] bg-muted/80 text-muted-foreground px-3 py-1 rounded-full shadow-sm">
+                    <div className="flex items-center justify-center my-3">
+                      <span className="text-[10px] bg-secondary dark:bg-muted/60 text-secondary-foreground dark:text-muted-foreground px-2 py-0.5 rounded-md">
                         {getDateSeparatorText(messageDate)}
                       </span>
                     </div>
