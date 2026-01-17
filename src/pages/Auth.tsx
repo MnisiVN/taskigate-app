@@ -802,7 +802,7 @@ const Auth = () => {
         {/* Mobile Header */}
         <div className="lg:hidden mb-8">
           <MobileLogo />
-          <div className="text-center mt-6">
+          <div className="text-left mt-6">
             <h1 className="text-2xl font-bold text-foreground">Welcome back 👋</h1>
             <p className="text-sm text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
           </div>
