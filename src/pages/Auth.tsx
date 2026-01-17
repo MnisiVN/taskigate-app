@@ -246,15 +246,14 @@ const Auth = () => {
     </div>
   );
 
-  // Logo with brand name for mobile
+  // Logo for mobile
   const MobileLogo = () => (
-    <div className="flex flex-col items-center gap-3 lg:hidden">
+    <div className="flex flex-col items-center lg:hidden">
       <img 
         src={taskigateLogo} 
         alt="Taskigate" 
-        className="w-20 h-20 drop-shadow-xl"
+        className="h-20 w-auto object-contain drop-shadow-xl"
       />
-      <span className="text-2xl font-bold text-primary tracking-tight">Taskigate</span>
     </div>
   );
 
