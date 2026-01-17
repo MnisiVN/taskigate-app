@@ -471,7 +471,7 @@ const ClientHome = () => {
                       <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
                     </div>
                     <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
-                    <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground">
+                    <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-warning text-warning-foreground">
                       {pendingActions.total}
                     </span>
                   </div>
