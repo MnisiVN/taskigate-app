@@ -40,22 +40,21 @@ export const useTrendingSubcategories = (limit: number = 6) => {
         .slice(0, limit)
         .map(([slug]) => slug);
 
-      // Fetch subcategory details with images
+      // Fetch all subcategories with their category info
       const { data: subcategories, error: subError } = await supabase
         .from("service_subcategories")
-        .select(`
-          slug,
-          name,
-          image_url,
-          category_id,
-          service_categories (
-            name,
-            icon
-          )
-        `)
+        .select("slug, name, image_url, category_id")
         .eq("is_active", true);
 
       if (subError) throw subError;
+
+      // Fetch categories for icons
+      const { data: categories } = await supabase
+        .from("service_categories")
+        .select("id, name, icon")
+        .eq("is_active", true);
+
+      const categoryMap = new Map(categories?.map(c => [c.id, c]) || []);
 
       // Build result from trending first
       const result: TrendingSubcategory[] = [];
@@ -65,13 +64,14 @@ export const useTrendingSubcategories = (limit: number = 6) => {
       for (const slug of trendingSlugs) {
         const sub = subcategories?.find((s) => s.slug === slug);
         if (sub) {
+          const category = categoryMap.get(sub.category_id);
           result.push({
             slug: sub.slug,
             name: sub.name,
             image_url: sub.image_url,
-            icon: (sub.service_categories as any)?.icon || "Wrench",
+            icon: category?.icon || "Wrench",
             task_count: subcategoryCounts[slug] || 0,
-            category_name: (sub.service_categories as any)?.name || "",
+            category_name: category?.name || "",
           });
           usedSlugs.add(slug);
         }
@@ -84,31 +84,34 @@ export const useTrendingSubcategories = (limit: number = 6) => {
           .slice(0, limit - result.length);
 
         for (const sub of remaining) {
+          const category = categoryMap.get(sub.category_id);
           result.push({
             slug: sub.slug,
             name: sub.name,
             image_url: sub.image_url,
-            icon: (sub.service_categories as any)?.icon || "Wrench",
+            icon: category?.icon || "Wrench",
             task_count: 0,
-            category_name: (sub.service_categories as any)?.name || "",
+            category_name: category?.name || "",
           });
+          usedSlugs.add(sub.slug);
         }
       }
 
       // If still not enough, add any subcategories
       if (result.length < limit && subcategories) {
         const remaining = subcategories
-          .filter((s) => !usedSlugs.has(s.slug) && !result.find(r => r.slug === s.slug))
+          .filter((s) => !usedSlugs.has(s.slug))
           .slice(0, limit - result.length);
 
         for (const sub of remaining) {
+          const category = categoryMap.get(sub.category_id);
           result.push({
             slug: sub.slug,
             name: sub.name,
             image_url: sub.image_url,
-            icon: (sub.service_categories as any)?.icon || "Wrench",
+            icon: category?.icon || "Wrench",
             task_count: 0,
-            category_name: (sub.service_categories as any)?.name || "",
+            category_name: category?.name || "",
           });
         }
       }
