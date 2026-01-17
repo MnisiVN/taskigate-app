@@ -453,8 +453,6 @@ const Auth = () => {
             </div>
           </form>
 
-          <TrustIndicators />
-          <TradeSafeBadge />
         </div>
       </div>
     );
