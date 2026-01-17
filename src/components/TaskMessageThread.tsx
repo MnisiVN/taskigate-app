@@ -425,19 +425,20 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                     className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isGroupedWithPrev ? "mt-0.5" : "mt-2"}`}
                   >
                     <div className="relative max-w-[85%] md:max-w-[75%]">
-                      {/* Tail - only on first message of group */}
+                      {/* Tail - only on first message of group, pointing up-outward like WhatsApp */}
                       {isFirstInGroup && (
                         <div 
                           className={`absolute top-0 w-0 h-0 ${
                             isOwn 
-                              ? `-right-2 border-t-8 border-t-transparent border-l-8 ${getTailColor().replace('border-r-', 'border-l-')} border-b-0`
-                              : `-left-2 border-t-8 border-t-transparent border-r-8 ${getTailColor().replace('border-l-', 'border-r-')} border-b-0`
+                              ? `-right-1.5 border-b-[10px] border-l-[8px] border-l-transparent border-r-0 border-t-0`
+                              : `-left-1.5 border-b-[10px] border-r-[8px] border-r-transparent border-l-0 border-t-0`
                           }`}
                           style={{
-                            borderLeftColor: isOwn ? undefined : (threadType === 'escalation' 
-                              ? (isClient ? 'rgb(59, 130, 246)' : isTasker ? 'rgb(34, 197, 94)' : 'rgb(168, 85, 247)')
-                              : 'hsl(var(--card))'),
-                            borderRightColor: !isOwn ? undefined : 'hsl(142, 70%, 85%)',
+                            borderBottomColor: isOwn 
+                              ? 'hsl(142, 70%, 85%)' 
+                              : (threadType === 'escalation' 
+                                ? (isClient ? 'rgb(59, 130, 246)' : isTasker ? 'rgb(34, 197, 94)' : 'rgb(168, 85, 247)')
+                                : 'hsl(var(--card))'),
                           }}
                         />
                       )}
