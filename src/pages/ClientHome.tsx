@@ -772,7 +772,6 @@ const ClientHome = () => {
               <div className="px-3 lg:px-0 md:px-6 pb-3 flex flex-col gap-3 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
                     <h2 className="text-[15px] md:text-base font-bold text-foreground">{seasonLabels[season]} Suggestions</h2>
                   </div>
                 </div>
