@@ -314,11 +314,13 @@ const Auth = () => {
   // Show skeleton until page is ready
   if (!isPageReady) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="w-full max-w-md space-y-6">
-          <div className="h-20 w-20 mx-auto rounded-2xl bg-muted animate-pulse" />
-          <div className="h-8 w-32 mx-auto rounded bg-muted animate-pulse" />
-          <div className="h-6 w-48 mx-auto rounded bg-muted animate-pulse" />
+      <div className="min-h-screen bg-background flex flex-col p-6 lg:items-center lg:justify-center">
+        <div className="w-full max-w-md space-y-6 mt-12 lg:mt-0">
+          <div className="h-20 w-20 rounded-2xl bg-muted animate-pulse lg:mx-auto" />
+          <div className="space-y-2 mt-12 lg:mt-6 lg:text-center">
+            <div className="h-8 w-48 rounded bg-muted animate-pulse lg:mx-auto" />
+            <div className="h-5 w-64 rounded bg-muted animate-pulse lg:mx-auto" />
+          </div>
           <div className="space-y-4 mt-8">
             <div className="h-14 w-full rounded-2xl bg-muted animate-pulse" />
             <div className="h-14 w-full rounded-2xl bg-muted animate-pulse" />
