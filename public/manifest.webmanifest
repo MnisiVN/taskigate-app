@@ -4,8 +4,8 @@
   "description": "South African marketplace connecting clients and taskers with secure TradeSafe escrow payments",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#128585",
-  "theme_color": "#128585",
+  "background_color": "#127d7d",
+  "theme_color": "#127d7d",
   "orientation": "portrait-primary",
   "icons": [
     {
