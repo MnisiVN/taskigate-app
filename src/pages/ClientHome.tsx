@@ -114,7 +114,7 @@ const ClientHome = () => {
   const {
     data: trendingSubcategories,
     isLoading: trendingLoading
-  } = useTrendingSubcategories(6);
+  } = useTrendingSubcategories(4);
   const {
     data: templates
   } = useTaskTemplates();
@@ -679,8 +679,8 @@ const ClientHome = () => {
                   <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
                 </div>
               </div>
-              <div className="px-3 lg:px-0 md:px-6 pb-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
-                {trendingLoading ? Array.from({ length: 6 }).map((_, i) => (
+              <div className="px-3 lg:px-0 md:px-6 pb-3 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+                {trendingLoading ? Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="aspect-square rounded-xl bg-muted overflow-hidden">
                     <Skeleton className="w-full h-full" />
                   </div>
