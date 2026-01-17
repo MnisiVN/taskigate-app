@@ -425,34 +425,35 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                     className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isGroupedWithPrev ? "mt-0.5" : "mt-2"}`}
                   >
                     <div className="relative max-w-[85%] md:max-w-[75%]">
-                      {/* Tail - only on first message of group, pointing up-outward like WhatsApp */}
-                      {isFirstInGroup && (
-                        <div 
-                          className={`absolute top-0 w-0 h-0 ${
-                            isOwn 
-                              ? `-right-1.5 border-b-[10px] border-l-[8px] border-l-transparent border-r-0 border-t-0`
-                              : `-left-1.5 border-b-[10px] border-r-[8px] border-r-transparent border-l-0 border-t-0`
-                          }`}
-                          style={{
-                            borderBottomColor: isOwn 
-                              ? 'hsl(142, 70%, 85%)' 
-                              : (threadType === 'escalation' 
-                                ? (isClient ? 'rgb(59, 130, 246)' : isTasker ? 'rgb(34, 197, 94)' : 'rgb(168, 85, 247)')
-                                : 'hsl(var(--card))'),
-                          }}
-                        />
-                      )}
-                      
-                      {/* Message bubble */}
+                      {/* Message bubble with integrated tail like WhatsApp */}
                       <div
                         className={`
                           relative px-2.5 py-1.5 shadow-sm
                           ${getBubbleColor()}
-                          ${isOwn ? 'rounded-l-lg' : 'rounded-r-lg'}
-                          ${isFirstInGroup ? (isOwn ? 'rounded-tr-sm' : 'rounded-tl-sm') : (isOwn ? 'rounded-tr-lg' : 'rounded-tl-lg')}
-                          ${isLastInGroup ? 'rounded-b-lg' : ''}
+                          ${isOwn ? 'rounded-l-lg rounded-br-lg' : 'rounded-r-lg rounded-bl-lg'}
+                          ${isFirstInGroup ? (isOwn ? 'rounded-tr-none' : 'rounded-tl-none') : (isOwn ? 'rounded-tr-lg' : 'rounded-tl-lg')}
                         `}
                       >
+                        {/* WhatsApp-style tail using SVG - only on first message of group */}
+                        {isFirstInGroup && (
+                          <svg
+                            className={`absolute top-0 w-3 h-3 ${isOwn ? '-right-[11px]' : '-left-[11px]'}`}
+                            viewBox="0 0 12 12"
+                            style={{
+                              fill: isOwn 
+                                ? 'hsl(142, 70%, 85%)' 
+                                : (threadType === 'escalation' 
+                                  ? (isClient ? 'rgb(59, 130, 246)' : isTasker ? 'rgb(34, 197, 94)' : 'rgb(168, 85, 247)')
+                                  : 'hsl(var(--card))'),
+                            }}
+                          >
+                            {isOwn ? (
+                              <path d="M0 0 L0 12 Q4 8 12 0 Z" />
+                            ) : (
+                              <path d="M12 0 L12 12 Q8 8 0 0 Z" />
+                            )}
+                          </svg>
+                        )}
                         {/* Role badge for escalation - only on first of group */}
                         {threadType === 'escalation' && isFirstInGroup && (
                           <div className={`text-[10px] font-semibold mb-0.5 ${
