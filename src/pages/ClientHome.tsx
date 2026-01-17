@@ -467,8 +467,8 @@ const ClientHome = () => {
               {/* Mobile-only: Attention Required */}
               {pendingActions && pendingActions.total > 0 && <div className="lg:hidden px-3 md:px-6 pb-3 border-t border-border pt-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
-                      <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
+                    <div className="w-6 h-6 rounded-full bg-warning/10 flex items-center justify-center">
+                      <AlertTriangle className="w-3.5 h-3.5 text-warning" />
                     </div>
                     <h2 className="text-[15px] font-bold text-foreground">Attention Required</h2>
                     <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-warning text-warning-foreground">
