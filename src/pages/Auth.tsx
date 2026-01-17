@@ -398,7 +398,7 @@ const Auth = () => {
         </div>
 
         {/* Mobile Form Section - No Card */}
-        <div className="relative flex-1 flex flex-col px-6 pt-2 pb-4 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
+        <div className="relative flex-1 flex flex-col px-6 pt-0 pb-4 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
           {/* Mobile Header */}
           <div className="lg:hidden mb-6">
             <MobileLogo />
