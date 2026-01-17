@@ -716,8 +716,8 @@ const ClientHome = () => {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                       
                       {/* Text at bottom */}
-                      <div className="absolute bottom-0 left-0 right-0 p-2.5">
-                        <div className="flex items-center gap-1.5">
+                      <div className="absolute bottom-0 left-0 right-0 p-2.5 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
                           <Icon className="w-3.5 h-3.5 text-white/90 flex-shrink-0" />
                           <span className="text-white text-xs font-semibold line-clamp-2 leading-tight">
                             {sub.name}
