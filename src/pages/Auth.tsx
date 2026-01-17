@@ -800,7 +800,7 @@ const Auth = () => {
       {/* Mobile Form Section - No Card */}
       <div className="relative flex-1 flex flex-col px-6 py-8 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
         {/* Mobile Header */}
-        <div className="lg:hidden mb-8 mt-4">
+        <div className="lg:hidden mb-8 mt-24">
           <MobileLogo />
           <div className="text-left mt-6">
             <h1 className="text-2xl font-bold text-foreground">Welcome back 👋</h1>
