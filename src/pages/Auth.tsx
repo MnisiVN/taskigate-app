@@ -314,46 +314,72 @@ const Auth = () => {
   // Show skeleton until page is ready
   if (!isPageReady) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
-        {/* Header area skeleton */}
-        <div className="bg-primary/10 pt-16 pb-8 flex items-center justify-center lg:hidden">
-          <div className="h-20 w-20 rounded-2xl bg-muted animate-pulse" />
+      <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row relative overflow-hidden">
+        <MobileBackground />
+
+        {/* Desktop Hero Section */}
+        <div className="hidden lg:flex lg:w-1/2">
+          <AuthHeroSection variant="login" />
         </div>
-        
-        {/* Form area skeleton */}
-        <div className="flex-1 px-6 py-8 lg:flex lg:items-center lg:justify-center">
-          <div className="w-full max-w-md space-y-6">
-            {/* Desktop logo */}
-            <div className="hidden lg:flex justify-center mb-6">
+
+        {/* Form skeleton */}
+        <div className="relative flex-1 flex flex-col px-6 py-8 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
+          {/* Mobile Header skeleton */}
+          <div className="lg:hidden mb-8 mt-12">
+            <div className="flex flex-col items-center">
               <div className="h-20 w-20 rounded-2xl bg-muted animate-pulse" />
             </div>
-            
-            {/* Title & description */}
-            <div className="space-y-2 mt-8 lg:mt-0">
-              <div className="h-8 w-48 rounded bg-muted animate-pulse" />
-              <div className="h-5 w-72 rounded bg-muted animate-pulse" />
+
+            <div className="text-left mt-12">
+              <div className="h-8 w-56 rounded bg-muted animate-pulse" />
+              <div className="h-5 w-80 max-w-full rounded bg-muted animate-pulse mt-2" />
             </div>
-            
-            {/* Form fields */}
-            <div className="space-y-5 mt-6">
-              {/* Email field */}
-              <div className="space-y-2">
-                <div className="h-4 w-12 rounded bg-muted animate-pulse" />
-                <div className="h-14 w-full rounded-2xl bg-muted animate-pulse" />
-              </div>
-              {/* Password field */}
-              <div className="space-y-2">
-                <div className="h-4 w-16 rounded bg-muted animate-pulse" />
-                <div className="h-14 w-full rounded-2xl bg-muted animate-pulse" />
-              </div>
-              {/* Remember me row */}
-              <div className="flex justify-between">
-                <div className="h-5 w-28 rounded bg-muted animate-pulse" />
-                <div className="h-5 w-32 rounded bg-muted animate-pulse" />
-              </div>
-              {/* Button */}
+          </div>
+
+          <div className="flex flex-col gap-5 lg:bg-card lg:border lg:border-border lg:rounded-3xl lg:p-6 lg:shadow-lg lg:max-w-md lg:mx-auto lg:w-full">
+            {/* Desktop Header skeleton */}
+            <div className="hidden lg:block text-left mb-2">
+              <div className="h-8 w-48 rounded bg-muted animate-pulse" />
+              <div className="h-5 w-80 rounded bg-muted animate-pulse mt-2" />
+            </div>
+
+            {/* Email field */}
+            <div className="space-y-2">
+              <div className="h-4 w-12 rounded bg-muted animate-pulse" />
+              <div className="h-14 w-full rounded-2xl bg-muted animate-pulse" />
+            </div>
+
+            {/* Password field */}
+            <div className="space-y-2">
+              <div className="h-4 w-16 rounded bg-muted animate-pulse" />
+              <div className="h-14 w-full rounded-2xl bg-muted animate-pulse" />
+            </div>
+
+            {/* Remember me & Forgot password */}
+            <div className="flex items-center justify-between">
+              <div className="h-5 w-28 rounded bg-muted animate-pulse" />
+              <div className="h-5 w-32 rounded bg-muted animate-pulse" />
+            </div>
+
+            {/* Primary button */}
+            <div className="h-12 w-full rounded-full bg-muted animate-pulse" />
+
+            {/* Social divider */}
+            <div className="flex items-center gap-3">
+              <div className="flex-1 h-px bg-border" />
+              <div className="h-4 w-24 rounded bg-muted animate-pulse" />
+              <div className="flex-1 h-px bg-border" />
+            </div>
+
+            {/* Social buttons */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="h-12 w-full rounded-full bg-muted animate-pulse" />
               <div className="h-12 w-full rounded-full bg-muted animate-pulse" />
             </div>
+
+            {/* Footer text */}
+            <div className="h-4 w-72 max-w-full rounded bg-muted animate-pulse mx-auto" />
+            <div className="h-5 w-60 rounded bg-muted animate-pulse mx-auto" />
           </div>
         </div>
       </div>
@@ -832,7 +858,7 @@ const Auth = () => {
         <div className="lg:hidden mb-8 mt-12">
           <MobileLogo />
           <div className="text-left mt-12">
-            <h1 className="text-2xl font-bold text-foreground">Welcome back 👋</h1>
+            <h1 className="text-2xl font-bold text-primary">Welcome back 👋</h1>
             <p className="text-sm text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
           </div>
         </div>
@@ -844,7 +870,7 @@ const Auth = () => {
         >
           {/* Desktop Header */}
           <div className="hidden lg:block text-left mb-2">
-            <h1 className="text-2xl font-bold text-foreground">Welcome back</h1>
+            <h1 className="text-2xl font-bold text-primary">Welcome back</h1>
             <p className="text-sm text-muted-foreground">Login to post and manage your tasks or find your next opportunity to earn money.</p>
           </div>
 
