@@ -25,10 +25,9 @@ export const TaskPhotoCarousel = ({
   const [canScrollNext, setCanScrollNext] = useState(false);
   const isMobile = useIsMobile();
   
-  // Use category placeholder if no photos
-  const displayPhotos = photos.length > 0 
-    ? photos 
-    : [getCategoryImage(categorySlug)];
+  // Always show category image first, then user photos
+  const categoryImage = getCategoryImage(categorySlug);
+  const displayPhotos = [categoryImage, ...photos];
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ 
     loop: false,
