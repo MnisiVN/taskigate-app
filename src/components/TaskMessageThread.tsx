@@ -298,10 +298,10 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
             {/* View task icon button */}
             {taskDetails && threadType === 'task' && (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 onClick={() => navigate(`/task/${taskId}`)}
-                className="h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
+                className="h-9 w-9 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
               >
                 <ExternalLink className="h-5 w-5" />
               </Button>
