@@ -243,44 +243,63 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
   const taskerProfile = acceptedBid?.profiles ? (Array.isArray(acceptedBid.profiles) ? acceptedBid.profiles[0] : acceptedBid.profiles) : null;
   const otherUser = isTaskOwner ? taskerProfile : clientProfile;
 
+  // Check if message should be grouped with previous (same sender, within 1 minute)
+  const shouldGroupWithPrevious = (current: any, previous: any) => {
+    if (!previous) return false;
+    if (current.sender_id !== previous.sender_id) return false;
+    const currentTime = new Date(current.created_at).getTime();
+    const prevTime = new Date(previous.created_at).getTime();
+    return (currentTime - prevTime) < 60000; // Within 1 minute
+  };
+
+  // Check if message should be grouped with next
+  const shouldGroupWithNext = (current: any, next: any) => {
+    if (!next) return false;
+    if (current.sender_id !== next.sender_id) return false;
+    const currentTime = new Date(current.created_at).getTime();
+    const nextTime = new Date(next.created_at).getTime();
+    return (nextTime - currentTime) < 60000; // Within 1 minute
+  };
+
   return (
     <div className="flex flex-col h-full w-full">
-      {/* Header - conditionally rendered */}
+      {/* Header - WhatsApp style with avatar, name, and last seen */}
       {!hideHeader && (
         <div className="flex-shrink-0 bg-primary text-primary-foreground">
-          <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4">
+          <div className="flex items-center gap-3 p-2 md:p-3">
             {onBack && (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 onClick={onBack}
-                className="h-10 w-10 border-primary-foreground/30 bg-primary/20 text-primary-foreground hover:bg-primary/40"
+                className="h-9 w-9 text-primary-foreground hover:bg-primary-foreground/10"
               >
-                <ArrowLeft className="h-6 w-6" />
+                <ArrowLeft className="h-5 w-5" />
               </Button>
             )}
+            
+            {/* Other user avatar and info */}
+            <Avatar className="h-10 w-10 border-2 border-primary-foreground/20">
+              <AvatarImage src={otherUser?.avatar_url || undefined} />
+              <AvatarFallback className="bg-primary-foreground/20 text-primary-foreground text-sm">
+                {getInitials(otherUser?.first_name, otherUser?.last_name)}
+              </AvatarFallback>
+            </Avatar>
+            
             <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold text-sm md:text-base truncate">{taskTitle}</h2>
-                {taskDetails && (
-                  <div className="font-bold text-sm md:text-base shrink-0">R{acceptedBid?.amount || taskDetails.budget}</div>
-                )}
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-primary-foreground/70">Task Conversation</p>
-                {taskDetails && (
-                  <p className={`text-xs font-medium shrink-0 ${getStatusDisplay(taskDetails.status).color}`}>
-                    {getStatusDisplay(taskDetails.status).label}
-                  </p>
-                )}
-              </div>
+              <h2 className="font-semibold text-base truncate">
+                {otherUser ? `${otherUser.first_name || ''} ${otherUser.last_name || ''}`.trim() || 'User' : taskTitle}
+              </h2>
+              <p className="text-xs text-primary-foreground/70">
+                {taskDetails ? `${getStatusDisplay(taskDetails.status).label} • R${acceptedBid?.amount || taskDetails.budget}` : 'Loading...'}
+              </p>
             </div>
           </div>
         </div>
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-3 md:px-4 lg:px-6 py-3 md:py-4 bg-muted/30">
+      <div className="flex-1 overflow-y-auto px-2 md:px-3 py-2 md:py-3 bg-muted/30">
         {/* Action Buttons - Only show for task threads */}
         {taskDetails && threadType === 'task' && (
           <div className="mb-3 md:mb-4">
@@ -322,7 +341,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
         )}
         
         {!isLoading && messages && messages.length > 0 && (
-          <div className="space-y-3 md:space-y-4 w-full pb-2">
+          <div className="space-y-0.5 w-full pb-2">
             {/* Legend for escalation threads */}
             {threadType === 'escalation' && (
               <div className="flex items-center gap-4 text-xs text-muted-foreground p-2 rounded-lg bg-muted/50 mb-2">
@@ -342,7 +361,14 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
               const isOwn = message.sender_id === currentUserId;
               const messageDate = new Date(message.created_at);
               const prevMessage = index > 0 ? messages[index - 1] : null;
+              const nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
               const showDateSeparator = !prevMessage || !isSameDay(messageDate, new Date(prevMessage.created_at));
+              
+              // Grouping logic
+              const isGroupedWithPrev = shouldGroupWithPrevious(message, prevMessage) && !showDateSeparator;
+              const isGroupedWithNext = shouldGroupWithNext(message, nextMessage);
+              const isFirstInGroup = !isGroupedWithPrev;
+              const isLastInGroup = !isGroupedWithNext;
               
               // Format date separator text
               const getDateSeparatorText = (date: Date) => {
@@ -359,99 +385,108 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
               const isTasker = threadType === 'escalation' && message.sender_id === acceptedBid?.tasker_id;
               const isAdmin = threadType === 'escalation' && !isClient && !isTasker;
               
-              // For admin messages, show "Support Team" instead of "Unknown"
-              const senderName = message.sender
-                ? `${message.sender.first_name || ""} ${message.sender.last_name || ""}`.trim()
-                : (threadType === 'escalation' && isAdmin) ? "Support Team" : "Unknown";
-              
-              // Bubble colors for escalation threads - always based on ROLE, not isOwn
-              const getBubbleClasses = () => {
+              // Bubble colors - WhatsApp style
+              const getBubbleColor = () => {
                 if (threadType === 'escalation') {
-                  const roundedCorner = isOwn ? "rounded-tr-sm" : "rounded-tl-sm";
-                  if (isClient) {
-                    return `bg-blue-500 text-white ${roundedCorner}`;
-                  }
-                  if (isTasker) {
-                    return `bg-green-500 text-white ${roundedCorner}`;
-                  }
-                  // Admin/Support
-                  return `bg-purple-500 text-white ${roundedCorner}`;
+                  if (isClient) return "bg-blue-500 text-white";
+                  if (isTasker) return "bg-green-500 text-white";
+                  return "bg-purple-500 text-white";
                 }
-                // Non-escalation threads
-                if (isOwn) {
-                  return "bg-primary text-primary-foreground rounded-tr-sm";
-                }
-                return "bg-card text-card-foreground rounded-tl-sm border border-border";
+                if (isOwn) return "bg-[hsl(142,70%,85%)] dark:bg-[hsl(142,50%,25%)] text-foreground";
+                return "bg-card text-card-foreground";
               };
               
-              // Get text color class for timestamp/read receipts based on bubble type
+              // Tail color matching bubble
+              const getTailColor = () => {
+                if (threadType === 'escalation') {
+                  if (isClient) return "border-l-blue-500";
+                  if (isTasker) return "border-l-green-500";
+                  return "border-l-purple-500";
+                }
+                if (isOwn) return "border-r-[hsl(142,70%,85%)] dark:border-r-[hsl(142,50%,25%)]";
+                return "border-l-card";
+              };
+              
+              // Get text color class for timestamp/read receipts
               const getMetaTextClasses = () => {
-                if (threadType === 'escalation' || isOwn) {
-                  return "text-white/70";
-                }
-                return "text-muted-foreground";
+                if (threadType === 'escalation') return "text-white/70";
+                return "text-muted-foreground/70";
               };
-              
-              // Avatar colors based on role for escalation threads
-              const avatarColorClasses = threadType === 'escalation'
-                ? isClient 
-                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"
-                  : isTasker 
-                    ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200"
-                    : "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"
-                : "bg-primary/10 text-primary";
 
               return (
                 <div key={message.id}>
                   {/* Date Separator */}
                   {showDateSeparator && (
                     <div className="flex items-center justify-center my-3">
-                      <span className="inline-flex items-center text-[10px] leading-none bg-secondary dark:bg-muted/60 text-secondary-foreground dark:text-muted-foreground px-2 py-0.5 rounded-lg">
+                      <span className="inline-flex items-center text-[11px] leading-none bg-secondary/80 dark:bg-muted/60 text-secondary-foreground dark:text-muted-foreground px-3 py-1 rounded-lg shadow-sm">
                         {getDateSeparatorText(messageDate)}
                       </span>
                     </div>
                   )}
                   
-                  <div className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""}`}>
-                    <Avatar className="h-7 w-7 md:h-8 md:w-8 shrink-0">
-                      <AvatarImage src={message.sender?.avatar_url || undefined} />
-                      <AvatarFallback className={`text-xs ${avatarColorClasses}`}>
-                        {isAdmin && threadType === 'escalation' ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
-                      </AvatarFallback>
-                    </Avatar>
-
-                    <div className={`max-w-[75%] md:max-w-[70%] min-w-0 ${isOwn ? "flex flex-col items-end" : ""}`}>
-                      <div className={`flex items-baseline gap-1.5 md:gap-2 mb-0.5 md:mb-1 ${isOwn ? "flex-row-reverse" : ""}`}>
-                        <span className="text-xs font-medium text-foreground">
-                          {isOwn ? "You" : senderName}
-                        </span>
-                        {threadType === 'escalation' && !isOwn && (
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
-                            isClient ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' :
-                            isTasker ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
-                            'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+                  <div 
+                    className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isGroupedWithPrev ? "mt-0.5" : "mt-2"}`}
+                  >
+                    <div className="relative max-w-[85%] md:max-w-[75%]">
+                      {/* Tail - only on first message of group */}
+                      {isFirstInGroup && (
+                        <div 
+                          className={`absolute top-0 w-0 h-0 ${
+                            isOwn 
+                              ? `-right-2 border-t-8 border-t-transparent border-l-8 ${getTailColor().replace('border-r-', 'border-l-')} border-b-0`
+                              : `-left-2 border-t-8 border-t-transparent border-r-8 ${getTailColor().replace('border-l-', 'border-r-')} border-b-0`
+                          }`}
+                          style={{
+                            borderLeftColor: isOwn ? undefined : (threadType === 'escalation' 
+                              ? (isClient ? 'rgb(59, 130, 246)' : isTasker ? 'rgb(34, 197, 94)' : 'rgb(168, 85, 247)')
+                              : 'hsl(var(--card))'),
+                            borderRightColor: !isOwn ? undefined : 'hsl(142, 70%, 85%)',
+                          }}
+                        />
+                      )}
+                      
+                      {/* Message bubble */}
+                      <div
+                        className={`
+                          relative px-2.5 py-1.5 shadow-sm
+                          ${getBubbleColor()}
+                          ${isOwn ? 'rounded-l-lg' : 'rounded-r-lg'}
+                          ${isFirstInGroup ? (isOwn ? 'rounded-tr-sm' : 'rounded-tl-sm') : (isOwn ? 'rounded-tr-lg' : 'rounded-tl-lg')}
+                          ${isLastInGroup ? 'rounded-b-lg' : ''}
+                        `}
+                      >
+                        {/* Role badge for escalation - only on first of group */}
+                        {threadType === 'escalation' && isFirstInGroup && (
+                          <div className={`text-[10px] font-semibold mb-0.5 ${
+                            isClient ? 'text-blue-200' : isTasker ? 'text-green-200' : 'text-purple-200'
                           }`}>
                             {isClient ? 'Client' : isTasker ? 'Tasker' : 'Support'}
-                          </span>
+                          </div>
                         )}
-                      </div>
-                      <div
-                        className={`inline-block rounded-2xl px-3 py-1.5 md:px-4 md:py-2 max-w-full ${getBubbleClasses()}`}
-                      >
-                        <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
+                        
+                        {/* Attachments first (if any) */}
                         {message.attachments && message.attachments.length > 0 && (
-                          <MessageAttachments attachments={message.attachments} />
+                          <div className="mb-1">
+                            <MessageAttachments attachments={message.attachments} />
+                          </div>
                         )}
-                        {/* Timestamp and read receipt inside bubble */}
-                        <div className={`flex items-center gap-1 justify-end mt-1 ${getMetaTextClasses()}`}>
-                          <span className="text-[10px]">{formatMessageTime(messageDate)}</span>
-                          {isOwn && (
-                            message.read_at ? (
-                              <CheckCheck className="h-3.5 w-3.5" />
-                            ) : (
-                              <Check className="h-3.5 w-3.5 opacity-60" />
-                            )
-                          )}
+                        
+                        {/* Message text with inline timestamp */}
+                        <div className="flex flex-wrap items-end gap-x-2">
+                          <p className="text-sm whitespace-pre-wrap break-words inline">
+                            {message.body !== "Shared attachments" && message.body}
+                          </p>
+                          {/* Timestamp and read receipt - inline with text */}
+                          <span className={`inline-flex items-center gap-0.5 text-[10px] ml-auto whitespace-nowrap ${getMetaTextClasses()}`}>
+                            {formatMessageTime(messageDate)}
+                            {isOwn && (
+                              message.read_at ? (
+                                <CheckCheck className="h-3.5 w-3.5 text-blue-400" />
+                              ) : (
+                                <Check className="h-3.5 w-3.5" />
+                              )
+                            )}
+                          </span>
                         </div>
                       </div>
                     </div>
