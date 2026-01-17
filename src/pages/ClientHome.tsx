@@ -695,7 +695,7 @@ const ClientHome = () => {
                           preSelectedCategoryName: sub.category_name
                         }
                       })}
-                      className="relative aspect-square rounded-xl overflow-hidden group border border-border hover:shadow-sm active:scale-[0.98] transition-all"
+                      className="relative aspect-square rounded-xl overflow-hidden group border border-border active:scale-[0.99] transition-all"
                     >
                       {/* Full bleed image */}
                       {sub.image_url ? (
@@ -703,7 +703,7 @@ const ClientHome = () => {
                           src={sub.image_url}
                           alt={sub.name}
                           containerClassName="absolute inset-0 w-full h-full"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                           priority
                         />
                       ) : (
