@@ -25,6 +25,7 @@ import { useTopRatedInArea } from "@/hooks/useTopRatedInArea";
 import { useSuccessStories } from "@/hooks/useSuccessStories";
 import { usePendingReviews } from "@/hooks/usePendingReviews";
 import { usePersonalizedCategories } from "@/hooks/usePersonalizedCategories";
+import { useTrendingSubcategories } from "@/hooks/useTrendingSubcategories";
 import { useTaskTemplates } from "@/hooks/useTaskTemplates";
 import { usePendingClientActions } from "@/hooks/usePendingClientActions";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
@@ -110,6 +111,10 @@ const ClientHome = () => {
     data: personalizedCategories,
     isLoading: personalizedLoading
   } = usePersonalizedCategories(user?.id, 6);
+  const {
+    data: trendingSubcategories,
+    isLoading: trendingLoading
+  } = useTrendingSubcategories(6);
   const {
     data: templates
   } = useTaskTemplates();
@@ -664,64 +669,71 @@ const ClientHome = () => {
                   </div>
                 </div>}
 
-              {/* Suggested Categories - Personalized */}
+              {/* Popular Services - Trending Subcategories */}
               <div className="px-3 lg:px-0 md:px-6 pb-2 border-t border-border pt-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-primary" />
-                    <h2 className="text-[15px] md:text-base font-bold text-foreground">Suggested For You</h2>
+                    <h2 className="text-[15px] md:text-base font-bold text-foreground">Popular Services</h2>
                   </div>
                   <button onClick={() => navigate('/categories')} className="text-xs text-primary font-semibold">View all</button>
                 </div>
               </div>
-              <div className="px-3 lg:px-0 md:px-6 pb-3 grid grid-cols-3 md:grid-cols-6 lg:grid-cols-4 gap-2 md:gap-3">
-                {personalizedLoading ? Array.from({
-                length: 6
-              }).map((_, i) => <div key={i} className="h-[100px] border border-border rounded-xl bg-card flex flex-col items-center justify-center gap-2 p-2">
-                      <Skeleton className="w-10 h-10 rounded-full" />
-                      <Skeleton className="h-3 w-16" />
-                    </div>) : personalizedCategories && personalizedCategories.length > 0 ? personalizedCategories.map((cat, idx) => {
-                const Icon = getCategoryIcon(cat.icon);
-                const categoryColors = [{
-                  bg: "bg-primary/10",
-                  color: "text-primary"
-                }, {
-                  bg: "bg-warning/10",
-                  color: "text-warning-foreground"
-                }, {
-                  bg: "bg-success/10",
-                  color: "text-success"
-}, {
-                  bg: "bg-secondary/50",
-                  color: "text-foreground"
-                }, {
-                  bg: "bg-destructive/10",
-                  color: "text-destructive"
-                }, {
-                  bg: "bg-muted/50",
-                  color: "text-muted-foreground"
-                }];
-                const colorStyle = categoryColors[idx % categoryColors.length];
-                return <button key={cat.id} onClick={() => navigate('/post-task', {
-                  state: {
-                    preSelectedCategoryId: cat.id,
-                    preSelectedCategoryName: cat.name
-                  }
-                })} className="h-[92px] border border-border rounded-xl bg-card hover:shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 p-2 relative">
-                        {cat.reason === 'frequent' && <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                            <Heart className="w-2.5 h-2.5 text-primary-foreground fill-primary-foreground" />
-                          </div>}
-                        {cat.reason === 'recent' && <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center">
-                            <Clock className="w-2.5 h-2.5 text-white" />
-                          </div>}
-                        <div className={`w-8 h-8 rounded-full ${colorStyle.bg} flex items-center justify-center flex-shrink-0`}>
-                          <Icon className={`w-4 h-4 ${colorStyle.color}`} />
+              <div className="px-3 lg:px-0 md:px-6 pb-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
+                {trendingLoading ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="aspect-square rounded-xl bg-muted overflow-hidden">
+                    <Skeleton className="w-full h-full" />
+                  </div>
+                )) : trendingSubcategories && trendingSubcategories.length > 0 ? trendingSubcategories.map((sub) => {
+                  const Icon = getCategoryIcon(sub.icon);
+                  return (
+                    <button
+                      key={sub.slug}
+                      onClick={() => navigate('/post-task', {
+                        state: {
+                          preSelectedSubcategorySlug: sub.slug,
+                          preSelectedCategoryName: sub.category_name
+                        }
+                      })}
+                      className="relative aspect-square rounded-xl overflow-hidden group border border-border hover:shadow-lg active:scale-[0.98] transition-all"
+                    >
+                      {/* Full bleed image */}
+                      {sub.image_url ? (
+                        <LazyImage
+                          src={sub.image_url}
+                          alt={sub.name}
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-primary/20 to-primary/40 flex items-center justify-center">
+                          <Icon className="w-10 h-10 text-primary/60" />
                         </div>
-                        <div className="text-[9px] font-medium text-foreground text-center leading-tight line-clamp-2 px-0.5">{cat.name}</div>
-                      </button>;
-              }) : <div className="col-span-3 text-center py-4 text-muted-foreground text-sm">
-                    No categories available
-                  </div>}
+                      )}
+                      
+                      {/* Gradient overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                      
+                      {/* Text at bottom */}
+                      <div className="absolute bottom-0 left-0 right-0 p-2.5">
+                        <div className="flex items-center gap-1.5">
+                          <Icon className="w-3.5 h-3.5 text-white/90 flex-shrink-0" />
+                          <span className="text-white text-xs font-semibold line-clamp-2 leading-tight">
+                            {sub.name}
+                          </span>
+                        </div>
+                        {sub.task_count > 0 && (
+                          <span className="text-white/70 text-[10px] mt-0.5 block">
+                            {sub.task_count} posted recently
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                }) : (
+                  <div className="col-span-2 md:col-span-3 lg:col-span-6 text-center py-4 text-muted-foreground text-sm">
+                    No services available
+                  </div>
+                )}
               </div>
 
               {/* Your Go-To Taskers */}
