@@ -70,7 +70,7 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
             // Validate URL to prevent XSS via javascript: or data: URIs
             if (!isSafeImageUrl(att.url)) {
               return (
-                <div key={idx} className="relative rounded-lg overflow-hidden bg-destructive/10 aspect-square flex items-center justify-center">
+                <div key={idx} className="relative rounded-xl overflow-hidden bg-destructive/10 aspect-video flex items-center justify-center border-2 border-destructive/30">
                   <div className="text-center p-2">
                     <AlertTriangle className="h-6 w-6 text-destructive mx-auto mb-1" />
                     <span className="text-xs text-destructive">Invalid attachment</span>
@@ -84,12 +84,12 @@ export const MessageAttachments = ({ attachments }: MessageAttachmentsProps) => 
                 href={isSafeUrl(att.url) ? att.url : '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative rounded-lg overflow-hidden bg-muted aspect-square group"
+                className="relative rounded-xl overflow-hidden bg-muted group border-2 border-primary/60"
               >
                 <img
                   src={att.url}
                   alt={`Attachment ${idx + 1}`}
-                  className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                  className="w-full h-auto max-h-64 object-cover transition-transform group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                   <ExternalLink className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />

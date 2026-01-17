@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Send, ArrowLeft, MessageSquare, Check, CheckCheck, Paperclip, Loader2, MapPin, FileText, ExternalLink, Shield, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format, isToday, isYesterday, isSameDay } from "date-fns";
 import { MessageSkeleton } from "@/components/messages/MessageSkeleton";
 import { MessageAttachments } from "@/components/messages/MessageAttachments";
 import { AttachmentPicker } from "@/components/messages/AttachmentPicker";
@@ -338,8 +338,21 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 </span>
               </div>
             )}
-            {messages.map((message) => {
+            {messages.map((message, index) => {
               const isOwn = message.sender_id === currentUserId;
+              const messageDate = new Date(message.created_at);
+              const prevMessage = index > 0 ? messages[index - 1] : null;
+              const showDateSeparator = !prevMessage || !isSameDay(messageDate, new Date(prevMessage.created_at));
+              
+              // Format date separator text
+              const getDateSeparatorText = (date: Date) => {
+                if (isToday(date)) return "Today";
+                if (isYesterday(date)) return "Yesterday";
+                return format(date, "d MMMM yyyy");
+              };
+              
+              // Format time for inside bubble
+              const formatMessageTime = (date: Date) => format(date, "HH:mm");
               
               // Determine role for escalation threads
               const isClient = threadType === 'escalation' && message.sender_id === taskDetails?.client_id;
@@ -371,6 +384,14 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 return "bg-card text-card-foreground rounded-tl-sm border border-border";
               };
               
+              // Get text color class for timestamp/read receipts based on bubble type
+              const getMetaTextClasses = () => {
+                if (threadType === 'escalation' || isOwn) {
+                  return "text-white/70";
+                }
+                return "text-muted-foreground";
+              };
+              
               // Avatar colors based on role for escalation threads
               const avatarColorClasses = threadType === 'escalation'
                 ? isClient 
@@ -381,57 +402,60 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
                 : "bg-primary/10 text-primary";
 
               return (
-                <div
-                  key={message.id}
-                  className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""}`}
-                >
-                  <Avatar className="h-7 w-7 md:h-8 md:w-8 shrink-0">
-                    <AvatarImage src={message.sender?.avatar_url || undefined} />
-                    <AvatarFallback className={`text-xs ${avatarColorClasses}`}>
-                      {isAdmin && threadType === 'escalation' ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
-                    </AvatarFallback>
-                  </Avatar>
-
-                   <div className={`max-w-[75%] md:max-w-[70%] min-w-0 ${isOwn ? "flex flex-col items-end" : ""}`}>
-                    <div className={`flex items-baseline gap-1.5 md:gap-2 mb-0.5 md:mb-1 ${isOwn ? "flex-row-reverse" : ""}`}>
-                      <span className="text-xs font-medium text-foreground">
-                        {isOwn ? "You" : senderName}
-                      </span>
-                      {threadType === 'escalation' && !isOwn && (
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
-                          isClient ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' :
-                          isTasker ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
-                          'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
-                        }`}>
-                          {isClient ? 'Client' : isTasker ? 'Tasker' : 'Support'}
-                        </span>
-                      )}
-                      <span className="text-[10px] md:text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(message.created_at), { addSuffix: true }).replace('about ', '')}
+                <div key={message.id}>
+                  {/* Date Separator */}
+                  {showDateSeparator && (
+                    <div className="flex items-center justify-center my-4">
+                      <span className="text-[11px] bg-muted/80 text-muted-foreground px-3 py-1 rounded-full shadow-sm">
+                        {getDateSeparatorText(messageDate)}
                       </span>
                     </div>
-                    <div
-                      className={`inline-block rounded-2xl px-3 py-2 md:px-4 md:py-2.5 max-w-full ${getBubbleClasses()}`}
-                    >
-                      <div className="flex items-end justify-between gap-2 min-w-0">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
-                          {message.attachments && message.attachments.length > 0 && (
-                            <MessageAttachments attachments={message.attachments} />
-                          )}
-                        </div>
-                        {isOwn && (
-                          <div className="flex items-center shrink-0 self-end">
-                            {message.read_at ? (
-                              <CheckCheck className="h-3 w-3 text-primary-foreground/60" />
-                            ) : (
-                              <Check className="h-3 w-3 text-primary-foreground/40" />
-                            )}
-                          </div>
+                  )}
+                  
+                  <div className={`flex gap-2 ${isOwn ? "flex-row-reverse" : ""}`}>
+                    <Avatar className="h-7 w-7 md:h-8 md:w-8 shrink-0">
+                      <AvatarImage src={message.sender?.avatar_url || undefined} />
+                      <AvatarFallback className={`text-xs ${avatarColorClasses}`}>
+                        {isAdmin && threadType === 'escalation' ? 'ST' : getInitials(message.sender?.first_name, message.sender?.last_name)}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div className={`max-w-[75%] md:max-w-[70%] min-w-0 ${isOwn ? "flex flex-col items-end" : ""}`}>
+                      <div className={`flex items-baseline gap-1.5 md:gap-2 mb-0.5 md:mb-1 ${isOwn ? "flex-row-reverse" : ""}`}>
+                        <span className="text-xs font-medium text-foreground">
+                          {isOwn ? "You" : senderName}
+                        </span>
+                        {threadType === 'escalation' && !isOwn && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                            isClient ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' :
+                            isTasker ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
+                            'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+                          }`}>
+                            {isClient ? 'Client' : isTasker ? 'Tasker' : 'Support'}
+                          </span>
                         )}
                       </div>
+                      <div
+                        className={`inline-block rounded-2xl px-3 py-1.5 md:px-4 md:py-2 max-w-full ${getBubbleClasses()}`}
+                      >
+                        <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
+                        {message.attachments && message.attachments.length > 0 && (
+                          <MessageAttachments attachments={message.attachments} />
+                        )}
+                        {/* Timestamp and read receipt inside bubble */}
+                        <div className={`flex items-center gap-1 justify-end mt-1 ${getMetaTextClasses()}`}>
+                          <span className="text-[10px]">{formatMessageTime(messageDate)}</span>
+                          {isOwn && (
+                            message.read_at ? (
+                              <CheckCheck className="h-3.5 w-3.5" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5 opacity-60" />
+                            )
+                          )}
+                        </div>
+                      </div>
                     </div>
-                   </div>
+                  </div>
                 </div>
               );
             })}
@@ -476,29 +500,29 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
           </div>
         )}
 
-        <form onSubmit={handleSendMessage} className="flex gap-2 w-full max-w-2xl mx-auto">
-          <div className="relative flex-1">
+        <form onSubmit={handleSendMessage} className="flex items-center gap-2 w-full max-w-2xl mx-auto">
+          <div className="relative flex-1 bg-card rounded-full border border-border">
             <Input
               value={messageText}
               onChange={handleInputChange}
               placeholder="Type your message..."
-              className="flex-1 h-9 md:h-10 pr-20"
+              className="flex-1 h-10 md:h-11 pl-4 pr-12 border-0 bg-transparent rounded-full focus-visible:ring-0 focus-visible:ring-offset-0"
               autoComplete="off"
               disabled={uploading}
             />
-            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex gap-1">
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 md:h-8 md:w-8 shrink-0"
+                className="h-7 w-7 md:h-8 md:w-8 shrink-0 rounded-full hover:bg-muted"
                 onClick={() => setAttachmentPickerOpen(true)}
                 disabled={uploading}
               >
                 {uploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Paperclip className="h-4 w-4" />
+                  <Paperclip className="h-4 w-4 text-muted-foreground" />
                 )}
               </Button>
             </div>
@@ -507,7 +531,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
             type="submit"
             disabled={(!messageText.trim() && pendingAttachments.length === 0) || sendMessage.isPending || uploading}
             size="icon"
-            className="h-9 w-9 md:h-10 md:w-10 shrink-0"
+            className="h-10 w-10 md:h-11 md:w-11 shrink-0 rounded-full"
           >
             <Send className="h-4 w-4" />
           </Button>

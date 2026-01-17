@@ -1,12 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search } from "lucide-react";
 
-// Single message bubble skeleton
+// Single message bubble skeleton - WhatsApp style with inline timestamp
 export const MessageBubbleSkeleton = ({ isOwn = false }: { isOwn?: boolean }) => (
-  <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
-    <div className={`max-w-[75%] ${isOwn ? 'items-end' : 'items-start'}`}>
-      <Skeleton className={`h-12 ${isOwn ? 'w-40' : 'w-48'} rounded-2xl`} />
-      <Skeleton className="h-3 w-12 mt-1" />
+  <div className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : ''}`}>
+    <Skeleton className="h-7 w-7 md:h-8 md:w-8 rounded-full shrink-0" />
+    <div className={`max-w-[75%] ${isOwn ? 'flex flex-col items-end' : ''}`}>
+      <Skeleton className="h-3 w-16 mb-1" />
+      <Skeleton className={`h-14 ${isOwn ? 'w-40' : 'w-48'} rounded-2xl`} />
     </div>
   </div>
 );
