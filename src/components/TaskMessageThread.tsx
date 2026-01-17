@@ -311,7 +311,7 @@ export const TaskMessageThread = ({ taskId, taskTitle, onBack, hideHeader = fals
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-2 md:px-3 py-2 md:py-3 bg-muted/30">
+      <div className="flex-1 overflow-y-auto px-4 md:px-6 py-2 md:py-3 bg-muted/30">
         {/* Protection Notice - Only show for task threads */}
         {threadType === 'task' && (
           <div className="mb-3 md:mb-4 rounded-lg border border-border/50">
