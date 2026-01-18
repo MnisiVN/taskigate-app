@@ -11,6 +11,107 @@ import taskigateLogo from "@/assets/taskigate-logo-icon.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
 
 import AuthHeroSection from "@/components/auth/AuthHeroSection";
+import React from "react";
+
+// Move these components OUTSIDE Auth to prevent re-creation on every render
+
+// Mobile background with gradient
+const MobileBackground = () => (
+  <div className="absolute inset-0 lg:hidden">
+    <div 
+      className="absolute inset-0" 
+      style={{
+        background: "linear-gradient(160deg, hsl(var(--primary) / 0.12) 0%, hsl(var(--background)) 50%, hsl(var(--secondary) / 0.3) 100%)"
+      }} 
+    />
+    <div 
+      className="absolute rounded-full opacity-40 animate-float-slow" 
+      style={{
+        width: "350px",
+        height: "350px",
+        top: "-100px",
+        right: "-80px",
+        background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), hsl(var(--primary) / 0.05))",
+        filter: "blur(60px)"
+      }} 
+    />
+    <div 
+      className="absolute rounded-full opacity-30 animate-float-medium" 
+      style={{
+        width: "250px",
+        height: "250px",
+        bottom: "20%",
+        left: "-60px",
+        background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
+        filter: "blur(50px)"
+      }} 
+    />
+  </div>
+);
+
+// Logo for mobile - needs logo prop since it's outside the component
+const MobileLogo = ({ logoSrc }: { logoSrc: string }) => (
+  <div className="flex flex-col items-center lg:hidden">
+    <img 
+      src={logoSrc} 
+      alt="Taskigate" 
+      className="h-20 w-auto object-contain drop-shadow-xl"
+    />
+  </div>
+);
+
+// Trust indicators
+const TrustIndicators = () => (
+  <div className="flex items-center justify-center gap-6 py-4 lg:hidden">
+    <div className="flex items-center gap-1.5 text-muted-foreground">
+      <Shield className="w-4 h-4 text-primary" />
+      <span className="text-xs">Secure</span>
+    </div>
+    <div className="flex items-center gap-1.5 text-muted-foreground">
+      <Users className="w-4 h-4 text-primary" />
+      <span className="text-xs">10K+ Users</span>
+    </div>
+    <div className="flex items-center gap-1.5 text-muted-foreground">
+      <BadgeCheck className="w-4 h-4 text-primary" />
+      <span className="text-xs">Verified</span>
+    </div>
+  </div>
+);
+
+// TradeSafe badge - needs logo prop
+const TradeSafeBadge = ({ logoSrc }: { logoSrc: string }) => (
+  <div className="flex items-center justify-center gap-2 py-4 lg:hidden">
+    <span className="text-xs text-muted-foreground">Secured by</span>
+    <img src={logoSrc} alt="TradeSafe" className="h-5 opacity-60" />
+  </div>
+);
+
+// Input field component - using forwardRef for react-hook-form compatibility
+interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  error?: string;
+  hint?: React.ReactNode;
+}
+
+const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
+  ({ icon: Icon, label, error, hint, ...props }, ref) => (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-sm font-medium text-foreground">{label}</label>
+      <div className="flex items-center gap-3 bg-background/80 lg:bg-input border border-border/60 rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all backdrop-blur-sm">
+        <Icon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+        <input 
+          ref={ref}
+          {...props}
+          className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70" 
+        />
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {hint && <p className="text-xs text-muted-foreground flex items-center gap-1">{hint}</p>}
+    </div>
+  )
+);
+InputField.displayName = "InputField";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -217,104 +318,6 @@ const Auth = () => {
     }
   };
 
-  // Mobile background with gradient
-  const MobileBackground = () => (
-    <div className="absolute inset-0 lg:hidden">
-      <div 
-        className="absolute inset-0" 
-        style={{
-          background: "linear-gradient(160deg, hsl(var(--primary) / 0.12) 0%, hsl(var(--background)) 50%, hsl(var(--secondary) / 0.3) 100%)"
-        }} 
-      />
-      <div 
-        className="absolute rounded-full opacity-40 animate-float-slow" 
-        style={{
-          width: "350px",
-          height: "350px",
-          top: "-100px",
-          right: "-80px",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), hsl(var(--primary) / 0.05))",
-          filter: "blur(60px)"
-        }} 
-      />
-      <div 
-        className="absolute rounded-full opacity-30 animate-float-medium" 
-        style={{
-          width: "250px",
-          height: "250px",
-          bottom: "20%",
-          left: "-60px",
-          background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / 0.1))",
-          filter: "blur(50px)"
-        }} 
-      />
-    </div>
-  );
-
-  // Logo for mobile
-  const MobileLogo = () => (
-    <div className="flex flex-col items-center lg:hidden">
-      <img 
-        src={taskigateLogo} 
-        alt="Taskigate" 
-        className="h-20 w-auto object-contain drop-shadow-xl"
-      />
-    </div>
-  );
-
-  // Trust indicators
-  const TrustIndicators = () => (
-    <div className="flex items-center justify-center gap-6 py-4 lg:hidden">
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        <Shield className="w-4 h-4 text-primary" />
-        <span className="text-xs">Secure</span>
-      </div>
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        <Users className="w-4 h-4 text-primary" />
-        <span className="text-xs">10K+ Users</span>
-      </div>
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        <BadgeCheck className="w-4 h-4 text-primary" />
-        <span className="text-xs">Verified</span>
-      </div>
-    </div>
-  );
-
-  // TradeSafe badge
-  const TradeSafeBadge = () => (
-    <div className="flex items-center justify-center gap-2 py-4 lg:hidden">
-      <span className="text-xs text-muted-foreground">Secured by</span>
-      <img src={tradeSafeLogo} alt="TradeSafe" className="h-5 opacity-60" />
-    </div>
-  );
-
-  // Input field component for cleaner code
-  const InputField = ({ 
-    icon: Icon, 
-    label, 
-    error, 
-    hint,
-    ...props 
-  }: { 
-    icon: any; 
-    label: string; 
-    error?: string;
-    hint?: React.ReactNode;
-    [key: string]: any;
-  }) => (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-foreground">{label}</label>
-      <div className="flex items-center gap-3 bg-background/80 lg:bg-input border border-border/60 rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all backdrop-blur-sm">
-        <Icon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-        <input 
-          {...props}
-          className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70" 
-        />
-      </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
-      {hint && <p className="text-xs text-muted-foreground flex items-center gap-1">{hint}</p>}
-    </div>
-  );
 
   // Show skeleton until page is ready
   if (!isPageReady) {
@@ -406,7 +409,7 @@ const Auth = () => {
         <div className="relative flex-1 flex flex-col px-6 pt-0 pb-4 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
           {/* Mobile Header */}
           <div className="lg:hidden mb-6">
-            <MobileLogo />
+            <MobileLogo logoSrc={taskigateLogo} />
             <div className="text-center mt-6">
               <h1 className="text-2xl font-bold text-foreground">Join Taskigate</h1>
               <p className="text-sm text-muted-foreground mt-1">Empowering people to get things done</p>
@@ -538,7 +541,7 @@ const Auth = () => {
         <div className="relative flex-1 flex flex-col px-6 py-8 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
           {/* Mobile Header */}
           <div className="lg:hidden mb-8">
-            <MobileLogo />
+            <MobileLogo logoSrc={taskigateLogo} />
             <div className="text-center mt-6">
               <h1 className="text-2xl font-bold text-foreground">Almost there!</h1>
               <p className="text-sm text-muted-foreground mt-1">Just a few more details</p>
@@ -750,7 +753,7 @@ const Auth = () => {
             </div>
           </form>
 
-          <TradeSafeBadge />
+          <TradeSafeBadge logoSrc={tradeSafeLogo} />
         </div>
       </div>
     );
@@ -771,7 +774,7 @@ const Auth = () => {
         <div className="relative flex-1 flex flex-col px-6 py-8 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
           {/* Mobile Header */}
           <div className="lg:hidden mb-8">
-            <MobileLogo />
+            <MobileLogo logoSrc={taskigateLogo} />
             <div className="text-center mt-6">
               <h1 className="text-2xl font-bold text-foreground">Reset Password</h1>
               <p className="text-sm text-muted-foreground mt-1">
@@ -841,7 +844,7 @@ const Auth = () => {
             </button>
           </div>
 
-          <TradeSafeBadge />
+          <TradeSafeBadge logoSrc={tradeSafeLogo} />
         </div>
       </div>
     );
@@ -861,7 +864,7 @@ const Auth = () => {
       <div className="relative flex-1 flex flex-col px-6 py-8 lg:p-8 overflow-y-auto scrollbar-hide lg:justify-center lg:bg-background">
         {/* Mobile Header */}
         <div className="lg:hidden mb-8 mt-12">
-          <MobileLogo />
+          <MobileLogo logoSrc={taskigateLogo} />
           <div className="text-left mt-12">
             <h1 className="text-2xl font-bold text-primary">Welcome back 👋</h1>
             <p className="text-sm text-muted-foreground mt-1">Login to post and manage your tasks or find your next opportunity to earn money.</p>
