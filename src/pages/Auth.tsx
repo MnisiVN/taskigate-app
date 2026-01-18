@@ -92,7 +92,12 @@ const Auth = () => {
   }, [referralCode]);
 
   const loginForm = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema)
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      rememberMe: false
+    }
   });
 
   const step1Form = useForm<SignupStep1Data>({
