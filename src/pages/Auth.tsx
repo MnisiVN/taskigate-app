@@ -98,12 +98,12 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
   ({ icon: Icon, label, error, hint, ...props }, ref) => (
     <div className="flex flex-col gap-1.5">
       <label className="text-sm font-medium text-foreground">{label}</label>
-      <div className="flex items-center gap-3 bg-background/80 lg:bg-input border border-border/60 rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all backdrop-blur-sm">
+      <div className="flex items-center gap-3 bg-card lg:bg-input border border-border rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all shadow-sm">
         <Icon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
         <input 
           ref={ref}
           {...props}
-          className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70" 
+          className="flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground" 
         />
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -235,10 +235,17 @@ const Auth = () => {
       const { error } = await signIn(data.email, data.password);
       if (error) throw new Error(error);
       
+      // Get fresh user after sign in
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData?.user?.id) {
+        // Auth succeeded but user not ready yet - let auth state change handle navigation
+        return;
+      }
+      
       const { data: userRoles } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', (await supabase.auth.getUser()).data.user?.id)
+        .eq('user_id', userData.user.id)
         .eq('role', 'admin')
         .maybeSingle();
       
@@ -249,7 +256,6 @@ const Auth = () => {
       }
     } catch (error: any) {
       toast.error(error.message || "An error occurred");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -587,13 +593,13 @@ const Auth = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-foreground">Password</label>
-              <div className="flex items-center gap-3 bg-background/80 lg:bg-input border border-border/60 rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all backdrop-blur-sm">
+              <div className="flex items-center gap-3 bg-card lg:bg-input border border-border rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all shadow-sm">
                 <Lock className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                 <input 
                   {...step2Form.register("password")} 
                   type={showPassword ? "text" : "password"} 
                   placeholder="••••••••" 
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70" 
+                  className="flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground" 
                 />
                 <button 
                   type="button" 
@@ -893,13 +899,13 @@ const Auth = () => {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-foreground">Password</label>
-            <div className="flex items-center gap-3 bg-background/80 lg:bg-input border border-border/60 rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all backdrop-blur-sm">
+            <div className="flex items-center gap-3 bg-card lg:bg-input border border-border rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/50 transition-all shadow-sm">
               <Lock className="w-5 h-5 text-muted-foreground flex-shrink-0" />
               <input 
                 {...loginForm.register("password")} 
                 type={showPassword ? "text" : "password"} 
                 placeholder="••••••••" 
-                className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70" 
+                className="flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground" 
               />
               <button 
                 type="button" 
