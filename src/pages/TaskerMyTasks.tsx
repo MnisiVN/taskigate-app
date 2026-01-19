@@ -402,16 +402,6 @@ export default function TaskerMyTasks() {
                         </h3>
 
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <div className="flex items-center gap-1.5">
-                            <CategoryIcon className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-primary/80 font-medium">{categoryName}</span>
-                          </div>
-                          <span className="font-bold text-base text-primary">{displayBudget}</span>
-                        </div>
-
-                        
-
-                        <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                             <Clock className="w-3 h-3" />
                             <span>{timeAgo}</span>
@@ -419,6 +409,7 @@ export default function TaskerMyTasks() {
                                 · {bidCount} {bidCount === 1 ? "offer" : "offers"}
                               </span>}
                           </div>
+                          <span className="font-bold text-base text-primary">{displayBudget}</span>
                         </div>
                         
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
