@@ -419,7 +419,6 @@ export default function TaskerMyTasks() {
                                 · {bidCount} {bidCount === 1 ? "offer" : "offers"}
                               </span>}
                           </div>
-                          {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
                         </div>
                         
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -436,13 +435,7 @@ export default function TaskerMyTasks() {
                               {isRemote ? "Remote" : location}
                             </span>
                           </div>
-                          {task.profiles && <Avatar className="h-5 w-5">
-                              <AvatarImage src={task.profiles.avatar_url || ""} alt={`${task.profiles.first_name} ${task.profiles.last_name}`} />
-                              <AvatarFallback className="text-[8px]">
-                                {task.profiles.first_name?.[0]}
-                                {task.profiles.last_name?.[0]}
-                              </AvatarFallback>
-                            </Avatar>}
+                          {!isRecommended && <TaskStatusBadge status={task.status} size="sm" />}
                         </div>
 
                         {/* Progress bar for active tasks - only adds space when shown */}
