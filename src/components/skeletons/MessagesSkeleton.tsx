@@ -1,25 +1,134 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search } from "lucide-react";
 
-// Single message bubble skeleton - WhatsApp style with inline timestamp
+// Single message bubble skeleton - WhatsApp style with tail and inline timestamp
 export const MessageBubbleSkeleton = ({ isOwn = false }: { isOwn?: boolean }) => (
-  <div className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : ''}`}>
-    <Skeleton className="h-7 w-7 md:h-8 md:w-8 rounded-full shrink-0" />
-    <div className={`max-w-[75%] ${isOwn ? 'flex flex-col items-end' : ''}`}>
-      <Skeleton className="h-3 w-16 mb-1" />
-      <Skeleton className={`h-14 ${isOwn ? 'w-40' : 'w-48'} rounded-2xl`} />
+  <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+    <div className="relative max-w-[75%]">
+      {/* Bubble with tail */}
+      <div
+        className={`
+          relative px-3 py-2 shadow-sm rounded-xl
+          ${isOwn 
+            ? 'bg-[hsl(142,70%,85%)] dark:bg-[hsl(142,50%,25%)] !rounded-tr-none' 
+            : 'bg-card !rounded-tl-none'
+          }
+        `}
+      >
+        {/* WhatsApp-style tail SVG */}
+        <svg
+          className={`absolute top-0 w-2.5 h-3 ${isOwn ? '-right-2.5' : '-left-2.5'} ${
+            isOwn 
+              ? 'fill-[hsl(142,70%,85%)] dark:fill-[hsl(142,50%,25%)]' 
+              : 'fill-card'
+          }`}
+          viewBox="0 0 10 12"
+          preserveAspectRatio="none"
+        >
+          {isOwn ? (
+            <path d="M0 0 L0 12 C3 9 7 4 10 0 Z" />
+          ) : (
+            <path d="M10 0 L10 12 C7 9 3 4 0 0 Z" />
+          )}
+        </svg>
+        
+        {/* Message content skeleton with inline timestamp */}
+        <div className="flex flex-wrap items-end gap-x-2">
+          <Skeleton className={`h-4 ${isOwn ? 'w-28' : 'w-36'} bg-foreground/10`} />
+          <Skeleton className="h-3 w-10 ml-auto bg-foreground/10" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Multi-line message bubble skeleton for variety
+export const MessageBubbleMultiLineSkeleton = ({ isOwn = false }: { isOwn?: boolean }) => (
+  <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+    <div className="relative max-w-[75%]">
+      <div
+        className={`
+          relative px-3 py-2 shadow-sm rounded-xl
+          ${isOwn 
+            ? 'bg-[hsl(142,70%,85%)] dark:bg-[hsl(142,50%,25%)] !rounded-tr-none' 
+            : 'bg-card !rounded-tl-none'
+          }
+        `}
+      >
+        {/* WhatsApp-style tail SVG */}
+        <svg
+          className={`absolute top-0 w-2.5 h-3 ${isOwn ? '-right-2.5' : '-left-2.5'} ${
+            isOwn 
+              ? 'fill-[hsl(142,70%,85%)] dark:fill-[hsl(142,50%,25%)]' 
+              : 'fill-card'
+          }`}
+          viewBox="0 0 10 12"
+          preserveAspectRatio="none"
+        >
+          {isOwn ? (
+            <path d="M0 0 L0 12 C3 9 7 4 10 0 Z" />
+          ) : (
+            <path d="M10 0 L10 12 C7 9 3 4 0 0 Z" />
+          )}
+        </svg>
+        
+        {/* Multi-line message content */}
+        <div className="space-y-1.5">
+          <Skeleton className={`h-4 ${isOwn ? 'w-44' : 'w-52'} bg-foreground/10`} />
+          <div className="flex flex-wrap items-end gap-x-2">
+            <Skeleton className={`h-4 ${isOwn ? 'w-32' : 'w-40'} bg-foreground/10`} />
+            <Skeleton className="h-3 w-10 ml-auto bg-foreground/10" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Grouped message skeleton (no tail, tighter spacing)
+export const MessageBubbleGroupedSkeleton = ({ isOwn = false }: { isOwn?: boolean }) => (
+  <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mt-0.5`}>
+    <div className="relative max-w-[75%]">
+      <div
+        className={`
+          relative px-3 py-2 shadow-sm rounded-xl
+          ${isOwn 
+            ? 'bg-[hsl(142,70%,85%)] dark:bg-[hsl(142,50%,25%)]' 
+            : 'bg-card'
+          }
+        `}
+      >
+        <div className="flex flex-wrap items-end gap-x-2">
+          <Skeleton className={`h-4 ${isOwn ? 'w-24' : 'w-32'} bg-foreground/10`} />
+          <Skeleton className="h-3 w-10 ml-auto bg-foreground/10" />
+        </div>
+      </div>
     </div>
   </div>
 );
 
 // Message thread skeleton
 export const MessageThreadSkeleton = () => (
-  <div className="space-y-4 p-4 animate-fade-in">
-    <MessageBubbleSkeleton isOwn={false} />
-    <MessageBubbleSkeleton isOwn={true} />
-    <MessageBubbleSkeleton isOwn={false} />
-    <MessageBubbleSkeleton isOwn={true} />
-    <MessageBubbleSkeleton isOwn={false} />
+  <div className="space-y-2 p-4 animate-fade-in">
+    {/* Received message group */}
+    <MessageBubbleMultiLineSkeleton isOwn={false} />
+    <MessageBubbleGroupedSkeleton isOwn={false} />
+    
+    {/* Sent message */}
+    <div className="mt-3">
+      <MessageBubbleSkeleton isOwn={true} />
+    </div>
+    
+    {/* Received message */}
+    <div className="mt-3">
+      <MessageBubbleMultiLineSkeleton isOwn={false} />
+    </div>
+    
+    {/* Sent message group */}
+    <div className="mt-3">
+      <MessageBubbleSkeleton isOwn={true} />
+    </div>
+    <MessageBubbleGroupedSkeleton isOwn={true} />
   </div>
 );
 
