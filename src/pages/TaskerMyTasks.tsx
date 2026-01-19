@@ -369,8 +369,8 @@ export default function TaskerMyTasks() {
               }, acceptedBidAmount);
               const bidCount = task.bid_count ?? (Array.isArray(task.bids) ? task.bids.length : 0);
               const isRecommended = false;
-              const showProgress = task.status === "in_progress" || task.status === "awaiting_review";
-              const progressValue = task.status === "awaiting_review" ? 85 : 50;
+              const showProgress = task.status === "in_progress" || task.status === "awaiting_review" || task.status === "completed";
+              const progressValue = task.status === "completed" ? 100 : task.status === "awaiting_review" ? 85 : 50;
               const timeAgo = task.created_at ? formatDistanceToNow(new Date(task.created_at), {
                 addSuffix: true
               }) : "";
