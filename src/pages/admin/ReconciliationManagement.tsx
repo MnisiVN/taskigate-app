@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
+import type { Database } from '@/integrations/supabase/types';
 
 interface Discrepancy {
   userId: string;
@@ -117,7 +118,14 @@ const ReconciliationManagement = () => {
         .limit(50);
 
       if (error) throw error;
-      return data as ReconciliationRun[];
+      // Parse JSON fields and cast to ReconciliationRun[]
+      return (data || []).map(run => ({
+        ...run,
+        discrepancies: Array.isArray(run.discrepancies) ? run.discrepancies as unknown as Discrepancy[] : [],
+        errors: Array.isArray(run.errors) ? run.errors as unknown as string[] : [],
+        filters: run.filters as Record<string, unknown> | null,
+        result_summary: run.result_summary as ResultSummary | null,
+      })) as ReconciliationRun[];
     },
   });
 
@@ -181,13 +189,13 @@ const ReconciliationManagement = () => {
     setFixingEscrowId(escrow.escrowId);
     try {
       // Update the escrow status locally to match what TradeSafe says
-      const { error } = await supabase
-        .from('escrows')
-        .update({ 
-          status: escrow.expectedStatus,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', escrow.escrowId);
+        const { error } = await supabase
+          .from('escrows')
+          .update({ 
+            status: escrow.expectedStatus as Database['public']['Enums']['escrow_status'],
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', escrow.escrowId);
 
       if (error) throw error;
 
@@ -236,7 +244,7 @@ const ReconciliationManagement = () => {
         const { error } = await supabase
           .from('escrows')
           .update({ 
-            status: e.expectedStatus,
+            status: e.expectedStatus as Database['public']['Enums']['escrow_status'],
             updated_at: new Date().toISOString()
           })
           .eq('id', e.escrowId);

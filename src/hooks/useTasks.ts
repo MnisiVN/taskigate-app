@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import type { Tables } from '@/integrations/supabase/types';
+import type { Tables, Database } from '@/integrations/supabase/types';
 import { CACHE_TASK } from '@/lib/cacheConfig';
 
 const TASK_SELECT = `
@@ -46,7 +46,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
           .eq('client_id', user.id);
 
         if (filters?.status) {
-          query = query.eq('status', filters.status);
+          query = query.eq('status', filters.status as Database['public']['Enums']['task_status']);
         }
 
         query = query.order('created_at', { ascending: false });
@@ -67,7 +67,7 @@ export const useTasks = (filters?: { status?: string; role?: 'client' | 'tasker'
           const { data, error } = await supabase
             .from('tasks')
             .select(TASK_SELECT)
-            .eq('status', filters.status)
+            .eq('status', filters.status as Database['public']['Enums']['task_status'])
             .order('created_at', { ascending: false });
 
           if (error) throw error;

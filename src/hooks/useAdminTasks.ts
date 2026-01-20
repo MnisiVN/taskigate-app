@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import type { Database } from '@/integrations/supabase/types';
 
 export const useAdminTasks = (filters?: {
   status?: string;
@@ -18,7 +19,7 @@ export const useAdminTasks = (filters?: {
         .limit(100);
 
       if (filters?.status && filters.status !== 'all') {
-        query = query.eq('status', filters.status);
+        query = query.eq('status', filters.status as Database['public']['Enums']['task_status']);
       }
 
       if (filters?.category && filters.category !== 'all') {
@@ -195,7 +196,7 @@ export const useAdminDisputes = (status?: string) => {
         .order('created_at', { ascending: false });
 
       if (status && status !== 'all') {
-        query = query.eq('status', status);
+        query = query.eq('status', status as Database['public']['Enums']['dispute_status']);
       }
 
       const { data, error } = await query;
@@ -515,7 +516,7 @@ export const useUpdateTaskStatus = () => {
     mutationFn: async ({ taskId, status }: { taskId: string; status: string }) => {
       const { error } = await supabase
         .from('tasks')
-        .update({ status })
+        .update({ status: status as Database['public']['Enums']['task_status'] })
         .eq('id', taskId);
 
       if (error) throw error;

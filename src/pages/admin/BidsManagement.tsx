@@ -14,6 +14,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Label } from '@/components/ui/label';
+import type { Database } from '@/integrations/supabase/types';
 
 const BidsManagement = () => {
   const [statusFilter, setStatusFilter] = useState('all');
@@ -32,7 +33,7 @@ const BidsManagement = () => {
         .order('created_at', { ascending: false });
 
       if (statusFilter !== 'all') {
-        query = query.eq('status', statusFilter);
+        query = query.eq('status', statusFilter as Database['public']['Enums']['bid_status']);
       }
 
       const { data, error } = await query;
@@ -75,7 +76,7 @@ const BidsManagement = () => {
     mutationFn: async ({ bidId, status }: { bidId: string; status: string }) => {
       const { error } = await supabase
         .from('bids')
-        .update({ status, updated_at: new Date().toISOString() })
+        .update({ status: status as Database['public']['Enums']['bid_status'], updated_at: new Date().toISOString() })
         .eq('id', bidId);
       
       if (error) throw error;
