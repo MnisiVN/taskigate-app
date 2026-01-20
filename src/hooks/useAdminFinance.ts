@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import type { Database } from '@/integrations/supabase/types';
 
 export const useAdminEscrows = (status?: string) => {
   return useQuery({
@@ -14,7 +15,7 @@ export const useAdminEscrows = (status?: string) => {
         .limit(100);
 
       if (status && status !== 'all') {
-        query = query.eq('status', status);
+        query = query.eq('status', status as Database['public']['Enums']['escrow_status']);
       }
 
       const { data, error } = await query;
@@ -76,7 +77,7 @@ export const useUpdateEscrowStatus = () => {
     }) => {
       const { error } = await supabase
         .from('escrows')
-        .update({ status, updated_at: new Date().toISOString() })
+        .update({ status: status as Database['public']['Enums']['escrow_status'], updated_at: new Date().toISOString() })
         .eq('id', escrowId);
 
       if (error) throw error;
