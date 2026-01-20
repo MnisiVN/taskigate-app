@@ -96,7 +96,10 @@ const NotificationsManagement = lazy(() => import("./pages/admin/NotificationsMa
 const ReviewsManagement = lazy(() => import("./pages/admin/ReviewsManagement"));
 const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 
-// Page loading fallback - landing mode uses simple spinner, others use route-specific skeleton
+// Page loading fallback:
+// - Landing mode: simple spinner
+// - Desktop (lg+): simple spinner (cleaner UX)
+// - Mobile/Tablet: route-aware skeleton (reduces layout shift)
 const PageLoadingFallback = () => {
   if (isLandingMode) {
     return (
@@ -105,7 +108,18 @@ const PageLoadingFallback = () => {
       </div>
     );
   }
-  return <RouteAwareSkeleton />;
+  return (
+    <>
+      {/* Desktop: spinner */}
+      <div className="hidden lg:flex min-h-screen items-center justify-center bg-background">
+        <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+      </div>
+      {/* Mobile/Tablet: route-aware skeleton */}
+      <div className="lg:hidden">
+        <RouteAwareSkeleton />
+      </div>
+    </>
+  );
 };
 
 const queryClient = new QueryClient({
