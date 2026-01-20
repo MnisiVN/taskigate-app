@@ -8,6 +8,7 @@ import { TaskerHomeSkeleton, ClientHomeSkeleton } from '@/components/skeletons/H
 import { OnboardingWalkthrough } from '@/components/OnboardingWalkthrough';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { Button } from '@/components/ui/button';
+import { isLandingMode } from '@/lib/appMode';
 
 // Lazy load home components to reduce initial bundle
 const ClientHome = lazy(() => import('./ClientHome'));
@@ -18,8 +19,15 @@ const Index = () => {
   const navigate = useNavigate();
   const { showOnboarding, isLoading: onboardingLoading, completeOnboarding } = useOnboarding(user?.created_at);
 
+  // Landing mode: redirect immediately to landing page
   useEffect(() => {
-    if (!loading && !user) {
+    if (isLandingMode) {
+      navigate('/landing', { replace: true });
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!loading && !user && !isLandingMode) {
       navigate('/auth');
     }
   }, [user, loading, navigate]);
@@ -30,6 +38,11 @@ const Index = () => {
       navigate('/admin');
     }
   }, [profile, loading, navigate]);
+
+  // Landing mode: don't render anything (redirect handles it)
+  if (isLandingMode) {
+    return null;
+  }
 
   // Show skeleton while authenticating or loading profile
   if (loading || onboardingLoading || profileStatus === 'loading') {

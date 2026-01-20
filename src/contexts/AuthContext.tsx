@@ -3,6 +3,7 @@ import { User, Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { isLandingMode } from '@/lib/appMode';
 
 interface Profile {
   id: string;
@@ -91,7 +92,35 @@ const clearServiceWorkerCaches = async () => {
   }
 };
 
+// Null auth context for landing mode - no session checks, no auth operations
+const nullAuthContext: AuthContextType = {
+  user: null,
+  session: null,
+  profile: null,
+  loading: false,
+  profileStatus: 'idle',
+  profileError: null,
+  signIn: async () => ({ error: { message: 'Auth disabled in landing mode' } }),
+  signUp: async () => ({ error: { message: 'Auth disabled in landing mode' } }),
+  signOut: async () => {},
+  retryProfileLoad: async () => {},
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  // Landing mode: Skip all auth - public pages only, no session checks
+  if (isLandingMode) {
+    return (
+      <AuthContext.Provider value={nullAuthContext}>
+        {children}
+      </AuthContext.Provider>
+    );
+  }
+
+  return <AuthProviderInternal>{children}</AuthProviderInternal>;
+};
+
+// Internal provider with full auth logic (used for app and admin modes)
+const AuthProviderInternal = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
