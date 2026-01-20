@@ -139,12 +139,7 @@ const RoutePreloader = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-// Check if landing routes should be shown
-const showLandingRoutes = isLandingMode || isFullMode;
-// Check if app routes should be shown
-const showAppRoutes = isAppMode || isFullMode;
-// Check if admin routes should be shown
-const showAdminRoutes = isAdminMode || isFullMode;
+// Routes are now organized per-mode for clarity and to prevent route bleeding
 
 const App: React.FC = () => (
   <QueryClientProvider client={queryClient}>
@@ -161,8 +156,8 @@ const App: React.FC = () => (
                 <RoutePreloader>
                   <Suspense fallback={<PageLoadingFallback />}>
                     <Routes>
-                      {/* Landing routes */}
-                      {showLandingRoutes && (
+                      {/* LANDING MODE: Only landing routes, redirect everything else */}
+                      {isLandingMode && (
                         <>
                           <Route path="/landing" element={<Landing />} />
                           <Route path="/landing/about" element={<About />} />
@@ -170,12 +165,120 @@ const App: React.FC = () => (
                           <Route path="/landing/privacy" element={<Privacy />} />
                           <Route path="/landing/contact" element={<Contact />} />
                           <Route path="/landing/faq" element={<FAQ />} />
+                          {/* All other routes redirect to landing */}
+                          <Route path="*" element={<Navigate to="/landing" replace />} />
                         </>
                       )}
 
-                      {/* App routes */}
-                      {showAppRoutes && (
+                      {/* ADMIN MODE: Auth + Admin routes only */}
+                      {isAdminMode && (
                         <>
+                          <Route path="/auth" element={<Auth />} />
+                          <Route path="/admin" element={<AdminLayout />}>
+                            <Route index element={<AdminDashboard />} />
+                            <Route path="users" element={<UsersManagement />} />
+                            <Route path="users/kyc" element={<KYCVerification />} />
+                            <Route path="users/strikes" element={<StrikesManagement />} />
+                            <Route path="tasks" element={<TasksManagement />} />
+                            <Route path="tasks/bids" element={<BidsManagement />} />
+                            <Route path="tasks/escalations" element={<EscalationsManagement />} />
+                            <Route path="tasks/escalations/:taskId" element={<EscalationReview />} />
+                            <Route path="tasks/disputes" element={<DisputesManagement />} />
+                            <Route path="tasks/issues" element={<IssuesManagement />} />
+                            <Route path="tasks/templates" element={<TaskTemplatesManagement />} />
+                            <Route path="finance/platform" element={<PlatformFinance />} />
+                            <Route path="finance/escrows" element={<EscrowsManagement />} />
+                            <Route path="finance/wallets" element={<WalletsManagement />} />
+                            <Route path="finance/referrals" element={<ReferralsManagement />} />
+                            <Route path="finance/wallet-history" element={<PlatformWalletHistory />} />
+                            <Route path="finance/reconciliation" element={<ReconciliationManagement />} />
+                            <Route path="catalog/categories" element={<CategoriesManagement />} />
+                            <Route path="catalog/subcategories" element={<SubcategoriesManagement />} />
+                            <Route path="catalog/price-hints" element={<PriceHintsManagement />} />
+                            <Route path="settings" element={<PlatformSettings />} />
+                            <Route path="settings/audit" element={<AuditLog />} />
+                            <Route path="analytics" element={<PlatformAnalytics />} />
+                            <Route path="system/webhooks" element={<WebhookInbox />} />
+                            <Route path="system/jobs" element={<JobsManagement />} />
+                            <Route path="content/notifications" element={<NotificationsManagement />} />
+                            <Route path="content/reviews" element={<ReviewsManagement />} />
+                          </Route>
+                          {/* All other routes redirect to admin */}
+                          <Route path="*" element={<Navigate to="/admin" replace />} />
+                        </>
+                      )}
+
+                      {/* APP MODE: All app routes, block admin */}
+                      {isAppMode && (
+                        <>
+                          <Route path="/" element={<Index />} />
+                          <Route path="/auth" element={<Auth />} />
+                          <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
+                          <Route path="/tasker-onboarding" element={<ProtectedRoute><TaskerOnboarding /></ProtectedRoute>} />
+                          <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
+                          <Route path="/tasks/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+                          <Route path="/task/:taskId" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+                          <Route path="/bid/:bidId" element={<ProtectedRoute><BidDetails /></ProtectedRoute>} />
+                          <Route path="/taskers/:taskerId" element={<ProtectedRoute><TaskerProfile /></ProtectedRoute>} />
+                          <Route path="/post-task-options" element={<ProtectedRoute><PostTaskOptions /></ProtectedRoute>} />
+                          <Route path="/post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
+                          <Route path="/all-templates" element={<ProtectedRoute><AllTemplates /></ProtectedRoute>} />
+                          <Route path="/my-tasks" element={<ProtectedRoute><MyTasksRouter /></ProtectedRoute>} />
+                          <Route path="/tasker-my-tasks" element={<ProtectedRoute><TaskerMyTasks /></ProtectedRoute>} />
+                          <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+                          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                          <Route path="/profile-page" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+                          <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+                          <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+                          <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+                          <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
+                          <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
+                          <Route path="/my-reviews" element={<ProtectedRoute><MyReviews /></ProtectedRoute>} />
+                          <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+                          <Route path="/disputes" element={<ProtectedRoute><Disputes /></ProtectedRoute>} />
+                          <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+                          <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
+                          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                          <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+                          <Route path="/help" element={<ProtectedRoute><Help /></ProtectedRoute>} />
+                          <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+                          <Route path="/tier-progress" element={<ProtectedRoute><TierProgress /></ProtectedRoute>} />
+                          <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+                          <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+                          <Route path="/browse-taskers" element={<ProtectedRoute><BrowseTaskers /></ProtectedRoute>} />
+                          <Route path="/kyc" element={<ProtectedRoute><IdentityVerification /></ProtectedRoute>} />
+                          <Route path="/identity-verification" element={<Navigate to="/kyc" replace />} />
+                          <Route path="/install" element={<Install />} />
+                          {/* Landing pages accessible in app mode too */}
+                          <Route path="/landing" element={<Landing />} />
+                          <Route path="/landing/about" element={<About />} />
+                          <Route path="/landing/terms" element={<Terms />} />
+                          <Route path="/landing/privacy" element={<Privacy />} />
+                          <Route path="/landing/contact" element={<Contact />} />
+                          <Route path="/landing/faq" element={<FAQ />} />
+                          {/* Legacy redirects */}
+                          <Route path="/about" element={<Navigate to="/landing/about" replace />} />
+                          <Route path="/terms" element={<Navigate to="/landing/terms" replace />} />
+                          <Route path="/privacy" element={<Navigate to="/landing/privacy" replace />} />
+                          <Route path="/faq" element={<Navigate to="/landing/faq" replace />} />
+                          {/* Block admin routes */}
+                          <Route path="/admin/*" element={<Navigate to="/" replace />} />
+                          <Route path="*" element={<NotFound />} />
+                        </>
+                      )}
+
+                      {/* FULL MODE: All routes available */}
+                      {isFullMode && (
+                        <>
+                          {/* Landing routes */}
+                          <Route path="/landing" element={<Landing />} />
+                          <Route path="/landing/about" element={<About />} />
+                          <Route path="/landing/terms" element={<Terms />} />
+                          <Route path="/landing/privacy" element={<Privacy />} />
+                          <Route path="/landing/contact" element={<Contact />} />
+                          <Route path="/landing/faq" element={<FAQ />} />
+                          
+                          {/* App routes */}
                           <Route path="/" element={<Index />} />
                           <Route path="/auth" element={<Auth />} />
                           <Route path="/tasker" element={<ProtectedRoute><TaskerHome /></ProtectedRoute>} />
@@ -219,14 +322,8 @@ const App: React.FC = () => (
                           <Route path="/terms" element={<Navigate to="/landing/terms" replace />} />
                           <Route path="/privacy" element={<Navigate to="/landing/privacy" replace />} />
                           <Route path="/faq" element={<Navigate to="/landing/faq" replace />} />
-                        </>
-                      )}
-
-                      {/* Admin routes */}
-                      {showAdminRoutes && (
-                        <>
-                          {/* Auth route for admin-only mode */}
-                          {isAdminMode && <Route path="/auth" element={<Auth />} />}
+                          
+                          {/* Admin routes */}
                           <Route path="/admin" element={<AdminLayout />}>
                             <Route index element={<AdminDashboard />} />
                             <Route path="users" element={<UsersManagement />} />
@@ -256,30 +353,10 @@ const App: React.FC = () => (
                             <Route path="content/notifications" element={<NotificationsManagement />} />
                             <Route path="content/reviews" element={<ReviewsManagement />} />
                           </Route>
+                          
+                          <Route path="*" element={<NotFound />} />
                         </>
                       )}
-
-                      {/* Mode-specific redirects */}
-                      {isLandingMode && (
-                        <>
-                          <Route path="/" element={<Navigate to="/landing" replace />} />
-                          <Route path="*" element={<Navigate to="/landing" replace />} />
-                        </>
-                      )}
-
-                      {isAppMode && (
-                        <Route path="/admin/*" element={<Navigate to="/" replace />} />
-                      )}
-
-                      {isAdminMode && (
-                        <>
-                          <Route path="/" element={<Navigate to="/admin" replace />} />
-                          <Route path="*" element={<Navigate to="/admin" replace />} />
-                        </>
-                      )}
-
-                      {/* Catch-all for full mode */}
-                      {isFullMode && <Route path="*" element={<NotFound />} />}
                     </Routes>
                   </Suspense>
                 </RoutePreloader>
