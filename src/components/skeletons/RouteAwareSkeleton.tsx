@@ -34,6 +34,15 @@ const GenericPageSkeleton = () => (
 
 // Get full skeleton for a route - all skeletons include their own shell
 const getSkeletonForRoute = (pathname: string): React.ReactNode => {
+  // Landing routes - simple centered spinner (no app shell)
+  if (pathname.startsWith('/landing')) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   // Admin routes
   if (pathname.startsWith('/admin')) {
     return <AdminShellSkeleton />;
