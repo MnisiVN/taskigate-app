@@ -12,11 +12,20 @@ ENV VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY
 ENV VITE_SUPABASE_PROJECT_ID=$VITE_SUPABASE_PROJECT_ID
 RUN npm run build
 
-# Production stage
+# Production stage (single port)
 FROM nginx:alpine AS production
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+# Multi-port production stage (landing:3000, app:3001, admin:3002)
+FROM nginx:alpine AS multiport
+RUN mkdir -p /etc/nginx/snippets
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx/snippets/security-headers.conf /etc/nginx/snippets/
+COPY nginx-multiport.conf /etc/nginx/conf.d/default.conf
+EXPOSE 3000 3001 3002
 CMD ["nginx", "-g", "daemon off;"]
 
 # Development stage
