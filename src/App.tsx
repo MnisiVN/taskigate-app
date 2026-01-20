@@ -19,7 +19,8 @@ import { RouteAwareSkeleton } from "@/components/skeletons/RouteAwareSkeleton";
 import { isLandingMode, isAppMode, isAdminMode, isFullMode, isAuthEnabled } from "@/lib/appMode";
 
 // Eager-loaded pages (critical path)
-import Index from "./pages/Index";
+// Index is lazy-loaded conditionally - not needed in landing mode (no auth checks)
+const Index = isLandingMode ? () => null : lazy(() => import("./pages/Index"));
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
@@ -159,6 +160,8 @@ const App: React.FC = () => (
                       {/* LANDING MODE: Only landing routes, redirect everything else */}
                       {isLandingMode && (
                         <>
+                          {/* Explicit root redirect to prevent Index from mounting */}
+                          <Route path="/" element={<Navigate to="/landing" replace />} />
                           <Route path="/landing" element={<Landing />} />
                           <Route path="/landing/about" element={<About />} />
                           <Route path="/landing/terms" element={<Terms />} />
