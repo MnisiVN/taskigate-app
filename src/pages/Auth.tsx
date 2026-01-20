@@ -7,7 +7,7 @@ import { Eye, EyeOff, Mail, Lock, User, MapPin, Phone, CreditCard, CheckCircle, 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import taskigateLogo from "@/assets/taskigate-logo-icon.png";
+import taskigateLogo from "@/assets/logo-auth.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
 
 import AuthHeroSection from "@/components/auth/AuthHeroSection";

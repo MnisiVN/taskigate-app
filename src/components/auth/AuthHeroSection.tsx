@@ -1,5 +1,5 @@
 import { Shield, Users, BadgeCheck, CheckCircle, Star, Zap } from "lucide-react";
-import logo from "@/assets/logo-taskigate.png";
+import logo from "@/assets/logo-auth.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
 
 interface AuthHeroSectionProps {
