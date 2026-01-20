@@ -45,14 +45,9 @@ const Index = () => {
   }
 
   // Show skeleton while authenticating or loading profile
+  // Don't show sidebar/nav shell during auth loading - only show content skeleton
   if (loading || onboardingLoading || profileStatus === 'loading') {
-    return (
-      <>
-        <SidebarNav />
-        <ClientHomeSkeleton />
-        <BottomNav />
-      </>
-    );
+    return <ClientHomeSkeleton />
   }
 
   // Redirect to auth if no user
