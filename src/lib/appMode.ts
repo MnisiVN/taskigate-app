@@ -3,8 +3,20 @@
 
 export type AppMode = 'landing' | 'app' | 'admin' | 'full';
 
-export const APP_MODE: AppMode = 
-  (import.meta.env.VITE_APP_MODE as AppMode) || 'full';
+const detectModeFromPort = (): AppMode => {
+  // Runtime fallback (useful for preview/dev). Production should set VITE_APP_MODE at build time.
+  if (typeof window === 'undefined') return 'full';
+
+  const port = window.location.port;
+  if (port === '3000') return 'landing';
+  if (port === '3001') return 'app';
+  if (port === '3002') return 'admin';
+
+  return 'full';
+};
+
+export const APP_MODE: AppMode =
+  (import.meta.env.VITE_APP_MODE as AppMode) || detectModeFromPort();
 
 export const isLandingMode = APP_MODE === 'landing';
 export const isAppMode = APP_MODE === 'app';
