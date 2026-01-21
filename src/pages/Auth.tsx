@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import taskigateLogo from "@/assets/logo-auth.png";
 import tradeSafeLogo from "@/assets/tradesafe-logo.svg";
+import { isAdminMode, isAppMode, isFullMode } from "@/lib/appMode";
 
 import AuthHeroSection from "@/components/auth/AuthHeroSection";
 import React from "react";
@@ -141,6 +142,7 @@ type SignupStep2Data = z.infer<typeof signupStep2Schema>;
 
 const Auth = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const referralCode = searchParams.get('ref');
   const [isLogin, setIsLogin] = useState(!referralCode);
   const [isLoading, setIsLoading] = useState(false);
@@ -192,6 +194,19 @@ const Auth = () => {
     }
   }, [referralCode]);
 
+  // Handle error states passed via navigation (mode-aware access control)
+  const errorState = (location.state as { error?: string })?.error;
+  useEffect(() => {
+    if (errorState === 'admin_required') {
+      toast.error("Admin access required. Please login with an admin account.");
+      // Clear the state to prevent showing the toast again
+      navigate(location.pathname, { replace: true, state: {} });
+    } else if (errorState === 'app_role_required') {
+      toast.error("You need a client or tasker account to access the app.");
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [errorState, navigate, location.pathname]);
+
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -242,17 +257,42 @@ const Auth = () => {
         return;
       }
       
+      // Fetch all user roles for mode-aware routing
       const { data: userRoles } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', userData.user.id)
-        .eq('role', 'admin')
-        .maybeSingle();
+        .eq('user_id', userData.user.id);
       
-      if (userRoles?.role === 'admin') {
+      const roles = userRoles?.map(r => r.role) || [];
+      const hasAdminRole = roles.includes('admin');
+      const hasAppRole = roles.includes('client') || roles.includes('tasker');
+      
+      // Mode-aware post-login routing
+      if (isAdminMode) {
+        // Port 3002: Only allow users with admin role
+        if (!hasAdminRole) {
+          toast.error("You don't have admin access. Please use the main app.");
+          await supabase.auth.signOut({ scope: 'local' });
+          setIsLoading(false);
+          return;
+        }
         navigate("/admin");
-      } else {
+      } else if (isAppMode) {
+        // Port 3001: Only allow users with client/tasker role
+        if (!hasAppRole) {
+          toast.error("You don't have app access. Please contact support.");
+          await supabase.auth.signOut({ scope: 'local' });
+          setIsLoading(false);
+          return;
+        }
         navigate("/");
+      } else {
+        // Full mode: Route based on primary role
+        if (hasAdminRole) {
+          navigate("/admin");
+        } else {
+          navigate("/");
+        }
       }
     } catch (error: any) {
       toast.error(error.message || "An error occurred");
