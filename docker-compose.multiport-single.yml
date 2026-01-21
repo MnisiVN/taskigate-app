@@ -1,11 +1,3 @@
-# Single container serving all 3 ports - for resource-efficient testing
-# Usage: docker compose -f docker-compose.multiport-single.yml up --build
-#
-# Access:
-# - Landing: http://localhost:3000
-# - App: http://localhost:3001
-# - Admin: http://localhost:3002
-
 services:
   taskigate:
     build:
@@ -17,13 +9,18 @@ services:
         - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
         - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
         - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
-    ports:
-      - "3000:3000"
-      - "3001:3001"
-      - "3002:3002"
+
+    expose:
+      - "3000"
+      - "3001"
+      - "3002"
+
     restart: unless-stopped
+
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1"]
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1
       interval: 30s
       timeout: 10s
       retries: 3
