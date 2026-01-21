@@ -10,12 +10,27 @@ services:
         - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
         - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
 
-    expose:
-      - "3000"
-      - "3001"
-      - "3002"
+    container_name: taskigate-multiport
 
     restart: unless-stopped
+
+    networks:
+      - coolify
+
+    labels:
+      - "traefik.enable=true"
+
+      - "traefik.http.routers.taskigate-web.rule=Host(`${TASKIGATE_WEB_PORT_HOSTNAME}`)"
+      - "traefik.http.routers.taskigate-web.service=svc-web
+      - "traefik.http.services.svc-web.loadbalancer.server.port=3000"
+
+      - "traefik.http.routers.taskigate-app.rule=Host(`${TASKIGATE_APP_PORT_HOSTNAME}`)"
+      - "traefik.http.routers.taskigate-app.service=svc-app
+      - "traefik.http.services.svc-app.loadbalancer.server.port=3001"
+
+      - "traefik.http.routers.taskigate-portal.rule=Host(`${TASKIGATE_PORTAL_PORT_HOSTNAME}`)"
+      - "traefik.http.routers.taskigate-portal.service=svc-portal
+      - "traefik.http.services.svc-portal.loadbalancer.server.port=3000"
 
     healthcheck:
       test:
