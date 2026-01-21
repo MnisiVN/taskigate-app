@@ -9,11 +9,13 @@ services:
         - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
         - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
         - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/landing"]
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1
       interval: 30s
       timeout: 10s
       retries: 3
@@ -28,11 +30,13 @@ services:
         - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
         - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
         - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
-    ports:
-      - "3001:3001"
+    expose:
+      - "3001"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/"]
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000 >/dev/null || exit 1
       interval: 30s
       timeout: 10s
       retries: 3
@@ -47,11 +51,13 @@ services:
         - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
         - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
         - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
-    ports:
-      - "3002:3002"
+    expose:
+      - "3002"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3002/admin"]
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/admin >/dev/null || exit 1
       interval: 30s
       timeout: 10s
       retries: 3
