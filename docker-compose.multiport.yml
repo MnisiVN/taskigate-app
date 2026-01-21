@@ -1,24 +1,24 @@
 services:
-  landing:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: multiport
-      args:
-        - VITE_APP_MODE=landing
-        - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-        - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
-        - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
-    expose:
-      - "3000"
-    restart: unless-stopped
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 3
+  # landing:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     target: multiport
+  #     args:
+  #       - VITE_APP_MODE=landing
+  #       - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+  #       - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
+  #       - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
+  #   expose:
+  #     - "3000"
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test:
+  #       - CMD-SHELL
+  #       - curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
 
   app:
     build:
@@ -41,23 +41,23 @@ services:
       timeout: 10s
       retries: 3
 
-  admin:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: multiport
-      args:
-        - VITE_APP_MODE=admin
-        - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-        - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
-        - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
-    expose:
-      - "3002"
-    restart: unless-stopped
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - curl -fsS http://127.0.0.1:3000/admin >/dev/null || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 3
+  # admin:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     target: multiport
+  #     args:
+  #       - VITE_APP_MODE=admin
+  #       - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+  #       - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
+  #       - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
+  #   expose:
+  #     - "3002"
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test:
+  #       - CMD-SHELL
+  #       - curl -fsS http://127.0.0.1:3000/admin >/dev/null || exit 1
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
