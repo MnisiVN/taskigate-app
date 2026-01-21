@@ -11,7 +11,6 @@ services:
         - VITE_SUPABASE_PROJECT_ID=${VITE_SUPABASE_PROJECT_ID}
 
     container_name: taskigate-multiport
-
     restart: unless-stopped
 
     networks:
@@ -21,21 +20,23 @@ services:
       - "traefik.enable=true"
 
       - "traefik.http.routers.taskigate-web.rule=Host(`${TASKIGATE_WEB_PORT_HOSTNAME}`)"
-      - "traefik.http.routers.taskigate-web.service=svc-web
+      - "traefik.http.routers.taskigate-web.service=svc-web"
       - "traefik.http.services.svc-web.loadbalancer.server.port=3000"
 
       - "traefik.http.routers.taskigate-app.rule=Host(`${TASKIGATE_APP_PORT_HOSTNAME}`)"
-      - "traefik.http.routers.taskigate-app.service=svc-app
+      - "traefik.http.routers.taskigate-app.service=svc-app"
       - "traefik.http.services.svc-app.loadbalancer.server.port=3001"
 
       - "traefik.http.routers.taskigate-portal.rule=Host(`${TASKIGATE_PORTAL_PORT_HOSTNAME}`)"
-      - "traefik.http.routers.taskigate-portal.service=svc-portal
+      - "traefik.http.routers.taskigate-portal.service=svc-portal"
       - "traefik.http.services.svc-portal.loadbalancer.server.port=3002"
 
     healthcheck:
-      test:
-        - CMD-SHELL
-        - curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/landing >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
+
+networks:
+  coolify:
+    external: true
