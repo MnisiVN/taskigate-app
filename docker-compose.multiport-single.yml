@@ -30,7 +30,7 @@ services:
 
       - "traefik.http.routers.taskigate-portal.rule=Host(`${TASKIGATE_PORTAL_PORT_HOSTNAME}`)"
       - "traefik.http.routers.taskigate-portal.service=svc-portal
-      - "traefik.http.services.svc-portal.loadbalancer.server.port=3000"
+      - "traefik.http.services.svc-portal.loadbalancer.server.port=3002"
 
     healthcheck:
       test:
