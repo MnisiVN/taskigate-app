@@ -3,6 +3,7 @@ import { AdminSidebar } from './AdminSidebar';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { useAuth } from '@/contexts/AuthContext';
 import { AdminShellSkeleton } from '@/components/skeletons/AppShellSkeleton';
+import { isAdminMode } from '@/lib/appMode';
 
 export const AdminLayout = () => {
   const { user, loading: authLoading } = useAuth();
@@ -18,6 +19,11 @@ export const AdminLayout = () => {
   }
 
   if (!isAdmin) {
+    // In admin mode, redirect to auth with error state (since "/" doesn't exist)
+    // In other modes, redirect to home
+    if (isAdminMode) {
+      return <Navigate to="/auth" replace state={{ error: 'admin_required' }} />;
+    }
     return <Navigate to="/" replace />;
   }
 
