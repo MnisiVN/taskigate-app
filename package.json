@@ -1,14 +1,27 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "taskigate-monorepo",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "npm run dev --workspace @taskigate/app",
+    "dev:landing": "npm run dev --workspace @taskigate/landing",
+    "dev:app": "npm run dev --workspace @taskigate/app",
+    "dev:admin": "npm run dev --workspace @taskigate/admin",
+    "build": "npm run build --workspace @taskigate/app",
+    "build:landing": "npm run build --workspace @taskigate/landing",
+    "build:app": "npm run build --workspace @taskigate/app",
+    "build:admin": "npm run build --workspace @taskigate/admin",
+    "build:all": "npm run build:landing && npm run build:app && npm run build:admin",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "npm run preview --workspace @taskigate/app",
+    "preview:landing": "npm run preview --workspace @taskigate/landing",
+    "preview:app": "npm run preview --workspace @taskigate/app",
+    "preview:admin": "npm run preview --workspace @taskigate/admin"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

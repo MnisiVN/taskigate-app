@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 
 # Build args for Vite (baked into the bundle at build time)
-ARG VITE_APP_MODE=full
+ARG VITE_APP_MODE=app
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
 ARG VITE_SUPABASE_PROJECT_ID
@@ -16,12 +16,16 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
 ENV VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY
 ENV VITE_SUPABASE_PROJECT_ID=$VITE_SUPABASE_PROJECT_ID
 
-RUN npm run build
+RUN if [ "$VITE_APP_MODE" = "landing" ]; then npm run build:landing; \
+    elif [ "$VITE_APP_MODE" = "admin" ]; then npm run build:admin; \
+    elif [ "$VITE_APP_MODE" = "full" ]; then npm run build:all; \
+    else npm run build:app; fi
 
 # Production stage (single port)
 FROM nginx:alpine AS production
+ARG APP_DIST_DIR=app
 RUN apk add --no-cache curl
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/dist/${APP_DIST_DIR} /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
