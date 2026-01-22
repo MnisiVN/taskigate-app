@@ -1,0 +1,10 @@
+{
+  "name": "@taskigate/app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config ../../vite.config.ts --mode app",
+    "build": "vite build --config ../../vite.config.ts --mode app",
+    "preview": "vite preview --config ../../vite.config.ts --mode app"
+  }
+}
